@@ -55,6 +55,12 @@ export const characterSchema = z.object({
   interaction: characterInteractionSchema.optional(),
 });
 
+// Optional per-scene visual override: ambience effects are checked against the same
+// effect union used by scene effects, so an unknown type is rejected with its path.
+const sceneVisualSchema = z.object({
+  ambience: z.array(effectSchema),
+});
+
 export const sceneSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -63,6 +69,7 @@ export const sceneSchema = z.object({
   objects: z.array(objectSchema),
   effects: z.array(effectSchema).optional(),
   characters: z.array(characterSchema).optional(),
+  visual: sceneVisualSchema.optional(),
 });
 
 const worldSchema = z.object({
