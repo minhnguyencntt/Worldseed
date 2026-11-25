@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseWorldContent } from '../src/content/schema';
+import { parseWorldContent, type WorldSpec } from '../src/content/schema';
 
 // Boy's Room palette, copied as literal data from game/frontend/src/lib/palette.ts.
 const RAMPS: Record<string, string[]> = {
@@ -66,9 +66,10 @@ describe('worldSchema visual profile', () => {
   it('accepts a valid world with a visual block', () => {
     const result = parseWorldContent('world', validWorld());
     expect(result).toMatchObject({ ok: true, data: { visual: { palette: { roles: { accent: { ramp: 'brass', step: 5 } } } } } });
-    if (result.ok && 'visual' in result.data) {
-      expect(result.data.visual.palette.roles.accent).toEqual({ ramp: 'brass', step: 5 });
-      expect(result.data.visual.typography.display).toBe('press-start-2p');
+    if (result.ok) {
+      const visual = (result.data as WorldSpec).visual;
+      expect(visual.palette.roles.accent).toEqual({ ramp: 'brass', step: 5 });
+      expect(visual.typography.display).toBe('press-start-2p');
     }
   });
 
