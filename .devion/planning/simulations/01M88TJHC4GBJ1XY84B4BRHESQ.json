@@ -1,0 +1,657 @@
+{
+  "intent_id": "01M88TJHC4GBJ1XY84B4BRHESQ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M88WZ7PZ5ZTCPG0QQ96REHXQ",
+      "kind": "intent",
+      "title": "SG-1.1 Visual profile zod schema with path-tagged checks",
+      "body": "Context: game/src/content/schema.ts has no visual block. worldSchema (L76-L83) lists id, title, startScene, scenes, characters and flags only, and sceneSchema (L66-L74) has no visual field. No caller parses a world today: parseWorldContent('world') has no production caller, and loader.ts only parses scenes. Desired behaviour: a visual schema holds tags (genre, setting, period, mood as free strings), a palette of named ramps (8 ramps of 6 #RRGGBB colours, at most 48 colours in total), eight semantic roles that each point at a ramp and a step 1-6, typography ids from one allowed font list, a frame variant enum (bar, panel, plaque, parchment, slot, button), rendering enum with only 'pixel', and ambience effects that reuse effectSchema. worldSchema requires visual. sceneSchema accepts an optional visual with ambience. Expected result: parseWorldContent returns typed data for a valid profile and path-tagged issues for each rejected rule. Why: SG-1.2 (loader and Boy's Room profile) and the later runtime theming need this validated contract first.\n\n## Acceptance criteria\n- parseWorldContent('world', input) returns ok with data.visual typed as WorldVisual when the world carries a valid visual block.\n- A world whose palette.ramps holds more than 48 colours in total is rejected with an issue whose path is exactly 'visual.palette.ramps'.\n- A ramp colour that is not #RRGGBB is rejected with an issue whose path is exactly 'visual.palette.ramps.brass.3' when brass step 3 is invalid.\n- A typography display id outside the allowed font list is rejected with an issue whose path is exactly 'visual.typography.display'.\n- A role whose ramp does not exist, or whose step is outside 1-6, is rejected with an issue whose path is exactly 'visual.palette.roles.accent' when accent is the bad role.\n- A palette with a ramp count other than 8, or a ramp size other than 6, is rejected with an issue at 'visual.palette.ramps' or 'visual.palette.ramps.<name>'.\n- A frame variant outside bar, panel, plaque, parchment, slot, button is rejected with an issue whose path is exactly 'visual.frames.variant'.\n- A rendering value other than 'pixel' is rejected with an issue whose path is exactly 'visual.rendering'.\n- A scene with an optional visual block whose ambience uses effectSchema is accepted, and a scene without visual still parses.\n- Unit tests in game/tests assert every rejection above by its exact path string.\n\n\n## Scope\n- In scope: game/src/content/schema.ts visual wiring into worldSchema and sceneSchema\n- In scope: game/src/content/effectSchema.ts (effect list moved out of schema.ts so both schemas share it)\n- In scope: game/src/content/visualSchema.ts (visual profile schema, constants and types)\n- In scope: Unit tests under game/tests for world visual rejections and scene visual acceptance\n- Out of scope: game/src/content/worlds/the-boys-room/world.yaml Boy's Room profile (SG-1.2)\n- Out of scope: loadWorld and validateWorld in game/src/content/loader.ts (SG-1.2)\n- Out of scope: Runtime theming, CSS variables, frontend components, tokens and palette.ts\n- Out of scope: Phaser effect colour roles and scene rendering\n- Out of scope: Art generation and UI frame PNGs\n- Out of scope: New worlds, scenes, characters, story content or a fixture world\n- Out of scope: Backend, Go API contracts and round export\n- Preserve: parseWorldContent('scene', ...) results for existing scenes and object, effect and lighting rules (game/tests/contentSchema.test.ts, effectsSchema.test.ts, lightingEffectsSchema.test.ts stay green)\n- Preserve: loadWorld behaviour and the-boys-room/world.yaml content unchanged\n- Preserve: The eight bedroom ramp values in game/frontend/src/lib/palette.ts unchanged\n\n\n## Technical constraints\n- Mandatory: game/src must not import from game/frontend (import-boundary guard, game/tests/importBoundary.test.ts). The ramp shape (8 ramps, 6 steps, 48 colours) and the font id list must be defined in game/src/content, not imported from frontend/src/lib/palette.ts.\n- Mandatory: no hand-written .ts/.tsx file under game/src or game/frontend/src may exceed 200 lines (game/tests/sourceSize.test.ts). schema.ts is 120 lines today, so the effect list and the visual schema must live in their own files.\n- Mandatory: Phaser stays on 3.90.x; React, TypeScript, Vite, Tailwind, Radix, Zustand, Motion and Lucide stay. This ticket adds no dependency.\n- Mandatory: fonts come only from bundled npm packages. The allowed list holds ids only (press-start-2p, vt323); no URL or CDN font is accepted.\n- Mandatory: rendering is pixel only, so the rendering enum has the single value 'pixel'.\n- Mandatory: a visual profile has at most 48 colours in total, ramps are named, roles point at ramp steps, and colours are #RRGGBB.\n- Mandatory: only one world exists, so no new world, scene or fixture world is added in this ticket.\n- Mandatory: Go API contracts and the backend are unchanged.\n- zod is the installed validator (3.25.76 in game/node_modules); use the zod 3 API (z.object, z.enum, z.record, superRefine, addIssue with path).\n- npm test and npm run typecheck in game/ stay green.\n\n\n## Dependencies\n- game/src/assets/manifest/schema.ts boundsSchema (already used by effect schema)\n- zod ^3.23.8 in game/package.json\n\n\n## Definition of done\n- Every acceptance criterion has a passing unit test in game/tests that asserts the exact path.\n- npx vitest run tests/sourceSize.test.ts and tests/importBoundary.test.ts pass in game/.\n- npm run typecheck passes in game/.\n- No file under game/src exceeds 200 lines.\n\n\n## Non-functional requirements\n- Schema errors are deterministic: the same input gives the same path-tagged issue list.\n- Validation remains pure (no I/O, no clock).\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Content schema validates a world visual profile and scene ambience override with path-tagged issues",
+      "description": "Context: game/src/content/schema.ts has no visual block. worldSchema (L76-L83) lists id, title, startScene, scenes, characters and flags only, and sceneSchema (L66-L74) has no visual field. No caller parses a world today: parseWorldContent('world') has no production caller, and loader.ts only parses scenes. Desired behaviour: a visual schema holds tags (genre, setting, period, mood as free strings), a palette of named ramps (8 ramps of 6 #RRGGBB colours, at most 48 colours in total), eight semantic roles that each point at a ramp and a step 1-6, typography ids from one allowed font list, a frame variant enum (bar, panel, plaque, parchment, slot, button), rendering enum with only 'pixel', and ambience effects that reuse effectSchema. worldSchema requires visual. sceneSchema accepts an optional visual with ambience. Expected result: parseWorldContent returns typed data for a valid profile and path-tagged issues for each rejected rule. Why: SG-1.2 (loader and Boy's Room profile) and the later runtime theming need this validated contract first.",
+      "acceptance_criteria": [
+        "parseWorldContent('world', input) returns ok with data.visual typed as WorldVisual when the world carries a valid visual block.",
+        "A world whose palette.ramps holds more than 48 colours in total is rejected with an issue whose path is exactly 'visual.palette.ramps'.",
+        "A ramp colour that is not #RRGGBB is rejected with an issue whose path is exactly 'visual.palette.ramps.brass.3' when brass step 3 is invalid.",
+        "A typography display id outside the allowed font list is rejected with an issue whose path is exactly 'visual.typography.display'.",
+        "A role whose ramp does not exist, or whose step is outside 1-6, is rejected with an issue whose path is exactly 'visual.palette.roles.accent' when accent is the bad role.",
+        "A palette with a ramp count other than 8, or a ramp size other than 6, is rejected with an issue at 'visual.palette.ramps' or 'visual.palette.ramps.<name>'.",
+        "A frame variant outside bar, panel, plaque, parchment, slot, button is rejected with an issue whose path is exactly 'visual.frames.variant'.",
+        "A rendering value other than 'pixel' is rejected with an issue whose path is exactly 'visual.rendering'.",
+        "A scene with an optional visual block whose ambience uses effectSchema is accepted, and a scene without visual still parses.",
+        "Unit tests in game/tests assert every rejection above by its exact path string."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/src/content/schema.ts visual wiring into worldSchema and sceneSchema",
+          "game/src/content/effectSchema.ts (effect list moved out of schema.ts so both schemas share it)",
+          "game/src/content/visualSchema.ts (visual profile schema, constants and types)",
+          "Unit tests under game/tests for world visual rejections and scene visual acceptance"
+        ],
+        "out_of_scope": [
+          "game/src/content/worlds/the-boys-room/world.yaml Boy's Room profile (SG-1.2)",
+          "loadWorld and validateWorld in game/src/content/loader.ts (SG-1.2)",
+          "Runtime theming, CSS variables, frontend components, tokens and palette.ts",
+          "Phaser effect colour roles and scene rendering",
+          "Art generation and UI frame PNGs",
+          "New worlds, scenes, characters, story content or a fixture world",
+          "Backend, Go API contracts and round export"
+        ],
+        "preserve": [
+          "parseWorldContent('scene', ...) results for existing scenes and object, effect and lighting rules (game/tests/contentSchema.test.ts, effectsSchema.test.ts, lightingEffectsSchema.test.ts stay green)",
+          "loadWorld behaviour and the-boys-room/world.yaml content unchanged",
+          "The eight bedroom ramp values in game/frontend/src/lib/palette.ts unchanged"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: game/src must not import from game/frontend (import-boundary guard, game/tests/importBoundary.test.ts). The ramp shape (8 ramps, 6 steps, 48 colours) and the font id list must be defined in game/src/content, not imported from frontend/src/lib/palette.ts.",
+        "Mandatory: no hand-written .ts/.tsx file under game/src or game/frontend/src may exceed 200 lines (game/tests/sourceSize.test.ts). schema.ts is 120 lines today, so the effect list and the visual schema must live in their own files.",
+        "Mandatory: Phaser stays on 3.90.x; React, TypeScript, Vite, Tailwind, Radix, Zustand, Motion and Lucide stay. This ticket adds no dependency.",
+        "Mandatory: fonts come only from bundled npm packages. The allowed list holds ids only (press-start-2p, vt323); no URL or CDN font is accepted.",
+        "Mandatory: rendering is pixel only, so the rendering enum has the single value 'pixel'.",
+        "Mandatory: a visual profile has at most 48 colours in total, ramps are named, roles point at ramp steps, and colours are #RRGGBB.",
+        "Mandatory: only one world exists, so no new world, scene or fixture world is added in this ticket.",
+        "Mandatory: Go API contracts and the backend are unchanged.",
+        "zod is the installed validator (3.25.76 in game/node_modules); use the zod 3 API (z.object, z.enum, z.record, superRefine, addIssue with path).",
+        "npm test and npm run typecheck in game/ stay green."
+      ],
+      "dependencies": [
+        "game/src/assets/manifest/schema.ts boundsSchema (already used by effect schema)",
+        "zod ^3.23.8 in game/package.json"
+      ],
+      "definition_of_done": [
+        "Every acceptance criterion has a passing unit test in game/tests that asserts the exact path.",
+        "npx vitest run tests/sourceSize.test.ts and tests/importBoundary.test.ts pass in game/.",
+        "npm run typecheck passes in game/.",
+        "No file under game/src exceeds 200 lines.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-006.md`"
+      ],
+      "non_functional": [
+        "Schema errors are deterministic: the same input gives the same path-tagged issue list.",
+        "Validation remains pure (no I/O, no clock)."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "artifact:.ai-dlc/intent/INT-006.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-006.md",
+      "artifact_id": "INT-006"
+    },
+    {
+      "id": "01M88WZ7PZC39N6FBE6T5R6R0F",
+      "kind": "requirement",
+      "title": "World content is rejected unless its visual profile is valid",
+      "body": "Context: worldSchema in game/src/content/schema.ts (L76-L83) has no visual field, so an invalid look cannot be caught. Desired behaviour: parseWorldContent('world', input) requires a visual block that holds tags, palette, roles, typography, frames, rendering and ambience. Expected result: a valid profile returns typed data, and each invalid rule (colour total, hex, font, role target, ramp shape, frame variant, rendering) returns an issue at the exact path named in the intent. Why: the world profile must be a validated contract before any theme code reads it.\n\n## Acceptance criteria\n- A world with a complete valid visual block parses ok and data.visual is typed as WorldVisual.\n- A world without visual is rejected with an issue at path 'visual'.\n- Each of the seven rejection rules in the intent returns an issue at its exact path string.\n\n\n## Scope\n- In scope: worldSchema requires visual\n- In scope: Visual profile schema in game/src/content/visualSchema.ts\n- In scope: Effect list shared through game/src/content/effectSchema.ts\n- Out of scope: Scene visual override (REQ-2)\n- Out of scope: world.yaml content and loader.ts (SG-1.2)\n- Preserve: worldSchema's existing id, title, startScene, scenes, characters and flags rules\n\n\n## Technical constraints\n- Mandatory: game/src must not import from game/frontend; define RAMP_COUNT=8, RAMP_SIZE=6, MAX_TOTAL_COLOURS=48 and ALLOWED_FONTS in game/src/content/visualSchema.ts.\n- Mandatory: each file stays at or under 200 lines (game/tests/sourceSize.test.ts).\n- Mandatory: fonts are ids from the bundled list only; no URL or CDN font.\n- Mandatory: rendering enum is 'pixel' only.\n\n\n## Dependencies\n- INT-SG-1.1\n\n\n## Definition of done\n- worldSchema requires visual and the world rejection tests pass in game/tests/visualProfileSchema.test.ts.\n- Existing game/tests suites that parse scenes still pass.\n\n\n## Non-functional requirements\n- Path strings use the same dot format as formatPath in schema.ts (for example visual.palette.ramps.brass.3).\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A world's visual profile is validated by worldSchema with path-tagged issues",
+      "description": "Context: worldSchema in game/src/content/schema.ts (L76-L83) has no visual field, so an invalid look cannot be caught. Desired behaviour: parseWorldContent('world', input) requires a visual block that holds tags, palette, roles, typography, frames, rendering and ambience. Expected result: a valid profile returns typed data, and each invalid rule (colour total, hex, font, role target, ramp shape, frame variant, rendering) returns an issue at the exact path named in the intent. Why: the world profile must be a validated contract before any theme code reads it.",
+      "acceptance_criteria": [
+        "A world with a complete valid visual block parses ok and data.visual is typed as WorldVisual.",
+        "A world without visual is rejected with an issue at path 'visual'.",
+        "Each of the seven rejection rules in the intent returns an issue at its exact path string."
+      ],
+      "scope": {
+        "in_scope": [
+          "worldSchema requires visual",
+          "Visual profile schema in game/src/content/visualSchema.ts",
+          "Effect list shared through game/src/content/effectSchema.ts"
+        ],
+        "out_of_scope": [
+          "Scene visual override (REQ-2)",
+          "world.yaml content and loader.ts (SG-1.2)"
+        ],
+        "preserve": [
+          "worldSchema's existing id, title, startScene, scenes, characters and flags rules"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: game/src must not import from game/frontend; define RAMP_COUNT=8, RAMP_SIZE=6, MAX_TOTAL_COLOURS=48 and ALLOWED_FONTS in game/src/content/visualSchema.ts.",
+        "Mandatory: each file stays at or under 200 lines (game/tests/sourceSize.test.ts).",
+        "Mandatory: fonts are ids from the bundled list only; no URL or CDN font.",
+        "Mandatory: rendering enum is 'pixel' only."
+      ],
+      "dependencies": [
+        "INT-SG-1.1"
+      ],
+      "definition_of_done": [
+        "worldSchema requires visual and the world rejection tests pass in game/tests/visualProfileSchema.test.ts.",
+        "Existing game/tests suites that parse scenes still pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-011.md`"
+      ],
+      "non_functional": [
+        "Path strings use the same dot format as formatPath in schema.ts (for example visual.palette.ramps.brass.3)."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M88WZ7PZ5ZTCPG0QQ96REHXQ",
+      "matched_feature_id": "REQ-011",
+      "links": [
+        "parent:01M88WZ7PZ5ZTCPG0QQ96REHXQ",
+        "trace:REQ-011",
+        "artifact:.ai-dlc/requirements/REQ-011.md"
+      ],
+      "depends_on": [
+        "01M88WZ7PZ5ZTCPG0QQ96REHXQ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-011.md",
+      "artifact_id": "REQ-011"
+    },
+    {
+      "id": "01M88WZ7PZE24622F6SVRDHMPC",
+      "kind": "requirement",
+      "title": "Scene content accepts an optional ambience override",
+      "body": "Context: sceneSchema in game/src/content/schema.ts (L66-L74) has effects but no visual block, so a scene cannot override the world ambience. Desired behaviour: a scene may carry an optional visual with an ambience effect list that uses the same effectSchema as the world. Expected result: a scene with valid ambience parses ok and data.visual.ambience is typed; a scene without visual still parses; an invalid effect in scene ambience is rejected at visual.ambience.<index>. Why: scenes need to darken or change mood without a new world.\n\n## Acceptance criteria\n- A scene with visual.ambience containing valid effects parses ok with data.visual.ambience typed as the effect list.\n- A scene without visual still parses ok.\n- A scene visual.ambience entry with an unknown effect type is rejected at a path starting with 'visual.ambience.0'.\n\n\n## Scope\n- In scope: sceneSchema optional visual field\n- In scope: sceneVisualSchema (ambience only) in game/src/content/visualSchema.ts\n- Out of scope: Scene palette, typography, frames or rendering overrides\n- Out of scope: Phaser effect rendering (later SG step)\n- Preserve: Existing scene fields and effects list validation (effectsSchema.test.ts, lightingEffectsSchema.test.ts)\n\n\n## Technical constraints\n- Mandatory: scene ambience reuses effectSchema from game/src/content/effectSchema.ts; do not copy the effect list.\n- Mandatory: schema.ts and visualSchema.ts stay at or under 200 lines (game/tests/sourceSize.test.ts).\n- Mandatory: game/src must not import from game/frontend.\n\n\n## Dependencies\n- INT-SG-1.1\n- REQ-1 visual schema file and effectSchema extraction\n\n\n## Definition of done\n- sceneSchema accepts optional visual with ambience and the scene tests in game/tests/sceneVisualSchema.test.ts pass.\n- Existing scene tests stay green.\n\n\n## Non-functional requirements\n- A scene without visual gives the same parse result as before this change.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A scene can carry its own visual block with ambience effects",
+      "description": "Context: sceneSchema in game/src/content/schema.ts (L66-L74) has effects but no visual block, so a scene cannot override the world ambience. Desired behaviour: a scene may carry an optional visual with an ambience effect list that uses the same effectSchema as the world. Expected result: a scene with valid ambience parses ok and data.visual.ambience is typed; a scene without visual still parses; an invalid effect in scene ambience is rejected at visual.ambience.<index>. Why: scenes need to darken or change mood without a new world.",
+      "acceptance_criteria": [
+        "A scene with visual.ambience containing valid effects parses ok with data.visual.ambience typed as the effect list.",
+        "A scene without visual still parses ok.",
+        "A scene visual.ambience entry with an unknown effect type is rejected at a path starting with 'visual.ambience.0'."
+      ],
+      "scope": {
+        "in_scope": [
+          "sceneSchema optional visual field",
+          "sceneVisualSchema (ambience only) in game/src/content/visualSchema.ts"
+        ],
+        "out_of_scope": [
+          "Scene palette, typography, frames or rendering overrides",
+          "Phaser effect rendering (later SG step)"
+        ],
+        "preserve": [
+          "Existing scene fields and effects list validation (effectsSchema.test.ts, lightingEffectsSchema.test.ts)"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: scene ambience reuses effectSchema from game/src/content/effectSchema.ts; do not copy the effect list.",
+        "Mandatory: schema.ts and visualSchema.ts stay at or under 200 lines (game/tests/sourceSize.test.ts).",
+        "Mandatory: game/src must not import from game/frontend."
+      ],
+      "dependencies": [
+        "INT-SG-1.1",
+        "REQ-1 visual schema file and effectSchema extraction"
+      ],
+      "definition_of_done": [
+        "sceneSchema accepts optional visual with ambience and the scene tests in game/tests/sceneVisualSchema.test.ts pass.",
+        "Existing scene tests stay green.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-001.md`"
+      ],
+      "non_functional": [
+        "A scene without visual gives the same parse result as before this change."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M88WZ7PZ5ZTCPG0QQ96REHXQ",
+      "matched_feature_id": "REQ-001",
+      "links": [
+        "parent:01M88WZ7PZ5ZTCPG0QQ96REHXQ",
+        "trace:REQ-001",
+        "artifact:.ai-dlc/requirements/REQ-001.md"
+      ],
+      "depends_on": [
+        "01M88WZ7PZ5ZTCPG0QQ96REHXQ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-001.md",
+      "artifact_id": "REQ-001"
+    },
+    {
+      "id": "01M88WZ7PZ3G3C5DXVW8PFKGTV",
+      "kind": "unit",
+      "title": "Act: Add world visual profile schema and require it in worldSchema",
+      "body": "Delivers REQ-1 (world visual profile validation). Today worldSchema (game/src/content/schema.ts L76-L83) has no visual field, so parseWorldContent('world', ...) accepts a world with no look and any colour or font. This unit moves the effect list into effectSchema.ts, adds visualSchema.ts with the constants and worldVisualSchema, and adds visual: worldVisualSchema to worldSchema so invalid profiles return path-tagged issues. Nothing in production calls parseWorldContent('world') yet, so the required field does not change loading.\n\n## Acceptance criteria\n- worldSchema requires a visual block with tags, palette, typography, frames, rendering and ambience.\n- Invalid colour total, hex, font, role target, ramp shape, frame variant and rendering values return issues at the exact paths from the intent.\n\n\n## Scope\n- In scope: effectSchema.ts extraction\n- In scope: visualSchema.ts world profile schema\n- In scope: worldSchema visual field\n- Out of scope: Scene visual field (ACT-2)\n- Out of scope: Tests (VER-1)\n- Out of scope: world.yaml\n- Preserve: Existing effect variants and their validation unchanged\n- Preserve: Existing worldSchema fields unchanged\n\n\n## Technical constraints\n- Mandatory: game/src must not import from game/frontend (game/tests/importBoundary.test.ts).\n- Mandatory: each file at or under 200 lines (game/tests/sourceSize.test.ts).\n- Mandatory: fonts from ALLOWED_FONTS ids only; no URL or CDN font.\n- Mandatory: rendering enum is 'pixel' only.\n- Mandatory: at most 48 colours in total; roles point at ramp steps 1-6; colours are #RRGGBB.\n- zod 3 API (installed 3.25.76).\n- Code path: `game/src/content/schema.ts`\n- New file: `game/src/content/effectSchema.ts`\n- New file: `game/src/content/visualSchema.ts`\n\n\n## Dependencies\n- INT-SG-1.1\n- REQ-1\n\n\n## Definition of done\n- worldSchema requires visual and rejects a world without it at path 'visual'.\n- npm run typecheck passes in game/.\n- Existing scene tests (contentSchema, effectsSchema, lightingEffectsSchema) still pass.\n\n\n## Non-functional requirements\n- Validation is pure and synchronous.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Create the visual profile schema and make worldSchema require it",
+      "description": "Delivers REQ-1 (world visual profile validation). Today worldSchema (game/src/content/schema.ts L76-L83) has no visual field, so parseWorldContent('world', ...) accepts a world with no look and any colour or font. This unit moves the effect list into effectSchema.ts, adds visualSchema.ts with the constants and worldVisualSchema, and adds visual: worldVisualSchema to worldSchema so invalid profiles return path-tagged issues. Nothing in production calls parseWorldContent('world') yet, so the required field does not change loading.",
+      "acceptance_criteria": [
+        "worldSchema requires a visual block with tags, palette, typography, frames, rendering and ambience.",
+        "Invalid colour total, hex, font, role target, ramp shape, frame variant and rendering values return issues at the exact paths from the intent."
+      ],
+      "scope": {
+        "in_scope": [
+          "effectSchema.ts extraction",
+          "visualSchema.ts world profile schema",
+          "worldSchema visual field"
+        ],
+        "out_of_scope": [
+          "Scene visual field (ACT-2)",
+          "Tests (VER-1)",
+          "world.yaml"
+        ],
+        "preserve": [
+          "Existing effect variants and their validation unchanged",
+          "Existing worldSchema fields unchanged"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: game/src must not import from game/frontend (game/tests/importBoundary.test.ts).",
+        "Mandatory: each file at or under 200 lines (game/tests/sourceSize.test.ts).",
+        "Mandatory: fonts from ALLOWED_FONTS ids only; no URL or CDN font.",
+        "Mandatory: rendering enum is 'pixel' only.",
+        "Mandatory: at most 48 colours in total; roles point at ramp steps 1-6; colours are #RRGGBB.",
+        "zod 3 API (installed 3.25.76).",
+        "Code path: `game/src/content/schema.ts`",
+        "New file: `game/src/content/effectSchema.ts`",
+        "New file: `game/src/content/visualSchema.ts`"
+      ],
+      "dependencies": [
+        "INT-SG-1.1",
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "worldSchema requires visual and rejects a world without it at path 'visual'.",
+        "npm run typecheck passes in game/.",
+        "Existing scene tests (contentSchema, effectsSchema, lightingEffectsSchema) still pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-010.md`"
+      ],
+      "non_functional": [
+        "Validation is pure and synchronous."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M88WZ7PZC39N6FBE6T5R6R0F",
+      "matched_feature_id": "UNIT-010",
+      "links": [
+        "parent:01M88WZ7PZC39N6FBE6T5R6R0F",
+        "trace:UNIT-010",
+        "artifact:.ai-dlc/units/UNIT-010.md"
+      ],
+      "depends_on": [
+        "01M88WZ7PZC39N6FBE6T5R6R0F"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-010.md",
+      "artifact_id": "UNIT-010",
+      "steps": [
+        {
+          "file": "game/src/content/effectSchema.ts",
+          "symbol": "new: effectSchema",
+          "lines": "new",
+          "action": "Create the file with `import { z } from 'zod';` and `import { boundsSchema } from '../assets/manifest/schema';`. Move the seven-variant declaration from game/src/content/schema.ts L11-L19 here unchanged, but prefix it with `export`: `export const effectSchema = z.discriminatedUnion('type', [ ...same seven z.object variants... ]);`.",
+          "code": "before (schema.ts L11): const effectSchema = z.discriminatedUnion('type', [ ... ]); -> after (effectSchema.ts): export const effectSchema = z.discriminatedUnion('type', [ ... ]);",
+          "expected": "effectSchema.ts exports effectSchema with the same seven variants, so visualSchema.ts can reuse it without importing schema.ts."
+        },
+        {
+          "file": "game/src/content/visualSchema.ts",
+          "symbol": "new: RAMP_COUNT, RAMP_SIZE, MAX_TOTAL_COLOURS, ALLOWED_FONTS, FRAME_VARIANTS, RENDERING_MODES, ROLE_NAMES, HEX_COLOUR",
+          "lines": "new",
+          "action": "Create the file. Export these constants: `RAMP_COUNT = 8`, `RAMP_SIZE = 6`, `MAX_TOTAL_COLOURS = 48`, `ALLOWED_FONTS = ['press-start-2p', 'vt323'] as const`, `FRAME_VARIANTS = ['bar', 'panel', 'plaque', 'parchment', 'slot', 'button'] as const`, `RENDERING_MODES = ['pixel'] as const`, `ROLE_NAMES = ['surface', 'surfaceRaised', 'text', 'textMuted', 'accent', 'accentText', 'danger', 'focus'] as const`, `HEX_COLOUR = /^#[0-9a-fA-F]{6}$/`.",
+          "code": "export const RAMP_COUNT = 8; export const RAMP_SIZE = 6; export const MAX_TOTAL_COLOURS = 48; export const ALLOWED_FONTS = ['press-start-2p', 'vt323'] as const; export const HEX_COLOUR = /^#[0-9a-fA-F]{6}$/;",
+          "expected": "The constants are exported as literal tuples, so z.enum(ALLOWED_FONTS) and z.enum(FRAME_VARIANTS) type-check."
+        },
+        {
+          "file": "game/src/content/visualSchema.ts",
+          "symbol": "new: paletteSchema",
+          "lines": "after the constants block",
+          "action": "Declare `const paletteSchema = z.object({ ramps: z.record(z.string(), z.array(z.string().regex(HEX_COLOUR, 'colour must be #RRGGBB'))), roles: z.object({ surface: roleSchema, surfaceRaised: roleSchema, text: roleSchema, textMuted: roleSchema, accent: roleSchema, accentText: roleSchema, danger: roleSchema, focus: roleSchema }) }).superRefine(...)` where `const roleSchema = z.object({ ramp: z.string(), step: z.number() })`. In superRefine(palette, ctx): (a) if the sum of all ramp lengths is greater than MAX_TOTAL_COLOURS, call ctx.addIssue({ code: 'custom', path: ['ramps'], message: 'palette has more than 48 colours in total' }); (b) if Object.keys(palette.ramps).length !== RAMP_COUNT, addIssue path ['ramps'] message 'palette must define exactly 8 ramps'; (c) for each [name, colours] where colours.length !== RAMP_SIZE, addIssue path ['ramps', name] message 'ramp must hold exactly 6 colours'; (d) for each role name in ROLE_NAMES: if palette.ramps[role.ramp] is undefined, addIssue path ['roles', roleName] message 'role points at unknown ramp <ramp>'; if !Number.isInteger(role.step) || role.step < 1 || role.step > 6, addIssue path ['roles', roleName] message 'role step must be 1-6'.",
+          "code": "const roleSchema = z.object({ ramp: z.string(), step: z.number() }); const paletteSchema = z.object({ ramps: ..., roles: ... }).superRefine((palette, ctx) => { /* checks a-d above */ });",
+          "expected": "A palette with 9 ramps of 6 colours yields an issue at path visual.palette.ramps; an accent role with step 7 yields an issue at visual.palette.roles.accent; a bad hex yields an issue at visual.palette.ramps.<name>.<index>."
+        },
+        {
+          "file": "game/src/content/visualSchema.ts",
+          "symbol": "new: worldVisualSchema, WorldVisual",
+          "lines": "after paletteSchema",
+          "action": "Declare `export const worldVisualSchema = z.object({ tags: z.object({ genre: z.string(), setting: z.string(), period: z.string(), mood: z.string() }), palette: paletteSchema, typography: z.object({ display: z.enum(ALLOWED_FONTS), body: z.enum(ALLOWED_FONTS) }), frames: z.object({ variant: z.enum(FRAME_VARIANTS) }), rendering: z.enum(RENDERING_MODES), ambience: z.array(effectSchema) });` and `export type WorldVisual = z.infer<typeof worldVisualSchema>;`. Import z from 'zod' and effectSchema from './effectSchema'.",
+          "code": "export const worldVisualSchema = z.object({ tags: ..., palette: paletteSchema, typography: ..., frames: ..., rendering: z.enum(RENDERING_MODES), ambience: z.array(effectSchema) });",
+          "expected": "Invalid frames.variant reports at visual.frames.variant, rendering 'anime' at visual.rendering, and typography.display 'comic-sans' at visual.typography.display."
+        },
+        {
+          "file": "game/src/content/schema.ts",
+          "symbol": "worldSchema",
+          "lines": "L76-L83 (edit bottom-up after L82, then remove L11-L19)",
+          "action": "Add the new last field `visual: worldVisualSchema,` after L82 (`flags: z.array(z.string()),`). Replace the L11-L19 declaration by the imports `import { effectSchema } from './effectSchema';` and `import { worldVisualSchema } from './visualSchema';` placed after L2. Keep sceneSchema's `effects: z.array(effectSchema).optional()` (L72) as is.",
+          "code": "before: flags: z.array(z.string()),\\n}); -> after: flags: z.array(z.string()),\\n  visual: worldVisualSchema,\\n});",
+          "expected": "parseWorldContent('world', worldWithoutVisual) returns ok false with an issue at path 'visual', and parseWorldContent('world', validWorld) returns ok true with data.visual present."
+        }
+      ]
+    },
+    {
+      "id": "01M88WZ7PZW0DXQ7M7QXJ5CXVT",
+      "kind": "unit",
+      "title": "Act: Accept optional scene visual with ambience override",
+      "body": "Delivers REQ-2 (scene ambience override). sceneSchema (game/src/content/schema.ts L66-L74) has no visual field, so a scene cannot carry its own ambience. This unit adds sceneVisualSchema with only ambience (the effect list shared with the world) and an optional visual field on the scene. Scenes without visual keep parsing as before.\n\n## Acceptance criteria\n- A scene with visual.ambience of valid effects parses ok with data.visual typed as the effect list.\n- A scene without visual still parses ok.\n- A scene visual.ambience entry with an unknown effect type is rejected at a path starting with 'visual.ambience.0'.\n\n\n## Scope\n- In scope: sceneVisualSchema in visualSchema.ts\n- In scope: optional visual field on sceneSchema\n- Out of scope: Scene palette, typography, frames or rendering overrides\n- Out of scope: Phaser rendering of ambience (later SG step)\n- Out of scope: Tests (VER-2)\n- Preserve: Existing sceneSchema fields and effects validation unchanged\n\n\n## Technical constraints\n- Mandatory: ambience reuses effectSchema from game/src/content/effectSchema.ts.\n- Mandatory: each file at or under 200 lines (game/tests/sourceSize.test.ts).\n- Mandatory: game/src must not import from game/frontend.\n- Code path: `game/src/content/schema.ts`\n- New file: `game/src/content/visualSchema.ts`\n\n\n## Dependencies\n- REQ-2\n- ACT-1 (effectSchema.ts and visualSchema.ts exist)\n\n\n## Definition of done\n- parseWorldContent('scene', sceneWithVisual) accepts the visual block and parseWorldContent('scene', sceneWithoutVisual) still accepts the scene.\n- npm run typecheck passes in game/.\n\n\n## Non-functional requirements\n- Scene parse results for scenes without visual are unchanged.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Scene schema accepts an optional visual block whose ambience reuses effectSchema",
+      "description": "Delivers REQ-2 (scene ambience override). sceneSchema (game/src/content/schema.ts L66-L74) has no visual field, so a scene cannot carry its own ambience. This unit adds sceneVisualSchema with only ambience (the effect list shared with the world) and an optional visual field on the scene. Scenes without visual keep parsing as before.",
+      "acceptance_criteria": [
+        "A scene with visual.ambience of valid effects parses ok with data.visual typed as the effect list.",
+        "A scene without visual still parses ok.",
+        "A scene visual.ambience entry with an unknown effect type is rejected at a path starting with 'visual.ambience.0'."
+      ],
+      "scope": {
+        "in_scope": [
+          "sceneVisualSchema in visualSchema.ts",
+          "optional visual field on sceneSchema"
+        ],
+        "out_of_scope": [
+          "Scene palette, typography, frames or rendering overrides",
+          "Phaser rendering of ambience (later SG step)",
+          "Tests (VER-2)"
+        ],
+        "preserve": [
+          "Existing sceneSchema fields and effects validation unchanged"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: ambience reuses effectSchema from game/src/content/effectSchema.ts.",
+        "Mandatory: each file at or under 200 lines (game/tests/sourceSize.test.ts).",
+        "Mandatory: game/src must not import from game/frontend.",
+        "Code path: `game/src/content/schema.ts`",
+        "New file: `game/src/content/visualSchema.ts`"
+      ],
+      "dependencies": [
+        "REQ-2",
+        "ACT-1 (effectSchema.ts and visualSchema.ts exist)"
+      ],
+      "definition_of_done": [
+        "parseWorldContent('scene', sceneWithVisual) accepts the visual block and parseWorldContent('scene', sceneWithoutVisual) still accepts the scene.",
+        "npm run typecheck passes in game/.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-002.md`"
+      ],
+      "non_functional": [
+        "Scene parse results for scenes without visual are unchanged."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M88WZ7PZE24622F6SVRDHMPC",
+      "matched_feature_id": "UNIT-002",
+      "links": [
+        "parent:01M88WZ7PZE24622F6SVRDHMPC",
+        "trace:UNIT-002",
+        "artifact:.ai-dlc/units/UNIT-002.md"
+      ],
+      "depends_on": [
+        "01M88WZ7PZE24622F6SVRDHMPC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-002.md",
+      "artifact_id": "UNIT-002",
+      "steps": [
+        {
+          "file": "game/src/content/visualSchema.ts",
+          "symbol": "new: sceneVisualSchema, SceneVisual",
+          "lines": "after worldVisualSchema (end of file)",
+          "action": "Append `export const sceneVisualSchema = z.object({ ambience: z.array(effectSchema) });` and `export type SceneVisual = z.infer<typeof sceneVisualSchema>;`. Do not add palette, typography, frames or rendering fields to the scene visual.",
+          "code": "export const sceneVisualSchema = z.object({ ambience: z.array(effectSchema) });",
+          "expected": "sceneVisualSchema accepts { ambience: [valid effects] } and rejects an ambience entry with type 'unknownEffect' at visual.ambience.0."
+        },
+        {
+          "file": "game/src/content/schema.ts",
+          "symbol": "sceneSchema",
+          "lines": "L66-L74 (edit the import line from ACT-1 first, then insert after L73)",
+          "action": "Change the import from './visualSchema' to `import { sceneVisualSchema, worldVisualSchema } from './visualSchema';`. Insert `  visual: sceneVisualSchema.optional(),` after L73 (`  characters: z.array(characterSchema).optional(),`) and before the closing `});` at L74.",
+          "code": "before: characters: z.array(characterSchema).optional(),\\n}); -> after: characters: z.array(characterSchema).optional(),\\n  visual: sceneVisualSchema.optional(),\\n});",
+          "expected": "parseWorldContent('scene', sceneWithAmbience) returns ok true with data.visual.ambience equal to the input list, and a scene without visual still returns ok true."
+        }
+      ]
+    },
+    {
+      "id": "01M88WZ7PZH7ABK4KJBE9ER464",
+      "kind": "unit",
+      "title": "Verify: World visual profile rejection and acceptance paths",
+      "body": "Verifies ACT-1 against REQ-1 and the intent acceptance criteria. The test file builds a valid world fixture from the Boy's Room palette values in game/frontend/src/lib/palette.ts (copied as literal data, not imported), mutates one field per test, and asserts the exact path string in the issues from parseWorldContent('world', ...). No file system, network or clock is used.\n\n## Acceptance criteria\n- Valid world with visual parses ok with data.visual typed.\n- Each of the seven rejection rules returns an issue at its exact path.\n- A world without visual is rejected at path 'visual'.\n\n\n## Scope\n- In scope: game/tests/visualProfileSchema.test.ts\n- Out of scope: Scene visual tests (VER-2)\n- Out of scope: Source changes\n- Preserve: Existing test files unchanged\n\n\n## Technical constraints\n- Mandatory: unit tests only; no I/O beyond the in-memory fixture.\n- Mandatory: assert exact path strings with toBe or an errors.some(e => e.path === ...) check, not only ok === false.\n- Mandatory: each test under 40 lines; command runs in seconds.\n\n\n## Dependencies\n- ACT-1\n\n\n## Definition of done\n- npx vitest run tests/visualProfileSchema.test.ts passes in game/.\n- Every rejection rule in the intent has one test that asserts its exact path.\n\n\n## Non-functional requirements\n- Tests are deterministic and do not depend on file order.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests assert each world visual rule by its exact path",
+      "description": "Verifies ACT-1 against REQ-1 and the intent acceptance criteria. The test file builds a valid world fixture from the Boy's Room palette values in game/frontend/src/lib/palette.ts (copied as literal data, not imported), mutates one field per test, and asserts the exact path string in the issues from parseWorldContent('world', ...). No file system, network or clock is used.",
+      "acceptance_criteria": [
+        "Valid world with visual parses ok with data.visual typed.",
+        "Each of the seven rejection rules returns an issue at its exact path.",
+        "A world without visual is rejected at path 'visual'."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/tests/visualProfileSchema.test.ts"
+        ],
+        "out_of_scope": [
+          "Scene visual tests (VER-2)",
+          "Source changes"
+        ],
+        "preserve": [
+          "Existing test files unchanged"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: unit tests only; no I/O beyond the in-memory fixture.",
+        "Mandatory: assert exact path strings with toBe or an errors.some(e => e.path === ...) check, not only ok === false.",
+        "Mandatory: each test under 40 lines; command runs in seconds."
+      ],
+      "dependencies": [
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "npx vitest run tests/visualProfileSchema.test.ts passes in game/.",
+        "Every rejection rule in the intent has one test that asserts its exact path.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-011.md`"
+      ],
+      "non_functional": [
+        "Tests are deterministic and do not depend on file order."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M88WZ7PZ3G3C5DXVW8PFKGTV",
+      "matched_feature_id": "UNIT-010",
+      "links": [
+        "parent:01M88WZ7PZ3G3C5DXVW8PFKGTV",
+        "trace:UNIT-010",
+        "artifact:.ai-dlc/units/UNIT-011.md"
+      ],
+      "depends_on": [
+        "01M88WZ7PZ3G3C5DXVW8PFKGTV"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-011.md",
+      "artifact_id": "UNIT-011",
+      "steps": [
+        {
+          "file": "game/tests/visualProfileSchema.test.ts",
+          "symbol": "new: validWorld, withVisual, describe('worldSchema visual profile')",
+          "lines": "new",
+          "action": "Create the file with imports `import { describe, it, expect } from 'vitest';` and `import { parseWorldContent } from '../src/content/schema';`. Define `function validWorld(): Record<string, unknown>` returning { id: 'the-boys-room', title: \"The Boy's Room\", startScene: 'bedroom', scenes: ['bedroom'], characters: [{ id: 'boy', name: 'The Boy' }], flags: ['secret_door_open'], visual: { tags: { genre: 'dark fantasy', setting: 'bedroom', period: 'modern', mood: 'quiet' }, palette: { ramps: { indigo: [...6 hex from PALETTE_RAMPS.indigo], plum, moon, hoodie, wood, brass, parchment, lamp (each 6 hex copied from game/frontend/src/lib/palette.ts) }, roles: { surface: {ramp:'indigo',step:1}, surfaceRaised: {ramp:'indigo',step:2}, text: {ramp:'parchment',step:5}, textMuted: {ramp:'parchment',step:3}, accent: {ramp:'brass',step:5}, accentText: {ramp:'indigo',step:1}, danger: {ramp:'lamp',step:4}, focus: {ramp:'brass',step:6} } }, typography: { display: 'press-start-2p', body: 'vt323' }, frames: { variant: 'panel' }, rendering: 'pixel', ambience: [{ type: 'vignette', color: '#000000', alpha: 0.4 }] } }. Define `function withVisual(mutate: (v: any) => void): Record<string, unknown>` that deep-clones validWorld() with JSON.parse(JSON.stringify(...)), calls mutate on its visual, and returns the world.",
+          "code": "const world = validWorld(); // ramps keyed by name; roles keyed by role name",
+          "command": "cd game && npx vitest run tests/visualProfileSchema.test.ts -t 'valid'",
+          "expected": "validWorld() parses ok when passed to parseWorldContent('world', validWorld()) and the helper returns independent copies on every call."
+        },
+        {
+          "file": "game/tests/visualProfileSchema.test.ts",
+          "symbol": "describe('worldSchema visual profile') -> it('accepts a valid world with a visual block')",
+          "lines": "new",
+          "action": "Add `it('accepts a valid world with a visual block', ...)`: call parseWorldContent('world', validWorld()); expect result.ok to be true; if ok, expect result.data to have visual.palette.roles.accent equal to { ramp: 'brass', step: 5 } and visual.typography.display equal to 'press-start-2p'.",
+          "code": "expect(result).toMatchObject({ ok: true, data: { visual: { palette: { roles: { accent: { ramp: 'brass', step: 5 } } } } } })",
+          "command": "cd game && npx vitest run tests/visualProfileSchema.test.ts -t 'accepts a valid world'",
+          "expected": "The test passes, proving the parsed world carries the typed visual block."
+        },
+        {
+          "file": "game/tests/visualProfileSchema.test.ts",
+          "symbol": "describe('worldSchema visual profile') -> it per rejection",
+          "lines": "new",
+          "action": "Add these `it` cases, each mutating withVisual and asserting result.ok === false and an error with the exact path: (1) more than 48 colours: add ramps 'extra1' and 'extra2' of 6 hex each, expect path 'visual.palette.ramps'; (2) bad hex: set ramps.brass[3] = '#ecc84', expect path 'visual.palette.ramps.brass.3'; (3) unknown font: set typography.display = 'comic-sans', expect path 'visual.typography.display'; (4) role points at missing ramp: set roles.accent.ramp = 'neon', expect path 'visual.palette.roles.accent'; (5) role step outside 1-6: set roles.accent.step = 7, expect path 'visual.palette.roles.accent'; (6) ramp size: set ramps.brass to 5 colours, expect a path starting 'visual.palette.ramps.brass'; (7) ramp count: delete ramps.lamp, expect path 'visual.palette.ramps'; (8) unknown frame variant: set frames.variant = 'ribbon', expect path 'visual.frames.variant'; (9) rendering not pixel: set rendering = 'anime', expect path 'visual.rendering'; (10) world without visual: delete visual from the world, expect path 'visual'; (11) missing tag: delete tags.mood, expect path 'visual.tags.mood'.",
+          "code": "const result = parseWorldContent('world', withVisual(v => { v.typography.display = 'comic-sans'; })); expect(result.ok).toBe(false); if (!result.ok) expect(result.errors.some(e => e.path === 'visual.typography.display')).toBe(true);",
+          "command": "cd game && npx vitest run tests/visualProfileSchema.test.ts -t 'rejects'",
+          "expected": "All eleven cases pass; each failing case reports the exact path listed."
+        }
+      ]
+    },
+    {
+      "id": "01M88WZ7PZ3J06A487ERSZ3MA8",
+      "kind": "unit",
+      "title": "Verify: Scene visual ambience override acceptance and rejection",
+      "body": "Verifies ACT-2 against REQ-2. Tests build a minimal scene (id, title, dialogue, objects) and check the optional visual.ambience field through parseWorldContent('scene', ...). No file system or clock is used.\n\n## Acceptance criteria\n- Scene with valid visual.ambience parses ok and data.visual.ambience is returned.\n- Scene without visual parses ok.\n- Scene with an unknown ambience effect type is rejected at a path starting with 'visual.ambience.0'.\n\n\n## Scope\n- In scope: game/tests/sceneVisualSchema.test.ts\n- Out of scope: World visual tests (VER-1)\n- Out of scope: Source changes\n- Preserve: Existing scene tests unchanged\n\n\n## Technical constraints\n- Mandatory: unit tests only, in-memory fixtures.\n- Mandatory: assert exact path strings for rejections.\n- Mandatory: command runs in seconds.\n\n\n## Dependencies\n- ACT-2\n\n\n## Definition of done\n- npx vitest run tests/sceneVisualSchema.test.ts passes in game/.\n- Existing tests/effectsSchema.test.ts and tests/lightingEffectsSchema.test.ts still pass when run separately.\n\n\n## Non-functional requirements\n- Tests are deterministic.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests assert scene visual ambience is optional and validated by effectSchema",
+      "description": "Verifies ACT-2 against REQ-2. Tests build a minimal scene (id, title, dialogue, objects) and check the optional visual.ambience field through parseWorldContent('scene', ...). No file system or clock is used.",
+      "acceptance_criteria": [
+        "Scene with valid visual.ambience parses ok and data.visual.ambience is returned.",
+        "Scene without visual parses ok.",
+        "Scene with an unknown ambience effect type is rejected at a path starting with 'visual.ambience.0'."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/tests/sceneVisualSchema.test.ts"
+        ],
+        "out_of_scope": [
+          "World visual tests (VER-1)",
+          "Source changes"
+        ],
+        "preserve": [
+          "Existing scene tests unchanged"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: unit tests only, in-memory fixtures.",
+        "Mandatory: assert exact path strings for rejections.",
+        "Mandatory: command runs in seconds."
+      ],
+      "dependencies": [
+        "ACT-2"
+      ],
+      "definition_of_done": [
+        "npx vitest run tests/sceneVisualSchema.test.ts passes in game/.",
+        "Existing tests/effectsSchema.test.ts and tests/lightingEffectsSchema.test.ts still pass when run separately.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-012.md`"
+      ],
+      "non_functional": [
+        "Tests are deterministic."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M88WZ7PZW0DXQ7M7QXJ5CXVT",
+      "matched_feature_id": "UNIT-002",
+      "links": [
+        "parent:01M88WZ7PZW0DXQ7M7QXJ5CXVT",
+        "trace:UNIT-002",
+        "artifact:.ai-dlc/units/UNIT-012.md"
+      ],
+      "depends_on": [
+        "01M88WZ7PZW0DXQ7M7QXJ5CXVT"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-012.md",
+      "artifact_id": "UNIT-012",
+      "steps": [
+        {
+          "file": "game/tests/sceneVisualSchema.test.ts",
+          "symbol": "new: sceneWithVisual, describe('sceneSchema visual override')",
+          "lines": "new",
+          "action": "Create the file with `import { describe, it, expect } from 'vitest';` and `import { parseWorldContent } from '../src/content/schema';`. Define `function baseScene(): Record<string, unknown>` returning { id: 'bedroom', title: 'Bedroom', dialogue: [], objects: [] }. Define `function sceneWithVisual(ambience: unknown[]): Record<string, unknown>` returning { ...baseScene(), visual: { ambience } }.",
+          "code": "const scene = sceneWithVisual([{ type: 'vignette', color: '#000000', alpha: 0.6 }]);",
+          "command": "cd game && npx vitest run tests/sceneVisualSchema.test.ts -t 'helpers'",
+          "expected": "The helpers return fresh objects each call."
+        },
+        {
+          "file": "game/tests/sceneVisualSchema.test.ts",
+          "symbol": "describe('sceneSchema visual override') -> it('accepts a scene with valid ambience')",
+          "lines": "new",
+          "action": "Add `it('accepts a scene with valid ambience', ...)`: parse sceneWithVisual([{ type: 'ambientLight', color: '#1b2b4a', alpha: 0.3 }]) with parseWorldContent('scene', ...); expect ok true and data.visual.ambience to have length 1 with type 'ambientLight'.",
+          "code": "expect(result).toMatchObject({ ok: true, data: { visual: { ambience: [{ type: 'ambientLight' }] } } })",
+          "command": "cd game && npx vitest run tests/sceneVisualSchema.test.ts -t 'valid ambience'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/tests/sceneVisualSchema.test.ts",
+          "symbol": "describe('sceneSchema visual override') -> it('accepts a scene without visual')",
+          "lines": "new",
+          "action": "Add `it('accepts a scene without visual', ...)`: parse baseScene() and expect ok true and data.visual to be undefined.",
+          "code": "expect(result.ok).toBe(true); if (result.ok) expect((result.data as any).visual).toBeUndefined();",
+          "command": "cd game && npx vitest run tests/sceneVisualSchema.test.ts -t 'without visual'",
+          "expected": "The test passes, proving visual is optional."
+        },
+        {
+          "file": "game/tests/sceneVisualSchema.test.ts",
+          "symbol": "describe('sceneSchema visual override') -> it('rejects an unknown ambience effect type')",
+          "lines": "new",
+          "action": "Add `it('rejects an unknown ambience effect type', ...)`: parse sceneWithVisual([{ type: 'unknownEffect' }]); expect ok false and errors.some(e => e.path.startsWith('visual.ambience.0')) to be true.",
+          "code": "expect(result.ok).toBe(false); if (!result.ok) expect(result.errors.some(e => e.path.startsWith('visual.ambience.0'))).toBe(true);",
+          "command": "cd game && npx vitest run tests/sceneVisualSchema.test.ts -t 'unknown ambience'",
+          "expected": "The test passes with an issue at visual.ambience.0.type or visual.ambience.0."
+        }
+      ]
+    },
+    {
+      "id": "01M88WZ7PZ8SRVGMF34D3XP4YH",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.1 visual profile schema unit tests",
+      "body": "Collects the passing results of the world and scene visual schema unit tests and the source-size and import-boundary guards that SG-1.1 must keep green. Evidence only; no code change.\n\n## Acceptance criteria\n- Visual profile world tests pass with the exact path assertions.\n- Scene visual override tests pass.\n- Source-size and import-boundary guards pass.\n\n\n## Scope\n- In scope: Test results for VER-1 and VER-2\n- Out of scope: Code changes\n- Preserve: Existing test results\n\n\n## Technical constraints\n- Mandatory: evidence lists commands and results only.\n\n\n## Dependencies\n- VER-1\n- VER-2\n\n\n## Definition of done\n- Each command in VER-1 and VER-2 is recorded with a pass result.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record that the visual profile schema unit tests and guards pass",
+      "description": "Collects the passing results of the world and scene visual schema unit tests and the source-size and import-boundary guards that SG-1.1 must keep green. Evidence only; no code change.",
+      "acceptance_criteria": [
+        "Visual profile world tests pass with the exact path assertions.",
+        "Scene visual override tests pass.",
+        "Source-size and import-boundary guards pass."
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results for VER-1 and VER-2"
+        ],
+        "out_of_scope": [
+          "Code changes"
+        ],
+        "preserve": [
+          "Existing test results"
+        ]
+      },
+      "technical_constraints": [
+        "Mandatory: evidence lists commands and results only."
+      ],
+      "dependencies": [
+        "VER-1",
+        "VER-2"
+      ],
+      "definition_of_done": [
+        "Each command in VER-1 and VER-2 is recorded with a pass result.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-012.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M88WZ7PZH7ABK4KJBE9ER464",
+      "links": [
+        "parent:01M88WZ7PZH7ABK4KJBE9ER464",
+        "artifact:.ai-dlc/evidence/EVD-012.md"
+      ],
+      "depends_on": [
+        "01M88WZ7PZH7ABK4KJBE9ER464",
+        "01M88WZ7PZ3J06A487ERSZ3MA8"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-012.md",
+      "artifact_id": "EVD-012"
+    }
+  ],
+  "created_at": "2026-11-25T08:25:49.029552+00:00",
+  "summary": "AI · 2 NEW · 6 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-ready@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
