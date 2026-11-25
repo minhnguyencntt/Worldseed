@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 import type { DialogueChoice, GameEvent, SceneDef, WorldDef } from '../state/types';
-import { parseWorldContent } from './schema';
+import { parseWorldContent, type WorldSpec } from './schema';
 
 // A world as loaded from disk: scenes are resolved from scenes/<id>.yaml into full definitions.
 export type LoadedWorld = Omit<WorldDef, 'scenes'> & { scenes: SceneDef[] };
@@ -21,22 +21,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function requireString(data: Record<string, unknown>, key: string, file: string): string {
-  const value = data[key];
-  if (typeof value !== 'string' || value === '') {
-    throw new Error(`${file} missing string field: ${key}`);
-  }
-  return value;
-}
-
-function requireStringArray(data: Record<string, unknown>, key: string, file: string): string[] {
-  const value = data[key];
-  if (!Array.isArray(value) || !value.every((item) => typeof item === 'string')) {
-    throw new Error(`${file} field must be a list of strings: ${key}`);
-  }
-  return value as string[];
-}
-
 /**
  * Loads a world directory: reads world.yaml and every scene it lists from scenes/<id>.yaml.
  * Throws when world.yaml is malformed or a listed scene file is missing or mismatched.
@@ -48,17 +32,18 @@ export function loadWorld(worldDir: string): LoadedWorld {
     throw new Error(`${worldFile} must be a YAML mapping`);
   }
 
-  if (!Array.isArray(raw.characters)) {
-    throw new Error('world.yaml field must be a list: characters');
+  const parsed = parseWorldContent('world', raw);
+  if (!parsed.ok) {
+    throw new Error(`world.yaml invalid: ${parsed.errors.map((e) => e.path + ': ' + e.message).join('; ')}`);
   }
-
+  const data = parsed.data as WorldSpec;
   const world: WorldDef = {
-    id: requireString(raw, 'id', 'world.yaml'),
-    title: requireString(raw, 'title', 'world.yaml'),
-    startScene: requireString(raw, 'startScene', 'world.yaml'),
-    scenes: requireStringArray(raw, 'scenes', 'world.yaml'),
-    characters: raw.characters as WorldDef['characters'],
-    flags: requireStringArray(raw, 'flags', 'world.yaml'),
+    id: data.id,
+    title: data.title,
+    startScene: data.startScene,
+    scenes: data.scenes,
+    characters: data.characters as WorldDef['characters'],
+    flags: data.flags,
   };
 
   const scenes: SceneDef[] = [];
@@ -68,7 +53,10 @@ export function loadWorld(worldDir: string): LoadedWorld {
     if (!isRecord(sceneRaw)) {
       throw new Error(`${relPath} must be a YAML mapping`);
     }
-    const id = requireString(sceneRaw, 'id', relPath);
+    const id = sceneRaw.id;
+    if (typeof id !== 'string' || id === '') {
+      throw new Error(`${relPath} missing string field: id`);
+    }
     if (id !== sceneId) {
       throw new Error(`${relPath} declares id ${id}, expected ${sceneId}`);
     }
