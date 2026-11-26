@@ -31,6 +31,9 @@ function renderFrames(frames: readonly Grid[], palette: readonly string[]) {
 
 export type ManifestEntry = AssetEntry;
 
+// Entry as built from an ArtSource: clips may be bare frame lists or parsed defs.
+type EntryInput = Omit<ManifestEntry, 'animations'> & { animations?: NonNullable<ArtSource['animations']> };
+
 export interface GeneratedFile {
   path: string;
   bytes: Uint8Array;
@@ -48,7 +51,7 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
   const entries: ManifestEntry[] = [];
 
   // Validates a built entry with parseAsset and throws a readable error on failure.
-  const accept = (entry: ManifestEntry): ManifestEntry => {
+  const accept = (entry: EntryInput): ManifestEntry => {
     const result = parseAsset(entry);
     if (!result.ok) {
       throw new Error(
@@ -56,13 +59,13 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
           result.errors.map((e) => `${e.path}: ${e.message}`).join('; '),
       );
     }
-    // A source with no clips must not grow an animations field. When clips are present,
-    // keep the parsed defs ({ frames, frameRate, repeat }) so callers can read clip.frames.
+    // A source with no clips must not grow an animations field.
     if (entry.animations === undefined) {
       const { animations: _animations, ...rest } = result.data;
       return rest;
     }
-    return result.data;
+    // The parse only validates the clips; keep the shape the source emitted (bare frame lists stay lists).
+    return { ...result.data, animations: entry.animations } as ManifestEntry;
   };
 
   for (const source of sources) {

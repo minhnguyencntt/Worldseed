@@ -8,6 +8,6 @@ export interface ArtSource {
   id: string;
   path: string;
   frames: Grid[];
-  animations?: Record<string, AnimationDef>;
+  animations?: Record<string, AnimationDef | number[]>;
   origin?: Origin;
 }
