@@ -7,6 +7,15 @@ const height = (f: Frame): number => f.length;
 const width = (f: Frame): number => (f[0] ? f[0].length : 0);
 const cell = (f: Frame, x: number, y: number): number => f[y][x];
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i);
+const gridsEqual = (a: Frame, b: Frame): boolean => {
+  if (height(a) !== height(b) || width(a) !== width(b)) return false;
+  for (let y = 0; y < height(a); y++) {
+    for (let x = 0; x < width(a); x++) {
+      if (cell(a, x, y) !== cell(b, x, y)) return false;
+    }
+  }
+  return true;
+};
 
 describe('boy walk-left frames', () => {
   const frames = BOY_WALK_FRAMES['walk-left'] as Frame[];
@@ -36,5 +45,43 @@ describe('boy walk-left frames', () => {
     const w = width(f0);
     const diff = BOY_ARM_ROWS.some((y) => range(w).some((x) => cell(f0, x, y) !== cell(f2, x, y)));
     expect(diff).toBe(true);
+  });
+});
+
+describe('boy walk-right frames', () => {
+  const left = BOY_WALK_FRAMES['walk-left'] as Frame[];
+  const right = BOY_WALK_FRAMES['walk-right'] as Frame[];
+
+  it('boy walk-right: frame n mirrors walk-left frame n', () => {
+    // Given walk-right and walk-left, When each frame n is compared cell by cell mirrored across the width,
+    // Then every cell of right[n] at (x, y) equals left[n] at (width - 1 - x, y).
+    expect(right).toHaveLength(4);
+    for (let n = 0; n < 4; n++) {
+      const h = height(left[n]);
+      const w = width(left[n]);
+      expect(height(right[n])).toBe(h);
+      expect(width(right[n])).toBe(w);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          expect(cell(right[n], x, y)).toBe(cell(left[n], w - 1 - x, y));
+        }
+      }
+    }
+  });
+});
+
+describe('boy walk frames per facing', () => {
+  const F = BOY_WALK_FRAMES as Record<'walk-left' | 'walk-right', Frame[]>;
+
+  it('boy walk frames: pairwise distinct per facing', () => {
+    // Given the four frames of each facing, When every pair i < j is compared,
+    // Then the two grids differ in at least one cell.
+    for (const facing of ['walk-left', 'walk-right'] as const) {
+      for (let i = 0; i < 4; i++) {
+        for (let j = i + 1; j < 4; j++) {
+          expect(gridsEqual(F[facing][i], F[facing][j])).toBe(false);
+        }
+      }
+    }
   });
 });
