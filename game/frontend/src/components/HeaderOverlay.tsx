@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import { surfaceColors, themePairs } from '../theme';
 import { HEADER_TEXT_MIN_PX } from './canvasRect';
+import { deriveSuggestState } from '../lib/suggestButtonState';
 
 export interface HeaderOverlayProps {
   onSuggest?: () => void;
@@ -64,6 +65,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
   const error = useUiStore((s) => s.roundError);
   const loadRound = useUiStore((s) => s.loadRound);
   const openModal = useUiStore((s) => s.openModal);
+  const suggest = deriveSuggestState(round ?? null);
 
   const handleSuggest = () => {
     openModal('contribution');
@@ -108,12 +110,17 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
         variant="gold"
         ref={suggestRef}
         className="shrink-0 whitespace-nowrap"
+        disabled={!suggest.enabled}
         aria-label="Suggest what happens next"
+        aria-describedby={suggest.enabled ? undefined : 'suggest-reason'}
         onClick={handleSuggest}
         style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontSize: HEADER_TEXT_MIN_PX }}
       >
         Suggest what happens next
       </Button>
+      {!suggest.enabled && (
+        <p id="suggest-reason" className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{suggest.reason}</p>
+      )}
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
         <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound}>
           {soundEnabled ? <Volume2 aria-hidden="true" className="h-4 w-4" /> : <VolumeX aria-hidden="true" className="h-4 w-4" />}
