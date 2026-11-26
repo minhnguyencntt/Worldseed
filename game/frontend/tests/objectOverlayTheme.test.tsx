@@ -81,6 +81,23 @@ describe('ObjectOverlay label and action buttons use theme tokens', () => {
     expect(button.style.backgroundColor).toBe('var(--theme-accent)');
   });
 
+  it('outline: the overlay sets no outlineColor to var(--theme-focus)', () => {
+    // REQ-SG15-4: no outline colour in ObjectOverlay refers to the undefined --theme-focus variable.
+    // Given the desk object is focused and the overlay is rendered,
+    // when every element in the overlay is read for inline outlineColor,
+    // then none of them is var(--theme-focus), and no style attribute mentions --theme-focus.
+    const { container } = render(<ObjectOverlay />);
+    act(() => {
+      useGameStore.getState().setFocusedObject(DESK_ID);
+    });
+
+    const elements = [container, ...Array.from(container.querySelectorAll<HTMLElement>('*'))];
+    for (const el of elements) {
+      expect(el.style.outlineColor, `outlineColor on <${el.tagName.toLowerCase()}>`).not.toBe('var(--theme-focus)');
+      expect(el.getAttribute('style') ?? '', `theme-focus in <${el.tagName.toLowerCase()}> style`).not.toContain('--theme-focus');
+    }
+  });
+
   it('no colour literal and contrast', () => {
     // Given the desk object is focused and the overlay is rendered,
     // when every element in the overlay is read,

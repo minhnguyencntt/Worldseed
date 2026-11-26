@@ -52,6 +52,40 @@ function tokenNameFor(cssVar: string): string {
   return name === 'surface' ? 'background' : name;
 }
 
+// REQ-SG15-4: no outline colour in StoryPanel refers to the undefined --theme-focus variable.
+describe('StoryPanel focus outline uses no undefined theme variable', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('outline: the root panel does not set outlineColor to var(--theme-focus)', () => {
+    // Given the store's active node is the fixture node,
+    // when StoryPanel renders,
+    // then the root element's inline outlineColor is not var(--theme-focus)
+    // and its style attribute does not mention --theme-focus.
+    seed();
+    const { container } = render(<StoryPanel />);
+
+    const panel = container.firstElementChild as HTMLElement;
+    expect(panel.style.outlineColor).not.toBe('var(--theme-focus)');
+    expect(panel.getAttribute('style') ?? '').not.toContain('--theme-focus');
+  });
+
+  it('outline: no element in StoryPanel sets outlineColor to var(--theme-focus)', () => {
+    // Given StoryPanel rendered with the fixture node,
+    // when every element in the container is read for inline outlineColor,
+    // then none of them is var(--theme-focus).
+    seed();
+    const { container } = render(<StoryPanel />);
+
+    const elements = [container, ...Array.from(container.querySelectorAll<HTMLElement>('*'))];
+    for (const el of elements) {
+      expect(el.style.outlineColor, `outlineColor on <${el.tagName.toLowerCase()}>`).not.toBe('var(--theme-focus)');
+      expect(el.getAttribute('style') ?? '', `theme-focus in <${el.tagName.toLowerCase()}> style`).not.toContain('--theme-focus');
+    }
+  });
+});
+
 describe('StoryPanel renders narration and choices with theme tokens', () => {
   afterEach(() => {
     cleanup();
