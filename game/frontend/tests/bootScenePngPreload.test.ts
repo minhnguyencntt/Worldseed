@@ -101,13 +101,14 @@ describe('BootScene PNG preload', () => {
     characters.play(boy!.id, 'interact');
 
     expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:idle');
-    expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:walk');
+    expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:walk-left');
     expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:interact');
 
     const configs = create.mock.calls.map((call) => call[0] as { key: string; frames: unknown[]; repeat: number });
     const byKey = Object.fromEntries(configs.map((c) => [c.key, c]));
     expect(byKey['character:boy-sheet:idle'].frames).toHaveLength(2);
-    expect(byKey['character:boy-sheet:walk'].frames).toHaveLength(6);
+    // walk-left is the four-frame clip the boy sheet defines for walking (UNIT-221).
+    expect(byKey['character:boy-sheet:walk-left'].frames).toHaveLength(4);
     expect(byKey['character:boy-sheet:interact'].frames).toHaveLength(3);
     expect(byKey['character:boy-sheet:interact'].repeat).toBe(0);
   });
