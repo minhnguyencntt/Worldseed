@@ -1,10 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import {
   ARRIVE_DISTANCE_PX,
   ARRIVAL_PX,
   WALK_SPEED_PX_PER_S,
   chooseWalkAnimation,
+  createBoyWalkController,
   stepTowards,
 } from '../src/phaser/boyWalk';
 
@@ -134,5 +135,33 @@ describe('stepTowards walk speed and overshoot', () => {
     // When stepTowards is called, Then the result is the target itself, not past it.
     expect(stepTowards(59, 60, 1000)).toBe(60);
     expect(stepTowards(0, 10, 1000)).toBe(10);
+  });
+});
+
+describe('createBoyWalkController arrival reporting', () => {
+  it('arrival reported once: onArrive fires exactly once when the boy reaches the target within 4 px', () => {
+    // Given a controller starting at x 0 with an onArrive spy,
+    // When the target is set to 10 and update(1000) runs repeatedly past arrival,
+    // Then onArrive has been called exactly once.
+    const spy = vi.fn();
+    const c = createBoyWalkController(0, spy);
+    c.setTarget(10);
+    for (let i = 0; i < 5; i++) c.update(1000);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('replaced target never reports: the abandoned target 100 never triggers onArrive', () => {
+    // Given a controller at x 0 with an onArrive spy and a target of 100 that is replaced by 0,
+    // When update runs after the target changes to 0 and then settles,
+    // Then onArrive is called exactly once, and the boy stands at x 0 (not 100).
+    const spy = vi.fn();
+    const c = createBoyWalkController(0, spy);
+    c.setTarget(100);
+    c.update(100);
+    c.setTarget(0);
+    let x = 0;
+    for (let i = 0; i < 3; i++) x = c.update(1000);
+    expect(x).toBe(0);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });
