@@ -1,6 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { createInputLayer, type InputPlugin, type WalkDriver } from '../src/phaser/input';
+
+// Mock the event bus at its boundary so the test can see every emit the click path makes.
+const emitMock = vi.hoisted(() => vi.fn());
+vi.mock('../src/phaser/events', () => ({
+  phaserToReact: { emit: emitMock, on: vi.fn(), off: vi.fn(), clear: vi.fn() },
+}));
 
 // Fake SceneObject: only the members input.ts touches. onInteract keeps the handler so the test
 // can click the object the way Phaser would.
@@ -100,6 +106,35 @@ describe('input layer walk on object click', () => {
       walk.arriveAtTarget();
       expect(arrivedIds).not.toContain('A');
       expect(arrivedIds).toEqual(['B']);
+    } finally {
+      layer.destroy();
+    }
+  });
+});
+
+describe('input layer walk on object click at position.x 120', () => {
+  beforeEach(() => {
+    emitMock.mockClear();
+  });
+
+  it('click at position.x 120 sets the walk target to 120, starts the walk once, and never emits objectClick', () => {
+    // Given one object at position.x 120 and a walk driver whose setTarget and start are spies
+    const obj = fakeObject('A', 120);
+    const walk: WalkDriver = { setTarget: vi.fn(), start: vi.fn() };
+    const layer = createInputLayer(
+      fakeInput(),
+      [obj] as unknown as SceneObject[],
+      { scrollX: 0, scrollY: 0 },
+      walk,
+    );
+    try {
+      // When the pointer clicks the object
+      obj.click();
+
+      // Then the walk target is set to 120, the walk starts once, and no objectClick is emitted
+      expect(walk.setTarget).toHaveBeenCalledWith(120);
+      expect(walk.start).toHaveBeenCalledTimes(1);
+      expect(emitMock).not.toHaveBeenCalledWith('objectClick', expect.anything());
     } finally {
       layer.destroy();
     }
