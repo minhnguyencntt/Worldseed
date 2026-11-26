@@ -11,6 +11,7 @@ import { createPreloader, FALLBACK_KEY, type Preloader } from './preload';
 import { createInputLayer, type InputLayer, type WalkDriver } from './input';
 import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
+import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController } from './boyWalkController';
 
 export { FALLBACK_KEY };
@@ -30,6 +31,8 @@ export class BootScene extends Phaser.Scene {
   private walking = false;
   private boyX = 0;
   private readonly boyWalk = createBoyWalkController();
+  private onBoyPreloadComplete: (() => void) | null = null;
+  private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
   private readonly walkDriver: WalkDriver = {
     select: (id, bounds) => {
       this.pendingTargetId = id;
@@ -67,11 +70,18 @@ export class BootScene extends Phaser.Scene {
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
     this.boyX = scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0;
     this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver);
-    this.characters = createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer);
+    this.characters = this.spawnCharacters(resolve);
+    this.startBoyIdleAfterPreload();
     this.transitions = createTransitions(this);
     this.onStateChange();
     playSceneTransition(createPhaserEffectContext(this, resolve), scene);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (this.onBoyPreloadComplete) {
+        const loader = this.load;
+        if (loader && typeof loader.off === 'function') loader.off('complete', this.onBoyPreloadComplete);
+        this.onBoyPreloadComplete = null;
+      }
+      this.boySheetBuilt = null;
       this.tweens.killAll();
       this.walking = false;
       this.pendingTargetId = null;
@@ -101,6 +111,72 @@ export class BootScene extends Phaser.Scene {
     if (arrivedId === null) return;
     this.walking = false;
     this.onBoyArrive(arrivedId);
+  }
+
+  // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.
+  private spawnCharacters(resolve: (id: string) => string): Characters {
+    this.boySheetBuilt = null;
+    const factory = this.add;
+    const original = factory?.sprite;
+    if (!factory || typeof original !== 'function') {
+      return createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer!);
+    }
+    const bound = original.bind(factory);
+    const restore: Array<{ sprite: Phaser.GameObjects.Sprite; play: Phaser.GameObjects.Sprite['play'] }> = [];
+    factory.sprite = (x: number, y: number, key: string | Phaser.Textures.Texture, frame?: string | number) => {
+      const sprite = bound(x, y, key, frame);
+      const textureKey = typeof key === 'string' ? key : key.key;
+      if (textureKey !== BOY_SHEET_TEXTURE || typeof sprite?.play !== 'function') return sprite;
+      const play = sprite.play.bind(sprite);
+      sprite.play = (() => sprite) as Phaser.GameObjects.Sprite['play'];
+      restore.push({ sprite, play });
+      this.boySheetBuilt = sprite;
+      return sprite;
+    };
+    try {
+      return createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer!);
+    } finally {
+      factory.sprite = original;
+      for (let i = 0; i < restore.length; i++) restore[i].sprite.play = restore[i].play;
+    }
+  }
+
+  private startBoyIdleAfterPreload(): void {
+    const loader = this.load;
+    if (loader && typeof loader.isLoading === 'function' && loader.isLoading() && typeof loader.once === 'function') {
+      const onComplete = (): void => {
+        this.onBoyPreloadComplete = null;
+        this.playBoyIdleLoop();
+      };
+      this.onBoyPreloadComplete = onComplete;
+      loader.once('complete', onComplete);
+      return;
+    }
+    this.playBoyIdleLoop();
+  }
+
+  private playBoyIdleLoop(): void {
+    const boySprite = this.boySheetSprite();
+    if (!boySprite) return;
+    boySprite.play({ key: 'idle', repeat: -1 });
+  }
+
+  private boySheetSprite(): Phaser.GameObjects.Sprite | undefined {
+    const sprites = this.characters?.sprites ?? [];
+    if (this.boySheetBuilt && sprites.includes(this.boySheetBuilt)) return this.boySheetBuilt;
+    for (let i = 0; i < sprites.length; i++) {
+      const boySprite = sprites[i];
+      if (boySprite?.texture?.key === BOY_SHEET_TEXTURE) return boySprite;
+    }
+    const specs = scene.characters ?? [];
+    for (let i = 0; i < specs.length && i < sprites.length; i++) {
+      if (specs[i]?.animations?.idle?.asset !== BOY_SHEET_TEXTURE) continue;
+      const boySprite = sprites[i];
+      const textureKey = boySprite?.texture?.key;
+      if (textureKey != null && textureKey !== BOY_SHEET_TEXTURE) continue;
+      return boySprite;
+    }
+    return undefined;
   }
 
   // Arrival: report the clicked object once with its id and bounds, then play interact.
