@@ -42,6 +42,7 @@ export function createPhaserRenderContext(
         onClick: (cb) => {
           clickCb = cb;
         },
+        getBounds: () => image.getBounds(),
         destroy: () => {
           image.destroy();
           label.destroy();

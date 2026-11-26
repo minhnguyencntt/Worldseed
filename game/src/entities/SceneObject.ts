@@ -60,6 +60,11 @@ export class SceneObject {
     return this.focused;
   }
 
+  // World-space rectangle of the drawn sprite; the input layer converts it to canvas coordinates.
+  getBounds(): { x: number; y: number; width: number; height: number } {
+    return this.handle.getBounds();
+  }
+
   // Keyboard focus: only a visible object can take focus; it shows the same highlight and label as hover.
   focus(): void {
     if (!this.visible) return;

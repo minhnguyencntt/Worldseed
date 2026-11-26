@@ -45,7 +45,7 @@ export class BootScene extends Phaser.Scene {
     this.unsubscribe = useGameStore.subscribe(() => this.onStateChange());
     const resolve = (id: string): string => this.resolveKey(id);
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
-    this.inputLayer = createInputLayer(this.input, this.build.objects);
+    this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main);
     this.characters = createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer);
     this.transitions = createTransitions(this);
     this.onStateChange();

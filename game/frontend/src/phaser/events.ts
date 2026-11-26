@@ -11,7 +11,7 @@ export interface ObjectBounds {
 }
 
 export interface PhaserToReactEvents {
-  objectHover: { id: string; bounds: ObjectBounds };
+  objectHover: { id: string | null; bounds: ObjectBounds };
   objectClick: { id: string; bounds: ObjectBounds };
   characterClick: { id: string };
   sceneReady: { sceneId: string };

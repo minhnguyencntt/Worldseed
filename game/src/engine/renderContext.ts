@@ -7,6 +7,8 @@ export interface RenderHandle {
   setLabelVisible(on: boolean): void;
   onHover(cb: (over: boolean) => void): void;
   onClick(cb: () => void): void;
+  // World-space rectangle of the drawn object, as the render backend measures it.
+  getBounds(): { x: number; y: number; width: number; height: number };
 }
 export interface RenderSpriteSpec {
   key: string;
