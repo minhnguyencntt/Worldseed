@@ -1,0 +1,519 @@
+{
+  "intent_id": "01M8C00FCAHJM8WN5VXZEHFF7D",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8C01QXG89T7HSQ4S57BDPFF",
+      "kind": "intent",
+      "title": "SG-5.3 · Show the list and empty state in the sheet",
+      "body": "Context: SG-5 loads the player's past suggestions once (SG-5.1 hook with loading, list, empty and error; SG-5.2 error with Retry). The sheet still needs to render the list and empty states it receives from useContributionHistory. Desired behaviour: when the history status is list, the sheet renders each contribution's prompt and created_at; when the status is empty, it renders the empty-state message HISTORY_EMPTY from game/frontend/src/components/contribution/messages.ts. Why: the player must see their own past suggestions for the open round, or be told there are none. Only the sheet's presentation changes; the hook, the /api/v1 routes and the contribution file format are untouched.\n\n## Acceptance criteria\n- Given a successful listMine response with at least one contribution, when the history settles, then the sheet shows each contribution's prompt and its created_at.\n- Given a successful listMine response with no contributions, when the history settles, then the sheet shows the HISTORY_EMPTY message from contribution/messages.ts and no list item.\n- Given the list or empty state is shown, when the history has settled, then the loading text is not shown.\n\n\n## Scope\n- In scope: ContributionSheet renders the list state rows (prompt and created_at)\n- In scope: ContributionSheet renders the empty state message from messages.ts\n- In scope: Vitest unit tests for both states\n- Out of scope: Retry and error branch (SG-5.2, done)\n- Out of scope: Hook request logic (SG-5.1, done)\n- Out of scope: Backend and /api/v1 routes\n- Out of scope: Contribution file format\n- Preserve: useContributionHistory request-once behaviour\n- Preserve: Error branch with Retry\n- Preserve: Send and Close buttons and the submit path\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest for the UI; no Go change, no e2e or browser checks.\n- Text and colours come from messages.ts and theme tokens (COLOR_TOKENS); no literal hex.\n\n\n## Dependencies\n- SG-5.1 useContributionHistory (done)\n- SG-5.2 error state and retry (done)\n\n\n## Definition of done\n- Both requirements have an Act and a Verify unit that pass.\n- Evidence ticket records the Vitest results for both states.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The suggestion sheet shows the player's past prompts with created_at, or the empty-state message, once the history request settles.",
+      "description": "Context: SG-5 loads the player's past suggestions once (SG-5.1 hook with loading, list, empty and error; SG-5.2 error with Retry). The sheet still needs to render the list and empty states it receives from useContributionHistory. Desired behaviour: when the history status is list, the sheet renders each contribution's prompt and created_at; when the status is empty, it renders the empty-state message HISTORY_EMPTY from game/frontend/src/components/contribution/messages.ts. Why: the player must see their own past suggestions for the open round, or be told there are none. Only the sheet's presentation changes; the hook, the /api/v1 routes and the contribution file format are untouched.",
+      "acceptance_criteria": [
+        "Given a successful listMine response with at least one contribution, when the history settles, then the sheet shows each contribution's prompt and its created_at.",
+        "Given a successful listMine response with no contributions, when the history settles, then the sheet shows the HISTORY_EMPTY message from contribution/messages.ts and no list item.",
+        "Given the list or empty state is shown, when the history has settled, then the loading text is not shown."
+      ],
+      "scope": {
+        "in_scope": [
+          "ContributionSheet renders the list state rows (prompt and created_at)",
+          "ContributionSheet renders the empty state message from messages.ts",
+          "Vitest unit tests for both states"
+        ],
+        "out_of_scope": [
+          "Retry and error branch (SG-5.2, done)",
+          "Hook request logic (SG-5.1, done)",
+          "Backend and /api/v1 routes",
+          "Contribution file format"
+        ],
+        "preserve": [
+          "useContributionHistory request-once behaviour",
+          "Error branch with Retry",
+          "Send and Close buttons and the submit path"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest for the UI; no Go change, no e2e or browser checks.",
+        "Text and colours come from messages.ts and theme tokens (COLOR_TOKENS); no literal hex."
+      ],
+      "dependencies": [
+        "SG-5.1 useContributionHistory (done)",
+        "SG-5.2 error state and retry (done)"
+      ],
+      "definition_of_done": [
+        "Both requirements have an Act and a Verify unit that pass.",
+        "Evidence ticket records the Vitest results for both states.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-057.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BVP58MJXF08E4QACK8WP2Y",
+      "links": [
+        "trace:01M8BVP58MJXF08E4QACK8WP2Y",
+        "artifact:.ai-dlc/intent/INT-057.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-057.md",
+      "artifact_id": "INT-057"
+    },
+    {
+      "id": "01M8C01QXGZ5FZ7C19D7F229SH",
+      "kind": "requirement",
+      "title": "REQ-SG5.3-1 · The list state renders each contribution's prompt and created_at",
+      "body": "Context: the history hook reports a list state with the player's contributions for the round. Desired: each contribution appears as one row showing its prompt and created_at, in the order the hook returns them. Why: the player can review what they already suggested.\n\n## Acceptance criteria\n- Given a list state with two contributions, when the sheet renders, then two rows appear, each showing that contribution's prompt.\n- Given a list state, when the sheet renders, then each row shows that contribution's created_at value.\n\n\n## Scope\n- In scope: List rows in ContributionSheet\n- Out of scope: Empty and error states\n- Out of scope: Retry\n- Preserve: Round name and time left in the sheet header\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only (Vitest).\n\n\n## Dependencies\n- INT-SG5.3\n\n\n## Definition of done\n- Act and Verify for this requirement pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A player with past suggestions sees each prompt and when it was created.",
+      "description": "Context: the history hook reports a list state with the player's contributions for the round. Desired: each contribution appears as one row showing its prompt and created_at, in the order the hook returns them. Why: the player can review what they already suggested.",
+      "acceptance_criteria": [
+        "Given a list state with two contributions, when the sheet renders, then two rows appear, each showing that contribution's prompt.",
+        "Given a list state, when the sheet renders, then each row shows that contribution's created_at value."
+      ],
+      "scope": {
+        "in_scope": [
+          "List rows in ContributionSheet"
+        ],
+        "out_of_scope": [
+          "Empty and error states",
+          "Retry"
+        ],
+        "preserve": [
+          "Round name and time left in the sheet header"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only (Vitest)."
+      ],
+      "dependencies": [
+        "INT-SG5.3"
+      ],
+      "definition_of_done": [
+        "Act and Verify for this requirement pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-094.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8C01QXG89T7HSQ4S57BDPFF",
+      "matched_feature_id": "01M8B2RAEKPDE9V8FJ6QH7S9NY",
+      "links": [
+        "parent:01M8C01QXG89T7HSQ4S57BDPFF",
+        "trace:01M8B2RAEKPDE9V8FJ6QH7S9NY",
+        "artifact:.ai-dlc/requirements/REQ-094.md"
+      ],
+      "depends_on": [
+        "01M8C01QXG89T7HSQ4S57BDPFF"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-094.md",
+      "artifact_id": "REQ-094"
+    },
+    {
+      "id": "01M8C01QXG4YDK4TV1MGC54356",
+      "kind": "requirement",
+      "title": "REQ-SG5.3-2 · The empty state renders the HISTORY_EMPTY message from messages.ts",
+      "body": "Context: a successful history response with no contributions gives the empty status. Desired: the sheet shows the HISTORY_EMPTY text from contribution/messages.ts and no rows. Why: the player is told the list is empty instead of seeing a blank area.\n\n## Acceptance criteria\n- Given an empty status, when the sheet renders, then the text equals HISTORY_EMPTY from contribution/messages.ts.\n- Given an empty status, when the sheet renders, then no list item is rendered.\n\n\n## Scope\n- In scope: Empty state message in ContributionSheet\n- Out of scope: List rows\n- Out of scope: Error and Retry\n- Preserve: Send and Close buttons\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Message text must come from messages.ts, not a literal in the sheet.\n- Unit tests only (Vitest).\n\n\n## Dependencies\n- INT-SG5.3\n\n\n## Definition of done\n- Act and Verify for this requirement pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A player with no past suggestions sees the empty-state message from messages.ts.",
+      "description": "Context: a successful history response with no contributions gives the empty status. Desired: the sheet shows the HISTORY_EMPTY text from contribution/messages.ts and no rows. Why: the player is told the list is empty instead of seeing a blank area.",
+      "acceptance_criteria": [
+        "Given an empty status, when the sheet renders, then the text equals HISTORY_EMPTY from contribution/messages.ts.",
+        "Given an empty status, when the sheet renders, then no list item is rendered."
+      ],
+      "scope": {
+        "in_scope": [
+          "Empty state message in ContributionSheet"
+        ],
+        "out_of_scope": [
+          "List rows",
+          "Error and Retry"
+        ],
+        "preserve": [
+          "Send and Close buttons"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Message text must come from messages.ts, not a literal in the sheet.",
+        "Unit tests only (Vitest)."
+      ],
+      "dependencies": [
+        "INT-SG5.3"
+      ],
+      "definition_of_done": [
+        "Act and Verify for this requirement pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-095.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8C01QXG89T7HSQ4S57BDPFF",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8C01QXG89T7HSQ4S57BDPFF",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-095.md"
+      ],
+      "depends_on": [
+        "01M8C01QXG89T7HSQ4S57BDPFF"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-095.md",
+      "artifact_id": "REQ-095"
+    },
+    {
+      "id": "01M8C01QXG6VM3YRG8DCT61XFM",
+      "kind": "unit",
+      "title": "Act: ContributionSheet renders history list rows with prompt and created_at",
+      "body": "Implements REQ-SG5.3-1. Today the sheet does not render the list status rows, so a player with past suggestions sees no prompts. The Act reads ContributionSheet.tsx and the useContributionHistory return value first, then renders one row per contribution in the list state, using the prompt and created_at fields of the Contribution type in api/client.ts. Change limited to product code; no test files.\n\n## Acceptance criteria\n- Given the list status with two contributions, when the sheet renders, then two list items each contain that contribution's prompt.\n- Given the list status, when the sheet renders, then each list item contains the contribution's created_at value.\n\n\n## Scope\n- In scope: List branch in ContributionSheet.tsx\n- Out of scope: Empty branch\n- Out of scope: Error branch\n- Out of scope: Hook internals\n- Out of scope: Tests\n- Preserve: Send, Close, title, round name and countdown rendering\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Use COLOR_TOKENS for text colour; no literal hex.\n- Field names come from the Contribution type in api/client.ts.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Dependencies\n- REQ-SG5.3-1\n\n\n## Definition of done\n- ContributionSheet renders a list item per contribution with prompt and created_at in the list status.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the list-state rows to the sheet so each contribution shows its prompt and created_at.",
+      "description": "Implements REQ-SG5.3-1. Today the sheet does not render the list status rows, so a player with past suggestions sees no prompts. The Act reads ContributionSheet.tsx and the useContributionHistory return value first, then renders one row per contribution in the list state, using the prompt and created_at fields of the Contribution type in api/client.ts. Change limited to product code; no test files.",
+      "acceptance_criteria": [
+        "Given the list status with two contributions, when the sheet renders, then two list items each contain that contribution's prompt.",
+        "Given the list status, when the sheet renders, then each list item contains the contribution's created_at value."
+      ],
+      "scope": {
+        "in_scope": [
+          "List branch in ContributionSheet.tsx"
+        ],
+        "out_of_scope": [
+          "Empty branch",
+          "Error branch",
+          "Hook internals",
+          "Tests"
+        ],
+        "preserve": [
+          "Send, Close, title, round name and countdown rendering"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Use COLOR_TOKENS for text colour; no literal hex.",
+        "Field names come from the Contribution type in api/client.ts.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG5.3-1"
+      ],
+      "definition_of_done": [
+        "ContributionSheet renders a list item per contribution with prompt and created_at in the list status.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-192.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8C01QXGZ5FZ7C19D7F229SH",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C01QXGZ5FZ7C19D7F229SH",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-192.md"
+      ],
+      "depends_on": [
+        "01M8C01QXGZ5FZ7C19D7F229SH"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-192.md",
+      "artifact_id": "UNIT-192",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "history section: insert the list branch after the loading branch and before the error branch",
+          "action": "Read the history status returned by useContributionHistory. When status is 'list', render a <ul> whose <li> items map over the contributions array in order. Each <li> holds the prompt text in a <p> and created_at in a <time> element with dateTime set to created_at. Use the key contribution.id.",
+          "code": "before: (no list branch for status 'list')\nafter: {status === 'list' && (<ul>{contributions.map((c) => (<li key={c.id}><p>{c.prompt}</p><time dateTime={c.created_at}>{c.created_at}</time></li>))}</ul>)}",
+          "expected": "With status 'list' and two contributions, two <li> elements render, each with the prompt and created_at text."
+        }
+      ]
+    },
+    {
+      "id": "01M8C01QXG6M9BSDC4CQ5WPVS6",
+      "kind": "unit",
+      "title": "Act: ContributionSheet renders the HISTORY_EMPTY message for the empty status",
+      "body": "Implements REQ-SG5.3-2. The sheet does not yet show the HISTORY_EMPTY text in the empty status. The Act reads ContributionSheet.tsx and messages.ts, then renders HISTORY_EMPTY in the empty branch with no list items. Product code only.\n\n## Acceptance criteria\n- Given the empty status, when the sheet renders, then the text HISTORY_EMPTY appears.\n- Given the empty status, when the sheet renders, then no list item is rendered.\n\n\n## Scope\n- In scope: Empty branch in ContributionSheet.tsx\n- Out of scope: List rows\n- Out of scope: Error and Retry\n- Out of scope: messages.ts wording changes\n- Preserve: List branch from ACT-SG5.3-1\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Import the message from contribution/messages.ts; no literal text.\n- Use COLOR_TOKENS for text colour; no literal hex.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Dependencies\n- REQ-SG5.3-2\n\n\n## Definition of done\n- ContributionSheet shows HISTORY_EMPTY and no list when the status is empty.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Show the empty-state message from messages.ts when the history is empty.",
+      "description": "Implements REQ-SG5.3-2. The sheet does not yet show the HISTORY_EMPTY text in the empty status. The Act reads ContributionSheet.tsx and messages.ts, then renders HISTORY_EMPTY in the empty branch with no list items. Product code only.",
+      "acceptance_criteria": [
+        "Given the empty status, when the sheet renders, then the text HISTORY_EMPTY appears.",
+        "Given the empty status, when the sheet renders, then no list item is rendered."
+      ],
+      "scope": {
+        "in_scope": [
+          "Empty branch in ContributionSheet.tsx"
+        ],
+        "out_of_scope": [
+          "List rows",
+          "Error and Retry",
+          "messages.ts wording changes"
+        ],
+        "preserve": [
+          "List branch from ACT-SG5.3-1"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Import the message from contribution/messages.ts; no literal text.",
+        "Use COLOR_TOKENS for text colour; no literal hex.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG5.3-2"
+      ],
+      "definition_of_done": [
+        "ContributionSheet shows HISTORY_EMPTY and no list when the status is empty.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-193.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8C01QXG4YDK4TV1MGC54356",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C01QXG4YDK4TV1MGC54356",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-193.md"
+      ],
+      "depends_on": [
+        "01M8C01QXG4YDK4TV1MGC54356"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-193.md",
+      "artifact_id": "UNIT-193",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "history section: insert the empty branch after the list branch",
+          "action": "Import HISTORY_EMPTY from './contribution/messages'. When the history status is 'empty', render a <p> whose text is HISTORY_EMPTY, and render no <ul>.",
+          "code": "before: (no empty branch)\nafter: {status === 'empty' && <p>{HISTORY_EMPTY}</p>}",
+          "expected": "With status 'empty', the paragraph text equals HISTORY_EMPTY and no list item is rendered."
+        }
+      ]
+    },
+    {
+      "id": "01M8C01QXG86W5AWYNPAN193AN",
+      "kind": "unit",
+      "title": "Verify: the sheet list state shows each prompt and created_at",
+      "body": "Proves ACT-SG5.3-1 with a unit test. listMine is mocked, so no network or backend runs. Written from REQ-SG5.3-1.\n\n## Acceptance criteria\n- Given listMine resolves two contributions, when the sheet settles, then both prompts and both created_at values are in the document.\n- Given the list state, when the test runs, then no loading text is present.\n\n\n## Scope\n- In scope: New Vitest test file for the sheet list state\n- Out of scope: Empty and error state tests\n- Out of scope: Backend tests\n- Preserve: Existing contribution tests\n\n\n## Technical constraints\n- Mock listMine and the network; no real server, browser or Playwright.\n- Use contributionFixture from game/frontend/tests/fixtures/api.ts; it mirrors the Contribution contract in api/client.ts.\n- Unit tests only (Vitest).\n- New file: `game/frontend/tests/contributionHistoryList.test.tsx`\n\n\n## Dependencies\n- ACT-SG5.3-1\n\n\n## Definition of done\n- The new test passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Vitest test proving the list rows render prompt and created_at for each contribution.",
+      "description": "Proves ACT-SG5.3-1 with a unit test. listMine is mocked, so no network or backend runs. Written from REQ-SG5.3-1.",
+      "acceptance_criteria": [
+        "Given listMine resolves two contributions, when the sheet settles, then both prompts and both created_at values are in the document.",
+        "Given the list state, when the test runs, then no loading text is present."
+      ],
+      "scope": {
+        "in_scope": [
+          "New Vitest test file for the sheet list state"
+        ],
+        "out_of_scope": [
+          "Empty and error state tests",
+          "Backend tests"
+        ],
+        "preserve": [
+          "Existing contribution tests"
+        ]
+      },
+      "technical_constraints": [
+        "Mock listMine and the network; no real server, browser or Playwright.",
+        "Use contributionFixture from game/frontend/tests/fixtures/api.ts; it mirrors the Contribution contract in api/client.ts.",
+        "Unit tests only (Vitest).",
+        "New file: `game/frontend/tests/contributionHistoryList.test.tsx`"
+      ],
+      "dependencies": [
+        "ACT-SG5.3-1"
+      ],
+      "definition_of_done": [
+        "The new test passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-194.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C01QXG6VM3YRG8DCT61XFM",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C01QXG6VM3YRG8DCT61XFM",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-194.md"
+      ],
+      "depends_on": [
+        "01M8C01QXG6VM3YRG8DCT61XFM"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-194.md",
+      "artifact_id": "UNIT-194",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionHistoryList.test.tsx",
+          "symbol": "new: describe('contribution history list')",
+          "lines": "new",
+          "action": "Create the file. Mock '../src/api/client' so listMine resolves two items built from contributionFixture with distinct prompts and created_at values. Render ContributionSheet with uiStore modal set to 'contribution' and a round set. Wait for the list to settle.",
+          "code": "vi.mock('../src/api/client', () => ({ listMine: vi.fn().mockResolvedValue([fx1, fx2]) }))",
+          "command": "cd game/frontend && npx vitest run tests/contributionHistoryList.test.tsx",
+          "expected": "The test asserts both prompts and both created_at values are present and that no loading text is present; it passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8C01QXG6GS09R2YW6ZX5MT7",
+      "kind": "unit",
+      "title": "Verify: the sheet empty state shows HISTORY_EMPTY and no rows",
+      "body": "Proves ACT-SG5.3-2 with a unit test. listMine is mocked and resolves an empty array. Written from REQ-SG5.3-2.\n\n## Acceptance criteria\n- Given listMine resolves an empty array, when the sheet settles, then the text HISTORY_EMPTY is in the document.\n- Given the empty state, when the test runs, then no list item is in the document.\n\n\n## Scope\n- In scope: New Vitest test file for the sheet empty state\n- Out of scope: List state tests\n- Out of scope: Backend tests\n- Preserve: Existing contribution tests\n\n\n## Technical constraints\n- Mock listMine and the network; no real server, browser or Playwright.\n- Import HISTORY_EMPTY from contribution/messages.ts in the test.\n- Unit tests only (Vitest).\n- Code path: `game/frontend/tests/contributionHistoryEmpty.test.tsx`\n\n\n## Dependencies\n- ACT-SG5.3-2\n\n\n## Definition of done\n- The new test passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Vitest test proving the empty state renders the messages.ts text and no list items.",
+      "description": "Proves ACT-SG5.3-2 with a unit test. listMine is mocked and resolves an empty array. Written from REQ-SG5.3-2.",
+      "acceptance_criteria": [
+        "Given listMine resolves an empty array, when the sheet settles, then the text HISTORY_EMPTY is in the document.",
+        "Given the empty state, when the test runs, then no list item is in the document."
+      ],
+      "scope": {
+        "in_scope": [
+          "New Vitest test file for the sheet empty state"
+        ],
+        "out_of_scope": [
+          "List state tests",
+          "Backend tests"
+        ],
+        "preserve": [
+          "Existing contribution tests"
+        ]
+      },
+      "technical_constraints": [
+        "Mock listMine and the network; no real server, browser or Playwright.",
+        "Import HISTORY_EMPTY from contribution/messages.ts in the test.",
+        "Unit tests only (Vitest).",
+        "Code path: `game/frontend/tests/contributionHistoryEmpty.test.tsx`"
+      ],
+      "dependencies": [
+        "ACT-SG5.3-2"
+      ],
+      "definition_of_done": [
+        "The new test passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-195.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C01QXG6M9BSDC4CQ5WPVS6",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C01QXG6M9BSDC4CQ5WPVS6",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-195.md"
+      ],
+      "depends_on": [
+        "01M8C01QXG6M9BSDC4CQ5WPVS6"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-195.md",
+      "artifact_id": "UNIT-195",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionHistoryEmpty.test.tsx",
+          "symbol": "new: describe('contribution history empty')",
+          "lines": "new",
+          "action": "Create the file. Mock '../src/api/client' so listMine resolves []. Render ContributionSheet with uiStore modal 'contribution' and a round set. Wait for the state to settle.",
+          "code": "vi.mock('../src/api/client', () => ({ listMine: vi.fn().mockResolvedValue([]) }))",
+          "command": "cd game/frontend && npx vitest run tests/contributionHistoryEmpty.test.tsx",
+          "expected": "The test asserts getByText(HISTORY_EMPTY) is present and that no listitem role element exists; it passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8C01QXG3DCEEBQF9KC7W26Y",
+      "kind": "evidence",
+      "title": "Evidence: sheet shows list rows and the HISTORY_EMPTY state",
+      "body": "Devion collects this from the Verify units' test results. No agent runs it.\n\n## Acceptance criteria\n- Given VER-SG5.3-1 and VER-SG5.3-2 both pass, when evidence is collected, then the list and empty results are recorded per requirement.\n- Given either Verify unit fails, when evidence is collected, then the failure output is recorded instead of a pass.\n\n\n## Scope\n- In scope: Results of VER-SG5.3-1 and VER-SG5.3-2\n- Out of scope: Re-running tests\n- Out of scope: Writing reports\n- Preserve: Existing evidence\n\n\n## Technical constraints\n- Unit tests only (Vitest).\n\n\n## Dependencies\n- VER-SG5.3-1\n- VER-SG5.3-2\n\n\n## Definition of done\n- Evidence records the pass or fail result of each Verify unit.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the Vitest results for the list and empty states of the sheet.",
+      "description": "Devion collects this from the Verify units' test results. No agent runs it.",
+      "acceptance_criteria": [
+        "Given VER-SG5.3-1 and VER-SG5.3-2 both pass, when evidence is collected, then the list and empty results are recorded per requirement.",
+        "Given either Verify unit fails, when evidence is collected, then the failure output is recorded instead of a pass."
+      ],
+      "scope": {
+        "in_scope": [
+          "Results of VER-SG5.3-1 and VER-SG5.3-2"
+        ],
+        "out_of_scope": [
+          "Re-running tests",
+          "Writing reports"
+        ],
+        "preserve": [
+          "Existing evidence"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only (Vitest)."
+      ],
+      "dependencies": [
+        "VER-SG5.3-1",
+        "VER-SG5.3-2"
+      ],
+      "definition_of_done": [
+        "Evidence records the pass or fail result of each Verify unit.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-058.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C01QXG86W5AWYNPAN193AN",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8C01QXG86W5AWYNPAN193AN",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-058.md"
+      ],
+      "depends_on": [
+        "01M8C01QXG86W5AWYNPAN193AN",
+        "01M8C01QXG6GS09R2YW6ZX5MT7"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-058.md",
+      "artifact_id": "EVD-058"
+    }
+  ],
+  "created_at": "2026-11-26T13:17:20.227032+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
