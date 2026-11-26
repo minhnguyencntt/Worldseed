@@ -113,3 +113,49 @@ describe('useContributionHistory states', () => {
     expect(result.current.entries[0]).toMatchObject({ prompt: contributionFixture.prompt });
   });
 });
+
+// REQ-SG5.1-1 · The history hook moves through loading, list, empty and error for one round id.
+describe('useContributionHistory states', () => {
+  beforeEach(() => {
+    listMineMock.mockReset();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('Given listMine resolves one contribution, When loaded, Then status goes loading then list with one entry', async () => {
+    listMineMock.mockResolvedValue([contributionFixture]);
+
+    const { result } = renderHook(() => useContributionHistory(true, ROUND_A));
+
+    expect(result.current.historyStatus).toBe('loading');
+    await waitFor(() => expect(result.current.historyStatus).toBe('list'));
+    expect(result.current.entries).toHaveLength(1);
+  });
+
+  it('Given listMine resolves an empty array, When loaded, Then status is empty and entries is []', async () => {
+    listMineMock.mockResolvedValue([]);
+
+    const { result } = renderHook(() => useContributionHistory(true, ROUND_A));
+
+    await waitFor(() => expect(result.current.historyStatus).toBe('empty'));
+    expect(result.current.entries).toEqual([]);
+  });
+
+  it('Given listMine rejects, When loaded, Then status is error and entries is []', async () => {
+    listMineMock.mockRejectedValue(new Error('boom'));
+
+    const { result } = renderHook(() => useContributionHistory(true, ROUND_A));
+
+    await waitFor(() => expect(result.current.historyStatus).toBe('error'));
+    expect(result.current.entries).toEqual([]);
+  });
+
+  it('Given a null round id, When rendered, Then status is empty and listMine is not called', async () => {
+    const { result } = renderHook(() => useContributionHistory(true, ''));
+
+    await waitFor(() => expect(result.current.historyStatus).toBe('empty'));
+    expect(listMineMock).not.toHaveBeenCalled();
+  });
+});
