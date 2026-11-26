@@ -4,6 +4,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameLayout } from '../src/components/GameLayout';
+import { STORY_PANEL_DOCKED_WIDTH_PX, StoryPanel } from '../src/components/StoryPanel';
+import { useGameStore } from '../src/store/gameStore';
 
 // The Phaser room needs a canvas, so the room host is replaced by a plain div.
 vi.mock('../src/components/PhaserHost', () => ({ PhaserHost: () => <div data-testid='room' /> }));
@@ -92,5 +94,63 @@ describe('GameLayout bottom-sheet placement (REQ-SG23-2)', () => {
       window.dispatchEvent(new Event('resize'));
     });
     expect(screen.getByTestId('room-slot').parentElement).toHaveClass('flex-col');
+  });
+});
+
+type Rect = { x: number; y: number; w: number; h: number };
+
+// Strict overlap: rectangles that only share an edge do not intersect.
+const overlaps = (a: Rect, b: Rect) =>
+  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+describe('docked story panel does not cover the room centre (REQ-SG2-3)', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('docked panel rectangle does not intersect the centre at 1280x800', async () => {
+    // Given a 1280 x 800 viewport and the room slot computed by the layout,
+    // when the docked panel rectangle is placed at the right edge with the docked width,
+    // then the panel does not intersect the middle half of the room (the centre rectangle).
+    setViewport(1280, 800);
+    // The pure layout function is not in src/layout yet; the dynamic import keeps the
+    // rest of this file runnable while this test reports the missing module.
+    const layoutModule = '../src/layout/storyPanelLayout';
+    const { dockedSlots } = await import(/* @vite-ignore */ layoutModule);
+    const slots = dockedSlots(1280, 800) as { room: Rect; panel: Rect };
+    const room = slots.room;
+
+    const centreRect: Rect = {
+      x: room.x + room.w * 0.25,
+      y: room.y + room.h * 0.25,
+      w: room.w * 0.5,
+      h: room.h * 0.5,
+    };
+    const panelRect: Rect = {
+      x: 1280 - STORY_PANEL_DOCKED_WIDTH_PX,
+      y: room.y,
+      w: STORY_PANEL_DOCKED_WIDTH_PX,
+      h: room.h,
+    };
+
+    expect(overlaps(panelRect, centreRect)).toBe(false);
+  });
+});
+
+describe('docked StoryPanel width (REQ-SG2-3)', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('docked StoryPanel root width is 320px', () => {
+    // Given a 1280 x 800 viewport (docked placement) and the store hydrated,
+    // when StoryPanel renders,
+    // then its root element has an inline width of STORY_PANEL_DOCKED_WIDTH_PX.
+    setViewport(1280, 800);
+    useGameStore.getState().hydrate();
+    const { container } = render(<StoryPanel />);
+
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.style.width).toBe(`${STORY_PANEL_DOCKED_WIDTH_PX}px`);
   });
 });
