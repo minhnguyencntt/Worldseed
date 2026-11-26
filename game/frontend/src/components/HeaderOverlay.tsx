@@ -78,11 +78,11 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
         variant="gold"
         ref={suggestRef}
         className="shrink-0 whitespace-nowrap"
-        aria-label="Suggest What Happens Next"
+        aria-label="Suggest what happens next"
         onClick={onSuggest}
         style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontSize: HEADER_TEXT_MIN_PX }}
       >
-        + SUGGEST WHAT HAPPENS NEXT
+        Suggest what happens next
       </Button>
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
         <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound}>
