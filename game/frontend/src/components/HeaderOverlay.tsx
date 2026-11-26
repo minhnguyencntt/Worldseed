@@ -5,13 +5,34 @@ import { world } from '../runtime/content';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import { Countdown } from './Countdown';
+import { surfaceColors, themePairs } from '../theme';
 
 export interface HeaderOverlayProps {
   onSuggest?: () => void;
   suggestRef?: Ref<HTMLButtonElement>;
 }
 
+function headerPairStyle(id: string) {
+  const pair = themePairs.find((entry) => entry.id === id);
+  if (!pair || pair.surface !== 'header') {
+    throw new Error(`theme is missing ${id}`);
+  }
+  if (pair.text !== 'text' && pair.text !== 'textAccent') {
+    throw new Error(`${id} does not name a text token`);
+  }
+  if (pair.background !== 'background') {
+    throw new Error(`${id} does not name a background token`);
+  }
+  const surface = surfaceColors[pair.surface];
+  return {
+    color: surface[pair.text],
+    backgroundColor: surface[pair.background],
+  };
+}
+
 export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
+  const headerText = headerPairStyle('header.text');
+  const suggestButton = headerPairStyle('header.textAccent');
   const soundEnabled = useUiStore((s) => s.soundEnabled);
   const toggleSound = useUiStore((s) => s.toggleSound);
   const toggleSettings = useUiStore((s) => s.toggleSettings);
@@ -21,31 +42,44 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
   const loadRound = useUiStore((s) => s.loadRound);
 
   return (
-    <header data-testid="header-bar" className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-3 py-2">
-      <span className="sf-logo font-pixel">StoryForge</span>
-      <Frame kind="plaque" as="span" className="px-3 py-1">{world.title}</Frame>
+    <header
+      data-testid="header-bar"
+      className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-3 py-2"
+      style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
+    >
+      <span className="sf-logo font-pixel" style={{ color: headerText.color }}>StoryForge</span>
+      <Frame kind="plaque" as="span" className="px-3 py-1" style={{ color: headerText.color }}>{world.title}</Frame>
       {error ? (
         <>
-          <span data-testid="round-pill" data-state="error" className="sf-pill">
+          <span data-testid="round-pill" data-state="error" className="sf-pill" style={{ color: headerText.color }}>
             <span role="alert">Round unavailable: {error}</span>
           </span>
           <Button type="button" variant="frame" onClick={() => { void loadRound(); }}>Retry</Button>
         </>
       ) : loading ? (
-        <span data-testid="round-pill" data-state="loading" className="sf-pill">Loading round…</span>
+        <span data-testid="round-pill" data-state="loading" className="sf-pill" style={{ color: headerText.color }}>Loading round…</span>
       ) : round ? (
         <>
-          <span data-testid="round-pill" data-state="ready" className="sf-pill">
+          <span data-testid="round-pill" data-state="ready" className="sf-pill" style={{ color: headerText.color }}>
             <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
             <span>{round.id}</span>
             <span data-status={round.status}>{round.status}</span>
           </span>
-          <Countdown endsAt={round.ends_at} />
+          <span style={{ color: headerText.color }}>
+            <Countdown endsAt={round.ends_at} />
+          </span>
         </>
       ) : (
-        <span data-testid="round-pill" data-state="empty" className="sf-pill">No active round</span>
+        <span data-testid="round-pill" data-state="empty" className="sf-pill" style={{ color: headerText.color }}>No active round</span>
       )}
-      <Button type="button" variant="gold" ref={suggestRef} aria-label="Suggest What Happens Next" onClick={onSuggest}>
+      <Button
+        type="button"
+        variant="gold"
+        ref={suggestRef}
+        aria-label="Suggest What Happens Next"
+        onClick={onSuggest}
+        style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color }}
+      >
         + SUGGEST WHAT HAPPENS NEXT
       </Button>
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2">
