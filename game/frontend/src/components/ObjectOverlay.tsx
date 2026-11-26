@@ -7,8 +7,10 @@ import { performObjectAction } from '../runtime/objectActions';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
 import { actionGroupRect } from '../lib/anchor';
+import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
+import { storyPanelRect } from './canvasRect';
 import { Frame } from './ui/Frame';
 
 const ACTION_GROUP_WIDTH = 200;
@@ -64,7 +66,23 @@ export function ObjectOverlay() {
   };
   // The canvas rectangle is the viewport, because the layout only reports the canvas origin.
   const canvasRect: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
-  const labelPosition = labelAnchor(objectRect, canvasRect, null, labelSize);
+  // Same placement GameLayout computes. The header overlays the room, and the sheet
+  // starts expanded — GameLayout does not read a collapsed flag.
+  const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
+  const panelInViewport = storyPanelRect({
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    headerHeight: 0,
+    placement: placement.kind,
+    sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
+  });
+  const storyPanelInCanvas: Rect = {
+    x: panelInViewport.x - canvasRect.x,
+    y: panelInViewport.y - canvasRect.y,
+    width: panelInViewport.width,
+    height: panelInViewport.height,
+  };
+  const labelPosition = labelAnchor(objectRect, canvasRect, storyPanelInCanvas, labelSize);
   const labelRect: Rect = { x: labelPosition.x, y: labelPosition.y, width: labelSize.width, height: labelSize.height };
   const groupRect = actionGroupRect(
     labelRect,
