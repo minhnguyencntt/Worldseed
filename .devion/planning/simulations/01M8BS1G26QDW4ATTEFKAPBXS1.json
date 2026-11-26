@@ -1,0 +1,401 @@
+{
+  "intent_id": "01M8BS1G26QDW4ATTEFKAPBXS1",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BS3CAM6882MZATGHJ9RANM",
+      "kind": "intent",
+      "title": "SG-7.4 · Place HeaderOverlay at HEADER_HEIGHT in GameLayout",
+      "body": "Context: SG-7.1 exports HEADER_HEIGHT from comp-ui-layout and SG-3.1 uses it for the canvas top edge. The brain records no GameLayout slot that gives the rendered header that height. Desired behaviour: GameLayout renders HeaderOverlay inside a slot whose height is HEADER_HEIGHT, and the header fills that slot. Why: the header and canvas must share one height source so the canvas starts directly under the header.\n\n## Acceptance criteria\n- GameLayout renders HeaderOverlay inside a slot whose inline height is HEADER_HEIGHT pixels\n- The header slot is the first child of the GameLayout root and HeaderOverlay is rendered exactly once\n\n\n## Scope\n- In scope: GameLayout header slot at HEADER_HEIGHT\n- In scope: HeaderOverlay root fills its slot\n- Out of scope: Changing the value of HEADER_HEIGHT\n- Out of scope: Header text, colours and content (done in SG-7.2 and SG-7.3)\n- Out of scope: Story panel, object overlays and canvas maths\n- Preserve: Header text at least 14px and single-line at 375px\n- Preserve: Theme token colours at 4.5:1 contrast or better\n- Preserve: Fonts Press Start 2P and VT323, existing frame art\n\n\n## Technical constraints\n- HEADER_HEIGHT is exported by comp-ui-layout (SG-7.1); import it, do not redeclare it\n- Keep React overlays, Phaser and Zustand; do not change game rules in game/src, the backend or the save format\n- Tests are unit tests only\n\n\n## Dependencies\n- SG-7.1 export of HEADER_HEIGHT from comp-ui-layout (done)\n- SG-7.2 header text sizes (done)\n- SG-7.3 header content (done)\n\n\n## Definition of done\n- Unit tests for the header slot pass\n- Evidence ticket is recorded from the Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "GameLayout gives HeaderOverlay a slot exactly HEADER_HEIGHT pixels tall, so the header height comes from comp-ui-layout.",
+      "description": "Context: SG-7.1 exports HEADER_HEIGHT from comp-ui-layout and SG-3.1 uses it for the canvas top edge. The brain records no GameLayout slot that gives the rendered header that height. Desired behaviour: GameLayout renders HeaderOverlay inside a slot whose height is HEADER_HEIGHT, and the header fills that slot. Why: the header and canvas must share one height source so the canvas starts directly under the header.",
+      "acceptance_criteria": [
+        "GameLayout renders HeaderOverlay inside a slot whose inline height is HEADER_HEIGHT pixels",
+        "The header slot is the first child of the GameLayout root and HeaderOverlay is rendered exactly once"
+      ],
+      "scope": {
+        "in_scope": [
+          "GameLayout header slot at HEADER_HEIGHT",
+          "HeaderOverlay root fills its slot"
+        ],
+        "out_of_scope": [
+          "Changing the value of HEADER_HEIGHT",
+          "Header text, colours and content (done in SG-7.2 and SG-7.3)",
+          "Story panel, object overlays and canvas maths"
+        ],
+        "preserve": [
+          "Header text at least 14px and single-line at 375px",
+          "Theme token colours at 4.5:1 contrast or better",
+          "Fonts Press Start 2P and VT323, existing frame art"
+        ]
+      },
+      "technical_constraints": [
+        "HEADER_HEIGHT is exported by comp-ui-layout (SG-7.1); import it, do not redeclare it",
+        "Keep React overlays, Phaser and Zustand; do not change game rules in game/src, the backend or the save format",
+        "Tests are unit tests only"
+      ],
+      "dependencies": [
+        "SG-7.1 export of HEADER_HEIGHT from comp-ui-layout (done)",
+        "SG-7.2 header text sizes (done)",
+        "SG-7.3 header content (done)"
+      ],
+      "definition_of_done": [
+        "Unit tests for the header slot pass",
+        "Evidence ticket is recorded from the Verify results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-035.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BMC0A4JJXBCJGAHJ8VKMV1",
+      "links": [
+        "trace:01M8BMC0A4JJXBCJGAHJ8VKMV1",
+        "artifact:.ai-dlc/intent/INT-035.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-035.md",
+      "artifact_id": "INT-035"
+    },
+    {
+      "id": "01M8BS3CAMSBCPPF4C3EKJ05WK",
+      "kind": "requirement",
+      "title": "REQ-SG7.4-1 · GameLayout renders HeaderOverlay in a slot of HEADER_HEIGHT pixels",
+      "body": "Context: GameLayout places the room and story panel, but the header's height is not tied to HEADER_HEIGHT. Desired behaviour: GameLayout renders the header in a fixed slot of HEADER_HEIGHT px, and HeaderOverlay fills it. Expected result: the slot's inline height equals HEADER_HEIGHT and the header is inside the slot. Why: one height source keeps the canvas top edge and the header in step.\n\n## Acceptance criteria\n- Given GameLayout is rendered, when the header slot is read, then its inline height equals HEADER_HEIGHT in px\n- Given GameLayout is rendered, when HeaderOverlay is queried, then it is a descendant of the header slot and appears once\n\n\n## Scope\n- In scope: GameLayout header slot\n- In scope: HeaderOverlay root sizing\n- Out of scope: Header content and text sizes\n- Out of scope: Canvas and story panel rectangles\n- Preserve: Theme tokens and fonts\n- Preserve: Story panel placement from storyPanelPlacement\n\n\n## Technical constraints\n- HEADER_HEIGHT comes from comp-ui-layout; import it\n- Header text at least 14px, no wrap at 375px\n- Text and background colours from theme tokens, 4.5:1 or better\n\n\n## Dependencies\n- INT-SG7-4\n\n\n## Definition of done\n- Act unit for GameLayout and HeaderOverlay sizing is done\n- Verify unit tests for the slot are passing\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The header slot in GameLayout has the height exported as HEADER_HEIGHT.",
+      "description": "Context: GameLayout places the room and story panel, but the header's height is not tied to HEADER_HEIGHT. Desired behaviour: GameLayout renders the header in a fixed slot of HEADER_HEIGHT px, and HeaderOverlay fills it. Expected result: the slot's inline height equals HEADER_HEIGHT and the header is inside the slot. Why: one height source keeps the canvas top edge and the header in step.",
+      "acceptance_criteria": [
+        "Given GameLayout is rendered, when the header slot is read, then its inline height equals HEADER_HEIGHT in px",
+        "Given GameLayout is rendered, when HeaderOverlay is queried, then it is a descendant of the header slot and appears once"
+      ],
+      "scope": {
+        "in_scope": [
+          "GameLayout header slot",
+          "HeaderOverlay root sizing"
+        ],
+        "out_of_scope": [
+          "Header content and text sizes",
+          "Canvas and story panel rectangles"
+        ],
+        "preserve": [
+          "Theme tokens and fonts",
+          "Story panel placement from storyPanelPlacement"
+        ]
+      },
+      "technical_constraints": [
+        "HEADER_HEIGHT comes from comp-ui-layout; import it",
+        "Header text at least 14px, no wrap at 375px",
+        "Text and background colours from theme tokens, 4.5:1 or better"
+      ],
+      "dependencies": [
+        "INT-SG7-4"
+      ],
+      "definition_of_done": [
+        "Act unit for GameLayout and HeaderOverlay sizing is done",
+        "Verify unit tests for the slot are passing",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-060.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BS3CAM6882MZATGHJ9RANM",
+      "matched_feature_id": "01M8BQGX9CHT7Z60JGTCX829H3",
+      "links": [
+        "parent:01M8BS3CAM6882MZATGHJ9RANM",
+        "trace:01M8BQGX9CHT7Z60JGTCX829H3",
+        "artifact:.ai-dlc/requirements/REQ-060.md"
+      ],
+      "depends_on": [
+        "01M8BS3CAM6882MZATGHJ9RANM"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-060.md",
+      "artifact_id": "REQ-060"
+    },
+    {
+      "id": "01M8BS3CAMYZKX8F8H78SY7Z53",
+      "kind": "unit",
+      "title": "Act: GameLayout renders HeaderOverlay in a HEADER_HEIGHT slot",
+      "body": "Acceptance criterion delivered: REQ-SG7.4-1, the header slot height equals HEADER_HEIGHT. The current code does not meet it yet because GameLayout gives the header no slot of HEADER_HEIGHT. This unit changes GameLayout to add that slot and HeaderOverlay to fill it. Product code only; no tests are written here.\n\n## Acceptance criteria\n- GameLayout's first child is a header slot with inline height HEADER_HEIGHT px containing HeaderOverlay\n- HeaderOverlay root fills the slot with h-full and no fixed height of its own\n\n\n## Scope\n- In scope: GameLayout header slot\n- In scope: HeaderOverlay root class\n- Out of scope: Header text sizes and colours\n- Out of scope: Canvas and story panel code\n- Preserve: HeaderOverlay props and content\n- Preserve: Fonts Press Start 2P and VT323, frame art\n\n\n## Technical constraints\n- Import HEADER_HEIGHT from comp-ui-layout, do not redeclare it\n- Header text at least 14px and no wrap at 375px (HEADER_TEXT_MIN_PX)\n- Colours from theme tokens at 4.5:1 or better\n- Do not change game rules, backend or save format\n- Code path: `game/frontend/src/components/GameLayout.tsx`\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n\n\n## Dependencies\n- REQ-SG7-4-1\n\n\n## Definition of done\n- GameLayout renders the header slot with HEADER_HEIGHT\n- HeaderOverlay root uses h-full\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Wrap the header in a fixed-height slot in GameLayout and make HeaderOverlay fill it.",
+      "description": "Acceptance criterion delivered: REQ-SG7.4-1, the header slot height equals HEADER_HEIGHT. The current code does not meet it yet because GameLayout gives the header no slot of HEADER_HEIGHT. This unit changes GameLayout to add that slot and HeaderOverlay to fill it. Product code only; no tests are written here.",
+      "acceptance_criteria": [
+        "GameLayout's first child is a header slot with inline height HEADER_HEIGHT px containing HeaderOverlay",
+        "HeaderOverlay root fills the slot with h-full and no fixed height of its own"
+      ],
+      "scope": {
+        "in_scope": [
+          "GameLayout header slot",
+          "HeaderOverlay root class"
+        ],
+        "out_of_scope": [
+          "Header text sizes and colours",
+          "Canvas and story panel code"
+        ],
+        "preserve": [
+          "HeaderOverlay props and content",
+          "Fonts Press Start 2P and VT323, frame art"
+        ]
+      },
+      "technical_constraints": [
+        "Import HEADER_HEIGHT from comp-ui-layout, do not redeclare it",
+        "Header text at least 14px and no wrap at 375px (HEADER_TEXT_MIN_PX)",
+        "Colours from theme tokens at 4.5:1 or better",
+        "Do not change game rules, backend or save format",
+        "Code path: `game/frontend/src/components/GameLayout.tsx`",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG7-4-1"
+      ],
+      "definition_of_done": [
+        "GameLayout renders the header slot with HEADER_HEIGHT",
+        "HeaderOverlay root uses h-full",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-122.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BS3CAMSBCPPF4C3EKJ05WK",
+      "matched_feature_id": "01M8BGXXSVSFHPXCPZVMQSADPQ",
+      "links": [
+        "parent:01M8BS3CAMSBCPPF4C3EKJ05WK",
+        "trace:01M8BGXXSVSFHPXCPZVMQSADPQ",
+        "artifact:.ai-dlc/units/UNIT-122.md"
+      ],
+      "depends_on": [
+        "01M8BS3CAMSBCPPF4C3EKJ05WK"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-122.md",
+      "artifact_id": "UNIT-122",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/GameLayout.tsx",
+          "symbol": "GameLayout()",
+          "lines": "locate GameLayout() in file",
+          "action": "Import HEADER_HEIGHT from the comp-ui-layout export and import HeaderOverlay. Render a header slot div as the first child of the layout root, with inline style height set to HEADER_HEIGHT px and flex 0 0 auto, and place HeaderOverlay inside it, passing the props HeaderOverlayProps requires.",
+          "code": "before: <div className=\"game-layout\">{...room and story panel}</div>\nafter:  <div className=\"game-layout\"><div data-testid=\"header-slot\" style={{ height: HEADER_HEIGHT, flex: '0 0 auto' }}><HeaderOverlay /* props as HeaderOverlayProps */ /></div>{...room and story panel}</div>",
+          "expected": "GameLayout renders the header slot first, with inline height HEADER_HEIGHT px, containing HeaderOverlay."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay()",
+          "lines": "locate HeaderOverlay() in file",
+          "action": "Add h-full and overflow-hidden to the root element's className, keeping every existing class and token colour. Do not add a fixed height or change any text size.",
+          "code": "before: <header className=\"...existing classes\">\nafter:  <header className=\"...existing classes h-full overflow-hidden\">",
+          "expected": "The HeaderOverlay root fills the header slot height and its text sizes and colours are unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8BS3CAMVYCC7X9XEQ4KHK82",
+      "kind": "unit",
+      "title": "Verify: GameLayout header slot is HEADER_HEIGHT px and holds HeaderOverlay once",
+      "body": "Test-driven from REQ-SG7.4-1 and the intent criterion on the slot height. Mocks: PhaserHost and any Phaser module are mocked with vi.mock so no canvas or game starts; the game and UI stores use their initial state; there is no network. Asserts the header slot's inline height and HeaderOverlay's count and position.\n\n## Acceptance criteria\n- Header slot inline height equals HEADER_HEIGHT px\n- HeaderOverlay is a descendant of the header slot and is found exactly once\n\n\n## Scope\n- In scope: GameLayout render test\n- Out of scope: Visual checks in a browser\n- Out of scope: Other layout branches\n- Preserve: Existing layout tests\n\n\n## Technical constraints\n- Unit tests only; mock PhaserHost and Phaser\n- No network\n\n\n## Dependencies\n- UNIT-ACT-SG7-4-1\n\n\n## Definition of done\n- The test passes with the command below\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that the header slot height equals HEADER_HEIGHT and HeaderOverlay is inside it, once.",
+      "description": "Test-driven from REQ-SG7.4-1 and the intent criterion on the slot height. Mocks: PhaserHost and any Phaser module are mocked with vi.mock so no canvas or game starts; the game and UI stores use their initial state; there is no network. Asserts the header slot's inline height and HeaderOverlay's count and position.",
+      "acceptance_criteria": [
+        "Header slot inline height equals HEADER_HEIGHT px",
+        "HeaderOverlay is a descendant of the header slot and is found exactly once"
+      ],
+      "scope": {
+        "in_scope": [
+          "GameLayout render test"
+        ],
+        "out_of_scope": [
+          "Visual checks in a browser",
+          "Other layout branches"
+        ],
+        "preserve": [
+          "Existing layout tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; mock PhaserHost and Phaser",
+        "No network"
+      ],
+      "dependencies": [
+        "UNIT-ACT-SG7-4-1"
+      ],
+      "definition_of_done": [
+        "The test passes with the command below",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-123.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BS3CAMYZKX8F8H78SY7Z53",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BS3CAMYZKX8F8H78SY7Z53",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-123.md"
+      ],
+      "depends_on": [
+        "01M8BS3CAMYZKX8F8H78SY7Z53"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-123.md",
+      "artifact_id": "UNIT-123",
+      "steps": [
+        {
+          "file": "game/frontend/tests/layoutHeader.test.tsx",
+          "symbol": "new: layoutHeader.test renders GameLayout header slot",
+          "lines": "new",
+          "action": "Create the test file. Use vi.mock to replace the PhaserHost module with a stub component. Render GameLayout with @testing-library/react. Query data-testid header-slot and assert its style.height. Query getAllByRole('banner') inside the slot and assert length 1.",
+          "code": "expect(screen.getByTestId('header-slot').style.height).toBe(`${HEADER_HEIGHT}px`);\nexpect(within(screen.getByTestId('header-slot')).getAllByRole('banner')).toHaveLength(1);",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/layoutHeader.test.tsx -t \"header slot\"",
+          "expected": "The test 'header slot' passes: height is HEADER_HEIGHT px and HeaderOverlay appears once inside it."
+        }
+      ]
+    },
+    {
+      "id": "01M8BS3CAMG427AEG0ZKXNVNQM",
+      "kind": "unit",
+      "title": "Verify: HeaderOverlay root fills the GameLayout header slot",
+      "body": "Test-driven from REQ-SG7.4-1 on the sizing of the header root. Mocks: PhaserHost and Phaser are mocked; no network. Asserts the root's classes include h-full and that the root has no inline height.\n\n## Acceptance criteria\n- HeaderOverlay root has class h-full\n- HeaderOverlay root has no inline height style\n\n\n## Scope\n- In scope: HeaderOverlay root classes\n- Out of scope: Header text\n- Preserve: Header text sizes and colours\n\n\n## Technical constraints\n- Unit tests only; mock PhaserHost and Phaser\n- No network\n\n\n## Dependencies\n- UNIT-ACT-SG7-4-1\n\n\n## Definition of done\n- The test passes with the command below\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that the HeaderOverlay root uses h-full and sets no fixed height.",
+      "description": "Test-driven from REQ-SG7.4-1 on the sizing of the header root. Mocks: PhaserHost and Phaser are mocked; no network. Asserts the root's classes include h-full and that the root has no inline height.",
+      "acceptance_criteria": [
+        "HeaderOverlay root has class h-full",
+        "HeaderOverlay root has no inline height style"
+      ],
+      "scope": {
+        "in_scope": [
+          "HeaderOverlay root classes"
+        ],
+        "out_of_scope": [
+          "Header text"
+        ],
+        "preserve": [
+          "Header text sizes and colours"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; mock PhaserHost and Phaser",
+        "No network"
+      ],
+      "dependencies": [
+        "UNIT-ACT-SG7-4-1"
+      ],
+      "definition_of_done": [
+        "The test passes with the command below",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-124.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BS3CAMYZKX8F8H78SY7Z53",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BS3CAMYZKX8F8H78SY7Z53",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-124.md"
+      ],
+      "depends_on": [
+        "01M8BS3CAMYZKX8F8H78SY7Z53"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-124.md",
+      "artifact_id": "UNIT-124",
+      "steps": [
+        {
+          "file": "game/frontend/tests/layoutHeader.test.tsx",
+          "symbol": "layoutHeader.test: header root fills the slot",
+          "lines": "new",
+          "action": "Add a test to the same file. Render GameLayout as in the previous test, get the banner inside header-slot, and assert it has class h-full and an empty style.height.",
+          "code": "const header = within(screen.getByTestId('header-slot')).getByRole('banner');\nexpect(header).toHaveClass('h-full');\nexpect(header.style.height).toBe('');",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/layoutHeader.test.tsx -t \"fills the slot\"",
+          "expected": "The test 'fills the slot' passes: the header root has h-full and no inline height."
+        }
+      ]
+    },
+    {
+      "id": "01M8BS3CAM1MT7T7WBPDA3FNHN",
+      "kind": "evidence",
+      "title": "Evidence: GameLayout places HeaderOverlay in a HEADER_HEIGHT slot",
+      "body": "Collected from the Verify unit results for the header slot tests. No agent runs this; Devion records the result from the two Verify units.\n\n## Acceptance criteria\n- Both header slot Verify units pass\n- The evidence names the slot height and the header count\n\n\n## Scope\n- In scope: Test results for the header slot\n- Out of scope: New tests\n- Preserve: Other evidence\n\n\n## Technical constraints\n- Evidence comes from unit test results only\n\n\n## Dependencies\n- UNIT-VER-SG7-4-1\n- UNIT-VER-SG7-4-2\n\n\n## Definition of done\n- Evidence records both passing Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the Verify results that show the header slot height equals HEADER_HEIGHT.",
+      "description": "Collected from the Verify unit results for the header slot tests. No agent runs this; Devion records the result from the two Verify units.",
+      "acceptance_criteria": [
+        "Both header slot Verify units pass",
+        "The evidence names the slot height and the header count"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results for the header slot"
+        ],
+        "out_of_scope": [
+          "New tests"
+        ],
+        "preserve": [
+          "Other evidence"
+        ]
+      },
+      "technical_constraints": [
+        "Evidence comes from unit test results only"
+      ],
+      "dependencies": [
+        "UNIT-VER-SG7-4-1",
+        "UNIT-VER-SG7-4-2"
+      ],
+      "definition_of_done": [
+        "Evidence records both passing Verify units",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-036.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BS3CAMVYCC7X9XEQ4KHK82",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BS3CAMVYCC7X9XEQ4KHK82",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-036.md"
+      ],
+      "depends_on": [
+        "01M8BS3CAMVYCC7X9XEQ4KHK82",
+        "01M8BS3CAMG427AEG0ZKXNVNQM"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-036.md",
+      "artifact_id": "EVD-036"
+    }
+  ],
+  "created_at": "2026-11-26T11:15:53.842160+00:00",
+  "summary": "AI · 0 NEW · 6 UPDATE · 0 UNCHANGED · 6/6 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
