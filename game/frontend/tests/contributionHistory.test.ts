@@ -56,7 +56,7 @@ describe('useContributionHistory states', () => {
     rerender({ id: ROUND_A });
 
     expect(listMineMock).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+    await waitFor(() => expect(result.current.historyStatus).toBe('empty'));
   });
 
   it('calls listMine again with the new id when the round id changes', async () => {
@@ -70,7 +70,7 @@ describe('useContributionHistory states', () => {
 
     expect(listMineMock).toHaveBeenCalledTimes(2);
     expect(listMineMock.mock.calls[1][0]).toBe(ROUND_B);
-    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+    await waitFor(() => expect(result.current.historyStatus).toBe('empty'));
   });
 
   it('calls listMine once for a round id under React StrictMode', async () => {
@@ -81,7 +81,7 @@ describe('useContributionHistory states', () => {
     });
 
     expect(listMineMock).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+    await waitFor(() => expect(result.current.historyStatus).toBe('empty'));
     expect(listMineMock).toHaveBeenCalledTimes(1);
   });
 
@@ -101,14 +101,14 @@ describe('useContributionHistory states', () => {
       requestB.resolve([contributionFixture]);
       await requestB.promise;
     });
-    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+    await waitFor(() => expect(result.current.historyStatus).toBe('list'));
 
     await act(async () => {
       requestA.resolve([]);
       await requestA.promise;
     });
 
-    expect(result.current.historyStatus).toBe('ready');
+    expect(result.current.historyStatus).toBe('list');
     expect(result.current.entries).toHaveLength(1);
     expect(result.current.entries[0]).toMatchObject({ prompt: contributionFixture.prompt });
   });
