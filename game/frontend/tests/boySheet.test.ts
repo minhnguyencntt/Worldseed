@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { BOY_SHEET_SOURCE } from '../src/art/boy';
-import { BOY_WALK_FRAMES } from '../src/art/boyWalk';
+import { BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import { boyIdleFrames } from '../src/art/boyIdle';
 import { boyInteractFrames } from '../src/art/boyInteract';
 import { ART_SOURCES } from '../src/art/sources';
@@ -10,10 +10,10 @@ import { parseManifest } from '@game/assets/manifest';
 import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
 
 // Boy sheet spec (REQ-SG15-1): 13 frames, using only PALETTE indices.
-// Frames 0-7 are walk poses (32 rows by 32 columns); frames 8-12 are idle and interact poses (48 rows by 32 columns).
+// Frames 0-7 are walk poses and frames 8-12 are idle and interact poses; all are 48 rows by 32 columns.
 const FRAME_COUNT = 13;
 const WALK_FRAME_COUNT = 8;
-const WALK_ROWS = 32;
+const WALK_ROWS = 48;
 const POSE_ROWS = 48;
 const FRAME_COLUMNS = 32;
 const expectedRows = (i: number) => (i < WALK_FRAME_COUNT ? WALK_ROWS : POSE_ROWS);
@@ -25,7 +25,7 @@ describe('new: boy sheet frames', () => {
     expect(frames.length).toBe(FRAME_COUNT);
   });
 
-  it('walk frames are 32 rows and idle and interact frames are 48 rows, all 32 columns', () => {
+  it('walk, idle and interact frames are 48 rows, all 32 columns', () => {
     frames.forEach((frame, i) => {
       expect(frame.length, `frame ${i} row count`).toBe(expectedRows(i));
       frame.forEach((row, y) => {
@@ -49,6 +49,37 @@ describe('new: boy sheet frames', () => {
     const interact = JSON.stringify(frames[10]);
     expect(idle).not.toBe(walk);
     expect(walk).not.toBe(interact);
+  });
+});
+
+// ACT-1 walk frames: walk-right is the horizontal mirror of walk-left, and walk-left poses 0 and 2
+// differ in the leg and arm bands so the stride is visible.
+describe('walk frames (ACT-1)', () => {
+  const walkLeft = BOY_WALK_FRAMES['walk-left'];
+  const walkRight = BOY_WALK_FRAMES['walk-right'];
+
+  // Given the walk-left and walk-right grids for phases 0-3,
+  // When each walk-right pixel is read at column width-1-x, Then it equals the walk-left pixel at column x.
+  it('walk-right is walk-left mirrored per frame', () => {
+    for (let n = 0; n < 4; n++) {
+      const h = walkLeft[n].length;
+      const w = walkLeft[n][0].length;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          expect(walkRight[n][y][w - 1 - x], `frame ${n} row ${y} col ${x}`).toBe(walkLeft[n][y][x]);
+        }
+      }
+    }
+  });
+
+  // Given walk-left frame 0 and frame 2 and the leg and arm bands from boyWalk.ts,
+  // When each band is compared row by row, Then each band has at least one differing row.
+  it('walk-left frame 0 and frame 2 differ in leg and arm rows', () => {
+    const f0 = walkLeft[0];
+    const f2 = walkLeft[2];
+    const bandDiffers = (rows: number[]) => rows.some((y) => JSON.stringify(f0[y]) !== JSON.stringify(f2[y]));
+    expect(bandDiffers(BOY_LEG_ROWS), 'leg band differs between frame 0 and frame 2').toBe(true);
+    expect(bandDiffers(BOY_ARM_ROWS), 'arm band differs between frame 0 and frame 2').toBe(true);
   });
 });
 
