@@ -189,6 +189,10 @@ describe('bootSceneBoyIdle tests', () => {
     boot.create();
     const play = boyPlaySpy();
 
+    // The boy sprite is created from the character:boy-sheet texture
+    const addSprite = boot.add.sprite as unknown as Spy;
+    expect(addSprite.mock.calls.some((c: unknown[]) => c[2] === 'character:boy-sheet')).toBe(true);
+
     // Before preload completion, play is not called on the boy sprite
     expect(play).not.toHaveBeenCalled();
 
