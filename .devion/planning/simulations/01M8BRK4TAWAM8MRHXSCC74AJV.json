@@ -1,0 +1,580 @@
+{
+  "intent_id": "01M8BRK4TAWAM8MRHXSCC74AJV",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BRP5K8REKMK18BKYFCV7KV",
+      "kind": "intent",
+      "title": "SG-7.2 · Set header text sizes and single-line layout in HeaderOverlay",
+      "body": "Context: SG-7 makes the header readable and single-line. SG-7.1 exported HEADER_TEXT_MIN_PX (14) from comp-ui-layout. This step applies it to HeaderOverlay in comp-frontend-ui. Desired behaviour: every text element in HeaderOverlay is at least 14px, and at 375px the row is one line with the world name truncated by an ellipsis. Why: the header is unreadable and wraps on phones.\n\n## Acceptance criteria\n- Every text element rendered by HeaderOverlay has an inline font size of at least HEADER_TEXT_MIN_PX (14, exported by SG-7.1 from comp-ui-layout) in the loading, empty, error and loaded branches.\n- At a 375px viewport width the HeaderOverlay row has the flex-nowrap class and no flex-wrap class, so its content stays on one line.\n- The world name in the HeaderOverlay row is truncated with an ellipsis (truncate, whitespace-nowrap, min-w-0) and never wraps.\n\n\n## Scope\n- In scope: game/frontend/src/components/HeaderOverlay.tsx text sizes and row layout classes\n- In scope: Unit tests for header text sizes and the one-line row\n- Out of scope: Suggest button label (SG-7.3)\n- Out of scope: Header placement in GameLayout (SG-7.4)\n- Out of scope: Changing HEADER_TEXT_MIN_PX or the comp-ui-layout module\n- Preserve: Theme token colours of the header\n- Preserve: Press Start 2P and VT323 fonts\n- Preserve: Existing frame art\n- Preserve: Round status and countdown behaviour\n\n\n## Technical constraints\n- Header text is at least 14px and the header does not wrap on a 375px-wide screen (hard constraint)\n- Text and background colours stay on theme tokens; each token pair keeps WCAG AA 4.5:1 (hard constraint)\n- Keep fonts Press Start 2P and VT323 and the existing frame art (hard constraint)\n- Do not change game rules in game/src, the backend or the save format (hard constraint)\n- Keep React overlays, Zustand and Phaser (hard constraint)\n- Tests are unit tests only; layout is checked through rendered DOM and class contracts (hard constraint)\n\n\n## Dependencies\n- SG-7.1 (done): HEADER_TEXT_MIN_PX exported from comp-ui-layout\n\n\n## Definition of done\n- Both requirements have an Act and a Verify unit that pass\n- Evidence ticket records the Verify results\n\n\n## Non-functional requirements\n- jsdom has no layout engine, so the 375px requirement is checked through the class contract\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "HeaderOverlay text is at least 14px and its row stays on one line at 375px, with the world name truncated by ellipsis.",
+      "description": "Context: SG-7 makes the header readable and single-line. SG-7.1 exported HEADER_TEXT_MIN_PX (14) from comp-ui-layout. This step applies it to HeaderOverlay in comp-frontend-ui. Desired behaviour: every text element in HeaderOverlay is at least 14px, and at 375px the row is one line with the world name truncated by an ellipsis. Why: the header is unreadable and wraps on phones.",
+      "acceptance_criteria": [
+        "Every text element rendered by HeaderOverlay has an inline font size of at least HEADER_TEXT_MIN_PX (14, exported by SG-7.1 from comp-ui-layout) in the loading, empty, error and loaded branches.",
+        "At a 375px viewport width the HeaderOverlay row has the flex-nowrap class and no flex-wrap class, so its content stays on one line.",
+        "The world name in the HeaderOverlay row is truncated with an ellipsis (truncate, whitespace-nowrap, min-w-0) and never wraps."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/HeaderOverlay.tsx text sizes and row layout classes",
+          "Unit tests for header text sizes and the one-line row"
+        ],
+        "out_of_scope": [
+          "Suggest button label (SG-7.3)",
+          "Header placement in GameLayout (SG-7.4)",
+          "Changing HEADER_TEXT_MIN_PX or the comp-ui-layout module"
+        ],
+        "preserve": [
+          "Theme token colours of the header",
+          "Press Start 2P and VT323 fonts",
+          "Existing frame art",
+          "Round status and countdown behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Header text is at least 14px and the header does not wrap on a 375px-wide screen (hard constraint)",
+        "Text and background colours stay on theme tokens; each token pair keeps WCAG AA 4.5:1 (hard constraint)",
+        "Keep fonts Press Start 2P and VT323 and the existing frame art (hard constraint)",
+        "Do not change game rules in game/src, the backend or the save format (hard constraint)",
+        "Keep React overlays, Zustand and Phaser (hard constraint)",
+        "Tests are unit tests only; layout is checked through rendered DOM and class contracts (hard constraint)"
+      ],
+      "dependencies": [
+        "SG-7.1 (done): HEADER_TEXT_MIN_PX exported from comp-ui-layout"
+      ],
+      "definition_of_done": [
+        "Both requirements have an Act and a Verify unit that pass",
+        "Evidence ticket records the Verify results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-033.md`"
+      ],
+      "non_functional": [
+        "jsdom has no layout engine, so the 375px requirement is checked through the class contract"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BMC0A4JJXBCJGAHJ8VKMV1",
+      "links": [
+        "trace:01M8BMC0A4JJXBCJGAHJ8VKMV1",
+        "artifact:.ai-dlc/intent/INT-033.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-033.md",
+      "artifact_id": "INT-033"
+    },
+    {
+      "id": "01M8BRP5K83KC0ZK1N6W9MNEE5",
+      "kind": "requirement",
+      "title": "REQ-SG7.2-1 · Every HeaderOverlay text element is at least 14px in all four branches",
+      "body": "Context: the header text sizes are not yet guaranteed to be 14px. Desired behaviour: loading, empty, error and loaded branches each set the font size of every text element, including the Countdown and the error-state Retry label, to HEADER_TEXT_MIN_PX. Expected result: a DOM walk finds no header text below 14px.\n\n## Acceptance criteria\n- Every element with its own text in the HeaderOverlay loading, empty, error and loaded branches has an inline fontSize equal to or greater than HEADER_TEXT_MIN_PX (14, from SG-7.1 comp-ui-layout).\n- The error-state Retry label has an inline fontSize equal to or greater than HEADER_TEXT_MIN_PX.\n- Text colour classes and font-family classes on the header text are unchanged.\n\n\n## Scope\n- In scope: Font size of HeaderOverlay text in all branches\n- Out of scope: Layout classes of the row (REQ-SG7.2-2)\n- Preserve: Theme token colours\n- Preserve: Press Start 2P and VT323 fonts\n\n\n## Technical constraints\n- Header text is at least 14px (hard constraint)\n- Colours stay on theme tokens (hard constraint)\n\n\n## Dependencies\n- SG-7.1: HEADER_TEXT_MIN_PX\n\n\n## Definition of done\n- Act for this requirement and its Verify pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "HeaderOverlay sets an inline font size of at least HEADER_TEXT_MIN_PX on every text element.",
+      "description": "Context: the header text sizes are not yet guaranteed to be 14px. Desired behaviour: loading, empty, error and loaded branches each set the font size of every text element, including the Countdown and the error-state Retry label, to HEADER_TEXT_MIN_PX. Expected result: a DOM walk finds no header text below 14px.",
+      "acceptance_criteria": [
+        "Every element with its own text in the HeaderOverlay loading, empty, error and loaded branches has an inline fontSize equal to or greater than HEADER_TEXT_MIN_PX (14, from SG-7.1 comp-ui-layout).",
+        "The error-state Retry label has an inline fontSize equal to or greater than HEADER_TEXT_MIN_PX.",
+        "Text colour classes and font-family classes on the header text are unchanged."
+      ],
+      "scope": {
+        "in_scope": [
+          "Font size of HeaderOverlay text in all branches"
+        ],
+        "out_of_scope": [
+          "Layout classes of the row (REQ-SG7.2-2)"
+        ],
+        "preserve": [
+          "Theme token colours",
+          "Press Start 2P and VT323 fonts"
+        ]
+      },
+      "technical_constraints": [
+        "Header text is at least 14px (hard constraint)",
+        "Colours stay on theme tokens (hard constraint)"
+      ],
+      "dependencies": [
+        "SG-7.1: HEADER_TEXT_MIN_PX"
+      ],
+      "definition_of_done": [
+        "Act for this requirement and its Verify pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-056.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BRP5K8REKMK18BKYFCV7KV",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8BRP5K8REKMK18BKYFCV7KV",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-056.md"
+      ],
+      "depends_on": [
+        "01M8BRP5K8REKMK18BKYFCV7KV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-056.md",
+      "artifact_id": "REQ-056"
+    },
+    {
+      "id": "01M8BRP5K8VPW55504TPBWNYKE",
+      "kind": "requirement",
+      "title": "REQ-SG7.2-2 · At 375px the HeaderOverlay row is one line and truncates the world name",
+      "body": "Context: at 375px the header row wraps and the world name is not truncated. Desired behaviour: the row container is flex-nowrap with overflow hidden; the world name element (world.title from runtime/content) has truncate, whitespace-nowrap and min-w-0; every other row child is shrink-0 and whitespace-nowrap. Expected result: the rendered row and its children carry these classes at 375px.\n\n## Acceptance criteria\n- At a 375px viewport the HeaderOverlay row container has the flex-nowrap and overflow-hidden classes and no flex-wrap class.\n- The world name element, with text from world.title in runtime/content, has the truncate, whitespace-nowrap and min-w-0 classes.\n- Every other direct child of the row has the shrink-0 and whitespace-nowrap classes.\n\n\n## Scope\n- In scope: Row container layout classes\n- In scope: World name element truncation\n- In scope: Row child non-wrapping classes\n- Out of scope: Suggest button label (SG-7.3)\n- Out of scope: Header placement (SG-7.4)\n- Preserve: Theme token colours\n- Preserve: Existing frame art\n\n\n## Technical constraints\n- Header does not wrap on a 375px-wide screen (hard constraint)\n- Keep fonts Press Start 2P and VT323 (hard constraint)\n\n\n## Dependencies\n- REQ-SG7.2-1 shares HeaderOverlay.tsx\n\n\n## Definition of done\n- Act for this requirement and its Verify pass\n\n\n## Non-functional requirements\n- Layout checked through class contract, since jsdom has no layout\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The HeaderOverlay row uses flex-nowrap, and the world name truncates with an ellipsis instead of wrapping.",
+      "description": "Context: at 375px the header row wraps and the world name is not truncated. Desired behaviour: the row container is flex-nowrap with overflow hidden; the world name element (world.title from runtime/content) has truncate, whitespace-nowrap and min-w-0; every other row child is shrink-0 and whitespace-nowrap. Expected result: the rendered row and its children carry these classes at 375px.",
+      "acceptance_criteria": [
+        "At a 375px viewport the HeaderOverlay row container has the flex-nowrap and overflow-hidden classes and no flex-wrap class.",
+        "The world name element, with text from world.title in runtime/content, has the truncate, whitespace-nowrap and min-w-0 classes.",
+        "Every other direct child of the row has the shrink-0 and whitespace-nowrap classes."
+      ],
+      "scope": {
+        "in_scope": [
+          "Row container layout classes",
+          "World name element truncation",
+          "Row child non-wrapping classes"
+        ],
+        "out_of_scope": [
+          "Suggest button label (SG-7.3)",
+          "Header placement (SG-7.4)"
+        ],
+        "preserve": [
+          "Theme token colours",
+          "Existing frame art"
+        ]
+      },
+      "technical_constraints": [
+        "Header does not wrap on a 375px-wide screen (hard constraint)",
+        "Keep fonts Press Start 2P and VT323 (hard constraint)"
+      ],
+      "dependencies": [
+        "REQ-SG7.2-1 shares HeaderOverlay.tsx"
+      ],
+      "definition_of_done": [
+        "Act for this requirement and its Verify pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-057.md`"
+      ],
+      "non_functional": [
+        "Layout checked through class contract, since jsdom has no layout"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BRP5K8REKMK18BKYFCV7KV",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BRP5K8REKMK18BKYFCV7KV",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-057.md"
+      ],
+      "depends_on": [
+        "01M8BRP5K8REKMK18BKYFCV7KV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-057.md",
+      "artifact_id": "REQ-057"
+    },
+    {
+      "id": "01M8BRP5K8XTHXGYB14T9C1D2C",
+      "kind": "unit",
+      "title": "Act: HeaderOverlay sets every header text to HEADER_TEXT_MIN_PX",
+      "body": "Delivers REQ-SG7.2-1. The header text is not yet guaranteed to be at least 14px in every branch, so the criterion is not met. Change HeaderOverlay.tsx only: import HEADER_TEXT_MIN_PX and set it as the fontSize of each text element, including the Countdown output and the Retry label.\n\n## Acceptance criteria\n- Every HeaderOverlay text element sets fontSize to HEADER_TEXT_MIN_PX (14, from SG-7.1).\n- HeaderOverlay.tsx imports HEADER_TEXT_MIN_PX from comp-ui-layout and no header text element uses a literal font size below 14.\n\n\n## Scope\n- In scope: game/frontend/src/components/HeaderOverlay.tsx font sizes\n- Out of scope: Row layout classes\n- Out of scope: Colours and fonts\n- Preserve: Theme token colours\n- Preserve: Press Start 2P and VT323\n\n\n## Technical constraints\n- Header text is at least 14px (hard constraint)\n- Colours stay on theme tokens; each pair keeps WCAG AA 4.5:1 (hard constraint)\n- Keep fonts Press Start 2P and VT323 and frame art (hard constraint)\n- Do not change game rules in game/src, the backend or the save format (hard constraint)\n- Keep React, Zustand and Phaser (hard constraint)\n- HEADER_TEXT_MIN_PX is exported by comp-ui-layout (SG-7.1): import it, do not edit that module\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n\n\n## Dependencies\n- REQ-SG7.2-1\n\n\n## Definition of done\n- Each step's expected result holds\n- No header text element has a fontSize below 14\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Apply inline font size HEADER_TEXT_MIN_PX to all HeaderOverlay text in every branch.",
+      "description": "Delivers REQ-SG7.2-1. The header text is not yet guaranteed to be at least 14px in every branch, so the criterion is not met. Change HeaderOverlay.tsx only: import HEADER_TEXT_MIN_PX and set it as the fontSize of each text element, including the Countdown output and the Retry label.",
+      "acceptance_criteria": [
+        "Every HeaderOverlay text element sets fontSize to HEADER_TEXT_MIN_PX (14, from SG-7.1).",
+        "HeaderOverlay.tsx imports HEADER_TEXT_MIN_PX from comp-ui-layout and no header text element uses a literal font size below 14."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/HeaderOverlay.tsx font sizes"
+        ],
+        "out_of_scope": [
+          "Row layout classes",
+          "Colours and fonts"
+        ],
+        "preserve": [
+          "Theme token colours",
+          "Press Start 2P and VT323"
+        ]
+      },
+      "technical_constraints": [
+        "Header text is at least 14px (hard constraint)",
+        "Colours stay on theme tokens; each pair keeps WCAG AA 4.5:1 (hard constraint)",
+        "Keep fonts Press Start 2P and VT323 and frame art (hard constraint)",
+        "Do not change game rules in game/src, the backend or the save format (hard constraint)",
+        "Keep React, Zustand and Phaser (hard constraint)",
+        "HEADER_TEXT_MIN_PX is exported by comp-ui-layout (SG-7.1): import it, do not edit that module",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG7.2-1"
+      ],
+      "definition_of_done": [
+        "Each step's expected result holds",
+        "No header text element has a fontSize below 14",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-114.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BRP5K83KC0ZK1N6W9MNEE5",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BRP5K83KC0ZK1N6W9MNEE5",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-114.md"
+      ],
+      "depends_on": [
+        "01M8BRP5K83KC0ZK1N6W9MNEE5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-114.md",
+      "artifact_id": "UNIT-114",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "new: HEADER_TEXT_MIN_PX import",
+          "lines": "new",
+          "action": "Add an import of HEADER_TEXT_MIN_PX after the last existing import, from the module that SG-7.1 exports it from (comp-ui-layout). Locate that module by searching for the symbol name. Do not declare a local copy and do not write the literal 14.",
+          "code": "import { HEADER_TEXT_MIN_PX } from '<module exporting HEADER_TEXT_MIN_PX>';",
+          "expected": "HeaderOverlay.tsx imports HEADER_TEXT_MIN_PX and no header font size is the literal 14."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay()",
+          "lines": "existing render branches (loading, empty, error, loaded)",
+          "action": "On every element that renders its own text in any branch, including the Countdown output, add the inline style fontSize: HEADER_TEXT_MIN_PX. If the element already has a style object, add the fontSize key to it. Keep its className, colour classes and font classes unchanged.",
+          "code": "before: <span className=\"<existing classes>\">{text}</span>\nafter: <span className=\"<existing classes>\" style={{ fontSize: HEADER_TEXT_MIN_PX }}>{text}</span>",
+          "expected": "Every header text element sets fontSize to HEADER_TEXT_MIN_PX in the loading, empty, error and loaded branches."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay()",
+          "lines": "error branch, Retry Button",
+          "action": "Wrap the existing Retry label text in a span inside the Button, with inline fontSize HEADER_TEXT_MIN_PX. This sizes the label even if Button does not forward a style prop.",
+          "code": "before: <Button ...>Retry</Button>\nafter: <Button ...><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Retry</span></Button>",
+          "expected": "The Retry label text element has fontSize HEADER_TEXT_MIN_PX."
+        }
+      ]
+    },
+    {
+      "id": "01M8BRP5K8HNPZP1KGE17GEZN1",
+      "kind": "unit",
+      "title": "Act: HeaderOverlay keeps its row on one line and truncates the world name",
+      "body": "Delivers REQ-SG7.2-2. The row can wrap and the world name is not truncated, so the criterion is not met. Change HeaderOverlay.tsx row container and children classes. Build on ACT-SG7.2-1 in the same file.\n\n## Acceptance criteria\n- The HeaderOverlay row has flex-nowrap and overflow-hidden and no flex-wrap class.\n- The world name element has truncate, whitespace-nowrap and min-w-0 classes and shows world.title.\n\n\n## Scope\n- In scope: Row container classes in HeaderOverlay.tsx\n- In scope: World name element classes\n- In scope: Row child classes\n- Out of scope: Font sizes (ACT-SG7.2-1)\n- Out of scope: Suggest button (SG-7.3)\n- Preserve: Theme token colours\n- Preserve: Frame art\n\n\n## Technical constraints\n- Header does not wrap on a 375px-wide screen (hard constraint)\n- Keep fonts Press Start 2P and VT323 (hard constraint)\n- Colours stay on theme tokens (hard constraint)\n- Do not change game rules in game/src, the backend or the save format (hard constraint)\n- Keep React, Zustand and Phaser (hard constraint)\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n\n\n## Dependencies\n- REQ-SG7.2-2\n- ACT-SG7.2-1\n\n\n## Definition of done\n- Each step's expected result holds\n- Row classes contain flex-nowrap and no flex-wrap\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the HeaderOverlay row flex-nowrap and truncate the world name with an ellipsis.",
+      "description": "Delivers REQ-SG7.2-2. The row can wrap and the world name is not truncated, so the criterion is not met. Change HeaderOverlay.tsx row container and children classes. Build on ACT-SG7.2-1 in the same file.",
+      "acceptance_criteria": [
+        "The HeaderOverlay row has flex-nowrap and overflow-hidden and no flex-wrap class.",
+        "The world name element has truncate, whitespace-nowrap and min-w-0 classes and shows world.title."
+      ],
+      "scope": {
+        "in_scope": [
+          "Row container classes in HeaderOverlay.tsx",
+          "World name element classes",
+          "Row child classes"
+        ],
+        "out_of_scope": [
+          "Font sizes (ACT-SG7.2-1)",
+          "Suggest button (SG-7.3)"
+        ],
+        "preserve": [
+          "Theme token colours",
+          "Frame art"
+        ]
+      },
+      "technical_constraints": [
+        "Header does not wrap on a 375px-wide screen (hard constraint)",
+        "Keep fonts Press Start 2P and VT323 (hard constraint)",
+        "Colours stay on theme tokens (hard constraint)",
+        "Do not change game rules in game/src, the backend or the save format (hard constraint)",
+        "Keep React, Zustand and Phaser (hard constraint)",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG7.2-2",
+        "ACT-SG7.2-1"
+      ],
+      "definition_of_done": [
+        "Each step's expected result holds",
+        "Row classes contain flex-nowrap and no flex-wrap",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-115.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BRP5K8VPW55504TPBWNYKE",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8BRP5K8VPW55504TPBWNYKE",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-115.md"
+      ],
+      "depends_on": [
+        "01M8BRP5K8VPW55504TPBWNYKE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-115.md",
+      "artifact_id": "UNIT-115",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay()",
+          "lines": "row container element",
+          "action": "Set the row container className to include flex, flex-nowrap, items-center, min-w-0, w-full and overflow-hidden. Remove any flex-wrap or wrap class from it. Keep its existing colour and font classes.",
+          "code": "before: className=\"flex flex-wrap ... <existing>\"\nafter: className=\"flex flex-nowrap items-center min-w-0 w-full overflow-hidden <existing>\"",
+          "expected": "The row class list contains flex-nowrap and does not contain flex-wrap."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay()",
+          "lines": "world name element in the row",
+          "action": "If the row has no world name element yet, add one as the first row child that renders world.title from runtime/content (the world export). Give it data-testid='header-world-name'. If it exists, add the classes min-w-0, flex-1, truncate and whitespace-nowrap to it. Do not add a title attribute.",
+          "code": "new: <span data-testid=\"header-world-name\" className=\"min-w-0 flex-1 truncate whitespace-nowrap\">{world.title}</span>",
+          "expected": "The element with data-testid header-world-name has the truncate, whitespace-nowrap and min-w-0 classes, and it is the only row child with flex-1."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay()",
+          "lines": "every other direct child of the row container (Countdown output, stage text, Retry wrapper)",
+          "action": "Add the classes shrink-0 and whitespace-nowrap to each direct child of the row except the world name element. Keep their existing classes.",
+          "code": "before: <div className=\"<existing>\">...</div>\nafter: <div className=\"<existing> shrink-0 whitespace-nowrap\">...</div>",
+          "expected": "Every direct row child except the world name has shrink-0 and whitespace-nowrap, so it neither compresses nor wraps."
+        }
+      ]
+    },
+    {
+      "id": "01M8BRP5K8RY3MDJRSEATKA6N5",
+      "kind": "unit",
+      "title": "Verify: HeaderOverlay text is at least 14px in every branch",
+      "body": "Proves REQ-SG7.2-1 for ACT-SG7.2-1. The test is written from the requirement: in each branch, every element with its own text must have an inline fontSize of at least HEADER_TEXT_MIN_PX. All network calls are mocked.\n\n## Acceptance criteria\n- In the loading, empty, error and loaded branches every text element has fontSize of at least 14px.\n- The test fails when any header text element has no inline font size.\n\n\n## Scope\n- In scope: New test file game/frontend/tests/headerTextSizes.test.tsx\n- Out of scope: Row layout (VER-SG7.2-2)\n- Out of scope: Real server, browser or e2e\n- Preserve: Existing header tests\n\n\n## Technical constraints\n- Unit tests only; no live server or browser (hard constraint)\n- Mock api/client and any network call\n- Header text is at least 14px (hard constraint)\n- New file: `game/frontend/tests/headerTextSizes.test.tsx`\n\n\n## Dependencies\n- ACT-SG7.2-1\n\n\n## Definition of done\n- Each step's command runs and passes after ACT-SG7.2-1\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test walks the rendered HeaderOverlay in four branches and asserts each text element font size.",
+      "description": "Proves REQ-SG7.2-1 for ACT-SG7.2-1. The test is written from the requirement: in each branch, every element with its own text must have an inline fontSize of at least HEADER_TEXT_MIN_PX. All network calls are mocked.",
+      "acceptance_criteria": [
+        "In the loading, empty, error and loaded branches every text element has fontSize of at least 14px.",
+        "The test fails when any header text element has no inline font size."
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/frontend/tests/headerTextSizes.test.tsx"
+        ],
+        "out_of_scope": [
+          "Row layout (VER-SG7.2-2)",
+          "Real server, browser or e2e"
+        ],
+        "preserve": [
+          "Existing header tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no live server or browser (hard constraint)",
+        "Mock api/client and any network call",
+        "Header text is at least 14px (hard constraint)",
+        "New file: `game/frontend/tests/headerTextSizes.test.tsx`"
+      ],
+      "dependencies": [
+        "ACT-SG7.2-1"
+      ],
+      "definition_of_done": [
+        "Each step's command runs and passes after ACT-SG7.2-1",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-116.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BRP5K8XTHXGYB14T9C1D2C",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BRP5K8XTHXGYB14T9C1D2C",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-116.md"
+      ],
+      "depends_on": [
+        "01M8BRP5K8XTHXGYB14T9C1D2C"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-116.md",
+      "artifact_id": "UNIT-116",
+      "steps": [
+        {
+          "file": "game/frontend/tests/headerTextSizes.test.tsx",
+          "symbol": "new: header text sizes suite",
+          "lines": "new",
+          "action": "Create a Vitest and React Testing Library suite. Mock ../src/api/client with vi.mock. In a beforeEach, reset useUiStore with setState using the same shape the existing game/frontend/tests/header* files use. Render HeaderOverlay for four cases: loading (roundLoading true), empty (round null, roundLoading false, roundError null), error (roundError set to a non-null value), and loaded (round set to roundFixture from game/frontend/tests/fixtures/api.ts). roundFixture mirrors the Round type in api/client.ts; use it unchanged.",
+          "code": "vi.mock('../src/api/client');\ndescribe('HeaderOverlay text sizes', () => { /* four render cases */ });",
+          "command": "cd game/frontend && npx vitest run tests/headerTextSizes.test.tsx",
+          "expected": "The file runs and its test cases execute."
+        },
+        {
+          "file": "game/frontend/tests/headerTextSizes.test.tsx",
+          "symbol": "new: test 'every header text element has fontSize of at least HEADER_TEXT_MIN_PX'",
+          "lines": "new",
+          "action": "In each case, collect elements where a direct child is a text node with non-blank text. Assert the collected count is greater than 0, then assert parseFloat(el.style.fontSize) is at least HEADER_TEXT_MIN_PX for each. Import HEADER_TEXT_MIN_PX from the same module HeaderOverlay.tsx imports it from.",
+          "code": "const els = Array.from(container.querySelectorAll('*')).filter(el => Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent!.trim() !== ''));\nexpect(els.length).toBeGreaterThan(0);\nfor (const el of els) expect(parseFloat((el as HTMLElement).style.fontSize)).toBeGreaterThanOrEqual(HEADER_TEXT_MIN_PX);",
+          "command": "cd game/frontend && npx vitest run tests/headerTextSizes.test.tsx -t \"fontSize\"",
+          "expected": "The test passes in all four cases with every text element at 14px or larger."
+        }
+      ]
+    },
+    {
+      "id": "01M8BRP5K8W5N7VTNBTSMC9NWX",
+      "kind": "unit",
+      "title": "Verify: HeaderOverlay row is one line and the world name truncates",
+      "body": "Proves REQ-SG7.2-2 for ACT-SG7.2-2. jsdom has no layout engine, so the 375px requirement is asserted through the class contract that keeps the row on one line and truncates the world name. All network calls are mocked.\n\n## Acceptance criteria\n- The row has flex-nowrap and overflow-hidden and no flex-wrap class.\n- The world name element has truncate, whitespace-nowrap and min-w-0 and shows a long world title.\n- Every other row child has shrink-0 and whitespace-nowrap.\n\n\n## Scope\n- In scope: New test file game/frontend/tests/headerOneLine.test.tsx\n- Out of scope: Font sizes (VER-SG7.2-1)\n- Out of scope: Real browser layout\n- Preserve: Existing header tests\n\n\n## Technical constraints\n- Unit tests only; no live server or browser (hard constraint)\n- Mock api/client and runtime/content\n- Header does not wrap on a 375px-wide screen (hard constraint)\n- New file: `game/frontend/tests/headerOneLine.test.tsx`\n\n\n## Dependencies\n- ACT-SG7.2-2\n\n\n## Definition of done\n- Each step's command runs and passes after ACT-SG7.2-2\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test checks the row and child class contract for one-line layout and ellipsis.",
+      "description": "Proves REQ-SG7.2-2 for ACT-SG7.2-2. jsdom has no layout engine, so the 375px requirement is asserted through the class contract that keeps the row on one line and truncates the world name. All network calls are mocked.",
+      "acceptance_criteria": [
+        "The row has flex-nowrap and overflow-hidden and no flex-wrap class.",
+        "The world name element has truncate, whitespace-nowrap and min-w-0 and shows a long world title.",
+        "Every other row child has shrink-0 and whitespace-nowrap."
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/frontend/tests/headerOneLine.test.tsx"
+        ],
+        "out_of_scope": [
+          "Font sizes (VER-SG7.2-1)",
+          "Real browser layout"
+        ],
+        "preserve": [
+          "Existing header tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no live server or browser (hard constraint)",
+        "Mock api/client and runtime/content",
+        "Header does not wrap on a 375px-wide screen (hard constraint)",
+        "New file: `game/frontend/tests/headerOneLine.test.tsx`"
+      ],
+      "dependencies": [
+        "ACT-SG7.2-2"
+      ],
+      "definition_of_done": [
+        "Each step's command runs and passes after ACT-SG7.2-2",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-117.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BRP5K8HNPZP1KGE17GEZN1",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BRP5K8HNPZP1KGE17GEZN1",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-117.md"
+      ],
+      "depends_on": [
+        "01M8BRP5K8HNPZP1KGE17GEZN1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-117.md",
+      "artifact_id": "UNIT-117",
+      "steps": [
+        {
+          "file": "game/frontend/tests/headerOneLine.test.tsx",
+          "symbol": "new: header one-line suite",
+          "lines": "new",
+          "action": "Create a Vitest and React Testing Library suite. Mock ../src/api/client and ../src/runtime/content. In the mocked runtime/content, set world.title to 'An extremely long world title that must truncate at 375px'. Set useUiStore to the loaded state with roundFixture from game/frontend/tests/fixtures/api.ts. Render HeaderOverlay inside a container with style width 375px.",
+          "code": "vi.mock('../src/runtime/content', () => ({ world: { title: 'An extremely long world title that must truncate at 375px' } }));",
+          "command": "cd game/frontend && npx vitest run tests/headerOneLine.test.tsx -t \"one line\"",
+          "expected": "The file runs and the render succeeds."
+        },
+        {
+          "file": "game/frontend/tests/headerOneLine.test.tsx",
+          "symbol": "new: test 'row is one line and the world name truncates'",
+          "lines": "new",
+          "action": "Get the world name by data-testid header-world-name and its parentElement as the row. Assert the row classList contains flex-nowrap and overflow-hidden and not flex-wrap. Assert the world name classList contains truncate, whitespace-nowrap and min-w-0. Assert every other child of the row has shrink-0 and whitespace-nowrap.",
+          "code": "const name = screen.getByTestId('header-world-name');\nconst row = name.parentElement!;\nexpect(row.classList).toContain('flex-nowrap');\nexpect(row.classList).not.toContain('flex-wrap');\nexpect(name.classList).toEqual(expect.arrayContaining(['truncate','whitespace-nowrap','min-w-0']));\nfor (const child of Array.from(row.children)) if (child !== name) expect(child.className).toMatch(/shrink-0/);",
+          "command": "cd game/frontend && npx vitest run tests/headerOneLine.test.tsx -t \"truncates\"",
+          "expected": "The test passes with the row and world name class contract satisfied."
+        }
+      ]
+    },
+    {
+      "id": "01M8BRP5K8HD9KF64AJX7TQTHY",
+      "kind": "evidence",
+      "title": "Evidence: HeaderOverlay text is at least 14px and the row stays on one line at 375px",
+      "body": "Devion collects this from the two Verify units' test results. Evidence shows that every HeaderOverlay text element is at least 14px in all branches, and that the row is one line with a truncated world name at 375px.\n\n## Acceptance criteria\n- VER-SG7.2-1 test results show every header text at 14px or larger in all four branches.\n- VER-SG7.2-2 test results show the flex-nowrap row and the truncated world name.\n\n\n## Scope\n- In scope: Test results of VER-SG7.2-1 and VER-SG7.2-2\n- Out of scope: Any new test or code change\n\n\n## Technical constraints\n- Evidence is collected from Verify test results only\n\n\n## Dependencies\n- VER-SG7.2-1\n- VER-SG7.2-2\n\n\n## Definition of done\n- Both Verify units have passing test results recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Records the Verify test results for the text size and one-line header requirements.",
+      "description": "Devion collects this from the two Verify units' test results. Evidence shows that every HeaderOverlay text element is at least 14px in all branches, and that the row is one line with a truncated world name at 375px.",
+      "acceptance_criteria": [
+        "VER-SG7.2-1 test results show every header text at 14px or larger in all four branches.",
+        "VER-SG7.2-2 test results show the flex-nowrap row and the truncated world name."
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of VER-SG7.2-1 and VER-SG7.2-2"
+        ],
+        "out_of_scope": [
+          "Any new test or code change"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Evidence is collected from Verify test results only"
+      ],
+      "dependencies": [
+        "VER-SG7.2-1",
+        "VER-SG7.2-2"
+      ],
+      "definition_of_done": [
+        "Both Verify units have passing test results recorded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-034.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BRP5K8RY3MDJRSEATKA6N5",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BRP5K8RY3MDJRSEATKA6N5",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-034.md"
+      ],
+      "depends_on": [
+        "01M8BRP5K8RY3MDJRSEATKA6N5",
+        "01M8BRP5K8W5N7VTNBTSMC9NWX"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-034.md",
+      "artifact_id": "EVD-034"
+    }
+  ],
+  "created_at": "2026-11-26T11:08:40.970816+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
