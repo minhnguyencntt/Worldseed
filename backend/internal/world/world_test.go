@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"gopkg.in/yaml.v3"
 )
 
 // writeFile creates path (and its parent directories) under t.TempDir with body.
@@ -26,6 +27,59 @@ func writeFile(t *testing.T, path, body string) {
 }
 
 const theBoysRoomYAML = "id: the-boys-room\ntitle: The Boys Room\n"
+
+// writeStoreRound writes <root>/worlds/<worldID>/rounds/<dir>/round.yaml from r,
+// using RoundsDir so fixtures follow the store layout that CurrentRound reads.
+func writeStoreRound(t *testing.T, root, worldID, dir string, r Round) {
+	t.Helper()
+	base, err := RoundsDir(root, worldID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := filepath.Join(base, dir)
+	if err := os.MkdirAll(d, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	b, err := yaml.Marshal(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(d, "round.yaml"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Given round fixtures 2 and 7 written with the store helper under worlds/the-boys-room/rounds
+// When the current round of the-boys-room is requested
+// Then round 7 is returned with its id, and no top-level rounds folder exists under the root.
+func TestCurrentRoundFixturesUseStoreLayout(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "worlds", "the-boys-room", "world.yaml"), theBoysRoomYAML)
+	starts := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	ends := time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC)
+	writeStoreRound(t, root, "the-boys-room", "r2", Round{
+		ID: "ROUND-0000002", Number: 2, Status: "closed", StartsAt: starts, EndsAt: ends,
+	})
+	writeStoreRound(t, root, "the-boys-room", "r7", Round{
+		ID: "ROUND-0000007", Number: 7, Status: "open", StartsAt: starts, EndsAt: ends,
+	})
+
+	repo := Repo{Root: root}
+	got, err := repo.CurrentRound("the-boys-room")
+	if err != nil {
+		t.Fatalf("CurrentRound(the-boys-room) error = %v, want nil", err)
+	}
+	if got.Number != 7 {
+		t.Errorf("Number = %d, want 7", got.Number)
+	}
+	if got.ID != "ROUND-0000007" {
+		t.Errorf("ID = %q, want ROUND-0000007", got.ID)
+	}
+
+	if _, err := os.Stat(filepath.Join(root, "rounds")); !os.IsNotExist(err) {
+		t.Errorf("top-level rounds folder: stat error = %v, want not-exist", err)
+	}
+}
 
 // Given a repository with one world on disk
 // When the worlds are listed and one is fetched by id
@@ -65,12 +119,16 @@ func TestList_And_Get(t *testing.T) {
 func TestCurrentRound_HighestNumber(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "worlds", "the-boys-room", "world.yaml"), theBoysRoomYAML)
-	writeFile(t, filepath.Join(root, "rounds", "round-0000001", "round.yaml"),
-		"id: round-0000001\nnumber: 1\nstatus: closed\n"+
-			"starts_at: 2026-01-01T00:00:00Z\nends_at: 2026-01-08T00:00:00Z\n")
-	writeFile(t, filepath.Join(root, "rounds", "round-0000002", "round.yaml"),
-		"id: round-0000002\nnumber: 2\nstatus: open\n"+
-			"starts_at: 2026-01-08T00:00:00Z\nends_at: 2026-01-15T00:00:00Z\n")
+	writeStoreRound(t, root, "the-boys-room", "round-0000001", Round{
+		ID: "round-0000001", Number: 1, Status: "closed",
+		StartsAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+		EndsAt:   time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC),
+	})
+	writeStoreRound(t, root, "the-boys-room", "round-0000002", Round{
+		ID: "round-0000002", Number: 2, Status: "open",
+		StartsAt: time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC),
+		EndsAt:   time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
+	})
 	repo := &Repo{Root: root, ContentDir: root}
 
 	round, err := repo.CurrentRound("the-boys-room")
@@ -104,9 +162,11 @@ func TestHandlers_StatusAndJSON(t *testing.T) {
 	writeFile(t, filepath.Join(root, "worlds", "the-boys-room", "world.yaml"), theBoysRoomYAML)
 	writeFile(t, filepath.Join(root, "worlds", "the-boys-room", "scenes", "001-intro.yaml"),
 		"id: intro\ntitle: Intro\n")
-	writeFile(t, filepath.Join(root, "rounds", "round-0000001", "round.yaml"),
-		"id: round-0000001\nnumber: 1\nstatus: open\n"+
-			"starts_at: 2026-01-01T00:00:00Z\nends_at: 2026-01-08T00:00:00Z\n")
+	writeStoreRound(t, root, "the-boys-room", "round-0000001", Round{
+		ID: "round-0000001", Number: 1, Status: "open",
+		StartsAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+		EndsAt:   time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC),
+	})
 
 	// Game reads world and scene content from ContentDir; here both point at root.
 	repo := &Repo{Root: root, ContentDir: root}
