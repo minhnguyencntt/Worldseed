@@ -23,10 +23,10 @@
 | comp-admin-api | `backend/internal/admin/` | bearer-protected admin round endpoints |
 | comp-git-storage | `backend/internal/gitrepo/`, `backend/internal/safepath/` | git commits and path segment checks |
 | comp-game-core | `game/src/` (except assets), `game/tests/`, `game/docs/GDD.md` | game rules, content schemas, scene engine plans, save format |
-| comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation (incl. spritesheet animation frames: no repeats, inside the sheet grid; a clip may be a bare frame list), loading |
+| comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation (incl. spritesheet animation frames: no repeats, inside the sheet grid; a clip may be a bare frame list or a `{ frames }` object without frameRate, with timing filled in by the parser), loading |
 | comp-frontend-ui | `game/frontend/src/{components,store,runtime,api}/`, `game/frontend/tests/` | React shell, stores, HTTP client, admin console |
 | comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, characters, transitions, event bus |
-| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts` | generates placeholder pixel art and manifest entries |
+| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts` | generates placeholder pixel art and manifest entries; boy sheet clips come from `scripts/boyClips.ts` as object clips |
 | comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,sourceSize,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/` | repo hygiene checks as tests |
 
 ## Domains
