@@ -4,12 +4,13 @@ import { useGameStore } from '../store/gameStore';
 import { buildInventorySlots } from '../lib/storyPanelData';
 import { portraitPath } from '../lib/storyPanelData';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
+import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { surfaceColors } from '../theme';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
-export const STORY_PANEL_DOCKED_WIDTH_PX = 320;
+export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
 
 // Same placement rule GameLayout uses, so the panel knows whether it is docked and its sheet heights.
 function usePlacement(): StoryPanelPlacement {
