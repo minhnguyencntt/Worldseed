@@ -9,6 +9,7 @@ export const themePairs: readonly ThemePair[] = [
   { id: 'header.textAccent', surface: 'header', text: 'textAccent', background: 'background' },
   { id: 'storyPanel.text', surface: 'storyPanel', text: 'text', background: 'background' },
   { id: 'storyPanel.textMuted', surface: 'storyPanel', text: 'textMuted', background: 'background' },
+  { id: 'storyPanel.accentText', surface: 'storyPanel', text: 'accentText', background: 'accent' },
   { id: 'objectOverlay.text', surface: 'objectOverlay', text: 'text', background: 'background' },
   { id: 'objectOverlay.textAccent', surface: 'objectOverlay', text: 'textAccent', background: 'background' },
 ];
