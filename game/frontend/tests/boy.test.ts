@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS, BOY_SHEET_SOURCE } from '../src/art/boy';
+import { BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS, BOY_SHEET_SOURCE, BREATH, boyFrame } from '../src/art/boy';
 import { boyIdleFrames } from '../src/art/boyIdle';
 import { boyInteractFrames } from '../src/art/boyInteract';
 
@@ -108,5 +108,38 @@ describe('boy walk frames per facing', () => {
         }
       }
     }
+  });
+});
+
+// UNIT-338: idle frame 1 is frame 0 with its body rows moved up by BREATH. Body rows are 0 to 33
+// (head, torso and arms); the legs start at row 34 and stay on their rows. Vacated rows are empty (0).
+const IDLE_BODY_BOTTOM_ROW = 33;
+const IDLE_EMPTY = 0;
+
+// Given an idle frame 0 grid and BREATH,
+// When body rows are shifted up by BREATH and the legs are kept,
+// Then row y of the result is row y + BREATH for body rows still inside the body, empty for the
+// vacated bottom body rows, and unchanged for the leg rows and below.
+function shiftUp(frame0: Frame, breath: number): Frame {
+  return frame0.map((row, y) => {
+    if (y > IDLE_BODY_BOTTOM_ROW) return row.slice();
+    if (y + breath <= IDLE_BODY_BOTTOM_ROW) return frame0[y + breath].slice();
+    return row.map(() => IDLE_EMPTY);
+  });
+}
+
+describe('boy idle breath (UNIT-338)', () => {
+  it('BREATH is at least 2', () => {
+    // Given the exported BREATH constant in art/boy.ts,
+    // When its value is read, Then it is at least 2 pixel rows.
+    expect(BREATH).toBeGreaterThanOrEqual(2);
+  });
+
+  it('idle frame 1 equals idle frame 0 shifted up by BREATH', () => {
+    // Given idle frame 0 and idle frame 1 from boyFrame('idle'),
+    // When frame 0 is shifted up by BREATH body rows with the legs kept,
+    // Then the shifted grid equals idle frame 1 exactly.
+    const [idleFrame0, idleFrame1] = boyFrame('idle') as Frame[];
+    expect(idleFrame1).toEqual(shiftUp(idleFrame0, BREATH));
   });
 });
