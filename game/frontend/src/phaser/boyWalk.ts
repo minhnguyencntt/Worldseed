@@ -20,3 +20,21 @@ export function chooseWalkAnimation(boyX: number, targetX: number, facing: WalkF
   if (-dx > ARRIVE_DISTANCE_PX) return { animation: 'walk-left', facing: 'left' }
   return { animation: 'idle', facing }
 }
+
+export function createBoyWalkController(startX: number, onArrive: () => void) {
+  let x = startX;
+  let target: number | null = null;
+  let arrived = false;
+  return {
+    setTarget(t: number) { target = t; arrived = false; },
+    update(dtMs: number): number {
+      if (target === null) return x;
+      x = stepTowards(x, target, dtMs);
+      if (!arrived && Math.abs(target - x) <= ARRIVAL_PX) {
+        arrived = true;
+        onArrive();
+      }
+      return x;
+    },
+  };
+}
