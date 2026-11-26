@@ -13,6 +13,7 @@ describe('boyAnimationFrames', () => {
   it('every boy animation has pairwise distinct frames', () => {
     // Given the committed character:boy-sheet manifest entry
     expect(sheetEntry, 'character:boy-sheet entry').toBeDefined();
+    expect(Object.keys(animations).length, 'character:boy-sheet animations').toBeGreaterThan(0);
     // Then each animation lists distinct frame indices inside 0..frameCount-1
     for (const [name, frames] of Object.entries(animations)) {
       expect(Array.isArray(frames), `${name} is a bare frame list`).toBe(true);
@@ -26,6 +27,7 @@ describe('boyAnimationFrames', () => {
   it('boy sheet grid cells per animation are pairwise distinct', () => {
     // Given the boy sheet source and its grid cells
     const grid = BOY_SHEET_SOURCE.frames;
+    expect(Object.keys(animations).length, 'character:boy-sheet animations').toBeGreaterThan(0);
     // Then for each animation the grid cells behind its frame indices are pairwise different
     for (const [name, frames] of Object.entries(animations)) {
       const cells = frames.map((index) => {
