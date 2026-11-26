@@ -1,0 +1,260 @@
+{
+  "intent_id": "01M8D3RMBQ36212KYCVKWMAMV2",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D3SR64Z67X6BX411FHCE6P",
+      "kind": "intent",
+      "title": "SG-3.1 · Resolve facing from walk direction",
+      "body": "Sub-goal SG-3.1 of SG-3 (walk the boy to a clicked object). This cycle plans only the pure facing rule; animation mapping and walking come in later steps.\n\n## Acceptance criteria\n- resolveFacing(200, 120) returns 'left'\n- resolveFacing(200, 280) returns 'right'\n- resolveFacing(200, 200) returns the previous facing passed in\n\n\n## Definition of done\n- Unit tests for the three cases pass\n- Evidence ticket is collected from the verify unit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy's facing follows the direction of his walk, and a tie keeps the previous facing.",
+      "description": "Sub-goal SG-3.1 of SG-3 (walk the boy to a clicked object). This cycle plans only the pure facing rule; animation mapping and walking come in later steps.",
+      "acceptance_criteria": [
+        "resolveFacing(200, 120) returns 'left'",
+        "resolveFacing(200, 280) returns 'right'",
+        "resolveFacing(200, 200) returns the previous facing passed in"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests for the three cases pass",
+        "Evidence ticket is collected from the verify unit",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-108.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-108.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-108.md",
+      "artifact_id": "INT-108"
+    },
+    {
+      "id": "01M8D3SR64111PQCJGZZVQCKE2",
+      "kind": "requirement",
+      "title": "Boy faces the direction he walks",
+      "body": "A walk from fromX to toX must set the boy's facing before his first step. No pure rule maps a walk onto a facing yet, so this requirement adds one in engine/characterAnimation.\n\n## Acceptance criteria\n- toX less than fromX gives 'left'\n- toX greater than fromX gives 'right'\n- toX equal to fromX gives the previous facing unchanged\n\n\n## Definition of done\n- resolveFacing and Facing are exported from game/src/engine/characterAnimation.ts\n- Act and Verify units are done\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "resolveFacing gives the boy 'left' or 'right' from his walk direction and keeps facing when he does not move.",
+      "description": "A walk from fromX to toX must set the boy's facing before his first step. No pure rule maps a walk onto a facing yet, so this requirement adds one in engine/characterAnimation.",
+      "acceptance_criteria": [
+        "toX less than fromX gives 'left'",
+        "toX greater than fromX gives 'right'",
+        "toX equal to fromX gives the previous facing unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "resolveFacing and Facing are exported from game/src/engine/characterAnimation.ts",
+        "Act and Verify units are done",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-183.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D3SR64Z67X6BX411FHCE6P",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8D3SR64Z67X6BX411FHCE6P",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-183.md"
+      ],
+      "depends_on": [
+        "01M8D3SR64Z67X6BX411FHCE6P"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-183.md",
+      "artifact_id": "REQ-183"
+    },
+    {
+      "id": "01M8D3SR64TS8JWHGBHKZEX38M",
+      "kind": "unit",
+      "title": "Act: add resolveFacing to characterAnimation",
+      "body": "Implements REQ-SG31-FACING. The boy has no pure rule that turns a walk direction into a facing, so this adds resolveFacing next to resolveCharacterAnimation. resolveCharacterAnimation itself stays unchanged.\n\n## Acceptance criteria\n- resolveFacing returns 'left' when toX is less than fromX\n- resolveFacing returns 'right' when toX is greater than fromX\n- resolveFacing returns the previous argument when toX equals fromX\n\n\n## Technical constraints\n- Unit tests only; the Verify unit writes the tests\n- Do not change game rules in game/src beyond what the walk needs\n- Code path: `game/src/engine/characterAnimation.ts`\n\n\n## Definition of done\n- resolveFacing and type Facing are exported from game/src/engine/characterAnimation.ts\n- resolveCharacterAnimation is not changed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the pure facing rule resolveFacing(fromX, toX, previous) to the character animation engine.",
+      "description": "Implements REQ-SG31-FACING. The boy has no pure rule that turns a walk direction into a facing, so this adds resolveFacing next to resolveCharacterAnimation. resolveCharacterAnimation itself stays unchanged.",
+      "acceptance_criteria": [
+        "resolveFacing returns 'left' when toX is less than fromX",
+        "resolveFacing returns 'right' when toX is greater than fromX",
+        "resolveFacing returns the previous argument when toX equals fromX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; the Verify unit writes the tests",
+        "Do not change game rules in game/src beyond what the walk needs",
+        "Code path: `game/src/engine/characterAnimation.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "resolveFacing and type Facing are exported from game/src/engine/characterAnimation.ts",
+        "resolveCharacterAnimation is not changed",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-369.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8D3SR64111PQCJGZZVQCKE2",
+      "links": [
+        "parent:01M8D3SR64111PQCJGZZVQCKE2",
+        "artifact:.ai-dlc/units/UNIT-369.md"
+      ],
+      "depends_on": [
+        "01M8D3SR64111PQCJGZZVQCKE2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-369.md",
+      "artifact_id": "UNIT-369",
+      "steps": [
+        {
+          "file": "game/src/engine/characterAnimation.ts",
+          "symbol": "new: resolveFacing",
+          "lines": "new",
+          "action": "Add `export type Facing = 'left' | 'right';` (if not already exported) and the exported function resolveFacing(fromX: number, toX: number, previous: Facing = 'right'): Facing. If toX < fromX return 'left'; if toX > fromX return 'right'; otherwise return previous.",
+          "code": "export type Facing = 'left' | 'right';\nexport function resolveFacing(fromX: number, toX: number, previous: Facing = 'right'): Facing {\n  if (toX < fromX) return 'left';\n  if (toX > fromX) return 'right';\n  return previous;\n}",
+          "expected": "resolveFacing(200, 120) returns 'left', resolveFacing(200, 280) returns 'right', and resolveFacing(200, 200, 'left') returns 'left'."
+        }
+      ]
+    },
+    {
+      "id": "01M8D3SR6441QSR3238R3QK660",
+      "kind": "unit",
+      "title": "Verify: resolveFacing unit tests",
+      "body": "Proves ACT-SG31-FACING with TDD-style unit tests written from the spec. The function is pure, so no mocks are needed.\n\n## Acceptance criteria\n- a test asserts resolveFacing(200, 120, 'right') equals 'left'\n- a test asserts resolveFacing(200, 280, 'left') equals 'right'\n- a test asserts resolveFacing(200, 200, 'left') equals 'left' and resolveFacing(200, 200, 'right') equals 'right'\n\n\n## Definition of done\n- game/tests/resolveFacing.test.ts passes with all cases\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove resolveFacing picks left, right, or the previous facing on a tie.",
+      "description": "Proves ACT-SG31-FACING with TDD-style unit tests written from the spec. The function is pure, so no mocks are needed.",
+      "acceptance_criteria": [
+        "a test asserts resolveFacing(200, 120, 'right') equals 'left'",
+        "a test asserts resolveFacing(200, 280, 'left') equals 'right'",
+        "a test asserts resolveFacing(200, 200, 'left') equals 'left' and resolveFacing(200, 200, 'right') equals 'right'"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "game/tests/resolveFacing.test.ts passes with all cases",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-370.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D3SR64TS8JWHGBHKZEX38M",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D3SR64TS8JWHGBHKZEX38M",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-370.md"
+      ],
+      "depends_on": [
+        "01M8D3SR64TS8JWHGBHKZEX38M"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-370.md",
+      "artifact_id": "UNIT-370",
+      "steps": [
+        {
+          "file": "game/tests/resolveFacing.test.ts",
+          "symbol": "new: tests resolveFacing",
+          "lines": "new",
+          "action": "Create the test file importing resolveFacing and Facing from '../src/engine/characterAnimation'. Add three tests: 'faces left when walking left' asserts resolveFacing(200, 120, 'right') is 'left'; 'faces right when walking right' asserts resolveFacing(200, 280, 'left') is 'right'; 'keeps previous facing when x is unchanged' asserts resolveFacing(200, 200, 'left') is 'left' and resolveFacing(200, 200, 'right') is 'right'.",
+          "code": "import { describe, it, expect } from 'vitest';\nimport { resolveFacing } from '../src/engine/characterAnimation';\n\ndescribe('resolveFacing', () => {\n  it('faces left when walking left', () => { expect(resolveFacing(200, 120, 'right')).toBe('left'); });\n  it('faces right when walking right', () => { expect(resolveFacing(200, 280, 'left')).toBe('right'); });\n  it('keeps previous facing when x is unchanged', () => {\n    expect(resolveFacing(200, 200, 'left')).toBe('left');\n    expect(resolveFacing(200, 200, 'right')).toBe('right');\n  });\n});",
+          "command": "cd game && npx vitest run tests/resolveFacing.test.ts",
+          "expected": "All three tests pass and vitest reports 0 failures."
+        }
+      ]
+    },
+    {
+      "id": "01M8D3SR64HNE7PFGGF9PV31M2",
+      "kind": "evidence",
+      "title": "Evidence: resolveFacing unit tests pass",
+      "body": "Devion collects the test result of VER-SG31-FACING for the intent.\n\n## Acceptance criteria\n- the verify unit's test run reports all resolveFacing cases passing\n- the verify unit's test run reports zero failing resolveFacing cases\n\n\n## Definition of done\n- test results are attached to the intent\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the verify test result proving SG-3.1 facing rules.",
+      "description": "Devion collects the test result of VER-SG31-FACING for the intent.",
+      "acceptance_criteria": [
+        "the verify unit's test run reports all resolveFacing cases passing",
+        "the verify unit's test run reports zero failing resolveFacing cases"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "test results are attached to the intent",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-109.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D3SR6441QSR3238R3QK660",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D3SR6441QSR3238R3QK660",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-109.md"
+      ],
+      "depends_on": [
+        "01M8D3SR6441QSR3238R3QK660"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-109.md",
+      "artifact_id": "EVD-109"
+    }
+  ],
+  "created_at": "2026-11-26T23:42:07.124920+00:00",
+  "summary": "AI · 1 NEW · 4 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
