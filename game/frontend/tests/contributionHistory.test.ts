@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+import { createElement, StrictMode, type ReactNode } from 'react';
+import { renderHook, waitFor, act, cleanup } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { listMine } from '../src/api/client';
+import { useContributionHistory } from '../src/components/contribution/useContributionHistory';
+import { contributionFixture } from './fixtures/api';
+
+// Only the network-facing API call is mocked; the hook and its state logic are real.
+vi.mock('../src/api/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/api/client')>();
+  return {
+    ...actual,
+    listMine: vi.fn(),
+  };
+});
+
+const listMineMock = vi.mocked(listMine);
+
+const ROUND_A = 'ROUND-0000001';
+const ROUND_B = 'ROUND-0000002';
+
+interface Deferred<T> {
+  promise: Promise<T>;
+  resolve: (value: T) => void;
+}
+
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+function strictWrapper({ children }: { children: ReactNode }) {
+  return createElement(StrictMode, null, children);
+}
+
+describe('useContributionHistory states', () => {
+  beforeEach(() => {
+    listMineMock.mockReset();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('calls listMine once for a round id and not again on re-render', async () => {
+    listMineMock.mockResolvedValue([]);
+
+    const { rerender, result } = renderHook(
+      ({ id }: { id: string }) => useContributionHistory(true, id),
+      { initialProps: { id: ROUND_A } },
+    );
+    rerender({ id: ROUND_A });
+
+    expect(listMineMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+  });
+
+  it('calls listMine again with the new id when the round id changes', async () => {
+    listMineMock.mockResolvedValue([]);
+
+    const { rerender, result } = renderHook(
+      ({ id }: { id: string }) => useContributionHistory(true, id),
+      { initialProps: { id: ROUND_A } },
+    );
+    rerender({ id: ROUND_B });
+
+    expect(listMineMock).toHaveBeenCalledTimes(2);
+    expect(listMineMock.mock.calls[1][0]).toBe(ROUND_B);
+    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+  });
+
+  it('calls listMine once for a round id under React StrictMode', async () => {
+    listMineMock.mockResolvedValue([]);
+
+    const { result } = renderHook(() => useContributionHistory(true, ROUND_A), {
+      wrapper: strictWrapper,
+    });
+
+    expect(listMineMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+    expect(listMineMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a late listMine result for a superseded round id', async () => {
+    const requestA = deferred<typeof contributionFixture[]>();
+    const requestB = deferred<typeof contributionFixture[]>();
+    listMineMock.mockReturnValueOnce(requestA.promise);
+    listMineMock.mockReturnValueOnce(requestB.promise);
+
+    const { rerender, result } = renderHook(
+      ({ id }: { id: string }) => useContributionHistory(true, id),
+      { initialProps: { id: ROUND_A } },
+    );
+    rerender({ id: ROUND_B });
+
+    await act(async () => {
+      requestB.resolve([contributionFixture]);
+      await requestB.promise;
+    });
+    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+
+    await act(async () => {
+      requestA.resolve([]);
+      await requestA.promise;
+    });
+
+    expect(result.current.historyStatus).toBe('ready');
+    expect(result.current.entries).toHaveLength(1);
+    expect(result.current.entries[0]).toMatchObject({ prompt: contributionFixture.prompt });
+  });
+});
