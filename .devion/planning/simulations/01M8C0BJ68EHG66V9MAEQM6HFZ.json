@@ -1,0 +1,369 @@
+{
+  "intent_id": "01M8C0BJ68EHG66V9MAEQM6HFZ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8C0DPXHPT7HXFRZX81G039C",
+      "kind": "intent",
+      "title": "SG-5 · Load the player's past suggestions once with list, empty and error states",
+      "body": "Context: the suggestion sheet lists the player's own prompts for a round. Desired behaviour: opening the sheet for a round calls GET /api/v1/player/me/contributions?round_id=<id> once, re-renders do not repeat it, and the sheet settles to list, empty or error. Expected result: the sent prompt is visible even when a submit finishes while the history request is pending and the server list is empty. Why: the player must see their own suggestions and be able to retry a failed load.\n\n## Acceptance criteria\n- Opening the sheet for a round requests GET /api/v1/player/me/contributions?round_id=<id> once, and re-renders do not request it again\n- A successful response with at least one contribution shows each prompt with its created_at\n- A successful response with no contributions shows the empty-state message from game/frontend/src/components/contribution/messages.ts\n- A failed request shows an error message and a Retry button\n- Clicking Retry requests the list again and shows the list, empty or error state once it settles\n- The loading state is never shown after the request has settled\n\n\n## Scope\n- In scope: Status derivation in the history hook so a just-sent prompt keeps the list status when the server list is empty\n- In scope: Unit tests for the history hook and the sheet history states\n- Out of scope: New endpoints or routes\n- Out of scope: Changes to the contribution file format\n- Out of scope: Changes to the backend\n- Preserve: Existing /api/v1 routes\n- Preserve: Contribution file format\n- Preserve: Existing loading, error and retry behaviour that already works\n\n\n## Technical constraints\n- Keep the /api/v1 routes\n- Keep the contribution file format\n- Unit tests only: Vitest for the UI\n\n\n## Definition of done\n- Every acceptance criterion above has a passing Vitest unit test\n- The unmet point from the last check is fixed and covered by a test\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The player's past suggestions for the open round load once, and the sheet shows the list, an empty state or an error with Retry, never an endless Loading.",
+      "description": "Context: the suggestion sheet lists the player's own prompts for a round. Desired behaviour: opening the sheet for a round calls GET /api/v1/player/me/contributions?round_id=<id> once, re-renders do not repeat it, and the sheet settles to list, empty or error. Expected result: the sent prompt is visible even when a submit finishes while the history request is pending and the server list is empty. Why: the player must see their own suggestions and be able to retry a failed load.",
+      "acceptance_criteria": [
+        "Opening the sheet for a round requests GET /api/v1/player/me/contributions?round_id=<id> once, and re-renders do not request it again",
+        "A successful response with at least one contribution shows each prompt with its created_at",
+        "A successful response with no contributions shows the empty-state message from game/frontend/src/components/contribution/messages.ts",
+        "A failed request shows an error message and a Retry button",
+        "Clicking Retry requests the list again and shows the list, empty or error state once it settles",
+        "The loading state is never shown after the request has settled"
+      ],
+      "scope": {
+        "in_scope": [
+          "Status derivation in the history hook so a just-sent prompt keeps the list status when the server list is empty",
+          "Unit tests for the history hook and the sheet history states"
+        ],
+        "out_of_scope": [
+          "New endpoints or routes",
+          "Changes to the contribution file format",
+          "Changes to the backend"
+        ],
+        "preserve": [
+          "Existing /api/v1 routes",
+          "Contribution file format",
+          "Existing loading, error and retry behaviour that already works"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes",
+        "Keep the contribution file format",
+        "Unit tests only: Vitest for the UI"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Every acceptance criterion above has a passing Vitest unit test",
+        "The unmet point from the last check is fixed and covered by a test",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-058.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8B2RAEJR3NQMHCATGSR2H9X",
+      "links": [
+        "trace:01M8B2RAEJR3NQMHCATGSR2H9X",
+        "artifact:.ai-dlc/intent/INT-058.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-058.md",
+      "artifact_id": "INT-058"
+    },
+    {
+      "id": "01M8C0DPXHCMKSCMS03PP0EENW",
+      "kind": "requirement",
+      "title": "REQ-SG5 · The player's suggestion history loads once per round and settles to list, empty or error with Retry",
+      "body": "Context: the history success handler sets status to empty whenever the server list is empty, even when a just-sent suggestion is already merged in, so the sent prompt is invisible. Desired behaviour: the status is list when any merged entry exists, empty only when there are none, and the other criteria of SG-5 keep holding. Expected result: a Vitest case covering a submit during a pending history request followed by an empty response shows the sent prompt.\n\n## Acceptance criteria\n- Given a submit completes while the history request is pending and the server returns an empty list, when the history settles, then the sent prompt is visible in the list and the status is list\n- Given the server returns contributions, when the history settles, then each prompt is shown with its created_at\n- Given the request fails, when the sheet renders, then an error message and a Retry button are shown, and clicking Retry requests the list again\n\n\n## Scope\n- In scope: useContributionHistory status derivation\n- In scope: Sheet history states and Retry behaviour, covered by tests\n- Out of scope: Backend changes\n- Out of scope: New UI beyond the list, empty and error states\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n\n\n## Technical constraints\n- Keep the /api/v1 routes\n- Keep the contribution file format\n- Unit tests only: Vitest for the UI\n\n\n## Definition of done\n- Act unit completed and Verify unit passing\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The history hook and the sheet request the list once per round, derive the status from the merged entries, and offer Retry on failure.",
+      "description": "Context: the history success handler sets status to empty whenever the server list is empty, even when a just-sent suggestion is already merged in, so the sent prompt is invisible. Desired behaviour: the status is list when any merged entry exists, empty only when there are none, and the other criteria of SG-5 keep holding. Expected result: a Vitest case covering a submit during a pending history request followed by an empty response shows the sent prompt.",
+      "acceptance_criteria": [
+        "Given a submit completes while the history request is pending and the server returns an empty list, when the history settles, then the sent prompt is visible in the list and the status is list",
+        "Given the server returns contributions, when the history settles, then each prompt is shown with its created_at",
+        "Given the request fails, when the sheet renders, then an error message and a Retry button are shown, and clicking Retry requests the list again"
+      ],
+      "scope": {
+        "in_scope": [
+          "useContributionHistory status derivation",
+          "Sheet history states and Retry behaviour, covered by tests"
+        ],
+        "out_of_scope": [
+          "Backend changes",
+          "New UI beyond the list, empty and error states"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes",
+        "Keep the contribution file format",
+        "Unit tests only: Vitest for the UI"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Act unit completed and Verify unit passing",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-096.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8C0DPXHPT7HXFRZX81G039C",
+      "matched_feature_id": "01M8BVP58M7STRF8PZ3RTFYTFP",
+      "links": [
+        "trace:01M8BVP58M7STRF8PZ3RTFYTFP",
+        "artifact:.ai-dlc/requirements/REQ-096.md"
+      ],
+      "depends_on": [
+        "01M8C0DPXHPT7HXFRZX81G039C"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-096.md",
+      "artifact_id": "REQ-096"
+    },
+    {
+      "id": "01M8C0DPXHWDHEDG80CXJDPGGS",
+      "kind": "unit",
+      "title": "Act: useContributionHistory derives the history status from the merged entries",
+      "body": "This Act delivers the requirement REQ-SG5 criterion that a submit completing during a pending history request leaves the sent prompt visible after an empty server response. The current code does not meet it: the history success handler (around game/frontend/src/components/contribution/useContributionHistory.ts L47-L56) sets status to empty whenever the server list is empty, without checking the merged entries, so HistoryList shows neither the empty message nor the list.\n\n## Acceptance criteria\n- Given merged entries contain a sent prompt and the server list is empty, the status is list and the sent prompt is in the entries\n- Given merged entries are empty, the status is empty\n\n\n## Scope\n- In scope: The history success handler in useContributionHistory.ts\n- Out of scope: HistoryList and ContributionSheet markup\n- Out of scope: Backend, routes and file format\n- Preserve: Loading and error branches\n- Preserve: Retry behaviour\n- Preserve: One request per round id\n\n\n## Technical constraints\n- Keep the /api/v1 routes\n- Keep the contribution file format\n- Code path: `game/frontend/src/components/contribution/useContributionHistory.ts`\n\n\n## Definition of done\n- useContributionHistory sets status from the merged entries\n- The Verify unit for REQ-SG5 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Set the history status from the merged entries, so a just-sent prompt keeps the list status when the server list is empty.",
+      "description": "This Act delivers the requirement REQ-SG5 criterion that a submit completing during a pending history request leaves the sent prompt visible after an empty server response. The current code does not meet it: the history success handler (around game/frontend/src/components/contribution/useContributionHistory.ts L47-L56) sets status to empty whenever the server list is empty, without checking the merged entries, so HistoryList shows neither the empty message nor the list.",
+      "acceptance_criteria": [
+        "Given merged entries contain a sent prompt and the server list is empty, the status is list and the sent prompt is in the entries",
+        "Given merged entries are empty, the status is empty"
+      ],
+      "scope": {
+        "in_scope": [
+          "The history success handler in useContributionHistory.ts"
+        ],
+        "out_of_scope": [
+          "HistoryList and ContributionSheet markup",
+          "Backend, routes and file format"
+        ],
+        "preserve": [
+          "Loading and error branches",
+          "Retry behaviour",
+          "One request per round id"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes",
+        "Keep the contribution file format",
+        "Code path: `game/frontend/src/components/contribution/useContributionHistory.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "useContributionHistory sets status from the merged entries",
+        "The Verify unit for REQ-SG5 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-196.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8C0DPXHCMKSCMS03PP0EENW",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C0DPXHCMKSCMS03PP0EENW",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-196.md"
+      ],
+      "depends_on": [
+        "01M8C0DPXHCMKSCMS03PP0EENW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-196.md",
+      "artifact_id": "UNIT-196",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/contribution/useContributionHistory.ts",
+          "symbol": "useContributionHistory",
+          "lines": "L47-L56",
+          "action": "In the listMine success handler, build the merged entries first (server entries combined with the entries the player just sent for this round, using the merge the hook already performs), then set the status from the merged entries instead of from the server list alone: status is the list value when merged.length > 0, and the empty value only when merged.length is 0. Do not change the loading or error branches, retry, or the single request per round id.",
+          "code": "setStatus(<server list is empty> ? 'empty' : 'list')  ->  setStatus(merged.length > 0 ? 'list' : 'empty')",
+          "expected": "After a submit completes during a pending history request and the server returns an empty list, the hook reports the list status and includes the sent prompt in its entries."
+        }
+      ]
+    },
+    {
+      "id": "01M8C0DPXHXH40GYKPDMWX45MM",
+      "kind": "unit",
+      "title": "Verify: history hook and sheet cover once-per-round load, list, empty, error, Retry and settled loading",
+      "body": "This Verify proves the Act with unit tests written TDD-style from the SG-5 criteria. The listMine call is mocked; the mock returns shapes from game/frontend/tests/fixtures/api.ts, which must match the Contribution type in game/frontend/src/api/client.ts and the response of GET /api/v1/player/me/contributions. The pending-submit test fails before the Act and passes after it.\n\n## Acceptance criteria\n- Each SG-5 criterion maps to at least one passing unit test\n- The pending-submit case shows the sent prompt after an empty response\n\n\n## Scope\n- In scope: game/frontend/tests/contributionHistory.test.ts\n- In scope: game/frontend/tests/contributionSheetHistory.test.tsx\n- Out of scope: Running the app, the backend or a browser\n- Out of scope: Full suite runs\n- Preserve: Existing tests\n\n\n## Technical constraints\n- Unit tests only: Vitest, every external call mocked\n- Keep the /api/v1 routes\n\n\n## Definition of done\n- Each step's command passes\n- No test starts the app or calls a real server\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests written from the SG-5 criteria prove the history hook and the sheet behaviour, including the pending-submit case.",
+      "description": "This Verify proves the Act with unit tests written TDD-style from the SG-5 criteria. The listMine call is mocked; the mock returns shapes from game/frontend/tests/fixtures/api.ts, which must match the Contribution type in game/frontend/src/api/client.ts and the response of GET /api/v1/player/me/contributions. The pending-submit test fails before the Act and passes after it.",
+      "acceptance_criteria": [
+        "Each SG-5 criterion maps to at least one passing unit test",
+        "The pending-submit case shows the sent prompt after an empty response"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/contributionHistory.test.ts",
+          "game/frontend/tests/contributionSheetHistory.test.tsx"
+        ],
+        "out_of_scope": [
+          "Running the app, the backend or a browser",
+          "Full suite runs"
+        ],
+        "preserve": [
+          "Existing tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest, every external call mocked",
+        "Keep the /api/v1 routes"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Each step's command passes",
+        "No test starts the app or calls a real server",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-197.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C0DPXHWDHEDG80CXJDPGGS",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C0DPXHWDHEDG80CXJDPGGS",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-197.md"
+      ],
+      "depends_on": [
+        "01M8C0DPXHWDHEDG80CXJDPGGS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-197.md",
+      "artifact_id": "UNIT-197",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionHistory.test.ts",
+          "symbol": "new: useContributionHistory > calls listMine once per round id and not on re-render",
+          "lines": "new",
+          "action": "Mock listMine from game/frontend/src/api/client.ts with vi.fn resolving the list fixture (contributionFixture from game/frontend/tests/fixtures/api.ts, matching the Contribution type and the GET /api/v1/player/me/contributions response). Render the hook with round id 'ROUND-0000001', rerender twice with the same id, and wait for it to settle. Assert listMine was called once with that round id.",
+          "command": "cd game/frontend && npx vitest run tests/contributionHistory.test.ts -t \"calls listMine once per round id\"",
+          "expected": "listMine is called exactly once with 'ROUND-0000001' and the test passes."
+        },
+        {
+          "file": "game/frontend/tests/contributionHistory.test.ts",
+          "symbol": "new: useContributionHistory > list state shows each prompt with its created_at",
+          "lines": "new",
+          "action": "Mock listMine to resolve a list with one contribution from contributionFixture. Render the hook, wait for it to settle, and assert the status is the list value and entries[0] has the fixture prompt and created_at.",
+          "command": "cd game/frontend && npx vitest run tests/contributionHistory.test.ts -t \"shows each prompt with its created_at\"",
+          "expected": "Status is list, and the prompt and created_at equal the fixture values."
+        },
+        {
+          "file": "game/frontend/tests/contributionHistory.test.ts",
+          "symbol": "new: useContributionHistory > empty server list with no sent prompt gives the empty status",
+          "lines": "new",
+          "action": "Mock listMine to resolve an empty array with no submission in the hook. Render, wait for it to settle, and assert the status is the empty value and entries has length 0.",
+          "command": "cd game/frontend && npx vitest run tests/contributionHistory.test.ts -t \"no sent prompt gives the empty status\"",
+          "expected": "Status is empty and entries is []."
+        },
+        {
+          "file": "game/frontend/tests/contributionHistory.test.ts",
+          "symbol": "new: useContributionHistory > a submit completing while history is pending keeps the sent prompt visible after an empty response",
+          "lines": "new",
+          "action": "Mock listMine with a deferred promise so it stays pending. Trigger the same merge call the submit flow uses to add a just-sent prompt for the round (read the hook's exported merge or submit path). Then resolve the deferred listMine with an empty array, wait for settle, and assert the status is the list value and entries contain the sent prompt text. Before the Act this test fails because the status is empty.",
+          "command": "cd game/frontend && npx vitest run tests/contributionHistory.test.ts -t \"submit completing while history is pending\"",
+          "expected": "Status is list and the sent prompt text is in entries; the test passes after the Act fix."
+        },
+        {
+          "file": "game/frontend/tests/contributionHistory.test.ts",
+          "symbol": "new: useContributionHistory > a failed request gives the error status and retry() requests again",
+          "lines": "new",
+          "action": "Mock listMine to reject with an ApiError whose status is 500. Render, wait for settle, assert the status is the error value. Then call retry(), and assert listMine was called a second time and the status moved through loading to list once the second mock resolves with the fixture.",
+          "command": "cd game/frontend && npx vitest run tests/contributionHistory.test.ts -t \"retry() requests again\"",
+          "expected": "Status is error after the failure; listMine is called twice; the status settles to list with no loading after it settles."
+        },
+        {
+          "file": "game/frontend/tests/contributionSheetHistory.test.tsx",
+          "symbol": "new: ContributionSheet > shows HISTORY_ERROR and a Retry button, and Retry requests the list again",
+          "lines": "new",
+          "action": "Set uiStore round to roundFixture from game/frontend/tests/fixtures/api.ts, mock listMine to reject with an ApiError status 500, and render ContributionSheet. Assert the text HISTORY_ERROR from game/frontend/src/components/contribution/messages.ts and a button named Retry are shown. Click Retry and assert listMine was called again and the list or empty text appears after it settles, with no loading text.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetHistory.test.tsx -t \"shows HISTORY_ERROR and a Retry button\"",
+          "expected": "HISTORY_ERROR and Retry are visible; after the click listMine is called again and no loading text remains once it settles."
+        },
+        {
+          "file": "game/frontend/tests/contributionSheetHistory.test.tsx",
+          "symbol": "new: ContributionSheet > an empty history shows HISTORY_EMPTY and no rows",
+          "lines": "new",
+          "action": "Mock listMine to resolve []. Render ContributionSheet with uiStore round set to roundFixture. Assert the text HISTORY_EMPTY from messages.ts is shown and no history row elements are rendered.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetHistory.test.tsx -t \"shows HISTORY_EMPTY and no rows\"",
+          "expected": "HISTORY_EMPTY is visible and there are zero history rows."
+        },
+        {
+          "file": "game/frontend/tests/contributionSheetHistory.test.tsx",
+          "symbol": "new: ContributionSheet > a list history shows each prompt and its created_at",
+          "lines": "new",
+          "action": "Mock listMine to resolve a list of two contributions from contributionFixture. Render ContributionSheet and assert each prompt text and its created_at text are shown after settle.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetHistory.test.tsx -t \"each prompt and its created_at\"",
+          "expected": "Both prompts and both created_at values are visible."
+        }
+      ]
+    },
+    {
+      "id": "01M8C0DPXH66KYYE1BJ4CQ539V",
+      "kind": "evidence",
+      "title": "Evidence: SG-5 history loads once and settles to list, empty or error with Retry",
+      "body": "Devion collects this from the Verify unit's test results. No agent runs it. It records which SG-5 criteria the passing tests prove, including the pending-submit case.\n\n## Acceptance criteria\n- Every SG-5 criterion is linked to a passing test result\n- The pending-submit test result is recorded\n\n\n## Scope\n- In scope: Test results of the Verify unit\n- Out of scope: Re-running tests\n\n\n## Definition of done\n- Test results recorded for every SG-5 criterion\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected from the Verify unit's test results for the SG-5 criteria.",
+      "description": "Devion collects this from the Verify unit's test results. No agent runs it. It records which SG-5 criteria the passing tests prove, including the pending-submit case.",
+      "acceptance_criteria": [
+        "Every SG-5 criterion is linked to a passing test result",
+        "The pending-submit test result is recorded"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of the Verify unit"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results recorded for every SG-5 criterion",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-059.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C0DPXHXH40GYKPDMWX45MM",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8C0DPXHXH40GYKPDMWX45MM",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-059.md"
+      ],
+      "depends_on": [
+        "01M8C0DPXHXH40GYKPDMWX45MM"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-059.md",
+      "artifact_id": "EVD-059"
+    }
+  ],
+  "created_at": "2026-11-26T13:23:52.420700+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
