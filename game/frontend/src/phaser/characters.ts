@@ -7,9 +7,13 @@ import { layerDepth } from '@game/engine/layers';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 
+export type BoyAnimation = 'walk-left' | 'walk-right' | 'idle' | 'interact';
+
+const BOY_ANIMATIONS: readonly BoyAnimation[] = ['walk-left', 'walk-right', 'idle', 'interact'];
+
 export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
-  play(target: string, name: string): void;
+  play(target: string, name: BoyAnimation): void;
   dispose(): void;
 }
 
@@ -70,10 +74,14 @@ export function createCharacters(
   };
 
   // Plays a named animation on the character with the given id; unknown targets or names are ignored.
-  const playCharacterAnimation = (target: string, name: string): void => {
+  const playCharacterAnimation = (target: string, name: BoyAnimation): void => {
     const entry = map.get(target);
-    if (!entry || !['idle', 'walk', 'interact'].includes(name)) return;
-    const ref = resolveCharacterAnimation(entry.spec, name as CharacterAnimationName, manifest);
+    if (!entry || !BOY_ANIMATIONS.includes(name)) return;
+    // Walk clips share the walk asset; the requested name is the manifest animation name.
+    const ref =
+      name === 'walk-left' || name === 'walk-right'
+        ? { asset: resolveCharacterAnimation(entry.spec, 'walk', manifest).asset, animation: name }
+        : resolveCharacterAnimation(entry.spec, name as CharacterAnimationName, manifest);
     const key = ensureAnim(ref.asset, ref.animation);
     if (!key) return;
     entry.sprite.play(key);
@@ -86,7 +94,7 @@ export function createCharacters(
 
   for (const spec of specs) sprites.push(createCharacter(spec));
 
-  const unsubscribe: Unsubscribe = reactToPhaser.on('playAnimation', ({ target, name }) => playCharacterAnimation(target, name));
+  const unsubscribe: Unsubscribe = reactToPhaser.on('playAnimation', ({ target, name }) => playCharacterAnimation(target, name as BoyAnimation));
 
   return {
     sprites,
