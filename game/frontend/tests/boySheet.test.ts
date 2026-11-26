@@ -9,6 +9,31 @@ import { PALETTE } from '../src/lib/palette';
 import { parseManifest } from '@game/assets/manifest';
 import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
 import { gridToRgba } from '../src/lib/gridToRgba';
+import { BOY_SHEET_CLIPS } from '../scripts/boyClips';
+
+// REQ-170: BOY_SHEET_CLIPS lists idle, walk-left, walk-right and interact with the intent frame lists.
+describe('new: boy sheet clips', () => {
+  // Given the exported BOY_SHEET_CLIPS from scripts/boyClips,
+  // When its frame lists are read, Then idle is [0,1], walk-left [6,7,8,9], walk-right [2,3,4,5] and interact [10,11,12],
+  // and the clip names are exactly those four.
+  it('boy sheet clips use the four-clip shape', () => {
+    expect(BOY_SHEET_CLIPS.idle).toEqual([0, 1]);
+    expect(BOY_SHEET_CLIPS['walk-left']).toEqual([6, 7, 8, 9]);
+    expect(BOY_SHEET_CLIPS['walk-right']).toEqual([2, 3, 4, 5]);
+    expect(BOY_SHEET_CLIPS.interact).toEqual([10, 11, 12]);
+    expect(Object.keys(BOY_SHEET_CLIPS)).toEqual(['idle', 'walk-left', 'walk-right', 'interact']);
+  });
+
+  // Given the walk-left and walk-right clips, When their frame indices are read,
+  // Then each clip lists four distinct frame indices.
+  it('walk-left and walk-right each list four distinct frame indices', () => {
+    for (const name of ['walk-left', 'walk-right'] as const) {
+      const frames = BOY_SHEET_CLIPS[name];
+      expect(frames.length, `${name} frame count`).toBe(4);
+      expect(new Set(frames).size, `${name} distinct frame indices`).toBe(4);
+    }
+  });
+});
 
 // UNIT-338: every animation of character:boy-sheet in the committed manifest.json must hold frames
 // that are pairwise distinct when each frame is rendered to RGBA pixels from the boy sheet source.
