@@ -1,0 +1,588 @@
+{
+  "intent_id": "01M8CAJ0CPGJZ096M2EVBRAFB8",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8CAMVHD9KPJH2N05RBD0G3J",
+      "kind": "intent",
+      "title": "SG-3.1 · Walk controller moves the boy at WALK_SPEED_PX_PER_S and reports arrival",
+      "body": "The walk controller must use one speed constant (60 px per second) and one arrival radius (4 px), with ARRIVE_DISTANCE_PX removed. Unit tests must prove the 1000 ms step movement, the no-overshoot rule and the single arrival report.\n\n## Acceptance criteria\n- boyWalk.ts exports WALK_SPEED_PX_PER_S equal to 60 and ARRIVAL_PX equal to 4, and no longer exports ARRIVE_DISTANCE_PX\n- No file under game/frontend/src or game/frontend/tests imports ARRIVE_DISTANCE_PX after the change\n- A unit test with a mocked 1000 ms step moves the boy from x 0 toward a target at x 300 by exactly 60 px\n- A unit test with a target 10 px away and a mocked 1000 ms step ends with the boy at the target x and never past it\n- A unit test reports arrival exactly once when the boy is within 4 px of the target and reports nothing on later steps\n- Existing tests that assert ARRIVE_DISTANCE_PX are updated to assert ARRIVAL_PX\n\n\n## Technical constraints\n- Unit tests only; no e2e or browser runs\n- Do not change game rules in game/src\n- Keep the scene layout and object positions\n- Known pre-existing failures: the two contextStack tests named in the unmet points ('leaves no UNKNOWN placeholders in the repo-root context.md' and 'names Go for the backend in the repo-root context.md'). They are checked by VER-1's last step; context.md is never edited by Act or Verify\n\n\n## Definition of done\n- Every requirement, Act and Verify unit under this intent is done and its tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "boyWalk exposes WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4, and the walk moves and arrival are proven by unit tests.",
+      "description": "The walk controller must use one speed constant (60 px per second) and one arrival radius (4 px), with ARRIVE_DISTANCE_PX removed. Unit tests must prove the 1000 ms step movement, the no-overshoot rule and the single arrival report.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports WALK_SPEED_PX_PER_S equal to 60 and ARRIVAL_PX equal to 4, and no longer exports ARRIVE_DISTANCE_PX",
+        "No file under game/frontend/src or game/frontend/tests imports ARRIVE_DISTANCE_PX after the change",
+        "A unit test with a mocked 1000 ms step moves the boy from x 0 toward a target at x 300 by exactly 60 px",
+        "A unit test with a target 10 px away and a mocked 1000 ms step ends with the boy at the target x and never past it",
+        "A unit test reports arrival exactly once when the boy is within 4 px of the target and reports nothing on later steps",
+        "Existing tests that assert ARRIVE_DISTANCE_PX are updated to assert ARRIVAL_PX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; no e2e or browser runs",
+        "Do not change game rules in game/src",
+        "Keep the scene layout and object positions",
+        "Known pre-existing failures: the two contextStack tests named in the unmet points ('leaves no UNKNOWN placeholders in the repo-root context.md' and 'names Go for the backend in the repo-root context.md'). They are checked by VER-1's last step; context.md is never edited by Act or Verify"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Every requirement, Act and Verify unit under this intent is done and its tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-077.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-077.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-077.md",
+      "artifact_id": "INT-077"
+    },
+    {
+      "id": "01M8CAMVHD551NASVD8QKTMXK9",
+      "kind": "requirement",
+      "title": "REQ-1 · boyWalk exports WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4 and drops ARRIVE_DISTANCE_PX",
+      "body": "Today ARRIVE_DISTANCE_PX is still exported alongside ARRIVAL_PX, so the arrival radius has two sources. The controller must read ARRIVAL_PX and the old export must go.\n\n## Acceptance criteria\n- boyWalk.ts exports WALK_SPEED_PX_PER_S equal to 60 and ARRIVAL_PX equal to 4\n- boyWalk.ts no longer exports ARRIVE_DISTANCE_PX\n- No file under game/frontend/src or game/frontend/tests imports ARRIVE_DISTANCE_PX\n\n\n## Definition of done\n- ARRIVE_DISTANCE_PX has zero references under game/frontend\n- Constants test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One speed and one arrival constant are exported from boyWalk.ts with no ARRIVE_DISTANCE_PX left anywhere.",
+      "description": "Today ARRIVE_DISTANCE_PX is still exported alongside ARRIVAL_PX, so the arrival radius has two sources. The controller must read ARRIVAL_PX and the old export must go.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports WALK_SPEED_PX_PER_S equal to 60 and ARRIVAL_PX equal to 4",
+        "boyWalk.ts no longer exports ARRIVE_DISTANCE_PX",
+        "No file under game/frontend/src or game/frontend/tests imports ARRIVE_DISTANCE_PX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "ARRIVE_DISTANCE_PX has zero references under game/frontend",
+        "Constants test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-130.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8CAMVHD9KPJH2N05RBD0G3J",
+      "links": [
+        "parent:01M8CAMVHD9KPJH2N05RBD0G3J",
+        "trace:01M8CABBGHHWDMPFPEAG9B2K3P",
+        "artifact:.ai-dlc/requirements/REQ-130.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHD9KPJH2N05RBD0G3J"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-130.md",
+      "artifact_id": "REQ-130"
+    },
+    {
+      "id": "01M8CAMVHD6S4HDQ0X6MNZVX8G",
+      "kind": "requirement",
+      "title": "REQ-2 · The walk moves the boy 60 px per second toward the target and never past it",
+      "body": "The step distance must come from WALK_SPEED_PX_PER_S and dtMs, clamped to the remaining distance. A target 10 px away must end exactly at the target.\n\n## Acceptance criteria\n- A mocked 1000 ms step from x 0 toward x 300 returns x 60\n- A mocked 1000 ms step toward a target 10 px away returns the target x and no further\n\n\n## Definition of done\n- stepTowards uses WALK_SPEED_PX_PER_S for the step distance\n- Speed tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "stepTowards advances x by WALK_SPEED_PX_PER_S per second and stops at the target.",
+      "description": "The step distance must come from WALK_SPEED_PX_PER_S and dtMs, clamped to the remaining distance. A target 10 px away must end exactly at the target.",
+      "acceptance_criteria": [
+        "A mocked 1000 ms step from x 0 toward x 300 returns x 60",
+        "A mocked 1000 ms step toward a target 10 px away returns the target x and no further"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "stepTowards uses WALK_SPEED_PX_PER_S for the step distance",
+        "Speed tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-131.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8CAMVHD9KPJH2N05RBD0G3J",
+      "links": [
+        "parent:01M8CAMVHD9KPJH2N05RBD0G3J",
+        "trace:01M8CABBGHWQAS0CQ7RA82THVB",
+        "artifact:.ai-dlc/requirements/REQ-131.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHD9KPJH2N05RBD0G3J"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-131.md",
+      "artifact_id": "REQ-131"
+    },
+    {
+      "id": "01M8CAMVHDSV6BA7PM3HQVJJGR",
+      "kind": "requirement",
+      "title": "REQ-3 · Arrival is reported exactly once within 4 px of the target and never again",
+      "body": "The arrival check must use ARRIVAL_PX. After the single report the target is cleared so later steps report nothing.\n\n## Acceptance criteria\n- The first update within 4 px of the target calls onArrive once with the target id\n- Later updates after arrival call onArrive zero more times\n\n\n## Definition of done\n- Arrival tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "createBoyWalkController calls onArrive once when the boy is within ARRIVAL_PX and then clears the target.",
+      "description": "The arrival check must use ARRIVAL_PX. After the single report the target is cleared so later steps report nothing.",
+      "acceptance_criteria": [
+        "The first update within 4 px of the target calls onArrive once with the target id",
+        "Later updates after arrival call onArrive zero more times"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Arrival tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-132.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8CAMVHD9KPJH2N05RBD0G3J",
+      "links": [
+        "parent:01M8CAMVHD9KPJH2N05RBD0G3J",
+        "trace:01M8CABBGH0AAPGXDDTY2XH91N",
+        "artifact:.ai-dlc/requirements/REQ-132.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHD9KPJH2N05RBD0G3J"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-132.md",
+      "artifact_id": "REQ-132"
+    },
+    {
+      "id": "01M8CAMVHD255M2A40B96ZJZ1Q",
+      "kind": "unit",
+      "title": "Act: boyWalk exports WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4 in place of ARRIVE_DISTANCE_PX",
+      "body": "REQ-1 is not met because boyWalk.ts and boyWalkController.ts still export ARRIVE_DISTANCE_PX. This step keeps one source of the two constants and removes the old export.\n\n## Acceptance criteria\n- boyWalk.ts exports WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4 with no ARRIVE_DISTANCE_PX\n- boyWalkController.ts has no ARRIVE_DISTANCE_PX and reads ARRIVAL_PX\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/boyWalkController.ts`\n\n\n## Definition of done\n- WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4 in game/frontend/src/phaser/boyWalk.ts\n- No ARRIVE_DISTANCE_PX reference remains under game/frontend/src\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove the duplicate arrival constant and make boyWalkController use the boyWalk constants.",
+      "description": "REQ-1 is not met because boyWalk.ts and boyWalkController.ts still export ARRIVE_DISTANCE_PX. This step keeps one source of the two constants and removes the old export.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4 with no ARRIVE_DISTANCE_PX",
+        "boyWalkController.ts has no ARRIVE_DISTANCE_PX and reads ARRIVAL_PX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalkController.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4 in game/frontend/src/phaser/boyWalk.ts",
+        "No ARRIVE_DISTANCE_PX reference remains under game/frontend/src",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-262.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8CAMVHD551NASVD8QKTMXK9",
+      "links": [
+        "parent:01M8CAMVHD551NASVD8QKTMXK9",
+        "trace:01M8CABBGHS1Z0SADEEKZFKW4G",
+        "artifact:.ai-dlc/units/UNIT-262.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHD551NASVD8QKTMXK9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-262.md",
+      "artifact_id": "UNIT-262",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "ARRIVE_DISTANCE_PX",
+          "lines": "locate by symbol",
+          "action": "Delete the export of ARRIVE_DISTANCE_PX. Keep export const WALK_SPEED_PX_PER_S = 60 unchanged. Make sure export const ARRIVAL_PX = 4 exists and remove any other reference to ARRIVE_DISTANCE_PX in this file.",
+          "code": "export const ARRIVE_DISTANCE_PX = <value> -> (removed); export const ARRIVAL_PX = 4",
+          "expected": "boyWalk.ts exports WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4 and no ARRIVE_DISTANCE_PX."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkController.ts",
+          "symbol": "createBoyWalkController",
+          "lines": "locate by symbol",
+          "action": "Replace every use of ARRIVE_DISTANCE_PX with ARRIVAL_PX, importing it from ./boyWalk. Delete this file's own ARRIVE_DISTANCE_PX export and re-export WALK_SPEED_PX_PER_S and ARRIVAL_PX from ./boyWalk so there is one source.",
+          "code": "ARRIVE_DISTANCE_PX -> ARRIVAL_PX (imported from ./boyWalk)",
+          "expected": "grep finds no ARRIVE_DISTANCE_PX under game/frontend/src."
+        }
+      ]
+    },
+    {
+      "id": "01M8CAMVHDND3P3GG4H83N0SQ9",
+      "kind": "unit",
+      "title": "Act: stepTowards advances the boy by WALK_SPEED_PX_PER_S per second and stops at the target",
+      "body": "REQ-2 needs the per-step distance tied to the speed constant and never past the target. The current step logic is changed to use this rule.\n\n## Acceptance criteria\n- stepTowards(0, 300, 1000) returns 60\n- stepTowards(0, 10, 1000) returns 10\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- stepTowards(0, 300, 1000) returns 60\n- stepTowards(0, 10, 1000) returns 10\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the step distance come from WALK_SPEED_PX_PER_S and clamp it to the remaining distance.",
+      "description": "REQ-2 needs the per-step distance tied to the speed constant and never past the target. The current step logic is changed to use this rule.",
+      "acceptance_criteria": [
+        "stepTowards(0, 300, 1000) returns 60",
+        "stepTowards(0, 10, 1000) returns 10"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "stepTowards(0, 300, 1000) returns 60",
+        "stepTowards(0, 10, 1000) returns 10",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-263.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CAMVHD6S4HDQ0X6MNZVX8G",
+      "matched_feature_id": "01M8C8XRAYMECDHXST6YH75FT3",
+      "links": [
+        "parent:01M8CAMVHD6S4HDQ0X6MNZVX8G",
+        "trace:01M8C8XRAYMECDHXST6YH75FT3",
+        "artifact:.ai-dlc/units/UNIT-263.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHD6S4HDQ0X6MNZVX8G"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-263.md",
+      "artifact_id": "UNIT-263",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "stepTowards",
+          "lines": "locate by symbol",
+          "action": "Keep the existing parameter order (read it first). Compute the distance as WALK_SPEED_PX_PER_S * dtMs / 1000, then move x toward the target by the smaller of that distance and the remaining distance, in the target's direction.",
+          "code": "before -> after: literal 60 px/s step -> x + sign(target - x) * min(WALK_SPEED_PX_PER_S * dtMs / 1000, abs(target - x))",
+          "expected": "stepTowards(0, 300, 1000) returns 60 and stepTowards(0, 10, 1000) returns 10."
+        }
+      ]
+    },
+    {
+      "id": "01M8CAMVHD3A690P7PA8DB9VSQ",
+      "kind": "unit",
+      "title": "Act: createBoyWalkController reports arrival once within ARRIVAL_PX and clears the target",
+      "body": "REQ-3 needs arrival reported once and then silence. The current check is replaced so it uses ARRIVAL_PX and clears the target on arrival. It runs after ACT-2 because both edit boyWalk.ts.\n\n## Acceptance criteria\n- First update within 4 px calls onArrive once with the target id\n- Later updates after arrival call onArrive zero times\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- onArrive is called once with the target id on the first update within ARRIVAL_PX\n- Later updates call onArrive zero times\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Use ARRIVAL_PX for the arrival check and clear the target after the single report.",
+      "description": "REQ-3 needs arrival reported once and then silence. The current check is replaced so it uses ARRIVAL_PX and clears the target on arrival. It runs after ACT-2 because both edit boyWalk.ts.",
+      "acceptance_criteria": [
+        "First update within 4 px calls onArrive once with the target id",
+        "Later updates after arrival call onArrive zero times"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "onArrive is called once with the target id on the first update within ARRIVAL_PX",
+        "Later updates call onArrive zero times",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-264.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CAMVHDSV6BA7PM3HQVJJGR",
+      "matched_feature_id": "01M8C8XRAYMECDHXST6YH75FT3",
+      "links": [
+        "parent:01M8CAMVHDSV6BA7PM3HQVJJGR",
+        "trace:01M8C8XRAYMECDHXST6YH75FT3",
+        "artifact:.ai-dlc/units/UNIT-264.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHDSV6BA7PM3HQVJJGR"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-264.md",
+      "artifact_id": "UNIT-264",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "createBoyWalkController",
+          "lines": "locate by symbol",
+          "action": "In update(dtMs), after stepTowards, if the target is set and abs(target - x) is at most ARRIVAL_PX, save the target id, set the target to null, then call onArrive with that id once. Skip the check when the target is null.",
+          "code": "if (distance <= ARRIVE_DISTANCE_PX) { onArrive(id) } -> if (target !== null && Math.abs(target - x) <= ARRIVAL_PX) { const id = target.id; target = null; onArrive(id) }",
+          "expected": "One onArrive call on the first step within 4 px and zero calls on later steps."
+        }
+      ]
+    },
+    {
+      "id": "01M8CAMVHDBHVF42FZH764WCK9",
+      "kind": "unit",
+      "title": "Verify: boyWalk exports 60 px per second, a 4 px arrival radius and no ARRIVE_DISTANCE_PX",
+      "body": "Tests cover REQ-1 by checking the exports, the grep-clean import rule and the updated existing assertions. The last step runs the contextStack regression tests and reports their output.\n\n## Acceptance criteria\n- WALK_SPEED_PX_PER_S equals 60 and ARRIVAL_PX equals 4 in the new test\n- ARRIVE_DISTANCE_PX is not an export of boyWalk.ts in the new test\n- No ARRIVE_DISTANCE_PX reference remains under game/frontend\n\n\n## Definition of done\n- tests/boyWalkConstants.test.ts passes 2 tests\n- grep for ARRIVE_DISTANCE_PX under game/frontend/src and game/frontend/tests prints no lines\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the constants are exported, the old export is gone and the existing assertions are updated.",
+      "description": "Tests cover REQ-1 by checking the exports, the grep-clean import rule and the updated existing assertions. The last step runs the contextStack regression tests and reports their output.",
+      "acceptance_criteria": [
+        "WALK_SPEED_PX_PER_S equals 60 and ARRIVAL_PX equals 4 in the new test",
+        "ARRIVE_DISTANCE_PX is not an export of boyWalk.ts in the new test",
+        "No ARRIVE_DISTANCE_PX reference remains under game/frontend"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkConstants.test.ts passes 2 tests",
+        "grep for ARRIVE_DISTANCE_PX under game/frontend/src and game/frontend/tests prints no lines",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-265.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8CAMVHD255M2A40B96ZJZ1Q",
+      "links": [
+        "parent:01M8CAMVHD255M2A40B96ZJZ1Q",
+        "trace:01M8CABBGHK3BMATS9GZARNCVE",
+        "artifact:.ai-dlc/units/UNIT-265.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHD255M2A40B96ZJZ1Q"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-265.md",
+      "artifact_id": "UNIT-265",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkConstants.test.ts",
+          "symbol": "new: boyWalk constants tests",
+          "lines": "new",
+          "action": "Create a test file that imports WALK_SPEED_PX_PER_S and ARRIVAL_PX from ../src/phaser/boyWalk. Add test 1 asserting WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4. Add test 2 that does import * as m from ../src/phaser/boyWalk and asserts 'ARRIVE_DISTANCE_PX' in m is false.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkConstants.test.ts",
+          "expected": "2 tests pass."
+        },
+        {
+          "file": "game/frontend/tests",
+          "symbol": "tests asserting ARRIVE_DISTANCE_PX",
+          "lines": "locate by symbol",
+          "action": "Find each existing test that references ARRIVE_DISTANCE_PX. Change every assertion and import from ARRIVE_DISTANCE_PX to ARRIVAL_PX (value 4) and keep the test's intent.",
+          "command": "grep -rn ARRIVE_DISTANCE_PX game/frontend/src game/frontend/tests",
+          "expected": "grep prints no lines."
+        },
+        {
+          "file": "game/frontend/tests/contextStack.test.ts",
+          "symbol": "'context.md stack and stale text' tests",
+          "lines": "locate by symbol",
+          "action": "Run the file. Do not edit the repo-root context.md, which Devion owns. If a named test fails, report its output and leave its expectations unchanged unless the repo-root context.md text was changed on purpose.",
+          "command": "cd game/frontend && npx vitest run tests/contextStack.test.ts",
+          "expected": "Both named tests pass, or the failing output is reported in the final message."
+        }
+      ]
+    },
+    {
+      "id": "01M8CAMVHDWWQQ9JCQ9A9QYQXE",
+      "kind": "unit",
+      "title": "Verify: stepTowards moves 60 px for a mocked 1000 ms step and never overshoots a 10 px target",
+      "body": "Tests cover REQ-2 with a mocked 1000 ms step. They assert the movement from x 0 toward x 300 and the stop at a target 10 px away.\n\n## Acceptance criteria\n- A 1000 ms step from x 0 toward x 300 moves exactly 60 px\n- A 1000 ms step toward a target 10 px away ends at the target x and never past it\n\n\n## Definition of done\n- tests/boyWalkSpeed.test.ts passes both tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the 60 px step and the no-overshoot rule.",
+      "description": "Tests cover REQ-2 with a mocked 1000 ms step. They assert the movement from x 0 toward x 300 and the stop at a target 10 px away.",
+      "acceptance_criteria": [
+        "A 1000 ms step from x 0 toward x 300 moves exactly 60 px",
+        "A 1000 ms step toward a target 10 px away ends at the target x and never past it"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkSpeed.test.ts passes both tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-266.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8CAMVHDND3P3GG4H83N0SQ9",
+      "links": [
+        "parent:01M8CAMVHDND3P3GG4H83N0SQ9",
+        "trace:01M8CABBGH4140GRG660PW3D83",
+        "artifact:.ai-dlc/units/UNIT-266.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHDND3P3GG4H83N0SQ9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-266.md",
+      "artifact_id": "UNIT-266",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkSpeed.test.ts",
+          "symbol": "new: test 'stepTowards moves 60 px for a mocked 1000 ms step'",
+          "lines": "new",
+          "action": "Create the file. Import stepTowards and WALK_SPEED_PX_PER_S from ../src/phaser/boyWalk. Pass dtMs 1000 as the mocked step with x 0 and target 300, and assert the returned x is 60.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkSpeed.test.ts -t '60 px'",
+          "expected": "The test passes with returned x 60."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkSpeed.test.ts",
+          "symbol": "new: test 'stepTowards ends at a target 10 px away and never past it'",
+          "lines": "new",
+          "action": "Add a test that calls stepTowards with x 0, target 10 and dtMs 1000, and asserts the result is 10 and not greater than 10.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkSpeed.test.ts",
+          "expected": "Both tests in the file pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8CAMVHDNAHH69T748MVQHTH",
+      "kind": "unit",
+      "title": "Verify: arrival is reported exactly once within 4 px and never on later steps",
+      "body": "Tests cover REQ-3 with a mocked onArrive and a 1000 ms step. The controller starts 3 px from the target, so the first update reports arrival and later updates do not.\n\n## Acceptance criteria\n- The first update within 4 px calls onArrive exactly once with the target id\n- Later updates call onArrive zero more times\n\n\n## Definition of done\n- tests/boyWalkArrival.test.ts passes with one onArrive call and none on the later update\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove a single arrival report within 4 px and silence after it.",
+      "description": "Tests cover REQ-3 with a mocked onArrive and a 1000 ms step. The controller starts 3 px from the target, so the first update reports arrival and later updates do not.",
+      "acceptance_criteria": [
+        "The first update within 4 px calls onArrive exactly once with the target id",
+        "Later updates call onArrive zero more times"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkArrival.test.ts passes with one onArrive call and none on the later update",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-267.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8CAMVHD3A690P7PA8DB9VSQ",
+      "links": [
+        "parent:01M8CAMVHD3A690P7PA8DB9VSQ",
+        "trace:01M8CABBGHPWYFSQ0VP47BMRX0",
+        "artifact:.ai-dlc/units/UNIT-267.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHD3A690P7PA8DB9VSQ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-267.md",
+      "artifact_id": "UNIT-267",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkArrival.test.ts",
+          "symbol": "new: test 'reports arrival exactly once within 4 px'",
+          "lines": "new",
+          "action": "Create the file. Import createBoyWalkController from ../src/phaser/boyWalk. Use vi.fn() as onArrive, set a target with id 'sofa' at x 300 with the controller's existing target method (read its name first), start x at 297, and call update(1000). Assert onArrive was called once with 'sofa'. Call update(1000) again and assert the call count is still 1.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkArrival.test.ts",
+          "expected": "The test passes with one call to onArrive and no call on the later step."
+        }
+      ]
+    },
+    {
+      "id": "01M8CAMVHDE3VS63776DJN92H2",
+      "kind": "evidence",
+      "title": "Evidence: boyWalk meets the six done-when points",
+      "body": "Devion collects the results of the three Verify units to show that each done-when point of SG-3.1 holds. No agent runs this ticket.\n\n## Acceptance criteria\n- VER-1, VER-2 and VER-3 test results all pass\n- The grep for ARRIVE_DISTANCE_PX under game/frontend reports no references\n\n\n## Definition of done\n- VER-1, VER-2 and VER-3 test results are recorded as passing\n- No ARRIVE_DISTANCE_PX reference remains under game/frontend\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Test results from VER-1, VER-2 and VER-3 show the six done-when points.",
+      "description": "Devion collects the results of the three Verify units to show that each done-when point of SG-3.1 holds. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "VER-1, VER-2 and VER-3 test results all pass",
+        "The grep for ARRIVE_DISTANCE_PX under game/frontend reports no references"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "VER-1, VER-2 and VER-3 test results are recorded as passing",
+        "No ARRIVE_DISTANCE_PX reference remains under game/frontend",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-078.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CAMVHDBHVF42FZH764WCK9",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8CAMVHDBHVF42FZH764WCK9",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-078.md"
+      ],
+      "depends_on": [
+        "01M8CAMVHDBHVF42FZH764WCK9",
+        "01M8CAMVHDWWQQ9JCQ9A9QYQXE",
+        "01M8CAMVHDNAHH69T748MVQHTH"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-078.md",
+      "artifact_id": "EVD-078"
+    }
+  ],
+  "created_at": "2026-11-26T16:22:32.298678+00:00",
+  "summary": "AI · 7 NEW · 4 UPDATE · 0 UNCHANGED · 11/11 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
