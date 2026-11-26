@@ -19,17 +19,17 @@ const DESK_ACTION_LABEL = 'Inspect';
 const START_LAYOUT: CanvasLayout = { left: 0, top: 0, zoom: 1, dpr: 1 };
 
 // The CSS variable the overlay uses for each role, mapped to the objectOverlay token it stands for.
-// The panel surface variable stands for the overlay background token. There is no token for the
-// button accent, so `accent` is deliberately not mapped here: a missing token must fail the test.
+// The surface variable stands for the overlay background token. Any variable not listed here
+// (for example the removed --theme-accent) has no token, so it must fail the test.
 const ROLE_TO_TOKEN: Record<string, 'text' | 'textAccent' | 'background' | undefined> = {
-  text: 'text',
-  accentText: 'textAccent',
-  surface: 'background',
+  'object-overlay-text': 'text',
+  'object-overlay-text-accent': 'textAccent',
+  'object-overlay-surface': 'background',
 };
 
 // Resolves a var(--theme-<role>) reference to its objectOverlay token name and hex value.
 function resolveThemeVar(cssVar: string): { token: string; hex: string } {
-  const match = /^var\(--theme-([A-Za-z]+)\)$/.exec(cssVar);
+  const match = /^var\(--theme-([A-Za-z-]+)\)$/.exec(cssVar);
   expect(match, `not a theme variable reference: ${cssVar}`).not.toBeNull();
   const role = match![1];
   const token = ROLE_TO_TOKEN[role];
@@ -64,8 +64,9 @@ describe('ObjectOverlay label and action buttons use theme tokens', () => {
   it('label and buttons use theme tokens', () => {
     // Given the desk object is focused through the game store,
     // when ObjectOverlay renders,
-    // then the name label's colour is var(--theme-text),
-    // and the action button's colour is var(--theme-accentText) on background var(--theme-accent).
+    // then the panel background is var(--theme-object-overlay-surface),
+    // the name label's colour is var(--theme-object-overlay-text-accent),
+    // and the action button's colour is var(--theme-object-overlay-text) on background var(--theme-object-overlay-surface).
     const { container } = render(<ObjectOverlay />);
     act(() => {
       useGameStore.getState().setFocusedObject(DESK_ID);
@@ -74,11 +75,15 @@ describe('ObjectOverlay label and action buttons use theme tokens', () => {
     const label = plaque(container);
     expect(label, 'name label is rendered').not.toBeNull();
     expect(label!.textContent).toBe(DESK_NAME.toUpperCase());
-    expect(label!.style.color).toBe('var(--theme-text)');
+    expect(label!.style.color).toBe('var(--theme-object-overlay-text-accent)');
+
+    const overlayPanel = panel(container);
+    expect(overlayPanel, 'overlay panel is rendered').not.toBeNull();
+    expect(overlayPanel!.style.backgroundColor).toBe('var(--theme-object-overlay-surface)');
 
     const button = screen.getByRole('button', { name: `${DESK_ACTION_LABEL} ${DESK_NAME}` });
-    expect(button.style.color).toBe('var(--theme-accentText)');
-    expect(button.style.backgroundColor).toBe('var(--theme-accent)');
+    expect(button.style.color).toBe('var(--theme-object-overlay-text)');
+    expect(button.style.backgroundColor).toBe('var(--theme-object-overlay-surface)');
   });
 
   it('outline: the overlay sets no outlineColor to var(--theme-focus)', () => {
