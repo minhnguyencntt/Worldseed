@@ -1,0 +1,292 @@
+{
+  "intent_id": "01M8CJEDHMVAJXS65TBSAK6MRT",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8CJGSJDKBJ5JYTN5G73EVYN",
+      "kind": "intent",
+      "title": "SG-1.5 Assemble the boy sheet and emit its PNG",
+      "body": "Sub-goal SG-1.5 of SG-1 finishes the boy sheet layout. BOY_SHEET_SOURCE already lists frames in the new order (commit bfc188ef), but the committed manifest entry and sheet PNG still carry the old animation ranges, and four tests fail against them.\n\n## Acceptance criteria\n- BOY_SHEET_SOURCE lists frames idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12\n- generateAssets emits the boy sheet PNG whose width is 13 times the frame width\n- Existing tests that assert the old boy sheet frame count and ranges are updated and pass\n\n\n## Definition of done\n- Frame order tests for BOY_SHEET_SOURCE pass with idle, walk-right, walk-left, interact\n- generateAssets boy sheet PNG width test passes at 416 px\n- All four boy sheet test files pass with the new layout\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Boy sheet frames are laid out idle, walk-right, walk-left, interact and emitted as a 13-frame PNG",
+      "description": "Sub-goal SG-1.5 of SG-1 finishes the boy sheet layout. BOY_SHEET_SOURCE already lists frames in the new order (commit bfc188ef), but the committed manifest entry and sheet PNG still carry the old animation ranges, and four tests fail against them.",
+      "acceptance_criteria": [
+        "BOY_SHEET_SOURCE lists frames idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12",
+        "generateAssets emits the boy sheet PNG whose width is 13 times the frame width",
+        "Existing tests that assert the old boy sheet frame count and ranges are updated and pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Frame order tests for BOY_SHEET_SOURCE pass with idle, walk-right, walk-left, interact",
+        "generateAssets boy sheet PNG width test passes at 416 px",
+        "All four boy sheet test files pass with the new layout",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-089.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8CHXF3RA9Y1BC59D9NS4BBV",
+        "artifact:.ai-dlc/intent/INT-089.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-089.md",
+      "artifact_id": "INT-089"
+    },
+    {
+      "id": "01M8CJGSJD5XD1BDS7PQD00490",
+      "kind": "requirement",
+      "title": "Boy sheet committed artifacts match the 13-frame layout",
+      "body": "The generator already emits the new layout from BOY_SHEET_SOURCE, so the committed manifest entry and sheet PNG must be regenerated to match it. The four tests that pin the old ranges must then assert the new layout and pass.\n\n## Acceptance criteria\n- The character:boy-sheet manifest entry lists idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12 with 13 frames\n- The sheet PNG width is 416 px (13 x 32 px frame width) and its height is 48 px (frame height)\n- boyManifest, boyManifestFile, generateAssetsSchema and sceneArtSources tests pass against the regenerated output\n\n\n## Definition of done\n- Committed boy sheet PNG is 416x48 px and the manifest entry matches the generator output\n- boyManifest, boyManifestFile, generateAssetsSchema and sceneArtSources tests pass\n- No other manifest entry changes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Committed boy sheet PNG and manifest entry use idle, walk-right, walk-left, interact ranges",
+      "description": "The generator already emits the new layout from BOY_SHEET_SOURCE, so the committed manifest entry and sheet PNG must be regenerated to match it. The four tests that pin the old ranges must then assert the new layout and pass.",
+      "acceptance_criteria": [
+        "The character:boy-sheet manifest entry lists idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12 with 13 frames",
+        "The sheet PNG width is 416 px (13 x 32 px frame width) and its height is 48 px (frame height)",
+        "boyManifest, boyManifestFile, generateAssetsSchema and sceneArtSources tests pass against the regenerated output"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Committed boy sheet PNG is 416x48 px and the manifest entry matches the generator output",
+        "boyManifest, boyManifestFile, generateAssetsSchema and sceneArtSources tests pass",
+        "No other manifest entry changes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-151.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CJGSJDKBJ5JYTN5G73EVYN",
+      "matched_feature_id": "01M8BMC0A50K3H0SQRKVCYDKDG",
+      "links": [
+        "parent:01M8CJGSJDKBJ5JYTN5G73EVYN",
+        "trace:01M8BMC0A50K3H0SQRKVCYDKDG",
+        "artifact:.ai-dlc/requirements/REQ-151.md"
+      ],
+      "depends_on": [
+        "01M8CJGSJDKBJ5JYTN5G73EVYN"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-151.md",
+      "artifact_id": "REQ-151"
+    },
+    {
+      "id": "01M8CJGSJDPTJ34602JM0XW0H6",
+      "kind": "unit",
+      "title": "Act: regenerate boy sheet PNG and manifest entry",
+      "body": "Criterion 2 needs the committed sheet to use the new frame ranges, which the current manifest does not. Running the generator rewrites the PNG and merges the entry, so the JSON is not hand-edited.\n\n## Acceptance criteria\n- Running art:generate rewrites the boy sheet PNG to 416x48 px with 13 frames\n- The character:boy-sheet manifest entry lists idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12 after the run\n- No other manifest entry changes when the generator runs\n\n\n## Technical constraints\n- Hard: frames come from the art pipeline (generateArt) and are listed in the asset manifest\n- Hard: keep the pixel-art style and palette ramps unchanged\n- Code path: `game/public/assets/worlds/the-boys-room/manifest.json`\n\n\n## Definition of done\n- npm --prefix game/frontend run art:generate exits with code 0\n- The character:boy-sheet entry shows idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12\n- git diff of the manifest shows only the character:boy-sheet entry changed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Run the art generator so the committed boy sheet entry and PNG match the new layout",
+      "description": "Criterion 2 needs the committed sheet to use the new frame ranges, which the current manifest does not. Running the generator rewrites the PNG and merges the entry, so the JSON is not hand-edited.",
+      "acceptance_criteria": [
+        "Running art:generate rewrites the boy sheet PNG to 416x48 px with 13 frames",
+        "The character:boy-sheet manifest entry lists idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12 after the run",
+        "No other manifest entry changes when the generator runs"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Hard: frames come from the art pipeline (generateArt) and are listed in the asset manifest",
+        "Hard: keep the pixel-art style and palette ramps unchanged",
+        "Code path: `game/public/assets/worlds/the-boys-room/manifest.json`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "npm --prefix game/frontend run art:generate exits with code 0",
+        "The character:boy-sheet entry shows idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12",
+        "git diff of the manifest shows only the character:boy-sheet entry changed",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-305.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CJGSJD5XD1BDS7PQD00490",
+      "matched_feature_id": "01M8BMC0A5H48EN04NB26MA6SV",
+      "links": [
+        "parent:01M8CJGSJD5XD1BDS7PQD00490",
+        "trace:01M8BMC0A5H48EN04NB26MA6SV",
+        "artifact:.ai-dlc/units/UNIT-305.md"
+      ],
+      "depends_on": [
+        "01M8CJGSJD5XD1BDS7PQD00490"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-305.md",
+      "artifact_id": "UNIT-305",
+      "steps": [
+        {
+          "file": "game/public/assets/worlds/the-boys-room/manifest.json",
+          "symbol": "character:boy-sheet",
+          "lines": "existing entry (find by id)",
+          "action": "Run the art generator; it rewrites the boy sheet PNG under game/public/assets and merges the character:boy-sheet entry. Do not hand-edit the JSON. The entry must end with 13 frames and animations idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12.",
+          "command": "npm --prefix game/frontend run art:generate",
+          "expected": "The character:boy-sheet entry shows the four ranges above, the sheet is 416x48 px, and no other manifest entry changes."
+        }
+      ]
+    },
+    {
+      "id": "01M8CJGSJDMXQTVHHZHV90GNF7",
+      "kind": "unit",
+      "title": "Verify: boy sheet manifest and PNG unit tests",
+      "body": "Update the four tests that pin the old boy sheet layout to the new order, and add the 13x width assertion. Each test runs on its own file, with no real server or disk beyond the generator output.\n\n## Acceptance criteria\n- boyManifest.test.ts asserts 13 frames and the four new animation ranges and passes\n- generateAssetsSchema.test.ts asserts the sheet width is 416 px (13 x 32) and height is 48 px and passes\n- sceneArtSources.test.ts matches each generated entry to the committed manifest entry by id and passes\n\n\n## Technical constraints\n- Hard: unit tests only\n- Hard: frames come from the art pipeline (generateArt) and are listed in the asset manifest\n\n\n## Definition of done\n- Each of the four vitest commands in the steps exits with code 0\n- Test expectations use 416x48, 13 frames and the four new animation ranges\n- No test relies on a real server or on files beyond the generator output\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests assert the new ranges, the 13x width and the manifest match",
+      "description": "Update the four tests that pin the old boy sheet layout to the new order, and add the 13x width assertion. Each test runs on its own file, with no real server or disk beyond the generator output.",
+      "acceptance_criteria": [
+        "boyManifest.test.ts asserts 13 frames and the four new animation ranges and passes",
+        "generateAssetsSchema.test.ts asserts the sheet width is 416 px (13 x 32) and height is 48 px and passes",
+        "sceneArtSources.test.ts matches each generated entry to the committed manifest entry by id and passes"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Hard: unit tests only",
+        "Hard: frames come from the art pipeline (generateArt) and are listed in the asset manifest"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Each of the four vitest commands in the steps exits with code 0",
+        "Test expectations use 416x48, 13 frames and the four new animation ranges",
+        "No test relies on a real server or on files beyond the generator output",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-306.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CJGSJDPTJ34602JM0XW0H6",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CJGSJDPTJ34602JM0XW0H6",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-306.md"
+      ],
+      "depends_on": [
+        "01M8CJGSJDPTJ34602JM0XW0H6"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-306.md",
+      "artifact_id": "UNIT-306",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyManifest.test.ts",
+          "symbol": "describe boy sheet animations",
+          "lines": "existing test block (find by name)",
+          "action": "Update the expectations to 416x48, 13 frames, and animations idle [0,1], walk-right [2,3,4,5], walk-left [6,7,8,9], interact [10,11,12].",
+          "command": "npm --prefix game/frontend exec vitest run tests/boyManifest.test.ts",
+          "expected": "All tests in boyManifest.test.ts pass."
+        },
+        {
+          "file": "game/frontend/tests/boyManifestFile.test.ts",
+          "symbol": "test committed manifest entry for character:boy-sheet",
+          "lines": "existing test block (find by name)",
+          "action": "Update the expected entry to the generator output. The fixture mirrors the generator output for character:boy-sheet, which is the contract; compare ids, dimensions and animation ranges, not a hard-coded payload.",
+          "command": "npm --prefix game/frontend exec vitest run tests/boyManifestFile.test.ts",
+          "expected": "The committed character:boy-sheet entry equals the expected entry and the test passes."
+        },
+        {
+          "file": "game/frontend/tests/generateAssetsSchema.test.ts",
+          "symbol": "test boy sheet metadata",
+          "lines": "existing test block (find by name)",
+          "action": "Update the frame count and ranges to 13 and the four animations. Add assertion: readPngSize of the boy sheet width equals 13 times the boy frame width (32 px), so 416, and its height equals the frame height (48).",
+          "command": "npm --prefix game/frontend exec vitest run tests/generateAssetsSchema.test.ts",
+          "expected": "The boy sheet metadata test passes and the width assertion checks 416 px."
+        },
+        {
+          "file": "game/frontend/tests/sceneArtSources.test.ts",
+          "symbol": "test committed manifest matches each generated entry by id",
+          "lines": "existing test block (find by name)",
+          "action": "Keep the id-match assertion. If it pins the old boy sheet ranges, update them to the four new animation ranges.",
+          "command": "npm --prefix game/frontend exec vitest run tests/sceneArtSources.test.ts",
+          "expected": "Every generated entry matches the committed manifest entry by id, and the test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8CJGSJD9J0RM5VCBCMTK2FY",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.5 boy sheet layout",
+      "body": "Devion collects the results of the Verify unit's test runs as evidence for the boy sheet layout criteria. No agent runs this ticket.\n\n## Acceptance criteria\n- The four updated test files pass against the regenerated boy sheet entry\n- The width assertion shows the sheet is 13 times the frame width\n\n\n## Definition of done\n- Test results for boyManifest, boyManifestFile, generateAssetsSchema and sceneArtSources are recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect unit test results for the boy sheet layout and PNG width",
+      "description": "Devion collects the results of the Verify unit's test runs as evidence for the boy sheet layout criteria. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "The four updated test files pass against the regenerated boy sheet entry",
+        "The width assertion shows the sheet is 13 times the frame width"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results for boyManifest, boyManifestFile, generateAssetsSchema and sceneArtSources are recorded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-090.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CJGSJDMXQTVHHZHV90GNF7",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8CJGSJDMXQTVHHZHV90GNF7",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-090.md"
+      ],
+      "depends_on": [
+        "01M8CJGSJDMXQTVHHZHV90GNF7"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-090.md",
+      "artifact_id": "EVD-090"
+    }
+  ],
+  "created_at": "2026-11-26T18:40:07.829372+00:00",
+  "summary": "AI · 1 NEW · 4 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
