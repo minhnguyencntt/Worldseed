@@ -1,0 +1,733 @@
+{
+  "intent_id": "01M8BX50ZHYCQET091CERRBBVX",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BX848TE4F27W0HRC4JA55T",
+      "kind": "intent",
+      "title": "SG-4.4 · Add the title, round name, time left, and real Send and Close buttons to the suggestion sheet",
+      "body": "Context: SG-4.1 to SG-4.3 are done (centred dialog or bottom sheet, z-index layering, textarea with at least 4 rows and a live counter). SG-4.4 adds the sheet's header content and wires its buttons. Desired behaviour: the sheet shows a title, the text 'Round <number>' and the time left taken from uiStore.round, in the same format as the header countdown. Send calls the contribution submit hook with the trimmed text. Close sets uiStore modal to null. Colours and type sizes come from lib/tokens.ts or existing theme classes, with no literal hex colour in the sheet files. Why: the player must know which round the prompt goes to and must be able to act on the buttons.\n\n## Acceptance criteria\n- The sheet shows a title, the text 'Round <number>' taken from uiStore.round, and the time left in the same format the header countdown uses for that round.\n- Clicking Send calls the contribution submit function with the textarea value trimmed of leading and trailing whitespace.\n- Clicking Close sets uiStore modal to null, and the sheet is no longer open.\n- The sheet source files contain no literal hex colour; colours come from COLOR_TOKENS or existing theme classes.\n\n\n## Scope\n- In scope: ContributionSheet title, round line, time left line\n- In scope: Send and Close button wiring\n- In scope: Colour and type sizes of the sheet\n- Out of scope: Layout, z-index and textarea behaviour from SG-4.1 to SG-4.3\n- Out of scope: Server routes and the contribution file format\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n- Preserve: Dialog layout and layering from SG-4.1 and SG-4.2\n- Preserve: Textarea rows and character counter from SG-4.3\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest for the UI.\n\n\n## Definition of done\n- Each requirement's Act and Verify units pass their unit tests.\n- No hex colour literal remains in ContributionSheet.tsx.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The suggestion sheet shows its title, Round number and time left, and its Send and Close buttons really submit and close.",
+      "description": "Context: SG-4.1 to SG-4.3 are done (centred dialog or bottom sheet, z-index layering, textarea with at least 4 rows and a live counter). SG-4.4 adds the sheet's header content and wires its buttons. Desired behaviour: the sheet shows a title, the text 'Round <number>' and the time left taken from uiStore.round, in the same format as the header countdown. Send calls the contribution submit hook with the trimmed text. Close sets uiStore modal to null. Colours and type sizes come from lib/tokens.ts or existing theme classes, with no literal hex colour in the sheet files. Why: the player must know which round the prompt goes to and must be able to act on the buttons.",
+      "acceptance_criteria": [
+        "The sheet shows a title, the text 'Round <number>' taken from uiStore.round, and the time left in the same format the header countdown uses for that round.",
+        "Clicking Send calls the contribution submit function with the textarea value trimmed of leading and trailing whitespace.",
+        "Clicking Close sets uiStore modal to null, and the sheet is no longer open.",
+        "The sheet source files contain no literal hex colour; colours come from COLOR_TOKENS or existing theme classes."
+      ],
+      "scope": {
+        "in_scope": [
+          "ContributionSheet title, round line, time left line",
+          "Send and Close button wiring",
+          "Colour and type sizes of the sheet"
+        ],
+        "out_of_scope": [
+          "Layout, z-index and textarea behaviour from SG-4.1 to SG-4.3",
+          "Server routes and the contribution file format"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format",
+          "Dialog layout and layering from SG-4.1 and SG-4.2",
+          "Textarea rows and character counter from SG-4.3"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest for the UI."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Each requirement's Act and Verify units pass their unit tests.",
+        "No hex colour literal remains in ContributionSheet.tsx.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-050.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BVP58MJXF08E4QACK8WP2Y",
+      "links": [
+        "trace:01M8BVP58MJXF08E4QACK8WP2Y",
+        "artifact:.ai-dlc/intent/INT-050.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-050.md",
+      "artifact_id": "INT-050"
+    },
+    {
+      "id": "01M8BX848TX8CEKP56XFXP9W1J",
+      "kind": "requirement",
+      "title": "REQ-SG4.4-1 · The sheet shows its title, Round number and time left from uiStore.round",
+      "body": "Context: the sheet has no title, round or time line yet. Desired behaviour: DialogTitle reads 'Suggest what happens next', one line reads 'Round <number>' from uiStore.round.number, and one line reads the time left using the same countdown format HeaderOverlay uses for uiStore.round.ends_at. Expected result: a player opening the sheet sees the title, the round and the countdown.\n\n## Acceptance criteria\n- Given uiStore.round is {number: 3, ends_at: now plus 1h 2m 3s}, when the sheet renders, then the text 'Round 3' and the countdown string HeaderOverlay shows for the same round are both visible.\n- Given uiStore.round is null, when the sheet renders, then the round and time lines are not shown and the title is still shown.\n\n\n## Scope\n- In scope: Title, round and time-left lines in ContributionSheet\n- Out of scope: Send and Close behaviour\n- Out of scope: Colours\n- Preserve: Dialog layout and layering\n- Preserve: HeaderOverlay countdown output\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- Verify unit for REQ-SG4.4-1 passes.\n- HeaderOverlay countdown text is unchanged after the move.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The sheet header shows the title, the round number and the countdown for the open round.",
+      "description": "Context: the sheet has no title, round or time line yet. Desired behaviour: DialogTitle reads 'Suggest what happens next', one line reads 'Round <number>' from uiStore.round.number, and one line reads the time left using the same countdown format HeaderOverlay uses for uiStore.round.ends_at. Expected result: a player opening the sheet sees the title, the round and the countdown.",
+      "acceptance_criteria": [
+        "Given uiStore.round is {number: 3, ends_at: now plus 1h 2m 3s}, when the sheet renders, then the text 'Round 3' and the countdown string HeaderOverlay shows for the same round are both visible.",
+        "Given uiStore.round is null, when the sheet renders, then the round and time lines are not shown and the title is still shown."
+      ],
+      "scope": {
+        "in_scope": [
+          "Title, round and time-left lines in ContributionSheet"
+        ],
+        "out_of_scope": [
+          "Send and Close behaviour",
+          "Colours"
+        ],
+        "preserve": [
+          "Dialog layout and layering",
+          "HeaderOverlay countdown output"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "Verify unit for REQ-SG4.4-1 passes.",
+        "HeaderOverlay countdown text is unchanged after the move.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-081.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BX848TE4F27W0HRC4JA55T",
+      "matched_feature_id": "01M8BVP58M7STRF8PZ3RTFYTFP",
+      "links": [
+        "parent:01M8BX848TE4F27W0HRC4JA55T",
+        "trace:01M8BVP58M7STRF8PZ3RTFYTFP",
+        "artifact:.ai-dlc/requirements/REQ-081.md"
+      ],
+      "depends_on": [
+        "01M8BX848TE4F27W0HRC4JA55T"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-081.md",
+      "artifact_id": "REQ-081"
+    },
+    {
+      "id": "01M8BX848T18QDNQR19DMSQEHC",
+      "kind": "requirement",
+      "title": "REQ-SG4.4-2 · Send submits the trimmed text and Close clears uiStore modal",
+      "body": "Context: the sheet's Send and Close buttons are not yet wired to the submit hook or to uiStore. Desired behaviour: Send calls the submit function from contribution/useContributionSubmit.ts with the textarea value trimmed. Close runs useUiStore.setState({modal: null}). Expected result: the submit hook receives the trimmed text, and after Close the modal id is null.\n\n## Acceptance criteria\n- Given the textarea holds '  hello world  ', when Send is clicked, then the submit function is called once with 'hello world'.\n- Given uiStore modal is 'contribution', when Close is clicked, then uiStore modal is null.\n\n\n## Scope\n- In scope: Send and Close onClick handlers in ContributionSheet\n- Out of scope: The submit hook internals\n- Out of scope: Server calls\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n- Preserve: Textarea counter from SG-4.3\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- Verify unit for REQ-SG4.4-2 passes.\n- The hook module is not changed.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Send and Close perform their real actions.",
+      "description": "Context: the sheet's Send and Close buttons are not yet wired to the submit hook or to uiStore. Desired behaviour: Send calls the submit function from contribution/useContributionSubmit.ts with the textarea value trimmed. Close runs useUiStore.setState({modal: null}). Expected result: the submit hook receives the trimmed text, and after Close the modal id is null.",
+      "acceptance_criteria": [
+        "Given the textarea holds '  hello world  ', when Send is clicked, then the submit function is called once with 'hello world'.",
+        "Given uiStore modal is 'contribution', when Close is clicked, then uiStore modal is null."
+      ],
+      "scope": {
+        "in_scope": [
+          "Send and Close onClick handlers in ContributionSheet"
+        ],
+        "out_of_scope": [
+          "The submit hook internals",
+          "Server calls"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format",
+          "Textarea counter from SG-4.3"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "Verify unit for REQ-SG4.4-2 passes.",
+        "The hook module is not changed.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-082.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BX848TE4F27W0HRC4JA55T",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8BX848TE4F27W0HRC4JA55T",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-082.md"
+      ],
+      "depends_on": [
+        "01M8BX848TE4F27W0HRC4JA55T"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-082.md",
+      "artifact_id": "REQ-082"
+    },
+    {
+      "id": "01M8BX848T009D81K80YH4A0T7",
+      "kind": "requirement",
+      "title": "REQ-SG4.4-3 · The sheet takes its colours and type sizes from theme tokens with no literal hex",
+      "body": "Context: the sheet's colours need to match the theme tokens defined in lib/tokens.ts. Desired behaviour: text, background and muted text read COLOR_TOKENS.text, COLOR_TOKENS.surface and COLOR_TOKENS.textMuted, and type sizes come from the existing theme classes. Expected result: no className or style in the sheet holds a hex or rgb literal.\n\n## Acceptance criteria\n- Given the sheet is rendered, when every element's className and style attribute are read, then no value contains a hex colour or rgb literal.\n- Given the sheet is rendered, when the dialog text colour is read, then it equals COLOR_TOKENS.text.\n\n\n## Scope\n- In scope: Colour and type classes in ContributionSheet.tsx\n- Out of scope: lib/tokens.ts values\n- Out of scope: Other components\n- Preserve: Button and Frame variants already used by the sheet\n\n\n## Technical constraints\n- Unit tests only: Vitest.\n- Keep the /api/v1 routes.\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- Verify unit for REQ-SG4.4-3 passes.\n- No '#' hex literal or rgb( in ContributionSheet.tsx.\n\n\n## Non-functional requirements\n- Text and background pairs keep at least 4.5:1 contrast, as the theme tokens already define.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Every colour in the sheet comes from COLOR_TOKENS or theme classes.",
+      "description": "Context: the sheet's colours need to match the theme tokens defined in lib/tokens.ts. Desired behaviour: text, background and muted text read COLOR_TOKENS.text, COLOR_TOKENS.surface and COLOR_TOKENS.textMuted, and type sizes come from the existing theme classes. Expected result: no className or style in the sheet holds a hex or rgb literal.",
+      "acceptance_criteria": [
+        "Given the sheet is rendered, when every element's className and style attribute are read, then no value contains a hex colour or rgb literal.",
+        "Given the sheet is rendered, when the dialog text colour is read, then it equals COLOR_TOKENS.text."
+      ],
+      "scope": {
+        "in_scope": [
+          "Colour and type classes in ContributionSheet.tsx"
+        ],
+        "out_of_scope": [
+          "lib/tokens.ts values",
+          "Other components"
+        ],
+        "preserve": [
+          "Button and Frame variants already used by the sheet"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest.",
+        "Keep the /api/v1 routes."
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "Verify unit for REQ-SG4.4-3 passes.",
+        "No '#' hex literal or rgb( in ContributionSheet.tsx.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-083.md`"
+      ],
+      "non_functional": [
+        "Text and background pairs keep at least 4.5:1 contrast, as the theme tokens already define."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BX848TE4F27W0HRC4JA55T",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8BX848TE4F27W0HRC4JA55T",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-083.md"
+      ],
+      "depends_on": [
+        "01M8BX848TE4F27W0HRC4JA55T"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-083.md",
+      "artifact_id": "REQ-083"
+    },
+    {
+      "id": "01M8BX848TKGJYGGRFEFDVN3FV",
+      "kind": "unit",
+      "title": "Act: ContributionSheet shows the title, Round number and time left from uiStore.round",
+      "body": "Delivers REQ-SG4.4-1 (the intent's criterion that the sheet shows the title, round and time left). The current sheet has no such lines, so the player cannot see the round. This unit moves the header countdown formatting into a shared helper and renders the three lines in the sheet.\n\n## Acceptance criteria\n- The sheet shows the title, 'Round <number>' and the countdown from uiStore.round.\n- The header countdown text does not change.\n\n\n## Scope\n- In scope: ContributionSheet title, round and time lines\n- In scope: Shared countdown helper\n- Out of scope: Send and Close\n- Out of scope: Colours\n- Preserve: HeaderOverlay output\n- Preserve: Dialog layout and layering\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest. Tests belong to the Verify unit.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n- New file: `game/frontend/src/lib/countdown.ts`\n\n\n## Dependencies\n- REQ-1\n\n\n## Definition of done\n- Verify: title, round and time-left test passes.\n- HeaderOverlay still renders the same countdown text.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the title, round line and countdown line to the sheet, reusing the header countdown format.",
+      "description": "Delivers REQ-SG4.4-1 (the intent's criterion that the sheet shows the title, round and time left). The current sheet has no such lines, so the player cannot see the round. This unit moves the header countdown formatting into a shared helper and renders the three lines in the sheet.",
+      "acceptance_criteria": [
+        "The sheet shows the title, 'Round <number>' and the countdown from uiStore.round.",
+        "The header countdown text does not change."
+      ],
+      "scope": {
+        "in_scope": [
+          "ContributionSheet title, round and time lines",
+          "Shared countdown helper"
+        ],
+        "out_of_scope": [
+          "Send and Close",
+          "Colours"
+        ],
+        "preserve": [
+          "HeaderOverlay output",
+          "Dialog layout and layering"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest. Tests belong to the Verify unit.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`",
+        "New file: `game/frontend/src/lib/countdown.ts`"
+      ],
+      "dependencies": [
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "Verify: title, round and time-left test passes.",
+        "HeaderOverlay still renders the same countdown text.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-166.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BX848TX8CEKP56XFXP9W1J",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8BX848TX8CEKP56XFXP9W1J",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-166.md"
+      ],
+      "depends_on": [
+        "01M8BX848TX8CEKP56XFXP9W1J"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-166.md",
+      "artifact_id": "UNIT-166",
+      "steps": [
+        {
+          "file": "game/frontend/src/lib/countdown.ts",
+          "symbol": "new: formatCountdown",
+          "lines": "new",
+          "action": "Create this file and export formatCountdown(endsAt: string, nowMs: number): string. Move the countdown computation and formatting that HeaderOverlay.tsx currently inlines for uiStore.round.ends_at into this function unchanged; clamp the result at 00:00:00 when endsAt is not after nowMs.",
+          "code": "export function formatCountdown(endsAt: string, nowMs: number): string { /* body moved verbatim from HeaderOverlay, clamped at zero */ }",
+          "expected": "formatCountdown returns the same string the header showed before the move, and 00:00:00 once endsAt has passed."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "locate by symbol: HeaderOverlay",
+          "action": "Replace the inline countdown computation for uiStore.round.ends_at with a call to formatCountdown imported from lib/countdown.ts, passing Date.now().",
+          "code": "before: inline countdown code -> after: const countdown = formatCountdown(round.ends_at, Date.now());",
+          "expected": "The header countdown text is identical to its text before this change."
+        },
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "locate by symbol: ContributionSheet",
+          "action": "Read the round with useUiStore((s) => s.round). Keep a now value in state updated by a 1-second setInterval that is cleared on unmount. Render DialogTitle with the text 'Suggest what happens next'. When round is not null, render the line 'Round {round.number}' and the line 'Time left ' followed by formatCountdown(round.ends_at, now). When round is null, render neither line.",
+          "code": "const round = useUiStore((s) => s.round); const [now, setNow] = useState(() => Date.now()); useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);",
+          "expected": "With a round set, the sheet shows the title, 'Round 3' for number 3, and the countdown string; with round null, only the title shows."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX848TKHR4YSTJ2XTP2TNP",
+      "kind": "unit",
+      "title": "Act: Send submits the trimmed text and Close clears uiStore modal",
+      "body": "Delivers REQ-SG4.4-2. The sheet's buttons do not yet call the submit hook with trimmed text or clear uiStore modal. This unit wires both handlers in the sheet and does not change the hook.\n\n## Acceptance criteria\n- Send calls the submit function with the trimmed textarea value.\n- Close sets uiStore modal to null.\n\n\n## Scope\n- In scope: Send and Close onClick handlers\n- Out of scope: The submit hook internals\n- Out of scope: Layout\n- Preserve: The hook in contribution/useContributionSubmit.ts\n- Preserve: Textarea counter\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Dependencies\n- REQ-2\n- ACT-1\n\n\n## Definition of done\n- Verify: Send and Close test passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Wire Send to the submit hook with trimmed text and Close to uiStore modal null.",
+      "description": "Delivers REQ-SG4.4-2. The sheet's buttons do not yet call the submit hook with trimmed text or clear uiStore modal. This unit wires both handlers in the sheet and does not change the hook.",
+      "acceptance_criteria": [
+        "Send calls the submit function with the trimmed textarea value.",
+        "Close sets uiStore modal to null."
+      ],
+      "scope": {
+        "in_scope": [
+          "Send and Close onClick handlers"
+        ],
+        "out_of_scope": [
+          "The submit hook internals",
+          "Layout"
+        ],
+        "preserve": [
+          "The hook in contribution/useContributionSubmit.ts",
+          "Textarea counter"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [
+        "REQ-2",
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "Verify: Send and Close test passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-167.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BX848T18QDNQR19DMSQEHC",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BX848T18QDNQR19DMSQEHC",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-167.md"
+      ],
+      "depends_on": [
+        "01M8BX848T18QDNQR19DMSQEHC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-167.md",
+      "artifact_id": "UNIT-167",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "locate by symbol: ContributionSheet",
+          "action": "Get the submit function from the existing useContributionSubmit() call and change the Send button onClick to call it with the textarea value trimmed of leading and trailing whitespace. Do not change the hook.",
+          "code": "before: onClick={...} -> after: onClick={() => submit(text.trim())}",
+          "expected": "Clicking Send with '  hello world  ' calls submit once with 'hello world'."
+        },
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "locate by symbol: ContributionSheet",
+          "action": "Change the Close button onClick to set uiStore modal to null.",
+          "code": "before: onClick={...} -> after: onClick={() => useUiStore.setState({ modal: null })}",
+          "expected": "Clicking Close makes uiStore modal null."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX848TFSSZ0791SB5HZ1W4",
+      "kind": "unit",
+      "title": "Act: ContributionSheet takes its colours and type sizes from theme tokens",
+      "body": "Delivers REQ-SG4.4-3. The sheet's colours must match the theme. Any literal hex or rgb value in the sheet's classes or inline styles is replaced with tokens from lib/tokens.ts or existing theme classes.\n\n## Acceptance criteria\n- No className or inline style in the sheet contains a hex or rgb literal.\n- The dialog text colour equals COLOR_TOKENS.text.\n\n\n## Scope\n- In scope: Colour and type classes in ContributionSheet.tsx\n- Out of scope: Token values in lib/tokens.ts\n- Preserve: Button and Frame variants\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Dependencies\n- REQ-3\n- ACT-2\n\n\n## Definition of done\n- Verify: colour test passes.\n\n\n## Non-functional requirements\n- Text and background pairs keep at least 4.5:1 contrast.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace every colour literal in the sheet with COLOR_TOKENS or theme classes.",
+      "description": "Delivers REQ-SG4.4-3. The sheet's colours must match the theme. Any literal hex or rgb value in the sheet's classes or inline styles is replaced with tokens from lib/tokens.ts or existing theme classes.",
+      "acceptance_criteria": [
+        "No className or inline style in the sheet contains a hex or rgb literal.",
+        "The dialog text colour equals COLOR_TOKENS.text."
+      ],
+      "scope": {
+        "in_scope": [
+          "Colour and type classes in ContributionSheet.tsx"
+        ],
+        "out_of_scope": [
+          "Token values in lib/tokens.ts"
+        ],
+        "preserve": [
+          "Button and Frame variants"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [
+        "REQ-3",
+        "ACT-2"
+      ],
+      "definition_of_done": [
+        "Verify: colour test passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-168.md`"
+      ],
+      "non_functional": [
+        "Text and background pairs keep at least 4.5:1 contrast."
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BX848T009D81K80YH4A0T7",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BX848T009D81K80YH4A0T7",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-168.md"
+      ],
+      "depends_on": [
+        "01M8BX848T009D81K80YH4A0T7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-168.md",
+      "artifact_id": "UNIT-168",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "locate by symbol: ContributionSheet",
+          "action": "Replace each colour literal: text colour uses COLOR_TOKENS.text, background uses COLOR_TOKENS.surface, muted text uses COLOR_TOKENS.textMuted. Type sizes use the existing theme text classes. Import COLOR_TOKENS from lib/tokens.ts. Remove any className fragment with a bracketed hex such as text-[#...] or bg-[#...].",
+          "code": "before: className='bg-[#1b1b2f] text-[#f5f5f5]' -> after: style={{ background: COLOR_TOKENS.surface, color: COLOR_TOKENS.text }}",
+          "expected": "The sheet contains no hex or rgb literal, and its text colour is COLOR_TOKENS.text."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX848TG3VEWT888MBX95RC",
+      "kind": "unit",
+      "title": "Verify: the sheet renders the title, Round number and header-format time left",
+      "body": "Proves ACT-1 with a Vitest unit test. The clock is faked, and the round comes from the shared round fixture.\n\n## Acceptance criteria\n- Given uiStore.round is {number: 3, ends_at: now plus 1h 2m 3s}, when the sheet renders, then 'Round 3' and the countdown HeaderOverlay shows for the same round are visible.\n- Given uiStore.round is null, when the sheet renders, then only the title is shown.\n\n\n## Scope\n- In scope: Vitest test for the sheet's header content\n- Out of scope: Browser or server runs\n- Preserve: Existing tests in game/frontend/tests/\n\n\n## Technical constraints\n- Unit tests only: Vitest. Mock the clock with vi.useFakeTimers and vi.setSystemTime.\n\n\n## Dependencies\n- ACT-1\n\n\n## Definition of done\n- The test passes with the command in the steps.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that the sheet shows the title, the round number and the countdown from uiStore.round.",
+      "description": "Proves ACT-1 with a Vitest unit test. The clock is faked, and the round comes from the shared round fixture.",
+      "acceptance_criteria": [
+        "Given uiStore.round is {number: 3, ends_at: now plus 1h 2m 3s}, when the sheet renders, then 'Round 3' and the countdown HeaderOverlay shows for the same round are visible.",
+        "Given uiStore.round is null, when the sheet renders, then only the title is shown."
+      ],
+      "scope": {
+        "in_scope": [
+          "Vitest test for the sheet's header content"
+        ],
+        "out_of_scope": [
+          "Browser or server runs"
+        ],
+        "preserve": [
+          "Existing tests in game/frontend/tests/"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest. Mock the clock with vi.useFakeTimers and vi.setSystemTime."
+      ],
+      "dependencies": [
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "The test passes with the command in the steps.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-169.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BX848TKGJYGGRFEFDVN3FV",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8BX848TKGJYGGRFEFDVN3FV",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-169.md"
+      ],
+      "depends_on": [
+        "01M8BX848TKGJYGGRFEFDVN3FV"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-169.md",
+      "artifact_id": "UNIT-169",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSheet.test.tsx",
+          "symbol": "test: renders title, round and time left from uiStore.round",
+          "lines": "locate by symbol: renders title, round and time left",
+          "action": "Use the existing contribution sheet test file under game/frontend/tests/ (create game/frontend/tests/contributionSheet.test.tsx if none exists). Set fake timers and system time. Call useUiStore.setState({round: {...roundFixture, number: 3, ends_at: new Date(Date.now() + 3723000).toISOString()}}). Render ContributionSheet with the props its existing tests use. Assert the text 'Suggest what happens next' and 'Round 3' are present, and that the countdown text equals the text HeaderOverlay renders for the same round.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheet.test.tsx -t \"renders title, round and time left\"",
+          "expected": "The test passes: the title, 'Round 3' and the matching countdown are present."
+        },
+        {
+          "file": "game/frontend/tests/contributionSheet.test.tsx",
+          "symbol": "test: omits round and time lines when uiStore.round is null",
+          "lines": "locate by symbol: omits round and time lines",
+          "action": "Set useUiStore.setState({round: null}), render the sheet, and assert the title is present and no text matching 'Round' or 'Time left' is present.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheet.test.tsx -t \"omits round and time lines\"",
+          "expected": "The test passes: only the title is rendered."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX848TV76YCDMB0DR1Q6ME",
+      "kind": "unit",
+      "title": "Verify: Send calls submit with trimmed text and Close clears the modal",
+      "body": "Proves ACT-2. The submit hook is mocked, and the uiStore is the real store.\n\n## Acceptance criteria\n- Given the textarea holds '  hello world  ', when Send is clicked, then submit is called once with 'hello world'.\n- Given uiStore modal is 'contribution', when Close is clicked, then uiStore modal is null.\n\n\n## Scope\n- In scope: Vitest tests for Send and Close\n- Out of scope: Network calls\n- Preserve: Existing tests\n\n\n## Technical constraints\n- Unit tests only: Vitest. Mock the submit hook with vi.mock.\n\n\n## Dependencies\n- ACT-2\n\n\n## Definition of done\n- The tests pass with the commands in the steps.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for Send and Close behaviour, with the submit hook mocked.",
+      "description": "Proves ACT-2. The submit hook is mocked, and the uiStore is the real store.",
+      "acceptance_criteria": [
+        "Given the textarea holds '  hello world  ', when Send is clicked, then submit is called once with 'hello world'.",
+        "Given uiStore modal is 'contribution', when Close is clicked, then uiStore modal is null."
+      ],
+      "scope": {
+        "in_scope": [
+          "Vitest tests for Send and Close"
+        ],
+        "out_of_scope": [
+          "Network calls"
+        ],
+        "preserve": [
+          "Existing tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest. Mock the submit hook with vi.mock."
+      ],
+      "dependencies": [
+        "ACT-2"
+      ],
+      "definition_of_done": [
+        "The tests pass with the commands in the steps.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-170.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BX848TKHR4YSTJ2XTP2TNP",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BX848TKHR4YSTJ2XTP2TNP",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-170.md"
+      ],
+      "depends_on": [
+        "01M8BX848TKHR4YSTJ2XTP2TNP"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-170.md",
+      "artifact_id": "UNIT-170",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSheet.test.tsx",
+          "symbol": "test: Send submits the trimmed textarea value once",
+          "lines": "locate by symbol: submits the trimmed textarea value",
+          "action": "Mock game/frontend/src/components/contribution/useContributionSubmit.ts with vi.mock so its submit is a vi.fn. Type '  hello world  ' into the textarea, click Send, and assert the mock was called exactly once with 'hello world'.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheet.test.tsx -t \"submits the trimmed textarea value\"",
+          "expected": "The test passes: submit is called once with 'hello world'."
+        },
+        {
+          "file": "game/frontend/tests/contributionSheet.test.tsx",
+          "symbol": "test: Close sets uiStore modal to null",
+          "lines": "locate by symbol: Close sets uiStore modal to null",
+          "action": "Set useUiStore.setState({modal: 'contribution'}), render the sheet, click Close, and assert useUiStore.getState().modal is null.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheet.test.tsx -t \"Close sets uiStore modal to null\"",
+          "expected": "The test passes: modal is null after Close."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX848T26ZA124M409W4KRY",
+      "kind": "unit",
+      "title": "Verify: the sheet holds no colour literal and uses COLOR_TOKENS for text",
+      "body": "Proves ACT-3 by reading the rendered DOM in jsdom, without reading the source file.\n\n## Acceptance criteria\n- Given the sheet is rendered, when every element's className and style are read, then no value contains a hex colour or rgb literal.\n- Given the sheet is rendered, when the dialog text colour is read, then it equals COLOR_TOKENS.text.\n\n\n## Scope\n- In scope: Vitest DOM test for colour literals\n- Out of scope: Source file reads\n- Preserve: Existing tests\n\n\n## Technical constraints\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- ACT-3\n\n\n## Definition of done\n- The test passes with the command in the steps.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that the rendered sheet contains no hex or rgb literal and uses the text token.",
+      "description": "Proves ACT-3 by reading the rendered DOM in jsdom, without reading the source file.",
+      "acceptance_criteria": [
+        "Given the sheet is rendered, when every element's className and style are read, then no value contains a hex colour or rgb literal.",
+        "Given the sheet is rendered, when the dialog text colour is read, then it equals COLOR_TOKENS.text."
+      ],
+      "scope": {
+        "in_scope": [
+          "Vitest DOM test for colour literals"
+        ],
+        "out_of_scope": [
+          "Source file reads"
+        ],
+        "preserve": [
+          "Existing tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "ACT-3"
+      ],
+      "definition_of_done": [
+        "The test passes with the command in the steps.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-171.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BX848TFSSZ0791SB5HZ1W4",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BX848TFSSZ0791SB5HZ1W4",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-171.md"
+      ],
+      "depends_on": [
+        "01M8BX848TFSSZ0791SB5HZ1W4"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-171.md",
+      "artifact_id": "UNIT-171",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSheet.test.tsx",
+          "symbol": "test: rendered sheet has no hex or rgb literal and uses the text token",
+          "lines": "locate by symbol: no hex or rgb literal",
+          "action": "Render the sheet with the round fixture set in uiStore. Iterate container.querySelectorAll('*'). Assert that no className and no style attribute matches /#[0-9a-fA-F]{3,8}/ or /rgb\\(/ and no className contains '[#'. Assert getComputedStyle of the dialog's text element color equals COLOR_TOKENS.text.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheet.test.tsx -t \"no hex or rgb literal\"",
+          "expected": "The test passes: no literal colour is found and the text colour equals COLOR_TOKENS.text."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX848TMQY7SHAE25VQDWHH",
+      "kind": "evidence",
+      "title": "Evidence: SG-4.4 sheet header, buttons and token colours pass unit tests",
+      "body": "Devion collects this from the Verify units' test results. It shows the title, round and time left, Send and Close behaviour, and the absence of colour literals in the sheet.\n\n## Acceptance criteria\n- VER-1, VER-2 and VER-3 pass.\n- The evidence lists each intent criterion and the test that asserts it.\n\n\n## Scope\n- In scope: Collected test results\n- Out of scope: Re-running tests\n- Preserve: None\n\n\n## Technical constraints\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- VER-1\n- VER-2\n- VER-3\n\n\n## Definition of done\n- Evidence records the three Verify results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected evidence from the three Verify units.",
+      "description": "Devion collects this from the Verify units' test results. It shows the title, round and time left, Send and Close behaviour, and the absence of colour literals in the sheet.",
+      "acceptance_criteria": [
+        "VER-1, VER-2 and VER-3 pass.",
+        "The evidence lists each intent criterion and the test that asserts it."
+      ],
+      "scope": {
+        "in_scope": [
+          "Collected test results"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": [
+          "None"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "VER-1",
+        "VER-2",
+        "VER-3"
+      ],
+      "definition_of_done": [
+        "Evidence records the three Verify results.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-051.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BX848TG3VEWT888MBX95RC",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8BX848TG3VEWT888MBX95RC",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-051.md"
+      ],
+      "depends_on": [
+        "01M8BX848TG3VEWT888MBX95RC",
+        "01M8BX848TV76YCDMB0DR1Q6ME",
+        "01M8BX848T26ZA124M409W4KRY"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-051.md",
+      "artifact_id": "EVD-051"
+    }
+  ],
+  "created_at": "2026-11-26T12:28:23.758685+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 11/11 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
