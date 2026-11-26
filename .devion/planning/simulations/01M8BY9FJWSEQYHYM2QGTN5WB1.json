@@ -1,0 +1,528 @@
+{
+  "intent_id": "01M8BY9FJWSEQYHYM2QGTN5WB1",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BYFMHZRBTD8KRZ33QEJDCE",
+      "kind": "intent",
+      "title": "SG-4 · Make the suggestion sheet a responsive, layered dialog",
+      "body": "Context: SG-4.1 (centred dialog and bottom sheet), SG-4.3 (textarea rows and counter), and SG-4.4 (title, round, time, Send and Close) are already met by the existing code and tests, so they are not replanned here. The last check left two points open. First, the sheet root uses z-[30] (ContributionSheet.tsx:63), and no test compares it with the z-index classes of the other overlays under src/components. Second, the sheet's time left calls formatCountdown (ContributionSheet.tsx:79), but no test proves it equals the header countdown for the same round end time. Desired behaviour: the sheet is layered above every other component overlay, and its time text equals the header's for the same round.\n\n## Acceptance criteria\n- At a viewport width of 640px or more the sheet renders as a centred dialog (already met by SG-4.1; not changed in this cycle)\n- Below 640px wide the sheet renders full-width and anchored to the bottom of the viewport (already met by SG-4.1; not changed in this cycle)\n- The sheet root z-index class is greater than the z-index class of every other component file under game/frontend/src/components, checked by a Vitest test that reads the classes from the source\n- The sheet shows the title, the round name as Round <number>, and the time left in the same format as the header countdown, and the time text equals the header countdown text for the same round end time in a Vitest test\n- The textarea has rows of at least 4 and a counter shows <length> / 500 that updates on every change (already met by SG-4.3; not changed in this cycle)\n- Send calls the contribution submit with the trimmed text, and Close sets uiStore modal to null (already met by SG-4.4; not changed in this cycle)\n\n\n## Scope\n- In scope: ContributionSheet root z-index class in game/frontend/src/components/ContributionSheet.tsx\n- In scope: Time-left expression in ContributionSheet that feeds formatCountdown\n- In scope: Two new Vitest test files under game/frontend/tests/\n- Out of scope: Changing the centred or bottom-sheet classes\n- Out of scope: Changing the textarea, counter, Send or Close behaviour\n- Out of scope: Backend Go code and /api/v1 routes\n- Out of scope: Other sub-goals of the Make the round and suggestion flow work end to end goal\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n- Preserve: Existing SG-4.1, SG-4.3 and SG-4.4 tests\n- Preserve: HeaderOverlay countdown output\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Go tests for the backend and Vitest for the UI.\n- Known pre-existing failures: none named in this intent.\n\n\n## Dependencies\n- SG-3 (builds on it)\n- Round JSON contract from SG-1.7 (world.Round keys status and ends_at)\n\n\n## Definition of done\n- Both requirements have their Act and Verify units merged and passing\n- The evidence ticket records the Vitest results of both Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Close the two open SG-4 gaps: prove the sheet sits above every other overlay and prove its time left matches the header countdown.",
+      "description": "Context: SG-4.1 (centred dialog and bottom sheet), SG-4.3 (textarea rows and counter), and SG-4.4 (title, round, time, Send and Close) are already met by the existing code and tests, so they are not replanned here. The last check left two points open. First, the sheet root uses z-[30] (ContributionSheet.tsx:63), and no test compares it with the z-index classes of the other overlays under src/components. Second, the sheet's time left calls formatCountdown (ContributionSheet.tsx:79), but no test proves it equals the header countdown for the same round end time. Desired behaviour: the sheet is layered above every other component overlay, and its time text equals the header's for the same round.",
+      "acceptance_criteria": [
+        "At a viewport width of 640px or more the sheet renders as a centred dialog (already met by SG-4.1; not changed in this cycle)",
+        "Below 640px wide the sheet renders full-width and anchored to the bottom of the viewport (already met by SG-4.1; not changed in this cycle)",
+        "The sheet root z-index class is greater than the z-index class of every other component file under game/frontend/src/components, checked by a Vitest test that reads the classes from the source",
+        "The sheet shows the title, the round name as Round <number>, and the time left in the same format as the header countdown, and the time text equals the header countdown text for the same round end time in a Vitest test",
+        "The textarea has rows of at least 4 and a counter shows <length> / 500 that updates on every change (already met by SG-4.3; not changed in this cycle)",
+        "Send calls the contribution submit with the trimmed text, and Close sets uiStore modal to null (already met by SG-4.4; not changed in this cycle)"
+      ],
+      "scope": {
+        "in_scope": [
+          "ContributionSheet root z-index class in game/frontend/src/components/ContributionSheet.tsx",
+          "Time-left expression in ContributionSheet that feeds formatCountdown",
+          "Two new Vitest test files under game/frontend/tests/"
+        ],
+        "out_of_scope": [
+          "Changing the centred or bottom-sheet classes",
+          "Changing the textarea, counter, Send or Close behaviour",
+          "Backend Go code and /api/v1 routes",
+          "Other sub-goals of the Make the round and suggestion flow work end to end goal"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format",
+          "Existing SG-4.1, SG-4.3 and SG-4.4 tests",
+          "HeaderOverlay countdown output"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Go tests for the backend and Vitest for the UI.",
+        "Known pre-existing failures: none named in this intent."
+      ],
+      "dependencies": [
+        "SG-3 (builds on it)",
+        "Round JSON contract from SG-1.7 (world.Round keys status and ends_at)"
+      ],
+      "definition_of_done": [
+        "Both requirements have their Act and Verify units merged and passing",
+        "The evidence ticket records the Vitest results of both Verify units",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-052.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BKNSNGKF0C2059RCD2D24Q",
+      "links": [
+        "trace:01M8BKNSNGKF0C2059RCD2D24Q",
+        "artifact:.ai-dlc/intent/INT-052.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-052.md",
+      "artifact_id": "INT-052"
+    },
+    {
+      "id": "01M8BYFMHZBDQ6S37DXP7B99CN",
+      "kind": "requirement",
+      "title": "REQ-SG4-1 · The sheet root has a z-index class greater than every other overlay component's z-index class",
+      "body": "Context: the sheet root uses z-[30] at ContributionSheet.tsx:63. No test compares that value with the other overlays under src/components. Desired result: the sheet root has a z-index class that is higher than every other component file's z-index class, and a Vitest assertion proves the order.\n\n## Acceptance criteria\n- The ContributionSheet root element has the z-index class z-[100]\n- A Vitest test reads the z-index class of every other .tsx file under game/frontend/src/components and asserts the sheet's z value is greater than each of them\n- The sheet's z value is read from the ContributionSheet source in the test, not typed as a literal in the assertion\n\n\n## Scope\n- In scope: The z-index class on the sheet root\n- In scope: A Vitest assertion on z-index class order\n- Out of scope: Other overlays' z-index classes\n- Out of scope: Sheet layout classes\n- Preserve: Sheet layout and centring classes\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest for the UI.\n\n\n## Dependencies\n- SG-4.2 (layers the sheet above every other overlay; this requirement re-checks it)\n\n\n## Definition of done\n- The sheet root carries z-[100]\n- The Vitest assertion on z-index order passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The contribution sheet stays above every other overlay, and a test proves it from the source.",
+      "description": "Context: the sheet root uses z-[30] at ContributionSheet.tsx:63. No test compares that value with the other overlays under src/components. Desired result: the sheet root has a z-index class that is higher than every other component file's z-index class, and a Vitest assertion proves the order.",
+      "acceptance_criteria": [
+        "The ContributionSheet root element has the z-index class z-[100]",
+        "A Vitest test reads the z-index class of every other .tsx file under game/frontend/src/components and asserts the sheet's z value is greater than each of them",
+        "The sheet's z value is read from the ContributionSheet source in the test, not typed as a literal in the assertion"
+      ],
+      "scope": {
+        "in_scope": [
+          "The z-index class on the sheet root",
+          "A Vitest assertion on z-index class order"
+        ],
+        "out_of_scope": [
+          "Other overlays' z-index classes",
+          "Sheet layout classes"
+        ],
+        "preserve": [
+          "Sheet layout and centring classes"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest for the UI."
+      ],
+      "dependencies": [
+        "SG-4.2 (layers the sheet above every other overlay; this requirement re-checks it)"
+      ],
+      "definition_of_done": [
+        "The sheet root carries z-[100]",
+        "The Vitest assertion on z-index order passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-085.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BYFMHZRBTD8KRZ33QEJDCE",
+      "matched_feature_id": "01M8BVP58M7STRF8PZ3RTFYTFP",
+      "links": [
+        "parent:01M8BYFMHZRBTD8KRZ33QEJDCE",
+        "trace:01M8BVP58M7STRF8PZ3RTFYTFP",
+        "artifact:.ai-dlc/requirements/REQ-085.md"
+      ],
+      "depends_on": [
+        "01M8BYFMHZRBTD8KRZ33QEJDCE"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-085.md",
+      "artifact_id": "REQ-085"
+    },
+    {
+      "id": "01M8BYFMHZ16D1THWTFY353CFN",
+      "kind": "requirement",
+      "title": "REQ-SG4-2 · The sheet time left equals the header countdown for the same round",
+      "body": "Context: the sheet calls formatCountdown (ContributionSheet.tsx:79) but no test compares its time text with the header's. Desired result: for the same uiStore.round end time, the sheet's time text equals the header countdown text, at the start and after time passes.\n\n## Acceptance criteria\n- The sheet's time text is formatCountdown of the milliseconds left until uiStore.round.ends_at, clamped at zero\n- For the same round end time the sheet's time text equals the header countdown text, checked at 0 seconds and after advancing 65 seconds in a Vitest test with fake timers\n\n\n## Scope\n- In scope: The time-left expression in ContributionSheet\n- In scope: A Vitest test comparing sheet and header time text\n- Out of scope: HeaderOverlay markup\n- Out of scope: formatCountdown itself\n- Preserve: Round number and title rendering\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest for the UI.\n- Mock the HTTP client; do not call the backend.\n\n\n## Dependencies\n- SG-2.3 (header countdown)\n- SG-4.4 (sheet title, round and time left)\n\n\n## Definition of done\n- The sheet time text equals the header countdown text in the Vitest test at 0 and 65 seconds\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The sheet's time text is formatted exactly as the header countdown, and a test proves it.",
+      "description": "Context: the sheet calls formatCountdown (ContributionSheet.tsx:79) but no test compares its time text with the header's. Desired result: for the same uiStore.round end time, the sheet's time text equals the header countdown text, at the start and after time passes.",
+      "acceptance_criteria": [
+        "The sheet's time text is formatCountdown of the milliseconds left until uiStore.round.ends_at, clamped at zero",
+        "For the same round end time the sheet's time text equals the header countdown text, checked at 0 seconds and after advancing 65 seconds in a Vitest test with fake timers"
+      ],
+      "scope": {
+        "in_scope": [
+          "The time-left expression in ContributionSheet",
+          "A Vitest test comparing sheet and header time text"
+        ],
+        "out_of_scope": [
+          "HeaderOverlay markup",
+          "formatCountdown itself"
+        ],
+        "preserve": [
+          "Round number and title rendering"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest for the UI.",
+        "Mock the HTTP client; do not call the backend."
+      ],
+      "dependencies": [
+        "SG-2.3 (header countdown)",
+        "SG-4.4 (sheet title, round and time left)"
+      ],
+      "definition_of_done": [
+        "The sheet time text equals the header countdown text in the Vitest test at 0 and 65 seconds",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-086.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BYFMHZRBTD8KRZ33QEJDCE",
+      "matched_feature_id": "01M8BVP58M7STRF8PZ3RTFYTFP",
+      "links": [
+        "parent:01M8BYFMHZRBTD8KRZ33QEJDCE",
+        "trace:01M8BVP58M7STRF8PZ3RTFYTFP",
+        "artifact:.ai-dlc/requirements/REQ-086.md"
+      ],
+      "depends_on": [
+        "01M8BYFMHZRBTD8KRZ33QEJDCE"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-086.md",
+      "artifact_id": "REQ-086"
+    },
+    {
+      "id": "01M8BYFMHZMWZAV2V5WD3CG4V8",
+      "kind": "unit",
+      "title": "Act: ContributionSheet root raised to z-[100] above every other overlay",
+      "body": "Delivers REQ-SG4-1. The sheet root uses z-[30] at ContributionSheet.tsx:63, which is not verified above the other overlays under src/components. Raise it to z-[100] and change nothing else on that element.\n\n## Acceptance criteria\n- The sheet root element carries z-[100] and no z-[30] class\n- The sheet root keeps every other class it had before this change, including the centred and bottom-sheet classes\n\n\n## Scope\n- In scope: The className of the sheet root in ContributionSheet.tsx\n- Out of scope: Other components\n- Out of scope: Layout classes\n- Preserve: All other classes on the sheet root\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest for the UI.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Definition of done\n- ContributionSheet.tsx sheet root class contains z-[100] and not z-[30]\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Raise the sheet root z-index class so it sits above all other component overlays.",
+      "description": "Delivers REQ-SG4-1. The sheet root uses z-[30] at ContributionSheet.tsx:63, which is not verified above the other overlays under src/components. Raise it to z-[100] and change nothing else on that element.",
+      "acceptance_criteria": [
+        "The sheet root element carries z-[100] and no z-[30] class",
+        "The sheet root keeps every other class it had before this change, including the centred and bottom-sheet classes"
+      ],
+      "scope": {
+        "in_scope": [
+          "The className of the sheet root in ContributionSheet.tsx"
+        ],
+        "out_of_scope": [
+          "Other components",
+          "Layout classes"
+        ],
+        "preserve": [
+          "All other classes on the sheet root"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest for the UI.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "ContributionSheet.tsx sheet root class contains z-[100] and not z-[30]",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-174.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BYFMHZBDQ6S37DXP7B99CN",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BYFMHZBDQ6S37DXP7B99CN",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-174.md"
+      ],
+      "depends_on": [
+        "01M8BYFMHZBDQ6S37DXP7B99CN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-174.md",
+      "artifact_id": "UNIT-174",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "L63",
+          "action": "In the className of the sheet root element, replace the token z-[30] with z-[100]. Keep every other class on that element unchanged.",
+          "code": "before: className contains z-[30] -> after: className contains z-[100]",
+          "expected": "The sheet root element carries the class z-[100] and no z-[30] class."
+        }
+      ]
+    },
+    {
+      "id": "01M8BYFMHZB40B0M6G448KRE2B",
+      "kind": "unit",
+      "title": "Act: ContributionSheet time left uses the same clock and formatCountdown as the header",
+      "body": "Delivers REQ-SG4-2. The sheet calls formatCountdown at ContributionSheet.tsx:79, but the remaining-time expression is not tied to the header's clock, so the two texts can differ. Compute the remaining milliseconds the same way as the header and pass them to formatCountdown.\n\n## Acceptance criteria\n- The sheet's time text is formatCountdown of the milliseconds left until uiStore.round.ends_at, clamped at zero\n- The sheet's time text equals the HeaderOverlay countdown text for the same round end time, read from the same clock source\n\n\n## Scope\n- In scope: The time-left expression in ContributionSheet.tsx\n- Out of scope: HeaderOverlay.tsx\n- Out of scope: formatCountdown in lib/countdown\n- Preserve: Title, round number and button rendering\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest for the UI.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Dependencies\n- formatCountdown from game/frontend/src/lib/countdown (existing)\n\n\n## Definition of done\n- ContributionSheet.tsx passes the clamped remaining milliseconds from the header's clock to formatCountdown\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Compute the sheet's time left from the round end time with the same clock the header countdown uses.",
+      "description": "Delivers REQ-SG4-2. The sheet calls formatCountdown at ContributionSheet.tsx:79, but the remaining-time expression is not tied to the header's clock, so the two texts can differ. Compute the remaining milliseconds the same way as the header and pass them to formatCountdown.",
+      "acceptance_criteria": [
+        "The sheet's time text is formatCountdown of the milliseconds left until uiStore.round.ends_at, clamped at zero",
+        "The sheet's time text equals the HeaderOverlay countdown text for the same round end time, read from the same clock source"
+      ],
+      "scope": {
+        "in_scope": [
+          "The time-left expression in ContributionSheet.tsx"
+        ],
+        "out_of_scope": [
+          "HeaderOverlay.tsx",
+          "formatCountdown in lib/countdown"
+        ],
+        "preserve": [
+          "Title, round number and button rendering"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest for the UI.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [
+        "formatCountdown from game/frontend/src/lib/countdown (existing)"
+      ],
+      "definition_of_done": [
+        "ContributionSheet.tsx passes the clamped remaining milliseconds from the header's clock to formatCountdown",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-175.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BYFMHZ16D1THWTFY353CFN",
+      "matched_feature_id": "01M8BMC0A5YB83EFF3J0Q2H8MF",
+      "links": [
+        "parent:01M8BYFMHZ16D1THWTFY353CFN",
+        "trace:01M8BMC0A5YB83EFF3J0Q2H8MF",
+        "artifact:.ai-dlc/units/UNIT-175.md"
+      ],
+      "depends_on": [
+        "01M8BYFMHZ16D1THWTFY353CFN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-175.md",
+      "artifact_id": "UNIT-175",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "L79",
+          "action": "Read the countdown computation in HeaderOverlay.tsx and note its clock source (the now value and how it updates). In this component, replace the argument passed to formatCountdown on L79 with Math.max(0, Date.parse(round.ends_at) - nowMs), where nowMs comes from the same clock source the header uses. Render the return value of formatCountdown as the time text, with no other formatting.",
+          "code": "before: formatCountdown(<current expression>) -> after: formatCountdown(Math.max(0, Date.parse(round.ends_at) - nowMs))",
+          "expected": "The sheet time text is formatCountdown of the remaining milliseconds, the same string HeaderOverlay shows for the same round end time."
+        }
+      ]
+    },
+    {
+      "id": "01M8BYFMHZJ9TCSJ89QPKF6Y72",
+      "kind": "unit",
+      "title": "Verify: the sheet z-index class is above every other component overlay",
+      "body": "Proves ACT-SG4-1 with a unit test. The test reads sources through Vite raw imports, so it needs no running app.\n\n## Acceptance criteria\n- The test fails when any other file under src/components declares a z value at or above the sheet's z value\n- The test passes with the sheet at z-[100]\n\n\n## Scope\n- In scope: New test file game/frontend/tests/contributionSheetLayer.test.ts\n- Out of scope: Changing component code\n- Preserve: Existing tests\n\n\n## Technical constraints\n- Unit tests only: Vitest for the UI.\n- No live app, server or browser.\n\n\n## Dependencies\n- ACT-SG4-1\n\n\n## Definition of done\n- contributionSheetLayer.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "A Vitest test proves the sheet root z value is greater than every other component file's z value.",
+      "description": "Proves ACT-SG4-1 with a unit test. The test reads sources through Vite raw imports, so it needs no running app.",
+      "acceptance_criteria": [
+        "The test fails when any other file under src/components declares a z value at or above the sheet's z value",
+        "The test passes with the sheet at z-[100]"
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/frontend/tests/contributionSheetLayer.test.ts"
+        ],
+        "out_of_scope": [
+          "Changing component code"
+        ],
+        "preserve": [
+          "Existing tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest for the UI.",
+        "No live app, server or browser."
+      ],
+      "dependencies": [
+        "ACT-SG4-1"
+      ],
+      "definition_of_done": [
+        "contributionSheetLayer.test.ts passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-176.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BYFMHZMWZAV2V5WD3CG4V8",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BYFMHZMWZAV2V5WD3CG4V8",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-176.md"
+      ],
+      "depends_on": [
+        "01M8BYFMHZMWZAV2V5WD3CG4V8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-176.md",
+      "artifact_id": "UNIT-176",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSheetLayer.test.ts",
+          "symbol": "new: contributionSheetLayer",
+          "lines": "new",
+          "action": "Create the file. Load the sheet source with `import sheetSrc from '../src/components/ContributionSheet.tsx?raw'`. Load every component source with `import.meta.glob('../src/components/**/*.tsx', { query: '?raw', import: 'default', eager: true })`. For each file, find every z-index class token, matching both `z-[NN]` and `z-NN`, and keep the largest number in that file. Skip files that declare no z-index class and skip ContributionSheet.tsx itself.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetLayer.test.ts",
+          "expected": "The helper returns a map from file path to max z value for every component file that declares one."
+        },
+        {
+          "file": "game/frontend/tests/contributionSheetLayer.test.ts",
+          "symbol": "new: test 'sheet z-index class is above every other component overlay'",
+          "lines": "new",
+          "action": "Compute the sheet's max z value from sheetSrc with the same helper, not a literal. Assert that it is greater than the max z value of every other file in the map. Also assert that the sheet max z value is a finite number, so the test fails if the class is missing.",
+          "code": "expect(Number.isFinite(sheetZ)).toBe(true); for (const [file, z] of Object.entries(others)) expect(sheetZ, file).toBeGreaterThan(z);",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetLayer.test.ts",
+          "expected": "1 test passes: the sheet z value is greater than every other component z value."
+        }
+      ]
+    },
+    {
+      "id": "01M8BYFMHZC0GGFVBJZT6SC233",
+      "kind": "unit",
+      "title": "Verify: the sheet time text equals the header countdown for the same round",
+      "body": "Proves ACT-SG4-2 with a unit test. The HTTP client is mocked, so the test needs no backend.\n\n## Acceptance criteria\n- At 0 seconds the sheet time text equals the header countdown text for the same round end time\n- After advancing 65 seconds both texts still match\n\n\n## Scope\n- In scope: New test file game/frontend/tests/contributionSheetCountdown.test.tsx\n- Out of scope: Component code changes\n- Preserve: Existing header and contribution tests\n\n\n## Technical constraints\n- Unit tests only: Vitest for the UI.\n- Mock the HTTP client; do not call the backend.\n- Fixture must match the backend world.Round JSON from SG-1.7 (keys status and ends_at, RFC 3339).\n\n\n## Dependencies\n- ACT-SG4-2\n\n\n## Definition of done\n- contributionSheetCountdown.test.tsx passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "A Vitest test with fake timers proves the sheet and header show the same time left.",
+      "description": "Proves ACT-SG4-2 with a unit test. The HTTP client is mocked, so the test needs no backend.",
+      "acceptance_criteria": [
+        "At 0 seconds the sheet time text equals the header countdown text for the same round end time",
+        "After advancing 65 seconds both texts still match"
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/frontend/tests/contributionSheetCountdown.test.tsx"
+        ],
+        "out_of_scope": [
+          "Component code changes"
+        ],
+        "preserve": [
+          "Existing header and contribution tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest for the UI.",
+        "Mock the HTTP client; do not call the backend.",
+        "Fixture must match the backend world.Round JSON from SG-1.7 (keys status and ends_at, RFC 3339)."
+      ],
+      "dependencies": [
+        "ACT-SG4-2"
+      ],
+      "definition_of_done": [
+        "contributionSheetCountdown.test.tsx passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-177.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BYFMHZB40B0M6G448KRE2B",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8BYFMHZB40B0M6G448KRE2B",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-177.md"
+      ],
+      "depends_on": [
+        "01M8BYFMHZB40B0M6G448KRE2B"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-177.md",
+      "artifact_id": "UNIT-177",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSheetCountdown.test.tsx",
+          "symbol": "new: contributionSheetCountdown",
+          "lines": "new",
+          "action": "Create the file. Mock the HTTP client with vi.mock('../src/api/client') so that listMine resolves to an empty list. Import roundFixture from tests/fixtures/api.ts. Its status and ends_at must match the backend world.Round JSON from SG-1.7 (status string, ends_at RFC 3339). Override its status to OPEN and its ends_at to '2026-11-26T10:05:00Z', then set it with useUiStore.setState({ round }).",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetCountdown.test.tsx",
+          "expected": "The setup runs with no errors, and the round in uiStore has ends_at '2026-11-26T10:05:00Z'."
+        },
+        {
+          "file": "game/frontend/tests/contributionSheetCountdown.test.tsx",
+          "symbol": "new: test 'sheet time left equals the header countdown for the same round'",
+          "lines": "new",
+          "action": "Call vi.useFakeTimers() and vi.setSystemTime(new Date('2026-11-26T10:00:00Z')). Render HeaderOverlay and ContributionSheet the way tests/header*.test.tsx and tests/contribution*.test.tsx render them. Read the countdown text from the header and the time text from the sheet, and assert they are equal and not empty. Then call vi.advanceTimersByTime(65000) and assert the two texts are still equal.",
+          "code": "vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-26T10:00:00Z')); expect(sheetTime).toBe(headerTime); vi.advanceTimersByTime(65000); expect(sheetTime).toBe(headerTime);",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetCountdown.test.tsx",
+          "expected": "1 test passes: the sheet and header show the same time text at 0 seconds and after 65 seconds."
+        }
+      ]
+    },
+    {
+      "id": "01M8BYFMHZXE19H9KEX3G7CF8P",
+      "kind": "evidence",
+      "title": "Evidence: sheet layer order and countdown match the header for SG-4",
+      "body": "Collects the results of VER-SG4-1 and VER-SG4-2. No agent runs it; Devion gathers the results from the Verify units.\n\n## Acceptance criteria\n- The layer order test result is recorded as passing\n- The countdown match test result is recorded as passing\n\n\n## Scope\n- In scope: Recording the two Verify results\n- Out of scope: Re-running tests\n- Preserve: All other evidence\n\n\n## Technical constraints\n- Unit tests only.\n\n\n## Dependencies\n- VER-SG4-1\n- VER-SG4-2\n\n\n## Definition of done\n- Both Verify results are recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the passing Vitest results for the z-index order and the countdown match.",
+      "description": "Collects the results of VER-SG4-1 and VER-SG4-2. No agent runs it; Devion gathers the results from the Verify units.",
+      "acceptance_criteria": [
+        "The layer order test result is recorded as passing",
+        "The countdown match test result is recorded as passing"
+      ],
+      "scope": {
+        "in_scope": [
+          "Recording the two Verify results"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": [
+          "All other evidence"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only."
+      ],
+      "dependencies": [
+        "VER-SG4-1",
+        "VER-SG4-2"
+      ],
+      "definition_of_done": [
+        "Both Verify results are recorded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-053.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BYFMHZJ9TCSJ89QPKF6Y72",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8BYFMHZJ9TCSJ89QPKF6Y72",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-053.md"
+      ],
+      "depends_on": [
+        "01M8BYFMHZJ9TCSJ89QPKF6Y72",
+        "01M8BYFMHZC0GGFVBJZT6SC233"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-053.md",
+      "artifact_id": "EVD-053"
+    }
+  ],
+  "created_at": "2026-11-26T12:49:58.388469+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
