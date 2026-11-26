@@ -29,6 +29,36 @@ export function createCharacters(
   const map = new Map<string, { sprite: Phaser.GameObjects.Sprite; spec: CharacterSpec }>();
   const createdAnims: string[] = [];
 
+  // The live boy texture is character:boy-sheet (character:boy when that asset carries the sheet clips).
+  // Idle-only fixtures stay on ensureAnim below; a sheet entry missing one of the four ids throws.
+  const boyEntry = manifest.assets.find((asset) => {
+    if (asset.id !== 'character:boy-sheet' && asset.id !== 'character:boy') return false;
+    const animations = asset.animations;
+    if (!animations) return false;
+    const hasWalkRight = 'walk-right' in animations;
+    const hasWalkLeft = 'walk-left' in animations;
+    const hasInteract = 'interact' in animations;
+    if (asset.id === 'character:boy' && !hasWalkRight && !(hasWalkLeft && hasInteract)) return false;
+    return hasWalkLeft || hasWalkRight || hasInteract;
+  });
+  if (boyEntry?.animations) {
+    const sheetKey = boyEntry.id;
+    const clips = boyEntry.animations as Record<string, AnimationDef | number[] | undefined>;
+    for (const animId of ['walk-left', 'walk-right', 'idle', 'interact']) {
+      const clip = clips[animId];
+      if (!clip) throw new Error(`boy animation ${animId} missing from manifest`);
+      const frames = Array.isArray(clip) ? clip : clip.frames;
+      const key = `${sheetKey}/${animId}`;
+      scene.anims.create({
+        key,
+        frames: scene.anims.generateFrameNumbers(sheetKey, { frames }),
+        frameRate: 6,
+        repeat: 0,
+      });
+      createdAnims.push(key);
+    }
+  }
+
   // Registers the manifest animation as a Phaser animation once, keyed `${asset}:${animation}`.
   const ensureAnim = (assetId: string, animation: string): string | null => {
     const key = `${assetId}:${animation}`;
