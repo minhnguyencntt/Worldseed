@@ -1,0 +1,509 @@
+{
+  "intent_id": "01M8BWWR21V6ZY35R8113NVFF1",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BX0709BEY7YG7EAPFXYDY8",
+      "kind": "intent",
+      "title": "SG-4.3 · Add the textarea with at least 4 rows and a live character count",
+      "body": "Context: SG-4 makes the suggestion sheet a responsive, layered dialog. This step covers only the prompt input inside the sheet. Desired behavior: the textarea that takes the player's 'what happens next' prompt shows at least 4 rows, and beneath it a counter shows the trimmed prompt length over MAX_PROMPT_LENGTH (500) that changes with every edit. Why: players need room to write a prompt and need to see how close they are to the limit before they send it.\n\n## Acceptance criteria\n- The prompt textarea in ContributionSheet has rows set to 4 or more.\n- The counter reads '<trimmed length> / 500', where 500 comes from MAX_PROMPT_LENGTH exported by game/frontend/src/api/client.ts.\n- The counter value equals the length of the prompt after trimming leading and trailing whitespace.\n- Each change to the textarea value updates the counter in the same render.\n\n\n## Scope\n- In scope: The prompt textarea rows attribute in ContributionSheet\n- In scope: The live trimmed character counter under the textarea\n- Out of scope: Title, round name and time left (SG-4.4)\n- Out of scope: Send and Close button wiring (SG-4.4)\n- Out of scope: Changing the submit payload or the MAX_PROMPT_LENGTH value\n- Out of scope: Server-side validation changes\n- Preserve: The /api/v1 routes\n- Preserve: The contribution file format\n- Preserve: The existing dialog layout and z-index from SG-4.1 and SG-4.2\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest for the UI; no live server, network or browser.\n- Known pre-existing failures: none named by the focus; Act and Verify ignore any unrelated failures.\n\n\n## Definition of done\n- Both requirements have their Act and Verify units passing their Vitest tests.\n- The Evidence ticket records the Verify results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The suggestion sheet's prompt textarea has at least 4 rows and a counter showing the trimmed length against 500 that updates on each change.",
+      "description": "Context: SG-4 makes the suggestion sheet a responsive, layered dialog. This step covers only the prompt input inside the sheet. Desired behavior: the textarea that takes the player's 'what happens next' prompt shows at least 4 rows, and beneath it a counter shows the trimmed prompt length over MAX_PROMPT_LENGTH (500) that changes with every edit. Why: players need room to write a prompt and need to see how close they are to the limit before they send it.",
+      "acceptance_criteria": [
+        "The prompt textarea in ContributionSheet has rows set to 4 or more.",
+        "The counter reads '<trimmed length> / 500', where 500 comes from MAX_PROMPT_LENGTH exported by game/frontend/src/api/client.ts.",
+        "The counter value equals the length of the prompt after trimming leading and trailing whitespace.",
+        "Each change to the textarea value updates the counter in the same render."
+      ],
+      "scope": {
+        "in_scope": [
+          "The prompt textarea rows attribute in ContributionSheet",
+          "The live trimmed character counter under the textarea"
+        ],
+        "out_of_scope": [
+          "Title, round name and time left (SG-4.4)",
+          "Send and Close button wiring (SG-4.4)",
+          "Changing the submit payload or the MAX_PROMPT_LENGTH value",
+          "Server-side validation changes"
+        ],
+        "preserve": [
+          "The /api/v1 routes",
+          "The contribution file format",
+          "The existing dialog layout and z-index from SG-4.1 and SG-4.2"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest for the UI; no live server, network or browser.",
+        "Known pre-existing failures: none named by the focus; Act and Verify ignore any unrelated failures."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements have their Act and Verify units passing their Vitest tests.",
+        "The Evidence ticket records the Verify results.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-049.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8B2RAEJR3NQMHCATGSR2H9X",
+      "links": [
+        "trace:01M8B2RAEJR3NQMHCATGSR2H9X",
+        "artifact:.ai-dlc/intent/INT-049.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-049.md",
+      "artifact_id": "INT-049"
+    },
+    {
+      "id": "01M8BX0709ZCR0BR2H5GKZY9CF",
+      "kind": "requirement",
+      "title": "REQ-SG4.3-1 · The prompt textarea shows at least 4 rows",
+      "body": "Context: the sheet's prompt textarea is the place where the player writes a prompt. Desired behavior: the textarea renders with rows of 4 or more, so it shows at least 4 lines without scrolling. Expected result: the rows attribute of the single textarea in the sheet is 4 or more. Why: a 4-line input is the minimum the game's design asks for.\n\n## Acceptance criteria\n- Given the contribution sheet is rendered, when the test reads the textarea's rows attribute, then the value is a number greater than or equal to 4.\n- Given the sheet is rendered, when the test queries the textarea, then exactly one textarea is found in the sheet.\n\n\n## Scope\n- In scope: Textarea rows in ContributionSheet\n- Out of scope: Counter text\n- Out of scope: Styling beyond rows\n- Preserve: Existing textarea value binding and onChange handler\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only.\n\n\n## Dependencies\n- INT-SG4.3\n\n\n## Definition of done\n- The textarea rows attribute is 4 or more in a Vitest test.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The player sees a prompt textarea tall enough for at least 4 lines of text.",
+      "description": "Context: the sheet's prompt textarea is the place where the player writes a prompt. Desired behavior: the textarea renders with rows of 4 or more, so it shows at least 4 lines without scrolling. Expected result: the rows attribute of the single textarea in the sheet is 4 or more. Why: a 4-line input is the minimum the game's design asks for.",
+      "acceptance_criteria": [
+        "Given the contribution sheet is rendered, when the test reads the textarea's rows attribute, then the value is a number greater than or equal to 4.",
+        "Given the sheet is rendered, when the test queries the textarea, then exactly one textarea is found in the sheet."
+      ],
+      "scope": {
+        "in_scope": [
+          "Textarea rows in ContributionSheet"
+        ],
+        "out_of_scope": [
+          "Counter text",
+          "Styling beyond rows"
+        ],
+        "preserve": [
+          "Existing textarea value binding and onChange handler"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only."
+      ],
+      "dependencies": [
+        "INT-SG4.3"
+      ],
+      "definition_of_done": [
+        "The textarea rows attribute is 4 or more in a Vitest test.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-079.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BX0709BEY7YG7EAPFXYDY8",
+      "matched_feature_id": "01M8BVP58M7STRF8PZ3RTFYTFP",
+      "links": [
+        "parent:01M8BX0709BEY7YG7EAPFXYDY8",
+        "trace:01M8BVP58M7STRF8PZ3RTFYTFP",
+        "artifact:.ai-dlc/requirements/REQ-079.md"
+      ],
+      "depends_on": [
+        "01M8BX0709BEY7YG7EAPFXYDY8"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-079.md",
+      "artifact_id": "REQ-079"
+    },
+    {
+      "id": "01M8BX0709HH107ZCX02PJG0CW",
+      "kind": "requirement",
+      "title": "REQ-SG4.3-2 · The counter shows the trimmed prompt length against 500 and updates on each change",
+      "body": "Context: the player needs to know how close the prompt is to the 500-character limit. Desired behavior: a counter under the textarea shows '<trimmed length> / 500'. The 500 comes from MAX_PROMPT_LENGTH in api/client.ts. The trimmed length is the length after leading and trailing whitespace is removed. The counter updates on each change of the textarea value. Expected result: whitespace-only input shows 0 / 500, and 'a' followed by spaces shows 1 / 500. Why: the counter must match how the backend counts the prompt, which is on the trimmed text.\n\n## Acceptance criteria\n- Given the textarea holds '  hello  ', when the sheet renders, then the counter text is '5 / 500'.\n- Given the textarea is cleared to whitespace only, when the value changes, then the counter text is '0 / 500'.\n- Given the player types a 500-character prompt, when the value changes, then the counter text is '500 / 500'.\n- Given the value changes three times, when each change renders, then the counter text follows each change.\n\n\n## Scope\n- In scope: The counter element under the textarea in ContributionSheet\n- Out of scope: Blocking input above 500\n- Out of scope: Changing the submit payload\n- Preserve: The textarea value and onChange binding\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Source the limit from MAX_PROMPT_LENGTH exported by game/frontend/src/api/client.ts, not a literal 500.\n- Unit tests only.\n\n\n## Dependencies\n- INT-SG4.3\n\n\n## Definition of done\n- The counter text matches the trimmed length against MAX_PROMPT_LENGTH after each change, in Vitest tests.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The player sees how many characters their prompt uses out of the 500 allowed, updated as they type.",
+      "description": "Context: the player needs to know how close the prompt is to the 500-character limit. Desired behavior: a counter under the textarea shows '<trimmed length> / 500'. The 500 comes from MAX_PROMPT_LENGTH in api/client.ts. The trimmed length is the length after leading and trailing whitespace is removed. The counter updates on each change of the textarea value. Expected result: whitespace-only input shows 0 / 500, and 'a' followed by spaces shows 1 / 500. Why: the counter must match how the backend counts the prompt, which is on the trimmed text.",
+      "acceptance_criteria": [
+        "Given the textarea holds '  hello  ', when the sheet renders, then the counter text is '5 / 500'.",
+        "Given the textarea is cleared to whitespace only, when the value changes, then the counter text is '0 / 500'.",
+        "Given the player types a 500-character prompt, when the value changes, then the counter text is '500 / 500'.",
+        "Given the value changes three times, when each change renders, then the counter text follows each change."
+      ],
+      "scope": {
+        "in_scope": [
+          "The counter element under the textarea in ContributionSheet"
+        ],
+        "out_of_scope": [
+          "Blocking input above 500",
+          "Changing the submit payload"
+        ],
+        "preserve": [
+          "The textarea value and onChange binding"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Source the limit from MAX_PROMPT_LENGTH exported by game/frontend/src/api/client.ts, not a literal 500.",
+        "Unit tests only."
+      ],
+      "dependencies": [
+        "INT-SG4.3"
+      ],
+      "definition_of_done": [
+        "The counter text matches the trimmed length against MAX_PROMPT_LENGTH after each change, in Vitest tests.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-080.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BX0709BEY7YG7EAPFXYDY8",
+      "matched_feature_id": "01M8BWD5490GT1H4C98S53F4AX",
+      "links": [
+        "parent:01M8BX0709BEY7YG7EAPFXYDY8",
+        "trace:01M8BWD5490GT1H4C98S53F4AX",
+        "artifact:.ai-dlc/requirements/REQ-080.md"
+      ],
+      "depends_on": [
+        "01M8BX0709BEY7YG7EAPFXYDY8"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-080.md",
+      "artifact_id": "REQ-080"
+    },
+    {
+      "id": "01M8BX07097KW5C5K910J49E9P",
+      "kind": "unit",
+      "title": "Act: ContributionSheet textarea renders with rows set to 4",
+      "body": "Acceptance criterion delivered: REQ-SG4.3-1, rows of 4 or more on the prompt textarea. Why the current code does not meet it yet: the intent records the textarea rows as undelivered for SG-4.3. The Act agent confirms the current rows value in the file before editing and changes it only if it is below 4.\n\n## Acceptance criteria\n- The prompt textarea in ContributionSheet has rows={4} or a larger value.\n- The prompt textarea in ContributionSheet keeps its existing value and onChange binding after the rows change.\n\n\n## Scope\n- In scope: The textarea element in ContributionSheet\n- Out of scope: The counter\n- Out of scope: Tests\n- Preserve: The textarea value and onChange binding\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: tests belong to the Verify unit.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Dependencies\n- REQ-1\n\n\n## Definition of done\n- ContributionSheet renders the prompt textarea with rows of 4 or more.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Set the prompt textarea in ContributionSheet to rows 4 so it shows at least four lines.",
+      "description": "Acceptance criterion delivered: REQ-SG4.3-1, rows of 4 or more on the prompt textarea. Why the current code does not meet it yet: the intent records the textarea rows as undelivered for SG-4.3. The Act agent confirms the current rows value in the file before editing and changes it only if it is below 4.",
+      "acceptance_criteria": [
+        "The prompt textarea in ContributionSheet has rows={4} or a larger value.",
+        "The prompt textarea in ContributionSheet keeps its existing value and onChange binding after the rows change."
+      ],
+      "scope": {
+        "in_scope": [
+          "The textarea element in ContributionSheet"
+        ],
+        "out_of_scope": [
+          "The counter",
+          "Tests"
+        ],
+        "preserve": [
+          "The textarea value and onChange binding"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: tests belong to the Verify unit.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "ContributionSheet renders the prompt textarea with rows of 4 or more.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-162.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BX0709ZCR0BR2H5GKZY9CF",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BX0709ZCR0BR2H5GKZY9CF",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-162.md"
+      ],
+      "depends_on": [
+        "01M8BX0709ZCR0BR2H5GKZY9CF"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-162.md",
+      "artifact_id": "UNIT-162",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "located by symbol",
+          "action": "In the JSX, find the single <textarea> that takes the prompt text. Set its rows attribute to 4. If it already has rows of 4 or more, change nothing.",
+          "code": "before -> <textarea ... /> ; after -> <textarea rows={4} ... /> (keep all existing props)",
+          "expected": "The textarea renders with rows equal to 4, and the sheet still renders its other elements unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX0709C22RN63TG6KPA6V1",
+      "kind": "unit",
+      "title": "Act: ContributionSheet shows the trimmed prompt length over MAX_PROMPT_LENGTH",
+      "body": "Acceptance criterion delivered: REQ-SG4.3-2, the counter. Why the current code does not meet it yet: the intent records the live counter as undelivered for SG-4.3. The Act agent confirms in the file whether a counter exists and changes it to match the criterion. It starts only after ACT-1, because both edit ContributionSheet.\n\n## Acceptance criteria\n- The sheet renders a counter whose text is the trimmed prompt length, a slash, and MAX_PROMPT_LENGTH.\n- The counter value is derived from the current textarea value on every render, so it updates on each change.\n\n\n## Scope\n- In scope: The counter under the textarea in ContributionSheet\n- In scope: The import of MAX_PROMPT_LENGTH into ContributionSheet\n- Out of scope: Blocking input above the limit\n- Out of scope: Tests\n- Preserve: The textarea rows set by ACT-1\n- Preserve: The submit payload\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Use MAX_PROMPT_LENGTH from api/client.ts; no literal 500.\n- Unit tests only: tests belong to the Verify unit.\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n\n\n## Dependencies\n- REQ-2\n- VER-1\n\n\n## Definition of done\n- ContributionSheet renders '<trimmed length> / 500' from MAX_PROMPT_LENGTH and updates on each change.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Render a live counter under the prompt textarea that reads the trimmed length against MAX_PROMPT_LENGTH.",
+      "description": "Acceptance criterion delivered: REQ-SG4.3-2, the counter. Why the current code does not meet it yet: the intent records the live counter as undelivered for SG-4.3. The Act agent confirms in the file whether a counter exists and changes it to match the criterion. It starts only after ACT-1, because both edit ContributionSheet.",
+      "acceptance_criteria": [
+        "The sheet renders a counter whose text is the trimmed prompt length, a slash, and MAX_PROMPT_LENGTH.",
+        "The counter value is derived from the current textarea value on every render, so it updates on each change."
+      ],
+      "scope": {
+        "in_scope": [
+          "The counter under the textarea in ContributionSheet",
+          "The import of MAX_PROMPT_LENGTH into ContributionSheet"
+        ],
+        "out_of_scope": [
+          "Blocking input above the limit",
+          "Tests"
+        ],
+        "preserve": [
+          "The textarea rows set by ACT-1",
+          "The submit payload"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Use MAX_PROMPT_LENGTH from api/client.ts; no literal 500.",
+        "Unit tests only: tests belong to the Verify unit.",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`"
+      ],
+      "dependencies": [
+        "REQ-2",
+        "VER-1"
+      ],
+      "definition_of_done": [
+        "ContributionSheet renders '<trimmed length> / 500' from MAX_PROMPT_LENGTH and updates on each change.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-163.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BX0709HH107ZCX02PJG0CW",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BX0709HH107ZCX02PJG0CW",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-163.md"
+      ],
+      "depends_on": [
+        "01M8BX0709HH107ZCX02PJG0CW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-163.md",
+      "artifact_id": "UNIT-163",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "located by symbol",
+          "action": "Add the import MAX_PROMPT_LENGTH from the api client module, if it is not already imported. Read the current textarea value state into a local const trimmed as value.trim(). Render a counter element directly after the textarea that shows trimmed.length, a space, a slash, a space, and MAX_PROMPT_LENGTH. Do not add a length cap or change the value.",
+          "code": "import { MAX_PROMPT_LENGTH } from '../api/client';\nconst trimmed = value.trim(); // value = the existing prompt state\n<span>{trimmed.length} / {MAX_PROMPT_LENGTH}</span>",
+          "expected": "After each change of the prompt value, the counter displays the trimmed length over 500, and the textarea value is unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX0709TAHESSYQ1RN6826M",
+      "kind": "unit",
+      "title": "Verify: the prompt textarea reports rows of 4 or more",
+      "body": "Proves ACT-1 with a unit test. The sheet renders with its API client mocked so no network is used. The test reads the rows attribute from the textarea and asserts it is at least 4.\n\n## Acceptance criteria\n- The test renders ContributionSheet and asserts the single textarea has a rows value of at least 4.\n- The test passes when rows is 4 and fails when rows is 3.\n\n\n## Scope\n- In scope: One new Vitest test file\n- Out of scope: Counter behaviour\n- Out of scope: E2E or browser checks\n- Preserve: Existing test files\n\n\n## Technical constraints\n- Unit tests only: mock game/frontend/src/api/client.ts with vi.mock, keep MAX_PROMPT_LENGTH via importOriginal.\n- Mock fixtures come from game/frontend/tests/fixtures/api.ts; do not hard-code a payload.\n\n\n## Dependencies\n- ACT-1\n\n\n## Definition of done\n- The new test passes with the command below.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Write a Vitest test that the sheet's only textarea has rows of at least 4.",
+      "description": "Proves ACT-1 with a unit test. The sheet renders with its API client mocked so no network is used. The test reads the rows attribute from the textarea and asserts it is at least 4.",
+      "acceptance_criteria": [
+        "The test renders ContributionSheet and asserts the single textarea has a rows value of at least 4.",
+        "The test passes when rows is 4 and fails when rows is 3."
+      ],
+      "scope": {
+        "in_scope": [
+          "One new Vitest test file"
+        ],
+        "out_of_scope": [
+          "Counter behaviour",
+          "E2E or browser checks"
+        ],
+        "preserve": [
+          "Existing test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: mock game/frontend/src/api/client.ts with vi.mock, keep MAX_PROMPT_LENGTH via importOriginal.",
+        "Mock fixtures come from game/frontend/tests/fixtures/api.ts; do not hard-code a payload."
+      ],
+      "dependencies": [
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "The new test passes with the command below.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-164.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BX07097KW5C5K910J49E9P",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BX07097KW5C5K910J49E9P",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-164.md"
+      ],
+      "depends_on": [
+        "01M8BX07097KW5C5K910J49E9P"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-164.md",
+      "artifact_id": "UNIT-164",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSheetPrompt.test.tsx",
+          "symbol": "new: textarea rows test",
+          "lines": "new",
+          "action": "Create the test file. Mock game/frontend/src/api/client.ts with vi.mock, using importOriginal so MAX_PROMPT_LENGTH keeps its real value and submitContribution is a vi.fn. Render ContributionSheet with its existing props, as the other contribution tests do. Query the only textbox and assert Number(textarea.getAttribute('rows')) is greater than or equal to 4.",
+          "code": "vi.mock('../src/api/client', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/api/client')>()), submitContribution: vi.fn() }));",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetPrompt.test.tsx -t rows",
+          "expected": "The rows test passes: the textarea rows attribute is 4 or more."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX0709HYP9C3K0225K49B1",
+      "kind": "unit",
+      "title": "Verify: the counter shows the trimmed length over 500 and updates on each change",
+      "body": "Proves ACT-2 with unit tests. The sheet renders with its API client mocked so no network is used. Each test types a value and checks the counter text, including trimming and the 500 limit.\n\n## Acceptance criteria\n- The test types '  hello  ' and asserts the counter text is '5 / 500'.\n- The test clears the textarea to spaces and asserts the counter text is '0 / 500'.\n- The test types a 500-character string and asserts the counter text is '500 / 500'.\n- The test changes the value three times and asserts the counter text after each change.\n\n\n## Scope\n- In scope: The counter tests in the test file created by VER-1\n- Out of scope: Rows test\n- Out of scope: E2E or browser checks\n- Preserve: The rows test from VER-1\n\n\n## Technical constraints\n- Unit tests only: keep the vi.mock of game/frontend/src/api/client.ts from VER-1.\n- Use MAX_PROMPT_LENGTH from the real module; do not hard-code 500 in the assertions except by reading the constant.\n\n\n## Dependencies\n- ACT-2\n\n\n## Definition of done\n- All four counter tests pass in the Vitest command below.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Write Vitest tests for the counter text at whitespace, 5-character, 500-character, and changing input.",
+      "description": "Proves ACT-2 with unit tests. The sheet renders with its API client mocked so no network is used. Each test types a value and checks the counter text, including trimming and the 500 limit.",
+      "acceptance_criteria": [
+        "The test types '  hello  ' and asserts the counter text is '5 / 500'.",
+        "The test clears the textarea to spaces and asserts the counter text is '0 / 500'.",
+        "The test types a 500-character string and asserts the counter text is '500 / 500'.",
+        "The test changes the value three times and asserts the counter text after each change."
+      ],
+      "scope": {
+        "in_scope": [
+          "The counter tests in the test file created by VER-1"
+        ],
+        "out_of_scope": [
+          "Rows test",
+          "E2E or browser checks"
+        ],
+        "preserve": [
+          "The rows test from VER-1"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: keep the vi.mock of game/frontend/src/api/client.ts from VER-1.",
+        "Use MAX_PROMPT_LENGTH from the real module; do not hard-code 500 in the assertions except by reading the constant."
+      ],
+      "dependencies": [
+        "ACT-2"
+      ],
+      "definition_of_done": [
+        "All four counter tests pass in the Vitest command below.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-165.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BX0709C22RN63TG6KPA6V1",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BX0709C22RN63TG6KPA6V1",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-165.md"
+      ],
+      "depends_on": [
+        "01M8BX0709C22RN63TG6KPA6V1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-165.md",
+      "artifact_id": "UNIT-165",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSheetPrompt.test.tsx",
+          "symbol": "new: counter tests",
+          "lines": "new",
+          "action": "Add four tests to the file from VER-1. Each renders ContributionSheet, uses userEvent to type into the only textbox, and checks the counter text using MAX_PROMPT_LENGTH from the imported module. Test 1: type '  hello  ', expect '5 / ' + MAX_PROMPT_LENGTH shown as '5 / 500'. Test 2: type three spaces, expect '0 / 500'. Test 3: type 'a' repeated 500 times, expect '500 / 500'. Test 4: type 'a', then 'ab', then 'abc', and after each expect the counter to show 1, 2 and 3 over 500.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSheetPrompt.test.tsx -t counter",
+          "expected": "The four counter tests pass and each assertion matches the trimmed length over 500."
+        }
+      ]
+    },
+    {
+      "id": "01M8BX0709F4YRD5H86C1K0KR7",
+      "kind": "evidence",
+      "title": "Evidence: textarea has at least 4 rows and the counter shows the trimmed length over 500",
+      "body": "Verification evidence for SG-4.3, collected from the Verify units' test results. Devion records it; no agent runs it. It shows the rows test and the four counter tests passing.\n\n## Acceptance criteria\n- The Verify results show the rows test passing with rows of 4 or more.\n- The Verify results show the four counter tests passing with the trimmed length over 500.\n\n\n## Scope\n- In scope: Test results of VER-1 and VER-2\n- Out of scope: Any new test or code change\n- Preserve: All existing tests\n\n\n## Technical constraints\n- Unit tests only.\n\n\n## Dependencies\n- VER-1\n- VER-2\n\n\n## Definition of done\n- The evidence records the passing Vitest results for VER-1 and VER-2.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Vitest results proving rows of 4 or more and the live trimmed counter.",
+      "description": "Verification evidence for SG-4.3, collected from the Verify units' test results. Devion records it; no agent runs it. It shows the rows test and the four counter tests passing.",
+      "acceptance_criteria": [
+        "The Verify results show the rows test passing with rows of 4 or more.",
+        "The Verify results show the four counter tests passing with the trimmed length over 500."
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of VER-1 and VER-2"
+        ],
+        "out_of_scope": [
+          "Any new test or code change"
+        ],
+        "preserve": [
+          "All existing tests"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only."
+      ],
+      "dependencies": [
+        "VER-1",
+        "VER-2"
+      ],
+      "definition_of_done": [
+        "The evidence records the passing Vitest results for VER-1 and VER-2.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-050.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BX0709TAHESSYQ1RN6826M",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8BX0709TAHESSYQ1RN6826M",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-050.md"
+      ],
+      "depends_on": [
+        "01M8BX0709TAHESSYQ1RN6826M",
+        "01M8BX0709HYP9C3K0225K49B1"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-050.md",
+      "artifact_id": "EVD-050"
+    }
+  ],
+  "created_at": "2026-11-26T12:24:04.411868+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
