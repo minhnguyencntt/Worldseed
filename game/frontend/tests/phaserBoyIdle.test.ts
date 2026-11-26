@@ -96,18 +96,19 @@ describe('boy idle loop after preload', () => {
     characters.dispose();
   });
 
-  it('Given the same setup, When createCharacters runs, Then walk-left, walk-right and interact are created with repeat 0 so they do not loop', () => {
+  it('Given the same setup, When createCharacters runs, Then walk-left and walk-right loop and interact is created with repeat 0', () => {
     // Given the generateArt entry for the boy sheet
     const entry = freshEntry();
 
     // When createCharacters creates the boy sprite from the sheet entry
     const { created, characters } = runWithBoy(entry);
 
-    // Then each non-idle boy clip is created with repeat 0
+    // Then walk-left and walk-right loop (repeat -1) and interact plays once (repeat 0)
+    const expectedRepeat: Record<'walk-left' | 'walk-right' | 'interact', number> = { 'walk-left': -1, 'walk-right': -1, interact: 0 };
     for (const animId of ['walk-left', 'walk-right', 'interact'] as const) {
-      const clip = created.find((c) => c.key === `${SHEET_KEY}/${animId}`);
-      expect(clip, `key ${SHEET_KEY}/${animId}`).toBeDefined();
-      expect(clip?.repeat, `repeat for ${SHEET_KEY}/${animId}`).toBe(0);
+      const clip = created.find((c) => c.key === `${SHEET_KEY}-${animId}`);
+      expect(clip, `key ${SHEET_KEY}-${animId}`).toBeDefined();
+      expect(clip?.repeat, `repeat for ${SHEET_KEY}-${animId}`).toBe(expectedRepeat[animId]);
     }
     characters.dispose();
   });
