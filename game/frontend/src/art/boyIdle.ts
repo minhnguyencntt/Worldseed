@@ -1,4 +1,4 @@
-// Idle frame 1 is frame 0 with IDLE_TORSO_HEAD_ROWS moved up by BREATH. Other rows stay.
+// Idle frame 1 is frame 0 with only IDLE_TORSO_HEAD_ROWS moved up by BREATH. Other rows stay.
 
 import { BREATH, IDLE_TORSO_HEAD_ROWS, boyFrame, type BoyPose } from './boy';
 import type { Grid } from './types';
@@ -12,10 +12,14 @@ export const IDLE_POSE: BoyPose = 'idle';
 // boyFrame draws legs from row 34 (fillRect y = 34). The torso outline ends on the row above.
 export const BODY_BOTTOM_ROW = 33;
 
-// Copies each IDLE_TORSO_HEAD_ROWS row up by BREATH. Every other row stays as in frame 0.
+// Moves IDLE_TORSO_HEAD_ROWS up by BREATH: each listed row shows the frame 0 row BREATH rows
+// below it. Rows outside the list, including arms and legs, are copied from frame 0 unchanged.
 export function shiftBreath(frame0: Grid): Grid {
   const frame1 = frame0.map((row) => row.slice());
-  for (const row of IDLE_TORSO_HEAD_ROWS) frame1[row - BREATH] = frame0[row].slice();
+  for (const row of IDLE_TORSO_HEAD_ROWS) {
+    const source = row + BREATH;
+    if (source < frame0.length) frame1[row] = frame0[source].slice();
+  }
   return frame1;
 }
 

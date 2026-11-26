@@ -70,7 +70,8 @@ export const mirrorGrid = (grid: Grid): Grid => grid.map((row) => [...row].rever
 export const BREATH = 2;
 
 // Head rows 4-16 and the torso rows above the arms (17-18). Arm rows 19-31 and leg rows stay put.
-// Idle frame 1 copies each of these rows to row - BREATH and leaves every other row unchanged.
+// Idle frame 1 sets each of these rows to the frame 0 row BREATH rows below it.
+// Every row not in this list is copied from idle frame 0 unchanged.
 export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 15 }, (_, i) => i + 4);
 
 // Three interact frames. Each value is how many columns the arm rows move right of the standing rest pose.
@@ -83,8 +84,9 @@ const BREATH_CYCLE = [0, 1, BREATH, 1];
 export function boyFrame(pose: 'idle'): Grid[];
 export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step: number): Grid;
 export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step?: number): Grid | Grid[] {
-  // Idle with no step is the two-frame breath. Frame 0 is the unlifted stand; frame 1 moves each
-  // IDLE_TORSO_HEAD_ROWS row up by BREATH (frame1[row - BREATH] = frame0[row]) and leaves the rest.
+  // Idle with no step is the two-frame breath. Frame 0 is the unlifted stand. Frame 1 copies
+  // frame 0, then moves only IDLE_TORSO_HEAD_ROWS up by BREATH (frame1[row] = frame0[row + BREATH]).
+  // Arm, leg, and every other row stay as in frame 0.
   if (pose === 'idle' && step === undefined) {
     const frame0 = boyFrame('idle', 0);
     return [frame0, shiftBreath(frame0)];
