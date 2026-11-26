@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { mergeManifest, type ManifestEntry } from '../src/lib/generateAssets';
+import type { AssetEntry } from '@game/assets/manifest';
 
 // Pure in-memory manifests: no filesystem, no network.
 const BOY_ID = 'characters/boy';
@@ -12,11 +13,13 @@ const boyEntryWithoutAnimations = (): ManifestEntry => ({
   frames: { frameWidth: 32, frameHeight: 48, frameCount: 8 },
 });
 
-const BOY_ANIMATIONS: Record<string, number[]> = {
-  'walk-left': [6, 7, 8, 9],
-  'walk-right': [2, 3, 4, 5],
-  idle: [0, 1],
-  interact: [10, 11, 12],
+// Typed with the manifest schema's animation type. Each clip carries the timing the schema
+// gives a bare frame list (see LIST_CLIP_TIMING in game/src/assets/manifest/schema.ts).
+const BOY_ANIMATIONS: NonNullable<AssetEntry['animations']> = {
+  'walk-left': { frames: [6, 7, 8, 9], frameRate: 10, repeat: -1 },
+  'walk-right': { frames: [2, 3, 4, 5], frameRate: 10, repeat: -1 },
+  idle: { frames: [0, 1], frameRate: 4, repeat: -1 },
+  interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
 };
 
 const manifestWith = (entry: ManifestEntry) => ({ version: 1 as const, assets: [entry] });
