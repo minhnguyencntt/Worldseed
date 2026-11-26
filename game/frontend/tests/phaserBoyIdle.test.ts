@@ -86,13 +86,13 @@ describe('boy idle loop after preload', () => {
     // When createCharacters creates the boy sprite from the sheet entry
     const { sprite, created, characters } = runWithBoy(entry);
 
-    // Then the sheetKey/idle clip is created with repeat -1
-    const idle = created.find((c) => c.key === `${SHEET_KEY}/idle`);
-    expect(idle, `key ${SHEET_KEY}/idle`).toBeDefined();
-    expect(idle?.repeat, `repeat for ${SHEET_KEY}/idle`).toBe(-1);
+    // Then the <sheetKey>-idle clip is created with repeat -1
+    const idle = created.find((c) => c.key === `${SHEET_KEY}-idle`);
+    expect(idle, `key ${SHEET_KEY}-idle`).toBeDefined();
+    expect(idle?.repeat, `repeat for ${SHEET_KEY}-idle`).toBe(-1);
 
-    // And the boy sprite plays sheetKey/idle
-    expect(sprite.play).toHaveBeenCalledWith(`${SHEET_KEY}/idle`);
+    // And the boy sprite's last play call is <sheetKey>-idle with repeat -1
+    expect(sprite.play.mock.calls.at(-1)?.[0]).toEqual({ key: `${SHEET_KEY}-idle`, repeat: -1 });
     characters.dispose();
   });
 
