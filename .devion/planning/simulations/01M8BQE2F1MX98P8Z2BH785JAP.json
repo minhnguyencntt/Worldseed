@@ -1,0 +1,694 @@
+{
+  "intent_id": "01M8BQE2F1MX98P8Z2BH785JAP",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BQGX7Z9PKVWFHRJQMQDZZS",
+      "kind": "intent",
+      "title": "SG-6.3 · Render the object overlay at the label anchor",
+      "body": "Sub-goal SG-6.3 of SG-6. ObjectOverlay draws the focused object's name label and its action group once each, positions both from the labelAnchor result, and is the only component that draws the object name label.\n\n## Acceptance criteria\n- ObjectOverlay renders exactly one name label and one action group for the focused object\n- ObjectOverlay positions the label and the action group from the labelAnchor result for the focused object's bounds\n- The object name label is rendered only by ObjectOverlay, not by StoryPanel or any other component\n\n\n## Scope\n- In scope: game/frontend/src/components/ObjectOverlay.tsx\n- In scope: game/frontend/src/components/GameScreen.tsx\n- In scope: game/frontend/src/components/StoryPanel.tsx\n- In scope: game/frontend/tests/\n- Out of scope: SG-6.1 bounds payloads (already delivered or later)\n- Out of scope: Changes to labelAnchor rules (SG-6.2, done)\n- Out of scope: Game rules in game/src, the backend and the save format\n- Out of scope: Phaser scene drawing\n- Preserve: Press Start 2P and VT323 fonts\n- Preserve: Existing frame art\n- Preserve: Theme tokens for overlay text and background colours\n- Preserve: labelAnchor behaviour from SG-6.2\n\n\n## Technical constraints\n- Every UI text has WCAG AA contrast of at least 4.5:1 against its background\n- Text and background colours come from the shared theme tokens used by the intro, header, story panel and object overlays\n- Tests are unit tests only; layout is checked by computed positions in code\n- Keep React overlays, Phaser and Zustand\n\n\n## Dependencies\n- SG-6.2 labelAnchor in game/frontend/src/lib/anchor.ts (done)\n- SG-6.1 objectHover and objectClick payloads carry object id and bounds (done)\n\n\n## Definition of done\n- Each of the three requirements has one Act unit and one Verify unit that pass\n- The evidence ticket reports the Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "ObjectOverlay draws one name label and one action group for the focused object, placed by labelAnchor",
+      "description": "Sub-goal SG-6.3 of SG-6. ObjectOverlay draws the focused object's name label and its action group once each, positions both from the labelAnchor result, and is the only component that draws the object name label.",
+      "acceptance_criteria": [
+        "ObjectOverlay renders exactly one name label and one action group for the focused object",
+        "ObjectOverlay positions the label and the action group from the labelAnchor result for the focused object's bounds",
+        "The object name label is rendered only by ObjectOverlay, not by StoryPanel or any other component"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/ObjectOverlay.tsx",
+          "game/frontend/src/components/GameScreen.tsx",
+          "game/frontend/src/components/StoryPanel.tsx",
+          "game/frontend/tests/"
+        ],
+        "out_of_scope": [
+          "SG-6.1 bounds payloads (already delivered or later)",
+          "Changes to labelAnchor rules (SG-6.2, done)",
+          "Game rules in game/src, the backend and the save format",
+          "Phaser scene drawing"
+        ],
+        "preserve": [
+          "Press Start 2P and VT323 fonts",
+          "Existing frame art",
+          "Theme tokens for overlay text and background colours",
+          "labelAnchor behaviour from SG-6.2"
+        ]
+      },
+      "technical_constraints": [
+        "Every UI text has WCAG AA contrast of at least 4.5:1 against its background",
+        "Text and background colours come from the shared theme tokens used by the intro, header, story panel and object overlays",
+        "Tests are unit tests only; layout is checked by computed positions in code",
+        "Keep React overlays, Phaser and Zustand"
+      ],
+      "dependencies": [
+        "SG-6.2 labelAnchor in game/frontend/src/lib/anchor.ts (done)",
+        "SG-6.1 objectHover and objectClick payloads carry object id and bounds (done)"
+      ],
+      "definition_of_done": [
+        "Each of the three requirements has one Act unit and one Verify unit that pass",
+        "The evidence ticket reports the Verify results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-030.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-030.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-030.md",
+      "artifact_id": "INT-030"
+    },
+    {
+      "id": "01M8BQGX7ZDXFDPTJ4Y6S31TZB",
+      "kind": "requirement",
+      "title": "REQ-SG6.3-1 · ObjectOverlay renders exactly one name label and one action group for the focused object",
+      "body": "When the player focuses an object, the overlay must show that object's name once and its action buttons once, so the player sees one label and one set of actions.\n\n## Acceptance criteria\n- Given an object is focused, when ObjectOverlay renders, then exactly one element with the object name as its label is present\n- Given an object is focused, when ObjectOverlay renders, then exactly one action group containing that object's action buttons is present\n\n\n## Scope\n- In scope: ObjectOverlay label and action group\n- Out of scope: Label position (REQ-SG6.3-2)\n- Out of scope: Ownership of the label across components (REQ-SG6.3-3)\n- Preserve: Action button labels and their order\n\n\n## Technical constraints\n- Colours from theme tokens\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- Verify unit for this requirement passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "With an object focused, the overlay shows one name label and one action group",
+      "description": "When the player focuses an object, the overlay must show that object's name once and its action buttons once, so the player sees one label and one set of actions.",
+      "acceptance_criteria": [
+        "Given an object is focused, when ObjectOverlay renders, then exactly one element with the object name as its label is present",
+        "Given an object is focused, when ObjectOverlay renders, then exactly one action group containing that object's action buttons is present"
+      ],
+      "scope": {
+        "in_scope": [
+          "ObjectOverlay label and action group"
+        ],
+        "out_of_scope": [
+          "Label position (REQ-SG6.3-2)",
+          "Ownership of the label across components (REQ-SG6.3-3)"
+        ],
+        "preserve": [
+          "Action button labels and their order"
+        ]
+      },
+      "technical_constraints": [
+        "Colours from theme tokens"
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "Verify unit for this requirement passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-049.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BQGX7Z9PKVWFHRJQMQDZZS",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BQGX7Z9PKVWFHRJQMQDZZS",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-049.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7Z9PKVWFHRJQMQDZZS"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-049.md",
+      "artifact_id": "REQ-049"
+    },
+    {
+      "id": "01M8BQGX7ZWN9J3HR3JARTN0B6",
+      "kind": "requirement",
+      "title": "REQ-SG6.3-2 · ObjectOverlay positions the label and action group from labelAnchor",
+      "body": "The overlay must place the label and the action group at the positions labelAnchor returns for the focused object, so they stay off the story panel and inside the canvas.\n\n## Acceptance criteria\n- Given bounds and a 1280x800 canvas, when ObjectOverlay renders, then the label element left and top equal the labelAnchor label position for the same inputs\n- Given bounds and a 375x812 canvas, when ObjectOverlay renders, then the action group left and top equal the labelAnchor position for the same inputs\n\n\n## Scope\n- In scope: Inline positioning of the label and action group\n- Out of scope: Changes to labelAnchor itself\n- Preserve: labelAnchor results from SG-6.2\n\n\n## Technical constraints\n- Positions come from labelAnchor, not hard-coded pixel values\n\n\n## Dependencies\n- INT-1\n- SG-6.2 labelAnchor (done)\n\n\n## Definition of done\n- Verify unit for this requirement passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The label and action group take their position from the labelAnchor result",
+      "description": "The overlay must place the label and the action group at the positions labelAnchor returns for the focused object, so they stay off the story panel and inside the canvas.",
+      "acceptance_criteria": [
+        "Given bounds and a 1280x800 canvas, when ObjectOverlay renders, then the label element left and top equal the labelAnchor label position for the same inputs",
+        "Given bounds and a 375x812 canvas, when ObjectOverlay renders, then the action group left and top equal the labelAnchor position for the same inputs"
+      ],
+      "scope": {
+        "in_scope": [
+          "Inline positioning of the label and action group"
+        ],
+        "out_of_scope": [
+          "Changes to labelAnchor itself"
+        ],
+        "preserve": [
+          "labelAnchor results from SG-6.2"
+        ]
+      },
+      "technical_constraints": [
+        "Positions come from labelAnchor, not hard-coded pixel values"
+      ],
+      "dependencies": [
+        "INT-1",
+        "SG-6.2 labelAnchor (done)"
+      ],
+      "definition_of_done": [
+        "Verify unit for this requirement passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-050.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BQGX7Z9PKVWFHRJQMQDZZS",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BQGX7Z9PKVWFHRJQMQDZZS",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-050.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7Z9PKVWFHRJQMQDZZS"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-050.md",
+      "artifact_id": "REQ-050"
+    },
+    {
+      "id": "01M8BQGX7ZKZMYG9ASYS00DG3G",
+      "kind": "requirement",
+      "title": "REQ-SG6.3-3 · The object name label is rendered only by ObjectOverlay",
+      "body": "The object name must appear as a label in one place only, so the label is not drawn under the story panel or twice on screen.\n\n## Acceptance criteria\n- Given an object is focused, when StoryPanel renders, then no element in StoryPanel shows the focused object's name\n- Given an object is focused, when StoryPanel and ObjectOverlay render together, then the object name text appears exactly once\n\n\n## Scope\n- In scope: StoryPanel name rendering\n- In scope: GameScreen props passed to StoryPanel\n- Out of scope: Dialogue speaker text\n- Preserve: StoryPanel narration and choice buttons\n\n\n## Technical constraints\n- Colours from theme tokens\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- Verify unit for this requirement passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Only ObjectOverlay draws the focused object's name label",
+      "description": "The object name must appear as a label in one place only, so the label is not drawn under the story panel or twice on screen.",
+      "acceptance_criteria": [
+        "Given an object is focused, when StoryPanel renders, then no element in StoryPanel shows the focused object's name",
+        "Given an object is focused, when StoryPanel and ObjectOverlay render together, then the object name text appears exactly once"
+      ],
+      "scope": {
+        "in_scope": [
+          "StoryPanel name rendering",
+          "GameScreen props passed to StoryPanel"
+        ],
+        "out_of_scope": [
+          "Dialogue speaker text"
+        ],
+        "preserve": [
+          "StoryPanel narration and choice buttons"
+        ]
+      },
+      "technical_constraints": [
+        "Colours from theme tokens"
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "Verify unit for this requirement passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-051.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BQGX7Z9PKVWFHRJQMQDZZS",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BQGX7Z9PKVWFHRJQMQDZZS",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-051.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7Z9PKVWFHRJQMQDZZS"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-051.md",
+      "artifact_id": "REQ-051"
+    },
+    {
+      "id": "01M8BQGX7ZVJHVE763CKN02F4A",
+      "kind": "unit",
+      "title": "Act: ObjectOverlay renders one name label and one action group for the focused object",
+      "body": "Delivers acceptance criterion REQ-SG6.3-1. The overlay does not yet guarantee exactly one label element and one action group element for the focused object, so the test cannot pin that down until the markup has one owner for each.\n\n## Acceptance criteria\n- ObjectOverlay renders exactly one name label and one action group for the focused object\n- ObjectOverlay renders no second element that shows the focused object's name\n\n\n## Scope\n- In scope: game/frontend/src/components/ObjectOverlay.tsx\n- Out of scope: Positioning (ACT-2)\n- Out of scope: StoryPanel (ACT-3)\n- Preserve: Action button labels, order and behaviour\n\n\n## Technical constraints\n- Keep the theme token classes for label and button colours; text contrast at least 4.5:1\n- Keep Press Start 2P and VT323 fonts\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n\n\n## Dependencies\n- REQ-1\n\n\n## Definition of done\n- ObjectOverlay has one element with data-testid object-label and one with data-testid object-actions when an object is focused\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Give the overlay one label element and one action group element for the focused object",
+      "description": "Delivers acceptance criterion REQ-SG6.3-1. The overlay does not yet guarantee exactly one label element and one action group element for the focused object, so the test cannot pin that down until the markup has one owner for each.",
+      "acceptance_criteria": [
+        "ObjectOverlay renders exactly one name label and one action group for the focused object",
+        "ObjectOverlay renders no second element that shows the focused object's name"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/ObjectOverlay.tsx"
+        ],
+        "out_of_scope": [
+          "Positioning (ACT-2)",
+          "StoryPanel (ACT-3)"
+        ],
+        "preserve": [
+          "Action button labels, order and behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the theme token classes for label and button colours; text contrast at least 4.5:1",
+        "Keep Press Start 2P and VT323 fonts",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "ObjectOverlay has one element with data-testid object-label and one with data-testid object-actions when an object is focused",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-100.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BQGX7ZDXFDPTJ4Y6S31TZB",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BQGX7ZDXFDPTJ4Y6S31TZB",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-100.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7ZDXFDPTJ4Y6S31TZB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-100.md",
+      "artifact_id": "UNIT-100",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "by symbol",
+          "action": "Render the focused object's name in exactly one element with data-testid object-label, and wrap all of the object's action Buttons in exactly one element with data-testid object-actions. Remove any second element that shows the name and any second wrapper around the buttons.",
+          "code": "<div data-testid=\"object-label\">{object.name}</div>\n<div data-testid=\"object-actions\">{actions.map(renderButton)}</div>",
+          "expected": "With an object focused, the DOM holds exactly one object-label and one object-actions element."
+        }
+      ]
+    },
+    {
+      "id": "01M8BQGX7Z52VQJN23KQVEMEQW",
+      "kind": "unit",
+      "title": "Act: ObjectOverlay places the label and action group at the labelAnchor result",
+      "body": "Delivers acceptance criterion REQ-SG6.3-2. The overlay does not yet take its label or action group position from labelAnchor, so both stay unplaced relative to the focused object.\n\n## Acceptance criteria\n- ObjectOverlay positions the label and the action group from the labelAnchor result for the focused object's bounds\n- ObjectOverlay sets inline left and top on object-label and object-actions from the labelAnchor result\n\n\n## Scope\n- In scope: game/frontend/src/components/ObjectOverlay.tsx\n- In scope: game/frontend/src/components/GameScreen.tsx\n- Out of scope: Changes to labelAnchor\n- Preserve: ACT-1 markup\n\n\n## Technical constraints\n- Positions come from labelAnchor, not literal pixels\n- Keep theme token colours; text contrast at least 4.5:1\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n- Code path: `game/frontend/src/components/GameScreen.tsx`\n\n\n## Dependencies\n- REQ-2\n- ACT-1\n\n\n## Definition of done\n- object-label and object-actions carry inline left and top from labelAnchor\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Position the label and action group inline from labelAnchor",
+      "description": "Delivers acceptance criterion REQ-SG6.3-2. The overlay does not yet take its label or action group position from labelAnchor, so both stay unplaced relative to the focused object.",
+      "acceptance_criteria": [
+        "ObjectOverlay positions the label and the action group from the labelAnchor result for the focused object's bounds",
+        "ObjectOverlay sets inline left and top on object-label and object-actions from the labelAnchor result"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/ObjectOverlay.tsx",
+          "game/frontend/src/components/GameScreen.tsx"
+        ],
+        "out_of_scope": [
+          "Changes to labelAnchor"
+        ],
+        "preserve": [
+          "ACT-1 markup"
+        ]
+      },
+      "technical_constraints": [
+        "Positions come from labelAnchor, not literal pixels",
+        "Keep theme token colours; text contrast at least 4.5:1",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`",
+        "Code path: `game/frontend/src/components/GameScreen.tsx`"
+      ],
+      "dependencies": [
+        "REQ-2",
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "object-label and object-actions carry inline left and top from labelAnchor",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-101.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BQGX7ZWN9J3HR3JARTN0B6",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BQGX7ZWN9J3HR3JARTN0B6",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-101.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7ZWN9J3HR3JARTN0B6"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-101.md",
+      "artifact_id": "UNIT-101",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "by symbol",
+          "action": "Take the focused object's ObjectBounds and the canvas rectangle from useUiStore canvasLayout, then call labelAnchor imported from ../lib/anchor with the parameters declared there and keep the result in const anchor. If ObjectOverlay has no bounds input yet, add prop bounds of type ObjectBounds or null, and render no position when it is null.",
+          "code": "const anchor = labelAnchor(/* parameters exactly as declared in lib/anchor.ts */);",
+          "expected": "ObjectOverlay holds the labelAnchor result for the focused object."
+        },
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "by symbol",
+          "action": "Set inline style left and top on the object-label element from the label position of anchor, and inline style left and top on the object-actions element from the action group position of anchor. Do not write pixel literals.",
+          "code": "<div data-testid=\"object-label\" style={{ left: anchor.label.x, top: anchor.label.y }}>",
+          "expected": "Both elements' inline left and top equal the labelAnchor output."
+        },
+        {
+          "file": "game/frontend/src/components/GameScreen.tsx",
+          "symbol": "GameScreen",
+          "lines": "by symbol",
+          "action": "Pass the focused object's ObjectBounds to ObjectOverlay as the bounds prop, taken from the objectClick payload stored with the focus.",
+          "code": "<ObjectOverlay bounds={focusedBounds} />",
+          "expected": "ObjectOverlay receives the bounds for the focused object."
+        }
+      ]
+    },
+    {
+      "id": "01M8BQGX7ZA6ZQWE8D4TMBR2QP",
+      "kind": "unit",
+      "title": "Act: the object name label is drawn only by ObjectOverlay",
+      "body": "Delivers acceptance criterion REQ-SG6.3-3. StoryPanel must not show the focused object's name, so the label is drawn by ObjectOverlay alone.\n\n## Acceptance criteria\n- The object name label is rendered only by ObjectOverlay, not by StoryPanel or any other component\n- StoryPanel renders no text equal to the focused object's name and receives no object name prop\n\n\n## Scope\n- In scope: game/frontend/src/components/StoryPanel.tsx\n- In scope: game/frontend/src/components/GameScreen.tsx\n- Out of scope: Dialogue speaker and body text\n- Preserve: Narration line and choice buttons\n\n\n## Technical constraints\n- Keep theme token colours for narration text; contrast at least 4.5:1\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n- Code path: `game/frontend/src/components/GameScreen.tsx`\n\n\n## Dependencies\n- REQ-3\n- ACT-1\n\n\n## Definition of done\n- StoryPanel output holds no focused object name\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove the object name from StoryPanel and its props",
+      "description": "Delivers acceptance criterion REQ-SG6.3-3. StoryPanel must not show the focused object's name, so the label is drawn by ObjectOverlay alone.",
+      "acceptance_criteria": [
+        "The object name label is rendered only by ObjectOverlay, not by StoryPanel or any other component",
+        "StoryPanel renders no text equal to the focused object's name and receives no object name prop"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/StoryPanel.tsx",
+          "game/frontend/src/components/GameScreen.tsx"
+        ],
+        "out_of_scope": [
+          "Dialogue speaker and body text"
+        ],
+        "preserve": [
+          "Narration line and choice buttons"
+        ]
+      },
+      "technical_constraints": [
+        "Keep theme token colours for narration text; contrast at least 4.5:1",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`",
+        "Code path: `game/frontend/src/components/GameScreen.tsx`"
+      ],
+      "dependencies": [
+        "REQ-3",
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "StoryPanel output holds no focused object name",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-102.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BQGX7ZKZMYG9ASYS00DG3G",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BQGX7ZKZMYG9ASYS00DG3G",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-102.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7ZKZMYG9ASYS00DG3G"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-102.md",
+      "artifact_id": "UNIT-102",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "by symbol",
+          "action": "Delete any JSX element that renders the focused object's name field. Keep the dialogue speaker, body and choice buttons unchanged.",
+          "code": "before: <span>{objectName}</span> -> after: (removed)",
+          "expected": "StoryPanel renders no text equal to the focused object's name."
+        },
+        {
+          "file": "game/frontend/src/components/GameScreen.tsx",
+          "symbol": "GameScreen",
+          "lines": "by symbol",
+          "action": "Remove any prop named objectName or focusedName passed from GameScreen into StoryPanel.",
+          "code": "before: <StoryPanel objectName={name} /> -> after: <StoryPanel />",
+          "expected": "GameScreen passes StoryPanel no object name prop."
+        }
+      ]
+    },
+    {
+      "id": "01M8BQGX7ZV55YAYX1GEMPVVBZ",
+      "kind": "unit",
+      "title": "Verify: ObjectOverlay renders exactly one name label and one action group",
+      "body": "Proves ACT-1 with a unit test over ObjectOverlay using a focused object from the bundled scene content.\n\n## Acceptance criteria\n- ObjectOverlay renders exactly one name label and one action group for the focused object\n- The unit test asserts one object-label with text Bed and one object-actions containing two buttons\n\n\n## Scope\n- In scope: game/frontend/tests/objectOverlayLabel.test.tsx\n- Out of scope: Browser or e2e checks\n\n\n## Technical constraints\n- Unit test only; no network; the scene and object come from runtime/content and the store\n\n\n## Dependencies\n- ACT-1\n\n\n## Definition of done\n- The test file passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that one label and one action group render for a focused object",
+      "description": "Proves ACT-1 with a unit test over ObjectOverlay using a focused object from the bundled scene content.",
+      "acceptance_criteria": [
+        "ObjectOverlay renders exactly one name label and one action group for the focused object",
+        "The unit test asserts one object-label with text Bed and one object-actions containing two buttons"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/objectOverlayLabel.test.tsx"
+        ],
+        "out_of_scope": [
+          "Browser or e2e checks"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit test only; no network; the scene and object come from runtime/content and the store"
+      ],
+      "dependencies": [
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "The test file passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-103.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BQGX7ZVJHVE763CKN02F4A",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BQGX7ZVJHVE763CKN02F4A",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-103.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7ZVJHVE763CKN02F4A"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-103.md",
+      "artifact_id": "UNIT-103",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectOverlayLabel.test.tsx",
+          "symbol": "new: renders one label and one action group",
+          "lines": "new",
+          "action": "Create the test. Set the game store focus to an object named Bed that has two actions, render ObjectOverlay, and assert getAllByTestId object-label has length 1 with text Bed, and getAllByTestId object-actions has length 1 that contains two buttons.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlayLabel.test.tsx",
+          "expected": "The test passes: one object-label with text Bed, one object-actions with two buttons."
+        }
+      ]
+    },
+    {
+      "id": "01M8BQGX7Z0Z0E7CD2VZZZKBAZ",
+      "kind": "unit",
+      "title": "Verify: ObjectOverlay places the label and action group at the labelAnchor result",
+      "body": "Proves ACT-2 by comparing ObjectOverlay inline positions with a direct labelAnchor call for the same inputs.\n\n## Acceptance criteria\n- ObjectOverlay positions the label and the action group from the labelAnchor result for the focused object's bounds\n- The unit test asserts inline left and top equal labelAnchor output at 1280x800 and 375x812\n\n\n## Scope\n- In scope: game/frontend/tests/objectOverlayAnchor.test.tsx\n- Out of scope: Browser checks\n\n\n## Technical constraints\n- Unit test only; no DOM layout engine assumptions beyond inline style values\n\n\n## Dependencies\n- ACT-2\n\n\n## Definition of done\n- The test file passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that inline positions equal labelAnchor at 1280x800 and 375x812",
+      "description": "Proves ACT-2 by comparing ObjectOverlay inline positions with a direct labelAnchor call for the same inputs.",
+      "acceptance_criteria": [
+        "ObjectOverlay positions the label and the action group from the labelAnchor result for the focused object's bounds",
+        "The unit test asserts inline left and top equal labelAnchor output at 1280x800 and 375x812"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/objectOverlayAnchor.test.tsx"
+        ],
+        "out_of_scope": [
+          "Browser checks"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit test only; no DOM layout engine assumptions beyond inline style values"
+      ],
+      "dependencies": [
+        "ACT-2"
+      ],
+      "definition_of_done": [
+        "The test file passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-104.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BQGX7Z52VQJN23KQVEMEQW",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BQGX7Z52VQJN23KQVEMEQW",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-104.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7Z52VQJN23KQVEMEQW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-104.md",
+      "artifact_id": "UNIT-104",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectOverlayAnchor.test.tsx",
+          "symbol": "new: positions match labelAnchor",
+          "lines": "new",
+          "action": "Create the test. For canvas 1280x800 and bounds x 600, y 300, width 80, height 60, compute expected with labelAnchor on the same inputs and assert the object-label and object-actions inline left and top equal expected. Repeat for canvas 375x812 with bounds near the bottom edge.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlayAnchor.test.tsx",
+          "expected": "Both cases pass with the inline positions matching labelAnchor."
+        }
+      ]
+    },
+    {
+      "id": "01M8BQGX7ZNMMBS67CKSP4R560",
+      "kind": "unit",
+      "title": "Verify: the object name label is drawn only by ObjectOverlay",
+      "body": "Proves ACT-3 by rendering StoryPanel alone and StoryPanel with ObjectOverlay.\n\n## Acceptance criteria\n- The object name label is rendered only by ObjectOverlay, not by StoryPanel or any other component\n- The unit test asserts queryByText Bed is null for StoryPanel alone and getAllByText Bed has length 1 with ObjectOverlay\n\n\n## Scope\n- In scope: game/frontend/tests/objectNameOwnership.test.tsx\n- Out of scope: Browser checks\n\n\n## Technical constraints\n- Unit test only\n\n\n## Dependencies\n- ACT-3\n\n\n## Definition of done\n- The test file passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that StoryPanel shows no object name and the name appears once with the overlay",
+      "description": "Proves ACT-3 by rendering StoryPanel alone and StoryPanel with ObjectOverlay.",
+      "acceptance_criteria": [
+        "The object name label is rendered only by ObjectOverlay, not by StoryPanel or any other component",
+        "The unit test asserts queryByText Bed is null for StoryPanel alone and getAllByText Bed has length 1 with ObjectOverlay"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/objectNameOwnership.test.tsx"
+        ],
+        "out_of_scope": [
+          "Browser checks"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit test only"
+      ],
+      "dependencies": [
+        "ACT-3"
+      ],
+      "definition_of_done": [
+        "The test file passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-105.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BQGX7ZA6ZQWE8D4TMBR2QP",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BQGX7ZA6ZQWE8D4TMBR2QP",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-105.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7ZA6ZQWE8D4TMBR2QP"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-105.md",
+      "artifact_id": "UNIT-105",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectNameOwnership.test.tsx",
+          "symbol": "new: name label owned by ObjectOverlay",
+          "lines": "new",
+          "action": "Create the test. Focus an object named Bed with dialogue text, render StoryPanel alone and assert queryByText Bed is null. Render StoryPanel and ObjectOverlay together and assert getAllByText Bed has length 1.",
+          "command": "cd game/frontend && npx vitest run tests/objectNameOwnership.test.tsx",
+          "expected": "Both assertions pass: StoryPanel shows no Bed, and the name appears once."
+        }
+      ]
+    },
+    {
+      "id": "01M8BQGX7ZG9EAMRPSP2JZQKAB",
+      "kind": "evidence",
+      "title": "Evidence: SG-6.3 overlay has one label, labelAnchor positions and single ownership",
+      "body": "Devion collects the test results of VER-1, VER-2 and VER-3 as the evidence for SG-6.3.\n\n## Acceptance criteria\n- The overlay test shows exactly one object-label and one object-actions for the focused object\n- The positions test shows label and action group positions equal to labelAnchor at 1280x800 and 375x812\n\n\n## Scope\n- In scope: Test results of VER-1, VER-2, VER-3\n- Out of scope: Re-running tests\n\n\n## Dependencies\n- VER-1\n- VER-2\n- VER-3\n\n\n## Definition of done\n- Evidence lists the three test files and their results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the Verify results for SG-6.3",
+      "description": "Devion collects the test results of VER-1, VER-2 and VER-3 as the evidence for SG-6.3.",
+      "acceptance_criteria": [
+        "The overlay test shows exactly one object-label and one object-actions for the focused object",
+        "The positions test shows label and action group positions equal to labelAnchor at 1280x800 and 375x812"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of VER-1, VER-2, VER-3"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-1",
+        "VER-2",
+        "VER-3"
+      ],
+      "definition_of_done": [
+        "Evidence lists the three test files and their results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-031.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BQGX7ZV55YAYX1GEMPVVBZ",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BQGX7ZV55YAYX1GEMPVVBZ",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-031.md"
+      ],
+      "depends_on": [
+        "01M8BQGX7ZV55YAYX1GEMPVVBZ",
+        "01M8BQGX7Z0Z0E7CD2VZZZKBAZ",
+        "01M8BQGX7ZNMMBS67CKSP4R560"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-031.md",
+      "artifact_id": "EVD-031"
+    }
+  ],
+  "created_at": "2026-11-26T10:48:19.997461+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 11/11 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
