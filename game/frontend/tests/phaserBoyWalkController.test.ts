@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { WALK_SPEED_PX_PER_S, stepTowards } from '../src/phaser/boyWalkController';
+import { WALK_SPEED_PX_PER_S, stepTowards, createBoyWalkController } from '../src/phaser/boyWalkController';
 
 describe('stepTowards', () => {
   describe('moves 60 px per second of delta', () => {
@@ -21,6 +21,53 @@ describe('stepTowards', () => {
   describe('zero delta', () => {
     it('leaves x unchanged when no time has passed', () => {
       expect(stepTowards(100, 200, 0)).toBe(100);
+    });
+  });
+});
+
+describe('createBoyWalkController', () => {
+  describe('reports arrival once within 4 px', () => {
+    it('reports the target as arrived when the boy is 4 px away, then reports nothing on the next update', () => {
+      const c = createBoyWalkController();
+      c.setTarget('bed', 100);
+      expect(c.update(96, 0).arrivedId).toBe('bed');
+      expect(c.update(96, 0).arrivedId).toBeNull();
+    });
+
+    it('does not report arrival when the boy is 5 px away', () => {
+      const c = createBoyWalkController();
+      c.setTarget('bed', 100);
+      expect(c.update(95, 0).arrivedId).toBeNull();
+    });
+  });
+
+  describe('walks in 6 px steps and reports arrival on update 16', () => {
+    it('walks 6 px per 100 ms update, reports arrival once on update 16 at x 96, and never passes x 100', () => {
+      const c = createBoyWalkController();
+      c.setTarget('bed', 100);
+      let x = 0;
+      const arrivals: number[] = [];
+      let maxX = -Infinity;
+      for (let i = 1; i <= 16; i++) {
+        const r = c.update(x, 100);
+        x = r.x;
+        maxX = Math.max(maxX, x);
+        if (r.arrivedId) arrivals.push(i);
+      }
+      expect(arrivals).toEqual([16]);
+      expect(x).toBe(96);
+      expect(maxX).toBeLessThanOrEqual(100);
+    });
+  });
+
+  describe('replaced target never reports', () => {
+    it('drops the first target when a new one is set, so only the new target is ever reported', () => {
+      const c = createBoyWalkController();
+      c.setTarget('A', 300);
+      expect(c.update(0, 1000)).toEqual({ x: 60, arrivedId: null });
+      c.setTarget('B', 50);
+      expect(c.update(60, 100)).toEqual({ x: 54, arrivedId: 'B' });
+      expect(c.update(54, 100).arrivedId).toBeNull();
     });
   });
 });
