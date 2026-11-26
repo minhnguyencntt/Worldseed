@@ -62,7 +62,7 @@ export function createCharacters(
     return hasWalkLeft || hasWalkRight || hasInteract;
   });
   // After the boy sheet texture exists, register each clip under its manifest name.
-  // Idle loops (repeat -1); walk-left, walk-right and interact play once (repeat 0).
+  // Idle, walk-left and walk-right loop (repeat -1); interact plays once (repeat 0).
   let boySheetReady = false;
   if (boyEntry?.animations && scene.textures.exists(BOY_SHEET_TEXTURE)) {
     let registered = 0;
@@ -76,7 +76,7 @@ export function createCharacters(
           texture: BOY_SHEET_TEXTURE,
           frames: frames.map((frame) => ({ key: BOY_SHEET_TEXTURE, frame })),
           frameRate: boyClipFrameRate(clip, name),
-          repeat: name === 'idle' ? -1 : 0,
+          repeat: name === 'interact' ? 0 : -1,
           defaultTextureKey: BOY_SHEET_TEXTURE,
         };
         scene.anims.create(config);
