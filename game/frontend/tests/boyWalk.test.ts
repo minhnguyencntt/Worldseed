@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
-import { ARRIVE_DISTANCE_PX, chooseWalkAnimation } from '../src/phaser/boyWalk';
+import {
+  ARRIVE_DISTANCE_PX,
+  ARRIVAL_PX,
+  WALK_SPEED_PX_PER_S,
+  chooseWalkAnimation,
+  stepTowards,
+} from '../src/phaser/boyWalk';
 
 type Frame = number[][];
 
@@ -110,5 +116,23 @@ describe('chooseWalkAnimation boundary distances', () => {
     expect(chooseWalkAnimation(0, 5, 'left')).toEqual(a);
     expect(a).toEqual({ animation: 'walk-right', facing: 'right' });
     expect(ARRIVE_DISTANCE_PX).toBe(4);
+  });
+});
+
+describe('stepTowards walk speed and overshoot', () => {
+  it('moves 60 px per second: one second of stepping advances the boy 60 px', () => {
+    // Given the boy at x 0 walking toward x 1000 for 1000 ms,
+    // When stepTowards is called, Then the boy advances exactly 60 px,
+    // and the walk speed constant is 60 px per second with a 4 px arrival distance.
+    expect(stepTowards(0, 1000, 1000)).toBe(60);
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
+    expect(ARRIVAL_PX).toBe(4);
+  });
+
+  it('never overshoots: a step that would pass the target lands exactly on it', () => {
+    // Given the boy 1 px short of x 60, or 10 px short of x 10 with a 1000 ms step,
+    // When stepTowards is called, Then the result is the target itself, not past it.
+    expect(stepTowards(59, 60, 1000)).toBe(60);
+    expect(stepTowards(0, 10, 1000)).toBe(10);
   });
 });
