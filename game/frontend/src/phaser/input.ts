@@ -82,7 +82,11 @@ export function createInputLayer(
     });
     o.onHoverChange((e) => {
       if (!active) return;
-      phaserToReact.emit('objectHover', { id: e.over ? e.objectId : null, bounds: boundsOf(o, camera) });
+      if (e.over) {
+        phaserToReact.emit('objectHover', { id: e.objectId, bounds: boundsOf(o, camera) });
+      } else {
+        phaserToReact.emit('objectHover', { id: null, bounds: null });
+      }
     });
   }
 
