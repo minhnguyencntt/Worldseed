@@ -2,7 +2,7 @@
 // boyFrame is pure, so these tests import the real product code and mock nothing.
 
 import { describe, it, expect } from 'vitest';
-import { boyFrame, BOY_LEG_ROWS, BOY_ARM_ROWS, BREATH } from './boy';
+import { boyFrame, BOY_LEG_ROWS, BOY_ARM_ROWS, BREATH, IDLE_TORSO_HEAD_ROWS } from './boy';
 import { PALETTE_RAMPS } from '../lib/palette';
 
 type Grid = number[][];
@@ -66,11 +66,10 @@ describe('boyFrame walk-right', () => {
   });
 });
 
-// Idle breath: the boy's idle loop is two frames, and frame 1 lifts the body (head, torso, arms) by BREATH rows.
-// Body rows are 0 to 33 (head 4-16, torso 17-33 with the arms). Leg rows 34-46 must stay identical
-// between the two idle frames, and the vacated bottom body rows are empty.
-const BODY_ROWS_IDLE: readonly number[] = Array.from({ length: 34 }, (_, i) => i);
+// Idle breath (REQ-169): the idle loop is two frames, and frame 1 lifts the IDLE_TORSO_HEAD_ROWS
+// (head and torso) by BREATH rows. Arm and leg rows are not in that list, so they stay identical.
 const LEG_ROWS_IDLE: readonly number[] = Array.from({ length: 13 }, (_, i) => i + 34);
+const ARM_ROWS_IDLE: readonly number[] = Array.from({ length: 13 }, (_, i) => i + 19);
 
 describe('boyFrame idle breath', () => {
   it('idle has exactly 2 frames', () => {
@@ -80,22 +79,16 @@ describe('boyFrame idle breath', () => {
     expect(boyFrame('idle')).toHaveLength(2);
   });
 
-  it('idle frame 1 equals frame 0 shifted up by BREATH in body rows', () => {
+  it('idle frame 1 equals frame 0 with IDLE_TORSO_HEAD_ROWS moved up by BREATH', () => {
     // Given idle frame 0 and idle frame 1,
-    // When each body row r (head, torso and arms) of frame 1 is compared with row r + BREATH of frame 0,
-    // Then every such row matches for r up to the body bottom less BREATH, the vacated rows are empty,
-    // and leg rows are identical between the two frames.
+    // When each row r in IDLE_TORSO_HEAD_ROWS of frame 0 is compared with row r - BREATH of frame 1,
+    // Then every such row matches, and the arm and leg rows are identical between the two frames.
     const [frame0, frame1] = boyFrame('idle');
-    const bodyBottom = BODY_ROWS_IDLE[BODY_ROWS_IDLE.length - 1];
-    for (const r of BODY_ROWS_IDLE) {
-      if (r + BREATH <= bodyBottom) {
-        expect(frame1[r], `idle frame 1 row ${r} vs frame 0 row ${r + BREATH}`).toEqual(frame0[r + BREATH]);
-      } else {
-        expect(frame1[r].every((cell) => cell === 0), `idle frame 1 vacated row ${r} is empty`).toBe(true);
-      }
+    for (const r of IDLE_TORSO_HEAD_ROWS) {
+      expect(frame1[r - BREATH], `idle frame 1 row ${r - BREATH} vs frame 0 row ${r}`).toEqual(frame0[r]);
     }
-    for (const r of LEG_ROWS_IDLE) {
-      expect(frame1[r], `idle frame 1 leg row ${r} vs frame 0`).toEqual(frame0[r]);
+    for (const r of [...ARM_ROWS_IDLE, ...LEG_ROWS_IDLE]) {
+      expect(frame1[r], `idle frame 1 row ${r} vs frame 0`).toEqual(frame0[r]);
     }
   });
 

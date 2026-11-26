@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { shiftBreath, BODY_BOTTOM_ROW } from '../src/art/boyIdle';
-import { BREATH } from '../src/art/boy';
+import { BREATH, IDLE_TORSO_HEAD_ROWS } from '../src/art/boy';
 import { createGrid, fillRect } from '../src/art/draw';
 import type { Grid } from '../src/art/types';
 
@@ -27,23 +27,19 @@ describe('shiftBreath', () => {
     expect(out[0].length).toBe(frame0[0].length);
   });
 
-  it('shiftBreath moves body rows up by BREATH', () => {
+  it('shiftBreath moves IDLE_TORSO_HEAD_ROWS up by BREATH and leaves every other row unchanged', () => {
     const frame0 = buildFrame0();
     const out = shiftBreath(frame0);
 
-    // Body rows 0..BODY_BOTTOM_ROW - BREATH take the content of frame0 BREATH rows below.
-    for (let y = 0; y <= BODY_BOTTOM_ROW - BREATH; y++) {
-      expect(out[y]).toEqual(frame0[y + BREATH]);
+    // Each head and torso row r takes the content of frame0 row r, written BREATH rows higher.
+    for (const r of IDLE_TORSO_HEAD_ROWS) {
+      expect(out[r - BREATH]).toEqual(frame0[r]);
     }
 
-    // The vacated rows at the bottom of the body hold only the empty cell value.
-    for (let y = BODY_BOTTOM_ROW - BREATH + 1; y <= BODY_BOTTOM_ROW; y++) {
-      expect(out[y].every((cell) => cell === EMPTY)).toBe(true);
-    }
-
-    // Rows below the body (legs and beyond) are unchanged.
-    for (let y = BODY_BOTTOM_ROW + 1; y < frame0.length; y++) {
-      expect(out[y]).toEqual(frame0[y]);
+    // Rows that are not a moved destination keep their frame 0 content (arms, legs, and rows above the head).
+    const destinations = new Set(IDLE_TORSO_HEAD_ROWS.map((r) => r - BREATH));
+    for (let y = 0; y < frame0.length; y++) {
+      if (!destinations.has(y)) expect(out[y]).toEqual(frame0[y]);
     }
   });
 });

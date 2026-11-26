@@ -145,8 +145,8 @@ describe('boy arrival order and return to idle', () => {
     walk.update.mockReturnValue({ x: 150, arrivedId: 'bed' });
     boot.update(0, 16);
     // Then the interact play call on the boy sprite happens before the objectClick emit
-    const interactPlay = sprite.play.mock.calls.find((c) => (c[0] as { key?: string })?.key === `${SHEET_KEY}-interact`);
-    expect(interactPlay, `play call for ${SHEET_KEY}-interact`).toBeDefined();
+    const interactPlay = sprite.play.mock.calls.find((c) => c[0] === 'interact');
+    expect(interactPlay, 'play call for interact').toBeDefined();
     const interactOrder = sprite.play.mock.invocationCallOrder[sprite.play.mock.calls.indexOf(interactPlay!)];
     const objectClickCalls = emit.mock.calls.filter((c) => c[0] === 'objectClick');
     expect(objectClickCalls).toHaveLength(1);
@@ -164,8 +164,8 @@ describe('boy arrival order and return to idle', () => {
     boot.update(0, 16);
     sprite.play.mockClear();
     // When the interact clip completes
-    completeAnimation(sprite, `${SHEET_KEY}-interact`);
-    // Then the boy plays the sheet idle clip with repeat -1
-    expect(sprite.play).toHaveBeenCalledWith({ key: `${SHEET_KEY}-idle`, repeat: -1 });
+    completeAnimation(sprite, 'interact');
+    // Then the boy plays the idle clip by its manifest name
+    expect(sprite.play).toHaveBeenCalledWith('idle');
   });
 });

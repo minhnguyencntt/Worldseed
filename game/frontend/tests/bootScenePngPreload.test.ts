@@ -100,17 +100,19 @@ describe('BootScene PNG preload', () => {
     characters.play(boy!.id, 'walk-left');
     characters.play(boy!.id, 'interact');
 
-    expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:idle');
-    expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:walk-left');
-    expect(sprite.play).toHaveBeenCalledWith({ key: 'character:boy-sheet-interact', repeat: 0 });
+    expect(sprite.play).toHaveBeenCalledWith('idle');
+    expect(sprite.play).toHaveBeenCalledWith('walk-left');
+    expect(sprite.play).toHaveBeenCalledWith('interact');
 
+    // Clips are registered under their manifest names with the four-clip frame counts.
     const configs = create.mock.calls.map((call) => call[0] as { key: string; frames: unknown[]; repeat: number });
     const byKey = Object.fromEntries(configs.map((c) => [c.key, c]));
-    expect(byKey['character:boy-sheet:idle'].frames).toHaveLength(2);
+    expect(byKey['idle'].frames).toHaveLength(2);
     // walk-left is the four-frame clip the boy sheet defines for walking (UNIT-221).
-    expect(byKey['character:boy-sheet:walk-left'].frames).toHaveLength(4);
-    expect(byKey['character:boy-sheet-interact'].frames).toHaveLength(3);
-    expect(byKey['character:boy-sheet-interact'].repeat).toBe(0);
+    expect(byKey['walk-left'].frames).toHaveLength(4);
+    expect(byKey['walk-right'].frames).toHaveLength(4);
+    expect(byKey['interact'].frames).toHaveLength(3);
+    expect(byKey['interact'].repeat).toBe(0);
   });
 
   it('new: boy walk uses the walk-left clip with four frames, and interact does not loop', () => {
@@ -140,10 +142,10 @@ describe('BootScene PNG preload', () => {
     characters.play(boy!.id, 'walk-left');
     characters.play(boy!.id, 'interact');
 
-    expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:walk-left');
+    expect(sprite.play).toHaveBeenCalledWith('walk-left');
     const configs = create.mock.calls.map((call) => call[0] as { key: string; frames: unknown[]; repeat: number });
     const byKey = Object.fromEntries(configs.map((c) => [c.key, c]));
-    expect(byKey['character:boy-sheet:walk-left'].frames).toHaveLength(4);
-    expect(byKey['character:boy-sheet:interact'].repeat).toBe(0);
+    expect(byKey['walk-left'].frames).toHaveLength(4);
+    expect(byKey['interact'].repeat).toBe(0);
   });
 });

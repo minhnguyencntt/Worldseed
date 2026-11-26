@@ -46,7 +46,7 @@ function makeScene() {
         animKeys.delete(key);
       }),
     },
-    textures: { exists: vi.fn(() => true) },
+    textures: { exists: vi.fn((_key: string) => true) },
   };
   return { scene, sprites };
 }

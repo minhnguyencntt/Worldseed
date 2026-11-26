@@ -10,7 +10,8 @@ vi.mock('phaser', () => ({
   default: { Animations: { Events: { ANIMATION_COMPLETE: 'animationcomplete' } } },
 }));
 
-// The live sheet key is the fixture entry id (character:boy-sheet), so clips are keyed `${sheetKey}/${animId}`.
+// The live sheet key is the fixture entry id (character:boy-sheet). Clips are registered under their
+// bare manifest names (idle, walk-left, walk-right, interact), as characters.ts does.
 const SHEET_KEY = 'character:boy-sheet';
 
 type BoyEntry = {
@@ -86,13 +87,13 @@ describe('boy idle loop after preload', () => {
     // When createCharacters creates the boy sprite from the sheet entry
     const { sprite, created, characters } = runWithBoy(entry);
 
-    // Then the <sheetKey>-idle clip is created with repeat -1
-    const idle = created.find((c) => c.key === `${SHEET_KEY}-idle`);
-    expect(idle, `key ${SHEET_KEY}-idle`).toBeDefined();
-    expect(idle?.repeat, `repeat for ${SHEET_KEY}-idle`).toBe(-1);
+    // Then the idle clip is created with repeat -1
+    const idle = created.find((c) => c.key === 'idle');
+    expect(idle, 'key idle').toBeDefined();
+    expect(idle?.repeat, 'repeat for idle').toBe(-1);
 
-    // And the boy sprite's last play call is <sheetKey>-idle with repeat -1
-    expect(sprite.play.mock.calls.at(-1)?.[0]).toEqual({ key: `${SHEET_KEY}-idle`, repeat: -1 });
+    // And the boy sprite's last play call is the idle clip by its manifest name
+    expect(sprite.play.mock.calls.at(-1)?.[0]).toBe('idle');
     characters.dispose();
   });
 
@@ -106,9 +107,9 @@ describe('boy idle loop after preload', () => {
     // Then walk-left and walk-right loop (repeat -1) and interact plays once (repeat 0)
     const expectedRepeat: Record<'walk-left' | 'walk-right' | 'interact', number> = { 'walk-left': -1, 'walk-right': -1, interact: 0 };
     for (const animId of ['walk-left', 'walk-right', 'interact'] as const) {
-      const clip = created.find((c) => c.key === `${SHEET_KEY}-${animId}`);
-      expect(clip, `key ${SHEET_KEY}-${animId}`).toBeDefined();
-      expect(clip?.repeat, `repeat for ${SHEET_KEY}-${animId}`).toBe(expectedRepeat[animId]);
+      const clip = created.find((c) => c.key === animId);
+      expect(clip, `key ${animId}`).toBeDefined();
+      expect(clip?.repeat, `repeat for ${animId}`).toBe(expectedRepeat[animId]);
     }
     characters.dispose();
   });

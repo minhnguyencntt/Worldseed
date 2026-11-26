@@ -5,7 +5,11 @@ import type { AssetManifest } from '@game/assets/manifest';
 import { createCharacters } from '../src/phaser/characters';
 import { registerBoyAnimations } from '../src/phaser/boyAnimations';
 import { BOY_SHEET_SOURCE } from '../src/art/boy';
-import boySheetEntry from './fixtures/boySheetEntry.json';
+import { BOY_CLIPS } from '../scripts/boyClips';
+import boyEntryFixture from './fixtures/boy-sheet-entry.json';
+
+// The boy sheet entry as the generator writes it: the fixture's fields, with the clips taken from BOY_CLIPS.
+const boySheetEntry = { ...boyEntryFixture, animations: BOY_CLIPS };
 
 // Phaser is a browser canvas runtime, so only the constant characters.ts reads is faked.
 vi.mock('phaser', () => ({
@@ -72,6 +76,7 @@ describe('boy clips registered from the sheet entry', () => {
   it('boy sheet entry fixture mirrors the clips the generator writes', () => {
     // Scenario: Given the generator source BOY_SHEET_SOURCE, Then the fixture clips match it exactly.
     expect(boySheetEntry.id).toBe(BOY_SHEET_SOURCE.id);
+    expect(BOY_SHEET_SOURCE.animations).toEqual(BOY_CLIPS);
     expect(boySheetEntry.animations).toEqual(BOY_SHEET_SOURCE.animations);
     expect(boySheetEntry.origin).toEqual(BOY_SHEET_SOURCE.origin);
   });
@@ -152,9 +157,10 @@ describe('boy clips registered from the sheet entry', () => {
       input as unknown as Parameters<typeof createCharacters>[4],
     );
 
-    // Then the last play call on the boy sprite is the sheet idle clip looping forever
+    // Then the last play call on the boy sprite is the idle clip by its manifest name (it loops, repeat -1, from creation)
     const lastPlay = sprite.play.mock.calls.at(-1)?.[0];
-    expect(lastPlay).toEqual({ key: `${SHEET_KEY}-idle`, repeat: -1 });
+    expect(lastPlay).toBe('idle');
+    expect(createdConfigs(scene).find((c) => c.key === 'idle')?.repeat).toBe(-1);
     characters.dispose();
   });
 
