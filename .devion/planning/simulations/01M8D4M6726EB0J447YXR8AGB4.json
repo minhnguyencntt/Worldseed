@@ -1,0 +1,281 @@
+{
+  "intent_id": "01M8D4M6726EB0J447YXR8AGB4",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D4NBCTKW94DXY611RWDDTH",
+      "kind": "intent",
+      "title": "Intent: SG-3.4 Play walk and interact animations on the boy",
+      "body": "Sub-goal SG-3.4 of SG-3 (walk the boy to a clicked object, then act and idle). The character's play call must set the matching animation key on the boy sprite and never flip it.\n\n## Acceptance criteria\n- play('walk-left') and play('walk-right') set the boy sprite to the matching walk animation without flipping the sprite\n- play('interact') sets the interact animation and play('idle') returns the boy to idle\n- unit tests mock the Phaser sprite and assert the animation keys played\n\n\n## Definition of done\n- All acceptance criteria of SG-3.4 are covered by VER-1 unit tests that pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Boy sprite plays walk-left, walk-right, interact and idle without flipping",
+      "description": "Sub-goal SG-3.4 of SG-3 (walk the boy to a clicked object, then act and idle). The character's play call must set the matching animation key on the boy sprite and never flip it.",
+      "acceptance_criteria": [
+        "play('walk-left') and play('walk-right') set the boy sprite to the matching walk animation without flipping the sprite",
+        "play('interact') sets the interact animation and play('idle') returns the boy to idle",
+        "unit tests mock the Phaser sprite and assert the animation keys played"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All acceptance criteria of SG-3.4 are covered by VER-1 unit tests that pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-112.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-112.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-112.md",
+      "artifact_id": "INT-112"
+    },
+    {
+      "id": "01M8D4NBCT89Y0VBZHETDD5S2H",
+      "kind": "requirement",
+      "title": "Boy sprite plays the animation key that play() names, without flipping",
+      "body": "Walk, interact and idle animations exist for the boy, but play() does not yet guarantee the key is played without a flip. Calling play('walk-left'), play('walk-right'), play('interact') or play('idle') must play exactly that key on the boy sprite.\n\n## Acceptance criteria\n- After play('walk-left') the boy sprite plays key 'walk-left' and sprite.flipX stays false\n- After play('walk-right') the boy sprite plays key 'walk-right' and sprite.flipX stays false\n- After play('interact') the boy sprite plays key 'interact'; after play('idle') it plays key 'idle'\n\n\n## Definition of done\n- play() sets the named animation key on the boy sprite for walk-left, walk-right, interact and idle, and flipX is unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy's play() calls the named animation on his sprite and leaves flipX unchanged",
+      "description": "Walk, interact and idle animations exist for the boy, but play() does not yet guarantee the key is played without a flip. Calling play('walk-left'), play('walk-right'), play('interact') or play('idle') must play exactly that key on the boy sprite.",
+      "acceptance_criteria": [
+        "After play('walk-left') the boy sprite plays key 'walk-left' and sprite.flipX stays false",
+        "After play('walk-right') the boy sprite plays key 'walk-right' and sprite.flipX stays false",
+        "After play('interact') the boy sprite plays key 'interact'; after play('idle') it plays key 'idle'"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "play() sets the named animation key on the boy sprite for walk-left, walk-right, interact and idle, and flipX is unchanged",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-188.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D4NBCTKW94DXY611RWDDTH",
+      "matched_feature_id": "01M8CBPP0PEW28KQB3A1Z50WBA",
+      "links": [
+        "parent:01M8D4NBCTKW94DXY611RWDDTH",
+        "trace:01M8CBPP0PEW28KQB3A1Z50WBA",
+        "artifact:.ai-dlc/requirements/REQ-188.md"
+      ],
+      "depends_on": [
+        "01M8D4NBCTKW94DXY611RWDDTH"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-188.md",
+      "artifact_id": "REQ-188"
+    },
+    {
+      "id": "01M8D4NBCTHFK1NJG44XPRH5DF",
+      "kind": "unit",
+      "title": "Act: play walk, interact and idle keys on the boy sprite without flipping",
+      "body": "Acceptance criteria 1 and 2 of REQ-1 fail because play() does not guarantee the key is played unflipped. Change Characters.play so that the boy's walk, interact and idle keys are passed straight to the sprite with no flip call.\n\n## Acceptance criteria\n- Characters.play('walk-left') and ('walk-right') call sprite.play with the same key and never set flipX\n- Characters.play('interact') and ('idle') call sprite.play with the same key\n\n\n## Technical constraints\n- Unit tests only\n- Phaser pinned to ~3.90\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- Characters.play plays the named key on the boy sprite\n- No code path in play() sets flipX for walk-left or walk-right\n- Only the product file listed in code_paths changes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Characters.play sends the named key to the boy sprite and never flips it",
+      "description": "Acceptance criteria 1 and 2 of REQ-1 fail because play() does not guarantee the key is played unflipped. Change Characters.play so that the boy's walk, interact and idle keys are passed straight to the sprite with no flip call.",
+      "acceptance_criteria": [
+        "Characters.play('walk-left') and ('walk-right') call sprite.play with the same key and never set flipX",
+        "Characters.play('interact') and ('idle') call sprite.play with the same key"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Phaser pinned to ~3.90",
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Characters.play plays the named key on the boy sprite",
+        "No code path in play() sets flipX for walk-left or walk-right",
+        "Only the product file listed in code_paths changes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-379.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D4NBCT89Y0VBZHETDD5S2H",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8D4NBCT89Y0VBZHETDD5S2H",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-379.md"
+      ],
+      "depends_on": [
+        "01M8D4NBCT89Y0VBZHETDD5S2H"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-379.md",
+      "artifact_id": "UNIT-379",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "Characters.play",
+          "lines": "L12",
+          "action": "Change play(name) so that for the boy it calls sprite.play(name, true) with the given name unchanged, and remove any setFlipX or flipX assignment made for 'walk-left' or 'walk-right'. Do not map names or add new branches for other characters.",
+          "code": "before: any flip logic for walk-left/walk-right -> after: sprite.play(name, true) only, with no flipX write",
+          "expected": "Calling play('walk-left') or play('walk-right') plays that key on the boy sprite and leaves flipX false."
+        }
+      ]
+    },
+    {
+      "id": "01M8D4NBCTMD0CCT0MZ7AT4CQK",
+      "kind": "unit",
+      "title": "Verify: unit tests assert the boy's animation keys played without flipping",
+      "body": "Tests the Characters.play behaviour from ACT-1 with a fake Phaser sprite. The tests cover walk-left, walk-right, interact and idle, and assert the key played and that flipX is never set.\n\n## Acceptance criteria\n- Test asserts play('walk-left') calls sprite.play('walk-left') and leaves flipX false\n- Test asserts play('walk-right') calls sprite.play('walk-right') and leaves flipX false\n- Test asserts play('interact') and play('idle') call sprite.play with their own keys\n\n\n## Technical constraints\n- Unit tests only: mock the Phaser sprite and scene\n\n\n## Definition of done\n- New unit test file passes with the command in its steps\n- No real Phaser instance, browser or server is started\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with a mocked Phaser sprite check each play() key and flipX",
+      "description": "Tests the Characters.play behaviour from ACT-1 with a fake Phaser sprite. The tests cover walk-left, walk-right, interact and idle, and assert the key played and that flipX is never set.",
+      "acceptance_criteria": [
+        "Test asserts play('walk-left') calls sprite.play('walk-left') and leaves flipX false",
+        "Test asserts play('walk-right') calls sprite.play('walk-right') and leaves flipX false",
+        "Test asserts play('interact') and play('idle') call sprite.play with their own keys"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only: mock the Phaser sprite and scene"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "New unit test file passes with the command in its steps",
+        "No real Phaser instance, browser or server is started",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-380.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D4NBCTHFK1NJG44XPRH5DF",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D4NBCTHFK1NJG44XPRH5DF",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-380.md"
+      ],
+      "depends_on": [
+        "01M8D4NBCTHFK1NJG44XPRH5DF"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-380.md",
+      "artifact_id": "UNIT-380",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserCharacterAnimations.test.ts",
+          "symbol": "new: phaserCharacterAnimations.test.ts",
+          "lines": "new",
+          "action": "Create a test file that builds a fake sprite {play: vi.fn(), setFlipX: vi.fn(), flipX: false} and a fake scene whose add.sprite returns it, following how the existing phaser tests fake Phaser objects. Construct the boy through createCharacters with these fakes.",
+          "code": "const sprite = { play: vi.fn(), setFlipX: vi.fn(), flipX: false }",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacterAnimations.test.ts",
+          "expected": "The file loads and reports the new tests as collected, with no failures yet beyond the assertions added in the next steps."
+        },
+        {
+          "file": "game/frontend/tests/phaserCharacterAnimations.test.ts",
+          "symbol": "new: walk left and right keys",
+          "lines": "new",
+          "action": "Add two tests: play('walk-left') expects sprite.play toHaveBeenCalledWith('walk-left', true), and play('walk-right') expects toHaveBeenCalledWith('walk-right', true); both expect setFlipX not called and flipX false.",
+          "code": "expect(sprite.play).toHaveBeenCalledWith('walk-left', true); expect(sprite.setFlipX).not.toHaveBeenCalled(); expect(sprite.flipX).toBe(false)",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacterAnimations.test.ts -t 'walk'",
+          "expected": "Both walk tests pass and the sprite is never flipped."
+        },
+        {
+          "file": "game/frontend/tests/phaserCharacterAnimations.test.ts",
+          "symbol": "new: interact and idle keys",
+          "lines": "new",
+          "action": "Add two tests: play('interact') expects sprite.play toHaveBeenCalledWith('interact', true); play('idle') expects toHaveBeenCalledWith('idle', true). Each asserts setFlipX not called.",
+          "code": "expect(sprite.play).toHaveBeenCalledWith('interact', true); expect(sprite.play).toHaveBeenCalledWith('idle', true)",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacterAnimations.test.ts -t 'interact|idle'",
+          "expected": "Both tests pass and each key is the one played."
+        }
+      ]
+    },
+    {
+      "id": "01M8D4NBCTVMZ3ESX5XPTT5AJ8",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.4 boy animation keys unit test results",
+      "body": "Collected from the VER-1 unit test results. Shows that each animation key is played and flipX is never set.\n\n## Acceptance criteria\n- Evidence lists the passing test names for walk-left, walk-right, interact and idle\n- Evidence shows the passing unit tests assert flipX is never set to true\n\n\n## Definition of done\n- Devion collects the VER-1 test results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test results for walk, interact and idle keys on the boy sprite",
+      "description": "Collected from the VER-1 unit test results. Shows that each animation key is played and flipX is never set.",
+      "acceptance_criteria": [
+        "Evidence lists the passing test names for walk-left, walk-right, interact and idle",
+        "Evidence shows the passing unit tests assert flipX is never set to true"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Devion collects the VER-1 test results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-113.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D4NBCTMD0CCT0MZ7AT4CQK",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D4NBCTMD0CCT0MZ7AT4CQK",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-113.md"
+      ],
+      "depends_on": [
+        "01M8D4NBCTMD0CCT0MZ7AT4CQK"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-113.md",
+      "artifact_id": "EVD-113"
+    }
+  ],
+  "created_at": "2026-11-26T23:57:11.526833+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
