@@ -14,3 +14,7 @@ export function removeItem(state: GameState, item: string): GameState {
 export function hasItem(state: GameState, item: string): boolean {
   return state.inventory.includes(item);
 }
+
+export function isInventoryFull(state: GameState): boolean {
+  return state.inventory.length >= 8;
+}
