@@ -18,6 +18,12 @@ export interface PointerTarget {
   off(e: 'pointerdown', fn: () => void): unknown;
 }
 
+// The walk the boy takes when an object is clicked: set the target x, then start walking.
+export interface WalkDriver {
+  setTarget(x: number): void;
+  start(): void;
+}
+
 export interface InputLayer {
   moveFocus(delta: 1 | -1): string | null;
   focusObject(id: string | null): void;
@@ -46,6 +52,7 @@ export function createInputLayer(
   input: InputPlugin,
   objects: SceneObject[],
   camera: { scrollX: number; scrollY: number; zoom?: number },
+  walk?: WalkDriver,
 ): InputLayer {
   const focusedId = (): string | null => {
     for (let i = 0; i < objects.length; i++) {
@@ -54,14 +61,9 @@ export function createInputLayer(
     return null;
   };
 
-  // Payloads reused across emits so focus and click paths allocate nothing per call.
+  // Payload reused across focus emits so focus allocates nothing per call.
   // Hover emits a fresh payload per call: listeners may keep the object they were given.
-  // Click reuses its payload but gets a fresh bounds rectangle per click.
   const focusPayload = { id: null as string | null };
-  const clickPayload: { id: string; bounds: ObjectBounds } = {
-    id: '',
-    bounds: { x: 0, y: 0, width: 0, height: 0 },
-  };
 
   // Publishes the current focus to the React store and the event bridge, then returns it.
   const report = (): string | null => {
@@ -81,11 +83,11 @@ export function createInputLayer(
   let active = true;
   const releasers: Array<() => void> = [];
   for (const o of objects) {
-    o.onInteract((e) => {
+    o.onInteract(() => {
       if (!active) return;
-      clickPayload.id = e.objectId;
-      clickPayload.bounds = boundsOf(o, camera);
-      phaserToReact.emit('objectClick', clickPayload);
+      // Walk to the object's x and start walking; objectClick is emitted on arrival (SG-3.3).
+      walk?.setTarget(o.spec.position.x);
+      walk?.start();
     });
     o.onHoverChange((e) => {
       if (!active) return;
