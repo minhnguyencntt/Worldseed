@@ -26,6 +26,8 @@ export function buildGameConfig(
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
+      width: GAME_WIDTH,
+      height: GAME_HEIGHT,
       zoom,
     },
     scene: scenes,
