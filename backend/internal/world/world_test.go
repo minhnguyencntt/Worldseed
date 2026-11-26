@@ -3,6 +3,7 @@ package world
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -200,5 +201,102 @@ func TestCurrentRoundNotFoundWhenOnlyDirsWithoutRoundYaml(t *testing.T) {
 	_, err := repo.CurrentRound("w1")
 	if !errors.Is(err, ErrNotFound) {
 		t.Fatalf("CurrentRound(w1) error = %v, want ErrNotFound", err)
+	}
+}
+
+// writeRoundYAML writes path/round.yaml in the shape round.FileStore.Save writes:
+// keys id, world, number, status, starts_at, ends_at and base_release. The world
+// key is fixed to w1, the world used by the CurrentRound tests in this file.
+func writeRoundYAML(t *testing.T, path, id string, number int, status string) {
+	t.Helper()
+	if err := os.MkdirAll(path, 0o755); err != nil {
+		t.Fatalf("mkdir %s: %v", path, err)
+	}
+	body := fmt.Sprintf(
+		"id: %s\nworld: w1\nnumber: %d\nstatus: %s\n"+
+			"starts_at: 2026-01-01T00:00:00Z\nends_at: 2026-01-08T00:00:00Z\n"+
+			"base_release: 1.0.0\n",
+		id, number, status)
+	writeFile(t, filepath.Join(path, "round.yaml"), body)
+}
+
+// Given worlds/w1 has rounds numbered 2 and 7 under worlds/w1/rounds
+// When the current round of w1 is requested
+// Then the round numbered 7 is returned with its id, and the error is nil.
+func TestCurrentRoundPicksHighestNumberFromWorldsRounds(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "worlds", "w1", "world.yaml"), "id: w1\ntitle: World One\n")
+	roundsDir := filepath.Join(root, "worlds", "w1", "rounds")
+	writeRoundYAML(t, filepath.Join(roundsDir, "ROUND-0000002"), "ROUND-0000002", 2, "OPEN")
+	writeRoundYAML(t, filepath.Join(roundsDir, "ROUND-0000007"), "ROUND-0000007", 7, "OPEN")
+
+	repo := Repo{Root: root}
+	round, err := repo.CurrentRound("w1")
+	if err != nil {
+		t.Fatalf("CurrentRound(w1) error = %v, want nil", err)
+	}
+	if round.Number != 7 {
+		t.Errorf("CurrentRound(w1) Number = %d, want 7", round.Number)
+	}
+	if round.ID != "ROUND-0000007" {
+		t.Errorf("CurrentRound(w1) ID = %q, want ROUND-0000007", round.ID)
+	}
+}
+
+// Given worlds/w1 has world.yaml but no rounds directory
+// When the current round of w1 is requested
+// Then ErrNotFound is returned.
+func TestCurrentRoundReturnsNotFoundWithoutWorldRoundsDir(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "worlds", "w1", "world.yaml"), "id: w1\ntitle: World One\n")
+
+	repo := Repo{Root: root}
+	_, err := repo.CurrentRound("w1")
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("CurrentRound(w1) error = %v, want ErrNotFound", err)
+	}
+}
+
+// Given a valid round numbered 9 under Root/rounds/ROUND-0000009 and no worlds/w1/rounds
+// When the current round of w1 is requested
+// Then ErrNotFound is returned. The round file is unreadable (mode 0000), so any
+// attempt to open it would fail with a permission error instead of ErrNotFound.
+func TestCurrentRoundIgnoresRootRoundsDirectory(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "worlds", "w1", "world.yaml"), "id: w1\ntitle: World One\n")
+	roundDir := filepath.Join(root, "rounds", "ROUND-0000009")
+	writeRoundYAML(t, roundDir, "ROUND-0000009", 9, "OPEN")
+	path := filepath.Join(roundDir, "round.yaml")
+	if err := os.Chmod(path, 0o000); err != nil {
+		t.Fatalf("chmod %s: %v", path, err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(path, 0o644) })
+
+	repo := Repo{Root: root}
+	_, err := repo.CurrentRound("w1")
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("CurrentRound(w1) error = %v, want ErrNotFound", err)
+	}
+}
+
+// Given round 2 under worlds/w1/rounds and round 9 under Root/rounds
+// When the current round of w1 is requested
+// Then the worlds round numbered 2 is returned, not the root round numbered 9.
+func TestCurrentRoundReadsOnlyWorldRoundsWhenBothExist(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "worlds", "w1", "world.yaml"), "id: w1\ntitle: World One\n")
+	writeRoundYAML(t, filepath.Join(root, "worlds", "w1", "rounds", "ROUND-0000002"), "ROUND-0000002", 2, "OPEN")
+	writeRoundYAML(t, filepath.Join(root, "rounds", "ROUND-0000009"), "ROUND-0000009", 9, "OPEN")
+
+	repo := Repo{Root: root}
+	round, err := repo.CurrentRound("w1")
+	if err != nil {
+		t.Fatalf("CurrentRound(w1) error = %v, want nil", err)
+	}
+	if round.Number != 2 {
+		t.Errorf("CurrentRound(w1) Number = %d, want 2", round.Number)
+	}
+	if round.ID != "ROUND-0000002" {
+		t.Errorf("CurrentRound(w1) ID = %q, want ROUND-0000002", round.ID)
 	}
 }
