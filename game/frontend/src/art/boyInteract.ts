@@ -50,3 +50,8 @@ export function boyInteractFrame(index: 0 | 1 | 2): Grid {
   if (index === 1) return moveArm(rest, REACH_COLUMNS, 0);
   return rest;
 }
+
+// Three interact grids, indices 0-2, in sheet order.
+export function boyInteractFrames(): Grid[] {
+  return BOY_INTERACT_FRAMES.map((index) => boyInteractFrame(index));
+}

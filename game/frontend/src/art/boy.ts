@@ -3,7 +3,9 @@
 
 import type { ArtSource } from './types';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
-import { walkLeftFrame, walkOffsets } from './boyWalk';
+import { BOY_WALK_FRAMES, walkLeftFrame, walkOffsets } from './boyWalk';
+import { boyIdleFrames } from './boyIdle';
+import { boyInteractFrames } from './boyInteract';
 
 export {
   walkLeftFrame,
@@ -46,7 +48,7 @@ export const BOY_PORTRAIT_SOURCE: ArtSource = {
   frames: [boyPortraitGrid()],
 };
 
-// Boy sheet: 14 frames of 32 wide by 48 tall. Frames 0-3 idle, 4-9 walk, 10-13 interact.
+// Full-body poses drawn by boyFrame are 32 by 48. The sheet lists the 13 combined frames.
 const SHEET_W = 32;
 const SHEET_H = 48;
 const OUTLINE = rampIndex('indigo', 0);
@@ -123,20 +125,36 @@ export function boyFrame(pose: BoyPose | 'walk-left', step: number): Grid {
   return g;
 }
 
+// boyIdle.ts and boyInteract.ts import this module, so the grids are built on first read,
+// after those modules have finished initializing. Order: walk-left, walk-right, idle, interact.
+let cachedSheetFrames: Grid[] | undefined;
+
+function combinedBoySheetFrames(): Grid[] {
+  if (cachedSheetFrames === undefined) {
+    cachedSheetFrames = [
+      ...BOY_WALK_FRAMES['walk-left'],
+      ...BOY_WALK_FRAMES['walk-right'],
+      ...boyIdleFrames(),
+      ...boyInteractFrames(),
+    ];
+  }
+  return cachedSheetFrames;
+}
+
 export const BOY_SHEET_SOURCE: ArtSource = {
   id: 'character:boy-sheet',
   path: 'worlds/the-boys-room/characters/boy-sheet.png',
-  frames: [
-    ...[0, 1, 2, 3].map((step) => boyFrame('idle', step)),
-    ...[0, 1, 2, 3, 4, 5].map((step) => boyFrame('walk', step)),
-    ...[0, 1, 2, 3].map((step) => boyFrame('interact', step)),
-  ],
+  get frames() {
+    return combinedBoySheetFrames();
+  },
   animations: {
     idle: { frames: [0, 1, 2, 3], frameRate: 4, repeat: -1 },
     walk: { frames: [4, 5, 6, 7, 8, 9], frameRate: 10, repeat: -1 },
-    interact: { frames: [10, 11, 12, 13], frameRate: 8, repeat: 0 },
+    interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
   },
   origin: { x: 0.5, y: 1 },
 };
 
 export const BOY_SOURCES: ArtSource[] = [BOY_SHEET_SOURCE, BOY_PORTRAIT_SOURCE];
+
+export { boyIdleFrames, boyInteractFrames };

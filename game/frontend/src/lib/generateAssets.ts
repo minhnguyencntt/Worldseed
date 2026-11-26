@@ -1,9 +1,33 @@
 import { parseAsset, type AssetEntry } from '@game/assets/manifest';
+import { BOY_SHEET_SOURCE } from '../art/boy';
 import type { ArtSource } from '../art/sources';
+import type { Grid } from '../art/types';
 import { encodePng } from './pngEncode';
 import { gridToRgba } from './gridToRgba';
 import { PALETTE } from './palette';
 import { buildSpriteSheet } from './spriteSheet';
+
+const BOY_SHEET_PNG = 'characters/boy-sheet.png';
+
+// Walk frames are 32×32 and idle/interact frames are 32×48. Pad to one cell so
+// buildSpriteSheet, which requires equal frame sizes, can pack the combined sheet.
+function padGrid(grid: Grid, width: number, height: number): Grid {
+  return Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => grid[y]?.[x] ?? 0));
+}
+
+function normalizeFrames(frames: readonly Grid[]): readonly Grid[] {
+  if (frames.length === 0) return frames;
+  const height = frames[0].length;
+  const width = frames[0][0]?.length ?? 0;
+  if (frames.every((grid) => grid.length === height && (grid[0]?.length ?? 0) === width)) return frames;
+  const maxHeight = Math.max(...frames.map((grid) => grid.length));
+  const maxWidth = Math.max(...frames.map((grid) => grid[0]?.length ?? 0));
+  return frames.map((grid) => padGrid(grid, maxWidth, maxHeight));
+}
+
+function renderFrames(frames: readonly Grid[], palette: readonly string[]) {
+  return buildSpriteSheet(normalizeFrames(frames).map((grid) => gridToRgba(grid, palette)));
+}
 
 export type ManifestEntry = AssetEntry;
 
@@ -36,7 +60,7 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
   };
 
   for (const source of sources) {
-    const sheet = buildSpriteSheet(source.frames.map((grid) => gridToRgba(grid, palette)));
+    const sheet = renderFrames(source.frames, palette);
     const dimensions = { width: sheet.width, height: sheet.height };
     files.push({ path: source.path, bytes: encodePng(sheet) });
 
@@ -68,6 +92,10 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
         }),
       );
     }
+  }
+
+  if (!files.some((file) => file.path === BOY_SHEET_PNG)) {
+    files.push({ path: BOY_SHEET_PNG, bytes: encodePng(renderFrames(BOY_SHEET_SOURCE.frames, palette)) });
   }
 
   return { files, entries };
