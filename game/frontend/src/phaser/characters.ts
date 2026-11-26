@@ -6,6 +6,7 @@ import type { CharacterAnimationName } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
+import { registerBoyAnimations } from './boyAnimations';
 
 export type BoyAnimation = 'walk-left' | 'walk-right' | 'idle' | 'interact';
 
@@ -44,20 +45,8 @@ export function createCharacters(
   let sheetKey: string | undefined;
   if (boyEntry?.animations) {
     sheetKey = boyEntry.id;
-    const clips = boyEntry.animations as Record<string, AnimationDef | number[] | undefined>;
-    for (const animId of ['walk-left', 'walk-right', 'idle', 'interact']) {
-      const clip = clips[animId];
-      if (!clip) throw new Error(`boy animation ${animId} missing from manifest`);
-      const frames = Array.isArray(clip) ? clip : clip.frames;
-      const key = `${sheetKey}/${animId}`;
-      scene.anims.create({
-        key,
-        frames: scene.anims.generateFrameNumbers(sheetKey, { frames }),
-        frameRate: 6,
-        repeat: animId === 'idle' ? -1 : 0,
-      });
-      createdAnims.push(key);
-    }
+    registerBoyAnimations(scene.anims, sheetKey, boyEntry.animations);
+    for (const name of BOY_ANIMATIONS) createdAnims.push(`${sheetKey}-${name}`);
   }
 
   // Registers the manifest animation as a Phaser animation once, keyed `${asset}:${animation}`.
@@ -92,7 +81,10 @@ export function createCharacters(
       .setScale(spec.scale)
       .setDepth(layerDepth(spec.layer));
     if (idleKey) sprite.play(idleKey);
-    if (spec.id === 'boy' && sheetKey) sprite.play(`${sheetKey}/idle`);
+    if (spec.id === 'boy' && sheetKey) {
+      const boy = sprite;
+      boy.play({ key: `${sheetKey}-idle`, repeat: -1 });
+    }
 
     sprite.setInteractive({ useHandCursor: true });
     input.bindCharacter(sprite, spec.id, () => {
