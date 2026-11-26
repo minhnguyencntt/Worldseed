@@ -51,13 +51,13 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
       <Frame kind="plaque" as="span" className="px-3 py-1" style={{ color: headerText.color }}>{world.title}</Frame>
       {error ? (
         <>
-          <span data-testid="round-pill" data-state="error" className="sf-pill" style={{ color: headerText.color }}>
-            <span role="alert">Round unavailable: {error}</span>
+          <span data-testid="round-pill" data-state="error" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>
+            <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>Round unavailable: {error}</span>
           </span>
           <Button type="button" variant="frame" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>Retry</Button>
         </>
       ) : loading ? (
-        <span data-testid="round-pill" data-state="loading" className="sf-pill" style={{ color: headerText.color }}>Loading round…</span>
+        <span data-testid="round-pill" data-state="loading" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>Loading round…</span>
       ) : round ? (
         <>
           <span data-testid="round-pill" data-state="ready" className="sf-pill" style={{ color: headerText.color }}>
@@ -70,7 +70,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
           </span>
         </>
       ) : (
-        <span data-testid="round-pill" data-state="empty" className="sf-pill" style={{ color: headerText.color }}>No active round</span>
+        <span data-testid="round-pill" data-state="empty" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>No active round</span>
       )}
       <Button
         type="button"
