@@ -40,6 +40,26 @@ vi.mock('../src/phaser/config', async (importOriginal) => {
 
 import { PhaserHost } from '../src/components/PhaserHost';
 import { GAME_HEIGHT, GAME_WIDTH, computeZoom } from '../src/phaser/config';
+import { canvasRect } from '../src/components/canvasRect';
+import { storyPanelPlacement } from '../src/layout/storyPanelPlacement';
+
+// Same inputs PhaserHost derives from the window: no header overlay offset, and the
+// story panel's expanded height is the sheet the canvas gives up at the bottom.
+function expectedCanvasRect(viewportWidth: number, viewportHeight: number) {
+  const placement = storyPanelPlacement(viewportWidth, viewportHeight);
+  return canvasRect({
+    viewportWidth,
+    viewportHeight,
+    headerHeight: 0,
+    placement: placement.kind === 'docked' ? 'docked' : 'bottom-sheet',
+    sheetHeight: placement.kind === 'docked' ? 0 : placement.expandedHeight,
+  });
+}
+
+function stubWindowSize(width: number, height: number) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: height });
+}
 
 function stubViewport(width: number, height: number, dpr: number) {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
@@ -214,6 +234,52 @@ describe('PhaserHost lifecycle', () => {
       expect(removeEventListener).toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
+      restoreViewport(saved);
+    }
+  });
+
+  it('sizes the container from canvasRect at 1280x800', () => {
+    const saved = saveViewport();
+    const savedWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+    const savedHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+    try {
+      stubViewport(1280, 800, 1);
+      stubWindowSize(1280, 800);
+      const expected = expectedCanvasRect(1280, 800);
+
+      const { getByTestId } = render(<PhaserHost />);
+      const container = getByTestId('phaser-host') as HTMLElement;
+
+      expect(container.style.width).toBe(`${expected.width}px`);
+      expect(container.style.height).toBe(`${expected.height}px`);
+    } finally {
+      restoreViewport([
+        [window, 'innerWidth', savedWidth],
+        [window, 'innerHeight', savedHeight],
+      ]);
+      restoreViewport(saved);
+    }
+  });
+
+  it('sizes the container from canvasRect at 375x812', () => {
+    const saved = saveViewport();
+    const savedWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+    const savedHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+    try {
+      stubViewport(375, 812, 1);
+      stubWindowSize(375, 812);
+      const expected = expectedCanvasRect(375, 812);
+
+      const { getByTestId } = render(<PhaserHost />);
+      const container = getByTestId('phaser-host') as HTMLElement;
+
+      expect(container.style.width).toBe(`${expected.width}px`);
+      expect(container.style.height).toBe(`${expected.height}px`);
+    } finally {
+      restoreViewport([
+        [window, 'innerWidth', savedWidth],
+        [window, 'innerHeight', savedHeight],
+      ]);
       restoreViewport(saved);
     }
   });
