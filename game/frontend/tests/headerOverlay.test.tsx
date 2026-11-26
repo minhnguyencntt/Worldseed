@@ -26,4 +26,17 @@ describe('HeaderOverlay round info', () => {
     expect(screen.getByText(roundFixture.status)).toBeInTheDocument();
     expect(screen.getByRole('timer')).toBeInTheDocument();
   });
+
+  it('world title and round status: shows the runtime world title and the uiStore round status', () => {
+    // Given an OPEN round in uiStore for the bundled world
+    // (roundFixture is a constant object in tests/fixtures/api.ts, so it is spread instead of called)
+    useUiStore.setState({ round: { ...roundFixture, status: 'OPEN' } });
+
+    // When the header is rendered
+    render(<HeaderOverlay />);
+
+    // Then the world name equals the runtime/content world title and the round status text is OPEN
+    expect(screen.getByText(world.title)).toBeInTheDocument();
+    expect(screen.getByText('OPEN')).toBeInTheDocument();
+  });
 });
