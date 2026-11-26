@@ -76,7 +76,6 @@ export function StoryPanel() {
   const sceneTitle = scene.title;
   const history = state.history;
   const inventory = state.inventory;
-  const onChoose = chooseOption;
   const theme = storyPanelThemeStyles();
 
   const sheetStyle =
@@ -122,7 +121,7 @@ export function StoryPanel() {
                 variant="frame"
                 className="w-full text-left p-sf-2"
                 style={theme.choice}
-                onClick={() => onChoose(index)}
+                onClick={() => chooseOption(index)}
               >
                 {choice.text}
               </Button>
