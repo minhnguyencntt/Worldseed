@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import {
-  ARRIVE_DISTANCE_PX,
   ARRIVAL_PX,
   WALK_SPEED_PX_PER_S,
   chooseWalkAnimation,
@@ -112,11 +111,11 @@ describe('chooseWalkAnimation boundary distances', () => {
 
   it('is pure', () => {
     // Given the same boy x, target x and facing, When chooseWalkAnimation is called twice,
-    // Then both results equal walk-right facing right, and ARRIVE_DISTANCE_PX is 4.
+    // Then both results equal walk-right facing right, and ARRIVAL_PX is 4.
     const a = chooseWalkAnimation(0, 5, 'left');
     expect(chooseWalkAnimation(0, 5, 'left')).toEqual(a);
     expect(a).toEqual({ animation: 'walk-right', facing: 'right' });
-    expect(ARRIVE_DISTANCE_PX).toBe(4);
+    expect(ARRIVAL_PX).toBe(4);
   });
 });
 
@@ -135,6 +134,39 @@ describe('stepTowards walk speed and overshoot', () => {
     // When stepTowards is called, Then the result is the target itself, not past it.
     expect(stepTowards(59, 60, 1000)).toBe(60);
     expect(stepTowards(0, 10, 1000)).toBe(10);
+  });
+});
+
+import * as boyWalkModule from '../src/phaser/boyWalk';
+
+// The clock is mocked: every step in these tests uses one fixed 1000 ms interval.
+const MOCKED_STEP_MS = 1000;
+
+describe('REQ-2 stepTowards with a mocked 1000 ms step', () => {
+  it('stepTowards moves 60 px per second', () => {
+    // Given the boy at x 0 walking toward x 300 with a mocked 1000 ms step,
+    // When stepTowards is called once, Then the returned x is exactly 60.
+    expect(stepTowards(0, 300, MOCKED_STEP_MS)).toBe(60);
+  });
+
+  it('stepTowards never overshoots a 10 px target', () => {
+    // Given the boy at x 0 walking toward x 10 with a mocked 1000 ms step,
+    // When stepTowards is called, Then x is 10, and repeated steps keep x at 10.
+    let x = stepTowards(0, 10, MOCKED_STEP_MS);
+    expect(x).toBe(10);
+    x = stepTowards(x, 10, MOCKED_STEP_MS);
+    expect(x).toBe(10);
+  });
+});
+
+describe('boyWalk module exports', () => {
+  it('exports 60 px per second and 4 px arrival', () => {
+    // Given the boyWalk module, When WALK_SPEED_PX_PER_S and ARRIVAL_PX are read,
+    // Then the walk speed is 60 px per second and the arrival radius is 4 px,
+    // and the module has no ARRIVE_DISTANCE_PX export.
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
+    expect(ARRIVAL_PX).toBe(4);
+    expect('ARRIVE_DISTANCE_PX' in boyWalkModule).toBe(false);
   });
 });
 

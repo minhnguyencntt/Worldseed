@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { ARRIVE_DISTANCE_PX, chooseWalkAnimation } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, chooseWalkAnimation } from '../src/phaser/boyWalk';
 
 describe('boyWalk chooseWalkAnimation arrival threshold', () => {
-  it('boyWalk arrival: ARRIVE_DISTANCE_PX is 4', () => {
-    // Given the boyWalk module, When ARRIVE_DISTANCE_PX is read, Then it is 4 pixels.
-    expect(ARRIVE_DISTANCE_PX).toBe(4);
+  it('boyWalk arrival: ARRIVAL_PX is 4', () => {
+    // Given the boyWalk module, When ARRIVAL_PX is read, Then it is 4 pixels.
+    expect(ARRIVAL_PX).toBe(4);
   });
 
   it('boyWalk walk-right: walks right facing right only when the target is more than 4 px to the right', () => {

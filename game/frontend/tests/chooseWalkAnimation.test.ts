@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 // The decision must not touch Phaser: if it does, this mock throws and the file fails to load.
 vi.mock('phaser', () => { throw new Error('phaser must not load'); });
 // chooseWalkAnimation lives in boyWalk.ts (not characters.ts, which imports phaser).
-import { chooseWalkAnimation, ARRIVE_DISTANCE_PX } from '../src/phaser/boyWalk';
+import { chooseWalkAnimation, ARRIVAL_PX } from '../src/phaser/boyWalk';
 
 describe('chooseWalkAnimation walk decision', () => {
   // Given the boy's x, the target x and the current facing,
@@ -10,7 +10,7 @@ describe('chooseWalkAnimation walk decision', () => {
   // Then it returns the same animation and facing for the same inputs (pure function).
   it('is pure', () => {
     expect(chooseWalkAnimation(100, 130, 'left')).toEqual(chooseWalkAnimation(100, 130, 'left'));
-    expect(ARRIVE_DISTANCE_PX).toBe(4);
+    expect(ARRIVAL_PX).toBe(4);
   });
 
   // Given the target is more than 4 px to the right of the boy,

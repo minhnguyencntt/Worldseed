@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createBoyWalkController, ARRIVE_DISTANCE_PX } from '../src/phaser/boyWalkController';
+import { createBoyWalkController, ARRIVAL_PX } from '../src/phaser/boyWalkController';
 
 // The controller reports arrival through the `arrivedId` field of update()'s result
 // and takes deltaMs. This helper forwards a reported arrival to the onArrive mock so
@@ -54,8 +54,8 @@ describe('boy walk arrival', () => {
   });
 
   describe('arrival tolerance', () => {
-    it('Given ARRIVE_DISTANCE_PX, Then the arrival tolerance is 4 px', () => {
-      expect(ARRIVE_DISTANCE_PX).toBe(4);
+    it('Given ARRIVAL_PX, Then the arrival tolerance is 4 px', () => {
+      expect(ARRIVAL_PX).toBe(4);
     });
   });
 });
