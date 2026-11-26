@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { assetSchema, type AssetEntry } from '@game/assets/manifest';
 import { ART_SOURCES, type ArtSource } from '../src/art/sources';
+import { BOY_SHEET_SOURCE } from '../src/art/boy';
 import { generateAssets, mergeManifest } from '../src/lib/generateAssets';
+import { PALETTE } from '../src/lib/palette';
 import { readPngSize } from '../src/lib/pngEncode';
 
 const solidGrid = (width: number, height: number, idx: number): number[][] =>
@@ -64,6 +66,25 @@ describe('generateAssets', () => {
       const ids = ART_SOURCES.map((source) => source.id);
       expect(new Set(ids).size).toBe(ids.length);
     });
+  });
+});
+
+describe('boy sheet PNG size', () => {
+  // Given the shipped art sources and palette, When generateAssets emits the boy sheet file,
+  // Then its PNG header is 13 frames wide and one frame tall.
+  it('emits a boy sheet PNG whose width is 13 frame widths and whose height is one frame height', () => {
+    const result = generateAssets(ART_SOURCES, PALETTE);
+    const sheetFile = result.files.find((file) => file.path === BOY_SHEET_SOURCE.path);
+
+    expect(sheetFile, 'boy sheet file in result.files').toBeDefined();
+
+    const frame = BOY_SHEET_SOURCE.frames[0];
+    const frameWidth = frame[0].length;
+    const frameHeight = frame.length;
+    const size = readPngSize(sheetFile!.bytes);
+
+    expect(size.width, 'boy sheet PNG width').toBe(13 * frameWidth);
+    expect(size.height, 'boy sheet PNG height').toBe(frameHeight);
   });
 });
 
