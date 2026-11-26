@@ -1,6 +1,9 @@
 import type { GameState } from '../state/types';
 
 export function addItem(state: GameState, item: string): GameState {
+  if (isInventoryFull(state)) {
+    return state;
+  }
   if (state.inventory.includes(item)) {
     return state;
   }
