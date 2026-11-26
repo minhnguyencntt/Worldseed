@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
 import { buildInventorySlots } from '../lib/storyPanelData';
@@ -26,6 +27,7 @@ function storyPanelThemeStyles() {
 }
 
 export function StoryPanel() {
+  const [expanded, setExpanded] = useState(true);
   const state = useGameStore((s) => s.state);
   if (state === null) return null;
   const node = getActiveNode(state, scene);
@@ -40,6 +42,11 @@ export function StoryPanel() {
       className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto"
       style={theme.panel}
     >
+      <div data-testid='story-panel-header'>
+        <button type='button' aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
+          {expanded ? 'Collapse' : 'Expand'}
+        </button>
+      </div>
       <h1>{sceneTitle}</h1>
       {node && (
         <section className="dialogue sf-frame-parchment" aria-label="Dialogue">
