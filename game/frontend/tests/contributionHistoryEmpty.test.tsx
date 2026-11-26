@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listMine, submitContribution } from '../src/api/client';
 import { ContributionSheet } from '../src/components/ContributionSheet';
-import { contributionFixture } from './fixtures/api';
+import { useUiStore } from '../src/store/uiStore';
+import { contributionFixture, roundFixture } from './fixtures/api';
 
 vi.mock('../src/api/client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/api/client')>();
@@ -94,5 +95,28 @@ describe('history empty state', () => {
 
     expect(await screen.findByTestId('contribution-history-empty')).toBeTruthy();
     expect(screen.queryByTestId('contribution-history-loading')).toBeNull();
+  });
+});
+
+describe('contribution history empty', () => {
+  // Given the player has no suggestions this round, the sheet shows HISTORY_EMPTY and no rows.
+  beforeEach(() => {
+    listMineMock.mockReset();
+    useUiStore.setState({ modal: 'contribution', round: roundFixture });
+  });
+
+  afterEach(() => {
+    cleanup();
+    useUiStore.setState({ modal: null, round: undefined });
+  });
+
+  it('shows HISTORY_EMPTY and no listitem rows when listMine resolves an empty array', async () => {
+    listMineMock.mockResolvedValue([]);
+
+    render(<ContributionSheet open onClose={vi.fn()} roundId={roundFixture.id} />);
+
+    await waitFor(() => expect(listMineMock).toHaveBeenCalledWith(roundFixture.id));
+    expect(await screen.findByText(HISTORY_EMPTY)).toBeTruthy();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 });
