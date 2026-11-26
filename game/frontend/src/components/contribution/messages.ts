@@ -8,7 +8,7 @@ export interface Entry {
   state: EntryState;
 }
 
-export type HistoryStatus = 'loading' | 'ready' | 'error';
+export type HistoryStatus = 'loading' | 'list' | 'empty' | 'error';
 export const HISTORY_LOADING = 'Loading your suggestions…';
 export const HISTORY_ERROR = 'Could not load your suggestions';
 export const HISTORY_EMPTY = 'No suggestions yet this round';

@@ -1,51 +1,68 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
 import { listMine } from '../../api/client';
 import type { Entry, HistoryStatus } from './messages';
 
-export function useContributionHistory(open: boolean, roundId: string) {
-  const [entries, setEntries] = useState<Entry[]>([]);
+interface HistoryState {
+  status: HistoryStatus;
+  entries: Entry[];
+}
+
+export function useContributionHistory(open: boolean, roundId: string | null) {
+  // Status and entries live in one state value so they always change together.
+  const [state, setState] = useState<HistoryState>({ status: 'loading', entries: [] });
   const [reloadKey, setReloadKey] = useState(0);
-  const [historyStatus, setHistoryStatus] = useState<HistoryStatus>('loading');
   // The round id whose history was requested. A ref survives StrictMode's second
   // effect run, so the request is issued once per round id.
   const requestedFor = useRef<string | null>(null);
 
   // Load the player's existing suggestions for this round when the sheet opens.
   useEffect(() => {
-    if (!open || roundId === '') {
-      if (roundId === '') requestedFor.current = null;
+    if (!open) return;
+    if (!roundId) {
+      requestedFor.current = null;
+      setState({ status: 'empty', entries: [] });
       return;
     }
     if (requestedFor.current === roundId) return;
     requestedFor.current = roundId;
-    setHistoryStatus('loading');
+    setState((s) => ({ ...s, status: 'loading' }));
     listMine(roundId).then(
       (list) => {
         // Ignore a late result for a round that is no longer the requested one.
         if (requestedFor.current !== roundId) return;
         // Merge rather than overwrite: entries sent or still sending while the
         // history request was in flight must survive the response.
-        setEntries((prev) => {
-          const known = new Set(prev.map((e) => e.prompt));
+        setState((s) => {
+          const known = new Set(s.entries.map((e) => e.prompt));
           const history = list
             .filter((c) => !known.has(c.prompt))
             .map((c, i) => ({ key: -(i + 1), prompt: c.prompt, state: 'sent' as const }));
-          return [...history, ...prev];
+          return {
+            status: list.length > 0 ? 'list' : 'empty',
+            entries: [...history, ...s.entries],
+          };
         });
-        setHistoryStatus('ready');
       },
       () => {
         if (requestedFor.current !== roundId) return;
         // History is best-effort; the sheet still works without it.
-        setHistoryStatus('error');
+        setState((s) => ({ ...s, status: 'error' }));
       },
     );
   }, [open, roundId, reloadKey]);
 
+  // Same signature as the React setter it replaces: accepts a value or an updater.
+  const setEntries = useCallback((action: SetStateAction<Entry[]>) => {
+    setState((s) => {
+      const next = typeof action === 'function' ? action(s.entries) : action;
+      return { status: next.length > 0 ? 'list' : 'empty', entries: next };
+    });
+  }, []);
+
   return {
-    entries,
+    entries: state.entries,
     setEntries,
-    historyStatus,
+    historyStatus: state.status,
     retry: () => {
       // Clear the guard so the effect re-issues the request for the same round.
       requestedFor.current = null;

@@ -15,7 +15,7 @@ export function HistoryList({ historyStatus, entries, onRetry }: HistoryListProp
       {historyStatus === 'error' && (
         <button type="button" onClick={onRetry}>Retry</button>
       )}
-      {historyStatus === 'ready' && entries.length === 0 && <p role="status" data-testid="contribution-history-empty">{HISTORY_EMPTY}</p>}
+      {historyStatus === 'empty' && entries.length === 0 &&<p role="status" data-testid="contribution-history-empty">{HISTORY_EMPTY}</p>}
 
       <ul aria-label="Your suggestions">
         {entries.map((entry) => (
