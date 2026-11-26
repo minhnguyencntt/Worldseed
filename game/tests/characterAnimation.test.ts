@@ -24,20 +24,31 @@ const rawScene = parse(readFileSync(scenePath, 'utf8')) as unknown;
 const boy = (sceneSchema.parse(rawScene).characters ?? [])[0] as CharacterSpec;
 
 describe('resolveCharacterAnimation and sceneSchema characters', () => {
-  it('walk: resolves the boy walk state to the boy-walk asset and walk animation', () => {
-    // Given the boy character from bedroom.yaml, whose walk asset is character:boy-walk
-    // When resolving the walk state against the real manifest
-    const ref = resolveCharacterAnimation(boy, 'walk', manifest);
-    // Then the walk reference points at character:boy-walk / walk
-    expect(ref).toEqual({ asset: 'character:boy-walk', animation: 'walk' });
+  it('walk: a walking boy facing left resolves to the walk-left animation name', () => {
+    // Given the boy walking with facing 'left'
+    // When resolving the animation name
+    const name = resolveCharacterAnimation({ walking: true, interacting: false }, 'left');
+    // Then the name is 'walk-left'
+    expect(name).toBe('walk-left');
   });
 
-  it('interact: resolves the boy interact state to the boy-interact asset and interact animation', () => {
-    // Given the boy character from bedroom.yaml
-    // When resolving the interact state against the real manifest
-    const ref = resolveCharacterAnimation(boy, 'interact', manifest);
-    // Then the interact reference points at character:boy-interact / interact
-    expect(ref).toEqual({ asset: 'character:boy-interact', animation: 'interact' });
+  it('interact: an interacting boy resolves to the interact animation name', () => {
+    // Given the boy interacting and not walking
+    // When resolving the animation name
+    const name = resolveCharacterAnimation({ walking: false, interacting: true }, 'right');
+    // Then the name is 'interact'
+    expect(name).toBe('interact');
+  });
+
+  it('maps walking and interacting to walk-left, walk-right, interact and idle', () => {
+    // Given walking with facing 'left', walking with facing 'right', interacting, interacting while walking, and neither
+    // When resolving the animation name for each state
+    // Then walk-left, walk-right, interact, interact (interact wins over walking) and idle are returned
+    expect(resolveCharacterAnimation({ walking: true, interacting: false }, 'left')).toBe('walk-left');
+    expect(resolveCharacterAnimation({ walking: true, interacting: false }, 'right')).toBe('walk-right');
+    expect(resolveCharacterAnimation({ walking: false, interacting: true }, 'left')).toBe('interact');
+    expect(resolveCharacterAnimation({ walking: true, interacting: true }, 'left')).toBe('interact');
+    expect(resolveCharacterAnimation({ walking: false, interacting: false }, 'right')).toBe('idle');
   });
 
   it('falls back to idle when the spec has no walk entry', () => {
