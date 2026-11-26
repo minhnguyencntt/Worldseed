@@ -117,3 +117,92 @@ describe('createCharacters on the boy sheet', () => {
     );
   });
 });
+
+// Boy sprite double for Characters.play: records play calls and any flipX write, with chainable setters.
+function setupBoySprite() {
+  const sprite = {
+    play: vi.fn(),
+    setFlipX: vi.fn(),
+    flipX: false,
+    once: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
+    removeAllListeners: vi.fn(),
+    destroy: vi.fn(),
+  } as Record<string, unknown> & { play: ReturnType<typeof vi.fn>; setFlipX: ReturnType<typeof vi.fn>; flipX: boolean };
+  for (const method of ['setOrigin', 'setScale', 'setDepth', 'setInteractive']) {
+    sprite[method] = vi.fn(() => sprite);
+  }
+  const anims = {
+    exists: vi.fn(() => false),
+    create: vi.fn(),
+    remove: vi.fn(),
+    generateFrameNumbers: vi.fn(() => []),
+  };
+  const scene = {
+    add: { sprite: vi.fn(() => sprite) },
+    anims,
+    textures: { exists: vi.fn((key: string) => key === BOY_SHEET), on: vi.fn(), off: vi.fn() },
+  };
+  const input = { bindCharacter: vi.fn() };
+  const characters = createCharacters(
+    scene as unknown as Phaser.Scene,
+    [boySpec],
+    manifest,
+    (id) => id,
+    input as unknown as InputLayer,
+  );
+  created.push(characters);
+  // Creation-time idle plays are cleared so each test sees only its own play() call.
+  sprite.play.mockClear();
+  sprite.setFlipX.mockClear();
+  return { sprite, characters };
+}
+
+describe('Characters.play on the boy sprite', () => {
+  describe('walk keys', () => {
+    it('plays walk-left on the boy sprite and leaves it unflipped', () => {
+      // Given the boy sprite is idling unflipped on character:boy-sheet
+      const { sprite, characters } = setupBoySprite();
+      // When play('walk-left') is requested
+      characters.play('boy', 'walk-left');
+      // Then sprite.play is called with 'walk-left' and no flip is written
+      expect(sprite.play).toHaveBeenCalledWith('walk-left', true);
+      expect(sprite.setFlipX).not.toHaveBeenCalled();
+      expect(sprite.flipX).toBe(false);
+    });
+
+    it('plays walk-right on the boy sprite and leaves it unflipped', () => {
+      // Given the boy sprite is idling unflipped on character:boy-sheet
+      const { sprite, characters } = setupBoySprite();
+      // When play('walk-right') is requested
+      characters.play('boy', 'walk-right');
+      // Then sprite.play is called with 'walk-right' and no flip is written
+      expect(sprite.play).toHaveBeenCalledWith('walk-right', true);
+      expect(sprite.setFlipX).not.toHaveBeenCalled();
+      expect(sprite.flipX).toBe(false);
+    });
+  });
+
+  describe('interact and idle keys', () => {
+    it('plays interact on the boy sprite with its own key', () => {
+      // Given the boy sprite is idling unflipped on character:boy-sheet
+      const { sprite, characters } = setupBoySprite();
+      // When play('interact') is requested
+      characters.play('boy', 'interact');
+      // Then sprite.play is called with 'interact' and no flip is written
+      expect(sprite.play).toHaveBeenCalledWith('interact', true);
+      expect(sprite.setFlipX).not.toHaveBeenCalled();
+    });
+
+    it('plays idle on the boy sprite with its own key', () => {
+      // Given the boy sprite is idling unflipped on character:boy-sheet
+      const { sprite, characters } = setupBoySprite();
+      // When play('idle') is requested
+      characters.play('boy', 'idle');
+      // Then sprite.play is called with 'idle' and no flip is written
+      expect(sprite.play).toHaveBeenCalledWith('idle', true);
+      expect(sprite.setFlipX).not.toHaveBeenCalled();
+    });
+  });
+});
