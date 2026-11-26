@@ -1,0 +1,501 @@
+{
+  "intent_id": "01M8BMJZEY2BYWRFWCQCCYDRDK",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BMMP0DAK70PKJVKB7FG4V2",
+      "kind": "intent",
+      "title": "SG-3.2 · Fit the Phaser scale to the canvas rectangle",
+      "body": "Context: SG-3.1 already computes the canvas rectangle. The Phaser config in config.ts does not yet fit the room to that rectangle. Desired behaviour: buildGameConfig sets the Phaser scale mode to FIT with centring, and computeZoom returns the largest zoom at which GAME_WIDTH by GAME_HEIGHT fits inside a given canvas rectangle. Why: the room stays fully visible in the space between the header and the story panel.\n\n## Acceptance criteria\n- buildGameConfig returns a config whose scale.mode is Phaser.Scale.FIT and whose scale.autoCenter is Phaser.Scale.CENTER_BOTH\n- computeZoom({ width, height }) returns Math.min(width / GAME_WIDTH, height / GAME_HEIGHT), with GAME_WIDTH and GAME_HEIGHT read from config.ts and not written as literals\n\n\n## Scope\n- In scope: game/frontend/src/phaser/config.ts: buildGameConfig scale block and computeZoom\n- In scope: New unit test files under game/frontend/tests/ for both criteria\n- Out of scope: canvasRect and the SG-3.1 rectangle code\n- Out of scope: PhaserHost container sizing and resize handling (SG-3.3)\n- Out of scope: Game rules in game/src, the backend and the save format\n- Out of scope: Story panel and overlay UI\n- Preserve: GAME_WIDTH and GAME_HEIGHT values\n- Preserve: The createGame(parent, scenes, zoom) seam\n- Preserve: Phaser pinned to ~3.90\n\n\n## Technical constraints\n- Do not change game rules in game/src, the backend or the save format\n- Keep Phaser pinned to ~3.90 (lib/phaserPin and tests/phaserVersionGuard.test.ts enforce it)\n- Tests are unit tests only; Phaser is mocked and nothing starts a game or a browser\n- No pre-existing failures are recorded in the brain for this scope\n\n\n## Dependencies\n- SG-3.1 · Compute the canvas rectangle from viewport, header height and panel placement (done)\n\n\n## Definition of done\n- Both acceptance criteria pass their unit tests\n- Evidence ticket records the passing test results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Phaser scales the room to fit the canvas rectangle, centred, and computeZoom gives the zoom for a canvas rectangle",
+      "description": "Context: SG-3.1 already computes the canvas rectangle. The Phaser config in config.ts does not yet fit the room to that rectangle. Desired behaviour: buildGameConfig sets the Phaser scale mode to FIT with centring, and computeZoom returns the largest zoom at which GAME_WIDTH by GAME_HEIGHT fits inside a given canvas rectangle. Why: the room stays fully visible in the space between the header and the story panel.",
+      "acceptance_criteria": [
+        "buildGameConfig returns a config whose scale.mode is Phaser.Scale.FIT and whose scale.autoCenter is Phaser.Scale.CENTER_BOTH",
+        "computeZoom({ width, height }) returns Math.min(width / GAME_WIDTH, height / GAME_HEIGHT), with GAME_WIDTH and GAME_HEIGHT read from config.ts and not written as literals"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/phaser/config.ts: buildGameConfig scale block and computeZoom",
+          "New unit test files under game/frontend/tests/ for both criteria"
+        ],
+        "out_of_scope": [
+          "canvasRect and the SG-3.1 rectangle code",
+          "PhaserHost container sizing and resize handling (SG-3.3)",
+          "Game rules in game/src, the backend and the save format",
+          "Story panel and overlay UI"
+        ],
+        "preserve": [
+          "GAME_WIDTH and GAME_HEIGHT values",
+          "The createGame(parent, scenes, zoom) seam",
+          "Phaser pinned to ~3.90"
+        ]
+      },
+      "technical_constraints": [
+        "Do not change game rules in game/src, the backend or the save format",
+        "Keep Phaser pinned to ~3.90 (lib/phaserPin and tests/phaserVersionGuard.test.ts enforce it)",
+        "Tests are unit tests only; Phaser is mocked and nothing starts a game or a browser",
+        "No pre-existing failures are recorded in the brain for this scope"
+      ],
+      "dependencies": [
+        "SG-3.1 · Compute the canvas rectangle from viewport, header height and panel placement (done)"
+      ],
+      "definition_of_done": [
+        "Both acceptance criteria pass their unit tests",
+        "Evidence ticket records the passing test results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-018.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BMC0A4JJXBCJGAHJ8VKMV1",
+      "links": [
+        "trace:01M8BMC0A4JJXBCJGAHJ8VKMV1",
+        "artifact:.ai-dlc/intent/INT-018.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-018.md",
+      "artifact_id": "INT-018"
+    },
+    {
+      "id": "01M8BMMP0DDHZT45NP0099H2BE",
+      "kind": "requirement",
+      "title": "REQ-SG3.2-1 · buildGameConfig sets the Phaser scale mode to FIT with centring",
+      "body": "Context: the Done-when criterion says buildGameConfig sets the scale mode to FIT with centring so GAME_WIDTH by GAME_HEIGHT fits inside the canvas rectangle. Desired behaviour: the config returned by buildGameConfig carries scale mode FIT, autoCenter CENTER_BOTH and the game size from GAME_WIDTH and GAME_HEIGHT. Why: Phaser then scales and centres the room in whatever canvas the host gives it.\n\n## Acceptance criteria\n- buildGameConfig(...).scale.mode equals Phaser.Scale.FIT\n- buildGameConfig(...).scale.autoCenter equals Phaser.Scale.CENTER_BOTH\n- buildGameConfig(...).scale.width equals GAME_WIDTH and scale.height equals GAME_HEIGHT\n\n\n## Scope\n- In scope: The scale block of buildGameConfig in config.ts\n- Out of scope: Other config keys, scenes and the zoom argument\n- Preserve: Every config key other than scale\n\n\n## Technical constraints\n- Phaser pinned to ~3.90\n\n\n## Dependencies\n- intent-sg3-2\n\n\n## Definition of done\n- Act and Verify units for this requirement are done and their tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The Phaser config fits the room to the canvas and centres it",
+      "description": "Context: the Done-when criterion says buildGameConfig sets the scale mode to FIT with centring so GAME_WIDTH by GAME_HEIGHT fits inside the canvas rectangle. Desired behaviour: the config returned by buildGameConfig carries scale mode FIT, autoCenter CENTER_BOTH and the game size from GAME_WIDTH and GAME_HEIGHT. Why: Phaser then scales and centres the room in whatever canvas the host gives it.",
+      "acceptance_criteria": [
+        "buildGameConfig(...).scale.mode equals Phaser.Scale.FIT",
+        "buildGameConfig(...).scale.autoCenter equals Phaser.Scale.CENTER_BOTH",
+        "buildGameConfig(...).scale.width equals GAME_WIDTH and scale.height equals GAME_HEIGHT"
+      ],
+      "scope": {
+        "in_scope": [
+          "The scale block of buildGameConfig in config.ts"
+        ],
+        "out_of_scope": [
+          "Other config keys, scenes and the zoom argument"
+        ],
+        "preserve": [
+          "Every config key other than scale"
+        ]
+      },
+      "technical_constraints": [
+        "Phaser pinned to ~3.90"
+      ],
+      "dependencies": [
+        "intent-sg3-2"
+      ],
+      "definition_of_done": [
+        "Act and Verify units for this requirement are done and their tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-029.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BMMP0DAK70PKJVKB7FG4V2",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8BMMP0DAK70PKJVKB7FG4V2",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-029.md"
+      ],
+      "depends_on": [
+        "01M8BMMP0DAK70PKJVKB7FG4V2"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-029.md",
+      "artifact_id": "REQ-029"
+    },
+    {
+      "id": "01M8BMMP0D81JWMXAJ171FW4A7",
+      "kind": "requirement",
+      "title": "REQ-SG3.2-2 · computeZoom returns the largest zoom at which GAME_WIDTH by GAME_HEIGHT fits a canvas rectangle",
+      "body": "Context: the Done-when criterion says computeZoom returns min(canvas width / GAME_WIDTH, canvas height / GAME_HEIGHT) for a given canvas rectangle. Desired behaviour: computeZoom accepts a { width, height } rectangle and returns the smaller of the two ratios. Why: the zoom then fits the whole room inside the rectangle on either axis.\n\n## Acceptance criteria\n- computeZoom({ width: GAME_WIDTH * 2, height: GAME_HEIGHT * 3 }) returns 2\n- computeZoom({ width: GAME_WIDTH * 3, height: GAME_HEIGHT / 2 }) returns 0.5\n- computeZoom reads GAME_WIDTH and GAME_HEIGHT from config.ts and returns Math.min of the two ratios\n\n\n## Scope\n- In scope: The computeZoom function in config.ts\n- Out of scope: canvasRect and the caller that sizes the container (SG-3.3)\n- Preserve: GAME_WIDTH and GAME_HEIGHT values\n\n\n## Technical constraints\n- Phaser pinned to ~3.90\n\n\n## Dependencies\n- intent-sg3-2\n\n\n## Definition of done\n- Act and Verify units for this requirement are done and their tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "computeZoom takes a canvas rectangle and returns the min of its width and height ratios",
+      "description": "Context: the Done-when criterion says computeZoom returns min(canvas width / GAME_WIDTH, canvas height / GAME_HEIGHT) for a given canvas rectangle. Desired behaviour: computeZoom accepts a { width, height } rectangle and returns the smaller of the two ratios. Why: the zoom then fits the whole room inside the rectangle on either axis.",
+      "acceptance_criteria": [
+        "computeZoom({ width: GAME_WIDTH * 2, height: GAME_HEIGHT * 3 }) returns 2",
+        "computeZoom({ width: GAME_WIDTH * 3, height: GAME_HEIGHT / 2 }) returns 0.5",
+        "computeZoom reads GAME_WIDTH and GAME_HEIGHT from config.ts and returns Math.min of the two ratios"
+      ],
+      "scope": {
+        "in_scope": [
+          "The computeZoom function in config.ts"
+        ],
+        "out_of_scope": [
+          "canvasRect and the caller that sizes the container (SG-3.3)"
+        ],
+        "preserve": [
+          "GAME_WIDTH and GAME_HEIGHT values"
+        ]
+      },
+      "technical_constraints": [
+        "Phaser pinned to ~3.90"
+      ],
+      "dependencies": [
+        "intent-sg3-2"
+      ],
+      "definition_of_done": [
+        "Act and Verify units for this requirement are done and their tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-030.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BMMP0DAK70PKJVKB7FG4V2",
+      "matched_feature_id": "01M8BMC0A5WZ5FM290WNBSQJ50",
+      "links": [
+        "parent:01M8BMMP0DAK70PKJVKB7FG4V2",
+        "trace:01M8BMC0A5WZ5FM290WNBSQJ50",
+        "artifact:.ai-dlc/requirements/REQ-030.md"
+      ],
+      "depends_on": [
+        "01M8BMMP0DAK70PKJVKB7FG4V2"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-030.md",
+      "artifact_id": "REQ-030"
+    },
+    {
+      "id": "01M8BMMP0DD0KAXCS99YQEYM9C",
+      "kind": "unit",
+      "title": "Act: buildGameConfig sets scale mode FIT with CENTER_BOTH centring",
+      "body": "Acceptance criterion delivered: REQ-SG3.2-1, buildGameConfig sets scale mode FIT with centring. Why the current code does not meet it yet: the Done-when criterion is not met by the current config.ts, which this intent asks to change. Change only the scale block of buildGameConfig.\n\n## Acceptance criteria\n- buildGameConfig(...).scale.mode equals Phaser.Scale.FIT\n- buildGameConfig(...).scale.autoCenter equals Phaser.Scale.CENTER_BOTH\n\n\n## Scope\n- In scope: scale block of buildGameConfig in game/frontend/src/phaser/config.ts\n- Out of scope: computeZoom\n- Out of scope: Other config keys\n- Out of scope: Scenes\n- Preserve: Every other config key\n\n\n## Technical constraints\n- Phaser pinned to ~3.90\n- Do not change game rules, backend or save format\n- Code path: `game/frontend/src/phaser/config.ts`\n\n\n## Dependencies\n- req-sg3-2-1\n\n\n## Definition of done\n- buildGameConfig scale block matches the steps\n- Verify unit for this Act is written first and passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Change the scale block in buildGameConfig to FIT with centring at GAME_WIDTH by GAME_HEIGHT",
+      "description": "Acceptance criterion delivered: REQ-SG3.2-1, buildGameConfig sets scale mode FIT with centring. Why the current code does not meet it yet: the Done-when criterion is not met by the current config.ts, which this intent asks to change. Change only the scale block of buildGameConfig.",
+      "acceptance_criteria": [
+        "buildGameConfig(...).scale.mode equals Phaser.Scale.FIT",
+        "buildGameConfig(...).scale.autoCenter equals Phaser.Scale.CENTER_BOTH"
+      ],
+      "scope": {
+        "in_scope": [
+          "scale block of buildGameConfig in game/frontend/src/phaser/config.ts"
+        ],
+        "out_of_scope": [
+          "computeZoom",
+          "Other config keys",
+          "Scenes"
+        ],
+        "preserve": [
+          "Every other config key"
+        ]
+      },
+      "technical_constraints": [
+        "Phaser pinned to ~3.90",
+        "Do not change game rules, backend or save format",
+        "Code path: `game/frontend/src/phaser/config.ts`"
+      ],
+      "dependencies": [
+        "req-sg3-2-1"
+      ],
+      "definition_of_done": [
+        "buildGameConfig scale block matches the steps",
+        "Verify unit for this Act is written first and passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-058.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BMMP0DDHZT45NP0099H2BE",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BMMP0DDHZT45NP0099H2BE",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-058.md"
+      ],
+      "depends_on": [
+        "01M8BMMP0DDHZT45NP0099H2BE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-058.md",
+      "artifact_id": "UNIT-058",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/config.ts",
+          "symbol": "buildGameConfig",
+          "lines": "L11",
+          "action": "In the object buildGameConfig returns, replace the scale block so it sets mode to Phaser.Scale.FIT, autoCenter to Phaser.Scale.CENTER_BOTH, width to GAME_WIDTH and height to GAME_HEIGHT. Remove any other scale mode value such as NONE or RESIZE. Keep every other key unchanged.",
+          "code": "before -> after: scale: { mode: <existing>, ... } -> scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: GAME_WIDTH, height: GAME_HEIGHT }",
+          "expected": "buildGameConfig(...).scale.mode is Phaser.Scale.FIT and scale.autoCenter is Phaser.Scale.CENTER_BOTH"
+        }
+      ]
+    },
+    {
+      "id": "01M8BMMP0DC46PT7T0NHC54PZH",
+      "kind": "unit",
+      "title": "Act: computeZoom returns the min of the canvas width and height ratios",
+      "body": "Acceptance criterion delivered: REQ-SG3.2-2, computeZoom returns min(canvas width / GAME_WIDTH, canvas height / GAME_HEIGHT). Why the current code does not meet it yet: the Done-when criterion is not met by the current computeZoom, which this intent asks to change. Change only computeZoom.\n\n## Acceptance criteria\n- computeZoom({ width, height }) returns Math.min(width / GAME_WIDTH, height / GAME_HEIGHT)\n- GAME_WIDTH and GAME_HEIGHT come from config.ts constants\n\n\n## Scope\n- In scope: computeZoom in game/frontend/src/phaser/config.ts\n- Out of scope: buildGameConfig scale block\n- Out of scope: canvasRect\n- Out of scope: PhaserHost\n- Preserve: GAME_WIDTH and GAME_HEIGHT values\n\n\n## Technical constraints\n- Phaser pinned to ~3.90\n- If another file calls computeZoom with a different argument shape, report it and do not edit that file under this ticket\n- Code path: `game/frontend/src/phaser/config.ts`\n\n\n## Dependencies\n- req-sg3-2-2\n\n\n## Definition of done\n- computeZoom matches the steps\n- Verify unit for this Act is written first and passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make computeZoom take a canvas rectangle and return Math.min of its width and height ratios",
+      "description": "Acceptance criterion delivered: REQ-SG3.2-2, computeZoom returns min(canvas width / GAME_WIDTH, canvas height / GAME_HEIGHT). Why the current code does not meet it yet: the Done-when criterion is not met by the current computeZoom, which this intent asks to change. Change only computeZoom.",
+      "acceptance_criteria": [
+        "computeZoom({ width, height }) returns Math.min(width / GAME_WIDTH, height / GAME_HEIGHT)",
+        "GAME_WIDTH and GAME_HEIGHT come from config.ts constants"
+      ],
+      "scope": {
+        "in_scope": [
+          "computeZoom in game/frontend/src/phaser/config.ts"
+        ],
+        "out_of_scope": [
+          "buildGameConfig scale block",
+          "canvasRect",
+          "PhaserHost"
+        ],
+        "preserve": [
+          "GAME_WIDTH and GAME_HEIGHT values"
+        ]
+      },
+      "technical_constraints": [
+        "Phaser pinned to ~3.90",
+        "If another file calls computeZoom with a different argument shape, report it and do not edit that file under this ticket",
+        "Code path: `game/frontend/src/phaser/config.ts`"
+      ],
+      "dependencies": [
+        "req-sg3-2-2"
+      ],
+      "definition_of_done": [
+        "computeZoom matches the steps",
+        "Verify unit for this Act is written first and passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-059.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BMMP0D81JWMXAJ171FW4A7",
+      "matched_feature_id": "01M8BMC0A5H48EN04NB26MA6SV",
+      "links": [
+        "parent:01M8BMMP0D81JWMXAJ171FW4A7",
+        "trace:01M8BMC0A5H48EN04NB26MA6SV",
+        "artifact:.ai-dlc/units/UNIT-059.md"
+      ],
+      "depends_on": [
+        "01M8BMMP0D81JWMXAJ171FW4A7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-059.md",
+      "artifact_id": "UNIT-059",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/config.ts",
+          "symbol": "computeZoom",
+          "lines": "L6",
+          "action": "Change computeZoom to take one canvas rectangle parameter of type { width: number; height: number } and return the smaller of rect.width / GAME_WIDTH and rect.height / GAME_HEIGHT. Replace the existing computation entirely.",
+          "code": "before -> after: export function computeZoom(...) { ... } -> export function computeZoom(rect: { width: number; height: number }): number { return Math.min(rect.width / GAME_WIDTH, rect.height / GAME_HEIGHT) }",
+          "expected": "computeZoom({ width: GAME_WIDTH * 2, height: GAME_HEIGHT * 3 }) returns 2"
+        }
+      ]
+    },
+    {
+      "id": "01M8BMMP0DSZ4YFF3AYQ1GPNGZ",
+      "kind": "unit",
+      "title": "Verify: buildGameConfig scale is FIT with CENTER_BOTH centring",
+      "body": "Spec: REQ-SG3.2-1 and the intent criterion that buildGameConfig sets FIT with centring. Write the test first from the spec. Phaser is mocked, so the test runs without a browser or a game instance.\n\n## Acceptance criteria\n- The test asserts scale.mode equals Phaser.Scale.FIT\n- The test asserts scale.autoCenter equals Phaser.Scale.CENTER_BOTH\n- The test asserts scale.width equals GAME_WIDTH and scale.height equals GAME_HEIGHT\n\n\n## Scope\n- In scope: New test file game/frontend/tests/buildGameConfigScale.test.ts\n- Out of scope: Any change to product code\n- Out of scope: Starting Phaser, a browser or a server\n- Preserve: Existing tests in game/frontend/tests/\n\n\n## Technical constraints\n- Unit tests only; mock phaser\n- Phaser pinned to ~3.90\n\n\n## Dependencies\n- act-sg3-2-1\n\n\n## Definition of done\n- The test file passes with the command in the steps\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test asserts buildGameConfig scale mode, centring and game size",
+      "description": "Spec: REQ-SG3.2-1 and the intent criterion that buildGameConfig sets FIT with centring. Write the test first from the spec. Phaser is mocked, so the test runs without a browser or a game instance.",
+      "acceptance_criteria": [
+        "The test asserts scale.mode equals Phaser.Scale.FIT",
+        "The test asserts scale.autoCenter equals Phaser.Scale.CENTER_BOTH",
+        "The test asserts scale.width equals GAME_WIDTH and scale.height equals GAME_HEIGHT"
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/frontend/tests/buildGameConfigScale.test.ts"
+        ],
+        "out_of_scope": [
+          "Any change to product code",
+          "Starting Phaser, a browser or a server"
+        ],
+        "preserve": [
+          "Existing tests in game/frontend/tests/"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; mock phaser",
+        "Phaser pinned to ~3.90"
+      ],
+      "dependencies": [
+        "act-sg3-2-1"
+      ],
+      "definition_of_done": [
+        "The test file passes with the command in the steps",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-060.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BMMP0DD0KAXCS99YQEYM9C",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BMMP0DD0KAXCS99YQEYM9C",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-060.md"
+      ],
+      "depends_on": [
+        "01M8BMMP0DD0KAXCS99YQEYM9C"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-060.md",
+      "artifact_id": "UNIT-060",
+      "steps": [
+        {
+          "file": "game/frontend/tests/buildGameConfigScale.test.ts",
+          "symbol": "new: buildGameConfig scale FIT tests",
+          "lines": "new",
+          "action": "Create the test file. Mock the phaser module so that Scale.FIT is 'FIT' and Scale.CENTER_BOTH is 'CENTER_BOTH', using the same import form config.ts uses. Import buildGameConfig and GAME_WIDTH, GAME_HEIGHT from '../src/phaser/config'. Call buildGameConfig with the same arguments createGame passes it. Add one test that asserts scale.mode, scale.autoCenter, scale.width and scale.height as listed in the acceptance criteria.",
+          "code": "vi.mock('phaser', () => ({ default: { Scale: { FIT: 'FIT', CENTER_BOTH: 'CENTER_BOTH' } } }))\nit('buildGameConfig sets FIT with centring', () => { const config = buildGameConfig(/* createGame arguments */); expect(config.scale.mode).toBe('FIT'); expect(config.scale.autoCenter).toBe('CENTER_BOTH'); expect(config.scale.width).toBe(GAME_WIDTH); expect(config.scale.height).toBe(GAME_HEIGHT) })",
+          "command": "cd game/frontend && npx vitest run tests/buildGameConfigScale.test.ts",
+          "expected": "One test passes: buildGameConfig sets FIT with centring"
+        }
+      ]
+    },
+    {
+      "id": "01M8BMMP0D4DDGFSNX8XVFBNXS",
+      "kind": "unit",
+      "title": "Verify: computeZoom returns min of width and height ratios for a canvas rectangle",
+      "body": "Spec: REQ-SG3.2-2 and the intent criterion that computeZoom returns min(canvas width / GAME_WIDTH, canvas height / GAME_HEIGHT). Write the test first from the spec. Phaser is mocked so the test runs without a browser.\n\n## Acceptance criteria\n- computeZoom({ width: GAME_WIDTH * 2, height: GAME_HEIGHT * 3 }) returns 2\n- computeZoom({ width: GAME_WIDTH * 3, height: GAME_HEIGHT / 2 }) returns 0.5\n\n\n## Scope\n- In scope: New test file game/frontend/tests/computeZoomRect.test.ts\n- Out of scope: Any change to product code\n- Out of scope: Starting Phaser, a browser or a server\n- Preserve: Existing computeZoom tests in game/frontend/tests/\n\n\n## Technical constraints\n- Unit tests only; mock phaser\n- Phaser pinned to ~3.90\n\n\n## Dependencies\n- act-sg3-2-2\n\n\n## Definition of done\n- The test file passes with the command in the steps\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test asserts computeZoom returns the smaller ratio for a canvas rectangle",
+      "description": "Spec: REQ-SG3.2-2 and the intent criterion that computeZoom returns min(canvas width / GAME_WIDTH, canvas height / GAME_HEIGHT). Write the test first from the spec. Phaser is mocked so the test runs without a browser.",
+      "acceptance_criteria": [
+        "computeZoom({ width: GAME_WIDTH * 2, height: GAME_HEIGHT * 3 }) returns 2",
+        "computeZoom({ width: GAME_WIDTH * 3, height: GAME_HEIGHT / 2 }) returns 0.5"
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/frontend/tests/computeZoomRect.test.ts"
+        ],
+        "out_of_scope": [
+          "Any change to product code",
+          "Starting Phaser, a browser or a server"
+        ],
+        "preserve": [
+          "Existing computeZoom tests in game/frontend/tests/"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; mock phaser",
+        "Phaser pinned to ~3.90"
+      ],
+      "dependencies": [
+        "act-sg3-2-2"
+      ],
+      "definition_of_done": [
+        "The test file passes with the command in the steps",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-061.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BMMP0DC46PT7T0NHC54PZH",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BMMP0DC46PT7T0NHC54PZH",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-061.md"
+      ],
+      "depends_on": [
+        "01M8BMMP0DC46PT7T0NHC54PZH"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-061.md",
+      "artifact_id": "UNIT-061",
+      "steps": [
+        {
+          "file": "game/frontend/tests/computeZoomRect.test.ts",
+          "symbol": "new: computeZoom canvas rectangle tests",
+          "lines": "new",
+          "action": "Create the test file. Mock the phaser module as in verify-sg3-2-1 so config.ts loads without a browser. Import computeZoom, GAME_WIDTH and GAME_HEIGHT from '../src/phaser/config'. Add one test with the two rectangles from the acceptance criteria: a width-limited case where width ratio 2 is the smaller ratio, and a height-limited case where width ratio 3 is larger than height ratio 0.5, so the result is 0.5. Assert the returned value for each.",
+          "code": "it('computeZoom returns the min ratio', () => { expect(computeZoom({ width: GAME_WIDTH * 2, height: GAME_HEIGHT * 3 })).toBe(2); expect(computeZoom({ width: GAME_WIDTH * 3, height: GAME_HEIGHT / 2 })).toBe(0.5) })",
+          "command": "cd game/frontend && npx vitest run tests/computeZoomRect.test.ts",
+          "expected": "One test passes: computeZoom returns the min ratio"
+        }
+      ]
+    },
+    {
+      "id": "01M8BMMP0DDQMY27M3XH1J00D1",
+      "kind": "evidence",
+      "title": "Evidence: buildGameConfig FIT scale and computeZoom canvas-rectangle zoom pass unit tests",
+      "body": "Devion collects this evidence from the Verify units' test results. It records that buildGameConfig sets FIT with centring and that computeZoom returns the min of the canvas width and height ratios.\n\n## Acceptance criteria\n- Verify unit for buildGameConfig FIT scale passes\n- Verify unit for computeZoom min ratio passes\n\n\n## Scope\n- In scope: Test results of verify-sg3-2-1 and verify-sg3-2-2\n- Out of scope: Re-running tests\n- Out of scope: Writing reports\n\n\n## Dependencies\n- verify-sg3-2-1\n- verify-sg3-2-2\n\n\n## Definition of done\n- Both Verify units are recorded as passed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the passing unit test results for both SG-3.2 criteria",
+      "description": "Devion collects this evidence from the Verify units' test results. It records that buildGameConfig sets FIT with centring and that computeZoom returns the min of the canvas width and height ratios.",
+      "acceptance_criteria": [
+        "Verify unit for buildGameConfig FIT scale passes",
+        "Verify unit for computeZoom min ratio passes"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of verify-sg3-2-1 and verify-sg3-2-2"
+        ],
+        "out_of_scope": [
+          "Re-running tests",
+          "Writing reports"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "verify-sg3-2-1",
+        "verify-sg3-2-2"
+      ],
+      "definition_of_done": [
+        "Both Verify units are recorded as passed",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-019.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BMMP0DSZ4YFF3AYQ1GPNGZ",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BMMP0DSZ4YFF3AYQ1GPNGZ",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-019.md"
+      ],
+      "depends_on": [
+        "01M8BMMP0DSZ4YFF3AYQ1GPNGZ",
+        "01M8BMMP0D4DDGFSNX8XVFBNXS"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-019.md",
+      "artifact_id": "EVD-019"
+    }
+  ],
+  "created_at": "2026-11-26T09:57:57.924981+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
