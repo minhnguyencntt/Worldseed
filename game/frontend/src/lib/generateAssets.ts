@@ -1,5 +1,5 @@
 import { parseAsset, type AssetEntry } from '@game/assets/manifest';
-import { BOY_SHEET_SOURCE } from '../art/boy';
+import { BOY_SHEET_LAYOUT, BOY_SHEET_SOURCE } from '../art/boy';
 import type { ArtSource } from '../art/sources';
 import type { Grid } from '../art/types';
 import { encodePng } from './pngEncode';
@@ -7,7 +7,7 @@ import { gridToRgba } from './gridToRgba';
 import { PALETTE } from './palette';
 import { buildSpriteSheet } from './spriteSheet';
 
-const BOY_SHEET_PNG = 'characters/boy-sheet.png';
+const BOY_SHEET_PNG = 'worlds/the-boys-room/characters/boy-sheet.png';
 
 // Walk frames are 32×32 and idle/interact frames are 32×48. Pad to one cell so
 // buildSpriteSheet, which requires equal frame sizes, can pack the combined sheet.
@@ -27,6 +27,13 @@ function normalizeFrames(frames: readonly Grid[]): readonly Grid[] {
 
 function renderFrames(frames: readonly Grid[], palette: readonly string[]) {
   return buildSpriteSheet(normalizeFrames(frames).map((grid) => gridToRgba(grid, palette)));
+}
+
+// AnimationDef.frames is a non-empty tuple; a layout range must not be empty.
+function clipFrames(indices: readonly number[]): [number, ...number[]] {
+  const [first, ...rest] = indices;
+  if (first === undefined) throw new Error('boy sheet animation has no frames');
+  return [first, ...rest];
 }
 
 export type ManifestEntry = AssetEntry;
@@ -79,10 +86,10 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
             frameCount: sheet.frameCount,
           },
           animations: {
-            'walk-left': { frames: [0, 1, 2, 3], frameRate: 10, repeat: -1 },
-            'walk-right': { frames: [4, 5, 6, 7], frameRate: 10, repeat: -1 },
-            idle: { frames: [8, 9], frameRate: 4, repeat: -1 },
-            interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
+            'walk-left': { frames: clipFrames(BOY_SHEET_LAYOUT['walk-left']), frameRate: 10, repeat: -1 },
+            'walk-right': { frames: clipFrames(BOY_SHEET_LAYOUT['walk-right']), frameRate: 10, repeat: -1 },
+            idle: { frames: clipFrames(BOY_SHEET_LAYOUT.idle), frameRate: 4, repeat: -1 },
+            interact: { frames: clipFrames(BOY_SHEET_LAYOUT.interact), frameRate: 8, repeat: 0 },
           },
           ...(source.origin ? { origin: source.origin } : {}),
         }),
