@@ -1,0 +1,369 @@
+{
+  "intent_id": "01M8BNZ76TMKB6089BPGH6ZXZH",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BP1FGW9HT4F4S5T9W0DAQV",
+      "kind": "intent",
+      "title": "SG-5.2 · Build the event log tab from history entries",
+      "body": "Outcome lock for SG-5.2: the event log tab lists the game history entries in their stored order. This is part of SG-5, which moves the inventory and event log into tabs beside the room. This step only builds the tab component. Mounting it, adding the tab control and removing the log from StoryPanel belong to SG-5.3.\n\n## Acceptance criteria\n- Given history entries [a, b, c] in game state, when the event log tab renders them, then its list items read a, b, c in that order.\n- Given history containing a repeated entry [a, b, a], when the event log tab renders, then its items read a, b, a in stored order with no removal and no sorting.\n- Given an empty history, when the event log tab renders, then it renders no list items.\n\n\n## Scope\n- In scope: EventLogTab component in game/frontend/src/components/\n- In scope: Unit tests for EventLogTab in game/frontend/tests/\n- Out of scope: Mounting the tab in GameLayout or GameScreen (SG-5.3)\n- Out of scope: Tab control between Inventory and Log (SG-5.3)\n- Out of scope: Removing the event log from StoryPanel (SG-5.3)\n- Out of scope: Any change in game/src, the backend or the save format\n- Preserve: GameState.history data and the save format\n- Preserve: StoryPanel behaviour in this step\n- Preserve: InventoryTab from SG-5.1\n\n\n## Technical constraints\n- Every UI text has WCAG AA contrast of at least 4.5:1 against its background (hard constraint)\n- Text and background colours come from the shared theme tokens in game/frontend/src/lib/tokens.ts (hard constraint)\n- A unit test checks the contrast of every token pair the UI uses (hard constraint)\n- Do not change the game rules in game/src, the backend or the save format (hard constraint)\n- Keep React, Zustand and Phaser; keep the fonts Press Start 2P and VT323 (hard constraint)\n- Tests are unit tests only (hard constraint)\n- Known pre-existing failures: none named in the focus. The Gaps listed in the brain are backend and config issues and are out of scope; Act and Verify ignore them.\n\n\n## Dependencies\n- SG-5.1 InventoryTab pattern (done)\n- SG-1.1 theme pairs in game/frontend/src/lib/tokens.ts (done)\n\n\n## Definition of done\n- EventLogTab lists history entries in stored order, verified by unit tests\n- Text and background pair of EventLogTab is in the theme pair list and passes 4.5:1\n- Evidence ticket is linked to the Verify unit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Build the event log tab from history entries",
+      "description": "Outcome lock for SG-5.2: the event log tab lists the game history entries in their stored order. This is part of SG-5, which moves the inventory and event log into tabs beside the room. This step only builds the tab component. Mounting it, adding the tab control and removing the log from StoryPanel belong to SG-5.3.",
+      "acceptance_criteria": [
+        "Given history entries [a, b, c] in game state, when the event log tab renders them, then its list items read a, b, c in that order.",
+        "Given history containing a repeated entry [a, b, a], when the event log tab renders, then its items read a, b, a in stored order with no removal and no sorting.",
+        "Given an empty history, when the event log tab renders, then it renders no list items."
+      ],
+      "scope": {
+        "in_scope": [
+          "EventLogTab component in game/frontend/src/components/",
+          "Unit tests for EventLogTab in game/frontend/tests/"
+        ],
+        "out_of_scope": [
+          "Mounting the tab in GameLayout or GameScreen (SG-5.3)",
+          "Tab control between Inventory and Log (SG-5.3)",
+          "Removing the event log from StoryPanel (SG-5.3)",
+          "Any change in game/src, the backend or the save format"
+        ],
+        "preserve": [
+          "GameState.history data and the save format",
+          "StoryPanel behaviour in this step",
+          "InventoryTab from SG-5.1"
+        ]
+      },
+      "technical_constraints": [
+        "Every UI text has WCAG AA contrast of at least 4.5:1 against its background (hard constraint)",
+        "Text and background colours come from the shared theme tokens in game/frontend/src/lib/tokens.ts (hard constraint)",
+        "A unit test checks the contrast of every token pair the UI uses (hard constraint)",
+        "Do not change the game rules in game/src, the backend or the save format (hard constraint)",
+        "Keep React, Zustand and Phaser; keep the fonts Press Start 2P and VT323 (hard constraint)",
+        "Tests are unit tests only (hard constraint)",
+        "Known pre-existing failures: none named in the focus. The Gaps listed in the brain are backend and config issues and are out of scope; Act and Verify ignore them."
+      ],
+      "dependencies": [
+        "SG-5.1 InventoryTab pattern (done)",
+        "SG-1.1 theme pairs in game/frontend/src/lib/tokens.ts (done)"
+      ],
+      "definition_of_done": [
+        "EventLogTab lists history entries in stored order, verified by unit tests",
+        "Text and background pair of EventLogTab is in the theme pair list and passes 4.5:1",
+        "Evidence ticket is linked to the Verify unit",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-025.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BMC0A4JJXBCJGAHJ8VKMV1",
+      "links": [
+        "trace:01M8BMC0A4JJXBCJGAHJ8VKMV1",
+        "artifact:.ai-dlc/intent/INT-025.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-025.md",
+      "artifact_id": "INT-025"
+    },
+    {
+      "id": "01M8BP1FGWVHVRDC70RJS6E40T",
+      "kind": "requirement",
+      "title": "REQ-SG5.2-1 · The event log tab lists history entries in their stored order",
+      "body": "Context: SG-5 needs a log tab that holds the game history. Desired behaviour: EventLogTab takes the history entries as a prop and renders one list item per entry, in array order. Expected result: the tab shows the same sequence as GameState.history, with no sorting, filtering or reversing. Why: the player reads what happened in the order it happened.\n\n## Acceptance criteria\n- Given entries [first, second, third], when EventLogTab renders, then its list items read first, second, third in that order.\n- Given entries [a, b, a], when EventLogTab renders, then its list items read a, b, a with no entry removed or merged.\n- Given entries [], when EventLogTab renders, then it renders no list item.\n- Given the EventLogTab text colour and background, when a unit test reads their token values, then the pair is in the theme pair list and has a contrast ratio of at least 4.5:1.\n\n\n## Scope\n- In scope: EventLogTab component with an entries prop\n- Out of scope: Mounting, tab control, StoryPanel changes, game/src changes\n- Preserve: history order as stored in GameState\n\n\n## Technical constraints\n- Text and background colours come from shared theme tokens (hard constraint)\n- Contrast at least 4.5:1 for every UI text (hard constraint)\n- Unit tests only (hard constraint)\n\n\n## Dependencies\n- INT-SG5.2\n\n\n## Definition of done\n- All three ordering cases pass as unit tests\n- Contrast case passes as a unit test\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The event log tab lists history entries in their stored order",
+      "description": "Context: SG-5 needs a log tab that holds the game history. Desired behaviour: EventLogTab takes the history entries as a prop and renders one list item per entry, in array order. Expected result: the tab shows the same sequence as GameState.history, with no sorting, filtering or reversing. Why: the player reads what happened in the order it happened.",
+      "acceptance_criteria": [
+        "Given entries [first, second, third], when EventLogTab renders, then its list items read first, second, third in that order.",
+        "Given entries [a, b, a], when EventLogTab renders, then its list items read a, b, a with no entry removed or merged.",
+        "Given entries [], when EventLogTab renders, then it renders no list item.",
+        "Given the EventLogTab text colour and background, when a unit test reads their token values, then the pair is in the theme pair list and has a contrast ratio of at least 4.5:1."
+      ],
+      "scope": {
+        "in_scope": [
+          "EventLogTab component with an entries prop"
+        ],
+        "out_of_scope": [
+          "Mounting, tab control, StoryPanel changes, game/src changes"
+        ],
+        "preserve": [
+          "history order as stored in GameState"
+        ]
+      },
+      "technical_constraints": [
+        "Text and background colours come from shared theme tokens (hard constraint)",
+        "Contrast at least 4.5:1 for every UI text (hard constraint)",
+        "Unit tests only (hard constraint)"
+      ],
+      "dependencies": [
+        "INT-SG5.2"
+      ],
+      "definition_of_done": [
+        "All three ordering cases pass as unit tests",
+        "Contrast case passes as a unit test",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-040.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BP1FGW9HT4F4S5T9W0DAQV",
+      "matched_feature_id": "01M8BNVA8PVTEE8GV5Q9K5EDXX",
+      "links": [
+        "parent:01M8BP1FGW9HT4F4S5T9W0DAQV",
+        "trace:01M8BNVA8PVTEE8GV5Q9K5EDXX",
+        "artifact:.ai-dlc/requirements/REQ-040.md"
+      ],
+      "depends_on": [
+        "01M8BP1FGW9HT4F4S5T9W0DAQV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-040.md",
+      "artifact_id": "REQ-040"
+    },
+    {
+      "id": "01M8BP1FGWM2TMT78HE1SRYAYK",
+      "kind": "unit",
+      "title": "Act: EventLogTab lists history entries in array order with theme colours",
+      "body": "Acceptance criterion delivered: REQ-SG5.2-1, the tab lists entries in stored order with theme colours. The current code does not meet it yet because no EventLogTab exists; the log is only rendered inside StoryPanel, which SG-5.3 removes. Read game/frontend/src/lib/tokens.ts first to get the names of the narration text and surface tokens used by StoryPanel.\n\n## Acceptance criteria\n- EventLogTab renders one li per entry in array order.\n- The list uses the narration text token and the surface token from lib/tokens.ts.\n\n\n## Scope\n- In scope: New file game/frontend/src/components/EventLogTab.tsx\n- Out of scope: GameLayout, GameScreen and StoryPanel\n- Out of scope: Tests (written in the Verify unit)\n- Out of scope: game/src, backend, save format\n- Preserve: history array as passed in by the parent\n\n\n## Technical constraints\n- Text and background colours come from theme tokens in game/frontend/src/lib/tokens.ts (hard constraint)\n- Keep React and the existing fonts (hard constraint)\n- Do not sort, filter or reverse entries (REQ-SG5.2-1)\n- Mounting is SG-5.3, not this unit\n- New file: `game/frontend/src/components/EventLogTab.tsx`\n\n\n## Dependencies\n- game/frontend/src/lib/tokens.ts\n\n\n## Definition of done\n- EventLogTab.tsx exists and exports EventLogTab\n- Entries render in array order from the entries prop\n- Text and background use the theme token pair named in the step\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Create EventLogTab that renders history entries in array order with theme token colours",
+      "description": "Acceptance criterion delivered: REQ-SG5.2-1, the tab lists entries in stored order with theme colours. The current code does not meet it yet because no EventLogTab exists; the log is only rendered inside StoryPanel, which SG-5.3 removes. Read game/frontend/src/lib/tokens.ts first to get the names of the narration text and surface tokens used by StoryPanel.",
+      "acceptance_criteria": [
+        "EventLogTab renders one li per entry in array order.",
+        "The list uses the narration text token and the surface token from lib/tokens.ts."
+      ],
+      "scope": {
+        "in_scope": [
+          "New file game/frontend/src/components/EventLogTab.tsx"
+        ],
+        "out_of_scope": [
+          "GameLayout, GameScreen and StoryPanel",
+          "Tests (written in the Verify unit)",
+          "game/src, backend, save format"
+        ],
+        "preserve": [
+          "history array as passed in by the parent"
+        ]
+      },
+      "technical_constraints": [
+        "Text and background colours come from theme tokens in game/frontend/src/lib/tokens.ts (hard constraint)",
+        "Keep React and the existing fonts (hard constraint)",
+        "Do not sort, filter or reverse entries (REQ-SG5.2-1)",
+        "Mounting is SG-5.3, not this unit",
+        "New file: `game/frontend/src/components/EventLogTab.tsx`"
+      ],
+      "dependencies": [
+        "game/frontend/src/lib/tokens.ts"
+      ],
+      "definition_of_done": [
+        "EventLogTab.tsx exists and exports EventLogTab",
+        "Entries render in array order from the entries prop",
+        "Text and background use the theme token pair named in the step",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-080.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BP1FGWVHVRDC70RJS6E40T",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BP1FGWVHVRDC70RJS6E40T",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-080.md"
+      ],
+      "depends_on": [
+        "01M8BP1FGWVHVRDC70RJS6E40T"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-080.md",
+      "artifact_id": "UNIT-080",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/EventLogTab.tsx",
+          "symbol": "new: EventLogTab",
+          "lines": "new",
+          "action": "Create the file. Export the interface EventLogTabProps with one field entries of type readonly string[]. Export the function EventLogTab that takes props of that type and returns a ul with one li per entry, mapped in array order with key set to the index. Do not sort, filter or reverse.",
+          "code": "export interface EventLogTabProps {\n  entries: readonly string[];\n}\n\nexport function EventLogTab({ entries }: EventLogTabProps) {\n  return (\n    <ul>\n      {entries.map((entry, index) => (\n        <li key={index}>{entry}</li>\n      ))}\n    </ul>\n  );\n}",
+          "expected": "Rendering EventLogTab with entries [first, second, third] produces three li elements whose text is first, second, third in that order."
+        },
+        {
+          "file": "game/frontend/src/components/EventLogTab.tsx",
+          "symbol": "EventLogTab",
+          "lines": "new",
+          "action": "Set the ul inline style so text and background use the narration text token and the surface token from game/frontend/src/lib/tokens.ts. Use the CSS custom property names that tokensToCssVars emits for those two tokens, the same pair StoryPanel uses for narration. Do not add colour literals.",
+          "code": "before: <ul>\nafter:  <ul style={{ color: 'var(--<narration-text-token>)', backgroundColor: 'var(--<surface-token>)' }}>",
+          "expected": "The rendered ul has an inline style that references only the two theme token variables, and no hex colour literal appears in EventLogTab.tsx."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP1FGWB69X048DWNBJNMNM",
+      "kind": "unit",
+      "title": "Verify: EventLogTab lists entries in stored order and uses theme tokens at 4.5:1",
+      "body": "Acceptance criteria covered: REQ-SG5.2-1 and the three intent criteria for ordering and empty history. Tests are written from the spec and use only jsdom rendering, with no external dependency to mock.\n\n## Acceptance criteria\n- A unit test renders EventLogTab with three distinct entries and asserts their order.\n- A unit test renders a repeated entry and asserts it stays in place.\n- A unit test renders empty entries and asserts no list item.\n- A unit test asserts the text and background token pair is in the theme pair list and reaches 4.5:1.\n\n\n## Scope\n- In scope: New test file game/frontend/tests/eventLogTab.test.tsx\n- Out of scope: Changing EventLogTab, tokens or any other source file\n- Out of scope: Running the whole test suite, or any e2e or browser check\n- Preserve: Existing tests under game/frontend/tests/\n\n\n## Technical constraints\n- Unit tests only; no browser, no server, no live ports (hard constraint)\n- A unit test checks the contrast of every token pair the UI uses (hard constraint)\n- Each command runs only this test file\n\n\n## Dependencies\n- ACT-SG5.2-1\n\n\n## Definition of done\n- All four test cases pass when run with their command\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests that prove EventLogTab keeps stored order and passes the contrast check",
+      "description": "Acceptance criteria covered: REQ-SG5.2-1 and the three intent criteria for ordering and empty history. Tests are written from the spec and use only jsdom rendering, with no external dependency to mock.",
+      "acceptance_criteria": [
+        "A unit test renders EventLogTab with three distinct entries and asserts their order.",
+        "A unit test renders a repeated entry and asserts it stays in place.",
+        "A unit test renders empty entries and asserts no list item.",
+        "A unit test asserts the text and background token pair is in the theme pair list and reaches 4.5:1."
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/frontend/tests/eventLogTab.test.tsx"
+        ],
+        "out_of_scope": [
+          "Changing EventLogTab, tokens or any other source file",
+          "Running the whole test suite, or any e2e or browser check"
+        ],
+        "preserve": [
+          "Existing tests under game/frontend/tests/"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no browser, no server, no live ports (hard constraint)",
+        "A unit test checks the contrast of every token pair the UI uses (hard constraint)",
+        "Each command runs only this test file"
+      ],
+      "dependencies": [
+        "ACT-SG5.2-1"
+      ],
+      "definition_of_done": [
+        "All four test cases pass when run with their command",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-081.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BP1FGWM2TMT78HE1SRYAYK",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BP1FGWM2TMT78HE1SRYAYK",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-081.md"
+      ],
+      "depends_on": [
+        "01M8BP1FGWM2TMT78HE1SRYAYK"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-081.md",
+      "artifact_id": "UNIT-081",
+      "steps": [
+        {
+          "file": "game/frontend/tests/eventLogTab.test.tsx",
+          "symbol": "new: test 'renders history entries in stored order'",
+          "lines": "new",
+          "action": "Write an it block named renders history entries in stored order. Render EventLogTab with entries first, second, third using the testing library the other tests in game/frontend/tests use. Collect the textContent of every listitem role element in document order.",
+          "code": "it('renders history entries in stored order', () => {\n  render(<EventLogTab entries={['first', 'second', 'third']} />);\n  const items = screen.getAllByRole('listitem').map((li) => li.textContent);\n  expect(items).toEqual(['first', 'second', 'third']);\n});",
+          "command": "cd game/frontend && npx vitest run tests/eventLogTab.test.tsx -t \"stored order\"",
+          "expected": "The test passes: the items read first, second, third."
+        },
+        {
+          "file": "game/frontend/tests/eventLogTab.test.tsx",
+          "symbol": "new: test 'keeps repeated entries in place'",
+          "lines": "new",
+          "action": "Write an it block named keeps repeated entries in place. Render entries a, b, a and collect the listitem texts in order.",
+          "code": "it('keeps repeated entries in place', () => {\n  render(<EventLogTab entries={['a', 'b', 'a']} />);\n  const items = screen.getAllByRole('listitem').map((li) => li.textContent);\n  expect(items).toEqual(['a', 'b', 'a']);\n});",
+          "command": "cd game/frontend && npx vitest run tests/eventLogTab.test.tsx -t \"repeated entries\"",
+          "expected": "The test passes: the items read a, b, a with no merge or removal."
+        },
+        {
+          "file": "game/frontend/tests/eventLogTab.test.tsx",
+          "symbol": "new: test 'renders no items for empty history'",
+          "lines": "new",
+          "action": "Write an it block named renders no items for empty history. Render EventLogTab with entries set to an empty array and assert that queryAllByRole('listitem') returns zero elements.",
+          "code": "it('renders no items for empty history', () => {\n  render(<EventLogTab entries={[]} />);\n  expect(screen.queryAllByRole('listitem')).toHaveLength(0);\n});",
+          "command": "cd game/frontend && npx vitest run tests/eventLogTab.test.tsx -t \"empty history\"",
+          "expected": "The test passes: no listitem is rendered."
+        },
+        {
+          "file": "game/frontend/tests/eventLogTab.test.tsx",
+          "symbol": "new: test 'text and background use theme tokens with at least 4.5:1 contrast'",
+          "lines": "new",
+          "action": "Write an it block named text and background use theme tokens with at least 4.5:1 contrast. Import themePairs and the contrastRatio helper from the module that the SG-1.2 contrast test imports (read that test's import lines in game/frontend/tests). Render EventLogTab with one entry and read the ul inline style. Assert it references the two var(--...) names used in ACT-SG5.2-1 and no hex literal. Find the matching pair in themePairs. Resolve both token hex values from lib/tokens.ts and assert contrastRatio is at least 4.5.",
+          "code": "it('text and background use theme tokens with at least 4.5:1 contrast', () => {\n  const { container } = render(<EventLogTab entries={['x']} />);\n  const ul = container.querySelector('ul') as HTMLElement;\n  expect(ul.style.color).toMatch(/^var\\(--/);\n  expect(ul.style.backgroundColor).toMatch(/^var\\(--/);\n  // pair lookup in themePairs and contrastRatio >= 4.5 per the imports above\n});",
+          "command": "cd game/frontend && npx vitest run tests/eventLogTab.test.tsx -t \"theme tokens\"",
+          "expected": "The test passes: both colours are theme token variables, and the pair is in themePairs with a ratio of at least 4.5."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP1FGWQBZV66FRGES590YW",
+      "kind": "evidence",
+      "title": "Evidence: event log tab lists history entries in stored order",
+      "body": "Collected from the results of VER-SG5.2-1, which runs the unit tests in game/frontend/tests/eventLogTab.test.tsx. No agent runs this ticket.\n\n## Acceptance criteria\n- The stored-order, repeated-entries, empty-history and theme-token tests all pass.\n- The test results are linked to REQ-SG5.2-1.\n\n\n## Scope\n- In scope: Test results of VER-SG5.2-1\n- Out of scope: Re-running tests\n- Out of scope: Writing a report\n\n\n## Technical constraints\n- Evidence is collected by Devion from the Verify results only\n\n\n## Dependencies\n- VER-SG5.2-1\n\n\n## Definition of done\n- Devion has linked the four passing test results to REQ-SG5.2-1\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Evidence that the EventLogTab stored-order and theme contrast tests pass",
+      "description": "Collected from the results of VER-SG5.2-1, which runs the unit tests in game/frontend/tests/eventLogTab.test.tsx. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "The stored-order, repeated-entries, empty-history and theme-token tests all pass.",
+        "The test results are linked to REQ-SG5.2-1."
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of VER-SG5.2-1"
+        ],
+        "out_of_scope": [
+          "Re-running tests",
+          "Writing a report"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Evidence is collected by Devion from the Verify results only"
+      ],
+      "dependencies": [
+        "VER-SG5.2-1"
+      ],
+      "definition_of_done": [
+        "Devion has linked the four passing test results to REQ-SG5.2-1",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-026.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BP1FGWB69X048DWNBJNMNM",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BP1FGWB69X048DWNBJNMNM",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-026.md"
+      ],
+      "depends_on": [
+        "01M8BP1FGWB69X048DWNBJNMNM"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-026.md",
+      "artifact_id": "EVD-026"
+    }
+  ],
+  "created_at": "2026-11-26T10:22:25.847665+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
