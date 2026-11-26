@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
 import { portraitPath } from '../lib/storyPanelData';
-import { InventoryTab } from './InventoryTab';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
@@ -75,8 +74,6 @@ export function StoryPanel() {
   const node = getActiveNode(state, scene);
   const sceneTitle = scene.title;
   const activeDialogue = state.activeDialogue;
-  const history = state.history;
-  const inventory = state.inventory;
   const theme = storyPanelThemeStyles();
 
   const sheetStyle =
@@ -132,25 +129,6 @@ export function StoryPanel() {
           ) : null}
         </section>
       )}
-
-      <section className="sf-frame-plaque max-h-40 overflow-y-auto p-2" aria-label="Event log">
-        <h2>Event log</h2>
-        {history.length === 0 ? (
-          <p>Nothing has happened yet</p>
-        ) : (
-          <ol aria-label="Story history">
-            {history.map((line, index) => (
-              <li key={index}>{line}</li>
-            ))}
-          </ol>
-        )}
-      </section>
-
-      <section aria-label="Inventory">
-        <h2>Inventory</h2>
-        <InventoryTab inventory={inventory} />
-        {inventory.length === 0 && <p>Empty</p>}
-      </section>
       </div>)}
     </div>
   );
