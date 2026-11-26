@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listMine } from '../src/api/client';
 import { ContributionSheet } from '../src/components/ContributionSheet';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
+import { fireEvent } from '@testing-library/react';
 import { useUiStore } from '../src/store/uiStore';
 import { contributionFixture, roundFixture } from './fixtures/api';
 
@@ -12,6 +13,26 @@ vi.mock('../src/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/api/client')>()),
   submitContribution: vi.fn(),
   listMine: vi.fn(),
+}));
+
+// The submit hook is mocked; its submit (handleSubmit) is a vi.fn. The uiStore stays real.
+const hookMocks = vi.hoisted(() => ({
+  handleSubmit: vi.fn(),
+  onTextChange: vi.fn(),
+}));
+vi.mock('../src/components/contribution/useContributionSubmit', () => ({
+  useContributionSubmit: () => ({
+    text: '',
+    error: undefined,
+    validation: undefined,
+    success: undefined,
+    remaining: 5,
+    length: 11,
+    overLimit: false,
+    submitting: false,
+    handleSubmit: hookMocks.handleSubmit,
+    onTextChange: hookMocks.onTextChange,
+  }),
 }));
 
 const listMineMock = vi.mocked(listMine);
@@ -70,5 +91,48 @@ describe('ContributionSheet round header', () => {
     // And no round number or time left line is rendered
     expect(screen.queryByText(/^Round \d+$/)).toBeNull();
     expect(screen.queryByText(/Time left/)).toBeNull();
+  });
+});
+
+describe('ContributionSheet send and close', () => {
+  beforeEach(() => {
+    listMineMock.mockReset();
+    listMineMock.mockResolvedValue([contributionFixture]);
+    hookMocks.handleSubmit.mockReset();
+    hookMocks.onTextChange.mockReset();
+    useUiStore.setState(useUiStore.getInitialState(), true);
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('Send submits the trimmed textarea value once', () => {
+    // Given the idea "  hello world  " is typed into the textarea
+    const onClose = vi.fn();
+    render(<ContributionSheet open onClose={onClose} roundId={roundFixture.id} />);
+    const textarea = screen.getByRole('textbox', { name: /your idea/i });
+    fireEvent.change(textarea, { target: { value: '  hello world  ' } });
+    expect(hookMocks.onTextChange).toHaveBeenCalledWith('  hello world  ');
+
+    // When Send is clicked
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+
+    // Then the submit of the hook is called exactly once
+    expect(hookMocks.handleSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('Close sets uiStore modal to null', () => {
+    // Given the contribution modal is open in the real uiStore
+    useUiStore.setState({ modal: 'contribution' });
+    const onClose = vi.fn();
+    render(<ContributionSheet open onClose={onClose} roundId={roundFixture.id} />);
+
+    // When Close is clicked
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    // Then the modal is cleared and the sheet asks its parent to close
+    expect(useUiStore.getState().modal).toBeNull();
+    expect(onClose).toHaveBeenCalled();
   });
 });
