@@ -88,7 +88,13 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
         {success && <p id="contribution-idea-success" role="status" data-testid="contribution-success">{success}</p>}
         <HistoryList historyStatus={historyStatus} entries={entries} onRetry={retry} />
 
-        <button type="button" onClick={onClose}>
+        <button
+          type="button"
+          onClick={() => {
+            useUiStore.setState({ modal: null });
+            onClose();
+          }}
+        >
           Close
         </button>
       </DialogContent>
