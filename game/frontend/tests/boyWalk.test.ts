@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
+import { ARRIVE_DISTANCE_PX, chooseWalkAnimation } from '../src/phaser/boyWalk';
 
 type Frame = number[][];
 
@@ -86,5 +87,28 @@ describe('boyWalk walk frames', () => {
     // and the strings are collected into a set, Then the set has 4 entries.
     const keys = right.map((g) => JSON.stringify(g));
     expect(new Set(keys).size).toBe(4);
+  });
+});
+
+describe('chooseWalkAnimation boundary distances', () => {
+  it.each([
+    [0, 4, 'left', { animation: 'idle', facing: 'left' }],
+    [0, 5, 'left', { animation: 'walk-right', facing: 'right' }],
+    [10, 6, 'right', { animation: 'idle', facing: 'right' }],
+    [10, 5, 'right', { animation: 'walk-left', facing: 'left' }],
+    [0, 4, 'right', { animation: 'idle', facing: 'right' }],
+  ] as const)('boyX/targetX boundary %s/%s facing %s', (boyX, targetX, facing, expected) => {
+    // Given the boy at boyX facing facing, When the target is targetX,
+    // Then the walk animation and facing match the 4 px arrival boundary.
+    expect(chooseWalkAnimation(boyX, targetX, facing)).toEqual(expected);
+  });
+
+  it('is pure', () => {
+    // Given the same boy x, target x and facing, When chooseWalkAnimation is called twice,
+    // Then both results equal walk-right facing right, and ARRIVE_DISTANCE_PX is 4.
+    const a = chooseWalkAnimation(0, 5, 'left');
+    expect(chooseWalkAnimation(0, 5, 'left')).toEqual(a);
+    expect(a).toEqual({ animation: 'walk-right', facing: 'right' });
+    expect(ARRIVE_DISTANCE_PX).toBe(4);
   });
 });
