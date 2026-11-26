@@ -41,6 +41,12 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
   const loading = useUiStore((s) => s.roundLoading);
   const error = useUiStore((s) => s.roundError);
   const loadRound = useUiStore((s) => s.loadRound);
+  const openModal = useUiStore((s) => s.openModal);
+
+  const handleSuggest = () => {
+    openModal('contribution');
+    onSuggest?.();
+  };
 
   return (
     <header
@@ -79,7 +85,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
         ref={suggestRef}
         className="shrink-0 whitespace-nowrap"
         aria-label="Suggest what happens next"
-        onClick={onSuggest}
+        onClick={handleSuggest}
         style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontSize: HEADER_TEXT_MIN_PX }}
       >
         Suggest what happens next
