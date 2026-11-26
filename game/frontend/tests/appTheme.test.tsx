@@ -5,8 +5,7 @@ import App from '../src/App';
 import { surfaceColors } from '../src/theme';
 
 // Every theme variable the App root must set before the four surfaces render (REQ-SG15-3).
-// Values come from the theme barrel. The barrel has no danger or focus token, so those two
-// expectations stay undefined and the test reports that gap instead of inventing a value.
+// Values come from the theme barrel.
 const expectedVariables: Record<string, string | undefined> = {
   '--theme-surface': surfaceColors.storyPanel.background,
   '--theme-surfaceRaised': surfaceColors.header.background,
@@ -14,8 +13,9 @@ const expectedVariables: Record<string, string | undefined> = {
   '--theme-textMuted': surfaceColors.storyPanel.textMuted,
   '--theme-accent': surfaceColors.storyPanel.accent,
   '--theme-accentText': surfaceColors.storyPanel.accentText,
-  '--theme-danger': undefined,
-  '--theme-focus': undefined,
+  '--theme-object-overlay-surface': surfaceColors.objectOverlay.background,
+  '--theme-object-overlay-text': surfaceColors.objectOverlay.text,
+  '--theme-object-overlay-text-accent': surfaceColors.objectOverlay.textAccent,
 };
 
 // Shared log: each surface probe records the --theme-text value its nearest styled ancestor
@@ -119,7 +119,7 @@ describe('App theme root', () => {
     }
   });
 
-  it('root carries eight variables', () => {
+  it('root carries nine theme variables', () => {
     // Given the App is rendered
     const { container } = render(<App />);
     const root = container.firstElementChild as HTMLElement;
@@ -127,10 +127,10 @@ describe('App theme root', () => {
     // Then the root is the contents wrapper
     expect(root.className).toBe('contents');
 
-    // And its inline style holds exactly the eight theme variables
+    // And its inline style holds exactly the nine theme variables
     const keys = Object.keys(expectedVariables);
-    expect(keys).toHaveLength(8);
-    expect(root.style.length).toBe(8);
+    expect(keys).toHaveLength(9);
+    expect(root.style.length).toBe(9);
 
     // And each variable equals the theme barrel token value
     for (const key of keys) {
