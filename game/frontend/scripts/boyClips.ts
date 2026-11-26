@@ -6,11 +6,11 @@ export const BOY_SHEET_CLIPS = {
   'walk-left': [6, 7, 8, 9],
   'walk-right': [2, 3, 4, 5],
   interact: [10, 11, 12],
-};
+} as const;
 
 export const BOY_CLIPS = {
-  idle: { frames: BOY_SHEET_CLIPS.idle },
-  'walk-left': { frames: BOY_SHEET_CLIPS['walk-left'] },
-  'walk-right': { frames: BOY_SHEET_CLIPS['walk-right'] },
-  interact: { frames: BOY_SHEET_CLIPS.interact },
+  idle: { frames: [...BOY_SHEET_CLIPS.idle] },
+  'walk-left': { frames: [...BOY_SHEET_CLIPS['walk-left']] },
+  'walk-right': { frames: [...BOY_SHEET_CLIPS['walk-right']] },
+  interact: { frames: [...BOY_SHEET_CLIPS.interact] },
 };
