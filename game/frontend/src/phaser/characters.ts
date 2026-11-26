@@ -47,33 +47,66 @@ export function createCharacters(
   });
   // Clips are the character:boy-sheet animations when that asset is the sheet the scene
   // already resolved (character:boy only when that entry carries the same clips).
-  // Register them under their manifest names before any boy sprite plays.
+  // Their frame lists stay here; creation waits until the sheet texture is added.
   // Idle, walk-left and walk-right loop (repeat -1); interact plays once (repeat 0).
   const bootSheetClips: ManifestClip[] = [];
   let registered = 0;
   if (boyEntry?.animations) {
     const animations = boyEntry.animations;
-    const animExists = typeof scene.anims.exists === 'function' ? (name: string) => scene.anims.exists(name) : () => false;
     for (const name of BOY_ANIMATIONS) {
       const clip = animations[name];
       const frames = boyClipFrames(clip);
       if (!frames || frames.length === 0) continue;
       registered += 1;
-      if (!animExists(name)) {
-        bootSheetClips.push({
-          id: name,
-          frames,
-          frameRate: boyClipFrameRate(clip, name),
-        });
-      }
+      bootSheetClips.push({
+        id: name,
+        frames,
+        frameRate: boyClipFrameRate(clip, name),
+      });
     }
   }
-  registerCharacterAnimations(scene.anims, bootSheetClips);
-  for (const clip of bootSheetClips) {
-    createdAnims.push(clip.id);
-    boyManifestKeys.add(clip.id);
+
+  const textures = scene.textures;
+  const anims = scene.anims;
+  // Keys already created or already present, so a second call does not register them again.
+  const createdBoyKeys = new Set<string>();
+
+  // Creates walk-left, walk-right, idle and interact on character:boy-sheet from the
+  // manifest frame lists above. Skips a key when the animation manager already has it.
+  function createBoyAnimations(manager: Phaser.Animations.AnimationManager): void {
+    const pending: ManifestClip[] = [];
+    const animExists = typeof manager.exists === 'function' ? (name: string) => manager.exists(name) : () => false;
+    for (const clip of bootSheetClips) {
+      if (createdBoyKeys.has(clip.id) || animExists(clip.id)) {
+        createdBoyKeys.add(clip.id);
+        continue;
+      }
+      createdBoyKeys.add(clip.id);
+      pending.push(clip);
+    }
+    if (pending.length === 0) return;
+    registerCharacterAnimations(manager, pending);
+    for (const clip of pending) {
+      createdAnims.push(clip.id);
+      boyManifestKeys.add(clip.id);
+    }
   }
-  const sheetLoaded = typeof scene.textures?.exists === 'function' && scene.textures.exists(BOY_SHEET_TEXTURE);
+
+  // When the sheet is already loaded, create the four clips once. Otherwise do nothing;
+  // the addtexture handler below creates them when the texture arrives.
+  function boyAnimationsReady(textureManager: Phaser.Textures.TextureManager, manager: Phaser.Animations.AnimationManager): void {
+    if (typeof textureManager?.exists !== 'function' || !textureManager.exists(BOY_SHEET_TEXTURE)) return;
+    createBoyAnimations(manager);
+  }
+
+  const onBoySheetAdded = (key: string): void => {
+    if (key === BOY_SHEET_TEXTURE) createBoyAnimations(anims);
+  };
+  // Scene doubles used by existing callers may omit EventEmitter methods; the real manager has them.
+  if (typeof textures?.on === 'function') textures.on('addtexture', onBoySheetAdded);
+  boyAnimationsReady(textures, anims);
+
+  const sheetLoaded = typeof textures?.exists === 'function' && textures.exists(BOY_SHEET_TEXTURE);
   const boySheetReady = sheetLoaded && registered === BOY_ANIMATIONS.length;
 
   // Registers the manifest animation as a Phaser animation once, keyed `${asset}:${animation}`.
@@ -165,6 +198,7 @@ export function createCharacters(
     play: playCharacterAnimation,
     dispose(): void {
       unsubscribe();
+      if (typeof textures?.off === 'function') textures.off('addtexture', onBoySheetAdded);
       for (let i = 0; i < sprites.length; i++) {
         sprites[i].removeAllListeners();
         sprites[i].destroy();
