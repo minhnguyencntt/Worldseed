@@ -1,0 +1,318 @@
+{
+  "intent_id": "01M8B2HX1MMFXJA6J8M6EWC21F",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8B2K1WHH58WKACNCKHE4DJ6",
+      "kind": "intent",
+      "title": "SG-1.1 · Add isInventoryFull helper with unit tests",
+      "body": "Context: SG-1 enforces the 8-item inventory capacity. This sub-goal covers only the capacity check helper. Desired behaviour: isInventoryFull(state) returns true when state.inventory holds exactly 8 items and false when it holds 7. Why: SG-1.2 will use this helper to guard addItem, and that guard is not part of this cycle.\n\n## Acceptance criteria\n- isInventoryFull returns true when the inventory holds exactly 8 items\n- isInventoryFull returns false when the inventory holds 7 items\n\n\n## Scope\n- In scope: New isInventoryFull(state) export in game/src/systems/inventory.ts\n- In scope: Unit tests for isInventoryFull at 7 and 8 items\n- Out of scope: Changing addItem so it leaves the state unchanged when the inventory is full (SG-1.2)\n- Out of scope: Any Phaser, React or UI change\n- Preserve: addItem, removeItem and hasItem behaviour, including the duplicate-id guard in addItem\n\n\n## Technical constraints\n- The player's inventory holds at most 8 items.\n- isInventoryFull(state) lives in the inventory system (game/src/systems/inventory.ts) and returns true when 8 items are held.\n\n\n## Dependencies\n- Parent sub-goal SG-1 Enforce the 8-item inventory capacity\n\n\n## Definition of done\n- isInventoryFull is exported from game/src/systems/inventory.ts\n- Both isInventoryFull unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Add an isInventoryFull(state) helper to the inventory system that reports whether the inventory holds 8 items.",
+      "description": "Context: SG-1 enforces the 8-item inventory capacity. This sub-goal covers only the capacity check helper. Desired behaviour: isInventoryFull(state) returns true when state.inventory holds exactly 8 items and false when it holds 7. Why: SG-1.2 will use this helper to guard addItem, and that guard is not part of this cycle.",
+      "acceptance_criteria": [
+        "isInventoryFull returns true when the inventory holds exactly 8 items",
+        "isInventoryFull returns false when the inventory holds 7 items"
+      ],
+      "scope": {
+        "in_scope": [
+          "New isInventoryFull(state) export in game/src/systems/inventory.ts",
+          "Unit tests for isInventoryFull at 7 and 8 items"
+        ],
+        "out_of_scope": [
+          "Changing addItem so it leaves the state unchanged when the inventory is full (SG-1.2)",
+          "Any Phaser, React or UI change"
+        ],
+        "preserve": [
+          "addItem, removeItem and hasItem behaviour, including the duplicate-id guard in addItem"
+        ]
+      },
+      "technical_constraints": [
+        "The player's inventory holds at most 8 items.",
+        "isInventoryFull(state) lives in the inventory system (game/src/systems/inventory.ts) and returns true when 8 items are held."
+      ],
+      "dependencies": [
+        "Parent sub-goal SG-1 Enforce the 8-item inventory capacity"
+      ],
+      "definition_of_done": [
+        "isInventoryFull is exported from game/src/systems/inventory.ts",
+        "Both isInventoryFull unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-001.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "artifact:.ai-dlc/intent/INT-001.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-001.md",
+      "artifact_id": "INT-001"
+    },
+    {
+      "id": "01M8B2K1WH0ESVF3Q1T4D4BVCW",
+      "kind": "requirement",
+      "title": "isInventoryFull reports a full inventory at 8 items",
+      "body": "Context: the capacity rule needs a single check that other inventory code can reuse. Desired behaviour: a pure helper takes a GameState and returns a boolean based on the number of inventory entries. Expected result: true for 8 items, false for 7. Why: SG-1.2 needs this check to decide whether addItem must leave the state unchanged.\n\n## Acceptance criteria\n- isInventoryFull returns true when the inventory holds exactly 8 items\n- isInventoryFull returns false when the inventory holds 7 items\n\n\n## Scope\n- In scope: isInventoryFull(state) in the inventory system\n- In scope: Unit tests for the 8-item and 7-item cases\n- Out of scope: addItem guard (SG-1.2)\n- Preserve: Existing inventory functions\n\n\n## Technical constraints\n- The player's inventory holds at most 8 items.\n- The helper lives in the inventory system and returns true when 8 items are held.\n\n\n## Dependencies\n- intent-sg-1-1\n\n\n## Definition of done\n- Both acceptance criteria are covered by passing unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Callers can ask the inventory system whether 8 items are held, getting true at 8 and false at 7.",
+      "description": "Context: the capacity rule needs a single check that other inventory code can reuse. Desired behaviour: a pure helper takes a GameState and returns a boolean based on the number of inventory entries. Expected result: true for 8 items, false for 7. Why: SG-1.2 needs this check to decide whether addItem must leave the state unchanged.",
+      "acceptance_criteria": [
+        "isInventoryFull returns true when the inventory holds exactly 8 items",
+        "isInventoryFull returns false when the inventory holds 7 items"
+      ],
+      "scope": {
+        "in_scope": [
+          "isInventoryFull(state) in the inventory system",
+          "Unit tests for the 8-item and 7-item cases"
+        ],
+        "out_of_scope": [
+          "addItem guard (SG-1.2)"
+        ],
+        "preserve": [
+          "Existing inventory functions"
+        ]
+      },
+      "technical_constraints": [
+        "The player's inventory holds at most 8 items.",
+        "The helper lives in the inventory system and returns true when 8 items are held."
+      ],
+      "dependencies": [
+        "intent-sg-1-1"
+      ],
+      "definition_of_done": [
+        "Both acceptance criteria are covered by passing unit tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-001.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8B2K1WHH58WKACNCKHE4DJ6",
+      "links": [
+        "parent:01M8B2K1WHH58WKACNCKHE4DJ6",
+        "artifact:.ai-dlc/requirements/REQ-001.md"
+      ],
+      "depends_on": [
+        "01M8B2K1WHH58WKACNCKHE4DJ6"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-001.md",
+      "artifact_id": "REQ-001"
+    },
+    {
+      "id": "01M8B2K1WH1YXSZ7Z72MN0Y62B",
+      "kind": "unit",
+      "title": "Act: export isInventoryFull(state) from the inventory system",
+      "body": "Delivers the criteria 'returns true at exactly 8 items' and 'returns false at 7 items'. The helper does not exist in game/src/systems/inventory.ts yet, so both criteria are unmet today. Add only this helper; addItem and the other functions stay as they are.\n\n## Acceptance criteria\n- isInventoryFull returns true when the inventory holds exactly 8 items\n- isInventoryFull returns false when the inventory holds 7 items\n\n\n## Scope\n- In scope: Add exported isInventoryFull(state) to game/src/systems/inventory.ts\n- Out of scope: Any change to addItem, removeItem or hasItem\n- Out of scope: Tests (written in the Verify unit)\n- Preserve: addItem, removeItem and hasItem behaviour\n\n\n## Technical constraints\n- The player's inventory holds at most 8 items.\n- isInventoryFull(state) lives in the inventory system and returns true when 8 items are held.\n- GameState is the type exported by game/src/state/types.ts.\n- Code path: `game/src/systems/inventory.ts`\n\n\n## Dependencies\n- req-isinventoryfull\n\n\n## Definition of done\n- isInventoryFull(state: GameState): boolean is exported from game/src/systems/inventory.ts\n- The function returns state.inventory.length >= 8\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the exported isInventoryFull(state) helper to game/src/systems/inventory.ts.",
+      "description": "Delivers the criteria 'returns true at exactly 8 items' and 'returns false at 7 items'. The helper does not exist in game/src/systems/inventory.ts yet, so both criteria are unmet today. Add only this helper; addItem and the other functions stay as they are.",
+      "acceptance_criteria": [
+        "isInventoryFull returns true when the inventory holds exactly 8 items",
+        "isInventoryFull returns false when the inventory holds 7 items"
+      ],
+      "scope": {
+        "in_scope": [
+          "Add exported isInventoryFull(state) to game/src/systems/inventory.ts"
+        ],
+        "out_of_scope": [
+          "Any change to addItem, removeItem or hasItem",
+          "Tests (written in the Verify unit)"
+        ],
+        "preserve": [
+          "addItem, removeItem and hasItem behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "The player's inventory holds at most 8 items.",
+        "isInventoryFull(state) lives in the inventory system and returns true when 8 items are held.",
+        "GameState is the type exported by game/src/state/types.ts.",
+        "Code path: `game/src/systems/inventory.ts`"
+      ],
+      "dependencies": [
+        "req-isinventoryfull"
+      ],
+      "definition_of_done": [
+        "isInventoryFull(state: GameState): boolean is exported from game/src/systems/inventory.ts",
+        "The function returns state.inventory.length >= 8",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-001.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8B2K1WH0ESVF3Q1T4D4BVCW",
+      "links": [
+        "parent:01M8B2K1WH0ESVF3Q1T4D4BVCW",
+        "artifact:.ai-dlc/units/UNIT-001.md"
+      ],
+      "depends_on": [
+        "01M8B2K1WH0ESVF3Q1T4D4BVCW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-001.md",
+      "artifact_id": "UNIT-001",
+      "steps": [
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "new: isInventoryFull",
+          "lines": "new",
+          "action": "Add an exported function isInventoryFull with one parameter state of type GameState and a boolean return type. Ensure GameState is imported as a type from '../state/types'. The body returns true when state.inventory.length is 8 or more, otherwise false. Do not change addItem, removeItem or hasItem.",
+          "code": "export function isInventoryFull(state: GameState): boolean { return state.inventory.length >= 8; }",
+          "expected": "isInventoryFull is importable from game/src/systems/inventory.ts. It returns true for an inventory of 8 items and false for 7 items. addItem, removeItem and hasItem are unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8B2K1WH85B9Y9ZBC99P4A08",
+      "kind": "unit",
+      "title": "Verify: isInventoryFull returns true at 8 items and false at 7",
+      "body": "Proves the Act unit with TDD-style unit tests written from the requirement. Both cases use an in-memory GameState with string item ids. No file, network or clock is used, so no mocks are needed.\n\n## Acceptance criteria\n- isInventoryFull returns true when the inventory holds exactly 8 items\n- isInventoryFull returns false when the inventory holds 7 items\n\n\n## Scope\n- In scope: New test file game/tests/inventory.test.ts with the two isInventoryFull tests\n- Out of scope: addItem tests (SG-1.2)\n- Out of scope: Any product code change\n- Preserve: Existing test files under game/tests/\n\n\n## Technical constraints\n- The fixture game/tests/fixtures/valid-world.ts supplies validWorld and validScene. It mirrors the world and scene shape in game/src/state/types.ts and is a test fixture, not a backend contract.\n- Run only this test file.\n- New file: `game/tests/inventory.test.ts`\n\n\n## Dependencies\n- act-isinventoryfull\n\n\n## Definition of done\n- Both tests pass with the command below\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Write unit tests for isInventoryFull at 8 and 7 inventory items and run them.",
+      "description": "Proves the Act unit with TDD-style unit tests written from the requirement. Both cases use an in-memory GameState with string item ids. No file, network or clock is used, so no mocks are needed.",
+      "acceptance_criteria": [
+        "isInventoryFull returns true when the inventory holds exactly 8 items",
+        "isInventoryFull returns false when the inventory holds 7 items"
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file game/tests/inventory.test.ts with the two isInventoryFull tests"
+        ],
+        "out_of_scope": [
+          "addItem tests (SG-1.2)",
+          "Any product code change"
+        ],
+        "preserve": [
+          "Existing test files under game/tests/"
+        ]
+      },
+      "technical_constraints": [
+        "The fixture game/tests/fixtures/valid-world.ts supplies validWorld and validScene. It mirrors the world and scene shape in game/src/state/types.ts and is a test fixture, not a backend contract.",
+        "Run only this test file.",
+        "New file: `game/tests/inventory.test.ts`"
+      ],
+      "dependencies": [
+        "act-isinventoryfull"
+      ],
+      "definition_of_done": [
+        "Both tests pass with the command below",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-002.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8B2K1WH1YXSZ7Z72MN0Y62B",
+      "links": [
+        "parent:01M8B2K1WH1YXSZ7Z72MN0Y62B",
+        "artifact:.ai-dlc/units/UNIT-002.md"
+      ],
+      "depends_on": [
+        "01M8B2K1WH1YXSZ7Z72MN0Y62B"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-002.md",
+      "artifact_id": "UNIT-002",
+      "steps": [
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: describe('isInventoryFull')",
+          "lines": "new",
+          "action": "Create the test file. Import describe, it and expect from 'vitest'. Import isInventoryFull from '../src/systems/inventory'. Import createInitialState from '../src/state/gameState'. Import validWorld and validScene from './fixtures/valid-world'. Define makeState(n) that returns {...createInitialState(validWorld, validScene), inventory: Array.from({length: n}, (_, i) => `item-${i}`)}.",
+          "command": "cd game && npx vitest run tests/inventory.test.ts -t 'exactly 8 items'",
+          "expected": "The file loads. makeState(n) returns a state whose inventory holds n string ids."
+        },
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: it('returns true when the inventory holds exactly 8 items')",
+          "lines": "new",
+          "action": "Inside describe('isInventoryFull'), assert expect(isInventoryFull(makeState(8))).toBe(true).",
+          "command": "cd game && npx vitest run tests/inventory.test.ts -t 'exactly 8 items'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: it('returns false when the inventory holds 7 items')",
+          "lines": "new",
+          "action": "Inside describe('isInventoryFull'), assert expect(isInventoryFull(makeState(7))).toBe(false).",
+          "command": "cd game && npx vitest run tests/inventory.test.ts -t 'holds 7 items'",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8B2K1WHAZXYBRCHYKZ6SJFQ",
+      "kind": "evidence",
+      "title": "Evidence: isInventoryFull unit tests pass at 8 and 7 items",
+      "body": "Captures the output of the unit test run that proves both SG-1.1 criteria: true at 8 items and false at 7 items.\n\n## Acceptance criteria\n- The vitest run of game/tests/inventory.test.ts reports both isInventoryFull tests as passed\n- The result is recorded against SG-1.1\n\n\n## Scope\n- In scope: Run output for game/tests/inventory.test.ts\n- Out of scope: Any code change\n- Preserve: All existing code and tests\n\n\n## Dependencies\n- verify-isinventoryfull\n\n\n## Definition of done\n- Test run output shows both isInventoryFull tests passed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the passing isInventoryFull unit test run for SG-1.1.",
+      "description": "Captures the output of the unit test run that proves both SG-1.1 criteria: true at 8 items and false at 7 items.",
+      "acceptance_criteria": [
+        "The vitest run of game/tests/inventory.test.ts reports both isInventoryFull tests as passed",
+        "The result is recorded against SG-1.1"
+      ],
+      "scope": {
+        "in_scope": [
+          "Run output for game/tests/inventory.test.ts"
+        ],
+        "out_of_scope": [
+          "Any code change"
+        ],
+        "preserve": [
+          "All existing code and tests"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "verify-isinventoryfull"
+      ],
+      "definition_of_done": [
+        "Test run output shows both isInventoryFull tests passed",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-001.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8B2K1WH85B9Y9ZBC99P4A08",
+      "links": [
+        "parent:01M8B2K1WH85B9Y9ZBC99P4A08",
+        "artifact:.ai-dlc/evidence/EVD-001.md"
+      ],
+      "depends_on": [
+        "01M8B2K1WH85B9Y9ZBC99P4A08"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-001.md",
+      "artifact_id": "EVD-001"
+    }
+  ],
+  "created_at": "2026-11-26T04:42:30.175770+00:00",
+  "summary": "AI · 5 NEW · 0 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-ready@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
