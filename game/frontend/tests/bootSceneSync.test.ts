@@ -41,7 +41,10 @@ const scene = { id: 'bedroom', title: 'Bedroom', objects: [], dialogue: [], open
   typeof createInitialState
 >[1];
 
+// spec mirrors the SceneObject contract the input layer reads: spec.id and spec.position.x.
+// The boy's target x is 0, so the first walk frame arrives at the object.
 const makeFakeObject = () => ({
+  spec: { id: 'abc', position: { x: 0 } },
   getBounds: () => ({ x: 90, y: 35, width: 64, height: 48 }),
   sync: vi.fn(),
   destroy: vi.fn(),
@@ -98,6 +101,8 @@ describe('BootScene state sync', () => {
 
     const onInteractCb = fake.onInteract.mock.calls[0][0] as (e: { objectId: string; actions: unknown[] }) => void;
     onInteractCb({ objectId: 'abc', actions: [] });
+    // objectClick is emitted on arrival (SG-3.3), not on interact: run one walk frame to arrive.
+    boot.update(0, 0);
 
     expect(emit).toHaveBeenCalledWith('objectClick', { id: 'abc', bounds: { x: 90, y: 35, width: 64, height: 48 } });
   });
