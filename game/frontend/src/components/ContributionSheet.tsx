@@ -34,14 +34,14 @@ export interface ContributionSheetProps {
   returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
-export function ContributionSheet({ open, onClose, returnFocusRef }: ContributionSheetProps) {
+export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: ContributionSheetProps) {
   const round = useUiStore((s) => s.round);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const { entries, setEntries, historyStatus, retry } = useContributionHistory(open, round?.id ?? null);
+  const { entries, setEntries, historyStatus, retry } = useContributionHistory(open, roundId);
   const {
     text,
     error,

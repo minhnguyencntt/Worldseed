@@ -20,7 +20,13 @@ export function useContributionHistory(open: boolean, roundId: string | null) {
 
   // Load the player's existing suggestions for this round when the sheet opens.
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      // Closing the sheet drops any in-flight request so a late result is ignored,
+      // and the next open issues a fresh request.
+      requestedFor.current = null;
+      activeRequest.current = null;
+      return;
+    }
     if (!roundId) {
       requestedFor.current = null;
       activeRequest.current = null;
