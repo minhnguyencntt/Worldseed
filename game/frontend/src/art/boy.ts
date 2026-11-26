@@ -4,7 +4,7 @@
 import type { ArtSource } from './types';
 import { BOY_SHEET_CLIPS } from '../../scripts/boyClips';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
-import { BOY_WALK_FRAMES, walkOffsets, walkRightFrame } from './boyWalk';
+import { walkOffsets, walkRightFrame } from './boyWalk';
 import { boyIdleFrames } from './boyIdle';
 import { boyInteractFrames } from './boyInteract';
 
@@ -166,16 +166,16 @@ export const BOY_SHEET_LAYOUT: Record<'walk-left' | 'walk-right' | 'idle' | 'int
   interact: [10, 11, 12],
 };
 
-// boyIdle.ts and boyInteract.ts import this module, so the grids are built on first read, after those modules initialize. Order matches BOY_SHEET_LAYOUT.
+// Cells 0-12 from boyFrame, in BOY_SHEET_LAYOUT order. Lazy so importers of this module finish first.
 let cachedSheetFrames: Grid[] | undefined;
 
 function combinedBoySheetFrames(): Grid[] {
   if (cachedSheetFrames === undefined) {
     cachedSheetFrames = [
-      ...boyIdleFrames(),
-      ...BOY_WALK_FRAMES['walk-right'],
-      ...BOY_WALK_FRAMES['walk-left'],
-      ...boyInteractFrames(),
+      ...boyFrame('idle'),
+      ...([0, 1, 2, 3] as const).map((step) => boyFrame('walk-right', step)),
+      ...([0, 1, 2, 3] as const).map((step) => boyFrame('walk-left', step)),
+      ...([0, 1, 2] as const).map((step) => boyFrame('interact', step)),
     ];
   }
   return cachedSheetFrames;
@@ -187,7 +187,7 @@ export const BOY_SHEET_SOURCE: ArtSource = {
   get frames() {
     return combinedBoySheetFrames();
   },
-  // Clip timing matches the manifest parser defaults for these names: walks and idle loop, interact plays once.
+  // Frames-only clips. The manifest parser fills walk, idle and interact timing.
   animations: BOY_SHEET_CLIPS,
   origin: { x: 0.5, y: 1 },
 };
