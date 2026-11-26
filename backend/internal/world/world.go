@@ -80,14 +80,19 @@ func (r *Repo) Get(id string) (World, error) {
 	return w, nil
 }
 
-// CurrentRound returns the round with the highest Number under Root/rounds. It
-// returns ErrNotFound for an unsafe or unknown world id, or when no round exists.
+// CurrentRound returns the round with the highest Number under
+// Root/worlds/<id>/rounds. It returns ErrNotFound for an unsafe or unknown world
+// id, or when no round exists.
 func (r *Repo) CurrentRound(worldID string) (Round, error) {
+	if err := safepath.Segment(worldID); err != nil {
+		return Round{}, ErrNotFound
+	}
 	if _, err := r.Get(worldID); err != nil {
 		return Round{}, err
 	}
 
-	entries, err := os.ReadDir(filepath.Join(r.Root, "rounds"))
+	roundsDir := filepath.Join(r.Root, "worlds", worldID, "rounds")
+	entries, err := os.ReadDir(roundsDir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return Round{}, ErrNotFound
 	}
@@ -102,7 +107,7 @@ func (r *Repo) CurrentRound(worldID string) (Round, error) {
 			continue
 		}
 		var rd Round
-		if err := decodeYAML(filepath.Join(r.Root, "rounds", e.Name(), "round.yaml"), &rd); err != nil {
+		if err := decodeYAML(filepath.Join(roundsDir, e.Name(), "round.yaml"), &rd); err != nil {
 			return Round{}, err
 		}
 		if !found || rd.Number > best.Number {
