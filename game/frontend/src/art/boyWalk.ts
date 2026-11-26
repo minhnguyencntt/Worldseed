@@ -54,12 +54,21 @@ export function walkOffsets(phase: 0 | 1 | 2 | 3): {
   };
 }
 
-// Left-facing walk pose on the 32×48 sheet cell. The figure stays in the top 32 rows
-// (the lower rows stay empty). Head and torso lift by bob; legs and arms stay on their
-// rows and swing in opposite directions.
-export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
+type WalkOffsets = {
+  legLeft: number;
+  legRight: number;
+  armLeft: number;
+  armRight: number;
+  bob: number;
+};
+
+type FootLift = 'left' | 'right' | 'none';
+
+// Shared walk body. Head and torso lift by bob; legs and arms stay on their rows and swing
+// in opposite directions. A passing pose lifts one foot by a single row. Shoes, trousers
+// and sleeves use the same ramp indices as the rest of the boy (wood, moon, hoodie, parchment).
+function paintWalk(o: WalkOffsets, footLift: FootLift): Grid {
   const grid = createGrid(SHEET_W, SHEET_H, 0);
-  const o = walkOffsets(phase);
   const bob = o.bob;
 
   shadeRect(grid, 10, 1 - bob, 12, 8, 'parchment', 5, 3);
@@ -78,8 +87,10 @@ export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
   }
   outlineRect(grid, LEFT_LEG_X + o.legLeft, BOY_LEG_ROWS[0], LEG_W, BOY_LEG_ROWS.length, OUTLINE);
   outlineRect(grid, RIGHT_LEG_X + o.legRight, BOY_LEG_ROWS[0], LEG_W, BOY_LEG_ROWS.length, OUTLINE);
-  fillRect(grid, LEFT_LEG_X + o.legLeft - 1, 29, LEG_W + 1, 2, rampIndex('wood', 1));
-  fillRect(grid, RIGHT_LEG_X + o.legRight - 1, 29, LEG_W + 1, 2, rampIndex('wood', 1));
+  const leftFootY = 29 - (footLift === 'left' ? 1 : 0);
+  const rightFootY = 29 - (footLift === 'right' ? 1 : 0);
+  fillRect(grid, LEFT_LEG_X + o.legLeft - 1, leftFootY, LEG_W + 1, 2, rampIndex('wood', 1));
+  fillRect(grid, RIGHT_LEG_X + o.legRight - 1, rightFootY, LEG_W + 1, 2, rampIndex('wood', 1));
 
   for (const y of BOY_ARM_ROWS) {
     fillRect(grid, LEFT_ARM_X + o.armLeft, y, ARM_W, 1, SLEEVE);
@@ -92,6 +103,32 @@ export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
   fillRect(grid, RIGHT_ARM_X + o.armRight, handY, ARM_W, 2, rampIndex('parchment', 3));
 
   return grid;
+}
+
+// Left-facing walk pose on the 32×48 sheet cell. The figure stays in the top 32 rows
+// (the lower rows stay empty). No foot lift: both shoes stay on the ground row.
+export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
+  return paintWalk(walkOffsets(phase), 'none');
+}
+
+// Walk-right stride. legOffset is WALK_STRIDE, 0, -WALK_STRIDE, 0 across the four frames.
+// The left leg takes +legOffset and the right leg -legOffset. Each arm offset is the
+// negation of that frame's leg offset, so the limbs swing in opposition. Frames 1 and 3
+// are the passing poses: both legs are at 0 and one foot is lifted by a row.
+export function walkRightFrame(phase: 0 | 1 | 2 | 3): Grid {
+  const legOffset = ([WALK_STRIDE, 0, -WALK_STRIDE, 0] as const)[phase];
+  const armOffset = -legOffset;
+  const footLift: FootLift = phase === 1 ? 'left' : phase === 3 ? 'right' : 'none';
+  return paintWalk(
+    {
+      legLeft: legOffset,
+      legRight: -legOffset,
+      armLeft: armOffset,
+      armRight: -armOffset,
+      bob: phase === 1 ? WALK_BOB : 0,
+    },
+    footLift,
+  );
 }
 
 // Horizontal mirror. out[y][x] = grid[y][width - 1 - x]. The input grid is not mutated.

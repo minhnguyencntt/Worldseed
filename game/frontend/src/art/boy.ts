@@ -3,7 +3,7 @@
 
 import type { ArtSource } from './types';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
-import { BOY_WALK_FRAMES, walkLeftFrame, walkOffsets } from './boyWalk';
+import { BOY_WALK_FRAMES, walkLeftFrame, walkOffsets, walkRightFrame } from './boyWalk';
 import { boyIdleFrames } from './boyIdle';
 import { boyInteractFrames } from './boyInteract';
 
@@ -71,8 +71,10 @@ export const BREATH = 2;
 // step two before it, so idle frames 0 and 2 are distinct poses rather than duplicates.
 const BREATH_CYCLE = [0, 1, BREATH, 1];
 
-export function boyFrame(pose: BoyPose | 'walk-left', step: number): Grid {
-  if (pose === 'walk-left') return walkLeftFrame((step % 4) as 0 | 1 | 2 | 3);
+export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step: number): Grid {
+  const phase = (step % 4) as 0 | 1 | 2 | 3;
+  if (pose === 'walk-left') return walkLeftFrame(phase);
+  if (pose === 'walk-right') return walkRightFrame(phase);
 
   const g = createGrid(SHEET_W, SHEET_H, 0);
   // Idle keeps the breathing cycle. Walk uses walkOffsets: phase 1 lifts the body, feet stay put.
