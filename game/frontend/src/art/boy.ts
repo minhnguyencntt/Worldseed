@@ -125,8 +125,17 @@ export function boyFrame(pose: BoyPose | 'walk-left', step: number): Grid {
   return g;
 }
 
+// Index ranges for the combined sheet: walk-left, walk-right, idle, then interact.
+// The four ranges cover indices 0 through 12 once each.
+export const BOY_SHEET_LAYOUT: Record<'walk-left' | 'walk-right' | 'idle' | 'interact', number[]> = {
+  'walk-left': [0, 1, 2, 3],
+  'walk-right': [4, 5, 6, 7],
+  idle: [8, 9],
+  interact: [10, 11, 12],
+};
+
 // boyIdle.ts and boyInteract.ts import this module, so the grids are built on first read,
-// after those modules have finished initializing. Order: walk-left, walk-right, idle, interact.
+// after those modules have finished initializing. Order matches BOY_SHEET_LAYOUT.
 let cachedSheetFrames: Grid[] | undefined;
 
 function combinedBoySheetFrames(): Grid[] {
