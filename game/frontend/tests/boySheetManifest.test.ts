@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '@game/assets/manifest';
 import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
-import { BOY_SHEET_SOURCE, BREATH } from '../src/art/boy';
+import { BOY_SHEET_SOURCE, BREATH, IDLE_TORSO_HEAD_ROWS } from '../src/art/boy';
 import { BODY_BOTTOM_ROW } from '../src/art/boyIdle';
 import { generateAssets } from '../src/lib/generateAssets';
 import { PALETTE } from '../src/lib/palette';
@@ -115,8 +115,8 @@ describe('character:boy-sheet animations', () => {
 
   it('character:boy-sheet idle frame 1 is idle frame 0 shifted up by BREATH', () => {
     // Given idle frame 0 and idle frame 1 from the boy sheet (sheet indices 8 and 9),
-    // when frame 1 is compared with frame 0 moved up by BREATH rows,
-    // then every body row from BREATH through the body bottom row matches column by column.
+    // when each torso and head row of frame 1 is compared with frame 0 moved up by BREATH rows,
+    // then frame1[row] equals frame0[row + BREATH], and every other body row equals frame 0 column by column.
     const idle = boyClipFrames('idle');
     const frames = BOY_SHEET_SOURCE.frames;
     const idleIndex0 = idle[0];
@@ -128,9 +128,15 @@ describe('character:boy-sheet animations', () => {
     expect(idle0, 'idle frame 0').toBeDefined();
     expect(idle1, 'idle frame 1').toBeDefined();
 
-    for (let y = BREATH; y <= BODY_BOTTOM_ROW; y++) {
+    for (const row of IDLE_TORSO_HEAD_ROWS) {
+      for (let x = 0; x < idle0[row + BREATH].length; x++) {
+        expect(idle1[row][x], `row ${row} column ${x}`).toBe(idle0[row + BREATH][x]);
+      }
+    }
+    for (let y = 0; y <= BODY_BOTTOM_ROW; y++) {
+      if (IDLE_TORSO_HEAD_ROWS.includes(y)) continue;
       for (let x = 0; x < idle0[y].length; x++) {
-        expect(idle1[y - BREATH][x], `row ${y} column ${x}`).toBe(idle0[y][x]);
+        expect(idle1[y][x], `row ${y} column ${x}`).toBe(idle0[y][x]);
       }
     }
   });

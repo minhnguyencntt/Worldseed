@@ -68,9 +68,6 @@ describe('boyFrame walk-right', () => {
 
 // Idle breath (REQ-169): the idle loop is two frames, and frame 1 lifts the IDLE_TORSO_HEAD_ROWS
 // (head and torso) by BREATH rows. Arm and leg rows are not in that list, so they stay identical.
-const LEG_ROWS_IDLE: readonly number[] = Array.from({ length: 13 }, (_, i) => i + 34);
-const ARM_ROWS_IDLE: readonly number[] = Array.from({ length: 13 }, (_, i) => i + 19);
-
 describe('boyFrame idle breath', () => {
   it('idle has exactly 2 frames', () => {
     // Given the idle pose,
@@ -81,14 +78,16 @@ describe('boyFrame idle breath', () => {
 
   it('idle frame 1 equals frame 0 with IDLE_TORSO_HEAD_ROWS moved up by BREATH', () => {
     // Given idle frame 0 and idle frame 1,
-    // When each row r in IDLE_TORSO_HEAD_ROWS of frame 0 is compared with row r - BREATH of frame 1,
-    // Then every such row matches, and the arm and leg rows are identical between the two frames.
+    // When each row r in IDLE_TORSO_HEAD_ROWS of frame 1 is compared with row r + BREATH of frame 0,
+    // Then every such row matches, and every other row of frame 1 equals frame 0 at the same index.
     const [frame0, frame1] = boyFrame('idle');
-    for (const r of IDLE_TORSO_HEAD_ROWS) {
-      expect(frame1[r - BREATH], `idle frame 1 row ${r - BREATH} vs frame 0 row ${r}`).toEqual(frame0[r]);
+    for (const row of IDLE_TORSO_HEAD_ROWS) {
+      expect(frame1[row], `idle frame 1 row ${row} vs frame 0 row ${row + BREATH}`).toEqual(frame0[row + BREATH]);
     }
-    for (const r of [...ARM_ROWS_IDLE, ...LEG_ROWS_IDLE]) {
-      expect(frame1[r], `idle frame 1 row ${r} vs frame 0`).toEqual(frame0[r]);
+    for (let r = 0; r < frame0.length; r++) {
+      if (!IDLE_TORSO_HEAD_ROWS.includes(r)) {
+        expect(frame1[r], `idle frame 1 row ${r} vs frame 0`).toEqual(frame0[r]);
+      }
     }
   });
 
