@@ -42,7 +42,7 @@ export function useContributionHistory(open: boolean, roundId: string | null) {
           const known = new Set(s.entries.map((e) => e.prompt));
           const history = list
             .filter((c) => !known.has(c.prompt))
-            .map((c, i) => ({ key: -(i + 1), prompt: c.prompt, state: 'sent' as const }));
+            .map((c, i) => ({ key: -(i + 1), prompt: c.prompt, state: 'sent' as const, created_at: c.created_at }));
           return {
             status: list.length > 0 ? 'list' : 'empty',
             entries: [...history, ...s.entries],

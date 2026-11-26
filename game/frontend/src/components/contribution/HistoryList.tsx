@@ -21,7 +21,8 @@ export function HistoryList({ historyStatus, entries, onRetry }: HistoryListProp
         <ul aria-label="Your suggestions">
           {entries.map((entry) => (
             <li key={entry.key}>
-              <span>{entry.prompt}</span> <span>{STATE_LABEL[entry.state]}</span>
+              <p>{entry.prompt}</p> <span>{STATE_LABEL[entry.state]}</span>
+              {entry.created_at && <time dateTime={entry.created_at}>{entry.created_at}</time>}
             </li>
           ))}
         </ul>

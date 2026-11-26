@@ -6,6 +6,8 @@ export interface Entry {
   key: number;
   prompt: string;
   state: EntryState;
+  /** RFC 3339 time from the server; set on rows loaded from history only. */
+  created_at?: string;
 }
 
 export type HistoryStatus = 'loading' | 'list' | 'empty' | 'error';
