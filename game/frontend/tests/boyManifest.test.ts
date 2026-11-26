@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '@game/assets/manifest';
+import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
 import { BOY_SOURCES } from '../src/art/boy';
 import { ART_SOURCES, type ArtSource } from '../src/art/sources';
 import { generateAssets } from '../src/lib/generateAssets';
+import { PALETTE } from '../src/lib/palette';
 
 describe('generateAssets generator animations and origin', () => {
   it('carries animations and origin from a source into its generated entry', () => {
@@ -69,7 +71,7 @@ describe('generateAssets generator animations and origin', () => {
     // Given the boy sources rendered by generateAssets,
     // when the character:boy-sheet entry is inspected,
     // then it is 416x48 with 13 frames, idle [0..1], walk-right [2..5], walk-left [6..9],
-    // interact [10..12] and a positive frameRate for each clip.
+    // and interact [10..12]. The generator emits frames-only clips; timing is filled by the manifest parser.
     const { entries } = generateAssets(BOY_SOURCES);
     const sheet = entries.find((entry) => entry.id === 'character:boy-sheet');
 
@@ -81,10 +83,41 @@ describe('generateAssets generator animations and origin', () => {
     expect(sheet?.animations?.['walk-right']?.frames).toEqual([2, 3, 4, 5]);
     expect(sheet?.animations?.['walk-left']?.frames).toEqual([6, 7, 8, 9]);
     expect(sheet?.animations?.interact?.frames).toEqual([10, 11, 12]);
-    expect(sheet?.animations?.['walk-left']?.frameRate).toBeGreaterThan(0);
-    expect(sheet?.animations?.['walk-right']?.frameRate).toBeGreaterThan(0);
-    expect(sheet?.animations?.idle?.frameRate).toBeGreaterThan(0);
-    expect(sheet?.animations?.interact?.frameRate).toBeGreaterThan(0);
+  });
+
+  it('reads the committed manifest boy entry with exactly the four clips and their frames', () => {
+    // Given the committed manifest.json and its character:boy-sheet entry,
+    // when parseManifest validates the file and the entry's clips are read,
+    // then the keys are exactly idle, walk-left, walk-right and interact,
+    // with idle [0,1], walk-left [6,7,8,9], walk-right [2,3,4,5] and interact [10,11,12],
+    // and each clip has a positive frameRate filled by the parser.
+    const result = parseManifest(manifest);
+    expect(result.ok ? [] : result.errors).toEqual([]);
+    if (!result.ok) return;
+
+    const entry = result.data.assets.find((asset) => asset.id === 'character:boy-sheet');
+    const animations = entry?.animations ?? {};
+
+    expect(Object.keys(animations).sort()).toEqual(['idle', 'interact', 'walk-left', 'walk-right']);
+    expect(animations.idle?.frames).toEqual([0, 1]);
+    expect(animations['walk-left']?.frames).toEqual([6, 7, 8, 9]);
+    expect(animations['walk-right']?.frames).toEqual([2, 3, 4, 5]);
+    expect(animations.interact?.frames).toEqual([10, 11, 12]);
+    for (const clip of Object.values(animations)) {
+      expect(clip.frameRate).toBeGreaterThan(0);
+    }
+  });
+
+  it('leaves the committed manifest boy entry identical to the generator output', () => {
+    // Given the boy sources rendered by generateAssets with the shipped palette,
+    // when the character:boy-sheet entry is compared with the committed manifest.json entry,
+    // then the two entries are equal, so running the generator produces no diff.
+    const { entries } = generateAssets(BOY_SOURCES, PALETTE);
+    const generated = entries.find((entry) => entry.id === 'character:boy-sheet');
+    const committed = (manifest.assets as Array<{ id: string }>).find((asset) => asset.id === 'character:boy-sheet');
+
+    expect(generated).toBeDefined();
+    expect(committed).toEqual(generated);
   });
 
   it('generates the boy portrait with 32x32 dimensions', () => {

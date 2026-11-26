@@ -82,6 +82,10 @@ describe('character:boy-sheet animations', () => {
     const animations = entry?.animations ?? {};
 
     expect(Object.keys(animations).sort()).toEqual([...EXPECTED_KEYS].sort());
+    expect(animations.idle?.frames).toEqual([0, 1]);
+    expect(animations['walk-left']?.frames).toEqual([6, 7, 8, 9]);
+    expect(animations['walk-right']?.frames).toEqual([2, 3, 4, 5]);
+    expect(animations.interact?.frames).toEqual([10, 11, 12]);
     for (const [name, clip] of Object.entries(animations)) {
       for (const index of clip.frames) {
         expect(Number.isInteger(index), `${name} index ${index} is an integer`).toBe(true);
