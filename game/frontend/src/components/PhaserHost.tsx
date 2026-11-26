@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
 import { createGame } from '../phaser/createGame';
 import { computeZoom } from '../phaser/config';
@@ -10,20 +10,29 @@ export interface PhaserHostProps {
   scenes?: Phaser.Types.Scenes.SceneType[];
 }
 
-export function PhaserHost({ scenes }: PhaserHostProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const gameRef = useRef<Phaser.Game | null>(null);
-
-  // GameLayout passes no header height (the header is an overlay at top-0), and the
-  // story panel starts expanded, so its expanded height is the sheet the canvas gives up.
+// GameLayout passes no header height (the header is an overlay at top-0), and the
+// story panel starts expanded, so its expanded height is the sheet the canvas gives up.
+function computeRect() {
   const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
-  const rect = canvasRect({
+  return canvasRect({
     viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
     headerHeight: 0,
     placement: placement.kind === 'docked' ? 'docked' : 'bottom-sheet',
     sheetHeight: placement.kind === 'docked' ? 0 : placement.expandedHeight,
   });
+}
+
+export function PhaserHost({ scenes }: PhaserHostProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const gameRef = useRef<Phaser.Game | null>(null);
+  const [rect, setRect] = useState(() => computeRect());
+
+  useEffect(() => {
+    const onResize = () => setRect(computeRect());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
