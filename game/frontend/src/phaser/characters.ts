@@ -6,11 +6,30 @@ import type { CharacterAnimationName } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
-import { registerBoyAnimations } from './boyAnimations';
 
 export type BoyAnimation = 'walk-left' | 'walk-right' | 'idle' | 'interact';
 
 const BOY_ANIMATIONS: readonly BoyAnimation[] = ['walk-left', 'walk-right', 'idle', 'interact'];
+
+// The boy sheet texture. Animation keys are the manifest names (walk-left, not a prefixed form).
+const BOY_SHEET_TEXTURE = 'character:boy-sheet';
+
+// A clip is a parsed animation def or a bare frame list from a fixture that skipped the parser.
+function boyClipFrames(clip: unknown): readonly number[] | undefined {
+  if (Array.isArray(clip)) return clip.every((frame) => typeof frame === 'number') ? (clip as number[]) : undefined;
+  if (clip && typeof clip === 'object' && Array.isArray((clip as AnimationDef).frames)) return (clip as AnimationDef).frames;
+  return undefined;
+}
+
+function boyClipFrameRate(clip: unknown, name: BoyAnimation): number {
+  if (clip && typeof clip === 'object' && !Array.isArray(clip)) {
+    const rate = (clip as AnimationDef).frameRate;
+    if (typeof rate === 'number' && rate > 0) return rate;
+  }
+  if (name === 'idle') return 4;
+  if (name === 'interact') return 8;
+  return 10;
+}
 
 export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
@@ -31,9 +50,9 @@ export function createCharacters(
   const createdAnims: string[] = [];
 
   // The live boy texture is character:boy-sheet (character:boy when that asset carries the sheet clips).
-  // Idle-only fixtures stay on ensureAnim below; a sheet entry missing one of the four ids throws.
+  // Idle-only fixtures stay on ensureAnim below; a sheet entry missing one of the four ids is not the boy sheet.
   const boyEntry = manifest.assets.find((asset) => {
-    if (asset.id !== 'character:boy-sheet' && asset.id !== 'character:boy') return false;
+    if (asset.id !== BOY_SHEET_TEXTURE && asset.id !== 'character:boy') return false;
     const animations = asset.animations;
     if (!animations) return false;
     const hasWalkRight = 'walk-right' in animations;
@@ -42,11 +61,30 @@ export function createCharacters(
     if (asset.id === 'character:boy' && !hasWalkRight && !(hasWalkLeft && hasInteract)) return false;
     return hasWalkLeft || hasWalkRight || hasInteract;
   });
-  let sheetKey: string | undefined;
-  if (boyEntry?.animations) {
-    sheetKey = boyEntry.id;
-    registerBoyAnimations(scene.anims, sheetKey, boyEntry.animations);
-    for (const name of BOY_ANIMATIONS) createdAnims.push(`${sheetKey}-${name}`);
+  // After the boy sheet texture exists, register each clip under its manifest name.
+  // Idle loops (repeat -1); walk-left, walk-right and interact play once (repeat 0).
+  let boySheetReady = false;
+  if (boyEntry?.animations && scene.textures.exists(BOY_SHEET_TEXTURE)) {
+    let registered = 0;
+    for (const name of BOY_ANIMATIONS) {
+      const clip = boyEntry.animations[name];
+      const frames = boyClipFrames(clip);
+      if (!frames || frames.length === 0) continue;
+      if (!scene.anims.exists(name)) {
+        const config = {
+          key: name,
+          texture: BOY_SHEET_TEXTURE,
+          frames: frames.map((frame) => ({ key: BOY_SHEET_TEXTURE, frame })),
+          frameRate: boyClipFrameRate(clip, name),
+          repeat: name === 'idle' ? -1 : 0,
+          defaultTextureKey: BOY_SHEET_TEXTURE,
+        };
+        scene.anims.create(config);
+        createdAnims.push(name);
+      }
+      registered += 1;
+    }
+    boySheetReady = registered === BOY_ANIMATIONS.length;
   }
 
   // Registers the manifest animation as a Phaser animation once, keyed `${asset}:${animation}`.
@@ -81,10 +119,8 @@ export function createCharacters(
       .setScale(spec.scale)
       .setDepth(layerDepth(spec.layer));
     if (idleKey) sprite.play(idleKey);
-    if (spec.id === 'boy' && sheetKey) {
-      const boy = sprite;
-      boy.play({ key: `${sheetKey}-idle`, repeat: -1 });
-    }
+    // Idle starts once the sheet clips are registered, under the manifest name.
+    if (spec.id === 'boy' && boySheetReady) sprite.play('idle');
 
     sprite.setInteractive({ useHandCursor: true });
     input.bindCharacter(sprite, spec.id, () => {
@@ -101,18 +137,17 @@ export function createCharacters(
   const playCharacterAnimation = (target: string, name: BoyAnimation, onComplete?: () => void): void => {
     const entry = map.get(target);
     if (!entry || !BOY_ANIMATIONS.includes(name)) return;
-    // Boy interact and idle use the sheet clips; interact returns the boy to the sheet idle loop when it completes.
-    if (entry.spec.id === 'boy' && sheetKey && (name === 'interact' || name === 'idle')) {
+    // The boy sheet clips are keyed by the manifest name. Pass that name through with no reformatting.
+    // A one-shot returns to the looping idle when it completes.
+    if (entry.spec.id === 'boy' && boySheetReady) {
       const boy = entry.sprite;
-      if (name === 'idle') {
-        boy.play({ key: `${sheetKey}-idle`, repeat: -1 });
-        return;
-      }
-      boy.play({ key: `${sheetKey}-interact`, repeat: 0 });
+      boy.play(name);
       if (onComplete) boy.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => onComplete());
-      boy.once(Phaser.Animations.Events.ANIMATION_COMPLETE, (anim: Phaser.Animations.Animation) => {
-        if (anim.key === `${sheetKey}-interact`) boy.play({ key: `${sheetKey}-idle`, repeat: -1 });
-      });
+      if (name !== 'idle') {
+        boy.once(Phaser.Animations.Events.ANIMATION_COMPLETE, (anim: Phaser.Animations.Animation) => {
+          if (anim.key === name) boy.play('idle');
+        });
+      }
       return;
     }
     // Walk clips share the walk asset; the requested name is the manifest animation name.
