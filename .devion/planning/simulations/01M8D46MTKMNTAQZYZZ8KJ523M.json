@@ -1,0 +1,428 @@
+{
+  "intent_id": "01M8D46MTKMNTAQZYZZ8KJ523M",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D48BRPQ3FYVAJ5BWZDA6KG",
+      "kind": "intent",
+      "title": "SG-3.2 · Map walk, interact and idle to animation names",
+      "body": "Lock the outcome of SG-3.2: walking returns walk-left or walk-right from facing, interacting returns interact, stopped returns idle, and the preload plan lists each boy asset id once. SG-3.1 already resolves facing; the current mapping and the preload test fail the last check.\n\n## Acceptance criteria\n- resolveCharacterAnimation returns 'walk-left' for facing 'left' and 'walk-right' for facing 'right' while the boy is walking\n- resolveCharacterAnimation returns 'interact' while the boy is interacting and 'idle' when he is stopped\n- planPreload loads all three boy asset ids exactly once\n- existing tests that assert the old animation mapping are updated\n\n\n## Definition of done\n- All four acceptance criteria pass in game/tests/characterAnimation.test.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "resolveCharacterAnimation names the boy's animation from facing and state, and planPreload loads each boy asset once.",
+      "description": "Lock the outcome of SG-3.2: walking returns walk-left or walk-right from facing, interacting returns interact, stopped returns idle, and the preload plan lists each boy asset id once. SG-3.1 already resolves facing; the current mapping and the preload test fail the last check.",
+      "acceptance_criteria": [
+        "resolveCharacterAnimation returns 'walk-left' for facing 'left' and 'walk-right' for facing 'right' while the boy is walking",
+        "resolveCharacterAnimation returns 'interact' while the boy is interacting and 'idle' when he is stopped",
+        "planPreload loads all three boy asset ids exactly once",
+        "existing tests that assert the old animation mapping are updated"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four acceptance criteria pass in game/tests/characterAnimation.test.ts",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-110.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8D3YWXNJ3A2JV4JC8AV0WY2",
+        "artifact:.ai-dlc/intent/INT-110.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-110.md",
+      "artifact_id": "INT-110"
+    },
+    {
+      "id": "01M8D48BRPYEEE413P9GSKV3V9",
+      "kind": "requirement",
+      "title": "Map walking facing, interacting and stopped to animation names",
+      "body": "The boy must show walk-left or walk-right while walking, interact while interacting and idle when stopped. The facing value comes from resolveFacing, so the walk name must follow it. The current mapping does not return these names, so REQ-184 is unmet.\n\n## Acceptance criteria\n- Given the boy is walking with facing 'left', when resolveCharacterAnimation runs, then it returns 'walk-left'\n- Given the boy is walking with facing 'right', when resolveCharacterAnimation runs, then it returns 'walk-right'\n- Given the boy is interacting, when resolveCharacterAnimation runs, then it returns 'interact'\n- Given the boy is neither walking nor interacting, when resolveCharacterAnimation runs, then it returns 'idle'\n\n\n## Definition of done\n- Both Verify steps for this requirement pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy's animation name follows his walking facing, his interaction and his stopped state.",
+      "description": "The boy must show walk-left or walk-right while walking, interact while interacting and idle when stopped. The facing value comes from resolveFacing, so the walk name must follow it. The current mapping does not return these names, so REQ-184 is unmet.",
+      "acceptance_criteria": [
+        "Given the boy is walking with facing 'left', when resolveCharacterAnimation runs, then it returns 'walk-left'",
+        "Given the boy is walking with facing 'right', when resolveCharacterAnimation runs, then it returns 'walk-right'",
+        "Given the boy is interacting, when resolveCharacterAnimation runs, then it returns 'interact'",
+        "Given the boy is neither walking nor interacting, when resolveCharacterAnimation runs, then it returns 'idle'"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both Verify steps for this requirement pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-185.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8D48BRPQ3FYVAJ5BWZDA6KG",
+      "links": [
+        "parent:01M8D48BRPQ3FYVAJ5BWZDA6KG",
+        "trace:01M8D3YWXP905WWJDYTFJ7YC3P",
+        "artifact:.ai-dlc/requirements/REQ-185.md"
+      ],
+      "depends_on": [
+        "01M8D48BRPQ3FYVAJ5BWZDA6KG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-185.md",
+      "artifact_id": "REQ-185"
+    },
+    {
+      "id": "01M8D48BRPYTDZAZRKKY8FYSB2",
+      "kind": "requirement",
+      "title": "Load each boy asset id exactly once in the preload plan",
+      "body": "The preload plan must not repeat a boy asset id when several boy animations share a sheet. The failing test checks that all three boy asset ids appear exactly once. This is the unmet preload point from the last check.\n\n## Acceptance criteria\n- Given the scene with the boy character, when planPreload runs, then the plan contains each of the three boy asset ids exactly once\n- Given the scene with the boy character, when planPreload runs, then no boy asset id appears twice in the plan\n\n\n## Definition of done\n- The planPreload test in game/tests/characterAnimation.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "planPreload lists each boy asset id once, so the preloader loads it once.",
+      "description": "The preload plan must not repeat a boy asset id when several boy animations share a sheet. The failing test checks that all three boy asset ids appear exactly once. This is the unmet preload point from the last check.",
+      "acceptance_criteria": [
+        "Given the scene with the boy character, when planPreload runs, then the plan contains each of the three boy asset ids exactly once",
+        "Given the scene with the boy character, when planPreload runs, then no boy asset id appears twice in the plan"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The planPreload test in game/tests/characterAnimation.test.ts passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-186.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D48BRPQ3FYVAJ5BWZDA6KG",
+      "matched_feature_id": "01M8CBPP0P0A5CTBSSNE853N58",
+      "links": [
+        "parent:01M8D48BRPQ3FYVAJ5BWZDA6KG",
+        "trace:01M8CBPP0P0A5CTBSSNE853N58",
+        "artifact:.ai-dlc/requirements/REQ-186.md"
+      ],
+      "depends_on": [
+        "01M8D48BRPQ3FYVAJ5BWZDA6KG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-186.md",
+      "artifact_id": "REQ-186"
+    },
+    {
+      "id": "01M8D48BRPV4BT9F4M2DHTB8QT",
+      "kind": "unit",
+      "title": "Act: resolveCharacterAnimation returns walk-left, walk-right, interact and idle",
+      "body": "Delivers REQ-184: the function must return walk-left or walk-right from facing while walking, interact while interacting and idle when stopped. The current mapping returns the old names, so the animation does not follow facing. Only the mapping changes; the frames and the boy's scene stay as they are.\n\n## Acceptance criteria\n- resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing while walking\n- resolveCharacterAnimation returns 'interact' while interacting and 'idle' when stopped\n\n\n## Technical constraints\n- Do not change game rules in game/src beyond what the walk needs\n- Unit tests only\n- Code path: `game/src/engine/characterAnimation.ts`\n\n\n## Definition of done\n- resolveCharacterAnimation returns the four names from the requirement\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Change resolveCharacterAnimation so it returns the walk, interact and idle names.",
+      "description": "Delivers REQ-184: the function must return walk-left or walk-right from facing while walking, interact while interacting and idle when stopped. The current mapping returns the old names, so the animation does not follow facing. Only the mapping changes; the frames and the boy's scene stay as they are.",
+      "acceptance_criteria": [
+        "resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing while walking",
+        "resolveCharacterAnimation returns 'interact' while interacting and 'idle' when stopped"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Do not change game rules in game/src beyond what the walk needs",
+        "Unit tests only",
+        "Code path: `game/src/engine/characterAnimation.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "resolveCharacterAnimation returns the four names from the requirement",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-373.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D48BRPYEEE413P9GSKV3V9",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8D48BRPYEEE413P9GSKV3V9",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-373.md"
+      ],
+      "depends_on": [
+        "01M8D48BRPYEEE413P9GSKV3V9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-373.md",
+      "artifact_id": "UNIT-373",
+      "steps": [
+        {
+          "file": "game/src/engine/characterAnimation.ts",
+          "symbol": "resolveCharacterAnimation",
+          "lines": "located by symbol",
+          "action": "In the walking branch, replace the old walk name with 'walk-left' when facing is 'left' and 'walk-right' when facing is 'right'.",
+          "code": "walking && facing === 'left' -> return 'walk-left'; walking && facing === 'right' -> return 'walk-right'",
+          "expected": "Walking with facing 'left' returns 'walk-left'; with facing 'right' returns 'walk-right'."
+        },
+        {
+          "file": "game/src/engine/characterAnimation.ts",
+          "symbol": "resolveCharacterAnimation",
+          "lines": "located by symbol",
+          "action": "Check interacting first: return 'interact' when the boy is interacting; after the walking branch, return 'idle' when neither walking nor interacting.",
+          "code": "interacting -> 'interact'; else walking -> 'walk-left' | 'walk-right'; else -> 'idle'",
+          "expected": "Interacting returns 'interact' and a stopped boy returns 'idle'."
+        }
+      ]
+    },
+    {
+      "id": "01M8D48BRP4CZ6P0JF0ENPD1BM",
+      "kind": "unit",
+      "title": "Act: planPreload lists each boy asset id once",
+      "body": "Delivers the preload requirement: the plan must list each boy asset id once. The failing test shows planPreload does not load each boy asset id exactly once. Only the collection of asset ids changes.\n\n## Acceptance criteria\n- planPreload returns each boy asset id once in the plan\n- planPreload returns no duplicate boy asset id when several animations share the same asset\n\n\n## Technical constraints\n- Do not change game rules in game/src beyond what the walk needs\n- Unit tests only\n- Code path: `game/src/engine/planPreload.ts`\n\n\n## Definition of done\n- planPreload returns each boy asset id exactly once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove duplicate boy asset ids from the preload plan.",
+      "description": "Delivers the preload requirement: the plan must list each boy asset id once. The failing test shows planPreload does not load each boy asset id exactly once. Only the collection of asset ids changes.",
+      "acceptance_criteria": [
+        "planPreload returns each boy asset id once in the plan",
+        "planPreload returns no duplicate boy asset id when several animations share the same asset"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Do not change game rules in game/src beyond what the walk needs",
+        "Unit tests only",
+        "Code path: `game/src/engine/planPreload.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "planPreload returns each boy asset id exactly once",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-374.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D48BRPYTDZAZRKKY8FYSB2",
+      "matched_feature_id": "01M8CBPP0PT7WMHZH3C8JY60JA",
+      "links": [
+        "parent:01M8D48BRPYTDZAZRKKY8FYSB2",
+        "trace:01M8CBPP0PT7WMHZH3C8JY60JA",
+        "artifact:.ai-dlc/units/UNIT-374.md"
+      ],
+      "depends_on": [
+        "01M8D48BRPYTDZAZRKKY8FYSB2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-374.md",
+      "artifact_id": "UNIT-374",
+      "steps": [
+        {
+          "file": "game/src/engine/planPreload.ts",
+          "symbol": "planPreload",
+          "lines": "located by symbol",
+          "action": "Collect the asset ids of all character animations into a Set before the PreloadPlan is built, and push an id only when the Set does not yet hold it.",
+          "code": "const seen = new Set<string>(); push id only if !seen.has(id) -> seen.add(id)",
+          "expected": "planPreload returns each boy asset id once, with no repeats."
+        }
+      ]
+    },
+    {
+      "id": "01M8D48BRP8PC1KYRFVTSD5K0J",
+      "kind": "unit",
+      "title": "Verify: walk, interact and idle mapping unit tests",
+      "body": "Tests the mapping of act-walk-names with unit tests written from the requirement. The old-mapping expectations in the existing test are updated to the new names.\n\n## Acceptance criteria\n- The test asserts 'walk-left' for facing 'left' and 'walk-right' for facing 'right' while walking\n- The test asserts 'interact' while interacting and 'idle' when stopped\n\n\n## Definition of done\n- The walk, interact and idle mapping test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Prove the walk, interact and idle mapping with unit tests.",
+      "description": "Tests the mapping of act-walk-names with unit tests written from the requirement. The old-mapping expectations in the existing test are updated to the new names.",
+      "acceptance_criteria": [
+        "The test asserts 'walk-left' for facing 'left' and 'walk-right' for facing 'right' while walking",
+        "The test asserts 'interact' while interacting and 'idle' when stopped"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The walk, interact and idle mapping test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-375.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D48BRPV4BT9F4M2DHTB8QT",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D48BRPV4BT9F4M2DHTB8QT",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-375.md"
+      ],
+      "depends_on": [
+        "01M8D48BRPV4BT9F4M2DHTB8QT"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-375.md",
+      "artifact_id": "UNIT-375",
+      "steps": [
+        {
+          "file": "game/tests/characterAnimation.test.ts",
+          "symbol": "resolveCharacterAnimation walk, interact and idle mapping",
+          "lines": "located by symbol",
+          "action": "Update the existing expectations of this test that assert the old walk name: facing 'left' while walking expects 'walk-left' and facing 'right' while walking expects 'walk-right'.",
+          "command": "cd game && npx vitest run tests/characterAnimation.test.ts -t \"walk, interact and idle mapping\"",
+          "expected": "Both walk cases pass with 'walk-left' and 'walk-right'."
+        },
+        {
+          "file": "game/tests/characterAnimation.test.ts",
+          "symbol": "resolveCharacterAnimation walk, interact and idle mapping",
+          "lines": "located by symbol",
+          "action": "Add assertions in the same test: interacting true returns 'interact'; walking false and interacting false returns 'idle'. Use the input shape the test already uses for facing.",
+          "command": "cd game && npx vitest run tests/characterAnimation.test.ts -t \"walk, interact and idle mapping\"",
+          "expected": "The interact and idle cases pass with the expected names."
+        }
+      ]
+    },
+    {
+      "id": "01M8D48BRPFNT56HPW2JNT3D9X",
+      "kind": "unit",
+      "title": "Verify: preload loads each boy asset id once unit test",
+      "body": "Tests act-preload-once with a unit test that counts the boy asset ids in the plan. If the test still asserts the old asset mapping, its expected ids are updated to the current mapping.\n\n## Acceptance criteria\n- The test asserts the plan contains the three boy asset ids exactly once\n- The whole characterAnimation test file passes\n\n\n## Definition of done\n- The planPreload test and the whole file pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Prove that planPreload lists each boy asset id once.",
+      "description": "Tests act-preload-once with a unit test that counts the boy asset ids in the plan. If the test still asserts the old asset mapping, its expected ids are updated to the current mapping.",
+      "acceptance_criteria": [
+        "The test asserts the plan contains the three boy asset ids exactly once",
+        "The whole characterAnimation test file passes"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The planPreload test and the whole file pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-376.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D48BRP4CZ6P0JF0ENPD1BM",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D48BRP4CZ6P0JF0ENPD1BM",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-376.md"
+      ],
+      "depends_on": [
+        "01M8D48BRP4CZ6P0JF0ENPD1BM"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-376.md",
+      "artifact_id": "UNIT-376",
+      "steps": [
+        {
+          "file": "game/tests/characterAnimation.test.ts",
+          "symbol": "resolveCharacterAnimation and sceneSchema characters > planPreload loads all three boy asset ids exactly once",
+          "lines": "located by symbol",
+          "action": "Build the scene with the boy character as the test already does, then assert the plan's asset id list has length 3 and a Set of its ids has size 3, and that it contains the three boy asset ids. Update the expected ids to the current mapping if the test still asserts the old one.",
+          "command": "cd game && npx vitest run tests/characterAnimation.test.ts -t \"loads all three boy asset ids exactly once\"",
+          "expected": "The test passes: each boy asset id appears once."
+        },
+        {
+          "file": "game/tests/characterAnimation.test.ts",
+          "symbol": "resolveCharacterAnimation and sceneSchema characters",
+          "lines": "located by symbol",
+          "action": "Run the whole test file and confirm no test in it fails.",
+          "command": "cd game && npx vitest run tests/characterAnimation.test.ts",
+          "expected": "Every test in game/tests/characterAnimation.test.ts passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8D48BRP4KH6MW32BX6WAGXR",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.2 animation names and preload test results",
+      "body": "Devion collects the results of verify-walk-names and verify-preload-once. The evidence shows the animation name mapping and the single-load preload check.\n\n## Acceptance criteria\n- The walk, interact and idle mapping test result shows a pass\n- The preload test result shows each boy asset id loaded once\n\n\n## Definition of done\n- Test results from both Verify units are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify results that show the mapping and preload tests pass.",
+      "description": "Devion collects the results of verify-walk-names and verify-preload-once. The evidence shows the animation name mapping and the single-load preload check.",
+      "acceptance_criteria": [
+        "The walk, interact and idle mapping test result shows a pass",
+        "The preload test result shows each boy asset id loaded once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results from both Verify units are attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-111.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D48BRP8PC1KYRFVTSD5K0J",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D48BRP8PC1KYRFVTSD5K0J",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-111.md"
+      ],
+      "depends_on": [
+        "01M8D48BRP8PC1KYRFVTSD5K0J",
+        "01M8D48BRPFNT56HPW2JNT3D9X"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-111.md",
+      "artifact_id": "EVD-111"
+    }
+  ],
+  "created_at": "2026-11-26T23:50:05.947080+00:00",
+  "summary": "AI · 2 NEW · 6 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
