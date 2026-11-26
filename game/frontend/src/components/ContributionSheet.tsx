@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { MAX_PER_PLAYER, MAX_PROMPT_LENGTH } from '../api/client';
+import { cn } from '../lib/utils';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { HistoryList } from './contribution/HistoryList';
 import { useContributionHistory } from './contribution/useContributionHistory';
@@ -33,7 +34,10 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent
-        className="sf-frame-parchment fixed inset-x-0 bottom-0 top-auto translate-x-0 translate-y-0 z-10 max-h-[70vh] overflow-y-auto p-sf-4 text-sf-md"
+        className={cn(
+          'sf-frame-parchment inset-x-0 bottom-0 top-auto w-full max-w-none translate-x-0 translate-y-0 rounded-t-lg z-10 max-h-[70vh] overflow-y-auto p-sf-4 text-sf-md',
+          'sm:bottom-auto sm:w-[min(640px,calc(100vw-2rem))] sm:max-w-none sm:rounded-lg',
+        )}
         onCloseAutoFocus={(event) => {
           if (returnFocusRef?.current) {
             event.preventDefault();
