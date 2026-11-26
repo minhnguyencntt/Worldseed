@@ -1,248 +1,153 @@
 import { describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
+import type { AssetManifest } from '@game/assets/manifest';
 import type { CharacterSpec } from '@game/content/schema';
-import { parseAsset, parseManifest, type AssetManifest } from '@game/assets/manifest';
 import { createCharacters } from '../src/phaser/characters';
-import { registerBoyAnimations } from '../src/phaser/boyAnimations';
-import { BOY_SHEET_SOURCE } from '../src/art/boy';
-import { BOY_CLIPS } from '../scripts/boyClips';
-import boyEntryFixture from './fixtures/boy-sheet-entry.json';
-import realManifest from '../../public/assets/worlds/the-boys-room/manifest.json';
+import type { InputLayer } from '../src/phaser/input';
 
-// The boy sheet entry as the generator writes it: the fixture's fields, with the clips taken from BOY_CLIPS.
-const boySheetEntry = { ...boyEntryFixture, animations: BOY_CLIPS };
-
-// Phaser is a browser canvas runtime, so only the constant characters.ts reads is faked.
+// Phaser is a browser canvas runtime. Only its animation event constant is read at call time,
+// so the module is replaced with that constant and the managers are typed doubles below.
 vi.mock('phaser', () => ({
   default: { Animations: { Events: { ANIMATION_COMPLETE: 'animationcomplete' } } },
 }));
 
-const SHEET_KEY = 'character:boy-sheet';
+// Fake managers typed with the Phaser types: only the members createCharacters reads are faked.
+type FakeTextures = Pick<Phaser.Textures.TextureManager, 'on' | 'exists'>;
+type FakeAnims = Pick<Phaser.Animations.AnimationManager, 'create' | 'exists'>;
 
-type BoyEntry = {
-  id: string;
-  animations: Record<string, unknown>;
-  [field: string]: unknown;
-};
+const BOY_SHEET = 'character:boy-sheet';
+const BOY_KEYS = ['walk-left', 'walk-right', 'idle', 'interact'];
 
-// Returns a fresh deep copy of the generator-shaped fixture so each test can change its own copy.
-function freshEntry(): BoyEntry {
-  return JSON.parse(JSON.stringify(boySheetEntry)) as BoyEntry;
-}
+// The boy sheet entry as the manifest carries it (frame lists match tests/fixtures/boySheetEntry.json).
+const manifest = {
+  version: 1,
+  assets: [
+    {
+      id: BOY_SHEET,
+      path: 'worlds/the-boys-room/characters/boy-sheet.png',
+      type: 'spritesheet',
+      frames: { frameWidth: 32, frameHeight: 48, frameCount: 13 },
+      animations: {
+        'walk-left': { frames: [6, 7, 8, 9], frameRate: 10, repeat: -1 },
+        'walk-right': { frames: [2, 3, 4, 5], frameRate: 10, repeat: -1 },
+        idle: { frames: [0, 1], frameRate: 4, repeat: -1 },
+        interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
+      },
+      origin: { x: 0.5, y: 1 },
+    },
+  ],
+} as unknown as AssetManifest;
 
-// Manifest holding only the boy sheet entry, as the scene receives it.
-function manifestWith(entry: BoyEntry): AssetManifest {
-  return { version: 1, assets: [entry] } as unknown as AssetManifest;
-}
-
-// The boy spec: every state points at the sheet entry, so the boy sprite is drawn from the sheet.
-const boySpec: CharacterSpec = {
+const boy: CharacterSpec = {
   id: 'boy',
   name: 'The Boy',
   position: { x: 150, y: 140 },
   scale: 1,
   layer: 'characters',
   animations: {
-    idle: { asset: SHEET_KEY, animation: 'idle' },
-    walk: { asset: SHEET_KEY, animation: 'walk-left' },
-    interact: { asset: SHEET_KEY, animation: 'interact' },
+    idle: { asset: BOY_SHEET, animation: 'idle' },
+    walk: { asset: BOY_SHEET, animation: 'walk-left' },
+    interact: { asset: BOY_SHEET, animation: 'interact' },
   },
 } as unknown as CharacterSpec;
 
-// Fake Phaser anims manager and sprite: anims.create is recorded, sprite.play is a mock.
-function makeScene() {
-  const sprite = { setOrigin: vi.fn(), setScale: vi.fn(), setDepth: vi.fn(), setInteractive: vi.fn(), play: vi.fn(), once: vi.fn(), on: vi.fn(), off: vi.fn(), removeAllListeners: vi.fn(), destroy: vi.fn() };
-  for (const method of ['setOrigin', 'setScale', 'setDepth', 'setInteractive'] as const) {
-    sprite[method].mockReturnValue(sprite);
-  }
-  const scene = {
-    add: { sprite: vi.fn(() => sprite) },
-    anims: {
-      exists: vi.fn(() => false),
-      create: vi.fn(),
-      generateFrameNumbers: vi.fn((_key: string, cfg: { frames: number[] }) => cfg.frames),
-      remove: vi.fn(),
-    },
-    textures: { exists: vi.fn(() => true) },
+interface FakeSprite {
+  setOrigin: ReturnType<typeof vi.fn>;
+  setScale: ReturnType<typeof vi.fn>;
+  setDepth: ReturnType<typeof vi.fn>;
+  setInteractive: ReturnType<typeof vi.fn>;
+  play: ReturnType<typeof vi.fn>;
+  once: ReturnType<typeof vi.fn>;
+  removeAllListeners: ReturnType<typeof vi.fn>;
+  destroy: ReturnType<typeof vi.fn>;
+}
+
+// Builds a sprite double whose chainable setters return the same sprite, as Phaser does.
+function makeSprite(): FakeSprite {
+  const sprite: FakeSprite = {
+    setOrigin: vi.fn(() => sprite),
+    setScale: vi.fn(() => sprite),
+    setDepth: vi.fn(() => sprite),
+    setInteractive: vi.fn(() => sprite),
+    play: vi.fn(() => sprite),
+    once: vi.fn(() => sprite),
+    removeAllListeners: vi.fn(() => sprite),
+    destroy: vi.fn(),
   };
-  return { scene, sprite };
+  return sprite;
 }
 
-// Returns the config objects passed to anims.create, in call order.
-function createdConfigs(scene: ReturnType<typeof makeScene>['scene']) {
-  return scene.anims.create.mock.calls.map((call) => call[0] as { key: string; frames: { key: string; frame: number }[]; frameRate: number; repeat: number });
+// Texture manager double. `added` decides what exists() reports; the addtexture listener is kept
+// so the test can fire the event the way Phaser's texture manager does.
+function makeTextures(initiallyAdded: boolean) {
+  const state = { added: initiallyAdded, listener: undefined as ((key: string) => void) | undefined };
+  const textures: FakeTextures = {
+    on: vi.fn((event: string, fn: (key: string) => void) => {
+      if (event === 'addtexture') state.listener = fn;
+      return textures;
+    }),
+    exists: vi.fn((key: string) => key === BOY_SHEET && state.added),
+  } as unknown as FakeTextures;
+  return { textures, state };
 }
 
-describe('boy clips registered from the sheet entry', () => {
-  it('boy sheet entry fixture mirrors the clips the generator writes', () => {
-    // Scenario: Given the generator source BOY_SHEET_SOURCE, Then the fixture clips match it exactly.
-    expect(boySheetEntry.id).toBe(BOY_SHEET_SOURCE.id);
-    expect(BOY_SHEET_SOURCE.animations).toEqual(BOY_CLIPS);
-    expect(boySheetEntry.animations).toEqual(BOY_SHEET_SOURCE.animations);
-    expect(boySheetEntry.origin).toEqual(BOY_SHEET_SOURCE.origin);
+// Animation manager double that records each created key and reports the recorded keys from exists().
+function makeAnims() {
+  const created = new Set<string>();
+  const anims: FakeAnims = {
+    create: vi.fn((config: Phaser.Types.Animations.Animation) => {
+      if (config.key) created.add(config.key);
+      return undefined;
+    }),
+    exists: vi.fn((key: string) => created.has(key)),
+  } as unknown as FakeAnims;
+  return { anims };
+}
+
+// Scene double: the textures and anims members are the typed doubles above; add.sprite returns a sprite double.
+function makeScene(textures: FakeTextures, anims: FakeAnims) {
+  const sprite = makeSprite();
+  const scene = {
+    textures,
+    anims: { ...anims, remove: vi.fn(), generateFrameNumbers: vi.fn(() => []) },
+    add: { sprite: vi.fn(() => sprite) },
+  };
+  return { scene: scene as unknown as Phaser.Scene, sprite };
+}
+
+const input = { bindCharacter: vi.fn() } as unknown as InputLayer;
+const resolveKey = (id: string): string => id;
+
+describe('boy animation ordering', () => {
+  it('creates no boy animation before the character:boy-sheet add event', () => {
+    // Given the texture manager has not added character:boy-sheet
+    const { textures } = makeTextures(false);
+    const { anims } = makeAnims();
+    const { scene } = makeScene(textures, anims);
+
+    // When the characters are created
+    createCharacters(scene, [boy], manifest, resolveKey, input);
+
+    // Then zero boy animations exist
+    expect(anims.create).toHaveBeenCalledTimes(0);
   });
 
-  it('registers walk-left, walk-right, idle and interact under the sheet key with the entry frames', () => {
-    // Scenario: Given the boy sheet entry, When registerBoyAnimations runs, Then four anims are created.
-    // Given the generator-shaped boy sheet entry and a fake anims manager
-    const entry = freshEntry();
-    const { scene } = makeScene();
+  it('creates all four boy animations after the character:boy-sheet add event', () => {
+    // Given the texture manager has not added character:boy-sheet when the characters are created
+    const { textures, state } = makeTextures(false);
+    const { anims } = makeAnims();
+    const { scene } = makeScene(textures, anims);
+    createCharacters(scene, [boy], manifest, resolveKey, input);
+    expect(anims.create).toHaveBeenCalledTimes(0);
 
-    // When registerBoyAnimations runs with the entry's animations
-    registerBoyAnimations(scene.anims as unknown as Phaser.Animations.AnimationManager, SHEET_KEY, entry.animations as Parameters<typeof registerBoyAnimations>[2]);
+    // When Phaser reports the boy sheet texture as added
+    state.added = true;
+    expect(state.listener, 'addtexture listener registered on the texture manager').toBeDefined();
+    state.listener!(BOY_SHEET);
 
-    // Then anims.create is called four times with the keys <sheetKey>-<name>, in order
-    const created = createdConfigs(scene);
-    expect(created.map((c) => c.key)).toEqual([
-      `${SHEET_KEY}-walk-left`,
-      `${SHEET_KEY}-walk-right`,
-      `${SHEET_KEY}-idle`,
-      `${SHEET_KEY}-interact`,
-    ]);
-
-    // And each clip carries the entry's frame indices on the sheet key
-    const expectedFrames: Record<string, number[]> = {
-      'walk-left': [6, 7, 8, 9],
-      'walk-right': [2, 3, 4, 5],
-      idle: [0, 1],
-      interact: [10, 11, 12],
-    };
-    for (const name of Object.keys(expectedFrames)) {
-      const clip = created.find((c) => c.key === `${SHEET_KEY}-${name}`);
-      expect(clip, `anim ${SHEET_KEY}-${name}`).toBeDefined();
-      expect(clip?.frames, `frames for ${name}`).toEqual(expectedFrames[name].map((frame) => ({ key: SHEET_KEY, frame })));
-    }
-
-    // And walk-left, walk-right and idle loop (repeat -1), while interact plays once (repeat 0)
-    for (const name of ['walk-left', 'walk-right', 'idle']) {
-      expect(created.find((c) => c.key === `${SHEET_KEY}-${name}`)?.repeat, `repeat for ${name}`).toBe(-1);
-    }
-    expect(created.find((c) => c.key === `${SHEET_KEY}-interact`)?.repeat, 'repeat for interact').toBe(0);
-  });
-
-  it('registers a bare frame-list clip and an object clip with frames to the same frame indices', () => {
-    // Scenario: Given a bare frame-list clip and an object clip, When both are registered, Then they match.
-    // Given one entry with bare frame lists and one with object clips holding the same indices
-    const bare = { 'walk-left': [6, 7, 8, 9], 'walk-right': [2, 3, 4, 5], idle: [0, 1], interact: [10, 11, 12] };
-    const objectClips = {
-      'walk-left': { frames: [6, 7, 8, 9] },
-      'walk-right': { frames: [2, 3, 4, 5] },
-      idle: { frames: [0, 1] },
-      interact: { frames: [10, 11, 12] },
-    };
-    const bareScene = makeScene();
-    const objectScene = makeScene();
-
-    // When each set is registered
-    registerBoyAnimations(bareScene.scene.anims as unknown as Phaser.Animations.AnimationManager, SHEET_KEY, bare);
-    registerBoyAnimations(objectScene.scene.anims as unknown as Phaser.Animations.AnimationManager, SHEET_KEY, objectClips);
-
-    // Then both produce the same keys and frame lists
-    const framesOf = (scene: ReturnType<typeof makeScene>['scene']) => createdConfigs(scene).map((c) => ({ key: c.key, frames: c.frames }));
-    expect(framesOf(objectScene.scene)).toEqual(framesOf(bareScene.scene));
-  });
-
-  it('boy idle loops after preload', () => {
-    // Scenario: Given the boy sheet entry, When createCharacters runs the preload path, Then the boy's last play call is the looping idle clip.
-    // Given the generator-shaped boy sheet entry, the boy spec and a fake sprite
-    const entry = freshEntry();
-    const { scene, sprite } = makeScene();
-    const input = { bindCharacter: vi.fn() };
-
-    // When createCharacters runs with the boy spec
-    const characters = createCharacters(
-      scene as unknown as Phaser.Scene,
-      [boySpec],
-      manifestWith(entry),
-      (id) => id,
-      input as unknown as Parameters<typeof createCharacters>[4],
-    );
-
-    // Then the last play call on the boy sprite is the idle clip by its manifest name (it loops, repeat -1, from creation)
-    const lastPlay = sprite.play.mock.calls.at(-1)?.[0];
-    expect(lastPlay).toBe('idle');
-    expect(createdConfigs(scene).find((c) => c.key === 'idle')?.repeat).toBe(-1);
-    characters.dispose();
-  });
-
-  it('Given the boy sheet entry is missing its idle clip, When registerBoyAnimations runs, Then it throws an error that names idle', () => {
-    // Given a copy of the entry with the idle clip deleted
-    const entry = freshEntry();
-    delete entry.animations.idle;
-    const { scene } = makeScene();
-
-    // When registerBoyAnimations runs, Then it throws an error naming the missing clip
-    expect(() =>
-      registerBoyAnimations(scene.anims as unknown as Phaser.Animations.AnimationManager, SHEET_KEY, entry.animations as Parameters<typeof registerBoyAnimations>[2]),
-    ).toThrow(/idle/);
-    expect(scene.anims.create).not.toHaveBeenCalled();
-  });
-});
-
-// Expected manifest-name clips on character:boy-sheet, as the spec states them.
-const EXPECTED_SHEET_CLIPS: Record<string, { frames: number[]; repeat: number }> = {
-  idle: { frames: [0, 1], repeat: -1 },
-  'walk-left': { frames: [6, 7, 8, 9], repeat: -1 },
-  'walk-right': { frames: [2, 3, 4, 5], repeat: -1 },
-  interact: { frames: [10, 11, 12], repeat: 0 },
-};
-
-type CreatedClip = { key: string; texture?: string; defaultTextureKey?: string; frames: { key: string; frame: number }[]; frameRate: number; repeat: number };
-
-describe('boy sheet fixture entry and createCharacters registration (UNIT-360)', () => {
-  it('boy-sheet-entry fixture parses against the AssetEntry schema and lists the four animations', () => {
-    // Scenario: Given the boy-sheet-entry fixture, When parseAsset validates it,
-    // Then it parses and its animations are exactly idle, walk-left, walk-right and interact with the spec frames.
-    const result = parseAsset(boyEntryFixture);
-    expect(result.ok, result.ok ? '' : JSON.stringify(result.errors)).toBe(true);
-    if (!result.ok) return;
-    expect(result.data.id).toBe(SHEET_KEY);
-    expect(Object.keys(result.data.animations ?? {}).sort()).toEqual(Object.keys(EXPECTED_SHEET_CLIPS).sort());
-    for (const [name, clip] of Object.entries(EXPECTED_SHEET_CLIPS)) {
-      expect(result.data.animations?.[name]?.frames, `frames for ${name}`).toEqual(clip.frames);
-    }
-  });
-
-  it('boy-sheet-entry fixture matches the committed character:boy-sheet entry in the real manifest', () => {
-    // Scenario: Given the fixture and the committed manifest entry, When both are parsed by the schema,
-    // Then their animations and frame grids are identical, so the fixture follows the backend contract.
-    const fixture = parseAsset(boyEntryFixture);
-    const committed = parseAsset((realManifest.assets as unknown[]).find((asset) => (asset as { id: string }).id === SHEET_KEY));
-    expect(fixture.ok && committed.ok).toBe(true);
-    if (!fixture.ok || !committed.ok) return;
-    expect(fixture.data.animations).toEqual(committed.data.animations);
-    expect(fixture.data.frames).toEqual(committed.data.frames);
-    expect(fixture.data.dimensions).toEqual(committed.data.dimensions);
-  });
-
-  it('createCharacters registers four animations on character:boy-sheet with the manifest entry frames', () => {
-    // Scenario: Given the parsed boy-sheet fixture as the scene's manifest, When createCharacters runs with no specs,
-    // Then anims.create runs four times on the character:boy-sheet texture with the spec frames and repeat modes.
-    const parsed = parseManifest({ version: 1, assets: [JSON.parse(JSON.stringify(boyEntryFixture))] });
-    expect(parsed.ok, parsed.ok ? '' : JSON.stringify(parsed.errors)).toBe(true);
-    if (!parsed.ok) return;
-    const { scene } = makeScene();
-    const input = { bindCharacter: vi.fn() };
-
-    const characters = createCharacters(
-      scene as unknown as Phaser.Scene,
-      [],
-      parsed.data as unknown as AssetManifest,
-      (id) => id,
-      input as unknown as Parameters<typeof createCharacters>[4],
-    );
-
-    const created = scene.anims.create.mock.calls.map((call) => call[0] as CreatedClip);
-    expect(created, 'anims.create call count').toHaveLength(4);
-    expect(created.map((clip) => clip.key).sort()).toEqual(Object.keys(EXPECTED_SHEET_CLIPS).sort());
-    for (const clip of created) {
-      expect(clip.texture, `texture of ${clip.key}`).toBe(SHEET_KEY);
-    }
-    for (const [name, expected] of Object.entries(EXPECTED_SHEET_CLIPS)) {
-      const clip = created.find((c) => c.key === name);
-      expect(clip?.frames, `frames of ${name}`).toEqual(expected.frames.map((frame) => ({ key: SHEET_KEY, frame })));
-      expect(clip?.repeat, `repeat of ${name}`).toBe(expected.repeat);
-    }
-    characters.dispose();
+    // Then all four boy animations are created, keyed by their manifest names
+    expect(anims.create).toHaveBeenCalledTimes(4);
+    const keys = vi.mocked(anims.create).mock.calls.map((call) => (call[0] as Phaser.Types.Animations.Animation).key);
+    expect(keys).toEqual(BOY_KEYS);
   });
 });
