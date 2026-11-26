@@ -6,7 +6,7 @@ import { phaserToReact, type ObjectBounds } from '../src/phaser/events';
 // Fake scene object: reports a fixed world-space rectangle from getBounds and captures the
 // hover and interact callbacks that the input layer registers. No Phaser runtime is started.
 interface FakeSceneObject {
-  spec: { id: string };
+  spec: { id: string; position: { x: number; y: number } };
   isFocused: boolean;
   focus: () => void;
   blur: () => void;
@@ -20,7 +20,8 @@ interface FakeSceneObject {
 
 function fakeSceneObject(id: string, world: ObjectBounds): FakeSceneObject {
   const obj: FakeSceneObject = {
-    spec: { id },
+    // position is the SceneObject spec contract; input.ts reads spec.position.x on click.
+    spec: { id, position: { x: world.x, y: world.y } },
     isFocused: false,
     focus: () => {
       obj.isFocused = true;
@@ -77,13 +78,14 @@ describe('input layer delivers canvas bounds with each hover and click', () => {
     expect(hoverHandler).toHaveBeenLastCalledWith({ id: 'desk', bounds: { x: 100, y: 200, width: 50, height: 40 } });
   });
 
-  it('Given the same object, When it is clicked, Then objectClick carries its id and those canvas bounds', () => {
-    createInputLayer(input, [obj as unknown as SceneObject], CAMERA);
+  it('Given the same object, When it is clicked, Then the walk is told its id and those canvas bounds for objectClick on arrival', () => {
+    const walk = { select: vi.fn(), setTarget: vi.fn(), start: vi.fn() };
+    createInputLayer(input, [obj as unknown as SceneObject], CAMERA, walk);
 
     obj.interactCallback?.({ objectId: 'desk', actions: [] });
 
-    expect(clickHandler).toHaveBeenCalledTimes(1);
-    expect(clickHandler).toHaveBeenLastCalledWith({ id: 'desk', bounds: { x: 100, y: 200, width: 50, height: 40 } });
+    expect(walk.select).toHaveBeenCalledTimes(1);
+    expect(walk.select).toHaveBeenLastCalledWith('desk', { x: 100, y: 200, width: 50, height: 40 });
   });
 
   it('Given the pointer was over the object, When it leaves, Then objectHover carries a null id and null bounds', () => {

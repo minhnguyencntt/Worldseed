@@ -6,7 +6,7 @@ import { phaserToReact } from '../src/phaser/events';
 // Fake SceneObject: captures the callbacks input.ts registers and reports a fixed world-space
 // rectangle from getBounds, so the test can fire pointer events by hand. No Phaser runtime is started.
 interface FakeObject {
-  spec: { id: string };
+  spec: { id: string; position: { x: number; y: number } };
   isVisible: boolean;
   isFocused: boolean;
   focus: () => void;
@@ -20,7 +20,8 @@ interface FakeObject {
 
 function fakeObject(id: string, world: { x: number; y: number; width: number; height: number }): FakeObject {
   const obj: FakeObject = {
-    spec: { id },
+    // position is the SceneObject spec contract; input.ts reads spec.position.x on click.
+    spec: { id, position: { x: world.x, y: world.y } },
     isVisible: true,
     isFocused: false,
     focus: () => {
@@ -91,12 +92,13 @@ describe('input layer sends canvas bounds with hover and click', () => {
     expect(hoverHandler).toHaveBeenCalledWith({ id: 'desk', bounds: CANVAS_BOUNDS });
   });
 
-  it('objectClick carries the object id and its canvas bounds when the object is clicked', () => {
-    createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA);
+  it('the walk receives the object id and its canvas bounds when the object is clicked, for objectClick on arrival', () => {
+    const walk = { select: vi.fn(), setTarget: vi.fn(), start: vi.fn() };
+    createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA, walk);
 
     obj.interactCallback({ objectId: 'desk', actions: [] });
 
-    expect(clickHandler).toHaveBeenCalledTimes(1);
-    expect(clickHandler).toHaveBeenCalledWith({ id: 'desk', bounds: CANVAS_BOUNDS });
+    expect(walk.select).toHaveBeenCalledTimes(1);
+    expect(walk.select).toHaveBeenCalledWith('desk', CANVAS_BOUNDS);
   });
 });

@@ -9,7 +9,7 @@ const CAMERA = { scrollX: 0, scrollY: 0, zoom: 1 };
 // Fake SceneObject: captures the callbacks input.ts registers with onInteract and onHoverChange,
 // so the test can fire pointer events by hand. No Phaser runtime is started.
 interface FakeObject {
-  spec: { id: string };
+  spec: { id: string; position: { x: number; y: number } };
   isVisible: boolean;
   isFocused: boolean;
   focus: () => void;
@@ -23,7 +23,8 @@ interface FakeObject {
 
 function fakeObject(id: string): FakeObject {
   const obj: FakeObject = {
-    spec: { id },
+    // position is the SceneObject spec contract; input.ts reads spec.position.x on click.
+    spec: { id, position: { x: 90, y: 35 } },
     isVisible: true,
     isFocused: false,
     focus: () => {
@@ -73,13 +74,14 @@ describe('input layer pointer and teardown', () => {
     unsubscribeHover();
   });
 
-  it('emits objectClick with the object id and its bounds when a click interaction fires', () => {
-    createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA);
+  it('hands the object id and its bounds to the walk when a click interaction fires, for objectClick on arrival', () => {
+    const walk = { select: vi.fn(), setTarget: vi.fn(), start: vi.fn() };
+    createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA, walk);
 
     obj.interactCallback({ objectId: 'a', actions: [] });
 
-    expect(clickHandler).toHaveBeenCalledTimes(1);
-    expect(clickHandler).toHaveBeenCalledWith({ id: 'a', bounds: { x: 90, y: 35, width: 64, height: 48 } });
+    expect(walk.select).toHaveBeenCalledTimes(1);
+    expect(walk.select).toHaveBeenCalledWith('a', { x: 90, y: 35, width: 64, height: 48 });
   });
 
   it('emits objectHover with the id and bounds when the pointer enters and with null id and null bounds when it leaves', () => {
