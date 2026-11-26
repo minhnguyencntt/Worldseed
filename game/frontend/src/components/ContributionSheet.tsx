@@ -1,6 +1,8 @@
-import type { RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { MAX_PER_PLAYER, MAX_PROMPT_LENGTH } from '../api/client';
 import { cn } from '../lib/utils';
+import { formatCountdown } from '../lib/countdown';
+import { useUiStore } from '../store/uiStore';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { HistoryList } from './contribution/HistoryList';
 import { useContributionHistory } from './contribution/useContributionHistory';
@@ -17,6 +19,12 @@ export interface ContributionSheetProps {
 }
 
 export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: ContributionSheetProps) {
+  const round = useUiStore((s) => s.round);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
   const { entries, setEntries, historyStatus, retry } = useContributionHistory(open, roundId);
   const {
     text,
@@ -48,6 +56,12 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
         <DialogTitle>Suggest What Happens Next</DialogTitle>
         <p>{`Contributions left: ${Math.max(remaining, 0)}`}</p>
         <DialogDescription>Ideas are considered when the Round closes.</DialogDescription>
+        {round ? (
+          <>
+            <p>{`Round ${round.number}`}</p>
+            <p>{`Time left ${formatCountdown(round.ends_at, now)}`}</p>
+          </>
+        ) : null}
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="contribution-idea">Your idea</label>
