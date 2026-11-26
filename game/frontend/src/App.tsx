@@ -16,6 +16,9 @@ const themeVariables = {
   '--theme-textMuted': surfaceColors.storyPanel.textMuted,
   '--theme-accent': surfaceColors.storyPanel.accent,
   '--theme-accentText': surfaceColors.storyPanel.accentText,
+  '--theme-object-overlay-surface': surfaceColors.objectOverlay.background,
+  '--theme-object-overlay-text': surfaceColors.objectOverlay.text,
+  '--theme-object-overlay-text-accent': surfaceColors.objectOverlay.textAccent,
 } as CSSProperties;
 
 export default function App() {
