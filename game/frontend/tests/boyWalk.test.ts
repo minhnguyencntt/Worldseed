@@ -63,4 +63,28 @@ describe('boyWalk walk frames', () => {
       }
     }
   });
+
+  it('walk-right lists exactly four frame indices', () => {
+    // Given the walk-right frames in BOY_WALK_FRAMES, When their count is read,
+    // Then there are exactly four frames.
+    expect(BOY_WALK_FRAMES['walk-right']).toHaveLength(4);
+  });
+
+  it('walk-right frame n mirrors walk-left frame n', () => {
+    // Given walk-left frame n and walk-right frame n from BOY_WALK_FRAMES, for n = 0..3,
+    // When every row y and column x is compared, Then right[y][x] equals left[y][width - 1 - x].
+    for (let n = 0; n < 4; n++) {
+      const l = left[n];
+      const r = right[n];
+      const w = width(l);
+      l.forEach((row, y) => row.forEach((_, x) => expect(r[y][x]).toBe(l[y][w - 1 - x])));
+    }
+  });
+
+  it('walk-right grids are pairwise distinct', () => {
+    // Given the four walk-right frames, When each grid is serialized with JSON.stringify
+    // and the strings are collected into a set, Then the set has 4 entries.
+    const keys = right.map((g) => JSON.stringify(g));
+    expect(new Set(keys).size).toBe(4);
+  });
 });
