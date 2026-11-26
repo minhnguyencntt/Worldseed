@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import { Countdown } from './Countdown';
 import { surfaceColors, themePairs } from '../theme';
+import { HEADER_TEXT_MIN_PX } from './canvasRect';
 
 export interface HeaderOverlayProps {
   onSuggest?: () => void;
@@ -47,30 +48,30 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
       className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-3 py-2"
       style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >
-      <span className="sf-logo font-pixel" style={{ color: headerText.color }}>StoryForge</span>
-      <Frame kind="plaque" as="span" className="px-3 py-1" style={{ color: headerText.color }}>{world.title}</Frame>
+      <span className="sf-logo font-pixel" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
+      <Frame kind="plaque" as="span" className="px-3 py-1" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{world.title}</Frame>
       {error ? (
         <>
-          <span data-testid="round-pill" data-state="error" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>
-            <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>Round unavailable: {error}</span>
+          <span data-testid="round-pill" data-state="error" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>
+            <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>Round unavailable: {error}</span>
           </span>
-          <Button type="button" variant="frame" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>Retry</Button>
+          <Button type="button" variant="frame" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Retry</span></Button>
         </>
       ) : loading ? (
-        <span data-testid="round-pill" data-state="loading" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>Loading round…</span>
+        <span data-testid="round-pill" data-state="loading" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
       ) : round ? (
         <>
-          <span data-testid="round-pill" data-state="ready" className="sf-pill" style={{ color: headerText.color }}>
+          <span data-testid="round-pill" data-state="ready" className="sf-pill" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
             <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
-            <span>{round.id}</span>
-            <span data-status={round.status}>{round.status}</span>
+            <span style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
+            <span data-status={round.status} style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.status}</span>
           </span>
-          <span style={{ color: headerText.color }}>
+          <span style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
             <Countdown endsAt={round.ends_at} />
           </span>
         </>
       ) : (
-        <span data-testid="round-pill" data-state="empty" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>No active round</span>
+        <span data-testid="round-pill" data-state="empty" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>No active round</span>
       )}
       <Button
         type="button"
@@ -78,7 +79,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
         ref={suggestRef}
         aria-label="Suggest What Happens Next"
         onClick={onSuggest}
-        style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color }}
+        style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontSize: HEADER_TEXT_MIN_PX }}
       >
         + SUGGEST WHAT HAPPENS NEXT
       </Button>
