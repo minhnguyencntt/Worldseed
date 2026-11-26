@@ -25,6 +25,24 @@ describe('stepTowards', () => {
   });
 });
 
+describe('stepTowards speed tests', () => {
+  it('moves 30 px toward a target 100 px to the right when 0.5 s has passed', () => {
+    expect(stepTowards(0, 100, 0.5)).toBe(30);
+  });
+
+  it('stops exactly at a target 10 px away instead of overshooting it after 1 s', () => {
+    expect(stepTowards(0, 10, 1)).toBe(10);
+  });
+
+  it('moves 6 px toward a target to the left when 0.1 s has passed, landing at x 44', () => {
+    expect(stepTowards(50, 0, 0.1)).toBe(44);
+  });
+
+  it('exposes a walk speed of 60 px per second', () => {
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
+  });
+});
+
 describe('createBoyWalkController', () => {
   describe('reports arrival once within 4 px', () => {
     it('reports the target as arrived when the boy is 4 px away, then reports nothing on the next update', () => {
