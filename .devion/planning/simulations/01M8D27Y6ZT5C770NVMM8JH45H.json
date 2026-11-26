@@ -1,0 +1,258 @@
+{
+  "intent_id": "01M8D27Y6ZT5C770NVMM8JH45H",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D28NGMT9BJ56ZEASRPT7AV",
+      "kind": "intent",
+      "title": "SG-2.6 · Loop boy idle on the boy sheet key after preload",
+      "body": "Context: BootScene preloads the boy sheet; the boy sprite must start idle with repeat -1 once preload completes. Desired behaviour: idle loops on character:boy-sheet, no other animation starts at scene start. Why: SG-2 requires the boy to play idle looping after preload.\n\n## Acceptance criteria\n- After preload completes, BootScene plays the animation idle on the character:boy-sheet sprite with repeat -1\n- A unit test with Phaser doubles asserts play is called with key 'idle' and repeat -1 only after preload completes, and not before\n- The boy sprite is created from the character:boy-sheet texture key and no other animation is started on it at scene start\n\n\n## Definition of done\n- Unit test asserts idle play with repeat -1 only after preload completes\n- Unit test asserts no other animation starts on the boy sprite at scene start\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "After preload, the boy sprite loops the idle animation on character:boy-sheet forever.",
+      "description": "Context: BootScene preloads the boy sheet; the boy sprite must start idle with repeat -1 once preload completes. Desired behaviour: idle loops on character:boy-sheet, no other animation starts at scene start. Why: SG-2 requires the boy to play idle looping after preload.",
+      "acceptance_criteria": [
+        "After preload completes, BootScene plays the animation idle on the character:boy-sheet sprite with repeat -1",
+        "A unit test with Phaser doubles asserts play is called with key 'idle' and repeat -1 only after preload completes, and not before",
+        "The boy sprite is created from the character:boy-sheet texture key and no other animation is started on it at scene start"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit test asserts idle play with repeat -1 only after preload completes",
+        "Unit test asserts no other animation starts on the boy sprite at scene start",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-106.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CZQ3TFGW32BAWADD7V2M4F",
+      "links": [
+        "trace:01M8CZQ3TFGW32BAWADD7V2M4F",
+        "artifact:.ai-dlc/intent/INT-106.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-106.md",
+      "artifact_id": "INT-106"
+    },
+    {
+      "id": "01M8D28NGMBTVRJ2R4KEB6R1T7",
+      "kind": "requirement",
+      "title": "Loop boy idle on character:boy-sheet after preload",
+      "body": "Context: the boy sheet animations are registered by manifest name (SG-2.4, later). Desired behaviour: BootScene starts idle with repeat -1 on the boy sprite only after preload completes, and starts nothing else on it. Expected result: the boy visibly loops idle in the room.\n\n## Acceptance criteria\n- After preload completes, BootScene calls play('idle') with repeat -1 on the boy sprite created from character:boy-sheet\n- Before preload completes, play is not called on the boy sprite\n- At scene start no animation other than idle is started on the boy sprite\n\n\n## Definition of done\n- BootScene starts idle with repeat -1 on the boy sprite only after preload completes\n- Unit tests confirm no other animation is started on the boy sprite\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Once preload completes, the boy sprite loops idle (repeat -1) on the boy sheet key.",
+      "description": "Context: the boy sheet animations are registered by manifest name (SG-2.4, later). Desired behaviour: BootScene starts idle with repeat -1 on the boy sprite only after preload completes, and starts nothing else on it. Expected result: the boy visibly loops idle in the room.",
+      "acceptance_criteria": [
+        "After preload completes, BootScene calls play('idle') with repeat -1 on the boy sprite created from character:boy-sheet",
+        "Before preload completes, play is not called on the boy sprite",
+        "At scene start no animation other than idle is started on the boy sprite"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene starts idle with repeat -1 on the boy sprite only after preload completes",
+        "Unit tests confirm no other animation is started on the boy sprite",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-181.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D28NGMT9BJ56ZEASRPT7AV",
+      "matched_feature_id": "01M8C8XRAY6ZMHG6PPX86V6WJ3",
+      "links": [
+        "parent:01M8D28NGMT9BJ56ZEASRPT7AV",
+        "trace:01M8C8XRAY6ZMHG6PPX86V6WJ3",
+        "artifact:.ai-dlc/requirements/REQ-181.md"
+      ],
+      "depends_on": [
+        "01M8D28NGMT9BJ56ZEASRPT7AV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-181.md",
+      "artifact_id": "REQ-181"
+    },
+    {
+      "id": "01M8D28NGMXCZZV8Q62TF8HF6J",
+      "kind": "unit",
+      "title": "Act: start boy idle loop after preload in BootScene",
+      "body": "Why: BootScene does not yet start the idle loop on the boy sprite after preload, so the boy stays on a static frame. Read game/frontend/src/phaser/BootScene.ts (preload, create, onStateChange) and characters.ts before changing; change only the BootScene start path.\n\n## Acceptance criteria\n- After preload completes, BootScene starts idle on the boy sprite with repeat -1\n- No other animation is started on the boy sprite at scene start\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- BootScene starts idle with repeat -1 on the boy sprite after preload completes\n- No other animation is started on the boy sprite at scene start\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Start idle with repeat -1 on the boy sprite once preload completes.",
+      "description": "Why: BootScene does not yet start the idle loop on the boy sprite after preload, so the boy stays on a static frame. Read game/frontend/src/phaser/BootScene.ts (preload, create, onStateChange) and characters.ts before changing; change only the BootScene start path.",
+      "acceptance_criteria": [
+        "After preload completes, BootScene starts idle on the boy sprite with repeat -1",
+        "No other animation is started on the boy sprite at scene start"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene starts idle with repeat -1 on the boy sprite after preload completes",
+        "No other animation is started on the boy sprite at scene start",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-365.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D28NGMBTVRJ2R4KEB6R1T7",
+      "matched_feature_id": "01M8C8XRAYMECDHXST6YH75FT3",
+      "links": [
+        "parent:01M8D28NGMBTVRJ2R4KEB6R1T7",
+        "trace:01M8C8XRAYMECDHXST6YH75FT3",
+        "artifact:.ai-dlc/units/UNIT-365.md"
+      ],
+      "depends_on": [
+        "01M8D28NGMBTVRJ2R4KEB6R1T7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-365.md",
+      "artifact_id": "UNIT-365",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "L44-L72",
+          "action": "After the preload-complete point in create, call the boy sprite's play with key 'idle' and repeat -1, using the sprite built from the character:boy-sheet texture key. Do not call play before preload completes and do not start any other animation.",
+          "code": "boySprite.play({ key: 'idle', repeat: -1 });",
+          "expected": "After preload completes the boy sprite plays idle with repeat -1 and no other animation starts at scene start."
+        }
+      ]
+    },
+    {
+      "id": "01M8D28NGMMRV5YFTGV2JQ1TNR",
+      "kind": "unit",
+      "title": "Verify: boy idle loops after preload with Phaser doubles",
+      "body": "Why: prove the idle loop starts only after preload, using Phaser doubles and no real game. Mock the Phaser sprite, the loader and the clock; do not start the app.\n\n## Acceptance criteria\n- A unit test asserts play is called with key 'idle' and repeat -1 only after preload completes\n- No other animation is started on the boy sprite at scene start\n\n\n## Definition of done\n- Unit test passes for the idle loop after preload\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test asserts play('idle', repeat -1) only after preload completes.",
+      "description": "Why: prove the idle loop starts only after preload, using Phaser doubles and no real game. Mock the Phaser sprite, the loader and the clock; do not start the app.",
+      "acceptance_criteria": [
+        "A unit test asserts play is called with key 'idle' and repeat -1 only after preload completes",
+        "No other animation is started on the boy sprite at scene start"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit test passes for the idle loop after preload",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-366.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D28NGMXCZZV8Q62TF8HF6J",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D28NGMXCZZV8Q62TF8HF6J",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-366.md"
+      ],
+      "depends_on": [
+        "01M8D28NGMXCZZV8Q62TF8HF6J"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-366.md",
+      "artifact_id": "UNIT-366",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootSceneBoyIdle.test.ts",
+          "symbol": "new: bootSceneBoyIdle tests::loops_idle_after_preload",
+          "lines": "new",
+          "action": "Add a test that builds BootScene with a fake Phaser loader and a fake boy sprite whose play is a spy. Before preload completion, assert play was not called. Trigger preload completion, then assert play was called exactly once with key 'idle' and repeat -1 and no other key.",
+          "code": "expect(play).not.toHaveBeenCalled(); complete preload; expect(play).toHaveBeenCalledWith({ key: 'idle', repeat: -1 }); expect(play).toHaveBeenCalledTimes(1);",
+          "command": "npx vitest run game/frontend/tests/bootSceneBoyIdle.test.ts -t loops_idle_after_preload",
+          "expected": "The test passes; play is called only after preload with key 'idle' and repeat -1."
+        }
+      ]
+    },
+    {
+      "id": "01M8D28NGMVA719DHSSFBH0XQN",
+      "kind": "evidence",
+      "title": "Evidence: SG-2.6 boy idle loop",
+      "body": "Collected by Devion from the Verify unit's test results for the idle loop after preload.\n\n## Acceptance criteria\n- Verify unit test result for the idle loop after preload is recorded\n- Evidence links the Verify unit's test command and its passing result for the idle loop\n\n\n## Definition of done\n- Evidence records the passing unit test for the idle loop\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Evidence collected from the Verify unit's test results.",
+      "description": "Collected by Devion from the Verify unit's test results for the idle loop after preload.",
+      "acceptance_criteria": [
+        "Verify unit test result for the idle loop after preload is recorded",
+        "Evidence links the Verify unit's test command and its passing result for the idle loop"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence records the passing unit test for the idle loop",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-107.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D28NGMMRV5YFTGV2JQ1TNR",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D28NGMMRV5YFTGV2JQ1TNR",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-107.md"
+      ],
+      "depends_on": [
+        "01M8D28NGMMRV5YFTGV2JQ1TNR"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-107.md",
+      "artifact_id": "EVD-107"
+    }
+  ],
+  "created_at": "2026-11-26T23:15:18.757240+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
