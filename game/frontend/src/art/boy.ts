@@ -3,14 +3,13 @@
 
 import type { ArtSource } from './types';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
-import { BOY_WALK_FRAMES, walkLeftFrame, walkOffsets, walkRightFrame } from './boyWalk';
+import { BOY_WALK_FRAMES, walkOffsets, walkRightFrame } from './boyWalk';
 import { boyIdleFrames } from './boyIdle';
 import { boyInteractFrames } from './boyInteract';
 
 export {
   walkLeftFrame,
   walkOffsets,
-  mirrorGrid,
   BOY_WALK_FRAMES,
   WALK_STRIDE,
   WALK_BOB,
@@ -64,6 +63,9 @@ const RIGHT_ARM_X = 24;
 const ARM_W = 4;
 const TROUSER = rampIndex('moon', 1);
 
+// Column reversal for a facing. Each row is copied and reversed; the input grid is not mutated.
+export const mirrorGrid = (grid: Grid): Grid => grid.map((row) => [...row].reverse());
+
 // Pixel rows an idle body lifts. REQ-SG1.3-1 shifts frame 1 up by this amount.
 export const BREATH = 2;
 
@@ -73,7 +75,7 @@ const BREATH_CYCLE = [0, 1, BREATH, 1];
 
 export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step: number): Grid {
   const phase = (step % 4) as 0 | 1 | 2 | 3;
-  if (pose === 'walk-left') return walkLeftFrame(phase);
+  if (pose === 'walk-left') return mirrorGrid(boyFrame('walk-right', step));
   if (pose === 'walk-right') return walkRightFrame(phase);
 
   const g = createGrid(SHEET_W, SHEET_H, 0);
