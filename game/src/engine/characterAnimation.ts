@@ -16,3 +16,12 @@ export function resolveCharacterAnimation(
   if (!asset || !asset.animations || !(ref.animation in asset.animations)) return spec.animations.idle;
   return ref;
 }
+
+export type Facing = 'left' | 'right';
+
+// Pure: turns a walk from fromX to toX into a facing; keeps the previous facing when x is unchanged.
+export function resolveFacing(fromX: number, toX: number, previous: Facing = 'right'): Facing {
+  if (toX < fromX) return 'left';
+  if (toX > fromX) return 'right';
+  return previous;
+}
