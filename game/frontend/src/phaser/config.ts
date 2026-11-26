@@ -3,9 +3,8 @@ import Phaser from 'phaser';
 export const GAME_WIDTH = 480;
 export const GAME_HEIGHT = 270;
 
-export function computeZoom(w: number, h: number, dpr: number): number {
-  const ratio = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
-  return Math.max(1, Math.floor(Math.min((w * ratio) / GAME_WIDTH, (h * ratio) / GAME_HEIGHT)));
+export function computeZoom(rect: { width: number; height: number }): number {
+  return Math.min(rect.width / GAME_WIDTH, rect.height / GAME_HEIGHT);
 }
 
 export function buildGameConfig(
