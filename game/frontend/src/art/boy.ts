@@ -158,8 +158,9 @@ export const BOY_SHEET_SOURCE: ArtSource = {
     return combinedBoySheetFrames();
   },
   animations: {
-    idle: { frames: [0, 1, 2, 3], frameRate: 4, repeat: -1 },
-    walk: { frames: [4, 5, 6, 7, 8, 9], frameRate: 10, repeat: -1 },
+    'walk-left': { frames: [0, 1, 2, 3], frameRate: 10, repeat: -1 },
+    'walk-right': { frames: [4, 5, 6, 7], frameRate: 10, repeat: -1 },
+    idle: { frames: [8, 9], frameRate: 4, repeat: -1 },
     interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
   },
   origin: { x: 0.5, y: 1 },
