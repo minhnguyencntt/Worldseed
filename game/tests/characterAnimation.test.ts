@@ -40,7 +40,7 @@ describe('resolveCharacterAnimation and sceneSchema characters', () => {
     expect(name).toBe('interact');
   });
 
-  it('maps walking and interacting to walk-left, walk-right, interact and idle', () => {
+  it('resolveCharacterAnimation walk, interact and idle mapping: walking, interacting and stopped map to walk-left, walk-right, interact and idle', () => {
     // Given walking with facing 'left', walking with facing 'right', interacting, interacting while walking, and neither
     // When resolving the animation name for each state
     // Then walk-left, walk-right, interact, interact (interact wins over walking) and idle are returned
