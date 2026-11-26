@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { parseManifest } from '@game/assets/manifest';
-import { BOY_SHEET_SOURCE } from '../src/art/boy';
+import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
+import { BOY_SHEET_SOURCE, BREATH } from '../src/art/boy';
+import { BODY_BOTTOM_ROW } from '../src/art/boyIdle';
 import { generateAssets } from '../src/lib/generateAssets';
 import { PALETTE } from '../src/lib/palette';
 
-describe('character:boy-sheet manifest', () => {
-  // Generates only the boy sheet source with the shipped palette and returns its manifest entry.
-  const boySheetEntry = () => {
-    const { entries } = generateAssets([BOY_SHEET_SOURCE], PALETTE);
-    const entry = entries.find((e) => e.id === 'character:boy-sheet');
-    if (!entry) throw new Error('character:boy-sheet entry was not generated');
-    return entry;
-  };
+// Generates only the boy sheet source with the shipped palette and returns its manifest entry.
+const boySheetEntry = () => {
+  const { entries } = generateAssets([BOY_SHEET_SOURCE], PALETTE);
+  const entry = entries.find((e) => e.id === 'character:boy-sheet');
+  if (!entry) throw new Error('character:boy-sheet entry was not generated');
+  return entry;
+};
 
+describe('character:boy-sheet manifest', () => {
   it('resolves every animation index to an integer frame in 0 through frames.length minus 1', () => {
     // Given the character:boy-sheet entry and its source frames,
     // when each animation's frame indices are checked,
@@ -52,5 +54,79 @@ describe('character:boy-sheet manifest', () => {
 
     expect(result.ok ? [] : result.errors).toEqual([]);
     expect(result.ok).toBe(true);
+  });
+});
+
+describe('character:boy-sheet animations', () => {
+  const EXPECTED_KEYS = ['walk-left', 'walk-right', 'idle', 'interact'];
+
+  it('character:boy-sheet lists the four animations', () => {
+    // Given the committed manifest.json and its character:boy-sheet entry,
+    // when parseManifest validates the manifest and the entry's animation keys are read,
+    // then the keys are exactly walk-left, walk-right, idle and interact,
+    // and every frame index is an integer in 0 through 12.
+    const result = parseManifest(manifest);
+    expect(result.ok ? [] : result.errors).toEqual([]);
+    if (!result.ok) return;
+
+    const entry = result.data.assets.find((asset) => asset.id === 'character:boy-sheet');
+    expect(entry, 'character:boy-sheet entry').toBeDefined();
+    const animations = entry?.animations ?? {};
+
+    expect(Object.keys(animations).sort()).toEqual([...EXPECTED_KEYS].sort());
+    for (const [name, clip] of Object.entries(animations)) {
+      for (const index of clip.frames) {
+        expect(Number.isInteger(index), `${name} index ${index} is an integer`).toBe(true);
+        expect(index >= 0 && index <= 12, `${name} index ${index} is in range 0-12`).toBe(true);
+      }
+    }
+  });
+
+  it('character:boy-sheet every animation has pairwise distinct frames', () => {
+    // Given the boy sheet source frames and the animations in the manifest entry,
+    // when the grids each animation plays are compared pairwise,
+    // then every pair of frames within walk-left, walk-right, idle and interact differs.
+    const entry = boySheetEntry();
+    const frames = BOY_SHEET_SOURCE.frames;
+
+    for (const name of EXPECTED_KEYS) {
+      const clip = entry.animations?.[name];
+      expect(clip, `${name} clip`).toBeDefined();
+      const grids = (clip?.frames ?? []).map((index) => JSON.stringify(frames[index]));
+      for (let i = 0; i < grids.length; i++) {
+        for (let j = i + 1; j < grids.length; j++) {
+          expect(grids[i] !== grids[j], `${name} frames ${i} and ${j} differ`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('character:boy-sheet idle frame 1 is idle frame 0 shifted up by BREATH', () => {
+    // Given idle frame 0 and idle frame 1 from the boy sheet (sheet indices 8 and 9),
+    // when frame 1 is compared with frame 0 moved up by BREATH rows,
+    // then every body row from BREATH through the body bottom row matches column by column.
+    const idle = BOY_SHEET_SOURCE.animations?.idle?.frames ?? [];
+    const frames = BOY_SHEET_SOURCE.frames;
+    const idle0 = frames[idle[0]];
+    const idle1 = frames[idle[1]];
+    expect(idle0, 'idle frame 0').toBeDefined();
+    expect(idle1, 'idle frame 1').toBeDefined();
+
+    for (let y = BREATH; y <= BODY_BOTTOM_ROW; y++) {
+      for (let x = 0; x < idle0[y].length; x++) {
+        expect(idle1[y - BREATH][x], `row ${y} column ${x}`).toBe(idle0[y][x]);
+      }
+    }
+  });
+
+  it('character:boy-sheet interact has 3 pairwise distinct frames', () => {
+    // Given the interact animation of the boy sheet,
+    // when its frame indices are listed and its grids compared pairwise,
+    // then there are exactly 3 frames and every pair differs.
+    const interact = BOY_SHEET_SOURCE.animations?.interact?.frames ?? [];
+    expect(interact.length).toBe(3);
+
+    const grids = interact.map((index) => JSON.stringify(BOY_SHEET_SOURCE.frames[index]));
+    expect(new Set(grids).size).toBe(3);
   });
 });
