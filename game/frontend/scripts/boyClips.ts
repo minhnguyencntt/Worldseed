@@ -1,8 +1,16 @@
-// Object clips for character:boy-sheet. Indices follow BOY_SHEET_LAYOUT.
-// Frames only: the manifest parser fills frameRate and repeat.
+// Clips for character:boy-sheet. Indices follow BOY_SHEET_LAYOUT.
+// BOY_SHEET_CLIPS is the bare frame lists. BOY_CLIPS is the frames-only object
+// form the sheet source and generator already write; the manifest parser fills frameRate and repeat.
+export const BOY_SHEET_CLIPS = {
+  idle: [0, 1],
+  'walk-left': [6, 7, 8, 9],
+  'walk-right': [2, 3, 4, 5],
+  interact: [10, 11, 12],
+};
+
 export const BOY_CLIPS = {
-  idle: { frames: [0, 1] },
-  'walk-left': { frames: [6, 7, 8, 9] },
-  'walk-right': { frames: [2, 3, 4, 5] },
-  interact: { frames: [10, 11, 12] },
+  idle: { frames: BOY_SHEET_CLIPS.idle },
+  'walk-left': { frames: BOY_SHEET_CLIPS['walk-left'] },
+  'walk-right': { frames: BOY_SHEET_CLIPS['walk-right'] },
+  interact: { frames: BOY_SHEET_CLIPS.interact },
 };
