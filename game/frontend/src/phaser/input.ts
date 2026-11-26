@@ -53,7 +53,8 @@ export function boundsOf(
 export function createInputLayer(
   input: InputPlugin,
   objects: SceneObject[],
-  camera: { scrollX: number; scrollY: number; zoom?: number },
+  // Main camera at scroll 0,0 and zoom 1 when the caller does not pass one.
+  camera: { scrollX: number; scrollY: number; zoom?: number } = { scrollX: 0, scrollY: 0, zoom: 1 },
   walk?: WalkDriver,
 ): InputLayer {
   const focusedId = (): string | null => {
