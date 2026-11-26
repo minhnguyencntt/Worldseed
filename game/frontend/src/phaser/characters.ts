@@ -86,7 +86,7 @@ export function createCharacters(
     // A one-shot returns to the looping idle when it completes.
     if (entry.spec.id === 'boy' && boySheet.boySheetReady) {
       const boy = entry.sprite;
-      boy.play(name);
+      boy.play(name, true);
       if (onComplete) boy.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => onComplete());
       if (name !== 'idle') {
         boy.once(Phaser.Animations.Events.ANIMATION_COMPLETE, (anim: Phaser.Animations.Animation) => {
