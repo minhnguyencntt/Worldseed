@@ -12,7 +12,7 @@ type FakeGame = {
 
 const { createGameMock, resizeCallbacks, size } = vi.hoisted(() => ({
   createGameMock: vi.fn(
-    (): FakeGame => ({
+    (..._args: unknown[]): FakeGame => ({
       destroy: vi.fn(),
       scale: { refresh: vi.fn(), setZoom: vi.fn() },
     }),
@@ -79,8 +79,8 @@ describe('PhaserHost publishes canvas layout to the store', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
-    delete (HTMLElement.prototype as Partial<HTMLElement>).clientWidth;
-    delete (HTMLElement.prototype as Partial<HTMLElement>).clientHeight;
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight;
     useUiStore.setState({ canvasLayout: undefined });
   });
 
@@ -90,7 +90,7 @@ describe('PhaserHost publishes canvas layout to the store', () => {
     expect(useUiStore.getState().canvasLayout).toEqual({
       left: 10,
       top: 20,
-      zoom: computeZoom(960, 540, 1),
+      zoom: computeZoom({ width: 960, height: 540 }),
       dpr: 1,
     });
   });
@@ -99,20 +99,20 @@ describe('PhaserHost publishes canvas layout to the store', () => {
     render(<PhaserHost />);
 
     expect(createGameMock).toHaveBeenCalledTimes(1);
-    expect(createGameMock.mock.calls[0][2]).toBe(computeZoom(960, 540, 1));
+    expect(createGameMock.mock.calls[0][2]).toBe(computeZoom({ width: 960, height: 540 }));
   });
 
   it('updates canvasLayout on resize: when the container size changes and the ResizeObserver callback fires, then the store zoom equals computeZoom of the new size', () => {
     render(<PhaserHost />);
-    expect(useUiStore.getState().canvasLayout?.zoom).toBe(computeZoom(960, 540, 1));
+    expect(useUiStore.getState().canvasLayout?.zoom).toBe(computeZoom({ width: 960, height: 540 }));
     expect(resizeCallbacks).toHaveLength(1);
 
     size.width = 1440;
     size.height = 810;
     resizeCallbacks[0]();
 
-    const expected = computeZoom(1440, 810, 1);
-    expect(expected).not.toBe(computeZoom(960, 540, 1));
+    const expected = computeZoom({ width: 1440, height: 810 });
+    expect(expected).not.toBe(computeZoom({ width: 960, height: 540 }));
     expect(useUiStore.getState().canvasLayout).toEqual({
       left: 10,
       top: 20,
@@ -129,7 +129,7 @@ describe('PhaserHost publishes canvas layout to the store', () => {
     size.height = 810;
     resizeCallbacks[0]();
 
-    expect(game.scale.setZoom).toHaveBeenCalledWith(computeZoom(1440, 810, 1));
+    expect(game.scale.setZoom).toHaveBeenCalledWith(computeZoom({ width: 1440, height: 810 }));
     expect(game.scale.refresh).toHaveBeenCalled();
   });
 });

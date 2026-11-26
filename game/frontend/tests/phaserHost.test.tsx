@@ -32,8 +32,14 @@ vi.mock('phaser', () => ({
   },
 }));
 
+// computeZoom is a spy that still runs the real implementation; the game sizes stay real.
+vi.mock('../src/phaser/config', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/phaser/config')>();
+  return { ...actual, computeZoom: vi.fn(actual.computeZoom) };
+});
+
 import { PhaserHost } from '../src/components/PhaserHost';
-import { computeZoom } from '../src/phaser/config';
+import { GAME_HEIGHT, GAME_WIDTH, computeZoom } from '../src/phaser/config';
 
 function stubViewport(width: number, height: number, dpr: number) {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
@@ -88,6 +94,7 @@ describe('PhaserHost lifecycle', () => {
     vi.unstubAllGlobals();
     fakes.length = 0;
     createGameMock.mockClear();
+    vi.mocked(computeZoom).mockClear();
     disconnectSpy.mockClear();
     resizeCallbacks = [];
   });
@@ -126,15 +133,49 @@ describe('PhaserHost lifecycle', () => {
     expect(fakes[0].scale.refresh).toHaveBeenCalledTimes(1);
   });
 
-  it('passes computeZoom(container size, dpr) to createGame', () => {
+  it('passes the container rectangle to computeZoom as one { width, height } argument', () => {
     const saved = saveViewport();
     try {
-      stubViewport(1280, 720, 2);
+      stubViewport(1280, 800, 1);
 
       render(<PhaserHost />);
 
-      expect(createGameMock).toHaveBeenCalledTimes(1);
-      expect(createGameMock.mock.calls[0][2]).toBe(computeZoom(1280, 720, 2));
+      expect(computeZoom).toHaveBeenCalledWith({ width: 1280, height: 800 });
+      // Every call uses the rectangle signature: no dpr or other extra argument.
+      for (const call of vi.mocked(computeZoom).mock.calls) {
+        expect(call).toHaveLength(1);
+      }
+    } finally {
+      restoreViewport(saved);
+    }
+  });
+
+  it('gives createGame a finite zoom when computeZoom returns NaN', () => {
+    const saved = saveViewport();
+    try {
+      stubViewport(1280, 800, 1);
+      vi.mocked(computeZoom).mockReturnValueOnce(Number.NaN);
+
+      render(<PhaserHost />);
+
+      expect(createGameMock).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), 1);
+    } finally {
+      restoreViewport(saved);
+    }
+  });
+
+  it('gives createGame the real min-ratio finite zoom for a 1280x800 container', () => {
+    const saved = saveViewport();
+    try {
+      stubViewport(1280, 800, 1);
+
+      render(<PhaserHost />);
+
+      expect(createGameMock).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.anything(),
+        Math.min(1280 / GAME_WIDTH, 800 / GAME_HEIGHT),
+      );
     } finally {
       restoreViewport(saved);
     }
@@ -155,7 +196,7 @@ describe('PhaserHost lifecycle', () => {
       stubViewport(640, 720, 1);
       resizeCallbacks[0]();
 
-      expect(fakes[0].scale.setZoom).toHaveBeenCalledWith(computeZoom(640, 720, 1));
+      expect(fakes[0].scale.setZoom).toHaveBeenCalledWith(computeZoom({ width: 640, height: 720 }));
       expect(fakes[0].scale.refresh).toHaveBeenCalled();
 
       // Re-render with matchMedia available so the dpr listener gets armed.
@@ -166,7 +207,7 @@ describe('PhaserHost lifecycle', () => {
 
       listeners[0]();
 
-      expect(fakes[1].scale.setZoom).toHaveBeenCalledWith(computeZoom(640, 720, 1));
+      expect(fakes[1].scale.setZoom).toHaveBeenCalledWith(computeZoom({ width: 640, height: 720 }));
       expect(fakes[1].scale.refresh).toHaveBeenCalled();
 
       cleanup();

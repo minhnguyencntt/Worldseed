@@ -15,6 +15,7 @@ vi.mock('phaser', () => ({
   },
 }));
 
+import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, buildGameConfig, computeZoom } from '../src/phaser/config';
 import { createGame } from '../src/phaser/createGame';
 
@@ -34,15 +35,19 @@ describe('Phaser game config', () => {
     expect(config).toMatchObject({ width: 480, height: 270 });
   });
 
-  it('computes an integer zoom of at least 1 for a large viewport', () => {
-    const zoom = computeZoom(1000, 600, 2);
-
-    expect(Number.isInteger(zoom)).toBe(true);
-    expect(zoom).toBeGreaterThanOrEqual(1);
+  it('computes the min of the width and height ratios for a large viewport', () => {
+    expect(computeZoom({ width: 1000, height: 600 })).toBe(Math.min(1000 / GAME_WIDTH, 600 / GAME_HEIGHT));
   });
 
-  it('clamps zoom to 1 for a tiny viewport', () => {
-    expect(computeZoom(10, 10, 1)).toBe(1);
+  it('computes the min of the width and height ratios for a tiny viewport', () => {
+    expect(computeZoom({ width: 10, height: 10 })).toBe(Math.min(10 / GAME_WIDTH, 10 / GAME_HEIGHT));
+  });
+
+  it('Given createGame arguments, when buildGameConfig runs, then scale.mode is Phaser.Scale.FIT and autoCenter is Phaser.Scale.CENTER_BOTH', () => {
+    const config = buildGameConfig(document.createElement('div'), []);
+
+    expect(config.scale?.mode).toBe(Phaser.Scale.FIT);
+    expect(config.scale?.autoCenter).toBe(Phaser.Scale.CENTER_BOTH);
   });
 
   it('buildGameConfig sets scale.zoom and defaults to 1', () => {
