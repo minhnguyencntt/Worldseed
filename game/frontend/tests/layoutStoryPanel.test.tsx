@@ -113,8 +113,8 @@ describe('docked story panel does not cover the room centre (REQ-SG2-3)', () => 
     // when the docked panel rectangle is placed at the right edge with the docked width,
     // then the panel does not intersect the middle half of the room (the centre rectangle).
     setViewport(1280, 800);
-    // The pure layout function is not in src/layout yet; the dynamic import keeps the
-    // rest of this file runnable while this test reports the missing module.
+    // The pure docked layout lives in src/layout/storyPanelLayout.ts; it is imported
+    // dynamically so the rectangle maths is read from the real module at test time.
     const layoutModule = '../src/layout/storyPanelLayout';
     const { dockedSlots } = await import(/* @vite-ignore */ layoutModule);
     const slots = dockedSlots(1280, 800) as { room: Rect; panel: Rect };
