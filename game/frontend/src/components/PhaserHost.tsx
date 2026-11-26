@@ -16,8 +16,10 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     const container = containerRef.current;
     if (!container) return;
 
-    const currentZoom = () =>
-      computeZoom(container.clientWidth, container.clientHeight, window.devicePixelRatio);
+    const currentZoom = () => {
+      const raw = computeZoom({ width: container.clientWidth, height: container.clientHeight });
+      return Number.isFinite(raw) ? raw : 1;
+    };
 
     const reportLayout = () => {
       const r = container.getBoundingClientRect();
