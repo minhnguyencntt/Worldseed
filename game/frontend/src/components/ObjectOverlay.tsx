@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getSceneView } from '@game/engine/scene';
-import { anchorFor } from '../lib/anchor';
 import { useActiveObject } from '../lib/useActiveObject';
 import { handleMenuKey } from '../phaser/menuKeys';
 import { scene, sceneSpec } from '../runtime/content';
@@ -63,17 +62,6 @@ export function ObjectOverlay() {
   const canvasRect: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
   const labelPosition = labelAnchor(objectRect, canvasRect, null, labelSize);
 
-  // The action group stays under the object's bottom-centre point.
-  const anchor = anchorFor({
-    position: spec.position,
-    bounds: spec.interactionBounds,
-    scale: spec.scale,
-    zoom: layout.zoom,
-    offset: { left: layout.left, top: layout.top },
-    dpr: layout.dpr,
-  });
-  if (!anchor) return null;
-
   const announcement = `${object.name}. Actions: ${object.actions.map((action) => action.label).join(', ')}`;
 
   return (
@@ -91,8 +79,8 @@ export function ObjectOverlay() {
       </Frame>
       <Frame
         kind="panel"
-        className="fixed z-20 flex -translate-x-1/2 gap-2 p-2"
-        style={{ left: anchor.bottom.x, top: anchor.bottom.y, ...theme.panel }}
+        className="fixed z-20 flex gap-2 p-2"
+        style={{ left: labelPosition.x, top: labelPosition.y, ...theme.panel }}
         data-testid="object-actions"
         onKeyDown={(e) => { handleMenuKey(e.key); }}
       >
