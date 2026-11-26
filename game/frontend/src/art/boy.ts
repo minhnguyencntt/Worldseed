@@ -187,6 +187,7 @@ export const BOY_SHEET_SOURCE: ArtSource = {
   get frames() {
     return combinedBoySheetFrames();
   },
+  // Clip timing matches the manifest parser defaults for these names: walks and idle loop, interact plays once.
   animations: BOY_SHEET_CLIPS,
   origin: { x: 0.5, y: 1 },
 };
