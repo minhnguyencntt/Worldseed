@@ -47,8 +47,7 @@ export const BOY_PORTRAIT_SOURCE: ArtSource = {
   frames: [boyPortraitGrid()],
 };
 
-// Every boy-sheet frame is this 32 by 48 cell. boyFrame draws idle and interact here;
-// walkLeftFrame uses the same cell. The sheet lists the 13 combined frames.
+// Every boy-sheet frame is this 32 by 48 cell. boyFrame draws idle and interact; the sheet lists 13 frames.
 const SHEET_W = 32;
 const SHEET_H = 48;
 const OUTLINE = rampIndex('indigo', 0);
@@ -69,8 +68,11 @@ export const mirrorGrid = (grid: Grid): Grid => grid.map((row) => [...row].rever
 // Pixel rows an idle body lifts. Frame 1 of boyFrame('idle') shifts torso and head up by this many rows.
 export const BREATH = 2;
 
-// Head rows 4-16 and the torso rows above the arms (17-18). Arm rows 19-31 and leg rows 34-46
-// are omitted so those scanlines stay identical. Row r of frame 1 is row r + BREATH of frame 0.
+// Three interact frames. Each value is how many columns the arm rows move right of the standing rest pose.
+export const BOY_INTERACT_FRAME_COUNT = 3;
+export const BOY_INTERACT_ARM_REACH = [0, 1, 2] as const;
+
+// Head rows 4-16 and torso rows 17-18. Arm rows 19-31 and leg rows 34-46 stay put. Row r of frame 1 is row r + BREATH of frame 0.
 export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 15 }, (_, i) => i + 4);
 
 // Copies torso and head rows from BREATH rows lower. Legs and arms are not in the row list.
@@ -80,8 +82,7 @@ function shiftIdleBreath(base: Grid): Grid {
   return out;
 }
 
-// Upper-body offset (in pixels) over a 4-step idle breathing cycle. Every step differs from the
-// step two before it, so idle frames 0 and 2 are distinct poses rather than duplicates.
+// Upper-body offset over a 4-step idle breath. Steps two apart differ, so idle frames 0 and 2 are distinct.
 const BREATH_CYCLE = [0, 1, BREATH, 1];
 
 export function boyFrame(pose: 'idle'): Grid[];
@@ -149,8 +150,14 @@ export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step?: numb
   return g;
 }
 
-// Index ranges for the combined sheet: walk-left, walk-right, idle, then interact.
-// The four ranges cover indices 0 through 12 once each.
+export function boyInteractFrame(index: number): Grid {
+  if (!Number.isInteger(index) || index < 0 || index >= BOY_INTERACT_FRAME_COUNT) throw new RangeError(`boy interact frame ${index}`);
+  const base = boyFrame('idle', 0), shift = BOY_INTERACT_ARM_REACH[index], out = base.map((row) => row.slice());
+  for (let y = 19; y <= 31; y++) for (let x = 0; x < base[y].length; x++) out[y][x] = x >= shift ? base[y][x - shift] : 0;
+  return out;
+}
+
+// Sheet index ranges: walk-left, walk-right, idle, then interact. The four ranges cover indices 0 through 12 once each.
 export const BOY_SHEET_LAYOUT: Record<'walk-left' | 'walk-right' | 'idle' | 'interact', number[]> = {
   'walk-left': [0, 1, 2, 3],
   'walk-right': [4, 5, 6, 7],
@@ -158,8 +165,7 @@ export const BOY_SHEET_LAYOUT: Record<'walk-left' | 'walk-right' | 'idle' | 'int
   interact: [10, 11, 12],
 };
 
-// boyIdle.ts and boyInteract.ts import this module, so the grids are built on first read,
-// after those modules have finished initializing. Order matches BOY_SHEET_LAYOUT.
+// boyIdle.ts and boyInteract.ts import this module, so the grids are built on first read, after those modules initialize. Order matches BOY_SHEET_LAYOUT.
 let cachedSheetFrames: Grid[] | undefined;
 
 function combinedBoySheetFrames(): Grid[] {
