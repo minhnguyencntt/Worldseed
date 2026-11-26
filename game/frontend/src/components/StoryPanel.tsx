@@ -26,6 +26,30 @@ function storyPanelThemeStyles() {
   } as const;
 }
 
+function StoryPanelHeader({
+  title,
+  expanded,
+  onToggle,
+}: {
+  title: string;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div data-testid='story-panel-header' className="flex items-center justify-between gap-sf-2">
+      <h1 className="text-[14px] whitespace-nowrap">{title}</h1>
+      <button
+        type='button'
+        aria-expanded={expanded}
+        aria-controls={expanded ? 'story-panel-body' : undefined}
+        onClick={onToggle}
+      >
+        {expanded ? 'Collapse' : 'Expand'}
+      </button>
+    </div>
+  );
+}
+
 export function StoryPanel() {
   const [expanded, setExpanded] = useState(true);
   const state = useGameStore((s) => s.state);
@@ -42,12 +66,12 @@ export function StoryPanel() {
       className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto"
       style={theme.panel}
     >
-      <div data-testid='story-panel-header'>
-        <button type='button' aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
-          {expanded ? 'Collapse' : 'Expand'}
-        </button>
-      </div>
-      <h1>{sceneTitle}</h1>
+      <StoryPanelHeader
+        title={sceneTitle}
+        expanded={expanded}
+        onToggle={() => setExpanded((e) => !e)}
+      />
+      {expanded && (<div id='story-panel-body' className="flex flex-col gap-sf-3">
       {node && (
         <section className="dialogue sf-frame-parchment" aria-label="Dialogue">
           <div className="flex items-start gap-2">
@@ -119,6 +143,7 @@ export function StoryPanel() {
         </ul>
         {inventory.length === 0 && <p>Empty</p>}
       </section>
+      </div>)}
     </div>
   );
 }
