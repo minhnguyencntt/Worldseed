@@ -1,0 +1,546 @@
+{
+  "intent_id": "01M8BQXB8JFD5J2JZW9EQF62XV",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BR04E4VBK137HWP9PX8XWG",
+      "kind": "intent",
+      "title": "SG-6 · Anchor object name label and action buttons to the focused object",
+      "body": "Context: SG-6.1, SG-6.2 and SG-6.3 already give the payloads, labelAnchor and the single label. ObjectOverlay still places the action group at the same labelAnchor point as the label, so the buttons draw over the label. It also passes null as the story panel rectangle to labelAnchor, so the move-below rule never runs in the app. Desired behaviour: one label and one action group for the focused object, disjoint from each other, both clear of the story panel at 1280x800 and 375x812.\n\n## Acceptance criteria\n- The objectHover and objectClick payloads carry the object id and its bounds in canvas coordinates (met by SG-6.1; the goal check confirms it, no code here)\n- labelAnchor places the label 8px above the object's top edge, clamped inside the canvas rectangle (met by SG-6.2)\n- When the label rectangle would intersect the story panel rectangle, labelAnchor places it 8px below the object's bottom edge (met by SG-6.2)\n- At 1280x800 and 375x812 no label or action button rectangle intersects the story panel rectangle in the labelAnchor tests\n- ObjectOverlay renders one name label and one action group for the focused object; the action group has its own rectangle directly below the label, disjoint from it, and labelAnchor receives the real story panel rectangle\n\n\n## Scope\n- In scope: ObjectOverlay action group placement\n- In scope: actionGroupRect in lib/anchor.ts\n- In scope: the story panel rectangle passed to labelAnchor from ObjectOverlay\n- In scope: the two failing assertions and the UNIT-104 disjoint check in tests/objectOverlay.test.tsx\n- Out of scope: game rules in game/src\n- Out of scope: backend and save format\n- Out of scope: payload types of objectHover and objectClick\n- Out of scope: fonts and frame art\n- Out of scope: the labelAnchor placement rule itself\n- Preserve: one label and one action group rule from SG-6.3\n- Preserve: theme tokens for every text and background colour\n- Preserve: React overlay, Phaser and Zustand\n\n\n## Technical constraints\n- Every UI text keeps WCAG AA contrast of at least 4.5:1 using theme tokens; add no colour literal\n- Keep React overlays, Phaser and Zustand\n- Tests are unit tests only; layout is checked in code\n- The two failing assertions 'anchors the plaque to the top-centre' and 'moves on layout change' are in focus and are fixed here; no other pre-existing failures are in focus\n\n\n## Definition of done\n- REQ-1 and REQ-2 each have an Act and a Verify unit that pass\n- Evidence ticket lists the Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The focused object's name label and action group are drawn once, never overlap each other, and never sit under the story panel",
+      "description": "Context: SG-6.1, SG-6.2 and SG-6.3 already give the payloads, labelAnchor and the single label. ObjectOverlay still places the action group at the same labelAnchor point as the label, so the buttons draw over the label. It also passes null as the story panel rectangle to labelAnchor, so the move-below rule never runs in the app. Desired behaviour: one label and one action group for the focused object, disjoint from each other, both clear of the story panel at 1280x800 and 375x812.",
+      "acceptance_criteria": [
+        "The objectHover and objectClick payloads carry the object id and its bounds in canvas coordinates (met by SG-6.1; the goal check confirms it, no code here)",
+        "labelAnchor places the label 8px above the object's top edge, clamped inside the canvas rectangle (met by SG-6.2)",
+        "When the label rectangle would intersect the story panel rectangle, labelAnchor places it 8px below the object's bottom edge (met by SG-6.2)",
+        "At 1280x800 and 375x812 no label or action button rectangle intersects the story panel rectangle in the labelAnchor tests",
+        "ObjectOverlay renders one name label and one action group for the focused object; the action group has its own rectangle directly below the label, disjoint from it, and labelAnchor receives the real story panel rectangle"
+      ],
+      "scope": {
+        "in_scope": [
+          "ObjectOverlay action group placement",
+          "actionGroupRect in lib/anchor.ts",
+          "the story panel rectangle passed to labelAnchor from ObjectOverlay",
+          "the two failing assertions and the UNIT-104 disjoint check in tests/objectOverlay.test.tsx"
+        ],
+        "out_of_scope": [
+          "game rules in game/src",
+          "backend and save format",
+          "payload types of objectHover and objectClick",
+          "fonts and frame art",
+          "the labelAnchor placement rule itself"
+        ],
+        "preserve": [
+          "one label and one action group rule from SG-6.3",
+          "theme tokens for every text and background colour",
+          "React overlay, Phaser and Zustand"
+        ]
+      },
+      "technical_constraints": [
+        "Every UI text keeps WCAG AA contrast of at least 4.5:1 using theme tokens; add no colour literal",
+        "Keep React overlays, Phaser and Zustand",
+        "Tests are unit tests only; layout is checked in code",
+        "The two failing assertions 'anchors the plaque to the top-centre' and 'moves on layout change' are in focus and are fixed here; no other pre-existing failures are in focus"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "REQ-1 and REQ-2 each have an Act and a Verify unit that pass",
+        "Evidence ticket lists the Verify results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-031.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-031.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-031.md",
+      "artifact_id": "INT-031"
+    },
+    {
+      "id": "01M8BR04E452NE6FM4SMT34T7F",
+      "kind": "requirement",
+      "title": "REQ-SG6-1 · The action group sits in its own rectangle directly below the label, disjoint from it",
+      "body": "Context: ObjectOverlay sets the action group's left and top to the labelAnchor point, so the buttons cover the label. Desired behaviour: the action group rectangle starts 8px below the label bottom, with the same left edge, and never intersects the label rectangle.\n\n## Acceptance criteria\n- actionGroupRect returns a rectangle whose top is the label bottom plus 8px and whose left equals the label left when the panel does not intersect\n- actionGroupRect moves the group above the label when the below position intersects the story panel\n- The UNIT-104 test asserts the label rectangle and the action group rectangle are disjoint\n\n\n## Scope\n- In scope: actionGroupRect\n- In scope: ObjectOverlay action group position\n- Out of scope: label placement rule\n- Out of scope: story panel rectangle value\n- Preserve: one label and one action group\n\n\n## Technical constraints\n- Keep the 8px gap rule the same as the label's\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- ACT-1 and VERIFY-1 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Action buttons never draw over the object name label",
+      "description": "Context: ObjectOverlay sets the action group's left and top to the labelAnchor point, so the buttons cover the label. Desired behaviour: the action group rectangle starts 8px below the label bottom, with the same left edge, and never intersects the label rectangle.",
+      "acceptance_criteria": [
+        "actionGroupRect returns a rectangle whose top is the label bottom plus 8px and whose left equals the label left when the panel does not intersect",
+        "actionGroupRect moves the group above the label when the below position intersects the story panel",
+        "The UNIT-104 test asserts the label rectangle and the action group rectangle are disjoint"
+      ],
+      "scope": {
+        "in_scope": [
+          "actionGroupRect",
+          "ObjectOverlay action group position"
+        ],
+        "out_of_scope": [
+          "label placement rule",
+          "story panel rectangle value"
+        ],
+        "preserve": [
+          "one label and one action group"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the 8px gap rule the same as the label's"
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "ACT-1 and VERIFY-1 pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-052.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BR04E4VBK137HWP9PX8XWG",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8BR04E4VBK137HWP9PX8XWG",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-052.md"
+      ],
+      "depends_on": [
+        "01M8BR04E4VBK137HWP9PX8XWG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-052.md",
+      "artifact_id": "REQ-052"
+    },
+    {
+      "id": "01M8BR04E473ADKJAKXVRHR1R0",
+      "kind": "requirement",
+      "title": "REQ-SG6-2 · ObjectOverlay passes the real story panel rectangle to labelAnchor",
+      "body": "Context: ObjectOverlay passes null for the story panel rectangle, so labelAnchor never moves the label below the object in the running app. Desired behaviour: ObjectOverlay passes the story panel rectangle from the shared layout, in canvas coordinates, and at 1280x800 and 375x812 neither the label nor the action group intersects it.\n\n## Acceptance criteria\n- ObjectOverlay passes a non-null story panel rectangle to labelAnchor on every render\n- At 1280x800 (docked) and 375x812 (bottom sheet, collapsed and expanded) neither the label nor the action group rectangle intersects the story panel rectangle\n- A labelAnchor call with a null story panel rectangle fails the new test\n\n\n## Scope\n- In scope: ObjectOverlay story panel rectangle argument\n- In scope: new test file for panel clearance\n- Out of scope: storyPanelRect and canvasRect values\n- Out of scope: GameLayout placement\n- Preserve: labelAnchor placement rule\n\n\n## Technical constraints\n- Use storyPanelRect from the shared layout (comp-ui-layout); do not duplicate the layout maths\n\n\n## Dependencies\n- INT-1\n- REQ-1\n\n\n## Definition of done\n- ACT-2 and VERIFY-2 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The below-object rule runs in the app, so no label or button sits under the story panel",
+      "description": "Context: ObjectOverlay passes null for the story panel rectangle, so labelAnchor never moves the label below the object in the running app. Desired behaviour: ObjectOverlay passes the story panel rectangle from the shared layout, in canvas coordinates, and at 1280x800 and 375x812 neither the label nor the action group intersects it.",
+      "acceptance_criteria": [
+        "ObjectOverlay passes a non-null story panel rectangle to labelAnchor on every render",
+        "At 1280x800 (docked) and 375x812 (bottom sheet, collapsed and expanded) neither the label nor the action group rectangle intersects the story panel rectangle",
+        "A labelAnchor call with a null story panel rectangle fails the new test"
+      ],
+      "scope": {
+        "in_scope": [
+          "ObjectOverlay story panel rectangle argument",
+          "new test file for panel clearance"
+        ],
+        "out_of_scope": [
+          "storyPanelRect and canvasRect values",
+          "GameLayout placement"
+        ],
+        "preserve": [
+          "labelAnchor placement rule"
+        ]
+      },
+      "technical_constraints": [
+        "Use storyPanelRect from the shared layout (comp-ui-layout); do not duplicate the layout maths"
+      ],
+      "dependencies": [
+        "INT-1",
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "ACT-2 and VERIFY-2 pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-053.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BR04E4VBK137HWP9PX8XWG",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BR04E4VBK137HWP9PX8XWG",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-053.md"
+      ],
+      "depends_on": [
+        "01M8BR04E4VBK137HWP9PX8XWG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-053.md",
+      "artifact_id": "REQ-053"
+    },
+    {
+      "id": "01M8BR04E45BMEVAHDPPB9K7SQ",
+      "kind": "unit",
+      "title": "Act: ObjectOverlay places the action group in its own rectangle below the label",
+      "body": "Delivers REQ-1. The current ObjectOverlay gives the action group the labelAnchor point, so it covers the name label. Add a pure actionGroupRect in lib/anchor.ts and use it in ObjectOverlay for the group's left and top.\n\n## Acceptance criteria\n- actionGroupRect is exported from lib/anchor.ts\n- ObjectOverlay positions the action group from actionGroupRect\n\n\n## Scope\n- In scope: actionGroupRect\n- In scope: ObjectOverlay action group style\n- Out of scope: labelAnchor body\n- Out of scope: story panel rectangle value\n- Preserve: name label position from labelAnchor\n\n\n## Technical constraints\n- Keep text and background colours on theme tokens\n- Do not change game rules, backend or save format\n- Code path: `game/frontend/src/lib/anchor.ts`\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n\n\n## Dependencies\n- REQ-1\n\n\n## Definition of done\n- VERIFY-1 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add actionGroupRect and position the action group from it instead of from the label anchor point",
+      "description": "Delivers REQ-1. The current ObjectOverlay gives the action group the labelAnchor point, so it covers the name label. Add a pure actionGroupRect in lib/anchor.ts and use it in ObjectOverlay for the group's left and top.",
+      "acceptance_criteria": [
+        "actionGroupRect is exported from lib/anchor.ts",
+        "ObjectOverlay positions the action group from actionGroupRect"
+      ],
+      "scope": {
+        "in_scope": [
+          "actionGroupRect",
+          "ObjectOverlay action group style"
+        ],
+        "out_of_scope": [
+          "labelAnchor body",
+          "story panel rectangle value"
+        ],
+        "preserve": [
+          "name label position from labelAnchor"
+        ]
+      },
+      "technical_constraints": [
+        "Keep text and background colours on theme tokens",
+        "Do not change game rules, backend or save format",
+        "Code path: `game/frontend/src/lib/anchor.ts`",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "VERIFY-1 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-106.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BR04E452NE6FM4SMT34T7F",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BR04E452NE6FM4SMT34T7F",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-106.md"
+      ],
+      "depends_on": [
+        "01M8BR04E452NE6FM4SMT34T7F"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-106.md",
+      "artifact_id": "UNIT-106",
+      "steps": [
+        {
+          "file": "game/frontend/src/lib/anchor.ts",
+          "symbol": "new: actionGroupRect",
+          "lines": "new",
+          "action": "Add exported function actionGroupRect(label: Rect, group: {width: number; height: number}, panel: Rect | null, canvas: CanvasLayout): Rect. Set left = label.left and top = label.top + label.height + 8. If panel is not null and the resulting rect intersects panel, set top = label.top - 8 - group.height instead. Then clamp left to [0, canvas.width - group.width] and top to [0, canvas.height - group.height]. Export the Rect type if it is not exported yet.",
+          "code": "actionGroupRect(label, group, panel, canvas) -> {left, top, width: group.width, height: group.height}",
+          "expected": "actionGroupRect returns the rect 8px below the label when the panel does not intersect, and above the label when it does"
+        },
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "locate-by-symbol",
+          "action": "Add module constants ACTION_GROUP_WIDTH = 200 and ACTION_GROUP_HEIGHT = 40. Keep the existing labelAnchor call for the name label. Compute groupRect = actionGroupRect(labelRect, {width: ACTION_GROUP_WIDTH, height: ACTION_GROUP_HEIGHT}, storyPanel, canvasLayout), where storyPanel is the value already passed to labelAnchor. Set the action group element's left and top from groupRect instead of the labelAnchor point.",
+          "code": "actionGroup style {left: anchor.x, top: anchor.y} -> actionGroup style {left: groupRect.left, top: groupRect.top}",
+          "expected": "The action group top equals the label bottom plus 8px and its left equals the label left, unless the panel rule moves it above the label"
+        }
+      ]
+    },
+    {
+      "id": "01M8BR04E47WTPBN2VBDGF33G5",
+      "kind": "unit",
+      "title": "Act: ObjectOverlay passes the real story panel rectangle to labelAnchor",
+      "body": "Delivers REQ-2. ObjectOverlay passes null for the story panel, so the move-below rule never runs. Read storyPanelRect from the shared layout module, convert it to canvas coordinates, and pass it to labelAnchor.\n\n## Acceptance criteria\n- ObjectOverlay passes the story panel rectangle, converted to canvas coordinates, to labelAnchor on every render\n- No null story panel argument remains in ObjectOverlay\n\n\n## Scope\n- In scope: story panel argument in ObjectOverlay\n- Out of scope: storyPanelRect body\n- Out of scope: GameLayout\n- Preserve: ACT-1 action group placement\n\n\n## Technical constraints\n- Use the shared storyPanelRect from comp-ui-layout; do not duplicate its maths\n- Keep theme tokens and no colour literal\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n\n\n## Dependencies\n- REQ-2\n- ACT-1\n\n\n## Definition of done\n- VERIFY-2 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace the null story panel argument with the shared story panel rectangle in canvas coordinates",
+      "description": "Delivers REQ-2. ObjectOverlay passes null for the story panel, so the move-below rule never runs. Read storyPanelRect from the shared layout module, convert it to canvas coordinates, and pass it to labelAnchor.",
+      "acceptance_criteria": [
+        "ObjectOverlay passes the story panel rectangle, converted to canvas coordinates, to labelAnchor on every render",
+        "No null story panel argument remains in ObjectOverlay"
+      ],
+      "scope": {
+        "in_scope": [
+          "story panel argument in ObjectOverlay"
+        ],
+        "out_of_scope": [
+          "storyPanelRect body",
+          "GameLayout"
+        ],
+        "preserve": [
+          "ACT-1 action group placement"
+        ]
+      },
+      "technical_constraints": [
+        "Use the shared storyPanelRect from comp-ui-layout; do not duplicate its maths",
+        "Keep theme tokens and no colour literal",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-2",
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "VERIFY-2 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-107.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BR04E473ADKJAKXVRHR1R0",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BR04E473ADKJAKXVRHR1R0",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-107.md"
+      ],
+      "depends_on": [
+        "01M8BR04E473ADKJAKXVRHR1R0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-107.md",
+      "artifact_id": "UNIT-107",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "locate-by-symbol",
+          "action": "Import storyPanelRect from the module that exports it (the comp-ui-layout module from SG-3.1). Call it with the arguments its signature needs: viewport width and height from window.innerWidth and window.innerHeight, and the story panel collapsed state from the same store GameLayout reads. Subtract the canvas rectangle left and top from the result to get the panel rectangle in canvas coordinates. Pass that value in place of the null story panel argument of labelAnchor.",
+          "code": "labelAnchor(objectBounds, canvasLayout, null) -> labelAnchor(objectBounds, canvasLayout, storyPanelInCanvas)",
+          "expected": "labelAnchor receives a non-null story panel rectangle on every render, so the move-below rule can run"
+        }
+      ]
+    },
+    {
+      "id": "01M8BR04E4PP2AXMX9QN7CFYWS",
+      "kind": "unit",
+      "title": "Verify: the action group is disjoint from the label and the two old assertions match labelAnchor",
+      "body": "Proves ACT-1 with unit tests in tests/objectOverlay.test.tsx: the UNIT-104 test asserts disjointness, and the two failing assertions check the labelAnchor position instead of the old anchorFor top.\n\n## Acceptance criteria\n- The UNIT-104 test fails when the action group is placed on the label\n- 'anchors the plaque to the top-centre' and 'moves on layout change' pass against labelAnchor\n\n\n## Scope\n- In scope: tests/objectOverlay.test.tsx\n- Out of scope: component code\n- Preserve: other tests in the file\n\n\n## Technical constraints\n- Unit tests only; no browser or server\n- Mock nothing that the test does not need; labelAnchor and actionGroupRect are pure\n\n\n## Dependencies\n- ACT-1\n\n\n## Definition of done\n- The three named tests pass with the command in the steps\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests assert disjoint label and action rectangles and fix the two failing assertions",
+      "description": "Proves ACT-1 with unit tests in tests/objectOverlay.test.tsx: the UNIT-104 test asserts disjointness, and the two failing assertions check the labelAnchor position instead of the old anchorFor top.",
+      "acceptance_criteria": [
+        "The UNIT-104 test fails when the action group is placed on the label",
+        "'anchors the plaque to the top-centre' and 'moves on layout change' pass against labelAnchor"
+      ],
+      "scope": {
+        "in_scope": [
+          "tests/objectOverlay.test.tsx"
+        ],
+        "out_of_scope": [
+          "component code"
+        ],
+        "preserve": [
+          "other tests in the file"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no browser or server",
+        "Mock nothing that the test does not need; labelAnchor and actionGroupRect are pure"
+      ],
+      "dependencies": [
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "The three named tests pass with the command in the steps",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-108.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BR04E45BMEVAHDPPB9K7SQ",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BR04E45BMEVAHDPPB9K7SQ",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-108.md"
+      ],
+      "depends_on": [
+        "01M8BR04E45BMEVAHDPPB9K7SQ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-108.md",
+      "artifact_id": "UNIT-108",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "test 'places the label and action group at the labelAnchor result' (UNIT-104)",
+          "lines": "locate-by-symbol",
+          "action": "Define helper rectsIntersect(a, b) returning a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height. Add an assertion that the label rect from labelAnchor and the group rect from actionGroupRect with width 200 and height 40 do not intersect.",
+          "code": "expect(rectsIntersect(label, actionGroupRect(label, {width: 200, height: 40}, null, canvas))).toBe(false)",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx -t 'places the label and action group'",
+          "expected": "The test passes; it would fail if the group were placed at the label point"
+        },
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "test 'anchors the plaque to the top-centre'",
+          "lines": "locate-by-symbol",
+          "action": "Replace the expected top value that came from anchorFor with the value labelAnchor returns for the same fixture object bounds and canvas layout. Compute it by calling labelAnchor inside the test, not by a literal.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx -t 'anchors the plaque'",
+          "expected": "The test passes and checks the labelAnchor top position"
+        },
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "test 'moves on layout change'",
+          "lines": "locate-by-symbol",
+          "action": "Replace the expected positions before and after the layout change with the labelAnchor results for each layout, computed inside the test by calling labelAnchor.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx -t 'moves on layout change'",
+          "expected": "The test passes for both layouts"
+        },
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "file tests/objectOverlay.test.tsx",
+          "lines": "locate-by-symbol",
+          "action": "Run the whole file to confirm no other test in it changed result.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx",
+          "expected": "All tests in the file pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8BR04E4512YK70RPJYF4ETM",
+      "kind": "unit",
+      "title": "Verify: label and action group clear the story panel at 1280x800 and 375x812",
+      "body": "Proves ACT-2 and ACT-1 with unit tests in a new file. The layout cases call labelAnchor and actionGroupRect with the fixture object and the storyPanelRect values; the component case mocks labelAnchor and checks its panel argument.\n\n## Acceptance criteria\n- At 1280x800 docked and at 375x812 bottom sheet, the label and the action group do not intersect the story panel\n- The component test fails if ObjectOverlay passes null to labelAnchor\n\n\n## Scope\n- In scope: new test file tests/objectOverlayStoryPanel.test.tsx\n- Out of scope: component and layout code\n- Preserve: existing test files\n\n\n## Technical constraints\n- Unit tests only; no browser or server\n- Mock the anchor module only to spy on labelAnchor\n\n\n## Dependencies\n- ACT-2\n- ACT-1\n\n\n## Definition of done\n- The new file passes with the command in the steps\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests check panel clearance for both viewports and that ObjectOverlay passes a non-null panel",
+      "description": "Proves ACT-2 and ACT-1 with unit tests in a new file. The layout cases call labelAnchor and actionGroupRect with the fixture object and the storyPanelRect values; the component case mocks labelAnchor and checks its panel argument.",
+      "acceptance_criteria": [
+        "At 1280x800 docked and at 375x812 bottom sheet, the label and the action group do not intersect the story panel",
+        "The component test fails if ObjectOverlay passes null to labelAnchor"
+      ],
+      "scope": {
+        "in_scope": [
+          "new test file tests/objectOverlayStoryPanel.test.tsx"
+        ],
+        "out_of_scope": [
+          "component and layout code"
+        ],
+        "preserve": [
+          "existing test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no browser or server",
+        "Mock the anchor module only to spy on labelAnchor"
+      ],
+      "dependencies": [
+        "ACT-2",
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "The new file passes with the command in the steps",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-109.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BR04E47WTPBN2VBDGF33G5",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BR04E47WTPBN2VBDGF33G5",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-109.md"
+      ],
+      "depends_on": [
+        "01M8BR04E47WTPBN2VBDGF33G5",
+        "01M8BR04E45BMEVAHDPPB9K7SQ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-109.md",
+      "artifact_id": "UNIT-109",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectOverlayStoryPanel.test.tsx",
+          "symbol": "new: describe 'label and action group clear the story panel'",
+          "lines": "new",
+          "action": "Create this file. Define intersects(a, b) with the same rule as rectsIntersect in objectOverlay.test.tsx. For each case compute canvasRect and storyPanelRect for the viewport, convert the panel to canvas coordinates, then for the fixture object bounds {x: 560, y: 300, width: 160, height: 120} call labelAnchor(bounds, canvas, panel) and actionGroupRect(label, {width: 200, height: 40}, panel, canvas). Cases: 1280x800 docked; 375x812 bottom sheet collapsed; 375x812 bottom sheet expanded. Assert intersects(label, panel) is false and intersects(group, panel) is false for each case.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlayStoryPanel.test.tsx",
+          "expected": "All three cases pass; no label or action rectangle intersects the story panel"
+        },
+        {
+          "file": "game/frontend/tests/objectOverlayStoryPanel.test.tsx",
+          "symbol": "new: test 'ObjectOverlay passes the story panel rectangle to labelAnchor'",
+          "lines": "new",
+          "action": "Mock the anchor module with vi.mock('../src/lib/anchor', async (importOriginal) => ({...(await importOriginal()), labelAnchor: vi.fn(actual.labelAnchor)})) so the real function still runs. Set window.innerWidth to 375 and window.innerHeight to 812, dispatch a resize event, render ObjectOverlay with a focused object, and assert the third argument of the last labelAnchor call is not null.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlayStoryPanel.test.tsx -t 'passes the story panel rectangle'",
+          "expected": "The test passes; it fails if the null story panel argument is still passed"
+        }
+      ]
+    },
+    {
+      "id": "01M8BR04E40EQ0TME3SD06T62Z",
+      "kind": "evidence",
+      "title": "Evidence: ObjectOverlay label and action group are disjoint and clear of the story panel at 1280x800 and 375x812",
+      "body": "Devion collects this from the VERIFY-1 and VERIFY-2 test results. No agent runs it. It records that the disjoint check, the two fixed assertions, the panel clearance cases and the non-null panel argument pass.\n\n## Acceptance criteria\n- VERIFY-1 results show the UNIT-104 disjoint assertion and the two fixed assertions passing\n- VERIFY-2 results show the 1280x800 and 375x812 panel clearance cases and the non-null panel argument passing\n\n\n## Scope\n- In scope: Verify results of VERIFY-1 and VERIFY-2\n- Out of scope: re-running tests\n\n\n## Dependencies\n- VERIFY-1\n- VERIFY-2\n\n\n## Definition of done\n- Both Verify units report pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the Verify results that show the label and action group are disjoint and clear of the story panel",
+      "description": "Devion collects this from the VERIFY-1 and VERIFY-2 test results. No agent runs it. It records that the disjoint check, the two fixed assertions, the panel clearance cases and the non-null panel argument pass.",
+      "acceptance_criteria": [
+        "VERIFY-1 results show the UNIT-104 disjoint assertion and the two fixed assertions passing",
+        "VERIFY-2 results show the 1280x800 and 375x812 panel clearance cases and the non-null panel argument passing"
+      ],
+      "scope": {
+        "in_scope": [
+          "Verify results of VERIFY-1 and VERIFY-2"
+        ],
+        "out_of_scope": [
+          "re-running tests"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VERIFY-1",
+        "VERIFY-2"
+      ],
+      "definition_of_done": [
+        "Both Verify units report pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-032.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BR04E4PP2AXMX9QN7CFYWS",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BR04E4PP2AXMX9QN7CFYWS",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-032.md"
+      ],
+      "depends_on": [
+        "01M8BR04E4PP2AXMX9QN7CFYWS",
+        "01M8BR04E4512YK70RPJYF4ETM"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-032.md",
+      "artifact_id": "EVD-032"
+    }
+  ],
+  "created_at": "2026-11-26T10:56:38.886210+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
