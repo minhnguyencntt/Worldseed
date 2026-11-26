@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type FakeGame = {
@@ -281,6 +281,55 @@ describe('PhaserHost lifecycle', () => {
         [window, 'innerHeight', savedHeight],
       ]);
       restoreViewport(saved);
+    }
+  });
+
+  it('recomputes the container size on window resize', () => {
+    const saved = saveViewport();
+    const savedWidth = Object.getOwnPropertyDescriptor(window, 'innerWidth');
+    const savedHeight = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+    try {
+      stubViewport(1280, 800, 1);
+      stubWindowSize(1280, 800);
+
+      const { getByTestId } = render(<PhaserHost />);
+      const container = getByTestId('phaser-host') as HTMLElement;
+
+      // Shrink the window, then fire the resize event the host listens for.
+      stubWindowSize(375, 812);
+      const expected = expectedCanvasRect(375, 812);
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+      });
+
+      expect(container.style.width).toBe(`${expected.width}px`);
+      expect(container.style.height).toBe(`${expected.height}px`);
+    } finally {
+      restoreViewport([
+        [window, 'innerWidth', savedWidth],
+        [window, 'innerHeight', savedHeight],
+      ]);
+      restoreViewport(saved);
+    }
+  });
+
+  it('removes the resize listener on unmount', () => {
+    const addSpy = vi.spyOn(window, 'addEventListener');
+    const removeSpy = vi.spyOn(window, 'removeEventListener');
+    try {
+      const { unmount } = render(<PhaserHost />);
+
+      const added = addSpy.mock.calls.find(([type]) => type === 'resize');
+      expect(added).toBeDefined();
+      const resizeListener = added![1];
+
+      unmount();
+
+      expect(removeSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+      expect(removeSpy).toHaveBeenCalledWith('resize', resizeListener);
+    } finally {
+      addSpy.mockRestore();
+      removeSpy.mockRestore();
     }
   });
 });
