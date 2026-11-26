@@ -1,0 +1,575 @@
+{
+  "intent_id": "01M8BHZBXWY1TCCF76X5HQCVSS",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BJ1GC1P6F0CMZMCN7YP3F8",
+      "kind": "intent",
+      "title": "SG-1.4 · Switch the header overlay to theme tokens (fix unmet points)",
+      "body": "Context: SG-1.4 switched the header overlay to theme tokens, but the last check found two gaps. The error-state Retry button takes its colours from the shared button variant, and the loading, empty and error branches are not covered by the token colour test. Desired behaviour: every header text element uses the header.text token as its colour and the surface token as its background, and unit tests check every branch. Why: SG-1 requires every UI text to meet WCAG AA 4.5:1 through the shared token set.\n\n## Acceptance criteria\n- HeaderOverlay renders every text element in the ready, loading, empty and error branches with the header.text token as its colour and the surface token as its background.\n- HeaderOverlay contains no hard-coded colour value (no hex, rgb, hsl or named colour literal) after the change.\n- Every header text and background pair checked by the unit test reaches a contrast ratio of at least 4.5:1.\n\n\n## Scope\n- In scope: game/frontend/src/components/HeaderOverlay.tsx\n- In scope: game/frontend/tests/headerOverlayTheme.test.tsx\n- Out of scope: game/src/ (game rules and content schemas)\n- Out of scope: backend/\n- Out of scope: save format\n- Out of scope: components/ui/button.tsx variant styling\n- Out of scope: StoryPanel, ObjectOverlay and IntroScreen\n- Preserve: Press Start 2P and VT323 fonts\n- Preserve: existing frame art\n- Preserve: Retry onClick calling loadRound\n- Preserve: round-pill data-state attributes\n- Preserve: the existing ready-state token test\n\n\n## Technical constraints\n- Every UI text has WCAG AA contrast of at least 4.5:1 against its background\n- Text and background colours come from the shared theme tokens\n- Tests are unit tests only\n- Keep React and Zustand; do not change game rules, backend or save format\n\n\n## Dependencies\n- SG-1.4 base: REQ-SG14-1 Act and Verify already in the tree\n- SG-1.2 contrast helpers (relativeLuminance, contrastRatio)\n\n\n## Definition of done\n- Both requirements have their Act and Verify units done and their unit tests pass\n- The ready-state token test still passes\n- Evidence ticket collects the test results\n\n\n## Non-functional requirements\n- Contrast is checked in unit tests, not in a browser\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Header overlay text and background colours come only from theme tokens, including the Retry button and every header branch.",
+      "description": "Context: SG-1.4 switched the header overlay to theme tokens, but the last check found two gaps. The error-state Retry button takes its colours from the shared button variant, and the loading, empty and error branches are not covered by the token colour test. Desired behaviour: every header text element uses the header.text token as its colour and the surface token as its background, and unit tests check every branch. Why: SG-1 requires every UI text to meet WCAG AA 4.5:1 through the shared token set.",
+      "acceptance_criteria": [
+        "HeaderOverlay renders every text element in the ready, loading, empty and error branches with the header.text token as its colour and the surface token as its background.",
+        "HeaderOverlay contains no hard-coded colour value (no hex, rgb, hsl or named colour literal) after the change.",
+        "Every header text and background pair checked by the unit test reaches a contrast ratio of at least 4.5:1."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/HeaderOverlay.tsx",
+          "game/frontend/tests/headerOverlayTheme.test.tsx"
+        ],
+        "out_of_scope": [
+          "game/src/ (game rules and content schemas)",
+          "backend/",
+          "save format",
+          "components/ui/button.tsx variant styling",
+          "StoryPanel, ObjectOverlay and IntroScreen"
+        ],
+        "preserve": [
+          "Press Start 2P and VT323 fonts",
+          "existing frame art",
+          "Retry onClick calling loadRound",
+          "round-pill data-state attributes",
+          "the existing ready-state token test"
+        ]
+      },
+      "technical_constraints": [
+        "Every UI text has WCAG AA contrast of at least 4.5:1 against its background",
+        "Text and background colours come from the shared theme tokens",
+        "Tests are unit tests only",
+        "Keep React and Zustand; do not change game rules, backend or save format"
+      ],
+      "dependencies": [
+        "SG-1.4 base: REQ-SG14-1 Act and Verify already in the tree",
+        "SG-1.2 contrast helpers (relativeLuminance, contrastRatio)"
+      ],
+      "definition_of_done": [
+        "Both requirements have their Act and Verify units done and their unit tests pass",
+        "The ready-state token test still passes",
+        "Evidence ticket collects the test results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-010.md`"
+      ],
+      "non_functional": [
+        "Contrast is checked in unit tests, not in a browser"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BGXXSVNDYCBRHMZGP6XAHQ",
+      "links": [
+        "trace:01M8BGXXSVNDYCBRHMZGP6XAHQ",
+        "artifact:.ai-dlc/intent/INT-010.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-010.md",
+      "artifact_id": "INT-010"
+    },
+    {
+      "id": "01M8BJ1GC14QSHR7TF6YJQG9EW",
+      "kind": "requirement",
+      "title": "REQ-SG14-2 · The error-state Retry button reads its text and background colours from theme tokens",
+      "body": "Context: the Retry button (variant frame, onClick loadRound) in the header error state gets its colours from the shared button variant, so it does not use the header token set. Desired behaviour: Retry gets an inline style with the header.text colour and the surface background, as the suggest button does. Why: the header must take all text and background colours from the theme, and Retry is header text.\n\n## Acceptance criteria\n- In the error state the Retry button has an inline colour equal to the header.text token value.\n- In the error state the Retry button background equals the surface token value, and header.text on surface reaches a contrast ratio of at least 4.5:1.\n- The Retry colours in HeaderOverlay.tsx are set from the theme tokens with no hex, rgb or named colour literal.\n\n\n## Scope\n- In scope: Retry button colours in game/frontend/src/components/HeaderOverlay.tsx\n- Out of scope: components/ui/button.tsx\n- Out of scope: the Retry label, variant and onClick\n- Preserve: variant=\"frame\"\n- Preserve: onClick={loadRound}\n- Preserve: Retry label\n- Preserve: Press Start 2P and VT323 fonts\n\n\n## Technical constraints\n- Text and background colours come from the shared theme tokens (header.text, surface)\n- No hard-coded colour value in HeaderOverlay.tsx\n- Contrast of at least 4.5:1\n- Unit tests only\n\n\n## Dependencies\n- INT-SG14F\n\n\n## Definition of done\n- Retry carries inline token colours in the error state\n- Its unit test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Retry in the header error state uses header.text and surface from the theme, not the shared button variant colours.",
+      "description": "Context: the Retry button (variant frame, onClick loadRound) in the header error state gets its colours from the shared button variant, so it does not use the header token set. Desired behaviour: Retry gets an inline style with the header.text colour and the surface background, as the suggest button does. Why: the header must take all text and background colours from the theme, and Retry is header text.",
+      "acceptance_criteria": [
+        "In the error state the Retry button has an inline colour equal to the header.text token value.",
+        "In the error state the Retry button background equals the surface token value, and header.text on surface reaches a contrast ratio of at least 4.5:1.",
+        "The Retry colours in HeaderOverlay.tsx are set from the theme tokens with no hex, rgb or named colour literal."
+      ],
+      "scope": {
+        "in_scope": [
+          "Retry button colours in game/frontend/src/components/HeaderOverlay.tsx"
+        ],
+        "out_of_scope": [
+          "components/ui/button.tsx",
+          "the Retry label, variant and onClick"
+        ],
+        "preserve": [
+          "variant=\"frame\"",
+          "onClick={loadRound}",
+          "Retry label",
+          "Press Start 2P and VT323 fonts"
+        ]
+      },
+      "technical_constraints": [
+        "Text and background colours come from the shared theme tokens (header.text, surface)",
+        "No hard-coded colour value in HeaderOverlay.tsx",
+        "Contrast of at least 4.5:1",
+        "Unit tests only"
+      ],
+      "dependencies": [
+        "INT-SG14F"
+      ],
+      "definition_of_done": [
+        "Retry carries inline token colours in the error state",
+        "Its unit test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-011.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BJ1GC1P6F0CMZMCN7YP3F8",
+      "matched_feature_id": "01M8BGXXSVA4Z0JNVWTAJGXF64",
+      "links": [
+        "parent:01M8BJ1GC1P6F0CMZMCN7YP3F8",
+        "trace:01M8BGXXSVA4Z0JNVWTAJGXF64",
+        "artifact:.ai-dlc/requirements/REQ-011.md"
+      ],
+      "depends_on": [
+        "01M8BJ1GC1P6F0CMZMCN7YP3F8"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-011.md",
+      "artifact_id": "REQ-011"
+    },
+    {
+      "id": "01M8BJ1GC1CXNPWJ193SJZGJZG",
+      "kind": "requirement",
+      "title": "REQ-SG14-3 · Every header text in the loading, empty and error branches reads theme token colours",
+      "body": "Context: the loading (round-pill data-state=\"loading\"), empty ('No active round') and error branches have text, but the token colour test only checks the ready state. Desired behaviour: each branch's text element has inline header.text colour on the surface background, and the unit test asserts it for all three branches. Why: every text element in the header must be covered by the token contract.\n\n## Acceptance criteria\n- In the loading state the round pill with data-state=\"loading\" has a text colour equal to the header.text token and a background equal to the surface token.\n- In the empty state the 'No active round' text has a colour equal to the header.text token and a background equal to the surface token, with a contrast ratio of at least 4.5:1.\n- In the error state every text element other than Retry has a colour equal to the header.text token and a background equal to the surface token, with a contrast ratio of at least 4.5:1.\n\n\n## Scope\n- In scope: loading, empty and error branch text in game/frontend/src/components/HeaderOverlay.tsx\n- Out of scope: the ready-state layout\n- Out of scope: Retry (covered by REQ-SG14-2)\n- Preserve: data-state attributes\n- Preserve: 'No active round' text\n- Preserve: round-pill structure\n\n\n## Technical constraints\n- Text and background colours come from the shared theme tokens (header.text, surface)\n- No hard-coded colour value in HeaderOverlay.tsx\n- Contrast of at least 4.5:1\n- Unit tests only\n\n\n## Dependencies\n- INT-SG14F\n- REQ-SG14-2 Act (same file)\n\n\n## Definition of done\n- All three non-ready branches carry inline token colours\n- The unit test covers loading, empty and error and passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The loading, empty and error branches of the header set text and background from header.text and surface, and a unit test checks each branch.",
+      "description": "Context: the loading (round-pill data-state=\"loading\"), empty ('No active round') and error branches have text, but the token colour test only checks the ready state. Desired behaviour: each branch's text element has inline header.text colour on the surface background, and the unit test asserts it for all three branches. Why: every text element in the header must be covered by the token contract.",
+      "acceptance_criteria": [
+        "In the loading state the round pill with data-state=\"loading\" has a text colour equal to the header.text token and a background equal to the surface token.",
+        "In the empty state the 'No active round' text has a colour equal to the header.text token and a background equal to the surface token, with a contrast ratio of at least 4.5:1.",
+        "In the error state every text element other than Retry has a colour equal to the header.text token and a background equal to the surface token, with a contrast ratio of at least 4.5:1."
+      ],
+      "scope": {
+        "in_scope": [
+          "loading, empty and error branch text in game/frontend/src/components/HeaderOverlay.tsx"
+        ],
+        "out_of_scope": [
+          "the ready-state layout",
+          "Retry (covered by REQ-SG14-2)"
+        ],
+        "preserve": [
+          "data-state attributes",
+          "'No active round' text",
+          "round-pill structure"
+        ]
+      },
+      "technical_constraints": [
+        "Text and background colours come from the shared theme tokens (header.text, surface)",
+        "No hard-coded colour value in HeaderOverlay.tsx",
+        "Contrast of at least 4.5:1",
+        "Unit tests only"
+      ],
+      "dependencies": [
+        "INT-SG14F",
+        "REQ-SG14-2 Act (same file)"
+      ],
+      "definition_of_done": [
+        "All three non-ready branches carry inline token colours",
+        "The unit test covers loading, empty and error and passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-012.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BJ1GC1P6F0CMZMCN7YP3F8",
+      "matched_feature_id": "01M8BGXXSVA4Z0JNVWTAJGXF64",
+      "links": [
+        "parent:01M8BJ1GC1P6F0CMZMCN7YP3F8",
+        "trace:01M8BGXXSVA4Z0JNVWTAJGXF64",
+        "artifact:.ai-dlc/requirements/REQ-012.md"
+      ],
+      "depends_on": [
+        "01M8BJ1GC1P6F0CMZMCN7YP3F8"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-012.md",
+      "artifact_id": "REQ-012"
+    },
+    {
+      "id": "01M8BJ1GC155WE3FY6W8BWJ5BK",
+      "kind": "unit",
+      "title": "Act: give the header Retry button inline token text and surface colours",
+      "body": "Delivers REQ-SG14-2. The Retry button currently gets its colours from the shared button variant, so it does not meet the requirement yet. Change HeaderOverlay so the error-state Retry Button sets inline style from the header.text and surface tokens.\n\n## Acceptance criteria\n- The Retry Button has inline style color equal to header.text.\n- The Retry Button has inline style backgroundColor equal to surface.\n\n\n## Scope\n- In scope: game/frontend/src/components/HeaderOverlay.tsx: Retry Button only\n- Out of scope: button.tsx\n- Out of scope: tests (written in VER-SG14-2)\n- Preserve: variant=\"frame\"\n- Preserve: onClick={loadRound}\n- Preserve: Retry label\n\n\n## Technical constraints\n- No hard-coded colour value in HeaderOverlay.tsx\n- Use the token identifiers already imported in this file for the suggest button\n- Do not change game/src, backend or save format\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n\n\n## Dependencies\n- REQ-SG14-2\n\n\n## Definition of done\n- Retry carries inline header.text colour and surface background\n- No colour literal added to HeaderOverlay.tsx\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Retry in the error state takes its text colour from header.text and its background from surface.",
+      "description": "Delivers REQ-SG14-2. The Retry button currently gets its colours from the shared button variant, so it does not meet the requirement yet. Change HeaderOverlay so the error-state Retry Button sets inline style from the header.text and surface tokens.",
+      "acceptance_criteria": [
+        "The Retry Button has inline style color equal to header.text.",
+        "The Retry Button has inline style backgroundColor equal to surface."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/HeaderOverlay.tsx: Retry Button only"
+        ],
+        "out_of_scope": [
+          "button.tsx",
+          "tests (written in VER-SG14-2)"
+        ],
+        "preserve": [
+          "variant=\"frame\"",
+          "onClick={loadRound}",
+          "Retry label"
+        ]
+      },
+      "technical_constraints": [
+        "No hard-coded colour value in HeaderOverlay.tsx",
+        "Use the token identifiers already imported in this file for the suggest button",
+        "Do not change game/src, backend or save format",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG14-2"
+      ],
+      "definition_of_done": [
+        "Retry carries inline header.text colour and surface background",
+        "No colour literal added to HeaderOverlay.tsx",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-022.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BJ1GC14QSHR7TF6YJQG9EW",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ1GC14QSHR7TF6YJQG9EW",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-022.md"
+      ],
+      "depends_on": [
+        "01M8BJ1GC14QSHR7TF6YJQG9EW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-022.md",
+      "artifact_id": "UNIT-022",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "error branch: the Button with variant=\"frame\" whose onClick is loadRound",
+          "action": "Add a style prop to this Button. Set color to the header.text token and backgroundColor to the surface token, using the same token identifiers the suggest button in this file already uses. Keep variant, onClick and the Retry label unchanged. Add no colour literal.",
+          "code": "<Button variant=\"frame\" onClick={loadRound}>Retry</Button>  ->  <Button variant=\"frame\" onClick={loadRound} style={{ color: header.text, backgroundColor: surface }}>Retry</Button>",
+          "expected": "The Retry button has an inline style whose color is the header.text token value and whose backgroundColor is the surface token value."
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ1GC17NPXVF9F2NFA1TJ8",
+      "kind": "unit",
+      "title": "Act: header loading, empty and error text read token colours",
+      "body": "Delivers REQ-SG14-3. These branches render text without an inline token colour, so they do not meet the requirement yet. Add inline token colours to each branch's text element in HeaderOverlay.\n\n## Acceptance criteria\n- The loading round pill with data-state=\"loading\" has inline color header.text and backgroundColor surface.\n- The 'No active round' element has inline color header.text and backgroundColor surface.\n- Each error-state text element other than Retry has inline color header.text and backgroundColor surface.\n\n\n## Scope\n- In scope: game/frontend/src/components/HeaderOverlay.tsx: loading, empty and error branch text\n- Out of scope: Retry (ACT-SG14-2)\n- Out of scope: the ready branch\n- Out of scope: button.tsx\n- Preserve: data-state=\"loading\"\n- Preserve: 'No active round' text\n- Preserve: round-pill structure\n\n\n## Technical constraints\n- No hard-coded colour value in HeaderOverlay.tsx\n- Use the token identifiers already imported in this file\n- Do not change game/src, backend or save format\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n\n\n## Dependencies\n- REQ-SG14-3\n- ACT-SG14-2 (same file)\n\n\n## Definition of done\n- All three non-ready branches carry inline header.text colour and surface background\n- No colour literal added to HeaderOverlay.tsx\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "The loading, empty and error branch text elements take header.text and surface from the theme.",
+      "description": "Delivers REQ-SG14-3. These branches render text without an inline token colour, so they do not meet the requirement yet. Add inline token colours to each branch's text element in HeaderOverlay.",
+      "acceptance_criteria": [
+        "The loading round pill with data-state=\"loading\" has inline color header.text and backgroundColor surface.",
+        "The 'No active round' element has inline color header.text and backgroundColor surface.",
+        "Each error-state text element other than Retry has inline color header.text and backgroundColor surface."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/HeaderOverlay.tsx: loading, empty and error branch text"
+        ],
+        "out_of_scope": [
+          "Retry (ACT-SG14-2)",
+          "the ready branch",
+          "button.tsx"
+        ],
+        "preserve": [
+          "data-state=\"loading\"",
+          "'No active round' text",
+          "round-pill structure"
+        ]
+      },
+      "technical_constraints": [
+        "No hard-coded colour value in HeaderOverlay.tsx",
+        "Use the token identifiers already imported in this file",
+        "Do not change game/src, backend or save format",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG14-3",
+        "ACT-SG14-2 (same file)"
+      ],
+      "definition_of_done": [
+        "All three non-ready branches carry inline header.text colour and surface background",
+        "No colour literal added to HeaderOverlay.tsx",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-023.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BJ1GC1CXNPWJ193SJZGJZG",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ1GC1CXNPWJ193SJZGJZG",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-023.md"
+      ],
+      "depends_on": [
+        "01M8BJ1GC1CXNPWJ193SJZGJZG"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-023.md",
+      "artifact_id": "UNIT-023",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "loading branch: the round-pill element with data-state=\"loading\"",
+          "action": "Add a style prop to the round-pill element: color header.text and backgroundColor surface, using the identifiers already imported in this file. Keep data-state=\"loading\" and its contents unchanged.",
+          "code": "<... data-state=\"loading\" ...>  ->  <... data-state=\"loading\" style={{ color: header.text, backgroundColor: surface }} ...>",
+          "expected": "The round pill in the loading state has inline color equal to header.text and backgroundColor equal to surface."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "empty branch: the element rendering the text 'No active round'",
+          "action": "Add a style prop to the element that renders 'No active round': color header.text and backgroundColor surface. Do not change its text.",
+          "code": "<... >No active round</...>  ->  <... style={{ color: header.text, backgroundColor: surface }}>No active round</...>",
+          "expected": "The 'No active round' element has inline color equal to header.text and backgroundColor equal to surface."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "error branch: every text element other than the Retry Button",
+          "action": "Add a style prop to each such text element: color header.text and backgroundColor surface. Do not touch the Retry Button (handled by ACT-SG14-2).",
+          "code": "<... >error text</...>  ->  <... style={{ color: header.text, backgroundColor: surface }}>error text</...>",
+          "expected": "Every error-state text element other than Retry has inline color equal to header.text and backgroundColor equal to surface."
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ1GC11K3F8PDBP5FEBNDD",
+      "kind": "unit",
+      "title": "Verify: Retry in the error state uses header.text and surface with at least 4.5:1 contrast",
+      "body": "Proves ACT-SG14-2 with a unit test written from REQ-SG14-2. The store is mocked; no browser or server is started.\n\n## Acceptance criteria\n- The test renders the error state and finds the Retry button.\n- The Retry computed colour equals the header.text token value.\n- The Retry computed background equals the surface token value and the pair reaches at least 4.5:1.\n\n\n## Scope\n- In scope: game/frontend/tests/headerOverlayTheme.test.tsx: one new test\n- Out of scope: product code\n- Out of scope: other branches (VER-SG14-3)\n- Preserve: the existing ready-state test\n\n\n## Technical constraints\n- Unit tests only; mock the uiStore hook\n- Read token values from the theme module, do not hard-code them\n- Contrast helpers from SG-1.2\n\n\n## Dependencies\n- ACT-SG14-2\n- REQ-SG14-2\n\n\n## Definition of done\n- The new test passes\n- The ready-state test still passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "A unit test renders the error state and checks Retry's computed colours against the theme tokens.",
+      "description": "Proves ACT-SG14-2 with a unit test written from REQ-SG14-2. The store is mocked; no browser or server is started.",
+      "acceptance_criteria": [
+        "The test renders the error state and finds the Retry button.",
+        "The Retry computed colour equals the header.text token value.",
+        "The Retry computed background equals the surface token value and the pair reaches at least 4.5:1."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/headerOverlayTheme.test.tsx: one new test"
+        ],
+        "out_of_scope": [
+          "product code",
+          "other branches (VER-SG14-3)"
+        ],
+        "preserve": [
+          "the existing ready-state test"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; mock the uiStore hook",
+        "Read token values from the theme module, do not hard-code them",
+        "Contrast helpers from SG-1.2"
+      ],
+      "dependencies": [
+        "ACT-SG14-2",
+        "REQ-SG14-2"
+      ],
+      "definition_of_done": [
+        "The new test passes",
+        "The ready-state test still passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-024.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BJ1GC155WE3FY6W8BWJ5BK",
+      "matched_feature_id": "01M8BGXXSVSFHPXCPZVMQSADPQ",
+      "links": [
+        "parent:01M8BJ1GC155WE3FY6W8BWJ5BK",
+        "trace:01M8BGXXSVSFHPXCPZVMQSADPQ",
+        "artifact:.ai-dlc/units/UNIT-024.md"
+      ],
+      "depends_on": [
+        "01M8BJ1GC155WE3FY6W8BWJ5BK"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-024.md",
+      "artifact_id": "UNIT-024",
+      "steps": [
+        {
+          "file": "game/frontend/tests/headerOverlayTheme.test.tsx",
+          "symbol": "new: renders error state Retry button with header.text and surface tokens",
+          "lines": "new",
+          "action": "Mock the uiStore hook the way this file already does, with roundError set, roundLoading false, round null and loadRound as vi.fn(). Render HeaderOverlay, find the button whose text is Retry, read getComputedStyle color and backgroundColor. Assert color equals the header.text token value and backgroundColor equals the surface token value. Compute contrastRatio of the two and assert it is at least 4.5. Import the tokens and contrastRatio from the theme module that exports themePairs.",
+          "command": "cd game/frontend && npx vitest run tests/headerOverlayTheme.test.tsx -t \"error state Retry\"",
+          "expected": "The test passes: Retry color equals header.text, and the contrast ratio is at least 4.5."
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ1GC1M2H9X2XNT8QMFTB3",
+      "kind": "unit",
+      "title": "Verify: loading, empty and error header branches check token colours in unit tests",
+      "body": "Proves ACT-SG14-3 with unit tests written from REQ-SG14-3. Every branch is covered, so every header text element is checked.\n\n## Acceptance criteria\n- The loading test checks the round pill with data-state=\"loading\" against header.text and surface.\n- The empty test checks 'No active round' against header.text and surface.\n- The error test checks every text element other than Retry against header.text and surface.\n\n\n## Scope\n- In scope: game/frontend/tests/headerOverlayTheme.test.tsx: three new tests\n- Out of scope: product code\n- Out of scope: Retry (VER-SG14-2)\n- Preserve: the ready-state test\n- Preserve: the Retry test\n\n\n## Technical constraints\n- Unit tests only; mock the uiStore hook\n- Read token values from the theme module, do not hard-code them\n- Contrast of at least 4.5:1 for each pair\n\n\n## Dependencies\n- ACT-SG14-3\n- REQ-SG14-3\n- VER-SG14-2 (same file)\n\n\n## Definition of done\n- Three new tests pass, one per branch\n- The whole file passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests render the loading, empty and error branches and check each text element against header.text and surface.",
+      "description": "Proves ACT-SG14-3 with unit tests written from REQ-SG14-3. Every branch is covered, so every header text element is checked.",
+      "acceptance_criteria": [
+        "The loading test checks the round pill with data-state=\"loading\" against header.text and surface.",
+        "The empty test checks 'No active round' against header.text and surface.",
+        "The error test checks every text element other than Retry against header.text and surface."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/headerOverlayTheme.test.tsx: three new tests"
+        ],
+        "out_of_scope": [
+          "product code",
+          "Retry (VER-SG14-2)"
+        ],
+        "preserve": [
+          "the ready-state test",
+          "the Retry test"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; mock the uiStore hook",
+        "Read token values from the theme module, do not hard-code them",
+        "Contrast of at least 4.5:1 for each pair"
+      ],
+      "dependencies": [
+        "ACT-SG14-3",
+        "REQ-SG14-3",
+        "VER-SG14-2 (same file)"
+      ],
+      "definition_of_done": [
+        "Three new tests pass, one per branch",
+        "The whole file passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-025.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BJ1GC17NPXVF9F2NFA1TJ8",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ1GC17NPXVF9F2NFA1TJ8",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-025.md"
+      ],
+      "depends_on": [
+        "01M8BJ1GC17NPXVF9F2NFA1TJ8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-025.md",
+      "artifact_id": "UNIT-025",
+      "steps": [
+        {
+          "file": "game/frontend/tests/headerOverlayTheme.test.tsx",
+          "symbol": "new: loading round pill uses header.text and surface tokens",
+          "lines": "new",
+          "action": "Mock uiStore with roundLoading true. Render HeaderOverlay, find the element with data-state=\"loading\". Assert its computed color equals header.text, its computed backgroundColor equals surface, and the contrastRatio is at least 4.5.",
+          "command": "cd game/frontend && npx vitest run tests/headerOverlayTheme.test.tsx -t \"loading round pill\"",
+          "expected": "The test passes for the loading branch."
+        },
+        {
+          "file": "game/frontend/tests/headerOverlayTheme.test.tsx",
+          "symbol": "new: empty state 'No active round' uses header.text and surface tokens",
+          "lines": "new",
+          "action": "Mock uiStore with round null, roundLoading false and roundError null. Render HeaderOverlay, find the element with text 'No active round'. Assert its computed color equals header.text, its computed backgroundColor equals surface, and the contrastRatio is at least 4.5.",
+          "command": "cd game/frontend && npx vitest run tests/headerOverlayTheme.test.tsx -t \"No active round\"",
+          "expected": "The test passes for the empty branch."
+        },
+        {
+          "file": "game/frontend/tests/headerOverlayTheme.test.tsx",
+          "symbol": "new: error state text other than Retry uses header.text and surface tokens",
+          "lines": "new",
+          "action": "Mock uiStore with roundError set. Render HeaderOverlay. For each text element in the error state except the Retry button, assert computed color equals header.text, computed backgroundColor equals surface, and contrastRatio is at least 4.5.",
+          "command": "cd game/frontend && npx vitest run tests/headerOverlayTheme.test.tsx -t \"error state text\"",
+          "expected": "The test passes for every non-Retry error text element."
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ1GC1783YRD4MSY1Z5CB7",
+      "kind": "evidence",
+      "title": "Evidence: HeaderOverlay Retry and all header text branches use theme tokens",
+      "body": "Devion collects this evidence from the Verify units' test results. No agent runs it.\n\n## Acceptance criteria\n- The test results show the Retry token test passing.\n- The test results show the loading, empty and error branch tests passing.\n- The ready-state test still passes in the same file.\n\n\n## Scope\n- In scope: test results of VER-SG14-2 and VER-SG14-3\n- Out of scope: re-running tests\n- Preserve: existing evidence tickets\n\n\n## Technical constraints\n- Evidence only; no agent runs it\n\n\n## Dependencies\n- VER-SG14-2\n- VER-SG14-3\n\n\n## Definition of done\n- Evidence records the passing results of both Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the unit test results that prove the header uses token colours in every branch.",
+      "description": "Devion collects this evidence from the Verify units' test results. No agent runs it.",
+      "acceptance_criteria": [
+        "The test results show the Retry token test passing.",
+        "The test results show the loading, empty and error branch tests passing.",
+        "The ready-state test still passes in the same file."
+      ],
+      "scope": {
+        "in_scope": [
+          "test results of VER-SG14-2 and VER-SG14-3"
+        ],
+        "out_of_scope": [
+          "re-running tests"
+        ],
+        "preserve": [
+          "existing evidence tickets"
+        ]
+      },
+      "technical_constraints": [
+        "Evidence only; no agent runs it"
+      ],
+      "dependencies": [
+        "VER-SG14-2",
+        "VER-SG14-3"
+      ],
+      "definition_of_done": [
+        "Evidence records the passing results of both Verify units",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-011.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BJ1GC11K3F8PDBP5FEBNDD",
+      "matched_feature_id": "01M8BGXXSWBBE1DXZ2H27NJKK9",
+      "links": [
+        "parent:01M8BJ1GC11K3F8PDBP5FEBNDD",
+        "trace:01M8BGXXSWBBE1DXZ2H27NJKK9",
+        "artifact:.ai-dlc/evidence/EVD-011.md"
+      ],
+      "depends_on": [
+        "01M8BJ1GC11K3F8PDBP5FEBNDD",
+        "01M8BJ1GC1M2H9X2XNT8QMFTB3"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-011.md",
+      "artifact_id": "EVD-011"
+    }
+  ],
+  "created_at": "2026-11-26T09:12:32.396661+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
