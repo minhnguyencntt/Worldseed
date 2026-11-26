@@ -1,0 +1,504 @@
+{
+  "intent_id": "01M8BAN24A8ZHAT19T27V12QG9",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BAPZPMKFANVEKHC57M1VMP",
+      "kind": "intent",
+      "title": "SG-1 · Add freeSlots helper with unit tests",
+      "body": "Context: the inventory feature needs to know how many more items it can hold. Desired behavior: freeSlots(state) in game/src/systems/inventory.ts returns the inventory capacity minus the items held, never below 0. The capacity comes from one exported INVENTORY_CAPACITY constant that isInventoryFull also uses. Why: the last check found a literal 8 in both freeSlots and isInventoryFull, so the capacity is not defined in one place.\n\n## Acceptance criteria\n- freeSlots(state) is exported from game/src/systems/inventory.ts and reads state.inventory\n- freeSlots returns 8 for a state whose inventory is empty\n- freeSlots returns 5 for a state holding 3 items\n- freeSlots returns 0 for a state holding exactly 8 items\n- freeSlots returns 0, not a negative number, for a state holding 10 items\n- freeSlots takes its capacity from the exported INVENTORY_CAPACITY constant, not from a literal 8\n\n\n## Scope\n- In scope: Export one INVENTORY_CAPACITY constant from game/src/systems/inventory.ts\n- In scope: freeSlots(state) reads capacity from INVENTORY_CAPACITY\n- In scope: isInventoryFull reads INVENTORY_CAPACITY instead of a literal 8\n- Out of scope: Save format, UI, Phaser or React changes\n- Out of scope: New components or new modules\n- Preserve: isInventoryFull returns true at 8 items and false at 7\n- Preserve: addItem leaves the state unchanged when the inventory is full\n\n\n## Technical constraints\n- Hard constraint: freeSlots(state) lives in game/src/systems/inventory.ts\n- Hard constraint: freeSlots returns 8 minus the items held, never below 0\n- Hard constraint: unit tests cover an empty, a partly filled and a full inventory\n\n\n## Definition of done\n- INVENTORY_CAPACITY is exported from game/src/systems/inventory.ts and is the only capacity literal in that file\n- freeSlots and isInventoryFull both read INVENTORY_CAPACITY\n- game/tests/inventory.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Add freeSlots(state) so the inventory reports its remaining capacity, sourced from one shared constant",
+      "description": "Context: the inventory feature needs to know how many more items it can hold. Desired behavior: freeSlots(state) in game/src/systems/inventory.ts returns the inventory capacity minus the items held, never below 0. The capacity comes from one exported INVENTORY_CAPACITY constant that isInventoryFull also uses. Why: the last check found a literal 8 in both freeSlots and isInventoryFull, so the capacity is not defined in one place.",
+      "acceptance_criteria": [
+        "freeSlots(state) is exported from game/src/systems/inventory.ts and reads state.inventory",
+        "freeSlots returns 8 for a state whose inventory is empty",
+        "freeSlots returns 5 for a state holding 3 items",
+        "freeSlots returns 0 for a state holding exactly 8 items",
+        "freeSlots returns 0, not a negative number, for a state holding 10 items",
+        "freeSlots takes its capacity from the exported INVENTORY_CAPACITY constant, not from a literal 8"
+      ],
+      "scope": {
+        "in_scope": [
+          "Export one INVENTORY_CAPACITY constant from game/src/systems/inventory.ts",
+          "freeSlots(state) reads capacity from INVENTORY_CAPACITY",
+          "isInventoryFull reads INVENTORY_CAPACITY instead of a literal 8"
+        ],
+        "out_of_scope": [
+          "Save format, UI, Phaser or React changes",
+          "New components or new modules"
+        ],
+        "preserve": [
+          "isInventoryFull returns true at 8 items and false at 7",
+          "addItem leaves the state unchanged when the inventory is full"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: freeSlots(state) lives in game/src/systems/inventory.ts",
+        "Hard constraint: freeSlots returns 8 minus the items held, never below 0",
+        "Hard constraint: unit tests cover an empty, a partly filled and a full inventory"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "INVENTORY_CAPACITY is exported from game/src/systems/inventory.ts and is the only capacity literal in that file",
+        "freeSlots and isInventoryFull both read INVENTORY_CAPACITY",
+        "game/tests/inventory.test.ts passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-004.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8BAHPEPKAX73APSHXV55H52",
+        "artifact:.ai-dlc/intent/INT-004.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-004.md",
+      "artifact_id": "INT-004"
+    },
+    {
+      "id": "01M8BAPZPM72MGFY37KYQXF41E",
+      "kind": "requirement",
+      "title": "REQ-SG1-1 · freeSlots takes its capacity from one shared INVENTORY_CAPACITY constant",
+      "body": "Context: freeSlots and isInventoryFull each hard-code 8, so changing capacity needs two edits and can drift. Desired result: one exported INVENTORY_CAPACITY = 8 in game/src/systems/inventory.ts, used by both isInventoryFull and freeSlots, with freeSlots returning max(0, INVENTORY_CAPACITY minus items held).\n\n## Acceptance criteria\n- Given the module game/src/systems/inventory.ts, when a test imports INVENTORY_CAPACITY, then its value is 8\n- Given the freeSlots source, when it is read, then no literal 8 appears in its body\n- Given an inventory of 3 items, when freeSlots(state) is called, then it returns INVENTORY_CAPACITY minus 3, which is 5\n- Given an inventory of 10 items, when freeSlots(state) is called, then it returns 0\n\n\n## Scope\n- In scope: INVENTORY_CAPACITY export\n- In scope: freeSlots and isInventoryFull use of INVENTORY_CAPACITY\n- Out of scope: Changing the capacity value\n- Out of scope: Other inventory helpers\n- Preserve: Existing freeSlots results: 8 empty, 5 for 3 items, 0 for 8 items, 0 for 10 items\n\n\n## Technical constraints\n- Hard constraint: freeSlots(state) lives in game/src/systems/inventory.ts\n- Hard constraint: freeSlots returns 8 minus the items held, never below 0\n\n\n## Definition of done\n- ACT-SG1-1 and VER-SG1-1 are complete\n- No literal 8 remains in freeSlots\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The inventory reports remaining capacity from a single exported constant that the full-inventory check also uses",
+      "description": "Context: freeSlots and isInventoryFull each hard-code 8, so changing capacity needs two edits and can drift. Desired result: one exported INVENTORY_CAPACITY = 8 in game/src/systems/inventory.ts, used by both isInventoryFull and freeSlots, with freeSlots returning max(0, INVENTORY_CAPACITY minus items held).",
+      "acceptance_criteria": [
+        "Given the module game/src/systems/inventory.ts, when a test imports INVENTORY_CAPACITY, then its value is 8",
+        "Given the freeSlots source, when it is read, then no literal 8 appears in its body",
+        "Given an inventory of 3 items, when freeSlots(state) is called, then it returns INVENTORY_CAPACITY minus 3, which is 5",
+        "Given an inventory of 10 items, when freeSlots(state) is called, then it returns 0"
+      ],
+      "scope": {
+        "in_scope": [
+          "INVENTORY_CAPACITY export",
+          "freeSlots and isInventoryFull use of INVENTORY_CAPACITY"
+        ],
+        "out_of_scope": [
+          "Changing the capacity value",
+          "Other inventory helpers"
+        ],
+        "preserve": [
+          "Existing freeSlots results: 8 empty, 5 for 3 items, 0 for 8 items, 0 for 10 items"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: freeSlots(state) lives in game/src/systems/inventory.ts",
+        "Hard constraint: freeSlots returns 8 minus the items held, never below 0"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "ACT-SG1-1 and VER-SG1-1 are complete",
+        "No literal 8 remains in freeSlots",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-004.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BAPZPMKFANVEKHC57M1VMP",
+      "matched_feature_id": "01M8BAHPEP8JZN999E8VJ2TE64",
+      "links": [
+        "parent:01M8BAPZPMKFANVEKHC57M1VMP",
+        "trace:01M8BAHPEP8JZN999E8VJ2TE64",
+        "artifact:.ai-dlc/requirements/REQ-004.md"
+      ],
+      "depends_on": [
+        "01M8BAPZPMKFANVEKHC57M1VMP"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-004.md",
+      "artifact_id": "REQ-004"
+    },
+    {
+      "id": "01M8BAPZPMGGZBDXBC8BV162SV",
+      "kind": "unit",
+      "title": "Act: export INVENTORY_CAPACITY and use it in freeSlots and isInventoryFull",
+      "body": "Delivers REQ-SG1-1. Today freeSlots and isInventoryFull each hard-code 8 in game/src/systems/inventory.ts, so the capacity is not defined once. After this change the constant is defined once, exported, and read by both functions. Behaviour stays the same: freeSlots returns max(0, capacity minus items held) and isInventoryFull is true at 8 items or more.\n\n## Acceptance criteria\n- INVENTORY_CAPACITY is exported with value 8\n- freeSlots body reads INVENTORY_CAPACITY and clamps at 0\n- isInventoryFull compares against INVENTORY_CAPACITY\n\n\n## Scope\n- In scope: game/src/systems/inventory.ts only\n- Out of scope: Tests (owned by VER-SG1-1)\n- Out of scope: Any other file\n- Preserve: Export names freeSlots, isInventoryFull, addItem, removeItem, hasItem\n- Preserve: Return types of every export\n\n\n## Technical constraints\n- Hard constraint: freeSlots(state) lives in game/src/systems/inventory.ts\n- Hard constraint: freeSlots returns 8 minus the items held, never below 0\n- Code path: `game/src/systems/inventory.ts`\n\n\n## Dependencies\n- REQ-SG1-1\n\n\n## Definition of done\n- game/src/systems/inventory.ts exports INVENTORY_CAPACITY = 8\n- freeSlots and isInventoryFull read INVENTORY_CAPACITY, with no literal 8 in freeSlots\n- TypeScript compiles for this file\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace the literal 8 in freeSlots and isInventoryFull with one exported INVENTORY_CAPACITY constant",
+      "description": "Delivers REQ-SG1-1. Today freeSlots and isInventoryFull each hard-code 8 in game/src/systems/inventory.ts, so the capacity is not defined once. After this change the constant is defined once, exported, and read by both functions. Behaviour stays the same: freeSlots returns max(0, capacity minus items held) and isInventoryFull is true at 8 items or more.",
+      "acceptance_criteria": [
+        "INVENTORY_CAPACITY is exported with value 8",
+        "freeSlots body reads INVENTORY_CAPACITY and clamps at 0",
+        "isInventoryFull compares against INVENTORY_CAPACITY"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/src/systems/inventory.ts only"
+        ],
+        "out_of_scope": [
+          "Tests (owned by VER-SG1-1)",
+          "Any other file"
+        ],
+        "preserve": [
+          "Export names freeSlots, isInventoryFull, addItem, removeItem, hasItem",
+          "Return types of every export"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: freeSlots(state) lives in game/src/systems/inventory.ts",
+        "Hard constraint: freeSlots returns 8 minus the items held, never below 0",
+        "Code path: `game/src/systems/inventory.ts`"
+      ],
+      "dependencies": [
+        "REQ-SG1-1"
+      ],
+      "definition_of_done": [
+        "game/src/systems/inventory.ts exports INVENTORY_CAPACITY = 8",
+        "freeSlots and isInventoryFull read INVENTORY_CAPACITY, with no literal 8 in freeSlots",
+        "TypeScript compiles for this file",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-007.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BAPZPM72MGFY37KYQXF41E",
+      "matched_feature_id": "01M8BAHPEQKB733MP6Z28VA9Z9",
+      "links": [
+        "parent:01M8BAPZPM72MGFY37KYQXF41E",
+        "trace:01M8BAHPEQKB733MP6Z28VA9Z9",
+        "artifact:.ai-dlc/units/UNIT-007.md"
+      ],
+      "depends_on": [
+        "01M8BAPZPM72MGFY37KYQXF41E"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-007.md",
+      "artifact_id": "UNIT-007",
+      "steps": [
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "new: INVENTORY_CAPACITY",
+          "lines": "new",
+          "action": "Add the exported constant export const INVENTORY_CAPACITY = 8; above isInventoryFull. It is the only place the capacity value 8 is written in this file.",
+          "code": "new -> export const INVENTORY_CAPACITY = 8;",
+          "expected": "A test can import INVENTORY_CAPACITY from game/src/systems/inventory.ts and gets 8."
+        },
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "isInventoryFull",
+          "lines": "locate-by-symbol",
+          "action": "Replace the literal 8 in the full-inventory comparison with INVENTORY_CAPACITY and keep the comparison operator, so the result is true when state.inventory.length is 8 or more.",
+          "code": "state.inventory.length >= 8 -> state.inventory.length >= INVENTORY_CAPACITY",
+          "expected": "isInventoryFull returns true at 8 items and false at 7 items, as before."
+        },
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "freeSlots",
+          "lines": "locate-by-symbol",
+          "action": "Replace the literal 8 in the body with INVENTORY_CAPACITY and keep the clamp at zero, so the function returns Math.max(0, INVENTORY_CAPACITY minus state.inventory.length).",
+          "code": "Math.max(0, 8 - state.inventory.length) -> Math.max(0, INVENTORY_CAPACITY - state.inventory.length)",
+          "expected": "freeSlots returns 8 for an empty inventory, 5 for 3 items, 0 for 8 items and 0 for 10 items."
+        },
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "addItem",
+          "lines": "locate-by-symbol",
+          "action": "Check that addItem's full-inventory guard calls isInventoryFull(state). If the guard compares against a literal 8 directly, replace that literal with INVENTORY_CAPACITY. Do not change the return value when full: addItem still returns the state unchanged.",
+          "code": "literal 8 in guard -> INVENTORY_CAPACITY (only if present)",
+          "expected": "No literal 8 remains in inventory.ts outside the INVENTORY_CAPACITY definition, and addItem still returns the state unchanged when the inventory is full."
+        }
+      ]
+    },
+    {
+      "id": "01M8BAPZPMPAG8TADZ42RQFQEX",
+      "kind": "unit",
+      "title": "Verify: freeSlots reads INVENTORY_CAPACITY and covers empty, partly filled, full and overfull inventories",
+      "body": "Proves ACT-SG1-1 against REQ-SG1-1 and every intent acceptance criterion. Tests are written from the spec. The inventory is built in the test; no real app, server or browser is started. The filesystem and the clock are not used.\n\n## Acceptance criteria\n- INVENTORY_CAPACITY equals 8\n- freeSlots returns 8, 5, 0 and 0 for 0, 3, 8 and 10 items\n- freeSlots equals INVENTORY_CAPACITY minus inventory.length for 3 items\n- isInventoryFull returns true at 8 items and false at 7\n\n\n## Scope\n- In scope: game/tests/inventory.test.ts\n- Out of scope: Product code in game/src\n- Out of scope: Any Phaser, React or backend test\n- Preserve: Existing inventory tests keep their names and assertions\n\n\n## Technical constraints\n- Every external dependency is mocked or faked; the test uses only in-memory state\n- The command runs one test file only\n\n\n## Dependencies\n- ACT-SG1-1\n\n\n## Definition of done\n- game/tests/inventory.test.ts asserts every acceptance criterion above\n- npx vitest run tests/inventory.test.ts passes inside game/\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests that prove freeSlots returns capacity minus items held, clamped at 0, using the shared constant",
+      "description": "Proves ACT-SG1-1 against REQ-SG1-1 and every intent acceptance criterion. Tests are written from the spec. The inventory is built in the test; no real app, server or browser is started. The filesystem and the clock are not used.",
+      "acceptance_criteria": [
+        "INVENTORY_CAPACITY equals 8",
+        "freeSlots returns 8, 5, 0 and 0 for 0, 3, 8 and 10 items",
+        "freeSlots equals INVENTORY_CAPACITY minus inventory.length for 3 items",
+        "isInventoryFull returns true at 8 items and false at 7"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/tests/inventory.test.ts"
+        ],
+        "out_of_scope": [
+          "Product code in game/src",
+          "Any Phaser, React or backend test"
+        ],
+        "preserve": [
+          "Existing inventory tests keep their names and assertions"
+        ]
+      },
+      "technical_constraints": [
+        "Every external dependency is mocked or faked; the test uses only in-memory state",
+        "The command runs one test file only"
+      ],
+      "dependencies": [
+        "ACT-SG1-1"
+      ],
+      "definition_of_done": [
+        "game/tests/inventory.test.ts asserts every acceptance criterion above",
+        "npx vitest run tests/inventory.test.ts passes inside game/",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-008.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BAPZPMGGZBDXBC8BV162SV",
+      "matched_feature_id": "01M8B2RAEK3VNX35G0ACEDM104",
+      "links": [
+        "parent:01M8BAPZPMGGZBDXBC8BV162SV",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/units/UNIT-008.md"
+      ],
+      "depends_on": [
+        "01M8BAPZPMGGZBDXBC8BV162SV"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-008.md",
+      "artifact_id": "UNIT-008",
+      "steps": [
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: import of INVENTORY_CAPACITY, freeSlots and isInventoryFull",
+          "lines": "new",
+          "action": "Import freeSlots, isInventoryFull and INVENTORY_CAPACITY from ../src/systems/inventory. Import validWorld and validScene from ./fixtures/valid-world. Import createInitialState from ../src/state/gameState. Add a helper withItems(n) that returns createInitialState(validWorld, validScene.id) with state.inventory set to n distinct items of the type GameState.inventory holds (read that type in game/src/state/types.ts).",
+          "code": "import { freeSlots, isInventoryFull, INVENTORY_CAPACITY } from '../src/systems/inventory'; const withItems = (n: number) => ({ ...createInitialState(validWorld, validScene.id), inventory: Array.from({ length: n }, (_, i) => /* item i of GameState.inventory type */) });",
+          "command": "cd game && npx vitest run tests/inventory.test.ts",
+          "expected": "The file loads with the three imports and the helper, and existing tests in the file still run."
+        },
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: test 'INVENTORY_CAPACITY is 8'",
+          "lines": "new",
+          "action": "Add a test that asserts INVENTORY_CAPACITY equals 8.",
+          "code": "expect(INVENTORY_CAPACITY).toBe(8);",
+          "command": "cd game && npx vitest run tests/inventory.test.ts -t 'INVENTORY_CAPACITY is 8'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: test 'freeSlots returns 8, 5, 0 and 0 for 0, 3, 8 and 10 items'",
+          "lines": "new",
+          "action": "Add one test that calls freeSlots(withItems(n)) for n = 0, 3, 8 and 10 and asserts the results 8, 5, 0 and 0.",
+          "code": "expect([0,3,8,10].map(n => freeSlots(withItems(n)))).toEqual([8,5,0,0]);",
+          "command": "cd game && npx vitest run tests/inventory.test.ts -t 'freeSlots returns 8, 5, 0 and 0'",
+          "expected": "The test passes, and 10 items gives 0, not a negative number."
+        },
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: test 'freeSlots equals INVENTORY_CAPACITY minus inventory.length'",
+          "lines": "new",
+          "action": "Add a test with withItems(3) that asserts freeSlots equals INVENTORY_CAPACITY minus 3.",
+          "code": "expect(freeSlots(withItems(3))).toBe(INVENTORY_CAPACITY - 3);",
+          "command": "cd game && npx vitest run tests/inventory.test.ts -t 'equals INVENTORY_CAPACITY minus'",
+          "expected": "The test passes with value 5."
+        },
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "new: test 'isInventoryFull is true at 8 and false at 7'",
+          "lines": "new",
+          "action": "Add a test that asserts isInventoryFull(withItems(8)) is true and isInventoryFull(withItems(7)) is false.",
+          "code": "expect(isInventoryFull(withItems(8))).toBe(true); expect(isInventoryFull(withItems(7))).toBe(false);",
+          "command": "cd game && npx vitest run tests/inventory.test.ts -t 'isInventoryFull is true at 8'",
+          "expected": "The test passes, so the constant-based comparison keeps the old boundary."
+        }
+      ]
+    },
+    {
+      "id": "01M8BAPZPMSWTAJWHM3ZWJ656W",
+      "kind": "unit",
+      "title": "Verify: Evidence: freeSlots reads INVENTORY_CAPACITY and passes empty, partly filled, full and overfull cases",
+      "body": "Evidence for INT-SG1. It depends on VER-SG1-1 and records the result of the inventory unit test file, with the test names that map to each acceptance criterion.\n\n## Acceptance criteria\n- The inventory unit test file passes with all SG-1 tests green\n- Each intent acceptance criterion maps to a named passing test\n\n\n## Scope\n- In scope: Recording the VER-SG1-1 test run\n- Out of scope: Any code change\n- Preserve: All other tests\n\n\n## Dependencies\n- VER-SG1-1\n\n\n## Definition of done\n- The run output for game/tests/inventory.test.ts is attached to the intent\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the test run that proves SG-1 meets its criteria",
+      "description": "Evidence for INT-SG1. It depends on VER-SG1-1 and records the result of the inventory unit test file, with the test names that map to each acceptance criterion.",
+      "acceptance_criteria": [
+        "The inventory unit test file passes with all SG-1 tests green",
+        "Each intent acceptance criterion maps to a named passing test"
+      ],
+      "scope": {
+        "in_scope": [
+          "Recording the VER-SG1-1 test run"
+        ],
+        "out_of_scope": [
+          "Any code change"
+        ],
+        "preserve": [
+          "All other tests"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-SG1-1"
+      ],
+      "definition_of_done": [
+        "The run output for game/tests/inventory.test.ts is attached to the intent",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-009.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BAPZPMGGZBDXBC8BV162SV",
+      "matched_feature_id": "01M8B2RAEK3VNX35G0ACEDM104",
+      "links": [
+        "parent:01M8BAPZPMPAG8TADZ42RQFQEX",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/units/UNIT-009.md"
+      ],
+      "depends_on": [
+        "01M8BAPZPMGGZBDXBC8BV162SV"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-009.md",
+      "artifact_id": "UNIT-009",
+      "steps": [
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "freeSlots",
+          "lines": "after L1",
+          "action": "Run the whole inventory unit test file with the verbose reporter and save the full output. Confirm that every test in the file, including the freeSlots tests, reports as passed and that no test is skipped or failing.",
+          "command": "npx vitest run game/tests/inventory.test.ts --reporter=verbose",
+          "expected": "The run ends with all tests passing and zero failures. The output lists a passing test for freeSlots reading INVENTORY_CAPACITY and passing tests for the empty, partly filled, full and overfull inventory cases."
+        },
+        {
+          "file": "game/tests/inventory.test.ts",
+          "symbol": "freeSlots",
+          "lines": "after L1",
+          "action": "Run only the freeSlots tests by name filter. Check that the output contains one named passing test for each of these cases: reads INVENTORY_CAPACITY, empty inventory, partly filled inventory, full inventory and overfull inventory. Record each test name next to the acceptance criterion it proves.",
+          "command": "npx vitest run game/tests/inventory.test.ts -t freeSlots --reporter=verbose",
+          "expected": "Five freeSlots tests run and all pass, one for each case listed in the action. The recorded test names cover both acceptance criteria."
+        }
+      ]
+    },
+    {
+      "id": "01M8BAPZPNEQVFC66QFW1GDV3Z",
+      "kind": "evidence",
+      "title": "Evidence: REQ-SG1-1 · freeSlots takes its capacity from one shared INVENTORY_CAPACITY constant",
+      "body": "Evidence for INT-SG1. It depends on VER-SG1-1 and records the result of the inventory unit test file, with the test names that map to each acceptance criterion.\n\n## Acceptance criteria\n- The inventory unit test file passes with all SG-1 tests green\n- Each intent acceptance criterion maps to a named passing test\n\n\n## Scope\n- In scope: Recording the VER-SG1-1 test run\n- Out of scope: Any code change\n- Preserve: All other tests\n\n\n## Dependencies\n- VER-SG1-1\n\n\n## Definition of done\n- The run output for game/tests/inventory.test.ts is attached to the intent\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record verification evidence for “REQ-SG1-1 · freeSlots takes its capacity from one shared INVENTORY_CAPACITY constant”.",
+      "description": "**Context:** VERIFY for “REQ-SG1-1 · freeSlots takes its capacity from one shared INVENTORY_CAPACITY constant” has run.\n\n**Desired behavior:** Persist verification notes under `.ai-dlc/evidence/`.\n\n**Expected result:** Evidence artifact links back to the Verify unit and Story.\n\n**Why:** Completes the AI-DLC dependency path with durable proof.",
+      "acceptance_criteria": [
+        "Given VERIFY for “REQ-SG1-1 · freeSlots takes its capacity from one shared INVENTORY_CAPACITY constant” is complete, When evidence is recorded, Then `.ai-dlc/evidence/` contains a linked markdown artifact",
+        "Given the evidence file, When reading Links, Then it references the Verify unit and primary Story"
+      ],
+      "scope": {
+        "in_scope": [
+          "Recording the VER-SG1-1 test run"
+        ],
+        "out_of_scope": [
+          "Any code change"
+        ],
+        "preserve": [
+          "All other tests"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-SG1-1"
+      ],
+      "definition_of_done": [
+        "Evidence markdown written under `.ai-dlc/evidence/`",
+        "Trace links to Verify unit and requirement present",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-004.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8BAPZPMSWTAJWHM3ZWJ656W",
+      "links": [
+        "parent:01M8BAPZPMPAG8TADZ42RQFQEX",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/evidence/EVD-004.md"
+      ],
+      "depends_on": [
+        "01M8BAPZPMSWTAJWHM3ZWJ656W"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-004.md",
+      "artifact_id": "EVD-004"
+    },
+    {
+      "id": "01M8BAPZPYW037G3NM12H5WDGQ",
+      "kind": "evidence",
+      "title": "Evidence: freeSlots reads INVENTORY_CAPACITY and covers empty, partly filled, full and overfull inventories",
+      "body": "Proves ACT-SG1-1 against REQ-SG1-1 and every intent acceptance criterion. Tests are written from the spec. The inventory is built in the test; no real app, server or browser is started. The filesystem and the clock are not used.\n\n## Acceptance criteria\n- INVENTORY_CAPACITY equals 8\n- freeSlots returns 8, 5, 0 and 0 for 0, 3, 8 and 10 items\n- freeSlots equals INVENTORY_CAPACITY minus inventory.length for 3 items\n- isInventoryFull returns true at 8 items and false at 7\n\n\n## Scope\n- In scope: game/tests/inventory.test.ts\n- Out of scope: Product code in game/src\n- Out of scope: Any Phaser, React or backend test\n- Preserve: Existing inventory tests keep their names and assertions\n\n\n## Technical constraints\n- Every external dependency is mocked or faked; the test uses only in-memory state\n- The command runs one test file only\n\n\n## Dependencies\n- ACT-SG1-1\n\n\n## Definition of done\n- game/tests/inventory.test.ts asserts every acceptance criterion above\n- npx vitest run tests/inventory.test.ts passes inside game/\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record verification evidence for “freeSlots reads INVENTORY_CAPACITY and covers empty, partly filled, full and overfull inventories”.",
+      "description": "**Context:** VERIFY for “freeSlots reads INVENTORY_CAPACITY and covers empty, partly filled, full and overfull inventories” has run.\n\n**Desired behavior:** Persist verification notes under `.ai-dlc/evidence/`.\n\n**Expected result:** Evidence artifact links back to the Verify unit and Story.\n\n**Why:** Completes the AI-DLC dependency path with durable proof.",
+      "acceptance_criteria": [
+        "Given VERIFY for “freeSlots reads INVENTORY_CAPACITY and covers empty, partly filled, full and overfull inventories” is complete, When evidence is recorded, Then `.ai-dlc/evidence/` contains a linked markdown artifact",
+        "Given the evidence file, When reading Links, Then it references the Verify unit and primary Story"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/tests/inventory.test.ts"
+        ],
+        "out_of_scope": [
+          "Product code in game/src",
+          "Any Phaser, React or backend test"
+        ],
+        "preserve": [
+          "Existing inventory tests keep their names and assertions"
+        ]
+      },
+      "technical_constraints": [
+        "Every external dependency is mocked or faked; the test uses only in-memory state",
+        "The command runs one test file only"
+      ],
+      "dependencies": [
+        "ACT-SG1-1"
+      ],
+      "definition_of_done": [
+        "Evidence markdown written under `.ai-dlc/evidence/`",
+        "Trace links to Verify unit and requirement present",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-005.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8BAPZPMPAG8TADZ42RQFQEX",
+      "links": [
+        "parent:01M8BAPZPMGGZBDXBC8BV162SV",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/units/UNIT-008.md"
+      ],
+      "depends_on": [
+        "01M8BAPZPMPAG8TADZ42RQFQEX"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-005.md",
+      "artifact_id": "EVD-005"
+    }
+  ],
+  "created_at": "2026-11-26T07:04:27.609713+00:00",
+  "summary": "AI · 2 NEW · 4 UPDATE · 0 UNCHANGED · 6/6 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
