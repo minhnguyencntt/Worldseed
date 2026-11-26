@@ -71,6 +71,19 @@ describe('scene content uses only PNGs', () => {
     },
   );
 
+  it('the boy walk animation resolves to the walk-left clip with four frames', () => {
+    // Given the boy character in the bedroom spec and the static manifest import
+    const character = sceneSpec.characters[0];
+    // When the walk animation is resolved
+    const ref = resolveCharacterAnimation(character, 'walk', manifest);
+    // Then it resolves to the boy sheet's walk-left clip
+    expect(ref.asset).toBe('character:boy-sheet');
+    expect(ref.animation).toBe('walk-left');
+    // And that clip in the boy sheet entry has four frames
+    const sheet = manifest.assets.find((a) => a.id === 'character:boy-sheet');
+    expect(sheet?.animations?.['walk-left']?.frames.length).toBe(4);
+  });
+
   it('the dust effect covers the full 480x270 room', () => {
     // Given the bedroom scene effects
     const dust = scene.effects?.find((e) => e.type === 'dust');

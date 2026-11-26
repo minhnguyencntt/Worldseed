@@ -73,7 +73,7 @@ describe('BootScene PNG preload', () => {
     }
   });
 
-  it('creates the idle, walk and interact animations with 2, 6 and 3 frames, interact playing once', () => {
+  it('creates the idle, walk and interact animations with 2, 4 and 3 frames', () => {
     const create = vi.fn();
     const generateFrameNumbers = vi.fn((_key: string, cfg: { frames: number[] }) =>
       cfg.frames.map((frame) => ({ key: 'character:boy-sheet', frame })),
@@ -110,6 +110,40 @@ describe('BootScene PNG preload', () => {
     // walk-left is the four-frame clip the boy sheet defines for walking (UNIT-221).
     expect(byKey['character:boy-sheet:walk-left'].frames).toHaveLength(4);
     expect(byKey['character:boy-sheet:interact'].frames).toHaveLength(3);
+    expect(byKey['character:boy-sheet:interact'].repeat).toBe(0);
+  });
+
+  it('new: boy walk uses the walk-left clip with four frames, and interact does not loop', () => {
+    const create = vi.fn();
+    const generateFrameNumbers = vi.fn((_key: string, cfg: { frames: number[] }) =>
+      cfg.frames.map((frame) => ({ key: 'character:boy-sheet', frame })),
+    );
+    const sprite = { setOrigin: vi.fn(), setScale: vi.fn(), setDepth: vi.fn(), setInteractive: vi.fn(), play: vi.fn(), once: vi.fn() };
+    sprite.setOrigin.mockReturnValue(sprite);
+    sprite.setScale.mockReturnValue(sprite);
+    sprite.setDepth.mockReturnValue(sprite);
+    sprite.setInteractive.mockReturnValue(sprite);
+    const fakeScene = {
+      textures: { exists: vi.fn(() => true) },
+      anims: { exists: vi.fn(() => false), create, generateFrameNumbers },
+      add: { sprite: vi.fn(() => sprite) },
+    } as unknown as Phaser.Scene;
+    const input = { bindCharacter: vi.fn(), bindObject: vi.fn() } as unknown as InputLayer;
+    const boy = scene.characters?.find((c) => c.animations?.walk?.asset === 'character:boy-sheet');
+    expect(boy).toBeDefined();
+    // The scene's walk reference must point at the manifest clip walk-left, not the old walk clip.
+    expect(boy!.animations.walk?.animation).toBe('walk-left');
+    const sheet = manifest.assets.find((a) => a.id === 'character:boy-sheet');
+    expect(sheet?.animations?.['walk-left']?.frames).toHaveLength(4);
+
+    const characters = createCharacters(fakeScene, scene.characters ?? [], manifest, (id) => id, input);
+    characters.play(boy!.id, 'walk');
+    characters.play(boy!.id, 'interact');
+
+    expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:walk-left');
+    const configs = create.mock.calls.map((call) => call[0] as { key: string; frames: unknown[]; repeat: number });
+    const byKey = Object.fromEntries(configs.map((c) => [c.key, c]));
+    expect(byKey['character:boy-sheet:walk-left'].frames).toHaveLength(4);
     expect(byKey['character:boy-sheet:interact'].repeat).toBe(0);
   });
 });
