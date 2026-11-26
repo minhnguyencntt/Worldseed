@@ -1,5 +1,5 @@
 import type { Entry, HistoryStatus } from './messages';
-import { HISTORY_EMPTY, HISTORY_ERROR, HISTORY_LOADING, STATE_LABEL } from './messages';
+import { HISTORY_EMPTY, HISTORY_ERROR, HISTORY_LOADING, RETRY_LABEL, STATE_LABEL } from './messages';
 
 export interface HistoryListProps {
   historyStatus: HistoryStatus;
@@ -13,17 +13,19 @@ export function HistoryList({ historyStatus, entries, onRetry }: HistoryListProp
       {historyStatus === 'loading' && <p role="status" data-testid="contribution-history-loading">{HISTORY_LOADING}</p>}
       {historyStatus === 'error' && <p role="alert" data-testid="contribution-history-error">{HISTORY_ERROR}</p>}
       {historyStatus === 'error' && (
-        <button type="button" onClick={onRetry}>Retry</button>
+        <button type="button" onClick={onRetry}>{RETRY_LABEL}</button>
       )}
       {historyStatus === 'empty' && entries.length === 0 &&<p role="status" data-testid="contribution-history-empty">{HISTORY_EMPTY}</p>}
 
-      <ul aria-label="Your suggestions">
-        {entries.map((entry) => (
-          <li key={entry.key}>
-            <span>{entry.prompt}</span> <span>{STATE_LABEL[entry.state]}</span>
-          </li>
-        ))}
-      </ul>
+      {historyStatus !== 'error' && (
+        <ul aria-label="Your suggestions">
+          {entries.map((entry) => (
+            <li key={entry.key}>
+              <span>{entry.prompt}</span> <span>{STATE_LABEL[entry.state]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }

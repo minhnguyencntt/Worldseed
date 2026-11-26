@@ -12,6 +12,7 @@ export type HistoryStatus = 'loading' | 'list' | 'empty' | 'error';
 export const HISTORY_LOADING = 'Loading your suggestions…';
 export const HISTORY_ERROR = 'Could not load your suggestions';
 export const HISTORY_EMPTY = 'No suggestions yet this round';
+export const RETRY_LABEL = 'Retry';
 
 export const STATE_LABEL: Record<EntryState, string> = {
   sending: 'Sending…',
