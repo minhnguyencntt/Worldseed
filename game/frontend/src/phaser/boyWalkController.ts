@@ -1,6 +1,6 @@
 export const WALK_SPEED_PX_PER_S = 60;
 
-export const ARRIVE_DISTANCE_PX = 4;
+export const ARRIVAL_PX = 4;
 
 export function stepTowards(x: number, targetX: number, deltaS: number): number {
   const dist = targetX - x;
@@ -22,7 +22,7 @@ export function createBoyWalkController(): BoyWalkController {
     update(boyX, deltaMs) {
       if (targetId === null) return { x: boyX, arrivedId: null };
       const x = stepTowards(boyX, targetX, deltaMs / 1000);
-      if (Math.abs(targetX - x) > ARRIVE_DISTANCE_PX) return { x, arrivedId: null };
+      if (Math.abs(targetX - x) > ARRIVAL_PX) return { x, arrivedId: null };
       const arrived = targetId;
       targetId = null;
       return { x, arrivedId: arrived };
