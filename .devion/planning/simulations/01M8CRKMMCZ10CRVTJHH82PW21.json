@@ -1,0 +1,637 @@
+{
+  "intent_id": "01M8CRKMMCZ10CRVTJHH82PW21",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8CRPJ41NWSXTAX48JHRJ8MV",
+      "kind": "intent",
+      "title": "SG-2: List boy animations in the manifest and play idle",
+      "body": "The boy sheet needs walk-left, walk-right, idle and interact frame lists in the manifest, each with distinct frames from the art pipeline. The schema must reject repeated or out-of-range indexes, and the boy must loop idle once the sheet preloads. Walking to objects and interact playback belong to later sub-goals.\n\n## Acceptance criteria\n- animationSchema rejects an animation whose frame list repeats an index, with the issue path naming the animation id\n- animationSchema rejects a frame index outside 0 to frameCount - 1\n- The boy sheet manifest entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12]\n- A unit test over manifest.json and the boy sheet grids asserts that every animation's frames are pairwise distinct\n- After preload the boy plays idle looping with repeat -1 on the boy sheet key\n\n\n## Definition of done\n- All five acceptance criteria pass in unit tests\n- The four named test files pass with the commands in their Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy sheet lists walk, idle and interact frames with distinct frames, the schema rejects bad frame lists, and the boy loops idle after preload.",
+      "description": "The boy sheet needs walk-left, walk-right, idle and interact frame lists in the manifest, each with distinct frames from the art pipeline. The schema must reject repeated or out-of-range indexes, and the boy must loop idle once the sheet preloads. Walking to objects and interact playback belong to later sub-goals.",
+      "acceptance_criteria": [
+        "animationSchema rejects an animation whose frame list repeats an index, with the issue path naming the animation id",
+        "animationSchema rejects a frame index outside 0 to frameCount - 1",
+        "The boy sheet manifest entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12]",
+        "A unit test over manifest.json and the boy sheet grids asserts that every animation's frames are pairwise distinct",
+        "After preload the boy plays idle looping with repeat -1 on the boy sheet key"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All five acceptance criteria pass in unit tests",
+        "The four named test files pass with the commands in their Verify units",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-095.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CKTPCZ4M8A729D04X37WXD",
+      "links": [
+        "trace:01M8CKTPCZ4M8A729D04X37WXD",
+        "artifact:.ai-dlc/intent/INT-095.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-095.md",
+      "artifact_id": "INT-095"
+    },
+    {
+      "id": "01M8CRPJ417JM3QCEW67P8D76R",
+      "kind": "requirement",
+      "title": "Reject repeated and out-of-range animation frames in the manifest schema",
+      "body": "Today a bad animation frame list can parse, so a wrong list reaches the game unnoticed. The schema must reject it and name the animation id in the issue path. This covers the first two intent criteria.\n\n## Acceptance criteria\n- A frame list that repeats an index is rejected and the issue path ends with the animation id\n- A frame index below 0 or at or above frameCount is rejected and the issue path includes the animation id\n- A valid frame list such as idle [0,1] is accepted\n\n\n## Definition of done\n- tests/animationSchema.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The manifest schema refuses frame lists that repeat an index or name a cell outside the sheet.",
+      "description": "Today a bad animation frame list can parse, so a wrong list reaches the game unnoticed. The schema must reject it and name the animation id in the issue path. This covers the first two intent criteria.",
+      "acceptance_criteria": [
+        "A frame list that repeats an index is rejected and the issue path ends with the animation id",
+        "A frame index below 0 or at or above frameCount is rejected and the issue path includes the animation id",
+        "A valid frame list such as idle [0,1] is accepted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/animationSchema.test.ts passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-163.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CRPJ41NWSXTAX48JHRJ8MV",
+      "matched_feature_id": "01M8C8XRAY6ZMHG6PPX86V6WJ3",
+      "links": [
+        "parent:01M8CRPJ41NWSXTAX48JHRJ8MV",
+        "trace:01M8C8XRAY6ZMHG6PPX86V6WJ3",
+        "artifact:.ai-dlc/requirements/REQ-163.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ41NWSXTAX48JHRJ8MV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-163.md",
+      "artifact_id": "REQ-163"
+    },
+    {
+      "id": "01M8CRPJ410QJ13F97HCRHPAF5",
+      "kind": "requirement",
+      "title": "Boy sheet manifest lists four animations with distinct frames",
+      "body": "The boy sheet entry does not yet list the four animations with the specified frames. The frames come from the art pipeline and are listed in manifest.json. This covers the third and fourth intent criteria and makes the failing boy animation tests pass again.\n\n## Acceptance criteria\n- The character:boy-sheet entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12]\n- Every animation's frames are pairwise distinct in manifest.json and in the boy sheet grid cells\n- tests/boyAnimations.test.ts and tests/boyAnimationFrames.test.ts pass\n\n\n## Definition of done\n- Both boy animation test files pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy sheet entry lists walk-left, walk-right, idle and interact with the specified distinct frame sets.",
+      "description": "The boy sheet entry does not yet list the four animations with the specified frames. The frames come from the art pipeline and are listed in manifest.json. This covers the third and fourth intent criteria and makes the failing boy animation tests pass again.",
+      "acceptance_criteria": [
+        "The character:boy-sheet entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12]",
+        "Every animation's frames are pairwise distinct in manifest.json and in the boy sheet grid cells",
+        "tests/boyAnimations.test.ts and tests/boyAnimationFrames.test.ts pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both boy animation test files pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-164.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CRPJ41NWSXTAX48JHRJ8MV",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8CRPJ41NWSXTAX48JHRJ8MV",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-164.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ41NWSXTAX48JHRJ8MV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-164.md",
+      "artifact_id": "REQ-164"
+    },
+    {
+      "id": "01M8CRPJ41BFEGF9WXKGV9QQ7P",
+      "kind": "requirement",
+      "title": "Boy plays a looping idle after preload",
+      "body": "Animations must be registered under their manifest names so Characters.play can start them, and idle must loop after preload. The character tests that fail now must pass again. This covers the fifth intent criterion.\n\n## Acceptance criteria\n- After preload the boy sprite plays idle with repeat -1 on the character:boy-sheet texture\n- Characters.play(name) starts the animation with the same name for walk-left, walk-right, idle and interact\n- playAnimation plays the interact animation on the target character\n\n\n## Definition of done\n- tests/phaserCharacters.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "After the boy sheet preloads, the boy sprite loops idle on the boy sheet key.",
+      "description": "Animations must be registered under their manifest names so Characters.play can start them, and idle must loop after preload. The character tests that fail now must pass again. This covers the fifth intent criterion.",
+      "acceptance_criteria": [
+        "After preload the boy sprite plays idle with repeat -1 on the character:boy-sheet texture",
+        "Characters.play(name) starts the animation with the same name for walk-left, walk-right, idle and interact",
+        "playAnimation plays the interact animation on the target character"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/phaserCharacters.test.ts passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-165.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CRPJ41NWSXTAX48JHRJ8MV",
+      "matched_feature_id": "01M8C8XRAY6ZMHG6PPX86V6WJ3",
+      "links": [
+        "parent:01M8CRPJ41NWSXTAX48JHRJ8MV",
+        "trace:01M8C8XRAY6ZMHG6PPX86V6WJ3",
+        "artifact:.ai-dlc/requirements/REQ-165.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ41NWSXTAX48JHRJ8MV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-165.md",
+      "artifact_id": "REQ-165"
+    },
+    {
+      "id": "01M8CRPJ418GTVCZBR5RDH7400",
+      "kind": "unit",
+      "title": "Act: animationSchema rejects repeated and out-of-range frames",
+      "body": "Delivers the first two criteria of REQ-SCHEMA, which the current schema does not reject. The duplicate check goes in animationSchema, and the range check goes in assetSchema because only it knows frameCount. Zod prefixes the record key, so issue paths name the animation id.\n\n## Acceptance criteria\n- A repeated index in an animation's frame list produces an issue whose path ends with the animation id\n- An index outside 0 to frameCount - 1 produces an issue whose path ends with the animation id\n\n\n## Technical constraints\n- Code path: `game/src/assets/manifest/schema.ts`\n\n\n## Definition of done\n- animationSchema refines duplicate indexes\n- assetSchema checks indexes against frameCount\n- VER-SCHEMA tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the duplicate-index and range checks to the manifest schema.",
+      "description": "Delivers the first two criteria of REQ-SCHEMA, which the current schema does not reject. The duplicate check goes in animationSchema, and the range check goes in assetSchema because only it knows frameCount. Zod prefixes the record key, so issue paths name the animation id.",
+      "acceptance_criteria": [
+        "A repeated index in an animation's frame list produces an issue whose path ends with the animation id",
+        "An index outside 0 to frameCount - 1 produces an issue whose path ends with the animation id"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/src/assets/manifest/schema.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "animationSchema refines duplicate indexes",
+        "assetSchema checks indexes against frameCount",
+        "VER-SCHEMA tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-329.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CRPJ417JM3QCEW67P8D76R",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8CRPJ417JM3QCEW67P8D76R",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-329.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ417JM3QCEW67P8D76R"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-329.md",
+      "artifact_id": "UNIT-329",
+      "steps": [
+        {
+          "file": "game/src/assets/manifest/schema.ts",
+          "symbol": "animationSchema",
+          "lines": "L28",
+          "action": "Add a superRefine to animationSchema. Read the frame list (the array itself, or the frames field of an object clip), keep a Set of seen indexes, and for each repeat call ctx.addIssue with code 'custom' and message 'duplicate frame index <n>' without a path.",
+          "code": "animationSchema = <existing union>.superRefine((anim, ctx) => { const seen = new Set<number>(); for (const i of framesOf(anim)) { if (seen.has(i)) ctx.addIssue({ code: 'custom', message: `duplicate frame index ${i}` }); seen.add(i); } })",
+          "expected": "parsing an animation with frames [6,7,6,9] returns one issue whose message contains 'duplicate frame index 6'."
+        },
+        {
+          "file": "game/src/assets/manifest/schema.ts",
+          "symbol": "assetSchema",
+          "lines": "L34",
+          "action": "In assetSchema's superRefine, compute frameCount as the cell count the asset's frames spec defines (the same count the existing frame-grid check uses). For each animation, add an issue with message 'frame index <n> outside 0..frameCount-1' for every index below 0 or at or above frameCount.",
+          "expected": "parsing a sheet with 12 cells and animations idle [0,12] returns an issue whose path includes 'idle'."
+        }
+      ]
+    },
+    {
+      "id": "01M8CRPJ4111PYEDWJX0QRJVFR",
+      "kind": "unit",
+      "title": "Act: boy sheet clips walk, idle and interact with distinct frames",
+      "body": "Delivers the third and fourth criteria of REQ-BOYSHEET, because the boy clips do not yet list the specified frames. The clip list in boyClips.ts is what the generator writes into manifest.json, so change it there and regenerate. The sheet must lay out cells 0 to 12 in the existing palette.\n\n## Acceptance criteria\n- The generated character:boy-sheet entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12]\n- Each animation's frame indexes refer to distinct drawn cells\n\n\n## Technical constraints\n- Code path: `game/frontend/scripts/boyClips.ts`\n- Code path: `game/frontend/src/art/boy.ts`\n- Code path: `game/public/assets/worlds/the-boys-room/manifest.json`\n\n\n## Definition of done\n- manifest.json lists the four clips\n- VER-BOYSHEET tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Set the four boy clips to the specified frames and regenerate the manifest.",
+      "description": "Delivers the third and fourth criteria of REQ-BOYSHEET, because the boy clips do not yet list the specified frames. The clip list in boyClips.ts is what the generator writes into manifest.json, so change it there and regenerate. The sheet must lay out cells 0 to 12 in the existing palette.",
+      "acceptance_criteria": [
+        "The generated character:boy-sheet entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12]",
+        "Each animation's frame indexes refer to distinct drawn cells"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/scripts/boyClips.ts`",
+        "Code path: `game/frontend/src/art/boy.ts`",
+        "Code path: `game/public/assets/worlds/the-boys-room/manifest.json`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "manifest.json lists the four clips",
+        "VER-BOYSHEET tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-330.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CRPJ410QJ13F97HCRHPAF5",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8CRPJ410QJ13F97HCRHPAF5",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-330.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ410QJ13F97HCRHPAF5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-330.md",
+      "artifact_id": "UNIT-330",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/boyClips.ts",
+          "symbol": "boyClips.ts (module-level boy sheet clip map)",
+          "lines": "L1",
+          "action": "Set the boy sheet clips to exactly four object clips: walk-left {frames:[6,7,8,9]}, walk-right {frames:[2,3,4,5]}, idle {frames:[0,1]}, interact {frames:[10,11,12]}. Remove any frameRate or other timing field.",
+          "code": "before: 'walk-left': [...] (any other shape) -> after: 'walk-left': { frames: [6,7,8,9] }",
+          "expected": "the generator's character:boy-sheet clip map contains exactly these four names and frame lists."
+        },
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "BOY_SHEET_SOURCE",
+          "lines": "L100",
+          "action": "Lay out the boy sheet as 13 cells, indexes 0 to 12, drawn with boyFrame in the existing palette ramps. Walk cells 2-9 must show the legs and arms swinging, idle cells 0-1 must differ by at least 2px of breathing, and cells 10-12 must differ from each other.",
+          "expected": "the boy sheet grid has at least 13 cells and cells 0-12 each produce a distinct grid."
+        },
+        {
+          "file": "game/public/assets/worlds/the-boys-room/manifest.json",
+          "symbol": "character:boy-sheet",
+          "lines": "L3",
+          "action": "Do not hand-edit. Run `cd game/frontend && npm run art:generate` and keep only the change to the character:boy-sheet animations field.",
+          "command": "cd game/frontend && npm run art:generate",
+          "expected": "manifest.json character:boy-sheet animations equal the four clips from boyClips.ts."
+        }
+      ]
+    },
+    {
+      "id": "01M8CRPJ41SM7BMKHD48EDZS2G",
+      "kind": "unit",
+      "title": "Act: register boy animations by manifest name and loop idle after preload",
+      "body": "Delivers the fifth criterion and the play-path criteria of REQ-IDLE. The sprite does not yet loop idle on the boy sheet key, and animation keys must match the manifest names verbatim (dash form such as walk-left). The change stays inside Characters and createCharacters.\n\n## Acceptance criteria\n- After preload the boy sprite plays idle with repeat -1 on character:boy-sheet\n- Characters.play(name) starts the animation whose key is name for walk-left, walk-right, idle and interact\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- animations are registered under manifest names\n- VER-IDLE tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Register boy animations under their manifest names and start idle with repeat -1.",
+      "description": "Delivers the fifth criterion and the play-path criteria of REQ-IDLE. The sprite does not yet loop idle on the boy sheet key, and animation keys must match the manifest names verbatim (dash form such as walk-left). The change stays inside Characters and createCharacters.",
+      "acceptance_criteria": [
+        "After preload the boy sprite plays idle with repeat -1 on character:boy-sheet",
+        "Characters.play(name) starts the animation whose key is name for walk-left, walk-right, idle and interact"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "animations are registered under manifest names",
+        "VER-IDLE tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-331.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CRPJ41BFEGF9WXKGV9QQ7P",
+      "matched_feature_id": "01M8C8XRAYMECDHXST6YH75FT3",
+      "links": [
+        "parent:01M8CRPJ41BFEGF9WXKGV9QQ7P",
+        "trace:01M8C8XRAYMECDHXST6YH75FT3",
+        "artifact:.ai-dlc/units/UNIT-331.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ41BFEGF9WXKGV9QQ7P"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-331.md",
+      "artifact_id": "UNIT-331",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "L17",
+          "action": "After the boy sheet texture exists, call scene.anims.create once per boy animation, with key equal to its manifest name verbatim, texture 'character:boy-sheet' and frames from the clip. Give idle repeat -1 and the other three repeat 0.",
+          "code": "scene.anims.create({ key: 'idle', frames: <idle frames on character:boy-sheet>, repeat: -1 })",
+          "expected": "scene.anims has keys walk-left, walk-right, idle and interact, and idle has repeat -1."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "L17",
+          "action": "After the registrations, call the boy sprite's play with the key 'idle' so idle starts once preload is done.",
+          "code": "boySprite.play('idle')",
+          "expected": "the boy sprite's current animation key is 'idle' once createCharacters returns."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "Characters.play",
+          "lines": "L12",
+          "action": "Make play(name) pass name unchanged to the sprite's play, with no reformatting, so the animation started is the one registered for that name.",
+          "code": "before: play(name) { sprite.play(toKey(name)) } -> after: play(name) { sprite.play(name) }",
+          "expected": "play('interact') starts the key 'interact' on the boy sprite."
+        }
+      ]
+    },
+    {
+      "id": "01M8CRPJ417GJJNYG1ZD0F6GSV",
+      "kind": "unit",
+      "title": "Verify: animationSchema rejects repeated and out-of-range frames",
+      "body": "Proves ACT-SCHEMA with pure schema tests written from the criteria. The fixture is a minimal spritesheet asset whose frames spec defines 12 cells. No I/O or mocks are needed.\n\n## Acceptance criteria\n- A repeated index in animations is rejected with the issue path including the animation id\n- An index outside 0 to frameCount - 1 is rejected with the issue path including the animation id\n- A valid frame list is accepted\n\n\n## Definition of done\n- tests/animationSchema.test.ts passes with its three tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the duplicate and range checks in the manifest schema.",
+      "description": "Proves ACT-SCHEMA with pure schema tests written from the criteria. The fixture is a minimal spritesheet asset whose frames spec defines 12 cells. No I/O or mocks are needed.",
+      "acceptance_criteria": [
+        "A repeated index in animations is rejected with the issue path including the animation id",
+        "An index outside 0 to frameCount - 1 is rejected with the issue path including the animation id",
+        "A valid frame list is accepted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/animationSchema.test.ts passes with its three tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-332.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CRPJ418GTVCZBR5RDH7400",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CRPJ418GTVCZBR5RDH7400",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-332.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ418GTVCZBR5RDH7400"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-332.md",
+      "artifact_id": "UNIT-332",
+      "steps": [
+        {
+          "file": "game/tests/animationSchema.test.ts",
+          "symbol": "new: animationSchema.test.ts > rejects a repeated frame index",
+          "lines": "new",
+          "action": "Create the test file. Parse a spritesheet asset with 12 cells and animations {'walk-left': [6,7,6,9]} through assetSchema. Assert one issue whose path includes 'walk-left' and whose message contains 'duplicate'.",
+          "command": "cd game && npx vitest run tests/animationSchema.test.ts -t 'repeated'",
+          "expected": "the repeated-index test passes."
+        },
+        {
+          "file": "game/tests/animationSchema.test.ts",
+          "symbol": "new: animationSchema.test.ts > rejects an index outside frameCount",
+          "lines": "new",
+          "action": "Parse the same 12-cell asset with animations {'idle': [0,12]}. Assert an issue whose path includes 'idle' and whose message contains 'outside'.",
+          "command": "cd game && npx vitest run tests/animationSchema.test.ts -t 'outside'",
+          "expected": "the out-of-range test passes."
+        },
+        {
+          "file": "game/tests/animationSchema.test.ts",
+          "symbol": "new: animationSchema.test.ts > accepts valid frame lists",
+          "lines": "new",
+          "action": "Parse the same asset with animations {'idle': [0,1], 'interact': [10,11]}. Assert no issues.",
+          "command": "cd game && npx vitest run tests/animationSchema.test.ts -t 'accepts'",
+          "expected": "the valid-list test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8CRPJ41VCAVF98FCBA8KV9R",
+      "kind": "unit",
+      "title": "Verify: boy sheet manifest lists four animations with distinct frames",
+      "body": "Proves ACT-BOYSHEET. The failing tests expect the old clip shape, so their expectations change to read the object clip. The manifest is imported as a static JSON module, not read through fs.\n\n## Acceptance criteria\n- The boy sheet entry lists the four animations with the specified frames\n- Every animation's frames are pairwise distinct over manifest.json and the boy sheet grid cells\n\n\n## Definition of done\n- tests/boyAnimations.test.ts passes\n- tests/boyAnimationFrames.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Update the failing boy animation tests and add the distinct-frames check over manifest.json.",
+      "description": "Proves ACT-BOYSHEET. The failing tests expect the old clip shape, so their expectations change to read the object clip. The manifest is imported as a static JSON module, not read through fs.",
+      "acceptance_criteria": [
+        "The boy sheet entry lists the four animations with the specified frames",
+        "Every animation's frames are pairwise distinct over manifest.json and the boy sheet grid cells"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyAnimations.test.ts passes",
+        "tests/boyAnimationFrames.test.ts passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-333.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CRPJ4111PYEDWJX0QRJVFR",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CRPJ4111PYEDWJX0QRJVFR",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-333.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ4111PYEDWJX0QRJVFR"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-333.md",
+      "artifact_id": "UNIT-333",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyAnimations.test.ts",
+          "symbol": "boy sheet entry lists the four animations",
+          "lines": "L1",
+          "action": "Update the expectations to read animations[name].frames from the character:boy-sheet entry of manifest.json (imported as JSON). Assert the names and frames walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1], interact [10,11,12]. Fixture: manifest.json is the generator contract; it must match the boyClips.ts clip map.",
+          "command": "cd game/frontend && npx vitest run tests/boyAnimations.test.ts",
+          "expected": "boyAnimations.test.ts passes."
+        },
+        {
+          "file": "game/frontend/tests/boyAnimationFrames.test.ts",
+          "symbol": "every animation has pairwise distinct frames",
+          "lines": "L1",
+          "action": "Update the existing grid test to read the object clip shape. Add a test that, for each animation of character:boy-sheet, asserts new Set(frames).size equals frames.length and that the boy grid cells for those frames, built with boyFrame from art/boy.ts, are pairwise distinct when compared as JSON strings.",
+          "command": "cd game/frontend && npx vitest run tests/boyAnimationFrames.test.ts",
+          "expected": "boyAnimationFrames.test.ts passes, including the new pairwise-distinct test over manifest.json and the grids."
+        }
+      ]
+    },
+    {
+      "id": "01M8CRPJ41AB2K6BYN9MEFR406",
+      "kind": "unit",
+      "title": "Verify: boy loops idle after preload and play uses manifest names",
+      "body": "Proves ACT-IDLE with unit tests on Characters and createCharacters. The Phaser scene is a fake with vi.fn spies for anims.create and sprite.play, and Phaser is never started. The tests cover the four names and the playAnimation path.\n\n## Acceptance criteria\n- After preload the boy sprite plays idle with repeat -1 on character:boy-sheet\n- Characters.play starts the animation with the same name for each of the four names\n\n\n## Definition of done\n- tests/phaserCharacters.test.ts passes with its three tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Update the failing character tests and add the after-preload idle check.",
+      "description": "Proves ACT-IDLE with unit tests on Characters and createCharacters. The Phaser scene is a fake with vi.fn spies for anims.create and sprite.play, and Phaser is never started. The tests cover the four names and the playAnimation path.",
+      "acceptance_criteria": [
+        "After preload the boy sprite plays idle with repeat -1 on character:boy-sheet",
+        "Characters.play starts the animation with the same name for each of the four names"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/phaserCharacters.test.ts passes with its three tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-334.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CRPJ41SM7BMKHD48EDZS2G",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CRPJ41SM7BMKHD48EDZS2G",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-334.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ41SM7BMKHD48EDZS2G"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-334.md",
+      "artifact_id": "UNIT-334",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserCharacters.test.ts",
+          "symbol": "Characters.play starts the same-named animation for each of the four names",
+          "lines": "L1",
+          "action": "Use a fake scene {anims:{create:vi.fn(), exists:vi.fn()}, add:{sprite:vi.fn(() => boySprite)}} with boySprite {play: vi.fn()}. For each name in walk-left, walk-right, idle, interact, call Characters.play(name) and assert boySprite.play was called with name. Update expectations only where the dash key format changed.",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacters.test.ts -t 'same-named'",
+          "expected": "the same-named test passes for all four names."
+        },
+        {
+          "file": "game/frontend/tests/phaserCharacters.test.ts",
+          "symbol": "new: phaserCharacters.test.ts > after preload the boy plays idle with repeat -1",
+          "lines": "new",
+          "action": "With the fake scene, call createCharacters(scene) with the character:boy-sheet texture registered in the fake textures. Assert anims.create was called with key 'idle', texture 'character:boy-sheet' and repeat -1, and boySprite.play was called with 'idle'.",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacters.test.ts -t 'after preload'",
+          "expected": "the after-preload test passes."
+        },
+        {
+          "file": "game/frontend/tests/phaserCharacters.test.ts",
+          "symbol": "playAnimation plays the interact animation on the target character",
+          "lines": "L1",
+          "action": "Keep the existing test. Assert that the target character's sprite receives play('interact'). Update expectations only where the key format changed.",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacters.test.ts -t 'playAnimation'",
+          "expected": "the playAnimation test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8CRPJ411A1SQ0BJK1SBC30Y",
+      "kind": "evidence",
+      "title": "Evidence: SG-2 boy animation schema, manifest and idle tests",
+      "body": "Devion gathers the results of the unit tests in the three Verify units to show each SG-2 criterion passes. No agent runs this ticket.\n\n## Acceptance criteria\n- All tests in tests/animationSchema.test.ts, tests/boyAnimations.test.ts, tests/boyAnimationFrames.test.ts and tests/phaserCharacters.test.ts pass\n- Each intent acceptance criterion links to a passing test\n\n\n## Definition of done\n- Test results are attached for each Verify unit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the Verify unit test results for SG-2.",
+      "description": "Devion gathers the results of the unit tests in the three Verify units to show each SG-2 criterion passes. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "All tests in tests/animationSchema.test.ts, tests/boyAnimations.test.ts, tests/boyAnimationFrames.test.ts and tests/phaserCharacters.test.ts pass",
+        "Each intent acceptance criterion links to a passing test"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results are attached for each Verify unit",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-096.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CRPJ417GJJNYG1ZD0F6GSV",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8CRPJ417GJJNYG1ZD0F6GSV",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-096.md"
+      ],
+      "depends_on": [
+        "01M8CRPJ417GJJNYG1ZD0F6GSV",
+        "01M8CRPJ41VCAVF98FCBA8KV9R",
+        "01M8CRPJ41AB2K6BYN9MEFR406"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-096.md",
+      "artifact_id": "EVD-096"
+    }
+  ],
+  "created_at": "2026-11-26T20:28:08.282380+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 11/11 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
