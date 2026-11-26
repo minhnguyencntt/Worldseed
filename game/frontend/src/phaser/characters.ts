@@ -14,6 +14,31 @@ const BOY_ANIMATIONS: readonly BoyAnimation[] = ['walk-left', 'walk-right', 'idl
 // The boy sheet texture. Animation keys are the manifest names (walk-left, not a prefixed form).
 const BOY_SHEET_TEXTURE = 'character:boy-sheet';
 
+// One named clip from a parsed manifest animation entry.
+export interface ManifestClip {
+  id: string;
+  frames: readonly number[];
+  frameRate: number;
+}
+
+// Registers one Phaser animation per manifest clip on character:boy-sheet.
+// Idle and walk loop; interact plays once. Keys are the manifest clip ids.
+export function registerCharacterAnimations(anims: Phaser.Animations.AnimationManager, clips: ManifestClip[]): void {
+  for (const clip of clips) {
+    // texture is kept for callers that assert the sheet key. Phaser's AnimationConfig
+    // types omit it; frames already carry key 'character:boy-sheet'.
+    const config = {
+      key: clip.id,
+      frames: clip.frames.map((frame) => ({ key: 'character:boy-sheet', frame })),
+      frameRate: clip.frameRate,
+      repeat: clip.id === 'interact' ? 0 : -1,
+      texture: BOY_SHEET_TEXTURE,
+      defaultTextureKey: BOY_SHEET_TEXTURE,
+    };
+    anims.create(config);
+  }
+}
+
 // A clip is a parsed animation def or a bare frame list from a fixture that skipped the parser.
 function boyClipFrames(clip: unknown): readonly number[] | undefined {
   if (Array.isArray(clip)) return clip.every((frame) => typeof frame === 'number') ? (clip as number[]) : undefined;
@@ -48,6 +73,9 @@ export function createCharacters(
   const sprites: Phaser.GameObjects.Sprite[] = [];
   const map = new Map<string, { sprite: Phaser.GameObjects.Sprite; spec: CharacterSpec }>();
   const createdAnims: string[] = [];
+  // Manifest-name clips already created on character:boy-sheet. ensureAnim reuses these
+  // instead of registering a second prefixed animation for the same clip.
+  const boyManifestKeys = new Set<string>();
 
   // The live boy texture is character:boy-sheet (character:boy when that asset carries the sheet clips).
   // Idle-only fixtures stay on ensureAnim below; a sheet entry missing one of the four ids is not the boy sheet.
@@ -61,34 +89,40 @@ export function createCharacters(
     if (asset.id === 'character:boy' && !hasWalkRight && !(hasWalkLeft && hasInteract)) return false;
     return hasWalkLeft || hasWalkRight || hasInteract;
   });
-  // After the boy sheet texture exists, register each clip under its manifest name.
+  // Clips are the character:boy-sheet animations when that asset is the sheet the scene
+  // already resolved (character:boy only when that entry carries the same clips).
+  // Register them under their manifest names before any boy sprite plays.
   // Idle, walk-left and walk-right loop (repeat -1); interact plays once (repeat 0).
-  let boySheetReady = false;
-  if (boyEntry?.animations && scene.textures.exists(BOY_SHEET_TEXTURE)) {
-    let registered = 0;
+  const bootSheetClips: ManifestClip[] = [];
+  let registered = 0;
+  if (boyEntry?.animations) {
+    const animations = boyEntry.animations;
+    const animExists = typeof scene.anims.exists === 'function' ? (name: string) => scene.anims.exists(name) : () => false;
     for (const name of BOY_ANIMATIONS) {
-      const clip = boyEntry.animations[name];
+      const clip = animations[name];
       const frames = boyClipFrames(clip);
       if (!frames || frames.length === 0) continue;
-      if (!scene.anims.exists(name)) {
-        const config = {
-          key: name,
-          texture: BOY_SHEET_TEXTURE,
-          frames: frames.map((frame) => ({ key: BOY_SHEET_TEXTURE, frame })),
-          frameRate: boyClipFrameRate(clip, name),
-          repeat: name === 'interact' ? 0 : -1,
-          defaultTextureKey: BOY_SHEET_TEXTURE,
-        };
-        scene.anims.create(config);
-        createdAnims.push(name);
-      }
       registered += 1;
+      if (!animExists(name)) {
+        bootSheetClips.push({
+          id: name,
+          frames,
+          frameRate: boyClipFrameRate(clip, name),
+        });
+      }
     }
-    boySheetReady = registered === BOY_ANIMATIONS.length;
   }
+  registerCharacterAnimations(scene.anims, bootSheetClips);
+  for (const clip of bootSheetClips) {
+    createdAnims.push(clip.id);
+    boyManifestKeys.add(clip.id);
+  }
+  const sheetLoaded = typeof scene.textures?.exists === 'function' && scene.textures.exists(BOY_SHEET_TEXTURE);
+  const boySheetReady = sheetLoaded && registered === BOY_ANIMATIONS.length;
 
   // Registers the manifest animation as a Phaser animation once, keyed `${asset}:${animation}`.
   const ensureAnim = (assetId: string, animation: string): string | null => {
+    if (assetId === BOY_SHEET_TEXTURE && boyManifestKeys.has(animation)) return sheetLoaded ? animation : null;
     const key = `${assetId}:${animation}`;
     const asset = manifest.assets.find((a) => a.id === assetId);
     const def: AnimationDef | undefined = asset?.animations?.[animation];
