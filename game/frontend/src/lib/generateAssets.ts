@@ -1,5 +1,5 @@
 import { parseAsset, type AssetEntry } from '@game/assets/manifest';
-import { BOY_SHEET_LAYOUT, BOY_SHEET_SOURCE } from '../art/boy';
+import { BOY_SHEET_SOURCE } from '../art/boy';
 import type { ArtSource } from '../art/sources';
 import type { Grid } from '../art/types';
 import { encodePng } from './pngEncode';
@@ -29,14 +29,9 @@ function renderFrames(frames: readonly Grid[], palette: readonly string[]) {
   return buildSpriteSheet(normalizeFrames(frames).map((grid) => gridToRgba(grid, palette)));
 }
 
-// AnimationDef.frames is a non-empty tuple; a layout range must not be empty.
-function clipFrames(indices: readonly number[]): [number, ...number[]] {
-  const [first, ...rest] = indices;
-  if (first === undefined) throw new Error('boy sheet animation has no frames');
-  return [first, ...rest];
-}
-
-export type ManifestEntry = AssetEntry;
+export type ManifestEntry = Omit<AssetEntry, 'animations'> & {
+  animations?: Record<string, number[]>;
+};
 
 export interface GeneratedFile {
   path: string;
@@ -63,7 +58,12 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
           result.errors.map((e) => `${e.path}: ${e.message}`).join('; '),
       );
     }
-    return result.data;
+    // parseAsset expands a frame list into an animation def. The entry keeps the list.
+    if (entry.animations === undefined) {
+      const { animations: _animations, ...rest } = result.data;
+      return rest;
+    }
+    return { ...result.data, animations: entry.animations };
   };
 
   for (const source of sources) {
@@ -71,8 +71,6 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
     const dimensions = { width: sheet.width, height: sheet.height };
     files.push({ path: source.path, bytes: encodePng(sheet) });
 
-    // character:boy-sheet lists indices 0-12 (frameCount) and the four clips.
-    // The manifest schema stores clip indices on AnimationDef.frames, not as a bare number list.
     if (source.id === BOY_SHEET_SOURCE.id) {
       entries.push(
         accept({
@@ -85,12 +83,7 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
             frameHeight: sheet.frameHeight,
             frameCount: sheet.frameCount,
           },
-          animations: {
-            'walk-left': { frames: clipFrames(BOY_SHEET_LAYOUT['walk-left']), frameRate: 10, repeat: -1 },
-            'walk-right': { frames: clipFrames(BOY_SHEET_LAYOUT['walk-right']), frameRate: 10, repeat: -1 },
-            idle: { frames: clipFrames(BOY_SHEET_LAYOUT.idle), frameRate: 4, repeat: -1 },
-            interact: { frames: clipFrames(BOY_SHEET_LAYOUT.interact), frameRate: 8, repeat: 0 },
-          },
+          ...(source.animations ? { animations: source.animations } : {}),
           ...(source.origin ? { origin: source.origin } : {}),
         }),
       );
@@ -133,7 +126,7 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
 
 // Returns a new manifest: an entry whose id matches an existing asset replaces it in place,
 // unmatched entries are appended in order, and all other assets are kept unchanged.
-export function mergeManifest<M extends { version: number; assets: ManifestEntry[] }>(
+export function mergeManifest<M extends { version: number; assets: { id: string }[] }>(
   manifest: M,
   entries: readonly ManifestEntry[],
 ): M {
@@ -144,5 +137,5 @@ export function mergeManifest<M extends { version: number; assets: ManifestEntry
   const replaced = manifest.assets.map((asset) => incoming.get(asset.id) ?? asset);
   const appended = [...incoming.values()].filter((entry) => !existingIds.has(entry.id));
 
-  return { ...manifest, assets: [...replaced, ...appended] };
+  return { ...manifest, assets: [...replaced, ...appended] } as M;
 }

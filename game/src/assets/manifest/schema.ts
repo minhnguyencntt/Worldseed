@@ -46,6 +46,29 @@ const animationSchema = z
     });
   });
 
+// A bare frame list is the same clip as { frames }. Timing stays on the parsed def so
+// playback still has a frame rate; the generator writes the list itself.
+const LIST_CLIP_TIMING: Record<string, { frameRate: number; repeat: number }> = {
+  idle: { frameRate: 4, repeat: -1 },
+  'walk-left': { frameRate: 10, repeat: -1 },
+  'walk-right': { frameRate: 10, repeat: -1 },
+  interact: { frameRate: 8, repeat: 0 },
+};
+
+function normalizeAnimationLists(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const normalized: Record<string, unknown> = {};
+  for (const [name, clip] of Object.entries(value)) {
+    if (Array.isArray(clip)) {
+      const timing = LIST_CLIP_TIMING[name] ?? { frameRate: 8, repeat: -1 };
+      normalized[name] = { frames: clip, frameRate: timing.frameRate, repeat: timing.repeat };
+    } else {
+      normalized[name] = clip;
+    }
+  }
+  return normalized;
+}
+
 export const assetSchema = z
   .object({
     id: z.string().min(1),
@@ -53,7 +76,7 @@ export const assetSchema = z
     type: z.enum(['image', 'spritesheet', 'audio']),
     dimensions: dimensionsSchema.optional(),
     frames: frameSpecSchema.optional(),
-    animations: z.record(z.string(), animationSchema).optional(),
+    animations: z.preprocess(normalizeAnimationLists, z.record(z.string(), animationSchema).optional()),
     origin: originSchema.optional(),
     interactionBounds: boundsSchema.optional(),
   })
