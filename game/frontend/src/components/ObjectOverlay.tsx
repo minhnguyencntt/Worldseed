@@ -61,6 +61,7 @@ export function ObjectOverlay() {
         kind="plaque"
         className="pointer-events-none fixed z-20 -translate-x-1/2 -translate-y-full px-3 py-1 font-pixel text-sf-sm"
         style={{ left: anchor.top.x, top: anchor.top.y, ...theme.label }}
+        data-testid="object-label"
       >
         {object.name.toUpperCase()}
       </Frame>
@@ -69,6 +70,7 @@ export function ObjectOverlay() {
         className="fixed z-20 flex -translate-x-1/2 gap-2 p-2"
         style={{ left: anchor.bottom.x, top: anchor.bottom.y, ...theme.panel }}
         onKeyDown={(e) => { handleMenuKey(e.key); }}
+        data-testid="object-actions"
       >
         {object.actions.map((action, index) => (
           <Button
