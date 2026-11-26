@@ -25,11 +25,26 @@ const frameSpecSchema = z.object({
   spacing: z.number().int().nonnegative().optional(),
 });
 
-const animationSchema = z.object({
-  frames: z.array(z.number().int().nonnegative()).nonempty(),
-  frameRate: z.number().positive(),
-  repeat: z.number().int().min(-1).default(-1),
-});
+const animationSchema = z
+  .object({
+    frames: z.array(z.number().int().nonnegative()).nonempty(),
+    frameRate: z.number().positive(),
+    repeat: z.number().int().min(-1).default(-1),
+  })
+  .superRefine((anim, ctx) => {
+    const seen = new Set<number>();
+    const animId = ctx.path[ctx.path.length - 1];
+    anim.frames.forEach((frame, i) => {
+      if (seen.has(frame)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [animId, 'frames', i],
+          message: `animation '${animId}' repeats frame ${frame}`,
+        });
+      }
+      seen.add(frame);
+    });
+  });
 
 export const assetSchema = z
   .object({
