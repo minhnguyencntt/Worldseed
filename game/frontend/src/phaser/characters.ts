@@ -6,55 +6,11 @@ import type { CharacterAnimationName } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
+import { BOY_SHEET_TEXTURE, boyClipFrameRate, boyClipFrames, registerCharacterAnimations, type ManifestClip } from './boyAnimations';
 
 export type BoyAnimation = 'walk-left' | 'walk-right' | 'idle' | 'interact';
 
 const BOY_ANIMATIONS: readonly BoyAnimation[] = ['walk-left', 'walk-right', 'idle', 'interact'];
-
-// The boy sheet texture. Animation keys are the manifest names (walk-left, not a prefixed form).
-const BOY_SHEET_TEXTURE = 'character:boy-sheet';
-
-// One named clip from a parsed manifest animation entry.
-export interface ManifestClip {
-  id: string;
-  frames: readonly number[];
-  frameRate: number;
-}
-
-// Registers one Phaser animation per manifest clip on character:boy-sheet.
-// Idle and walk loop; interact plays once. Keys are the manifest clip ids.
-export function registerCharacterAnimations(anims: Phaser.Animations.AnimationManager, clips: ManifestClip[]): void {
-  for (const clip of clips) {
-    // texture is kept for callers that assert the sheet key. Phaser's AnimationConfig
-    // types omit it; frames already carry key 'character:boy-sheet'.
-    const config = {
-      key: clip.id,
-      frames: clip.frames.map((frame) => ({ key: 'character:boy-sheet', frame })),
-      frameRate: clip.frameRate,
-      repeat: clip.id === 'interact' ? 0 : -1,
-      texture: BOY_SHEET_TEXTURE,
-      defaultTextureKey: BOY_SHEET_TEXTURE,
-    };
-    anims.create(config);
-  }
-}
-
-// A clip is a parsed animation def or a bare frame list from a fixture that skipped the parser.
-function boyClipFrames(clip: unknown): readonly number[] | undefined {
-  if (Array.isArray(clip)) return clip.every((frame) => typeof frame === 'number') ? (clip as number[]) : undefined;
-  if (clip && typeof clip === 'object' && Array.isArray((clip as AnimationDef).frames)) return (clip as AnimationDef).frames;
-  return undefined;
-}
-
-function boyClipFrameRate(clip: unknown, name: BoyAnimation): number {
-  if (clip && typeof clip === 'object' && !Array.isArray(clip)) {
-    const rate = (clip as AnimationDef).frameRate;
-    if (typeof rate === 'number' && rate > 0) return rate;
-  }
-  if (name === 'idle') return 4;
-  if (name === 'interact') return 8;
-  return 10;
-}
 
 export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
