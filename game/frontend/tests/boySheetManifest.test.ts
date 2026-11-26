@@ -152,3 +152,49 @@ describe('character:boy-sheet animations', () => {
     expect(new Set(grids).size).toBe(3);
   });
 });
+
+// Rows of a frame that differ from its top-left background cell, so the figure's extent can be measured.
+const figureRows = (grid: number[][]): number[] => {
+  const background = grid[0]?.[0];
+  return grid.flatMap((row, y) => (row.some((value) => value !== background) ? [y] : []));
+};
+
+describe('character:boy-sheet breathing and interact frames', () => {
+  it('idle frame 1 breathes: the figure top or bottom edge differs from idle frame 0 by at least 2 rows', () => {
+    // Given idle frame 0 and idle frame 1 rendered from BOY_SHEET_SOURCE,
+    // when the top and bottom rows of the figure are measured in each frame,
+    // then at least one of the two edges moves by 2 or more rows.
+    const idle = boyClipFrames('idle');
+    const frames = BOY_SHEET_SOURCE.frames;
+    const idle0 = frames[idle[0] ?? -1];
+    const idle1 = frames[idle[1] ?? -1];
+    if (!idle0 || !idle1) throw new Error('missing idle frame in boy sheet');
+
+    const rows0 = figureRows(idle0);
+    const rows1 = figureRows(idle1);
+    const topShift = Math.abs((rows0[0] ?? 0) - (rows1[0] ?? 0));
+    const bottomShift = Math.abs((rows0[rows0.length - 1] ?? 0) - (rows1[rows1.length - 1] ?? 0));
+    expect(
+      Math.max(topShift, bottomShift),
+      `idle 0 and 1 edge shift (top ${topShift}, bottom ${bottomShift})`,
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it('interact frames 10, 11 and 12 each differ from every other interact frame', () => {
+    // Given interact frames 10, 11 and 12 rendered from BOY_SHEET_SOURCE,
+    // when each pair of those frames is compared,
+    // then every pair is different.
+    const frames = BOY_SHEET_SOURCE.frames;
+    const pairs: Array<[number, number]> = [
+      [10, 11],
+      [10, 12],
+      [11, 12],
+    ];
+    for (const [a, b] of pairs) {
+      const left = frames[a];
+      const right = frames[b];
+      if (!left || !right) throw new Error(`missing interact frame ${a} or ${b}`);
+      expect(JSON.stringify(left) !== JSON.stringify(right), `interact frames ${a} and ${b} differ`).toBe(true);
+    }
+  });
+});
