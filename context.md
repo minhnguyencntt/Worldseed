@@ -1,33 +1,85 @@
-# Context
+# Worldseed
 
 ## Purpose
-
-UNKNOWN
+- Browser game "The Boy's Room": the player explores a pixel-art bedroom, focuses and acts on objects, and follows dialogue.
+- Each round, players submit a prompt for "what happens next"; admins run the rounds; frozen prompts are exported for devion workseed.
 
 ## Architecture
-
-UNKNOWN
+- Two packages in one repo: `game/` (TypeScript: framework-free core in `game/src`, React + Phaser app in `game/frontend`) and `backend/` (Go, one binary `cmd/server`).
+- Backend is a modular monolith. Its state is files in a Git repository, committed through the git CLI. No database.
+- Frontend talks to the backend only over `/api/v1` JSON. Its game save is in browser localStorage.
+- Phaser draws the room, React draws the overlays, Zustand holds state; a typed event bus joins them.
+- Round lifecycle: a state machine. Only OPEN and CLOSED are driven in code. A scheduler goroutine opens and closes rounds by time.
+- Details: `.context/architecture.md`.
 
 ## Components
-
-- `game/frontend/src/phaser/boyWalk.ts`: boy walk logic. Exports `WALK_SPEED_PX_PER_S` (60) and `ARRIVAL_PX` (4), `stepTowards` (moves x toward a target at 60 px/s, never past it), `chooseWalkAnimation` (picks walk-left, walk-right or idle from distance to target, using `ARRIVAL_PX`), and `createBoyWalkController` (holds a target, advances x each `update(dtMs)`, calls `onArrive` once when within 4 px of the target, and drops arrival for replaced targets).
-- `game/frontend/src/phaser/input.ts`: input layer for scene objects. Handles focus, hover and click. An object click calls the optional `WalkDriver` (`select(id, bounds)` with the object's canvas bounds, then `setTarget(position.x)`, then `start()`) and does not emit `objectClick`; the emit happens on arrival in `BootScene`. The camera argument defaults to scroll 0,0 and zoom 1.
-- `game/frontend/src/phaser/BootScene.ts`: Phaser scene. Holds the boy's walk state (pending clicked id, bounds captured at click, walking flag, x) and implements `update()`, which advances the walk each frame. On arrival at the pending id it emits `objectClick` with `id` and the captured bounds, then plays the boy's `interact` animation, returning to `idle` when that animation completes. Walk state is cleared on shutdown.
-- `game/frontend/src/phaser/boyWalkController.ts`: boy walk controller. Exports `WALK_SPEED_PX_PER_S` (60), `ARRIVAL_PX` (4), `stepTowards`, and `createBoyWalkController`, whose `update(boyX, deltaMs)` returns `{ x, arrivedId }` and reports arrival once within `ARRIVAL_PX`.
+| id | path | responsibility |
+| --- | --- | --- |
+| comp-backend-server | `backend/cmd/server/`, `backend/internal/server/`, `backend/internal/config/` | HTTP wiring, config, scheduler start, shutdown |
+| comp-player-session | `backend/internal/player/` | anonymous player identity in a signed cookie |
+| comp-world-repo | `backend/internal/world/` | read-only worlds, current round and game document from files |
+| comp-contribution-intake | `backend/internal/contribution/`, `backend/docs/handoff.md` | accept, validate, store, export player prompts |
+| comp-round-lifecycle | `backend/internal/round/` | round state machine, freeze snapshot, scheduler |
+| comp-admin-api | `backend/internal/admin/` | bearer-protected admin round endpoints |
+| comp-git-storage | `backend/internal/gitrepo/`, `backend/internal/safepath/` | git commits and path segment checks |
+| comp-game-core | `game/src/` (except assets), `game/tests/`, `game/docs/GDD.md` | game rules, content schemas, scene engine plans, save format |
+| comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation, loading |
+| comp-frontend-ui | `game/frontend/src/{components,store,runtime,api}/`, `game/frontend/tests/` | React shell, stores, HTTP client, admin console |
+| comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, characters, transitions, event bus |
+| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts` | generates placeholder pixel art and manifest entries |
+| comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,sourceSize,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/` | repo hygiene checks as tests |
 
 ## Domains
-
-- Boy walking: walk speed 60 px per second; arrival distance 4 px; a boy reaches a target at most once per target; a replaced target never reports arrival; clicking an object sets the walk target to that object's `position.x` and starts the walk; `objectClick` is emitted once on arrival, with the clicked id and the bounds captured at click, before the boy's `interact` animation plays; the boy returns to `idle` when `interact` completes; a target replaced before arrival never emits `objectClick`.
+| id | business concept |
+| --- | --- |
+| dom-game-play | the player's run: scene objects, actions, dialogue, inventory, flags, saved state |
+| dom-world-content | a world authored as YAML with a visual profile, validated and bundled |
+| dom-round | a time-boxed collection window with a lifecycle and a frozen snapshot |
+| dom-contribution | a player's "what happens next" prompt, limits, immutable files, export |
+| dom-player-session | anonymous signed-cookie identity that keys quotas |
+| dom-asset | images, spritesheets and audio listed in a manifest and checked on disk |
 
 ## Features
+| id | feature | domains | components |
+| --- | --- | --- | --- |
+| feat-begin-game | start from the intro into the room | dom-game-play | comp-frontend-ui |
+| feat-explore-scene | see the room, objects, characters, background | dom-game-play, dom-world-content, dom-asset | comp-phaser-scene, comp-game-core, comp-asset-manifest |
+| feat-focus-and-act | focus an object and run an action | dom-game-play | comp-phaser-scene, comp-frontend-ui, comp-game-core |
+| feat-dialogue | pick dialogue choices, read the log | dom-game-play | comp-frontend-ui, comp-game-core |
+| feat-inventory | see inventory and discovered objects | dom-game-play | comp-frontend-ui, comp-game-core |
+| feat-scene-transition | move between scenes with a fade | dom-game-play, dom-world-content | comp-phaser-scene, comp-game-core |
+| feat-save-and-reload | save in the browser, restore on load | dom-game-play | comp-frontend-ui, comp-game-core |
+| feat-suggest-next | submit a prompt; list own submissions | dom-contribution, dom-player-session, dom-round | comp-frontend-ui, comp-contribution-intake, comp-player-session, comp-world-repo |
+| feat-round-status | show the current round, countdown, stage | dom-round | comp-frontend-ui, comp-world-repo |
+| feat-round-scheduling | rounds open and close by time | dom-round | comp-backend-server, comp-round-lifecycle, comp-git-storage |
+| feat-admin-round-console | admin creates, opens, closes rounds; reads contributions | dom-round, dom-contribution | comp-frontend-ui, comp-admin-api, comp-round-lifecycle, comp-contribution-intake |
+| feat-round-export | frozen contributions exported for devion workseed | dom-round, dom-contribution | comp-contribution-intake, comp-round-lifecycle |
+| feat-world-read-api | public world metadata and game document | dom-world-content | comp-world-repo, comp-backend-server |
+| feat-player-session | anonymous session on demand | dom-player-session | comp-player-session, comp-frontend-ui |
+| feat-art-generation | regenerate placeholder art and manifest | dom-asset | comp-art-pipeline, comp-asset-manifest |
+| feat-repo-guards | repo hygiene checks in tests | none | comp-repo-guards |
 
-UNKNOWN
+Entry points per feature: `.context/features.md`.
 
 ## Scan meta
-
-UNKNOWN
+- Head: `88b548e031f10b25e850515e69ee8c9d1abf3d15`
+- Mode: delta
 
 ## Unknowns
+- Whether the UI honours the 8-item inventory limit; the UI shows 6 slots (see `comp-game-core`).
+- Which actor moves a round past CLOSED (ANALYZING … PUBLISHING). The table exists; no caller in this repo.
+- How devion workseed receives the frozen export. No HTTP route in `server.go`.
+- Whether any consumer uses `GET /api/v1/worlds/{id}/game`. No frontend caller.
+- Whether production uses the Node loaders `loadWorld` and `loadManifestFile`. Only tests call them.
+- The intended round storage layout. Writers and readers disagree (see Gaps).
+- Whether the repo-root `context.md` should exist. The guard tests read it, and it is not tracked at HEAD.
 
-- Purpose, architecture, entry points and features are not shown by this case's changes.
-- Scan meta has not been set by a scan.
+## Gaps
+- Round read path mismatch: `world.Repo.CurrentRound` reads `<repo>/rounds/`, but `round.FileStore` writes `<repo>/worlds/<w>/rounds/`. With the layout the writer uses, `GET /api/v1/worlds/{id}/round/current` returns 404 and submissions get "world not found". The world tests use the `<repo>/rounds/` layout.
+- `config.example.yaml` `content_dir: game/content` does not exist; world YAML is at `game/src/content/worlds/`.
+- Config fields `git.remote_url`, `git.token` and `hosting.*` are loaded but no backend code reads them.
+- Tracked tool output at HEAD: `backend/server`, `backend/tmp/`, `game/frontend/tmp-vite.log`, `.vite/vitest/results.json`. No code reads them.
+- Duplicate audio: `game/frontend/public/assets/worlds/the-boys-room/audio/ambient-room.wav` is byte-identical to the `game/public/assets/` copy. It is not served; Vite `publicDir` is `game/public`.
+
+## Scan meta
+- Tip: `3d4f4a4c2f8f81b643a07a1143cefbb0b9e81de7`
