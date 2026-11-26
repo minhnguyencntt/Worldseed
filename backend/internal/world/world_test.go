@@ -158,3 +158,47 @@ func TestHandlers_StatusAndJSON(t *testing.T) {
 		}
 	})
 }
+
+// Given a rounds directory with round 2 and an empty sibling directory ROUND-0000003 that has no round.yaml
+// When the current round is requested for that world
+// Then the sibling directory is skipped and round 2 is returned with a nil error.
+func TestCurrentRoundSkipsDirWithoutRoundYaml(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "worlds", "w1", "world.yaml"), "id: w1\ntitle: World One\n")
+	writeFile(t, filepath.Join(root, "worlds", "w1", "rounds", "ROUND-0000002", "round.yaml"),
+		"id: ROUND-0000002\nworld: w1\nnumber: 2\nstatus: OPEN\n")
+	if err := os.MkdirAll(filepath.Join(root, "worlds", "w1", "rounds", "ROUND-0000003"), 0o755); err != nil {
+		t.Fatalf("mkdir ROUND-0000003: %v", err)
+	}
+	repo := &Repo{Root: root}
+
+	round, err := repo.CurrentRound("w1")
+	if err != nil {
+		t.Fatalf("CurrentRound(w1): unexpected error: %v", err)
+	}
+	if round.Number != 2 {
+		t.Errorf("Number = %d, want 2", round.Number)
+	}
+	if round.ID != "ROUND-0000002" {
+		t.Errorf("ID = %q, want ROUND-0000002", round.ID)
+	}
+}
+
+// Given a rounds directory whose only entries are two empty directories without round.yaml
+// When the current round is requested for that world
+// Then ErrNotFound is returned.
+func TestCurrentRoundNotFoundWhenOnlyDirsWithoutRoundYaml(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "worlds", "w1", "world.yaml"), "id: w1\ntitle: World One\n")
+	for _, d := range []string{"ROUND-0000001", "ROUND-0000002"} {
+		if err := os.MkdirAll(filepath.Join(root, "worlds", "w1", "rounds", d), 0o755); err != nil {
+			t.Fatalf("mkdir %s: %v", d, err)
+		}
+	}
+	repo := &Repo{Root: root}
+
+	_, err := repo.CurrentRound("w1")
+	if !errors.Is(err, ErrNotFound) {
+		t.Fatalf("CurrentRound(w1) error = %v, want ErrNotFound", err)
+	}
+}
