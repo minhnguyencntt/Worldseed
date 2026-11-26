@@ -36,7 +36,7 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
       <DialogContent
         className={cn(
           'sf-frame-parchment inset-x-0 bottom-0 top-auto w-full max-w-none translate-x-0 translate-y-0 rounded-t-lg z-10 max-h-[70vh] overflow-y-auto p-sf-4 text-sf-md',
-          'sm:bottom-auto sm:w-[min(640px,calc(100vw-2rem))] sm:max-w-none sm:rounded-lg',
+          'sm:bottom-auto sm:w-[min(640px,calc(100vw-2rem))] sm:max-w-none sm:rounded-lg z-[30]',
         )}
         onCloseAutoFocus={(event) => {
           if (returnFocusRef?.current) {
