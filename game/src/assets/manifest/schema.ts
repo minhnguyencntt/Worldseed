@@ -32,18 +32,17 @@ const animationSchema = z
     repeat: z.number().int().min(-1).default(-1),
   })
   .superRefine((anim, ctx) => {
+    // No explicit path: Zod reports the issue at the record key, i.e. the animation id.
     const seen = new Set<number>();
-    const animId = ctx.path[ctx.path.length - 1];
-    anim.frames.forEach((frame, i) => {
+    for (const frame of anim.frames) {
       if (seen.has(frame)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: [animId, 'frames', i],
-          message: `animation '${animId}' repeats frame ${frame}`,
+          message: `duplicate frame index ${frame} (repeats frame ${frame})`,
         });
       }
       seen.add(frame);
-    });
+    }
   });
 
 // A bare frame list and a { frames } object with no frameRate are the same clip.
@@ -149,17 +148,17 @@ export const assetSchema = z
   .superRefine((entry, ctx) => {
     if (!entry.frames || !entry.animations) return;
     const count = entry.frames.frameCount;
-    Object.entries(entry.animations).forEach(([id, anim], a) => {
-      anim.frames.forEach((frame, i) => {
+    for (const [id, anim] of Object.entries(entry.animations)) {
+      for (const frame of anim.frames) {
         if (frame < 0 || frame >= count) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            path: ['animations', a, id, 'frames', i],
-            message: `animation '${id}' frame ${frame} is outside 0..${count - 1}`,
+            path: ['animations', id],
+            message: `frame index ${frame} outside 0..${count - 1}`,
           });
         }
-      });
-    });
+      }
+    }
   });
 
 export const manifestSchema = z.object({
