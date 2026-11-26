@@ -107,8 +107,12 @@ describe('character:boy-sheet animations', () => {
     // then every body row from BREATH through the body bottom row matches column by column.
     const idle = BOY_SHEET_SOURCE.animations?.idle?.frames ?? [];
     const frames = BOY_SHEET_SOURCE.frames;
-    const idle0 = frames[idle[0]];
-    const idle1 = frames[idle[1]];
+    const idleIndex0 = idle[0];
+    const idleIndex1 = idle[1];
+    if (idleIndex0 === undefined || idleIndex1 === undefined) throw new Error('missing idle frame indices');
+    const idle0 = frames[idleIndex0];
+    const idle1 = frames[idleIndex1];
+    if (!idle0 || !idle1) throw new Error('missing idle frame in boy sheet');
     expect(idle0, 'idle frame 0').toBeDefined();
     expect(idle1, 'idle frame 1').toBeDefined();
 
