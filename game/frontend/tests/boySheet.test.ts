@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BOY_SHEET_SOURCE } from '../src/art/boy';
+import { BOY_SHEET_SOURCE, BREATH, IDLE_TORSO_HEAD_ROWS, boyFrame } from '../src/art/boy';
 import { BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import { boyIdleFrames } from '../src/art/boyIdle';
 import { boyInteractFrames } from '../src/art/boyInteract';
@@ -214,5 +214,55 @@ describe('character:boy-sheet entry', () => {
     // parseManifest returns { ok: true, data } or { ok: false, errors }; "no issues" means no errors.
     const result = parseManifest(manifest);
     expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+});
+
+// UNIT-346 / REQ-171: idle frame 1 moves only IDLE_TORSO_HEAD_ROWS up by BREATH; arm and leg rows stay.
+describe('character:boy-sheet idle breath (UNIT-346)', () => {
+  // Given idle frame 0 and idle frame 1 from boyFrame('idle'), built with the same arguments as the other tests,
+  // When each IDLE_TORSO_HEAD_ROWS row r of frame 1 is read,
+  // Then it equals frame 0 row r + BREATH (the row shifted up by BREATH), and every other row equals frame 0.
+  it('character:boy-sheet idle frame 1 is idle frame 0 shifted up by BREATH', () => {
+    const [frame0, frame1] = boyFrame('idle') as Array<Array<number[]>>;
+    expect(frame1.length).toBe(frame0.length);
+    for (let y = 0; y < frame0.length; y++) {
+      if (IDLE_TORSO_HEAD_ROWS.includes(y)) {
+        expect(frame1[y], `idle frame 1 row ${y} is frame 0 row ${y + BREATH}`).toEqual(frame0[y + BREATH]);
+      } else {
+        expect(frame1[y], `idle frame 1 row ${y} equals frame 0 row ${y}`).toEqual(frame0[y]);
+      }
+    }
+  });
+
+  // Given idle frame 0 and idle frame 1 and the arm and leg rows (rows not in IDLE_TORSO_HEAD_ROWS),
+  // When those rows are compared,
+  // Then every arm and leg row of frame 1 equals the same row of frame 0.
+  it('character:boy-sheet idle frame 1 arm and leg rows equal idle frame 0', () => {
+    const [frame0, frame1] = boyFrame('idle') as Array<Array<number[]>>;
+    const armAndLegRows = Array.from({ length: frame0.length }, (_, y) => y).filter(
+      (y) => !IDLE_TORSO_HEAD_ROWS.includes(y),
+    );
+    expect(armAndLegRows.length).toBeGreaterThan(0);
+    for (const y of armAndLegRows) {
+      expect(frame1[y], `idle frame 1 row ${y} equals frame 0 row ${y}`).toEqual(frame0[y]);
+    }
+  });
+
+  // Given the exported BREATH constant,
+  // When its value is read, Then it is a number of at least 2 pixels.
+  it('idle breath is at least 2 pixels', () => {
+    expect(typeof BREATH).toBe('number');
+    expect(BREATH).toBeGreaterThanOrEqual(2);
+  });
+
+  // Given idle frame 0 and idle frame 1,
+  // When each IDLE_TORSO_HEAD_ROWS row is compared,
+  // Then at least one of those rows differs between the two frames, so the breath is visible.
+  it('idle frame 1 differs from idle frame 0 in at least one IDLE_TORSO_HEAD_ROWS row', () => {
+    const [frame0, frame1] = boyFrame('idle') as Array<Array<number[]>>;
+    const differing = IDLE_TORSO_HEAD_ROWS.filter(
+      (y) => JSON.stringify(frame0[y]) !== JSON.stringify(frame1[y]),
+    );
+    expect(differing.length, 'IDLE_TORSO_HEAD_ROWS rows that differ').toBeGreaterThanOrEqual(1);
   });
 });

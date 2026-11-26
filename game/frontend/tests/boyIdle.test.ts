@@ -31,15 +31,14 @@ describe('shiftBreath', () => {
     const frame0 = buildFrame0();
     const out = shiftBreath(frame0);
 
-    // Each head and torso row r takes the content of frame0 row r, written BREATH rows higher.
+    // Each head and torso row r shows frame0 row r + BREATH, so its content moves up by BREATH.
     for (const r of IDLE_TORSO_HEAD_ROWS) {
-      expect(out[r - BREATH]).toEqual(frame0[r]);
+      expect(out[r]).toEqual(frame0[r + BREATH]);
     }
 
-    // Rows that are not a moved destination keep their frame 0 content (arms, legs, and rows above the head).
-    const destinations = new Set(IDLE_TORSO_HEAD_ROWS.map((r) => r - BREATH));
+    // Rows outside IDLE_TORSO_HEAD_ROWS keep their frame 0 content (arms, legs, and rows above the head).
     for (let y = 0; y < frame0.length; y++) {
-      if (!destinations.has(y)) expect(out[y]).toEqual(frame0[y]);
+      if (!IDLE_TORSO_HEAD_ROWS.includes(y)) expect(out[y]).toEqual(frame0[y]);
     }
   });
 });

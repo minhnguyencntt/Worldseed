@@ -5,11 +5,11 @@ import { describe, it, expect } from 'vitest';
 import { BREATH, IDLE_TORSO_HEAD_ROWS, boyFrame } from './boy';
 import type { Grid } from './types';
 
-// Expected idle frame 1 from the spec: a copy of frame 0 where each row r in rows is written to row r - by.
-// Rows not written to keep their frame 0 content.
+// Expected idle frame 1 from the spec: a copy of frame 0 where each row r in rows takes frame 0 row r + by.
+// Rows not in rows keep their frame 0 content.
 function shiftUp(frame0: Grid, rows: readonly number[], by: number): Grid {
   const expected = frame0.map((row) => row.slice());
-  for (const r of rows) expected[r - by] = frame0[r].slice();
+  for (const r of rows) expected[r] = frame0[r + by].slice();
   return expected;
 }
 

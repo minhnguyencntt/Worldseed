@@ -115,11 +115,11 @@ describe('boy walk frames per facing', () => {
 // rows are not in that list and stay on their rows.
 //
 // Given an idle frame 0 grid, BREATH and the head and torso rows,
-// When each row r in those rows is written to row r - breath,
+// When each row r in those rows takes frame 0 row r + breath,
 // Then the result is the expected idle frame 1; every other row is copied unchanged from frame 0.
 function shiftUp(frame0: Frame, rows: readonly number[], breath: number): Frame {
   const expected = frame0.map((row) => row.slice());
-  for (const r of rows) expected[r - breath] = frame0[r].slice();
+  for (const r of rows) expected[r] = frame0[r + breath].slice();
   return expected;
 }
 
