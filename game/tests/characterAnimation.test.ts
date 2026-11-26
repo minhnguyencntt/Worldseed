@@ -99,14 +99,20 @@ describe('resolveCharacterAnimation and sceneSchema characters', () => {
   });
 
   it('planPreload loads all three boy asset ids exactly once', () => {
-    // Given the parsed bedroom scene, whose boy references idle, walk and interact assets
+    // Given the parsed bedroom scene, whose boy references idle, walk and interact assets.
+    // The current mapping points all three animations at the single sheet 'character:boy-sheet'.
     const scene = sceneSchema.parse(rawScene);
     // When planning the preload against the real manifest
     const plan = planPreload(scene as unknown as Parameters<typeof planPreload>[0], manifest);
-    // Then each boy asset id is in the load list exactly once
-    for (const id of ['character:boy', 'character:boy-walk', 'character:boy-interact']) {
+    // Then the boy asset ids in the load list are exactly the current mapping, each appearing once
+    const boyIds = ['character:boy-sheet'];
+    const boyLoads = plan.load.filter((x) => x.startsWith('character:boy'));
+    expect(boyLoads).toEqual(boyIds);
+    expect(new Set(boyLoads).size).toBe(boyLoads.length);
+    for (const id of boyIds) {
       expect(plan.load.filter((x) => x === id)).toHaveLength(1);
     }
+    expect(plan.unknown).not.toContain('character:boy-sheet');
     expect(plan.unknown).not.toContain('character:boy');
   });
 });
