@@ -1,0 +1,323 @@
+{
+  "intent_id": "01M8C8VN024V7HR0525EZ7DEEK",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8C8XR85YDWPGHB410AD6G12",
+      "kind": "intent",
+      "title": "SG-2 · Pick walk animation and facing from the target position",
+      "body": "The boy must face and walk toward the target he is sent to. chooseWalkAnimation is the pure decision that picks walk-right, walk-left or idle, and the facing, from the horizontal distance to the target. The decision has no Phaser dependency and uses the ARRIVE_DISTANCE_PX threshold of 4 px.\n\n## Acceptance criteria\n- chooseWalkAnimation(boyX, targetX, facing) returns the same output for the same inputs and uses no Phaser object\n- When targetX minus boyX is greater than ARRIVE_DISTANCE_PX (4), it returns animation walk-right and facing right\n- When boyX minus targetX is greater than ARRIVE_DISTANCE_PX (4), it returns animation walk-left and facing left\n- When the distance is 4 px or less, it returns animation idle and keeps the previous facing\n\n\n## Technical constraints\n- Regression gate (known open point, not a ticket): tests/contextStack.test.ts 'names Go for the backend in the repo-root context.md' fails because repo-root context.md contains only PLACEHOLDER. context.md is brain-owned and outside ticket code_paths, so no unit plans it; Devion restores the wording, or updates the test expectation if the change was intended.\n- Hard: keep the pixel-art style and PALETTE_RAMPS for any boy frame colours; keep the scene layout; do not change game rules in game/src beyond what the walk needs; unit tests only, no e2e or browser runs.\n\n\n## Definition of done\n- chooseWalkAnimation returns the specified animation and facing for all four acceptance criteria\n- Unit tests covering the walk-right, walk-left, idle and purity cases pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "chooseWalkAnimation picks walk or idle and the facing from boyX, targetX and the previous facing.",
+      "description": "The boy must face and walk toward the target he is sent to. chooseWalkAnimation is the pure decision that picks walk-right, walk-left or idle, and the facing, from the horizontal distance to the target. The decision has no Phaser dependency and uses the ARRIVE_DISTANCE_PX threshold of 4 px.",
+      "acceptance_criteria": [
+        "chooseWalkAnimation(boyX, targetX, facing) returns the same output for the same inputs and uses no Phaser object",
+        "When targetX minus boyX is greater than ARRIVE_DISTANCE_PX (4), it returns animation walk-right and facing right",
+        "When boyX minus targetX is greater than ARRIVE_DISTANCE_PX (4), it returns animation walk-left and facing left",
+        "When the distance is 4 px or less, it returns animation idle and keeps the previous facing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Regression gate (known open point, not a ticket): tests/contextStack.test.ts 'names Go for the backend in the repo-root context.md' fails because repo-root context.md contains only PLACEHOLDER. context.md is brain-owned and outside ticket code_paths, so no unit plans it; Devion restores the wording, or updates the test expectation if the change was intended.",
+        "Hard: keep the pixel-art style and PALETTE_RAMPS for any boy frame colours; keep the scene layout; do not change game rules in game/src beyond what the walk needs; unit tests only, no e2e or browser runs."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "chooseWalkAnimation returns the specified animation and facing for all four acceptance criteria",
+        "Unit tests covering the walk-right, walk-left, idle and purity cases pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-071.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-071.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-071.md",
+      "artifact_id": "INT-071"
+    },
+    {
+      "id": "01M8C8XR85YH89BK6WZ1E68174",
+      "kind": "requirement",
+      "title": "REQ-SG2-1 · chooseWalkAnimation picks walk-left, walk-right or idle and the facing from boyX, targetX and the previous facing",
+      "body": "When the player picks an object, the walk decision must send the boy toward the target with the matching animation and facing. Within 4 px of the target it must hold idle and keep the previous facing, so the boy does not flicker between directions.\n\n## Acceptance criteria\n- Same inputs always give the same output with no Phaser object involved\n- targetX minus boyX greater than 4 gives walk-right and facing right\n- boyX minus targetX greater than 4 gives walk-left and facing left\n- A distance of 4 px or less gives idle and keeps the previous facing\n\n\n## Definition of done\n- The walk decision returns walk-left, walk-right or idle with the correct facing for every case in the four acceptance criteria\n- Unit tests for the decision pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The walk decision moves the boy toward the target, faces the way he moves, and idles within 4 px.",
+      "description": "When the player picks an object, the walk decision must send the boy toward the target with the matching animation and facing. Within 4 px of the target it must hold idle and keep the previous facing, so the boy does not flicker between directions.",
+      "acceptance_criteria": [
+        "Same inputs always give the same output with no Phaser object involved",
+        "targetX minus boyX greater than 4 gives walk-right and facing right",
+        "boyX minus targetX greater than 4 gives walk-left and facing left",
+        "A distance of 4 px or less gives idle and keeps the previous facing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The walk decision returns walk-left, walk-right or idle with the correct facing for every case in the four acceptance criteria",
+        "Unit tests for the decision pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-119.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8C8XR85YDWPGHB410AD6G12",
+      "matched_feature_id": "01M8BVP58M7STRF8PZ3RTFYTFP",
+      "links": [
+        "parent:01M8C8XR85YDWPGHB410AD6G12",
+        "trace:01M8BVP58M7STRF8PZ3RTFYTFP",
+        "artifact:.ai-dlc/requirements/REQ-119.md"
+      ],
+      "depends_on": [
+        "01M8C8XR85YDWPGHB410AD6G12"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-119.md",
+      "artifact_id": "REQ-119"
+    },
+    {
+      "id": "01M8C8XR85Q31SKCEK5VJ1E9JE",
+      "kind": "unit",
+      "title": "Act: chooseWalkAnimation picks walk or idle and facing from the target distance",
+      "body": "Delivers REQ-SG2-1 criteria (a) to (d). Locate chooseWalkAnimation in the game/frontend/src/phaser/ module that exports it and replace its decision with the rules below, so the result depends only on its three arguments and the threshold.\n\n## Acceptance criteria\n- chooseWalkAnimation returns walk-right and facing right when targetX minus boyX is greater than ARRIVE_DISTANCE_PX\n- chooseWalkAnimation returns walk-left and facing left when boyX minus targetX is greater than ARRIVE_DISTANCE_PX\n- chooseWalkAnimation returns idle and keeps the previous facing when the distance is 4 px or less\n- chooseWalkAnimation reads no Phaser object and no mutable state\n\n\n## Scope\n- In scope: chooseWalkAnimation and the ARRIVE_DISTANCE_PX constant\n- Out of scope: Characters.play and scene wiring\n- Out of scope: Frame art and the asset manifest\n- Preserve: Existing animation names walk-left, walk-right and idle\n\n\n## Technical constraints\n- ARRIVE_DISTANCE_PX must be exported as 4 and used for both thresholds, not a literal in the branches\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Dependencies\n- REQ-SG2-1\n\n\n## Definition of done\n- chooseWalkAnimation implements the four rules and the threshold constant\n- No Phaser import is added to the function's module for this decision\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make chooseWalkAnimation a pure function that applies the four SG-2 criteria with ARRIVE_DISTANCE_PX.",
+      "description": "Delivers REQ-SG2-1 criteria (a) to (d). Locate chooseWalkAnimation in the game/frontend/src/phaser/ module that exports it and replace its decision with the rules below, so the result depends only on its three arguments and the threshold.",
+      "acceptance_criteria": [
+        "chooseWalkAnimation returns walk-right and facing right when targetX minus boyX is greater than ARRIVE_DISTANCE_PX",
+        "chooseWalkAnimation returns walk-left and facing left when boyX minus targetX is greater than ARRIVE_DISTANCE_PX",
+        "chooseWalkAnimation returns idle and keeps the previous facing when the distance is 4 px or less",
+        "chooseWalkAnimation reads no Phaser object and no mutable state"
+      ],
+      "scope": {
+        "in_scope": [
+          "chooseWalkAnimation and the ARRIVE_DISTANCE_PX constant"
+        ],
+        "out_of_scope": [
+          "Characters.play and scene wiring",
+          "Frame art and the asset manifest"
+        ],
+        "preserve": [
+          "Existing animation names walk-left, walk-right and idle"
+        ]
+      },
+      "technical_constraints": [
+        "ARRIVE_DISTANCE_PX must be exported as 4 and used for both thresholds, not a literal in the branches",
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [
+        "REQ-SG2-1"
+      ],
+      "definition_of_done": [
+        "chooseWalkAnimation implements the four rules and the threshold constant",
+        "No Phaser import is added to the function's module for this decision",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-238.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8C8XR85YH89BK6WZ1E68174",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8C8XR85YH89BK6WZ1E68174",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-238.md"
+      ],
+      "depends_on": [
+        "01M8C8XR85YH89BK6WZ1E68174"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-238.md",
+      "artifact_id": "UNIT-238",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "ARRIVE_DISTANCE_PX",
+          "lines": "new",
+          "action": "Export a constant ARRIVE_DISTANCE_PX with the value 4, or reuse it if it already exists in this module.",
+          "code": "export const ARRIVE_DISTANCE_PX = 4;",
+          "expected": "ARRIVE_DISTANCE_PX is exported and equals 4."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "chooseWalkAnimation",
+          "lines": "new",
+          "action": "Make chooseWalkAnimation(boyX: number, targetX: number, facing: 'left' | 'right') return {animation, facing}. Compute dx = targetX - boyX. If dx > ARRIVE_DISTANCE_PX return walk-right with facing right. If -dx > ARRIVE_DISTANCE_PX return walk-left with facing left. Otherwise return idle and the input facing unchanged. Replace the existing body in place if the function already exists.",
+          "code": "export function chooseWalkAnimation(boyX: number, targetX: number, facing: 'left' | 'right'): { animation: 'walk-left' | 'walk-right' | 'idle'; facing: 'left' | 'right' } {\n  const dx = targetX - boyX;\n  if (dx > ARRIVE_DISTANCE_PX) return { animation: 'walk-right', facing: 'right' };\n  if (-dx > ARRIVE_DISTANCE_PX) return { animation: 'walk-left', facing: 'left' };\n  return { animation: 'idle', facing };\n}",
+          "expected": "chooseWalkAnimation(100, 105, 'left') returns walk-right and right; chooseWalkAnimation(105, 100, 'right') returns walk-left and left; chooseWalkAnimation(100, 104, 'left') returns idle and left."
+        }
+      ]
+    },
+    {
+      "id": "01M8C8XR853Y98ZNES72GV5V0B",
+      "kind": "unit",
+      "title": "Verify: chooseWalkAnimation meets the four SG-2 criteria at the 4 px boundary",
+      "body": "Proves ACT-SG2-1 with unit tests written from REQ-SG2-1. Phaser is mocked to throw on import so the test fails if the decision touches it.\n\n## Acceptance criteria\n- A test asserts identical outputs for repeated identical inputs\n- Tests assert walk-right at distance 5 and walk-left at distance 5 with the matching facing\n- Tests assert idle with the previous facing at distances 0 and 4\n\n\n## Technical constraints\n- Unit tests only; no browser or e2e run\n- New file: `game/frontend/tests/chooseWalkAnimation.test.ts`\n\n\n## Definition of done\n- The test file passes with the command in its steps\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests assert the four walk rules and purity of chooseWalkAnimation.",
+      "description": "Proves ACT-SG2-1 with unit tests written from REQ-SG2-1. Phaser is mocked to throw on import so the test fails if the decision touches it.",
+      "acceptance_criteria": [
+        "A test asserts identical outputs for repeated identical inputs",
+        "Tests assert walk-right at distance 5 and walk-left at distance 5 with the matching facing",
+        "Tests assert idle with the previous facing at distances 0 and 4"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; no browser or e2e run",
+        "New file: `game/frontend/tests/chooseWalkAnimation.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The test file passes with the command in its steps",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-239.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C8XR85Q31SKCEK5VJ1E9JE",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C8XR85Q31SKCEK5VJ1E9JE",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-239.md"
+      ],
+      "depends_on": [
+        "01M8C8XR85Q31SKCEK5VJ1E9JE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-239.md",
+      "artifact_id": "UNIT-239",
+      "steps": [
+        {
+          "file": "game/frontend/tests/chooseWalkAnimation.test.ts",
+          "symbol": "new: chooseWalkAnimation walk decision",
+          "lines": "new",
+          "action": "Create a vitest file. Add vi.mock('phaser', () => { throw new Error('phaser must not load'); }) at the top. Import chooseWalkAnimation and ARRIVE_DISTANCE_PX from '../src/phaser/characters'.",
+          "code": "import { describe, it, expect, vi } from 'vitest';\nvi.mock('phaser', () => { throw new Error('phaser must not load'); });\nimport { chooseWalkAnimation, ARRIVE_DISTANCE_PX } from '../src/phaser/characters';",
+          "command": "cd game/frontend && npx vitest run tests/chooseWalkAnimation.test.ts",
+          "expected": "The file loads with no failure from the phaser mock."
+        },
+        {
+          "file": "game/frontend/tests/chooseWalkAnimation.test.ts",
+          "symbol": "new: chooseWalkAnimation walk decision > is pure",
+          "lines": "new",
+          "action": "Call chooseWalkAnimation(100, 130, 'left') twice and assert the two results are deep-equal. Also assert ARRIVE_DISTANCE_PX equals 4.",
+          "code": "it('is pure', () => { expect(chooseWalkAnimation(100, 130, 'left')).toEqual(chooseWalkAnimation(100, 130, 'left')); expect(ARRIVE_DISTANCE_PX).toBe(4); });",
+          "command": "cd game/frontend && npx vitest run tests/chooseWalkAnimation.test.ts -t 'is pure'",
+          "expected": "The test passes with equal results and ARRIVE_DISTANCE_PX 4."
+        },
+        {
+          "file": "game/frontend/tests/chooseWalkAnimation.test.ts",
+          "symbol": "new: chooseWalkAnimation walk decision > walks right and faces right beyond 4 px",
+          "lines": "new",
+          "action": "Assert chooseWalkAnimation(100, 105, 'left') equals {animation:'walk-right', facing:'right'}.",
+          "code": "it('walks right beyond 4 px', () => { expect(chooseWalkAnimation(100, 105, 'left')).toEqual({ animation: 'walk-right', facing: 'right' }); });",
+          "command": "cd game/frontend && npx vitest run tests/chooseWalkAnimation.test.ts -t 'walks right'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/chooseWalkAnimation.test.ts",
+          "symbol": "new: chooseWalkAnimation walk decision > walks left and faces left beyond 4 px",
+          "lines": "new",
+          "action": "Assert chooseWalkAnimation(105, 100, 'right') equals {animation:'walk-left', facing:'left'}.",
+          "code": "it('walks left beyond 4 px', () => { expect(chooseWalkAnimation(105, 100, 'right')).toEqual({ animation: 'walk-left', facing: 'left' }); });",
+          "command": "cd game/frontend && npx vitest run tests/chooseWalkAnimation.test.ts -t 'walks left'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/chooseWalkAnimation.test.ts",
+          "symbol": "new: chooseWalkAnimation walk decision > idles and keeps facing at 4 px or less",
+          "lines": "new",
+          "action": "Assert chooseWalkAnimation(100, 104, 'left') equals {animation:'idle', facing:'left'}, chooseWalkAnimation(100, 96, 'right') equals {animation:'idle', facing:'right'}, and chooseWalkAnimation(100, 100, 'left') equals {animation:'idle', facing:'left'}.",
+          "code": "it('idles and keeps facing at 4 px or less', () => { expect(chooseWalkAnimation(100, 104, 'left')).toEqual({ animation: 'idle', facing: 'left' }); expect(chooseWalkAnimation(100, 96, 'right')).toEqual({ animation: 'idle', facing: 'right' }); expect(chooseWalkAnimation(100, 100, 'left')).toEqual({ animation: 'idle', facing: 'left' }); });",
+          "command": "cd game/frontend && npx vitest run tests/chooseWalkAnimation.test.ts -t 'idles'",
+          "expected": "The test passes for both facings at distances 0 and 4."
+        }
+      ]
+    },
+    {
+      "id": "01M8C8XR85G7J94XZKKNMD89AC",
+      "kind": "evidence",
+      "title": "Evidence: chooseWalkAnimation meets the four SG-2 criteria in unit tests",
+      "body": "Collected from VER-SG2-1 unit test results. Devion records the evidence, no agent runs it.\n\n## Acceptance criteria\n- The VER-SG2-1 test file passes all its cases\n- Test results show the four walk rules and the purity check pass with no failing cases\n\n\n## Definition of done\n- Test results for VER-SG2-1 are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Test results show the four walk rules and purity pass.",
+      "description": "Collected from VER-SG2-1 unit test results. Devion records the evidence, no agent runs it.",
+      "acceptance_criteria": [
+        "The VER-SG2-1 test file passes all its cases",
+        "Test results show the four walk rules and the purity check pass with no failing cases"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results for VER-SG2-1 are attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-072.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C8XR853Y98ZNES72GV5V0B",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8C8XR853Y98ZNES72GV5V0B",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-072.md"
+      ],
+      "depends_on": [
+        "01M8C8XR853Y98ZNES72GV5V0B"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-072.md",
+      "artifact_id": "EVD-072"
+    }
+  ],
+  "created_at": "2026-11-26T15:52:26.691733+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
