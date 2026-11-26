@@ -1,11 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
 import { buildInventorySlots } from '../lib/storyPanelData';
 import { portraitPath } from '../lib/storyPanelData';
+import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { surfaceColors } from '../theme';
+
+// Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
+export const STORY_PANEL_DOCKED_WIDTH_PX = 320;
+
+// Same placement rule GameLayout uses, so the panel knows whether it is docked.
+function useIsDocked(): boolean {
+  const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  useEffect(() => {
+    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return storyPanelPlacement(viewport.width, viewport.height).kind === 'docked';
+}
 
 // Colour values stay on the shared theme. This panel only names the CSS variables
 // the App root sets from those tokens. The story-panel surface must still define
@@ -52,6 +67,7 @@ function StoryPanelHeader({
 
 export function StoryPanel() {
   const [expanded, setExpanded] = useState(true);
+  const docked = useIsDocked();
   const state = useGameStore((s) => s.state);
   if (state === null) return null;
   const node = getActiveNode(state, scene);
@@ -64,7 +80,11 @@ export function StoryPanel() {
   return (
     <div
       className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto"
-      style={theme.panel}
+      style={
+        docked
+          ? { ...theme.panel, width: STORY_PANEL_DOCKED_WIDTH_PX, maxWidth: STORY_PANEL_DOCKED_WIDTH_PX }
+          : theme.panel
+      }
     >
       <StoryPanelHeader
         title={sceneTitle}
