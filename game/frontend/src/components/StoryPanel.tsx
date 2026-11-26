@@ -21,7 +21,6 @@ function storyPanelThemeStyles() {
     choice: {
       backgroundColor: 'var(--theme-accent)',
       color: 'var(--theme-accentText)',
-      outlineColor: 'var(--theme-focus)',
     },
   } as const;
 }
