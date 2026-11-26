@@ -21,3 +21,7 @@ export function hasItem(state: GameState, item: string): boolean {
 export function isInventoryFull(state: GameState): boolean {
   return state.inventory.length >= 8;
 }
+
+export function freeSlots(state: GameState): number {
+  return Math.max(0, 8 - state.inventory.length);
+}
