@@ -3,7 +3,7 @@ import type Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AssetManifest } from '@game/assets/manifest';
 import type { InputLayer } from '../src/phaser/input';
-import { createCharacters, type Characters } from '../src/phaser/characters';
+import { createCharacters, type BoyAnimation, type Characters } from '../src/phaser/characters';
 import { reactToPhaser } from '../src/phaser/events';
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
@@ -17,7 +17,7 @@ type FakeSprite = Record<string, unknown>;
 // A chainable fake sprite: every Phaser setter returns the same object so call chains resolve.
 function makeSprite(): FakeSprite {
   const sprite: FakeSprite = {};
-  for (const method of ['setOrigin', 'setScale', 'setDepth', 'setInteractive', 'play', 'once', 'on', 'off']) {
+  for (const method of ['setOrigin', 'setScale', 'setDepth', 'setInteractive', 'play', 'once', 'on', 'off', 'removeAllListeners']) {
     sprite[method] = vi.fn(() => sprite);
   }
   sprite.destroy = vi.fn();
@@ -42,23 +42,28 @@ function makeScene() {
         animKeys.add(config.key);
       }),
       generateFrameNumbers: vi.fn(() => []),
+      remove: vi.fn((key: string) => {
+        animKeys.delete(key);
+      }),
     },
     textures: { exists: vi.fn(() => true) },
   };
   return { scene, sprites };
 }
 
-// Manifest with one spritesheet asset that defines both idle and interact animations.
+// Manifest with one spritesheet asset laid out like the boy sheet: walk-left, walk-right, idle, interact.
 const manifest = {
   assets: [
     {
       id: 'character:boy',
       path: 'boy-sheet.svg',
       type: 'spritesheet',
-      frames: { frameWidth: 32, frameHeight: 48, frameCount: 3 },
+      frames: { frameWidth: 32, frameHeight: 48, frameCount: 13 },
       animations: {
-        idle: { frames: [0, 1], frameRate: 2, repeat: -1 },
-        interact: { frames: [0, 1, 2], frameRate: 6, repeat: 0 },
+        'walk-left': { frames: [0, 1, 2, 3], frameRate: 10, repeat: -1 },
+        'walk-right': { frames: [4, 5, 6, 7], frameRate: 10, repeat: -1 },
+        idle: { frames: [8, 9], frameRate: 4, repeat: -1 },
+        interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
       },
       origin: { x: 0.5, y: 1 },
     },
@@ -73,6 +78,7 @@ const boySpec: CharacterSpec = {
   layer: 'characters',
   animations: {
     idle: { asset: 'character:boy', animation: 'idle' },
+    walk: { asset: 'character:boy', animation: 'walk-left' },
     interact: { asset: 'character:boy', animation: 'interact' },
   },
 };
@@ -114,6 +120,20 @@ describe('spawn', () => {
   });
 });
 
+describe('Characters.play', () => {
+  it('starts the same-named animation for each of the four names', () => {
+    // Given the boy character has been spawned
+    const { sprites, characters } = setup();
+    const play = sprites[0]!.play as ReturnType<typeof vi.fn>;
+    // When play is called for walk-left, walk-right, idle and interact in turn
+    for (const name of ['walk-left', 'walk-right', 'idle', 'interact'] as const) {
+      characters.play('boy', name);
+      // Then the sprite starts the animation keyed `${asset}:${name}` for that same name
+      expect(play).toHaveBeenLastCalledWith(`character:boy:${name}`);
+    }
+  });
+});
+
 describe('playAnimation', () => {
   it('plays the interact animation on the target character', () => {
     // Given the boy character has been spawned and its idle play call cleared
@@ -139,6 +159,59 @@ describe('playAnimation', () => {
     reactToPhaser.emit('playAnimation', { target: 'boy', name: 'dance' });
     // Then no animation is played on the boy sprite either
     expect(play).not.toHaveBeenCalled();
+  });
+});
+
+describe('unknown names', () => {
+  it('new: tests unknown names are ignored and the current animation stays walk-left', () => {
+    // Given a boy whose manifest defines a walk-left clip, so walk-left is a playable state
+    const walkManifest = {
+      assets: [
+        {
+          id: 'character:boy',
+          path: 'boy-sheet.svg',
+          type: 'spritesheet',
+          frames: { frameWidth: 32, frameHeight: 48, frameCount: 4 },
+          animations: {
+            idle: { frames: [0, 1], frameRate: 2, repeat: -1 },
+            'walk-left': { frames: [0, 1, 2, 3], frameRate: 8, repeat: -1 },
+          },
+          origin: { x: 0.5, y: 1 },
+        },
+      ],
+    } as unknown as AssetManifest;
+    const walkSpec: CharacterSpec = {
+      id: 'boy',
+      name: 'The Boy',
+      position: { x: 150, y: 140 },
+      scale: 1,
+      layer: 'characters',
+      animations: {
+        idle: { asset: 'character:boy', animation: 'idle' },
+        walk: { asset: 'character:boy', animation: 'walk-left' },
+      },
+    };
+    const { scene, sprites } = makeScene();
+    const input = { bindCharacter: vi.fn() };
+    const characters = createCharacters(
+      scene as unknown as Phaser.Scene,
+      [walkSpec],
+      walkManifest,
+      (id) => id,
+      input as unknown as InputLayer,
+    );
+    created.push(characters);
+    const play = sprites[0]!.play as ReturnType<typeof vi.fn>;
+    play.mockClear();
+    // When walk-left is requested, then an unknown name, an empty string and a wrong-case name follow
+    characters.play('boy', 'walk-left');
+    characters.play('boy', 'unknown' as BoyAnimation);
+    characters.play('boy', '' as BoyAnimation);
+    characters.play('boy', 'Walk-Left' as BoyAnimation);
+    // Then anims play was called exactly once in total, for walk-left
+    expect(play).toHaveBeenCalledTimes(1);
+    // And the current animation is still walk-left (the last key played on the sprite)
+    expect(play.mock.calls.at(-1)?.[0]).toBe('character:boy:walk-left');
   });
 });
 
