@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getCurrentRound } from '../src/api/client';
+import { ApiError, getCurrentRound } from '../src/api/client';
 import { roundFixture } from './fixtures/api';
 
 // Given fetch is stubbed (no server runs), getCurrentRound must parse a 200 round,
@@ -34,5 +34,27 @@ describe('getCurrentRound resolves the round or null', () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
 
     await expect(getCurrentRound()).resolves.toBeNull();
+  });
+});
+
+// Given fetch is stubbed, when getCurrentRound receives a non-404 failure, it must reject
+// with an ApiError whose status field equals the HTTP status of that failure.
+describe('getCurrentRound throws ApiError carrying the status', () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each([500, 403])('throws ApiError carrying the status for %i', async (status) => {
+    fetchMock.mockResolvedValue(new Response(null, { status }));
+
+    await expect(getCurrentRound()).rejects.toBeInstanceOf(ApiError);
+    await expect(getCurrentRound()).rejects.toMatchObject({ status });
   });
 });
