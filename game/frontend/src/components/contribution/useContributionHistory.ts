@@ -65,14 +65,18 @@ export function useContributionHistory(open: boolean, roundId: string | null) {
     });
   }, []);
 
+  // Restart a failed (or any) history load for the current round id.
+  const retry = useCallback(() => {
+    // Clear the guard so the effect re-issues the request for the same round.
+    requestedFor.current = null;
+    setState((s) => ({ ...s, status: 'loading' }));
+    setAttempt((n) => n + 1);
+  }, []);
+
   return {
     entries: state.entries,
     setEntries,
     historyStatus: state.status,
-    retry: () => {
-      // Clear the guard so the effect re-issues the request for the same round.
-      requestedFor.current = null;
-      setAttempt((n) => n + 1);
-    },
+    retry,
   };
 }
