@@ -1,0 +1,115 @@
+// Walk-cycle frames for the boy character. Moved out of ./boy so that file stays under the
+// line limit; boy.ts re-exports these names. This module imports nothing from ./boy: boy.ts
+// builds its sheet at load time, so an import back would be a cycle. The geometry constants
+// below mirror the ones in boy.ts and must be kept in step with them.
+
+import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
+
+const PORTRAIT_SIZE = 32;
+
+const OUTLINE = rampIndex('indigo', 0);
+
+// Leg swing in pixels for walk phases 0 and 2. Phases 1 and 3 are the passing poses.
+export const WALK_STRIDE = 2;
+
+// Pixels the body rises on walk phase 1.
+export const WALK_BOB = 1;
+
+// Leg and arm rows of the portrait-sized walk grid (0..31, so each index is a row of
+// boyPortraitGrid). The portrait art itself is a head, so these bands are the leg and
+// sleeve rows of the walk poses, painted with the sheet's moon trouser and hoodie sleeve.
+export const BOY_LEG_ROWS: number[] = [22, 23, 24, 25, 26, 27, 28];
+export const BOY_ARM_ROWS: number[] = [13, 14, 15, 16, 17, 18, 19];
+
+// Shared with boy.ts (same values).
+const LEFT_LEG_X = 10;
+const RIGHT_LEG_X = 17;
+const LEG_W = 5;
+const LEFT_ARM_X = 4;
+const RIGHT_ARM_X = 24;
+const ARM_W = 4;
+const TROUSER = rampIndex('moon', 1);
+
+// Walk-only.
+const SLEEVE = rampIndex('hoodie', 3);
+
+const LEG_CYCLE = [WALK_STRIDE, 0, -WALK_STRIDE, 0] as const;
+
+export function walkOffsets(phase: 0 | 1 | 2 | 3): {
+  legLeft: number;
+  legRight: number;
+  armLeft: number;
+  armRight: number;
+  bob: number;
+} {
+  const legLeft = LEG_CYCLE[phase];
+  return {
+    legLeft,
+    legRight: -legLeft,
+    armLeft: -legLeft,
+    armRight: legLeft,
+    bob: phase === 1 ? WALK_BOB : 0,
+  };
+}
+
+// Portrait-sized left-facing walk pose. Head and torso lift by bob; legs and arms stay on
+// their rows and swing in opposite directions.
+export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
+  const grid = createGrid(PORTRAIT_SIZE, PORTRAIT_SIZE, 0);
+  const o = walkOffsets(phase);
+  const bob = o.bob;
+
+  shadeRect(grid, 10, 1 - bob, 12, 8, 'parchment', 5, 3);
+  fillRect(grid, 10, 1 - bob, 12, 3, rampIndex('wood', 1));
+  fillRect(grid, 13, 5 - bob, 2, 2, OUTLINE);
+  fillRect(grid, 18, 5 - bob, 2, 2, OUTLINE);
+  outlineRect(grid, 10, 1 - bob, 12, 8, OUTLINE);
+
+  shadeRect(grid, 8, 9 - bob, 16, 13, 'hoodie', 3, 1);
+  fillRect(grid, 11, 9 - bob, 10, 2, rampIndex('hoodie', 4));
+  outlineRect(grid, 8, 9 - bob, 16, 13, OUTLINE);
+
+  for (const y of BOY_LEG_ROWS) {
+    fillRect(grid, LEFT_LEG_X + o.legLeft, y, LEG_W, 1, TROUSER);
+    fillRect(grid, RIGHT_LEG_X + o.legRight, y, LEG_W, 1, TROUSER);
+  }
+  outlineRect(grid, LEFT_LEG_X + o.legLeft, BOY_LEG_ROWS[0], LEG_W, BOY_LEG_ROWS.length, OUTLINE);
+  outlineRect(grid, RIGHT_LEG_X + o.legRight, BOY_LEG_ROWS[0], LEG_W, BOY_LEG_ROWS.length, OUTLINE);
+  fillRect(grid, LEFT_LEG_X + o.legLeft - 1, 29, LEG_W + 1, 2, rampIndex('wood', 1));
+  fillRect(grid, RIGHT_LEG_X + o.legRight - 1, 29, LEG_W + 1, 2, rampIndex('wood', 1));
+
+  for (const y of BOY_ARM_ROWS) {
+    fillRect(grid, LEFT_ARM_X + o.armLeft, y, ARM_W, 1, SLEEVE);
+    fillRect(grid, RIGHT_ARM_X + o.armRight, y, ARM_W, 1, SLEEVE);
+  }
+  outlineRect(grid, LEFT_ARM_X + o.armLeft, BOY_ARM_ROWS[0], ARM_W, BOY_ARM_ROWS.length, OUTLINE);
+  outlineRect(grid, RIGHT_ARM_X + o.armRight, BOY_ARM_ROWS[0], ARM_W, BOY_ARM_ROWS.length, OUTLINE);
+  const handY = BOY_ARM_ROWS[BOY_ARM_ROWS.length - 1] + 1;
+  fillRect(grid, LEFT_ARM_X + o.armLeft, handY, ARM_W, 2, rampIndex('parchment', 3));
+  fillRect(grid, RIGHT_ARM_X + o.armRight, handY, ARM_W, 2, rampIndex('parchment', 3));
+
+  return grid;
+}
+
+// Horizontal mirror. out[y][x] = grid[y][width - 1 - x]. The input grid is not mutated.
+export function mirrorGrid(grid: Grid): Grid {
+  const height = grid.length;
+  if (height === 0) return [];
+  const width = grid[0].length;
+  const out: Grid = new Array(height);
+  for (let y = 0; y < height; y++) {
+    const row = grid[y];
+    const mirrored: number[] = new Array(width);
+    for (let x = 0; x < width; x++) mirrored[x] = row[width - 1 - x];
+    out[y] = mirrored;
+  }
+  return out;
+}
+
+// Four left-facing walk poses, phases 0-3, and their horizontal mirrors as walk-right.
+const walkLeftFrames = ([0, 1, 2, 3] as const).map((phase) => walkLeftFrame(phase));
+
+export const BOY_WALK_FRAMES = {
+  'walk-left': walkLeftFrames,
+  'walk-right': walkLeftFrames.map(mirrorGrid),
+};
