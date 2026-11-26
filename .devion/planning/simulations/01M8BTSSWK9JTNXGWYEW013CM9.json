@@ -1,0 +1,368 @@
+{
+  "intent_id": "01M8BTSSWK9JTNXGWYEW013CM9",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BTV9V4QVEEBENADRZZKN40",
+      "kind": "intent",
+      "title": "SG-1.3 · Move world repo test fixtures to the worlds/<id>/rounds layout",
+      "body": "Context: SG-1.2 made world.Repo.CurrentRound read only <Root>/worlds/<id>/rounds, but the fixtures in backend/internal/world/ still write round.yaml under <Root>/rounds/. Desired behaviour: every round fixture in that package is written to <Root>/worlds/<id>/rounds/<dir>/round.yaml, no test in the package touches <Root>/rounds/, and the package's Go tests pass with those fixtures. Why: the tests must describe the layout the real writer uses.\n\n## Acceptance criteria\n- Every round fixture in backend/internal/world/ tests is written to <Root>/worlds/<id>/rounds/<dir>/round.yaml.\n- No test in backend/internal/world/ creates or reads a file under <Root>/rounds/.\n- The Go tests of the backend/internal/world package pass with the store-layout fixtures.\n\n\n## Scope\n- In scope: Round fixtures and round assertions in backend/internal/world/ tests\n- In scope: A shared helper that gives the round directory for a world\n- Out of scope: Changes to round.FileStore, contribution intake, the admin API or the frontend\n- Out of scope: Changes to the /api/v1 routes or the contribution file format\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n- Preserve: CurrentRound behaviour: highest number wins, ErrNotFound when missing\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Go tests for the backend and Vitest for the UI.\n- Pre-existing failures: none named by the intent; any failure outside backend/internal/world is out of scope.\n\n\n## Dependencies\n- SG-1.2 Make world.Repo.CurrentRound read only worlds/<id>/rounds (done)\n\n\n## Definition of done\n- Every round fixture in backend/internal/world/ tests writes under worlds/<id>/rounds\n- No test in backend/internal/world/ references <Root>/rounds/\n- go test ./internal/world/... passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "World repo tests write and read rounds only under worlds/<id>/rounds, the layout the round store writes.",
+      "description": "Context: SG-1.2 made world.Repo.CurrentRound read only <Root>/worlds/<id>/rounds, but the fixtures in backend/internal/world/ still write round.yaml under <Root>/rounds/. Desired behaviour: every round fixture in that package is written to <Root>/worlds/<id>/rounds/<dir>/round.yaml, no test in the package touches <Root>/rounds/, and the package's Go tests pass with those fixtures. Why: the tests must describe the layout the real writer uses.",
+      "acceptance_criteria": [
+        "Every round fixture in backend/internal/world/ tests is written to <Root>/worlds/<id>/rounds/<dir>/round.yaml.",
+        "No test in backend/internal/world/ creates or reads a file under <Root>/rounds/.",
+        "The Go tests of the backend/internal/world package pass with the store-layout fixtures."
+      ],
+      "scope": {
+        "in_scope": [
+          "Round fixtures and round assertions in backend/internal/world/ tests",
+          "A shared helper that gives the round directory for a world"
+        ],
+        "out_of_scope": [
+          "Changes to round.FileStore, contribution intake, the admin API or the frontend",
+          "Changes to the /api/v1 routes or the contribution file format"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format",
+          "CurrentRound behaviour: highest number wins, ErrNotFound when missing"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Go tests for the backend and Vitest for the UI.",
+        "Pre-existing failures: none named by the intent; any failure outside backend/internal/world is out of scope."
+      ],
+      "dependencies": [
+        "SG-1.2 Make world.Repo.CurrentRound read only worlds/<id>/rounds (done)"
+      ],
+      "definition_of_done": [
+        "Every round fixture in backend/internal/world/ tests writes under worlds/<id>/rounds",
+        "No test in backend/internal/world/ references <Root>/rounds/",
+        "go test ./internal/world/... passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-039.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BGXXSVNDYCBRHMZGP6XAHQ",
+      "links": [
+        "trace:01M8BGXXSVNDYCBRHMZGP6XAHQ",
+        "artifact:.ai-dlc/intent/INT-039.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-039.md",
+      "artifact_id": "INT-039"
+    },
+    {
+      "id": "01M8BTV9V4JS87M749GRWZ138R",
+      "kind": "requirement",
+      "title": "REQ-SG13-1 · Round fixtures in the world package tests use only the worlds/<id>/rounds layout",
+      "body": "Context: the world package tests write round.yaml under <Root>/rounds/, while the reader and the round store use worlds/<id>/rounds/. Desired behaviour: the fixture helper computes the store path through world.RoundsDir, every round fixture goes through that helper, and the package test run passes. Why: the fixtures should exercise the layout the product reads.\n\n## Acceptance criteria\n- Given a temp root, when a round fixture is written for world the-boys-room, then round.yaml exists at <Root>/worlds/the-boys-room/rounds/<dir>/round.yaml.\n- Given a temp root with fixtures written by the helper, when CurrentRound runs, then no file is created or read under <Root>/rounds/.\n- Given the world package test run, when go test ./internal/world/... executes, then every test passes.\n\n\n## Scope\n- In scope: world.RoundsDir helper\n- In scope: CurrentRound path join\n- In scope: Round fixtures in backend/internal/world/ tests\n- Out of scope: round.FileStore\n- Out of scope: Frontend code\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Go tests for the backend and Vitest for the UI.\n\n\n## Dependencies\n- INT-SG13\n\n\n## Definition of done\n- RoundsDir exists and CurrentRound uses it\n- Every round fixture uses the store-layout helper\n- go test ./internal/world/... passes and is recorded as evidence\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A single round fixture helper writes round.yaml under worlds/<id>/rounds and the package tests pass on it.",
+      "description": "Context: the world package tests write round.yaml under <Root>/rounds/, while the reader and the round store use worlds/<id>/rounds/. Desired behaviour: the fixture helper computes the store path through world.RoundsDir, every round fixture goes through that helper, and the package test run passes. Why: the fixtures should exercise the layout the product reads.",
+      "acceptance_criteria": [
+        "Given a temp root, when a round fixture is written for world the-boys-room, then round.yaml exists at <Root>/worlds/the-boys-room/rounds/<dir>/round.yaml.",
+        "Given a temp root with fixtures written by the helper, when CurrentRound runs, then no file is created or read under <Root>/rounds/.",
+        "Given the world package test run, when go test ./internal/world/... executes, then every test passes."
+      ],
+      "scope": {
+        "in_scope": [
+          "world.RoundsDir helper",
+          "CurrentRound path join",
+          "Round fixtures in backend/internal/world/ tests"
+        ],
+        "out_of_scope": [
+          "round.FileStore",
+          "Frontend code"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Go tests for the backend and Vitest for the UI."
+      ],
+      "dependencies": [
+        "INT-SG13"
+      ],
+      "definition_of_done": [
+        "RoundsDir exists and CurrentRound uses it",
+        "Every round fixture uses the store-layout helper",
+        "go test ./internal/world/... passes and is recorded as evidence",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-064.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BTV9V4QVEEBENADRZZKN40",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8BTV9V4QVEEBENADRZZKN40",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-064.md"
+      ],
+      "depends_on": [
+        "01M8BTV9V4QVEEBENADRZZKN40"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-064.md",
+      "artifact_id": "REQ-064"
+    },
+    {
+      "id": "01M8BTV9V4VXQWYSA8SSDQ6VA8",
+      "kind": "unit",
+      "title": "Act: world package exposes RoundsDir for the store round layout",
+      "body": "Acceptance criterion delivered: REQ-SG13-1 (fixtures and reader share one store layout). Why the current code does not meet it yet: the test fixtures build their own <Root>/rounds path, so nothing in the package names the store layout for a test to use. This unit adds the single product helper the fixtures will call, and the reader uses the same helper so the two cannot drift.\n\n## Acceptance criteria\n- RoundsDir(root, worldID) returns <root>/worlds/<worldID>/rounds.\n- RoundsDir rejects an unsafe world id.\n- CurrentRound reads round.yaml only from the RoundsDir result.\n\n\n## Scope\n- In scope: Exported RoundsDir helper\n- In scope: CurrentRound path join\n- Out of scope: Tests and fixtures (Verify unit)\n- Preserve: CurrentRound ErrNotFound behaviour\n- Preserve: Contribution file format\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Code path: `backend/internal/world/world.go`\n\n\n## Dependencies\n- REQ-SG13-1\n\n\n## Definition of done\n- RoundsDir is exported from backend/internal/world\n- CurrentRound uses RoundsDir and no other round path\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add world.RoundsDir and make CurrentRound build its round path through it.",
+      "description": "Acceptance criterion delivered: REQ-SG13-1 (fixtures and reader share one store layout). Why the current code does not meet it yet: the test fixtures build their own <Root>/rounds path, so nothing in the package names the store layout for a test to use. This unit adds the single product helper the fixtures will call, and the reader uses the same helper so the two cannot drift.",
+      "acceptance_criteria": [
+        "RoundsDir(root, worldID) returns <root>/worlds/<worldID>/rounds.",
+        "RoundsDir rejects an unsafe world id.",
+        "CurrentRound reads round.yaml only from the RoundsDir result."
+      ],
+      "scope": {
+        "in_scope": [
+          "Exported RoundsDir helper",
+          "CurrentRound path join"
+        ],
+        "out_of_scope": [
+          "Tests and fixtures (Verify unit)"
+        ],
+        "preserve": [
+          "CurrentRound ErrNotFound behaviour",
+          "Contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Code path: `backend/internal/world/world.go`"
+      ],
+      "dependencies": [
+        "REQ-SG13-1"
+      ],
+      "definition_of_done": [
+        "RoundsDir is exported from backend/internal/world",
+        "CurrentRound uses RoundsDir and no other round path",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-132.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BTV9V4JS87M749GRWZ138R",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BTV9V4JS87M749GRWZ138R",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-132.md"
+      ],
+      "depends_on": [
+        "01M8BTV9V4JS87M749GRWZ138R"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-132.md",
+      "artifact_id": "UNIT-132",
+      "steps": [
+        {
+          "file": "backend/internal/world/world.go",
+          "symbol": "new: world.RoundsDir",
+          "lines": "new",
+          "action": "Add exported func RoundsDir(root, worldID string) (string, error). Validate worldID with safepath.Segment, the same check the package applies to world ids; on error return it. Otherwise return filepath.Join(root, \"worlds\", worldID, \"rounds\").",
+          "code": "func RoundsDir(root, worldID string) (string, error) {\n\tif err := safepath.Segment(worldID); err != nil {\n\t\treturn \"\", err\n\t}\n\treturn filepath.Join(root, \"worlds\", worldID, \"rounds\"), nil\n}",
+          "expected": "RoundsDir(root, \"the-boys-room\") returns <root>/worlds/the-boys-room/rounds; an unsafe id returns an error."
+        },
+        {
+          "file": "backend/internal/world/world.go",
+          "symbol": "world.Repo.CurrentRound",
+          "lines": "after L84",
+          "action": "Replace the directory join that CurrentRound uses for the rounds folder with a call to RoundsDir(r.Root, worldID). Keep the directory-missing branch returning ErrNotFound, and keep the highest-number selection unchanged.",
+          "code": "before: dir := filepath.Join(r.Root, \"rounds\") -> after: dir, err := RoundsDir(r.Root, worldID); if err != nil { return Round{}, err }",
+          "expected": "CurrentRound reads round.yaml only under the RoundsDir result; a missing directory still returns ErrNotFound."
+        }
+      ]
+    },
+    {
+      "id": "01M8BTV9V41HCTK5D13M1QRYME",
+      "kind": "unit",
+      "title": "Verify: round fixtures and CurrentRound use only worlds/<id>/rounds",
+      "body": "Acceptance criterion delivered: REQ-SG13-1 (fixtures in the store layout, no top-level rounds folder, package tests pass). The Act unit adds RoundsDir; this unit writes the TDD tests: a fixture helper that uses RoundsDir, a test that CurrentRound reads the highest round under worlds/<id>/rounds, and a test that the top-level rounds folder is never created or read. Fixture data mirrors the world.Round struct in world.go (id, world, number, status, starts_at, ends_at); the fixture is not hard-coded beyond these fields.\n\n## Acceptance criteria\n- Given fixtures written by writeStoreRound with numbers 2 and 7, when CurrentRound runs, then it returns number 7 and no file exists under <Root>/rounds.\n- Given every existing round fixture in world_test.go, when the package tests run, then none writes under <Root>/rounds/.\n- Given go test ./internal/world/..., when it runs, then every test passes.\n\n\n## Scope\n- In scope: Round fixtures in backend/internal/world/world_test.go\n- In scope: New unit tests for the store-layout fixture\n- Out of scope: Product code beyond the Act unit\n- Out of scope: Frontend tests\n- Preserve: Existing test names that still describe behaviour\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Go tests for the backend and Vitest for the UI.\n- Filesystem use is limited to t.TempDir().\n- Code path: `backend/internal/world/world_test.go`\n\n\n## Dependencies\n- ACT-SG13-1\n\n\n## Definition of done\n- writeStoreRound is the only round fixture writer in world_test.go\n- TestCurrentRoundFixturesUseStoreLayout passes\n- go test ./internal/world/... passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests rewrite every round fixture to the store layout and assert that <Root>/rounds is never used.",
+      "description": "Acceptance criterion delivered: REQ-SG13-1 (fixtures in the store layout, no top-level rounds folder, package tests pass). The Act unit adds RoundsDir; this unit writes the TDD tests: a fixture helper that uses RoundsDir, a test that CurrentRound reads the highest round under worlds/<id>/rounds, and a test that the top-level rounds folder is never created or read. Fixture data mirrors the world.Round struct in world.go (id, world, number, status, starts_at, ends_at); the fixture is not hard-coded beyond these fields.",
+      "acceptance_criteria": [
+        "Given fixtures written by writeStoreRound with numbers 2 and 7, when CurrentRound runs, then it returns number 7 and no file exists under <Root>/rounds.",
+        "Given every existing round fixture in world_test.go, when the package tests run, then none writes under <Root>/rounds/.",
+        "Given go test ./internal/world/..., when it runs, then every test passes."
+      ],
+      "scope": {
+        "in_scope": [
+          "Round fixtures in backend/internal/world/world_test.go",
+          "New unit tests for the store-layout fixture"
+        ],
+        "out_of_scope": [
+          "Product code beyond the Act unit",
+          "Frontend tests"
+        ],
+        "preserve": [
+          "Existing test names that still describe behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Go tests for the backend and Vitest for the UI.",
+        "Filesystem use is limited to t.TempDir().",
+        "Code path: `backend/internal/world/world_test.go`"
+      ],
+      "dependencies": [
+        "ACT-SG13-1"
+      ],
+      "definition_of_done": [
+        "writeStoreRound is the only round fixture writer in world_test.go",
+        "TestCurrentRoundFixturesUseStoreLayout passes",
+        "go test ./internal/world/... passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-133.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BTV9V4VXQWYSA8SSDQ6VA8",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BTV9V4VXQWYSA8SSDQ6VA8",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-133.md"
+      ],
+      "depends_on": [
+        "01M8BTV9V4VXQWYSA8SSDQ6VA8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-133.md",
+      "artifact_id": "UNIT-133",
+      "steps": [
+        {
+          "file": "backend/internal/world/world_test.go",
+          "symbol": "new: writeStoreRound",
+          "lines": "new",
+          "action": "Add helper writeStoreRound(t *testing.T, root, worldID, dir string, r Round). Call RoundsDir(root, worldID), join dir, os.MkdirAll the result with 0o755, marshal r with yaml.Marshal and write round.yaml in that directory with os.WriteFile 0o644. Fail the test on any error.",
+          "code": "func writeStoreRound(t *testing.T, root, worldID, dir string, r Round) {\n\tt.Helper()\n\tbase, err := RoundsDir(root, worldID)\n\tif err != nil { t.Fatal(err) }\n\td := filepath.Join(base, dir)\n\tif err := os.MkdirAll(d, 0o755); err != nil { t.Fatal(err) }\n\tb, err := yaml.Marshal(r)\n\tif err != nil { t.Fatal(err) }\n\tif err := os.WriteFile(filepath.Join(d, \"round.yaml\"), b, 0o644); err != nil { t.Fatal(err) }\n}",
+          "command": "go test ./internal/world/ -run TestCurrentRoundFixturesUseStoreLayout -v",
+          "expected": "The helper creates <root>/worlds/<worldID>/rounds/<dir>/round.yaml from a Round value."
+        },
+        {
+          "file": "backend/internal/world/world_test.go",
+          "symbol": "new: TestCurrentRoundFixturesUseStoreLayout",
+          "lines": "new",
+          "action": "Create root with t.TempDir. Call writeStoreRound for world the-boys-room with dir r2 (Round number 2) and dir r7 (Round number 7, id ROUND-0000007). Call (Repo{Root: root}).CurrentRound(\"the-boys-room\"). Assert the returned number is 7 and the id is ROUND-0000007. Then os.Stat(filepath.Join(root, \"rounds\")) must return an error satisfying os.IsNotExist.",
+          "command": "go test ./internal/world/ -run TestCurrentRoundFixturesUseStoreLayout -v",
+          "expected": "PASS: the test returns number 7 and the top-level rounds folder does not exist."
+        },
+        {
+          "file": "backend/internal/world/world_test.go",
+          "symbol": "all existing round fixture writers and assertions in world_test.go",
+          "lines": "in-place: every write or read of <root>/rounds/<dir>/round.yaml",
+          "action": "Replace each fixture write that targets <Root>/rounds/<dir>/round.yaml with writeStoreRound. Remove or rewrite any assertion or helper that reads from the top-level rounds folder so that it reads from RoundsDir. Keep each test's expected values unchanged.",
+          "code": "before: os.MkdirAll(filepath.Join(root, \"rounds\", dir), 0o755) + write round.yaml -> after: writeStoreRound(t, root, worldID, dir, round)",
+          "command": "go test ./internal/world/ -run TestCurrentRoundFixturesUseStoreLayout -v",
+          "expected": "No test in world_test.go creates or reads a file under <Root>/rounds/."
+        },
+        {
+          "file": "backend/internal/world/world_test.go",
+          "symbol": "package tests of backend/internal/world",
+          "lines": "new",
+          "action": "Run the package test suite and confirm every test passes. Failures are in scope only when they come from round fixtures in this package.",
+          "command": "go test ./internal/world/... -count=1 -v",
+          "expected": "Output ends with PASS for ./internal/world and no FAIL lines."
+        }
+      ]
+    },
+    {
+      "id": "01M8BTV9V4Y3E9SN1MJ7D8QVJ1",
+      "kind": "evidence",
+      "title": "Evidence: go test ./internal/world passes with store-layout fixtures",
+      "body": "Devion collects this evidence from the Verify unit's test results (VER-SG13-1). It proves criterion 3 of the sub-goal: the Go tests of backend/internal/world pass with store-layout fixtures.\n\n## Acceptance criteria\n- Given the Verify unit ran go test ./internal/world/... -count=1, when the result is recorded, then it shows PASS for every test.\n- Given the recorded run, when it is checked, then it includes TestCurrentRoundFixturesUseStoreLayout.\n\n\n## Scope\n- In scope: Test result of the world package\n- Out of scope: Any other package\n- Preserve: Test output as produced\n\n\n## Technical constraints\n- Unit tests only: Go tests for the backend and Vitest for the UI.\n\n\n## Dependencies\n- VER-SG13-1\n\n\n## Definition of done\n- Evidence records the passing go test run of ./internal/world/...\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the passing unit test run that shows the world package uses only the store layout.",
+      "description": "Devion collects this evidence from the Verify unit's test results (VER-SG13-1). It proves criterion 3 of the sub-goal: the Go tests of backend/internal/world pass with store-layout fixtures.",
+      "acceptance_criteria": [
+        "Given the Verify unit ran go test ./internal/world/... -count=1, when the result is recorded, then it shows PASS for every test.",
+        "Given the recorded run, when it is checked, then it includes TestCurrentRoundFixturesUseStoreLayout."
+      ],
+      "scope": {
+        "in_scope": [
+          "Test result of the world package"
+        ],
+        "out_of_scope": [
+          "Any other package"
+        ],
+        "preserve": [
+          "Test output as produced"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Go tests for the backend and Vitest for the UI."
+      ],
+      "dependencies": [
+        "VER-SG13-1"
+      ],
+      "definition_of_done": [
+        "Evidence records the passing go test run of ./internal/world/...",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-040.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BTV9V41HCTK5D13M1QRYME",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BTV9V41HCTK5D13M1QRYME",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-040.md"
+      ],
+      "depends_on": [
+        "01M8BTV9V41HCTK5D13M1QRYME"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-040.md",
+      "artifact_id": "EVD-040"
+    }
+  ],
+  "created_at": "2026-11-26T11:46:26.316901+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
