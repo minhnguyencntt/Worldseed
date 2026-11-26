@@ -1,0 +1,469 @@
+{
+  "intent_id": "01M8CMYA0MRCKVR8HCPAC6RN8K",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8CN0R3RF1F1CVFARTM6BV3S",
+      "kind": "intent",
+      "title": "SG-2.2: Boy animations in manifest.json with distinct-frame tests",
+      "body": "Context: the generator emits boy animations as objects while manifest.json holds bare lists, so the regression tests fail and the animation typing does not compile. Desired result: the committed manifest lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12], mergeManifest keeps the animations field, and a unit test asserts frame distinctness. Why: SG-2.3 registers these clips in the scene.\n\n## Acceptance criteria\n- The boy sheet manifest entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12] as bare frame lists.\n- mergeManifest keeps the animations field of the entry it merges.\n- A unit test over manifest.json and the boy sheet grids asserts that every animation's frames are pairwise distinct.\n\n\n## Scope\n- In scope: Boy sheet animation clip shape in the art generator and committed manifest\n- In scope: mergeManifest animations handling\n- In scope: Unit tests for the boy animation frames and the two regression tests\n- Out of scope: Scene registration and idle looping (SG-2.3)\n- Out of scope: Walk, interact and facing behaviour\n- Out of scope: Frame art changes\n- Preserve: Pixel-art style and palette ramps\n- Preserve: Existing scene layout\n- Preserve: Schema accepts bare frame lists (SG-2.1)\n\n\n## Technical constraints\n- Unit tests only; no e2e, browser or live checks\n- Frames come from the art pipeline and are listed in the asset manifest\n- Known pre-existing failures outside this intent: none named\n\n\n## Definition of done\n- Unit tests asserting the four boy animation lists and mergeManifest animations handling pass\n- The boy sheet manifest entry matches the generator output\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy sheet manifest entry lists its four animations as frame lists, and tests prove each animation's frames are pairwise distinct.",
+      "description": "Context: the generator emits boy animations as objects while manifest.json holds bare lists, so the regression tests fail and the animation typing does not compile. Desired result: the committed manifest lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12], mergeManifest keeps the animations field, and a unit test asserts frame distinctness. Why: SG-2.3 registers these clips in the scene.",
+      "acceptance_criteria": [
+        "The boy sheet manifest entry lists walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12] as bare frame lists.",
+        "mergeManifest keeps the animations field of the entry it merges.",
+        "A unit test over manifest.json and the boy sheet grids asserts that every animation's frames are pairwise distinct."
+      ],
+      "scope": {
+        "in_scope": [
+          "Boy sheet animation clip shape in the art generator and committed manifest",
+          "mergeManifest animations handling",
+          "Unit tests for the boy animation frames and the two regression tests"
+        ],
+        "out_of_scope": [
+          "Scene registration and idle looping (SG-2.3)",
+          "Walk, interact and facing behaviour",
+          "Frame art changes"
+        ],
+        "preserve": [
+          "Pixel-art style and palette ramps",
+          "Existing scene layout",
+          "Schema accepts bare frame lists (SG-2.1)"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no e2e, browser or live checks",
+        "Frames come from the art pipeline and are listed in the asset manifest",
+        "Known pre-existing failures outside this intent: none named"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests asserting the four boy animation lists and mergeManifest animations handling pass",
+        "The boy sheet manifest entry matches the generator output",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-092.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CBPP0P57K2HQ5GQCARZSDZ",
+      "links": [
+        "trace:01M8CBPP0P57K2HQ5GQCARZSDZ",
+        "artifact:.ai-dlc/intent/INT-092.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-092.md",
+      "artifact_id": "INT-092"
+    },
+    {
+      "id": "01M8CN0R3RJ882SAR9QCHNY4RD",
+      "kind": "requirement",
+      "title": "Boy sheet manifest lists animations as distinct frame lists",
+      "body": "Context: the generator emits {frames, frameRate, repeat} objects but manifest.json holds bare lists, so tests boyManifestFile and sceneArtSources fail. Desired result: one clip shape (bare lists, which the schema accepts), the four lists as specified, and a distinct-frame test over manifest.json and the boy sheet grid.\n\n## Acceptance criteria\n- Running the boy sheet generator output and the committed manifest entry give the same animations: bare lists [6,7,8,9], [2,3,4,5], [0,1], [10,11,12].\n- The distinct-frame unit test passes for every animation of character:boy-sheet.\n\n\n## Definition of done\n- The generator output and the committed boy-sheet manifest entry are the same four bare lists\n- The distinct-frame unit test passes for every boy animation\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The generator and committed manifest agree on bare frame lists, and a unit test proves the frames are distinct.",
+      "description": "Context: the generator emits {frames, frameRate, repeat} objects but manifest.json holds bare lists, so tests boyManifestFile and sceneArtSources fail. Desired result: one clip shape (bare lists, which the schema accepts), the four lists as specified, and a distinct-frame test over manifest.json and the boy sheet grid.",
+      "acceptance_criteria": [
+        "Running the boy sheet generator output and the committed manifest entry give the same animations: bare lists [6,7,8,9], [2,3,4,5], [0,1], [10,11,12].",
+        "The distinct-frame unit test passes for every animation of character:boy-sheet."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The generator output and the committed boy-sheet manifest entry are the same four bare lists",
+        "The distinct-frame unit test passes for every boy animation",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-156.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CN0R3RF1F1CVFARTM6BV3S",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8CN0R3RF1F1CVFARTM6BV3S",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-156.md"
+      ],
+      "depends_on": [
+        "01M8CN0R3RF1F1CVFARTM6BV3S"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-156.md",
+      "artifact_id": "REQ-156"
+    },
+    {
+      "id": "01M8CN0R3R6R7EVTN7G4AFP7X9",
+      "kind": "requirement",
+      "title": "mergeManifest keeps the animations field and typing compiles",
+      "body": "Context: mergeManifestAnimations.test.ts fails typecheck (TS2322) because BOY_ANIMATIONS is typed Record<string, number[]> while the schema expects its animation type. Desired result: mergeManifest carries the incoming animations onto the merged entry, and the test types BOY_ANIMATIONS as the schema type.\n\n## Acceptance criteria\n- After mergeManifest, the merged boy entry's animations equal the incoming animations.\n- mergeManifestAnimations.test.ts declares BOY_ANIMATIONS with the schema's animation type so tsc reports no error in that file.\n\n\n## Definition of done\n- mergeManifest keeps the incoming animations on the merged boy entry\n- mergeManifestAnimations.test.ts type-checks against the schema type\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Merging a boy entry keeps its animations, and the merge test compiles against the schema type.",
+      "description": "Context: mergeManifestAnimations.test.ts fails typecheck (TS2322) because BOY_ANIMATIONS is typed Record<string, number[]> while the schema expects its animation type. Desired result: mergeManifest carries the incoming animations onto the merged entry, and the test types BOY_ANIMATIONS as the schema type.",
+      "acceptance_criteria": [
+        "After mergeManifest, the merged boy entry's animations equal the incoming animations.",
+        "mergeManifestAnimations.test.ts declares BOY_ANIMATIONS with the schema's animation type so tsc reports no error in that file."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "mergeManifest keeps the incoming animations on the merged boy entry",
+        "mergeManifestAnimations.test.ts type-checks against the schema type",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-157.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CN0R3RF1F1CVFARTM6BV3S",
+      "matched_feature_id": "01M8CKTPCZMMDGKN042TDEYG2H",
+      "links": [
+        "parent:01M8CN0R3RF1F1CVFARTM6BV3S",
+        "trace:01M8CKTPCZMMDGKN042TDEYG2H",
+        "artifact:.ai-dlc/requirements/REQ-157.md"
+      ],
+      "depends_on": [
+        "01M8CN0R3RF1F1CVFARTM6BV3S"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-157.md",
+      "artifact_id": "REQ-157"
+    },
+    {
+      "id": "01M8CN0R3RD7X458GJHSN2WDAE",
+      "kind": "unit",
+      "title": "Act: emit boy clips as bare frame lists",
+      "body": "Delivers the first requirement: the generator currently emits clip objects, so the regression tests fail. Switch the emitted clips to bare frame lists, which animationSchema already accepts, and update the committed boy-sheet entry to the same lists.\n\n## Acceptance criteria\n- BOY_SHEET_SOURCE emits walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12] as bare lists.\n- The committed character:boy-sheet entry in manifest.json has the same four bare lists and no other field changed.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/art/boy.ts`\n- Code path: `game/public/assets/worlds/the-boys-room/manifest.json`\n\n\n## Definition of done\n- boy.ts emits bare frame lists for all four clips\n- manifest.json character:boy-sheet animations field equals the four bare lists\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Change the boy sheet generator to emit bare frame lists and set the committed manifest entry to match.",
+      "description": "Delivers the first requirement: the generator currently emits clip objects, so the regression tests fail. Switch the emitted clips to bare frame lists, which animationSchema already accepts, and update the committed boy-sheet entry to the same lists.",
+      "acceptance_criteria": [
+        "BOY_SHEET_SOURCE emits walk-left [6,7,8,9], walk-right [2,3,4,5], idle [0,1] and interact [10,11,12] as bare lists.",
+        "The committed character:boy-sheet entry in manifest.json has the same four bare lists and no other field changed."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/art/boy.ts`",
+        "Code path: `game/public/assets/worlds/the-boys-room/manifest.json`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boy.ts emits bare frame lists for all four clips",
+        "manifest.json character:boy-sheet animations field equals the four bare lists",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-315.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CN0R3RJ882SAR9QCHNY4RD",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8CN0R3RJ882SAR9QCHNY4RD",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-315.md"
+      ],
+      "depends_on": [
+        "01M8CN0R3RJ882SAR9QCHNY4RD"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-315.md",
+      "artifact_id": "UNIT-315",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "BOY_SHEET_SOURCE",
+          "lines": "locate by symbol",
+          "action": "Where the sheet's animation clips are emitted, emit each clip as its bare frame list. Remove the frameRate and repeat keys from the emitted clips. Keep the frame indices of walk-left, walk-right, idle and interact unchanged.",
+          "code": "before: \"walk-left\": { frames: [6, 7, 8, 9], frameRate: 8, repeat: -1 }\nafter: \"walk-left\": [6, 7, 8, 9]",
+          "expected": "BOY_SHEET_SOURCE animations are the four bare lists [6,7,8,9], [2,3,4,5], [0,1], [10,11,12]."
+        },
+        {
+          "file": "game/public/assets/worlds/the-boys-room/manifest.json",
+          "symbol": "character:boy-sheet entry animations",
+          "lines": "locate by symbol",
+          "action": "Set the animations field of the character:boy-sheet entry to the four bare lists. Change no other field of the entry or the file.",
+          "code": "\"animations\": { \"walk-left\": [6, 7, 8, 9], \"walk-right\": [2, 3, 4, 5], \"idle\": [0, 1], \"interact\": [10, 11, 12] }",
+          "expected": "The committed entry's animations equal the generator output, so boyManifestFile and sceneArtSources can match it."
+        }
+      ]
+    },
+    {
+      "id": "01M8CN0R3RJATADNJKRFHEMN45",
+      "kind": "unit",
+      "title": "Act: mergeManifest carries the animations field",
+      "body": "Delivers the second requirement: mergeManifest must not drop the animations field when it merges a boy entry. Set the merged animations from the incoming entry and type the field the same way as the schema.\n\n## Acceptance criteria\n- mergeManifest's merged entry takes animations from the incoming entry, and falls back to the existing entry only when the incoming entry has none.\n- ManifestEntry types animations with the same type the manifest schema uses.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/lib/generateAssets.ts`\n\n\n## Definition of done\n- mergeManifest sets animations from the incoming entry, falling back to the existing entry only when incoming has none\n- The ManifestEntry animations field uses the schema type\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make mergeManifest copy the incoming animations onto the merged entry and type the entry field.",
+      "description": "Delivers the second requirement: mergeManifest must not drop the animations field when it merges a boy entry. Set the merged animations from the incoming entry and type the field the same way as the schema.",
+      "acceptance_criteria": [
+        "mergeManifest's merged entry takes animations from the incoming entry, and falls back to the existing entry only when the incoming entry has none.",
+        "ManifestEntry types animations with the same type the manifest schema uses."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/lib/generateAssets.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "mergeManifest sets animations from the incoming entry, falling back to the existing entry only when incoming has none",
+        "The ManifestEntry animations field uses the schema type",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-316.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CN0R3R6R7EVTN7G4AFP7X9",
+      "matched_feature_id": "01M8BYP53K83WBK5R0W6EPGCX5",
+      "links": [
+        "parent:01M8CN0R3R6R7EVTN7G4AFP7X9",
+        "trace:01M8BYP53K83WBK5R0W6EPGCX5",
+        "artifact:.ai-dlc/units/UNIT-316.md"
+      ],
+      "depends_on": [
+        "01M8CN0R3R6R7EVTN7G4AFP7X9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-316.md",
+      "artifact_id": "UNIT-316",
+      "steps": [
+        {
+          "file": "game/frontend/src/lib/generateAssets.ts",
+          "symbol": "mergeManifest()",
+          "lines": "locate by symbol",
+          "action": "Where the merged entry is built, set animations explicitly after the spreads so the incoming value wins and the existing value is kept only when the incoming entry has none.",
+          "code": "before: merged = { ...existing, ...incoming }\nafter: merged = { ...existing, ...incoming, animations: incoming.animations ?? existing.animations }",
+          "expected": "A merged boy entry carries the incoming animations, and an existing entry's animations survive a merge with no incoming animations."
+        },
+        {
+          "file": "game/frontend/src/lib/generateAssets.ts",
+          "symbol": "ManifestEntry",
+          "lines": "locate by symbol",
+          "action": "Add an optional animations field typed with the manifest schema's animation type, imported from the module that defines AssetEntry.",
+          "code": "animations?: AssetEntry['animations']",
+          "expected": "ManifestEntry accepts the boy animations without a type error."
+        }
+      ]
+    },
+    {
+      "id": "01M8CN0R3RA99P8NZHNB6N9DDV",
+      "kind": "unit",
+      "title": "Verify: boy animation frames are distinct and match the manifest",
+      "body": "Proves the Act: a new test asserts pairwise-distinct frames over manifest.json and the boy sheet grid, and the two existing regression tests pass unchanged.\n\n## Acceptance criteria\n- Every animation of character:boy-sheet has pairwise distinct frame indices inside the sheet grid.\n- The boy sheet grid cells used by each animation are pairwise distinct.\n- The existing boyManifestFile and sceneArtSources tests pass without changing their expectations.\n\n\n## Technical constraints\n- New file: `game/frontend/tests/boyAnimationFrames.test.ts`\n\n\n## Definition of done\n- boyAnimationFrames.test.ts passes both tests\n- The boyManifestFile and sceneArtSources tests pass unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the boy animations are distinct and that the generator matches the committed manifest.",
+      "description": "Proves the Act: a new test asserts pairwise-distinct frames over manifest.json and the boy sheet grid, and the two existing regression tests pass unchanged.",
+      "acceptance_criteria": [
+        "Every animation of character:boy-sheet has pairwise distinct frame indices inside the sheet grid.",
+        "The boy sheet grid cells used by each animation are pairwise distinct.",
+        "The existing boyManifestFile and sceneArtSources tests pass without changing their expectations."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/tests/boyAnimationFrames.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyAnimationFrames.test.ts passes both tests",
+        "The boyManifestFile and sceneArtSources tests pass unchanged",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-317.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CN0R3RD7X458GJHSN2WDAE",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CN0R3RD7X458GJHSN2WDAE",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-317.md"
+      ],
+      "depends_on": [
+        "01M8CN0R3RD7X458GJHSN2WDAE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-317.md",
+      "artifact_id": "UNIT-317",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyAnimationFrames.test.ts",
+          "symbol": "new: boyAnimationFrames tests",
+          "lines": "new",
+          "action": "Create a test file. Import the manifest JSON from game/public/assets/worlds/the-boys-room/manifest.json (no fs read) and BOY_SHEET_SOURCE from game/frontend/src/art/boy.ts. Add test 'every boy animation has pairwise distinct frames': find the character:boy-sheet entry, and for each animation list assert new Set(frames).size === frames.length and every index is in 0..frameCount-1. Add test 'boy sheet grid cells per animation are pairwise distinct': for each animation, take the grid cell each frame index produces from BOY_SHEET_SOURCE and assert the serialized cells are pairwise different.",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/boyAnimationFrames.test.ts",
+          "expected": "Both tests pass."
+        },
+        {
+          "file": "game/frontend/tests/boyManifestFile.test.ts",
+          "symbol": "boyManifestFile test 'commits the generated entry for character:boy-sheet unchanged'",
+          "lines": "locate by symbol",
+          "action": "Do not change this test. Run it; it must pass against the Act output.",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/boyManifestFile.test.ts",
+          "expected": "The test 'commits the generated entry for character:boy-sheet unchanged' passes."
+        },
+        {
+          "file": "game/frontend/tests/sceneArtSources.test.ts",
+          "symbol": "sceneArtSources test 'matches each generated entry exactly by id'",
+          "lines": "locate by symbol",
+          "action": "Do not change this test. Run it; it must pass against the Act output.",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/sceneArtSources.test.ts",
+          "expected": "The test 'matches each generated entry exactly by id' passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8CN0R3RW5GSCY0S0FZTD78V",
+      "kind": "unit",
+      "title": "Verify: mergeManifest keeps animations and the test compiles",
+      "body": "Proves the second Act: the merge test covers the animations field, and the fixture is typed with the schema's animation type so the TS2322 error disappears.\n\n## Acceptance criteria\n- A merged boy entry's animations equal the incoming BOY_ANIMATIONS.\n- BOY_ANIMATIONS is declared with the schema's animation type and the test file has no assignability error.\n\n\n## Technical constraints\n- Code path: `game/frontend/tests/mergeManifestAnimations.test.ts`\n\n\n## Definition of done\n- mergeManifestAnimations.test.ts passes both cases\n- BOY_ANIMATIONS is declared with the schema's animation type\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "A unit test proves the merge keeps the animations field and that the test types BOY_ANIMATIONS against the schema.",
+      "description": "Proves the second Act: the merge test covers the animations field, and the fixture is typed with the schema's animation type so the TS2322 error disappears.",
+      "acceptance_criteria": [
+        "A merged boy entry's animations equal the incoming BOY_ANIMATIONS.",
+        "BOY_ANIMATIONS is declared with the schema's animation type and the test file has no assignability error."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/tests/mergeManifestAnimations.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "mergeManifestAnimations.test.ts passes both cases",
+        "BOY_ANIMATIONS is declared with the schema's animation type",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-318.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CN0R3RJATADNJKRFHEMN45",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CN0R3RJATADNJKRFHEMN45",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-318.md"
+      ],
+      "depends_on": [
+        "01M8CN0R3RJATADNJKRFHEMN45"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-318.md",
+      "artifact_id": "UNIT-318",
+      "steps": [
+        {
+          "file": "game/frontend/tests/mergeManifestAnimations.test.ts",
+          "symbol": "BOY_ANIMATIONS",
+          "lines": "locate by symbol",
+          "action": "Change the declared type from Record<string, number[]> to the schema's animation type, imported as NonNullable<AssetEntry['animations']> from the module the test already imports the manifest types from.",
+          "code": "before: const BOY_ANIMATIONS: Record<string, number[]> = {...}\nafter: const BOY_ANIMATIONS: NonNullable<AssetEntry['animations']> = {...}",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/mergeManifestAnimations.test.ts",
+          "expected": "The declaration type-checks against the schema and the values stay [6,7,8,9], [2,3,4,5], [0,1], [10,11,12]."
+        },
+        {
+          "file": "game/frontend/tests/mergeManifestAnimations.test.ts",
+          "symbol": "new: test 'keeps the animations field on merge'",
+          "lines": "new",
+          "action": "Add a test that calls mergeManifest with an existing boy entry without animations and an incoming entry with BOY_ANIMATIONS, then asserts the merged animations toEqual BOY_ANIMATIONS. Add a second case where the incoming entry has no animations and the existing animations survive.",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/mergeManifestAnimations.test.ts",
+          "expected": "Both cases pass and the merged animations equal the expected lists."
+        }
+      ]
+    },
+    {
+      "id": "01M8CN0R3R1KSPT70CG7S0NYP9",
+      "kind": "evidence",
+      "title": "Evidence: SG-2.2 boy animation manifest and distinct frames",
+      "body": "Devion collects the results of the Verify units. Nothing runs here. The evidence records the boy manifest shape, the merge fix, and the distinct-frame test.\n\n## Acceptance criteria\n- The distinct-frame test and the two regression tests report pass for character:boy-sheet.\n- The merge test reports pass and BOY_ANIMATIONS type-checks against the schema.\n\n\n## Definition of done\n- Evidence lists each Verify unit's test results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the unit test results that show the boy manifest animations and distinct-frame checks pass.",
+      "description": "Devion collects the results of the Verify units. Nothing runs here. The evidence records the boy manifest shape, the merge fix, and the distinct-frame test.",
+      "acceptance_criteria": [
+        "The distinct-frame test and the two regression tests report pass for character:boy-sheet.",
+        "The merge test reports pass and BOY_ANIMATIONS type-checks against the schema."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence lists each Verify unit's test results.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-093.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CN0R3RA99P8NZHNB6N9DDV",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8CN0R3RA99P8NZHNB6N9DDV",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-093.md"
+      ],
+      "depends_on": [
+        "01M8CN0R3RA99P8NZHNB6N9DDV",
+        "01M8CN0R3RW5GSCY0S0FZTD78V"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-093.md",
+      "artifact_id": "EVD-093"
+    }
+  ],
+  "created_at": "2026-11-26T19:23:47.771492+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
