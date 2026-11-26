@@ -1,0 +1,545 @@
+{
+  "intent_id": "01M8BKZXW4NGW3F3QCX4B5C3M8",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BM2P8VCV2B8WHTYY2166CT",
+      "kind": "intent",
+      "title": "SG-2 · Add story panel placement and bottom-sheet collapse",
+      "body": "Context: the story panel must stop covering the room. storyPanelPlacement, the bottom-sheet heights and the sheet toggle exist from SG-2.1 and SG-2.2, and GameLayout is wired to placement from SG-2.3. Desired behaviour: the five Done-when criteria hold and each has a passing unit test. The docked panel width is capped so it stays clear of the room centre at 1280x800, and the sheet heights come from the placement result. Why: the last check found no passing unit test for criteria 1 to 5 and no rectangle test for criterion 2.\n\n## Acceptance criteria\n- storyPanelPlacement returns a docked placement at viewport widths of 640px and above, and a bottom-sheet placement at widths below 640px, as checked by a unit test at 639, 640, 1280 and 375\n- At 1280x800 the docked story panel rectangle does not intersect the room centre rectangle (the middle 50% of canvas width and height), as checked by a rectangle unit test that uses STORY_PANEL_DOCKED_WIDTH_PX\n- At 375x812 the bottom-sheet placement has a collapsed height of 56px and an expanded height no greater than 365px, as checked by a unit test on the placement result\n- The bottom sheet has a toggle that switches its state between collapsed and expanded, and aria-expanded reports true then false on each press, as checked by a component unit test\n- storyPanelPlacement reads only its width and height arguments and touches no DOM or store, as checked by a unit test that stubs document, window and the stores\n\n\n## Scope\n- In scope: storyPanelPlacement placement rule and its bottom-sheet heights\n- In scope: Docked width of the story panel at 1280x800\n- In scope: Sheet toggle behaviour in StoryPanel\n- In scope: Unit tests for all five criteria\n- Out of scope: Game rules in game/src\n- Out of scope: Backend and save format\n- Out of scope: Fonts, frame art and theme token values\n- Out of scope: Header and contrast work\n- Preserve: Docked and bottom-sheet placement behaviour from SG-2.1 and SG-2.3\n- Preserve: The aria-expanded toggle from SG-2.2\n\n\n## Technical constraints\n- On desktop the story panel is docked below or beside the room and never covers its centre\n- Under 640px wide the story panel becomes a bottom sheet the player can collapse\n- The game canvas fills the space between header and story panel with no empty bands at 1280x800 and 375x812\n- Keep React overlays, Phaser and Zustand\n- Tests are unit tests only; layout is checked in code\n- Known pre-existing failures: none named in this intent\n\n\n## Dependencies\n- SG-2.1 storyPanelPlacement and sheet heights\n- SG-2.2 StoryPanel collapsible bottom sheet\n- SG-2.3 GameLayout placement wiring\n\n\n## Definition of done\n- All five criteria have a passing unit test\n- The docked panel width is capped at 320px at 1280x800\n- Sheet heights come from storyPanelPlacement\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Story panel docks beside the room on desktop and becomes a collapsible bottom sheet below 640px, with unit tests for each rule.",
+      "description": "Context: the story panel must stop covering the room. storyPanelPlacement, the bottom-sheet heights and the sheet toggle exist from SG-2.1 and SG-2.2, and GameLayout is wired to placement from SG-2.3. Desired behaviour: the five Done-when criteria hold and each has a passing unit test. The docked panel width is capped so it stays clear of the room centre at 1280x800, and the sheet heights come from the placement result. Why: the last check found no passing unit test for criteria 1 to 5 and no rectangle test for criterion 2.",
+      "acceptance_criteria": [
+        "storyPanelPlacement returns a docked placement at viewport widths of 640px and above, and a bottom-sheet placement at widths below 640px, as checked by a unit test at 639, 640, 1280 and 375",
+        "At 1280x800 the docked story panel rectangle does not intersect the room centre rectangle (the middle 50% of canvas width and height), as checked by a rectangle unit test that uses STORY_PANEL_DOCKED_WIDTH_PX",
+        "At 375x812 the bottom-sheet placement has a collapsed height of 56px and an expanded height no greater than 365px, as checked by a unit test on the placement result",
+        "The bottom sheet has a toggle that switches its state between collapsed and expanded, and aria-expanded reports true then false on each press, as checked by a component unit test",
+        "storyPanelPlacement reads only its width and height arguments and touches no DOM or store, as checked by a unit test that stubs document, window and the stores"
+      ],
+      "scope": {
+        "in_scope": [
+          "storyPanelPlacement placement rule and its bottom-sheet heights",
+          "Docked width of the story panel at 1280x800",
+          "Sheet toggle behaviour in StoryPanel",
+          "Unit tests for all five criteria"
+        ],
+        "out_of_scope": [
+          "Game rules in game/src",
+          "Backend and save format",
+          "Fonts, frame art and theme token values",
+          "Header and contrast work"
+        ],
+        "preserve": [
+          "Docked and bottom-sheet placement behaviour from SG-2.1 and SG-2.3",
+          "The aria-expanded toggle from SG-2.2"
+        ]
+      },
+      "technical_constraints": [
+        "On desktop the story panel is docked below or beside the room and never covers its centre",
+        "Under 640px wide the story panel becomes a bottom sheet the player can collapse",
+        "The game canvas fills the space between header and story panel with no empty bands at 1280x800 and 375x812",
+        "Keep React overlays, Phaser and Zustand",
+        "Tests are unit tests only; layout is checked in code",
+        "Known pre-existing failures: none named in this intent"
+      ],
+      "dependencies": [
+        "SG-2.1 storyPanelPlacement and sheet heights",
+        "SG-2.2 StoryPanel collapsible bottom sheet",
+        "SG-2.3 GameLayout placement wiring"
+      ],
+      "definition_of_done": [
+        "All five criteria have a passing unit test",
+        "The docked panel width is capped at 320px at 1280x800",
+        "Sheet heights come from storyPanelPlacement",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-016.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-016.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-016.md",
+      "artifact_id": "INT-016"
+    },
+    {
+      "id": "01M8BM2P8VM5G37H2HE5WGTWEB",
+      "kind": "requirement",
+      "title": "REQ-SG2-3 · At 1280x800 the docked story panel does not intersect the room centre rectangle",
+      "body": "Context: the docked panel width is not capped, so at 1280x800 it may overlap the room centre. Desired behaviour: the docked panel is at most 320px wide and its rectangle does not intersect the centre rectangle, which is the middle 50% of the canvas width and height. Why: criterion 2 has no test that computes rectangles.\n\n## Acceptance criteria\n- At 1280x800 the docked story panel rectangle and the centre rectangle (middle 50% of canvas width and height) do not overlap, with edge contact counted as no overlap\n- The docked story panel width is exactly STORY_PANEL_DOCKED_WIDTH_PX, which is 320px\n\n\n## Scope\n- In scope: Docked width cap in StoryPanel\n- In scope: Rectangle intersection unit test\n- Out of scope: Bottom-sheet heights and toggle\n- Preserve: Bottom-sheet branch of StoryPanel\n\n\n## Technical constraints\n- On desktop the story panel is docked beside the room and never covers its centre\n\n\n## Dependencies\n- SG-2.3 GameLayout placement wiring\n\n\n## Definition of done\n- Rectangle test passes at 1280x800\n- Docked width constant is exported from StoryPanel\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "At 1280x800 the docked story panel stays outside the middle 50% of the canvas.",
+      "description": "Context: the docked panel width is not capped, so at 1280x800 it may overlap the room centre. Desired behaviour: the docked panel is at most 320px wide and its rectangle does not intersect the centre rectangle, which is the middle 50% of the canvas width and height. Why: criterion 2 has no test that computes rectangles.",
+      "acceptance_criteria": [
+        "At 1280x800 the docked story panel rectangle and the centre rectangle (middle 50% of canvas width and height) do not overlap, with edge contact counted as no overlap",
+        "The docked story panel width is exactly STORY_PANEL_DOCKED_WIDTH_PX, which is 320px"
+      ],
+      "scope": {
+        "in_scope": [
+          "Docked width cap in StoryPanel",
+          "Rectangle intersection unit test"
+        ],
+        "out_of_scope": [
+          "Bottom-sheet heights and toggle"
+        ],
+        "preserve": [
+          "Bottom-sheet branch of StoryPanel"
+        ]
+      },
+      "technical_constraints": [
+        "On desktop the story panel is docked beside the room and never covers its centre"
+      ],
+      "dependencies": [
+        "SG-2.3 GameLayout placement wiring"
+      ],
+      "definition_of_done": [
+        "Rectangle test passes at 1280x800",
+        "Docked width constant is exported from StoryPanel",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-025.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BM2P8VCV2B8WHTYY2166CT",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BM2P8VCV2B8WHTYY2166CT",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-025.md"
+      ],
+      "depends_on": [
+        "01M8BM2P8VCV2B8WHTYY2166CT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-025.md",
+      "artifact_id": "REQ-025"
+    },
+    {
+      "id": "01M8BM2P8VTGM50EZ5X2MBJKKW",
+      "kind": "requirement",
+      "title": "REQ-SG2-4 · storyPanelPlacement, the 375x812 sheet heights and the sheet toggle pass unit tests",
+      "body": "Context: placement and heights exist but have no passing unit test, and the sheet heights are not yet tied to the placement result. Desired behaviour: StoryPanel reads collapsed and expanded heights from storyPanelPlacement, and unit tests cover the 640px boundary, the 56px and 365px heights, the toggle and purity. Why: criteria 1, 3, 4 and 5 are unmet in the last check.\n\n## Acceptance criteria\n- storyPanelPlacement(640, h) is docked, storyPanelPlacement(639, h) is bottom-sheet, and storyPanelPlacement(375, 812) reports collapsed 56 and expanded no greater than 365\n- The sheet toggle sets aria-expanded to true then false on each press and changes the sheet height between collapsed and expanded\n- storyPanelPlacement has length 2 and returns the same result with document, window and the stores stubbed out\n\n\n## Scope\n- In scope: Sheet heights taken from placement in StoryPanel\n- In scope: Unit tests for placement, heights, toggle and purity\n- Out of scope: Docked width cap (REQ-SG2-3)\n- Preserve: Toggle behaviour from SG-2.2\n\n\n## Technical constraints\n- Under 640px wide the story panel becomes a bottom sheet the player can collapse\n- Keep Zustand and Phaser unchanged\n\n\n## Dependencies\n- SG-2.1 storyPanelPlacement and sheet heights\n- SG-2.2 StoryPanel toggle\n\n\n## Definition of done\n- Placement, heights, purity and toggle tests pass\n- No literal 56 or 365 remains in StoryPanel\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Placement, sheet heights, toggle and purity are each covered by a passing unit test, with the sheet heights read from the placement result.",
+      "description": "Context: placement and heights exist but have no passing unit test, and the sheet heights are not yet tied to the placement result. Desired behaviour: StoryPanel reads collapsed and expanded heights from storyPanelPlacement, and unit tests cover the 640px boundary, the 56px and 365px heights, the toggle and purity. Why: criteria 1, 3, 4 and 5 are unmet in the last check.",
+      "acceptance_criteria": [
+        "storyPanelPlacement(640, h) is docked, storyPanelPlacement(639, h) is bottom-sheet, and storyPanelPlacement(375, 812) reports collapsed 56 and expanded no greater than 365",
+        "The sheet toggle sets aria-expanded to true then false on each press and changes the sheet height between collapsed and expanded",
+        "storyPanelPlacement has length 2 and returns the same result with document, window and the stores stubbed out"
+      ],
+      "scope": {
+        "in_scope": [
+          "Sheet heights taken from placement in StoryPanel",
+          "Unit tests for placement, heights, toggle and purity"
+        ],
+        "out_of_scope": [
+          "Docked width cap (REQ-SG2-3)"
+        ],
+        "preserve": [
+          "Toggle behaviour from SG-2.2"
+        ]
+      },
+      "technical_constraints": [
+        "Under 640px wide the story panel becomes a bottom sheet the player can collapse",
+        "Keep Zustand and Phaser unchanged"
+      ],
+      "dependencies": [
+        "SG-2.1 storyPanelPlacement and sheet heights",
+        "SG-2.2 StoryPanel toggle"
+      ],
+      "definition_of_done": [
+        "Placement, heights, purity and toggle tests pass",
+        "No literal 56 or 365 remains in StoryPanel",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-026.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BM2P8VCV2B8WHTYY2166CT",
+      "matched_feature_id": "01M8BKNSNGSH36YNVS8WJT0VP5",
+      "links": [
+        "parent:01M8BM2P8VCV2B8WHTYY2166CT",
+        "trace:01M8BKNSNGSH36YNVS8WJT0VP5",
+        "artifact:.ai-dlc/requirements/REQ-026.md"
+      ],
+      "depends_on": [
+        "01M8BM2P8VCV2B8WHTYY2166CT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-026.md",
+      "artifact_id": "REQ-026"
+    },
+    {
+      "id": "01M8BM2P8VRA3D440HPVJKDKNQ",
+      "kind": "unit",
+      "title": "Act: cap the docked story panel width at 320px",
+      "body": "Acceptance criterion delivered: REQ-SG2-3 docked rectangle does not intersect the centre. Why the current code does not meet it yet: the docked panel width is not capped, so at 1280x800 it can extend into the middle 50% of the canvas. This unit changes only StoryPanel's docked width.\n\n## Acceptance criteria\n- The docked root of StoryPanel has width and maxWidth of 320px\n- STORY_PANEL_DOCKED_WIDTH_PX is exported and equals 320\n\n\n## Scope\n- In scope: Docked width of StoryPanel\n- Out of scope: Bottom-sheet branch\n- Out of scope: Tests\n- Preserve: Bottom-sheet branch and toggle\n\n\n## Technical constraints\n- On desktop the story panel is docked beside the room and never covers its centre\n- The game canvas fills the space between header and story panel with no empty bands at 1280x800\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n\n\n## Dependencies\n- REQ-SG2-3\n\n\n## Definition of done\n- StoryPanel docked width is capped at 320px\n- Constant STORY_PANEL_DOCKED_WIDTH_PX is exported\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Cap the docked story panel width at 320px so it stays clear of the room centre at 1280x800.",
+      "description": "Acceptance criterion delivered: REQ-SG2-3 docked rectangle does not intersect the centre. Why the current code does not meet it yet: the docked panel width is not capped, so at 1280x800 it can extend into the middle 50% of the canvas. This unit changes only StoryPanel's docked width.",
+      "acceptance_criteria": [
+        "The docked root of StoryPanel has width and maxWidth of 320px",
+        "STORY_PANEL_DOCKED_WIDTH_PX is exported and equals 320"
+      ],
+      "scope": {
+        "in_scope": [
+          "Docked width of StoryPanel"
+        ],
+        "out_of_scope": [
+          "Bottom-sheet branch",
+          "Tests"
+        ],
+        "preserve": [
+          "Bottom-sheet branch and toggle"
+        ]
+      },
+      "technical_constraints": [
+        "On desktop the story panel is docked beside the room and never covers its centre",
+        "The game canvas fills the space between header and story panel with no empty bands at 1280x800",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG2-3"
+      ],
+      "definition_of_done": [
+        "StoryPanel docked width is capped at 320px",
+        "Constant STORY_PANEL_DOCKED_WIDTH_PX is exported",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-050.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BM2P8VM5G37H2HE5WGTWEB",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8BM2P8VM5G37H2HE5WGTWEB",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-050.md"
+      ],
+      "depends_on": [
+        "01M8BM2P8VM5G37H2HE5WGTWEB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-050.md",
+      "artifact_id": "UNIT-050",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "new: STORY_PANEL_DOCKED_WIDTH_PX",
+          "lines": "new",
+          "action": "Export a constant STORY_PANEL_DOCKED_WIDTH_PX = 320 near the top of the file. In the docked branch of StoryPanel(), set the root element's width and maxWidth style to STORY_PANEL_DOCKED_WIDTH_PX, replacing any wider docked width.",
+          "code": "before: docked root width larger than 320px -> after: style={{ width: STORY_PANEL_DOCKED_WIDTH_PX, maxWidth: STORY_PANEL_DOCKED_WIDTH_PX }}",
+          "expected": "The docked StoryPanel root is 320px wide and the constant is exported with value 320."
+        }
+      ]
+    },
+    {
+      "id": "01M8BM2P8V6JJEGS1ARQZRF2DS",
+      "kind": "unit",
+      "title": "Act: bottom-sheet heights come from the storyPanelPlacement result",
+      "body": "Acceptance criterion delivered: REQ-SG2-4 sheet heights of 56 collapsed and at most 365 expanded at 375x812. Why the current code does not meet it yet: the sheet heights are not tied to the placement result, so the values are not defined once. This unit changes only StoryPanel's height source.\n\n## Acceptance criteria\n- The sheet height is the placement collapsedHeight when collapsed and expandedHeight when expanded\n- No literal 56 or 365 remains in StoryPanel\n\n\n## Scope\n- In scope: Sheet height in StoryPanel\n- Out of scope: Placement function\n- Out of scope: Toggle markup\n- Preserve: aria-expanded toggle\n\n\n## Technical constraints\n- Under 640px wide the story panel becomes a bottom sheet the player can collapse\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n\n\n## Dependencies\n- REQ-SG2-4\n- act-sg2-3\n\n\n## Definition of done\n- Sheet height reads from the placement result\n- No literal 56 or 365 in StoryPanel\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "StoryPanel takes its collapsed and expanded sheet heights from the placement result instead of literals.",
+      "description": "Acceptance criterion delivered: REQ-SG2-4 sheet heights of 56 collapsed and at most 365 expanded at 375x812. Why the current code does not meet it yet: the sheet heights are not tied to the placement result, so the values are not defined once. This unit changes only StoryPanel's height source.",
+      "acceptance_criteria": [
+        "The sheet height is the placement collapsedHeight when collapsed and expandedHeight when expanded",
+        "No literal 56 or 365 remains in StoryPanel"
+      ],
+      "scope": {
+        "in_scope": [
+          "Sheet height in StoryPanel"
+        ],
+        "out_of_scope": [
+          "Placement function",
+          "Toggle markup"
+        ],
+        "preserve": [
+          "aria-expanded toggle"
+        ]
+      },
+      "technical_constraints": [
+        "Under 640px wide the story panel becomes a bottom sheet the player can collapse",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG2-4",
+        "act-sg2-3"
+      ],
+      "definition_of_done": [
+        "Sheet height reads from the placement result",
+        "No literal 56 or 365 in StoryPanel",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-051.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BM2P8VTGM50EZ5X2MBJKKW",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BM2P8VTGM50EZ5X2MBJKKW",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-051.md"
+      ],
+      "depends_on": [
+        "01M8BM2P8VTGM50EZ5X2MBJKKW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-051.md",
+      "artifact_id": "UNIT-051",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel()",
+          "lines": "bottom-sheet branch",
+          "action": "In the bottom-sheet branch, replace the literal collapsed height 56 and the literal expanded height 365 with the collapsed and expanded heights from the bottom-sheet result the component already receives from storyPanelPlacement, using the field names the layout file defines. Use the collapsed height when expanded is false and the expanded height when true.",
+          "code": "before: height: 56 / height: 365 -> after: height: expanded ? placement.expandedHeight : placement.collapsedHeight",
+          "expected": "The sheet height is driven by the placement result and StoryPanel contains no literal 56 or 365."
+        }
+      ]
+    },
+    {
+      "id": "01M8BM2P8VCNJ6ESRN3M513VG7",
+      "kind": "unit",
+      "title": "Verify: docked story panel rectangle does not intersect the room centre at 1280x800",
+      "body": "Acceptance criterion proven: REQ-SG2-3 docked rectangle does not intersect the room centre. The test derives rectangles from the layout and the StoryPanel docked width, with no DOM layout engine.\n\n## Acceptance criteria\n- Rectangle test asserts no overlap at 1280x800 with edge contact counted as no overlap\n- Rendered docked root width equals STORY_PANEL_DOCKED_WIDTH_PX\n\n\n## Scope\n- In scope: game/frontend/tests/layoutStoryPanel.test.tsx\n- Out of scope: Bottom-sheet tests\n- Preserve: Existing layout tests\n\n\n## Technical constraints\n- Tests are unit tests only; no browser or server\n\n\n## Dependencies\n- act-sg2-3\n\n\n## Definition of done\n- layoutStoryPanel.test.tsx passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test computes the docked panel rectangle and asserts it does not intersect the centre rectangle at 1280x800.",
+      "description": "Acceptance criterion proven: REQ-SG2-3 docked rectangle does not intersect the room centre. The test derives rectangles from the layout and the StoryPanel docked width, with no DOM layout engine.",
+      "acceptance_criteria": [
+        "Rectangle test asserts no overlap at 1280x800 with edge contact counted as no overlap",
+        "Rendered docked root width equals STORY_PANEL_DOCKED_WIDTH_PX"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/layoutStoryPanel.test.tsx"
+        ],
+        "out_of_scope": [
+          "Bottom-sheet tests"
+        ],
+        "preserve": [
+          "Existing layout tests"
+        ]
+      },
+      "technical_constraints": [
+        "Tests are unit tests only; no browser or server"
+      ],
+      "dependencies": [
+        "act-sg2-3"
+      ],
+      "definition_of_done": [
+        "layoutStoryPanel.test.tsx passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-052.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BM2P8VRA3D440HPVJKDKNQ",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BM2P8VRA3D440HPVJKDKNQ",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-052.md"
+      ],
+      "depends_on": [
+        "01M8BM2P8VRA3D440HPVJKDKNQ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-052.md",
+      "artifact_id": "UNIT-052",
+      "steps": [
+        {
+          "file": "game/frontend/tests/layoutStoryPanel.test.tsx",
+          "symbol": "new: test 'docked panel rectangle does not intersect the centre at 1280x800'",
+          "lines": "new",
+          "action": "Import STORY_PANEL_DOCKED_WIDTH_PX from ../src/components/StoryPanel and the layout function that returns the room slot and the docked panel slot for a width and height from ../src/layout/. Compute the canvas rectangle at 1280x800 from the room slot. Compute the centre rectangle as x0+w*0.25, y0+h*0.25, w*0.5, h*0.5. Build the panel rectangle with x = 1280 - STORY_PANEL_DOCKED_WIDTH_PX and the slot's y and height. Assert the strict-overlap helper returns false.",
+          "code": "const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; expect(overlaps(panelRect, centreRect)).toBe(false);",
+          "command": "cd game/frontend && npx vitest run tests/layoutStoryPanel.test.tsx",
+          "expected": "The test passes; the panel left edge is at or beyond the centre right edge."
+        },
+        {
+          "file": "game/frontend/tests/layoutStoryPanel.test.tsx",
+          "symbol": "new: test 'docked StoryPanel root width is 320px'",
+          "lines": "new",
+          "action": "Render StoryPanel in docked mode with the same props the existing story tests use. Find its root element and assert that its inline style width equals STORY_PANEL_DOCKED_WIDTH_PX as a px string.",
+          "code": "expect(root.style.width).toBe(`${STORY_PANEL_DOCKED_WIDTH_PX}px`);",
+          "command": "cd game/frontend && npx vitest run tests/layoutStoryPanel.test.tsx",
+          "expected": "The test passes with width 320px."
+        }
+      ]
+    },
+    {
+      "id": "01M8BM2P8VAPAREYAGMR9H2SWQ",
+      "kind": "unit",
+      "title": "Verify: placement boundaries, 375x812 sheet heights, toggle and purity pass unit tests",
+      "body": "Acceptance criteria proven: REQ-SG2-4. Placement and purity tests call the pure function directly. The toggle test renders StoryPanel with mocked stores where needed. No browser or server is started.\n\n## Acceptance criteria\n- storyPanelPlacement tests pass at 639, 640, 1280 and 375x812\n- Toggle test passes with aria-expanded true then false and changing height\n- Purity test passes with document, window and stores stubbed\n\n\n## Scope\n- In scope: game/frontend/tests/storyPanelPlacement.test.tsx\n- In scope: game/frontend/tests/storyPanelSheet.test.tsx\n- Out of scope: Docked rectangle test\n- Preserve: Existing story tests\n\n\n## Technical constraints\n- Tests are unit tests only; every external dependency is mocked\n\n\n## Dependencies\n- act-sg2-4\n\n\n## Definition of done\n- Both test files pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests cover storyPanelPlacement at the 640px boundary, the 56 and 365 heights, the sheet toggle and purity.",
+      "description": "Acceptance criteria proven: REQ-SG2-4. Placement and purity tests call the pure function directly. The toggle test renders StoryPanel with mocked stores where needed. No browser or server is started.",
+      "acceptance_criteria": [
+        "storyPanelPlacement tests pass at 639, 640, 1280 and 375x812",
+        "Toggle test passes with aria-expanded true then false and changing height",
+        "Purity test passes with document, window and stores stubbed"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/storyPanelPlacement.test.tsx",
+          "game/frontend/tests/storyPanelSheet.test.tsx"
+        ],
+        "out_of_scope": [
+          "Docked rectangle test"
+        ],
+        "preserve": [
+          "Existing story tests"
+        ]
+      },
+      "technical_constraints": [
+        "Tests are unit tests only; every external dependency is mocked"
+      ],
+      "dependencies": [
+        "act-sg2-4"
+      ],
+      "definition_of_done": [
+        "Both test files pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-053.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BM2P8V6JJEGS1ARQZRF2DS",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BM2P8V6JJEGS1ARQZRF2DS",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-053.md"
+      ],
+      "depends_on": [
+        "01M8BM2P8V6JJEGS1ARQZRF2DS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-053.md",
+      "artifact_id": "UNIT-053",
+      "steps": [
+        {
+          "file": "game/frontend/tests/storyPanelPlacement.test.tsx",
+          "symbol": "new: tests 'storyPanelPlacement picks docked at 640 and above, bottom-sheet below'",
+          "lines": "new",
+          "action": "Import storyPanelPlacement from ../src/layout/storyPanelPlacement. Assert the placement kind for widths 640 and 1280 at height 800 is docked, and for widths 639 and 375 is bottom-sheet.",
+          "code": "expect(storyPanelPlacement(640, 800).kind).toBe('docked'); expect(storyPanelPlacement(639, 800).kind).toBe('bottom-sheet');",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelPlacement.test.tsx",
+          "expected": "Boundary test passes at 639 and 640."
+        },
+        {
+          "file": "game/frontend/tests/storyPanelPlacement.test.tsx",
+          "symbol": "new: test 'bottom sheet at 375x812 is 56 collapsed and at most 365 expanded'",
+          "lines": "new",
+          "action": "Call storyPanelPlacement(375, 812) and assert collapsedHeight equals 56 and expandedHeight is less than or equal to 365, using the field names the layout file defines.",
+          "code": "const s = storyPanelPlacement(375, 812); expect(s.collapsedHeight).toBe(56); expect(s.expandedHeight).toBeLessThanOrEqual(365);",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelPlacement.test.tsx",
+          "expected": "Height test passes with collapsed 56 and expanded at most 365."
+        },
+        {
+          "file": "game/frontend/tests/storyPanelPlacement.test.tsx",
+          "symbol": "new: test 'storyPanelPlacement reads only width and height'",
+          "lines": "new",
+          "action": "Use vi.mock on ../src/store/gameStore and ../src/store/uiStore with factories that throw. Use vi.stubGlobal to set document and window to undefined. Assert that storyPanelPlacement.length is 2 and that the call still returns the same result as before the stubs.",
+          "code": "vi.mock('../src/store/gameStore', () => { throw new Error('store touched'); }); expect(storyPanelPlacement.length).toBe(2);",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelPlacement.test.tsx",
+          "expected": "Purity test passes; the function returns without touching DOM or stores."
+        },
+        {
+          "file": "game/frontend/tests/storyPanelSheet.test.tsx",
+          "symbol": "new: test 'sheet toggle switches aria-expanded and height'",
+          "lines": "new",
+          "action": "Render StoryPanel in bottom-sheet mode at 375x812 with the same props the existing story tests use. Find the toggle button by its accessible name. Assert aria-expanded is false and the sheet height is 56px. Click the toggle, assert aria-expanded is true and the height is the expanded height, which is at most 365px. Click again and assert it returns to false and 56px.",
+          "code": "fireEvent.click(toggle); expect(toggle.getAttribute('aria-expanded')).toBe('true');",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelSheet.test.tsx",
+          "expected": "Toggle test passes through collapsed, expanded and collapsed states."
+        }
+      ]
+    },
+    {
+      "id": "01M8BM2P8VA0Y6EEABW1SMMTK9",
+      "kind": "evidence",
+      "title": "Evidence: SG-2 story panel placement, docked rectangle and sheet toggle pass unit tests",
+      "body": "Devion collects this from the Verify units' results. It shows that all five Done-when criteria have a passing unit test.\n\n## Acceptance criteria\n- layoutStoryPanel, storyPanelPlacement and storyPanelSheet test files all pass\n- Each of the five Done-when criteria maps to at least one passing test\n\n\n## Scope\n- In scope: Results of the three test files\n- Out of scope: Re-running tests\n\n\n## Dependencies\n- verify-sg2-3\n- verify-sg2-4\n\n\n## Definition of done\n- All three test files report passing results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test results show placement, docked rectangle, sheet heights, toggle and purity criteria pass.",
+      "description": "Devion collects this from the Verify units' results. It shows that all five Done-when criteria have a passing unit test.",
+      "acceptance_criteria": [
+        "layoutStoryPanel, storyPanelPlacement and storyPanelSheet test files all pass",
+        "Each of the five Done-when criteria maps to at least one passing test"
+      ],
+      "scope": {
+        "in_scope": [
+          "Results of the three test files"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "verify-sg2-3",
+        "verify-sg2-4"
+      ],
+      "definition_of_done": [
+        "All three test files report passing results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-017.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BM2P8VCNJ6ESRN3M513VG7",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BM2P8VCNJ6ESRN3M513VG7",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-017.md"
+      ],
+      "depends_on": [
+        "01M8BM2P8VCNJ6ESRN3M513VG7",
+        "01M8BM2P8VAPAREYAGMR9H2SWQ"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-017.md",
+      "artifact_id": "EVD-017"
+    }
+  ],
+  "created_at": "2026-11-26T09:48:08.366977+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
