@@ -65,17 +65,17 @@ describe('the-boys-room manifest.json', () => {
     expect(refs.filter((ref) => !ids.has(ref))).toEqual([]);
   });
 
-  it('describes character:boy-sheet as a 14-frame spritesheet', () => {
+  it('describes character:boy-sheet as a 13-frame spritesheet', () => {
     // Given the character:boy-sheet entry in the real manifest
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as RawManifest;
     const sheet = manifest.assets.find((asset) => asset.id === 'character:boy-sheet');
     // When its frames and animations are inspected
-    // Then it has 14 frames of 32x48 and idle, walk and interact animations
+    // Then it has 13 frames of 32x48 and walk-left, walk-right, idle and interact animations
     expect(sheet).toBeDefined();
-    expect(sheet?.frames).toMatchObject({ frameCount: 14, frameWidth: 32, frameHeight: 48 });
-    expect(sheet?.animations).toHaveProperty('idle');
-    expect(sheet?.animations).toHaveProperty('walk');
-    expect(sheet?.animations).toHaveProperty('interact');
+    expect(sheet?.frames).toMatchObject({ frameCount: 13, frameWidth: 32, frameHeight: 48 });
+    expect(Object.keys(sheet?.animations ?? {}).sort()).toEqual(
+      ['idle', 'interact', 'walk-left', 'walk-right'],
+    );
   });
 
   it('plans the boy sheet for preload', () => {

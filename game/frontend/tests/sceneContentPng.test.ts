@@ -65,7 +65,7 @@ describe('scene content uses only PNGs', () => {
       expect(ref.asset).toBe('character:boy-sheet');
       // And the manifest defines it with the expected frame count
       const sheet = manifest.assets.find((a) => a.id === 'character:boy-sheet');
-      const expected: Record<CharacterAnimationName, number> = { idle: 4, walk: 6, interact: 4 };
+      const expected: Record<CharacterAnimationName, number> = { idle: 2, walk: 6, interact: 3 };
       expect(sheet?.animations?.[ref.animation]?.frames.length).toBe(expected[name]);
     },
   );

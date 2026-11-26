@@ -36,11 +36,13 @@ describe('generateAssets schema validation', () => {
       const entry = entries.find((e) => e.id === 'character:boy-sheet');
 
       expect(entry).toBeDefined();
-      expect(entry?.dimensions).toEqual({ width: 448, height: 48 });
-      expect(entry?.frames).toEqual({ frameWidth: 32, frameHeight: 48, frameCount: 14 });
-      expect(entry?.animations?.idle.frames).toEqual([0, 1, 2, 3]);
-      expect(entry?.animations?.walk.frames).toEqual([4, 5, 6, 7, 8, 9]);
-      expect(entry?.animations?.interact.frames).toEqual([10, 11, 12, 13]);
+      expect(entry?.dimensions).toEqual({ width: 416, height: 48 });
+      expect(entry?.frames).toEqual({ frameWidth: 32, frameHeight: 48, frameCount: 13 });
+      expect(Object.keys(entry?.animations ?? {}).sort()).toEqual(['idle', 'interact', 'walk-left', 'walk-right']);
+      expect(entry?.animations?.['walk-left']?.frames).toEqual([0, 1, 2, 3]);
+      expect(entry?.animations?.['walk-right']?.frames).toEqual([4, 5, 6, 7]);
+      expect(entry?.animations?.idle?.frames).toEqual([8, 9]);
+      expect(entry?.animations?.interact?.frames).toEqual([10, 11, 12]);
     });
   });
 });

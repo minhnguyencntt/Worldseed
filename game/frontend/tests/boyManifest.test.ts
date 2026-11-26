@@ -65,21 +65,25 @@ describe('generateAssets generator animations and origin', () => {
     expect(ids.filter((id) => id === 'character:boy-portrait')).toHaveLength(1);
   });
 
-  it('generates the boy sheet with 448x48 size, 14 frames and the idle, walk and interact animations', () => {
+  it('generates the boy sheet with 416x48 size, 13 frames and the walk-left, walk-right, idle and interact animations', () => {
     // Given the boy sources rendered by generateAssets,
     // when the character:boy-sheet entry is inspected,
-    // then it is 448x48 with 14 frames, idle [0..3], walk [4..9], interact [10..13] and a positive frameRate.
+    // then it is 416x48 with 13 frames, walk-left [0..3], walk-right [4..7], idle [8..9],
+    // interact [10..12] and a positive frameRate for each clip.
     const { entries } = generateAssets(BOY_SOURCES);
     const sheet = entries.find((entry) => entry.id === 'character:boy-sheet');
 
     expect(sheet).toBeDefined();
-    expect(sheet?.dimensions).toEqual({ width: 448, height: 48 });
-    expect(sheet?.frames?.frameCount).toBe(14);
-    expect(sheet?.animations?.idle?.frames).toEqual([0, 1, 2, 3]);
-    expect(sheet?.animations?.walk?.frames).toEqual([4, 5, 6, 7, 8, 9]);
-    expect(sheet?.animations?.interact?.frames).toEqual([10, 11, 12, 13]);
+    expect(sheet?.dimensions).toEqual({ width: 416, height: 48 });
+    expect(sheet?.frames?.frameCount).toBe(13);
+    expect(Object.keys(sheet?.animations ?? {}).sort()).toEqual(['idle', 'interact', 'walk-left', 'walk-right']);
+    expect(sheet?.animations?.['walk-left']?.frames).toEqual([0, 1, 2, 3]);
+    expect(sheet?.animations?.['walk-right']?.frames).toEqual([4, 5, 6, 7]);
+    expect(sheet?.animations?.idle?.frames).toEqual([8, 9]);
+    expect(sheet?.animations?.interact?.frames).toEqual([10, 11, 12]);
+    expect(sheet?.animations?.['walk-left']?.frameRate).toBeGreaterThan(0);
+    expect(sheet?.animations?.['walk-right']?.frameRate).toBeGreaterThan(0);
     expect(sheet?.animations?.idle?.frameRate).toBeGreaterThan(0);
-    expect(sheet?.animations?.walk?.frameRate).toBeGreaterThan(0);
     expect(sheet?.animations?.interact?.frameRate).toBeGreaterThan(0);
   });
 

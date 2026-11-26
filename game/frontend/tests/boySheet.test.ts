@@ -68,11 +68,11 @@ describe('boy sheet source', () => {
 
 describe('generateAssets sheet output', () => {
   // Given the real art sources and PALETTE, When generateAssets runs,
-  // Then characters/boy-sheet.png is emitted and its bytes start with the PNG signature.
-  it('emits characters/boy-sheet.png', () => {
+  // Then worlds/the-boys-room/characters/boy-sheet.png is emitted and its bytes start with the PNG signature.
+  it('emits worlds/the-boys-room/characters/boy-sheet.png', () => {
     const { files } = generateAssets(ART_SOURCES, PALETTE);
-    const sheet = files.find((file) => file.path === 'characters/boy-sheet.png');
-    expect(sheet, 'characters/boy-sheet.png in generated files').toBeDefined();
+    const sheet = files.find((file) => file.path === 'worlds/the-boys-room/characters/boy-sheet.png');
+    expect(sheet, 'worlds/the-boys-room/characters/boy-sheet.png in generated files').toBeDefined();
     const bytes = sheet!.bytes;
     expect([...bytes.slice(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
   });
