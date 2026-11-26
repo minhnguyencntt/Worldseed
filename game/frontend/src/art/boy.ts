@@ -4,7 +4,7 @@
 import type { ArtSource } from './types';
 import { BOY_SHEET_CLIPS } from '../../scripts/boyClips';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
-import { walkOffsets, walkRightFrame } from './boyWalk';
+import { walkLeftFrame, walkOffsets } from './boyWalk';
 import { boyIdleFrames, shiftBreath } from './boyIdle';
 import { boyInteractFrames } from './boyInteract';
 
@@ -86,8 +86,10 @@ export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step?: numb
   }
   const frameStep = step ?? 0;
   const phase = (frameStep % 4) as 0 | 1 | 2 | 3;
-  if (pose === 'walk-left') return mirrorGrid(boyFrame('walk-right', frameStep));
-  if (pose === 'walk-right') return walkRightFrame(phase);
+  // Walk-left is the authored pose (boyWalk walkLeftFrame, same as BOY_WALK_FRAMES['walk-left']);
+  // walk-right is its horizontal mirror (same as BOY_WALK_FRAMES['walk-right']).
+  if (pose === 'walk-left') return walkLeftFrame(phase);
+  if (pose === 'walk-right') return mirrorGrid(walkLeftFrame(phase));
 
   const g = createGrid(SHEET_W, SHEET_H, 0);
   // Idle keeps the breathing cycle. Walk uses walkOffsets: phase 1 lifts the body, feet stay put.
@@ -165,7 +167,7 @@ function combinedBoySheetFrames(): Grid[] {
       ...boyFrame('idle'),
       ...([0, 1, 2, 3] as const).map((step) => boyFrame('walk-right', step)),
       ...([0, 1, 2, 3] as const).map((step) => boyFrame('walk-left', step)),
-      ...([0, 1, 2] as const).map((step) => boyFrame('interact', step)),
+      ...boyInteractFrames(),
     ];
   }
   return cachedSheetFrames;
