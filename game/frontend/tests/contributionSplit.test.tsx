@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderHook, waitFor, act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listMine, submitContribution } from '../src/api/client';
+import { listMine, submitContribution, type Contribution } from '../src/api/client';
 import * as contributionSheet from '../src/components/ContributionSheet';
 import { ContributionSheet } from '../src/components/ContributionSheet';
 import type { HistoryStatus } from '../src/components/ContributionSheet';
@@ -136,6 +136,67 @@ describe('useContributionHistory', () => {
     await waitFor(() => expect(result.current.historyStatus).toBe('list'));
     expect(listMineMock).toHaveBeenCalledTimes(2);
     expect(result.current.entries).toHaveLength(1);
+  });
+
+  it('listMine is called once per round id and not on re-render', async () => {
+    listMineMock.mockResolvedValue([contributionFixture]);
+
+    const { result, rerender } = renderHook(
+      ({ open, roundId }: { open: boolean; roundId: string | null }) => useContributionHistory(open, roundId),
+      { initialProps: { open: true, roundId: 'r1' } },
+    );
+
+    await waitFor(() => expect(result.current.historyStatus).toBe<HistoryStatus>('list'));
+    rerender({ open: true, roundId: 'r1' });
+
+    expect(listMineMock).toHaveBeenCalledTimes(1);
+    expect(listMineMock).toHaveBeenCalledWith('r1');
+  });
+
+  it('listMine is called once for each new round id', async () => {
+    listMineMock.mockResolvedValue([contributionFixture]);
+
+    const { result, rerender } = renderHook(
+      ({ open, roundId }: { open: boolean; roundId: string | null }) => useContributionHistory(open, roundId),
+      { initialProps: { open: true, roundId: 'r1' } },
+    );
+
+    await waitFor(() => expect(result.current.historyStatus).toBe<HistoryStatus>('list'));
+
+    rerender({ open: true, roundId: 'r2' });
+
+    await waitFor(() => expect(result.current.historyStatus).toBe<HistoryStatus>('list'));
+    expect(listMineMock).toHaveBeenCalledTimes(2);
+    expect(listMineMock).toHaveBeenLastCalledWith('r2');
+  });
+
+  it('ignores a late result for the previous round id', async () => {
+    let resolveR1!: (value: Contribution[]) => void;
+    const r1Deferred = new Promise<Contribution[]>((resolve) => {
+      resolveR1 = resolve;
+    });
+    listMineMock.mockReturnValueOnce(r1Deferred);
+    listMineMock.mockResolvedValueOnce([contributionFixture]);
+
+    const { result, rerender } = renderHook(
+      ({ open, roundId }: { open: boolean; roundId: string | null }) => useContributionHistory(open, roundId),
+      { initialProps: { open: true, roundId: 'r1' } },
+    );
+
+    rerender({ open: true, roundId: 'r2' });
+
+    await waitFor(() => expect(result.current.historyStatus).toBe<HistoryStatus>('list'));
+    expect(result.current.entries).toHaveLength(1);
+
+    await act(async () => {
+      resolveR1([{ ...contributionFixture, id: 'contrib-late', prompt: 'Late r1 suggestion' }]);
+      await r1Deferred;
+    });
+
+    expect(result.current.historyStatus).toBe<HistoryStatus>('list');
+    expect(result.current.entries).toHaveLength(1);
+    expect(result.current.entries[0]).toMatchObject({ prompt: 'Look behind the shelf' });
+    expect(result.current.entries.some((e) => e.prompt === 'Late r1 suggestion')).toBe(false);
   });
 });
 
