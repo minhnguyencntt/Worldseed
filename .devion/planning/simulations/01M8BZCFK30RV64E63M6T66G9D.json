@@ -1,0 +1,594 @@
+{
+  "intent_id": "01M8BZCFK30RV64E63M6T66G9D",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BZJEQSFEQP13DPED8QN3DT",
+      "kind": "intent",
+      "title": "SG-5.1 · Model the history load as one request with four states",
+      "body": "Context: SG-5 needs the player's past suggestions to load once and show the list, an empty state or an error with Retry. Desired behavior: useContributionHistory takes (open, roundId: string | null) and reports 'loading', then 'list' when listMine returns one or more entries, 'empty' when it returns none, and 'error' on rejection. A null or empty round id reports 'empty' without calling listMine. The hook calls listMine once per round id and not on re-render. Why: the current hook has only 'loading' | 'ready' | 'error', and a null round id stays on 'loading' forever because the effect returns early, so the sub-goal check rejects it.\n\n## Acceptance criteria\n- The history hook moves through loading, list, empty and error for one round id: loading first, then list with the entries when listMine resolves one or more contributions, empty when it resolves an empty array, error when it rejects.\n- A null or empty round id reports 'empty' and does not call listMine.\n- The hook calls listMine once for each new round id and does not call it again on re-render with the same round id.\n- listMine keeps requesting GET /api/v1/player/me/contributions?round_id=<id> and resolves Contribution[] as defined in game/frontend/src/api/client.ts.\n\n\n## Scope\n- In scope: useContributionHistory hook status model and round id parameter\n- In scope: HistoryStatus type and the consumers in ContributionSheet and HistoryList\n- In scope: the Vitest tests for the history hook in contributionSplit.test.tsx\n- Out of scope: Retry button styling and copy (SG-5.2)\n- Out of scope: list and empty state layout in the sheet (SG-5.3)\n- Out of scope: backend routes and the contribution file format\n- Preserve: GET /api/v1/player/me/contributions route and listMine signature in api/client.ts\n- Preserve: contribution file format on the backend\n- Preserve: existing submit flow and setEntries call sites\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest for the UI. No browser, e2e or live server checks.\n- No pre-existing failing tests, lint or type errors are named by this intent; the failing history hook tests are this cycle's work.\n\n\n## Definition of done\n- All four history hook statuses are reachable and tested with Vitest.\n- listMine call count is tested for one round id, a re-render and a new round id.\n- contributionSplit.test.tsx passes for the history hook tests.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The history hook reports loading, list, empty and error for one round id and calls listMine once per round id.",
+      "description": "Context: SG-5 needs the player's past suggestions to load once and show the list, an empty state or an error with Retry. Desired behavior: useContributionHistory takes (open, roundId: string | null) and reports 'loading', then 'list' when listMine returns one or more entries, 'empty' when it returns none, and 'error' on rejection. A null or empty round id reports 'empty' without calling listMine. The hook calls listMine once per round id and not on re-render. Why: the current hook has only 'loading' | 'ready' | 'error', and a null round id stays on 'loading' forever because the effect returns early, so the sub-goal check rejects it.",
+      "acceptance_criteria": [
+        "The history hook moves through loading, list, empty and error for one round id: loading first, then list with the entries when listMine resolves one or more contributions, empty when it resolves an empty array, error when it rejects.",
+        "A null or empty round id reports 'empty' and does not call listMine.",
+        "The hook calls listMine once for each new round id and does not call it again on re-render with the same round id.",
+        "listMine keeps requesting GET /api/v1/player/me/contributions?round_id=<id> and resolves Contribution[] as defined in game/frontend/src/api/client.ts."
+      ],
+      "scope": {
+        "in_scope": [
+          "useContributionHistory hook status model and round id parameter",
+          "HistoryStatus type and the consumers in ContributionSheet and HistoryList",
+          "the Vitest tests for the history hook in contributionSplit.test.tsx"
+        ],
+        "out_of_scope": [
+          "Retry button styling and copy (SG-5.2)",
+          "list and empty state layout in the sheet (SG-5.3)",
+          "backend routes and the contribution file format"
+        ],
+        "preserve": [
+          "GET /api/v1/player/me/contributions route and listMine signature in api/client.ts",
+          "contribution file format on the backend",
+          "existing submit flow and setEntries call sites"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest for the UI. No browser, e2e or live server checks.",
+        "No pre-existing failing tests, lint or type errors are named by this intent; the failing history hook tests are this cycle's work."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four history hook statuses are reachable and tested with Vitest.",
+        "listMine call count is tested for one round id, a re-render and a new round id.",
+        "contributionSplit.test.tsx passes for the history hook tests.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-055.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8BZ2VFGBFDVPYGFV5ZDYKVK",
+        "artifact:.ai-dlc/intent/INT-055.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-055.md",
+      "artifact_id": "INT-055"
+    },
+    {
+      "id": "01M8BZJEQSPTAHNSBJWH8CH5FJ",
+      "kind": "requirement",
+      "title": "REQ-SG5.1-1 · The history hook moves through loading, list, empty and error for one round id",
+      "body": "Context: the hook exposes 'loading' | 'ready' | 'error' and takes no round id as null. Desired behavior: the hook accepts roundId: string | null and reports the four statuses as stated in the intent. Why: the sheet and the list must show the list, empty or error state without an endless loading.\n\n## Acceptance criteria\n- Given an open sheet and round id 'r1', when listMine resolves one contribution, then historyStatus is 'list' and entries has one item.\n- Given an open sheet and round id 'r1', when listMine resolves an empty array, then historyStatus is 'empty' and entries is empty.\n- Given an open sheet and round id 'r1', when listMine rejects, then historyStatus is 'error'.\n- Given an open sheet and a null round id, when the hook mounts, then historyStatus is 'empty' and listMine is not called.\n\n\n## Scope\n- In scope: useContributionHistory status and round id parameter\n- In scope: HistoryStatus union in messages.ts\n- In scope: ContributionSheet and HistoryList status usage\n- Out of scope: Retry counter and late-result handling (REQ-SG5.1-2)\n- Preserve: listMine request URL and response type\n- Preserve: existing setEntries and retry names returned by the hook\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest.\n\n\n## Definition of done\n- The hook test cases for list, empty, error and null round id pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "useContributionHistory reports loading, list, empty or error for a round id, and empty without a request for a null round id.",
+      "description": "Context: the hook exposes 'loading' | 'ready' | 'error' and takes no round id as null. Desired behavior: the hook accepts roundId: string | null and reports the four statuses as stated in the intent. Why: the sheet and the list must show the list, empty or error state without an endless loading.",
+      "acceptance_criteria": [
+        "Given an open sheet and round id 'r1', when listMine resolves one contribution, then historyStatus is 'list' and entries has one item.",
+        "Given an open sheet and round id 'r1', when listMine resolves an empty array, then historyStatus is 'empty' and entries is empty.",
+        "Given an open sheet and round id 'r1', when listMine rejects, then historyStatus is 'error'.",
+        "Given an open sheet and a null round id, when the hook mounts, then historyStatus is 'empty' and listMine is not called."
+      ],
+      "scope": {
+        "in_scope": [
+          "useContributionHistory status and round id parameter",
+          "HistoryStatus union in messages.ts",
+          "ContributionSheet and HistoryList status usage"
+        ],
+        "out_of_scope": [
+          "Retry counter and late-result handling (REQ-SG5.1-2)"
+        ],
+        "preserve": [
+          "listMine request URL and response type",
+          "existing setEntries and retry names returned by the hook"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The hook test cases for list, empty, error and null round id pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-090.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8BZJEQSFEQP13DPED8QN3DT",
+      "links": [
+        "parent:01M8BZJEQSFEQP13DPED8QN3DT",
+        "trace:01M8BZ2VFHH5NA8C3313GMCS9G",
+        "artifact:.ai-dlc/requirements/REQ-090.md"
+      ],
+      "depends_on": [
+        "01M8BZJEQSFEQP13DPED8QN3DT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-090.md",
+      "artifact_id": "REQ-090"
+    },
+    {
+      "id": "01M8BZJEQSTBPS5QASSNWQTM2Q",
+      "kind": "requirement",
+      "title": "REQ-SG5.1-2 · The history hook calls listMine once for each new round id and not on re-render",
+      "body": "Context: the effect that requests the list must run only when the sheet opens, the round id changes or Retry is pressed. Desired behavior: the effect depends only on open, roundId and a retry counter, and a result for a previous round id is dropped. Why: the sheet re-renders often and an extra request on each render would spam the API.\n\n## Acceptance criteria\n- Given round id 'r1' loaded, when the component re-renders with the same round id, then listMine has been called exactly once.\n- Given round id 'r1' loaded, when the round id changes to 'r2', then listMine has been called once more with 'r2'.\n- Given a request for 'r1' still pending, when the round id changes to 'r2' and 'r1' resolves later, then the late 'r1' result does not change the status or entries.\n\n\n## Scope\n- In scope: request effect dependencies in useContributionHistory\n- In scope: retry counter and cancellation of late results\n- Out of scope: backend routes\n- Out of scope: the list rendering\n- Preserve: listMine signature\n- Preserve: status names from REQ-SG5.1-1\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- REQ-SG5.1-1\n\n\n## Definition of done\n- The listMine call-count tests and the late-result test pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "listMine runs once per round id and a re-render with the same round id does not request again.",
+      "description": "Context: the effect that requests the list must run only when the sheet opens, the round id changes or Retry is pressed. Desired behavior: the effect depends only on open, roundId and a retry counter, and a result for a previous round id is dropped. Why: the sheet re-renders often and an extra request on each render would spam the API.",
+      "acceptance_criteria": [
+        "Given round id 'r1' loaded, when the component re-renders with the same round id, then listMine has been called exactly once.",
+        "Given round id 'r1' loaded, when the round id changes to 'r2', then listMine has been called once more with 'r2'.",
+        "Given a request for 'r1' still pending, when the round id changes to 'r2' and 'r1' resolves later, then the late 'r1' result does not change the status or entries."
+      ],
+      "scope": {
+        "in_scope": [
+          "request effect dependencies in useContributionHistory",
+          "retry counter and cancellation of late results"
+        ],
+        "out_of_scope": [
+          "backend routes",
+          "the list rendering"
+        ],
+        "preserve": [
+          "listMine signature",
+          "status names from REQ-SG5.1-1"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "REQ-SG5.1-1"
+      ],
+      "definition_of_done": [
+        "The listMine call-count tests and the late-result test pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-091.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8BZJEQSFEQP13DPED8QN3DT",
+      "links": [
+        "parent:01M8BZJEQSFEQP13DPED8QN3DT",
+        "trace:01M8BZ2VFHPB2YCNQZNGGJZ7AR",
+        "artifact:.ai-dlc/requirements/REQ-091.md"
+      ],
+      "depends_on": [
+        "01M8BZJEQSFEQP13DPED8QN3DT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-091.md",
+      "artifact_id": "REQ-091"
+    },
+    {
+      "id": "01M8BZJEQSA590XWGA4WY4SJWS",
+      "kind": "unit",
+      "title": "Act: useContributionHistory reports loading, list, empty and error for one round id",
+      "body": "Delivers REQ-SG5.1-1 (acceptance criterion: the history hook moves through loading, list, empty and error for one round id). Why it is not met yet: the hook returns 'loading' | 'ready' | 'error' only, and a null round id leaves the status at 'loading' because the effect returns early. This unit changes the status union, the round id parameter, the effect body and the two consumers. Its effect does not yet carry the retry counter or late-result guard; REQ-SG5.1-2 adds them.\n\n## Acceptance criteria\n- The history hook reports 'list' with entries when listMine resolves one or more contributions.\n- The history hook reports 'empty' without calling listMine when the round id is null or empty.\n- ContributionSheet passes the round id from uiStore.round and HistoryList renders the empty message for 'empty'.\n\n\n## Scope\n- In scope: HistoryStatus union\n- In scope: useContributionHistory(open, roundId) status logic\n- In scope: ContributionSheet and HistoryList consumers\n- Out of scope: request-once guard and retry counter\n- Out of scope: backend and contract types\n- Preserve: hook return names historyStatus, entries, setEntries, retry\n- Preserve: listMine URL\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Act changes product code only; tests belong to the Verify unit.\n- Code path: `game/frontend/src/components/contribution/useContributionHistory.ts`\n- Code path: `game/frontend/src/components/contribution/messages.ts`\n- Code path: `game/frontend/src/components/ContributionSheet.tsx`\n- Code path: `game/frontend/src/components/contribution/HistoryList.tsx`\n\n\n## Dependencies\n- REQ-SG5.1-1\n\n\n## Definition of done\n- HistoryStatus is exactly 'loading' | 'list' | 'empty' | 'error'.\n- No consumer references the status 'ready'.\n- The hook follows the status rules in the steps.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Change the hook and its consumers to the four statuses and the nullable round id.",
+      "description": "Delivers REQ-SG5.1-1 (acceptance criterion: the history hook moves through loading, list, empty and error for one round id). Why it is not met yet: the hook returns 'loading' | 'ready' | 'error' only, and a null round id leaves the status at 'loading' because the effect returns early. This unit changes the status union, the round id parameter, the effect body and the two consumers. Its effect does not yet carry the retry counter or late-result guard; REQ-SG5.1-2 adds them.",
+      "acceptance_criteria": [
+        "The history hook reports 'list' with entries when listMine resolves one or more contributions.",
+        "The history hook reports 'empty' without calling listMine when the round id is null or empty.",
+        "ContributionSheet passes the round id from uiStore.round and HistoryList renders the empty message for 'empty'."
+      ],
+      "scope": {
+        "in_scope": [
+          "HistoryStatus union",
+          "useContributionHistory(open, roundId) status logic",
+          "ContributionSheet and HistoryList consumers"
+        ],
+        "out_of_scope": [
+          "request-once guard and retry counter",
+          "backend and contract types"
+        ],
+        "preserve": [
+          "hook return names historyStatus, entries, setEntries, retry",
+          "listMine URL"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Act changes product code only; tests belong to the Verify unit.",
+        "Code path: `game/frontend/src/components/contribution/useContributionHistory.ts`",
+        "Code path: `game/frontend/src/components/contribution/messages.ts`",
+        "Code path: `game/frontend/src/components/ContributionSheet.tsx`",
+        "Code path: `game/frontend/src/components/contribution/HistoryList.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG5.1-1"
+      ],
+      "definition_of_done": [
+        "HistoryStatus is exactly 'loading' | 'list' | 'empty' | 'error'.",
+        "No consumer references the status 'ready'.",
+        "The hook follows the status rules in the steps.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-184.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BZJEQSPTAHNSBJWH8CH5FJ",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8BZJEQSPTAHNSBJWH8CH5FJ",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-184.md"
+      ],
+      "depends_on": [
+        "01M8BZJEQSPTAHNSBJWH8CH5FJ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-184.md",
+      "artifact_id": "UNIT-184",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/contribution/messages.ts",
+          "symbol": "HistoryStatus",
+          "lines": "locate-by-symbol",
+          "action": "Change the HistoryStatus union to exactly 'loading' | 'list' | 'empty' | 'error' and remove the member 'ready'. Keep the existing HISTORY_LOADING, HISTORY_ERROR and HISTORY_EMPTY constants with their values.",
+          "code": "type HistoryStatus = 'loading' | 'list' | 'empty' | 'error';",
+          "expected": "A TypeScript reference to the status 'ready' no longer compiles."
+        },
+        {
+          "file": "game/frontend/src/components/contribution/useContributionHistory.ts",
+          "symbol": "useContributionHistory",
+          "lines": "locate-by-symbol",
+          "action": "Change the second parameter to roundId: string | null and keep the first parameter (the open flag) as it is. Hold the status and entries in one state value so the status and the entries change together. Replace the effect body with the rules below and keep the returned names historyStatus, entries, setEntries and retry.",
+          "code": "useEffect(() => { if (!open) return; if (!roundId) { setState({ status: 'empty', entries: [] }); return; } setState(s => ({ ...s, status: 'loading' })); listMine(roundId).then(list => setState({ status: list.length > 0 ? 'list' : 'empty', entries: list })).catch(() => setState({ status: 'error', entries: [] })); }, [open, roundId]);",
+          "expected": "A null or empty round id sets 'empty' and calls listMine zero times. A resolved array of length 1 or more sets 'list'. An empty array sets 'empty'. A rejection sets 'error'."
+        },
+        {
+          "file": "game/frontend/src/components/contribution/useContributionHistory.ts",
+          "symbol": "setEntries (returned by useContributionHistory)",
+          "lines": "locate-by-symbol",
+          "action": "Make setEntries also set the status: when the next array has one or more items the status becomes 'list', otherwise 'empty'. Keep its parameter type the same as today.",
+          "code": "setEntries(next) -> setState({ status: next.length > 0 ? 'list' : 'empty', entries: next })",
+          "expected": "After setEntries([item]) historyStatus is 'list'; after setEntries([]) it is 'empty'."
+        },
+        {
+          "file": "game/frontend/src/components/ContributionSheet.tsx",
+          "symbol": "ContributionSheet",
+          "lines": "locate-by-symbol",
+          "action": "Call useContributionHistory with the same open flag as today as the first argument and round?.id ?? null from uiStore.round as the second. Use the status 'list', 'empty', 'loading' or 'error' everywhere the sheet compares historyStatus; remove every comparison with 'ready'. Keep the retry and setEntries call sites.",
+          "code": "useContributionHistory(open, round?.id ?? null) -> { historyStatus, entries, setEntries, retry }",
+          "expected": "The sheet compiles with no 'ready' reference and passes the round id from uiStore.round to the hook."
+        },
+        {
+          "file": "game/frontend/src/components/contribution/HistoryList.tsx",
+          "symbol": "HistoryList",
+          "lines": "locate-by-symbol",
+          "action": "Render the empty-state message from contribution/messages.ts when its status prop is 'empty' (it was shown only for 'ready'). Render the entries when the status is 'list'. Keep the loading and error branches and their existing text.",
+          "code": "status === 'ready' -> status === 'list' for the entries; status === 'empty' renders the empty message",
+          "expected": "With status 'empty' the empty-state message is shown, and with status 'list' each entry is shown in array order."
+        }
+      ]
+    },
+    {
+      "id": "01M8BZJEQSYVK0CQAZDP2SPVHE",
+      "kind": "unit",
+      "title": "Act: useContributionHistory requests listMine once per round id and ignores late results",
+      "body": "Delivers REQ-SG5.1-2 (acceptance criterion: listMine is called once per new round id and not on re-render). Why it is not met yet: the effect from act-SG5.1-1 has no retry counter, so Retry cannot re-run it without changing the round id, and a result for an earlier round id can still overwrite the current state. This unit adds the counter and a cancellation flag to the same effect.\n\n## Acceptance criteria\n- A re-render with the same round id does not call listMine again.\n- A change of round id calls listMine once with the new id.\n- A result for a previous round id that resolves after a change does not change the status or entries.\n\n\n## Scope\n- In scope: attempt counter and retry in useContributionHistory\n- In scope: effect dependency list and cancellation flag\n- Out of scope: status names and the null round id path (act-SG5.1-1)\n- Out of scope: the list rendering\n- Preserve: the returned names historyStatus, entries, setEntries and retry\n- Preserve: listMine URL\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Act changes product code only; tests belong to the Verify unit.\n- Code path: `game/frontend/src/components/contribution/useContributionHistory.ts`\n\n\n## Dependencies\n- REQ-SG5.1-2\n- act-SG5.1-1\n\n\n## Definition of done\n- The effect depends on exactly [open, roundId, attempt].\n- A late result for an earlier round id is ignored.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the request effect depend only on open, round id and a retry counter, and drop late results.",
+      "description": "Delivers REQ-SG5.1-2 (acceptance criterion: listMine is called once per new round id and not on re-render). Why it is not met yet: the effect from act-SG5.1-1 has no retry counter, so Retry cannot re-run it without changing the round id, and a result for an earlier round id can still overwrite the current state. This unit adds the counter and a cancellation flag to the same effect.",
+      "acceptance_criteria": [
+        "A re-render with the same round id does not call listMine again.",
+        "A change of round id calls listMine once with the new id.",
+        "A result for a previous round id that resolves after a change does not change the status or entries."
+      ],
+      "scope": {
+        "in_scope": [
+          "attempt counter and retry in useContributionHistory",
+          "effect dependency list and cancellation flag"
+        ],
+        "out_of_scope": [
+          "status names and the null round id path (act-SG5.1-1)",
+          "the list rendering"
+        ],
+        "preserve": [
+          "the returned names historyStatus, entries, setEntries and retry",
+          "listMine URL"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Act changes product code only; tests belong to the Verify unit.",
+        "Code path: `game/frontend/src/components/contribution/useContributionHistory.ts`"
+      ],
+      "dependencies": [
+        "REQ-SG5.1-2",
+        "act-SG5.1-1"
+      ],
+      "definition_of_done": [
+        "The effect depends on exactly [open, roundId, attempt].",
+        "A late result for an earlier round id is ignored.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-185.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8BZJEQSTBPS5QASSNWQTM2Q",
+      "links": [
+        "parent:01M8BZJEQSTBPS5QASSNWQTM2Q",
+        "trace:01M8BZ2VFHM52JCWC2CGWRXPKF",
+        "artifact:.ai-dlc/units/UNIT-185.md"
+      ],
+      "depends_on": [
+        "01M8BZJEQSTBPS5QASSNWQTM2Q"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-185.md",
+      "artifact_id": "UNIT-185",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/contribution/useContributionHistory.ts",
+          "symbol": "useContributionHistory",
+          "lines": "locate-by-symbol",
+          "action": "Add a useState counter named attempt starting at 0. Make the returned retry function increment it with setAttempt(n => n + 1), so pressing Retry runs the effect again.",
+          "code": "const [attempt, setAttempt] = useState(0); const retry = () => setAttempt(n => n + 1);",
+          "expected": "Calling retry changes attempt by 1 and causes one new listMine call for the current round id."
+        },
+        {
+          "file": "game/frontend/src/components/contribution/useContributionHistory.ts",
+          "symbol": "useContributionHistory (request effect)",
+          "lines": "locate-by-symbol",
+          "action": "In the request effect add let cancelled = false before the call. In both the then and catch handlers return early when cancelled is true. Add a cleanup that sets cancelled = true. Set the dependency array to [open, roundId, attempt] and nothing else.",
+          "code": "useEffect(() => { ... let cancelled = false; listMine(roundId).then(list => { if (cancelled) return; ... }).catch(() => { if (cancelled) return; ... }); return () => { cancelled = true; }; }, [open, roundId, attempt]);",
+          "expected": "A re-render with the same round id does not start a request, and a late result for a previous round id is dropped."
+        }
+      ]
+    },
+    {
+      "id": "01M8BZJEQSDM000RFA8VV73SXT",
+      "kind": "unit",
+      "title": "Verify: the history hook reaches loading, list, empty and error for one round id",
+      "body": "Proves act-SG5.1-1 with unit tests written from REQ-SG5.1-1 and the intent criteria. listMine is mocked with vi.fn; no network, no server, no browser.\n\n## Acceptance criteria\n- A test asserts the hook starts in 'loading' and reaches 'list' with one entry when listMine resolves one contribution.\n- A test asserts the hook reaches 'empty' with no entries when listMine resolves an empty array.\n- A test asserts the hook reaches 'error' when listMine rejects.\n- A test asserts the hook reports 'empty' and does not call listMine when the round id is empty.\n\n\n## Scope\n- In scope: the history hook tests in contributionSplit.test.tsx\n- Out of scope: the call-count tests (verify-SG5.1-2)\n- Out of scope: backend Go tests\n- Preserve: existing non-history tests in the same file\n\n\n## Technical constraints\n- Unit tests only: Vitest, every external dependency mocked.\n- Mock listMine from game/frontend/src/api/client.ts with vi.mock.\n\n\n## Dependencies\n- act-SG5.1-1\n\n\n## Definition of done\n- The four history hook tests pass.\n- The test that expected 'ready' now expects 'list'.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Vitest cases for the four statuses and the null round id, using a mocked listMine.",
+      "description": "Proves act-SG5.1-1 with unit tests written from REQ-SG5.1-1 and the intent criteria. listMine is mocked with vi.fn; no network, no server, no browser.",
+      "acceptance_criteria": [
+        "A test asserts the hook starts in 'loading' and reaches 'list' with one entry when listMine resolves one contribution.",
+        "A test asserts the hook reaches 'empty' with no entries when listMine resolves an empty array.",
+        "A test asserts the hook reaches 'error' when listMine rejects.",
+        "A test asserts the hook reports 'empty' and does not call listMine when the round id is empty."
+      ],
+      "scope": {
+        "in_scope": [
+          "the history hook tests in contributionSplit.test.tsx"
+        ],
+        "out_of_scope": [
+          "the call-count tests (verify-SG5.1-2)",
+          "backend Go tests"
+        ],
+        "preserve": [
+          "existing non-history tests in the same file"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest, every external dependency mocked.",
+        "Mock listMine from game/frontend/src/api/client.ts with vi.mock."
+      ],
+      "dependencies": [
+        "act-SG5.1-1"
+      ],
+      "definition_of_done": [
+        "The four history hook tests pass.",
+        "The test that expected 'ready' now expects 'list'.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-186.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8BZJEQSA590XWGA4WY4SJWS",
+      "links": [
+        "parent:01M8BZJEQSA590XWGA4WY4SJWS",
+        "trace:01M8BZ2VFHJ1F5GDQ1ZBAVQQ9Z",
+        "artifact:.ai-dlc/units/UNIT-186.md"
+      ],
+      "depends_on": [
+        "01M8BZJEQSA590XWGA4WY4SJWS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-186.md",
+      "artifact_id": "UNIT-186",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSplit.test.tsx",
+          "symbol": "test: The history hook starts in loading and moves to list with one entry when listMine resolves one contribution",
+          "lines": "locate-by-symbol",
+          "action": "Update the existing test that calls useContributionHistory(true, 'r1') and expects 'ready' so it expects 'list'. Mock listMine to resolve [contributionFixture] from game/frontend/tests/fixtures/api.ts, which mirrors the Contribution type in api/client.ts; do not hard-code the payload. Assert historyStatus is 'loading' before the promise settles and 'list' with one entry after.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSplit.test.tsx -t \"starts in loading and moves to list\"",
+          "expected": "The test passes; the first render reports 'loading' and the settled render reports 'list' with one entry."
+        },
+        {
+          "file": "game/frontend/tests/contributionSplit.test.tsx",
+          "symbol": "test: The history hook moves to empty with no entries when listMine resolves an empty array",
+          "lines": "new",
+          "action": "Add a test that mocks listMine to resolve an empty array for round id 'r1', renders the hook with (true, 'r1') and waits for it to settle; assert historyStatus is 'empty' and entries has length 0.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSplit.test.tsx -t \"moves to empty with no entries\"",
+          "expected": "The test passes with historyStatus 'empty' and entries length 0."
+        },
+        {
+          "file": "game/frontend/tests/contributionSplit.test.tsx",
+          "symbol": "test: The history hook reports empty and does not call listMine when the round id is empty",
+          "lines": "new",
+          "action": "Add a test that renders the hook with (true, null), then asserts historyStatus is 'empty' right after mount and listMine was called zero times. Clear the mock before the test.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSplit.test.tsx -t \"round id is empty\"",
+          "expected": "The test passes; listMine call count is 0 and the status is 'empty'."
+        },
+        {
+          "file": "game/frontend/tests/contributionSplit.test.tsx",
+          "symbol": "test: The history hook moves to error when listMine rejects",
+          "lines": "new",
+          "action": "Add a test that mocks listMine with mockRejectedValueOnce(new Error('network')) for round id 'r1' and asserts historyStatus is 'error' after the promise settles.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSplit.test.tsx -t \"moves to error when listMine rejects\"",
+          "expected": "The test passes with historyStatus 'error'."
+        }
+      ]
+    },
+    {
+      "id": "01M8BZJEQS0MQXRVE45EHZ2MD6",
+      "kind": "unit",
+      "title": "Verify: listMine is called once per round id and not on re-render",
+      "body": "Proves act-SG5.1-2 with unit tests written from REQ-SG5.1-2 and the intent criteria. listMine is mocked; the clock and promises are controlled in the test.\n\n## Acceptance criteria\n- A test asserts listMine is called once for round id 'r1' and not again on re-render with the same id.\n- A test asserts a change to round id 'r2' calls listMine once more with 'r2'.\n- A test asserts a late 'r1' result after a change to 'r2' does not change the status or entries.\n\n\n## Scope\n- In scope: the call-count and late-result tests in contributionSplit.test.tsx\n- Out of scope: the status tests (verify-SG5.1-1)\n- Preserve: existing non-history tests in the same file\n\n\n## Technical constraints\n- Unit tests only: Vitest, every external dependency mocked.\n- Mock listMine from game/frontend/src/api/client.ts with vi.mock.\n\n\n## Dependencies\n- act-SG5.1-2\n\n\n## Definition of done\n- The three call-count and late-result tests pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Vitest cases that count listMine calls across re-renders, round id changes and late results.",
+      "description": "Proves act-SG5.1-2 with unit tests written from REQ-SG5.1-2 and the intent criteria. listMine is mocked; the clock and promises are controlled in the test.",
+      "acceptance_criteria": [
+        "A test asserts listMine is called once for round id 'r1' and not again on re-render with the same id.",
+        "A test asserts a change to round id 'r2' calls listMine once more with 'r2'.",
+        "A test asserts a late 'r1' result after a change to 'r2' does not change the status or entries."
+      ],
+      "scope": {
+        "in_scope": [
+          "the call-count and late-result tests in contributionSplit.test.tsx"
+        ],
+        "out_of_scope": [
+          "the status tests (verify-SG5.1-1)"
+        ],
+        "preserve": [
+          "existing non-history tests in the same file"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest, every external dependency mocked.",
+        "Mock listMine from game/frontend/src/api/client.ts with vi.mock."
+      ],
+      "dependencies": [
+        "act-SG5.1-2"
+      ],
+      "definition_of_done": [
+        "The three call-count and late-result tests pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-187.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8BZJEQSYVK0CQAZDP2SPVHE",
+      "links": [
+        "parent:01M8BZJEQSYVK0CQAZDP2SPVHE",
+        "trace:01M8BZ2VFHW7ZHP1CHGRSWPJR8",
+        "artifact:.ai-dlc/units/UNIT-187.md"
+      ],
+      "depends_on": [
+        "01M8BZJEQSYVK0CQAZDP2SPVHE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-187.md",
+      "artifact_id": "UNIT-187",
+      "steps": [
+        {
+          "file": "game/frontend/tests/contributionSplit.test.tsx",
+          "symbol": "test: listMine is called once per round id and not on re-render",
+          "lines": "locate-by-symbol",
+          "action": "Render the hook with (true, 'r1'), wait for it to settle, call rerender() with the same arguments, then assert listMine was called exactly once with 'r1'.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSplit.test.tsx -t \"called once per round id\"",
+          "expected": "The test passes; listMine call count is 1 after the re-render."
+        },
+        {
+          "file": "game/frontend/tests/contributionSplit.test.tsx",
+          "symbol": "test: listMine is called once for each new round id",
+          "lines": "new",
+          "action": "Render with (true, 'r1'), settle, then rerender with (true, 'r2'), settle, and assert listMine was called twice in total with the last call 'r2'.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSplit.test.tsx -t \"each new round id\"",
+          "expected": "The test passes; call count is 2 and the last argument is 'r2'."
+        },
+        {
+          "file": "game/frontend/tests/contributionSplit.test.tsx",
+          "symbol": "test: ignores a late result for the previous round id",
+          "lines": "new",
+          "action": "Mock listMine with a deferred promise for 'r1' and a resolved array for 'r2'. Render with (true, 'r1'), rerender with (true, 'r2') and let 'r2' settle, then resolve the 'r1' deferred with one entry and assert historyStatus and entries still match the 'r2' result.",
+          "command": "cd game/frontend && npx vitest run tests/contributionSplit.test.tsx -t \"late result\"",
+          "expected": "The test passes; the late 'r1' entry does not appear."
+        }
+      ]
+    },
+    {
+      "id": "01M8BZJEQSFK0V306EAG94MXX6",
+      "kind": "evidence",
+      "title": "Evidence: the history hook reaches all four states and requests listMine once per round id",
+      "body": "Devion collects this evidence from the Verify units' test results. No agent runs it. It shows that the four statuses, the null round id path, the call count and the late-result guard pass as unit tests.\n\n## Acceptance criteria\n- The four history hook status tests from verify-SG5.1-1 pass.\n- The call-count and late-result tests from verify-SG5.1-2 pass.\n\n\n## Scope\n- In scope: results of the Verify units for SG-5.1\n- Out of scope: re-running tests\n- Out of scope: backend tests\n\n\n## Dependencies\n- verify-SG5.1-1\n- verify-SG5.1-2\n\n\n## Definition of done\n- Both Verify units report their tests as passing.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Vitest results for the history hook tests from both Verify units.",
+      "description": "Devion collects this evidence from the Verify units' test results. No agent runs it. It shows that the four statuses, the null round id path, the call count and the late-result guard pass as unit tests.",
+      "acceptance_criteria": [
+        "The four history hook status tests from verify-SG5.1-1 pass.",
+        "The call-count and late-result tests from verify-SG5.1-2 pass."
+      ],
+      "scope": {
+        "in_scope": [
+          "results of the Verify units for SG-5.1"
+        ],
+        "out_of_scope": [
+          "re-running tests",
+          "backend tests"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "verify-SG5.1-1",
+        "verify-SG5.1-2"
+      ],
+      "definition_of_done": [
+        "Both Verify units report their tests as passing.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-056.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BZJEQSDM000RFA8VV73SXT",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8BZJEQSDM000RFA8VV73SXT",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-056.md"
+      ],
+      "depends_on": [
+        "01M8BZJEQSDM000RFA8VV73SXT",
+        "01M8BZJEQS0MQXRVE45EHZ2MD6"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-056.md",
+      "artifact_id": "EVD-056"
+    }
+  ],
+  "created_at": "2026-11-26T13:08:59.301187+00:00",
+  "summary": "AI · 6 NEW · 2 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
