@@ -102,6 +102,21 @@ export const assetSchema = z
         }
       }
     }
+  })
+  .superRefine((entry, ctx) => {
+    if (!entry.frames || !entry.animations) return;
+    const count = entry.frames.frameCount;
+    Object.entries(entry.animations).forEach(([id, anim], a) => {
+      anim.frames.forEach((frame, i) => {
+        if (frame < 0 || frame >= count) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['animations', a, id, 'frames', i],
+            message: `animation '${id}' frame ${frame} is outside 0..${count - 1}`,
+          });
+        }
+      });
+    });
   });
 
 export const manifestSchema = z.object({
