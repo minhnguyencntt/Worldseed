@@ -54,7 +54,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
           <span data-testid="round-pill" data-state="error" className="sf-pill" style={{ color: headerText.color }}>
             <span role="alert">Round unavailable: {error}</span>
           </span>
-          <Button type="button" variant="frame" onClick={() => { void loadRound(); }}>Retry</Button>
+          <Button type="button" variant="frame" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}>Retry</Button>
         </>
       ) : loading ? (
         <span data-testid="round-pill" data-state="loading" className="sf-pill" style={{ color: headerText.color }}>Loading round…</span>
