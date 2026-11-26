@@ -1,0 +1,348 @@
+{
+  "intent_id": "01M8BAG5CR19HK0AYAZMKAXV7W",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BAHPEGCN3YTCRTFF5TN0BM",
+      "kind": "intent",
+      "title": "SG-1 · Add freeSlots helper with unit tests",
+      "body": "Context: the inventory has a fixed capacity that the addItem full-inventory guard uses, but no helper reports how many slots remain. Desired behavior: an exported freeSlots(state) in game/src/systems/inventory.ts returns the capacity minus inventory.length, never below 0. Expected result: an empty inventory gives 8, 3 items give 5, 8 items give 0, 10 items give 0, and the capacity comes from the existing constant. Why: callers can ask for the remaining room without re-deriving the capacity.\n\n## Acceptance criteria\n- freeSlots(state) returns 8 when state.inventory is an empty array\n- freeSlots(state) returns 5 when the state holds 3 items\n- freeSlots(state) returns 0 when the state holds exactly 8 items\n- freeSlots(state) returns 0, not a negative number, when the state holds 10 items\n- freeSlots takes its capacity from the existing inventory capacity constant that the addItem full-inventory guard uses, not from a literal 8\n\n\n## Scope\n- In scope: Export freeSlots(state) from game/src/systems/inventory.ts\n- In scope: Unit tests for an empty, a partly filled, an exactly full and an overfull inventory\n- Out of scope: Wiring freeSlots into any UI, scene or overlay\n- Out of scope: Changing addItem, removeItem or hasItem behaviour\n- Out of scope: Changing the value of the capacity constant\n- Preserve: The existing addItem full-inventory guard and its behaviour\n- Preserve: The existing inventory capacity constant, its name and its value\n\n\n## Technical constraints\n- Hard constraint: add freeSlots(state) in game/src/systems/inventory.ts\n- Hard constraint: the result is 8 minus the items held, never below 0, using the existing capacity constant that the addItem guard uses, not a literal 8\n- Hard constraint: unit tests cover an empty, a partly filled and a full inventory\n- Known pre-existing failures: none named in the brief; Act and Verify ignore any unrelated failures\n\n\n## Definition of done\n- freeSlots is exported from game/src/systems/inventory.ts\n- The unit tests in game/tests/freeSlots.test.ts pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Add freeSlots(state) that returns how many more items the inventory can hold, with unit tests",
+      "description": "Context: the inventory has a fixed capacity that the addItem full-inventory guard uses, but no helper reports how many slots remain. Desired behavior: an exported freeSlots(state) in game/src/systems/inventory.ts returns the capacity minus inventory.length, never below 0. Expected result: an empty inventory gives 8, 3 items give 5, 8 items give 0, 10 items give 0, and the capacity comes from the existing constant. Why: callers can ask for the remaining room without re-deriving the capacity.",
+      "acceptance_criteria": [
+        "freeSlots(state) returns 8 when state.inventory is an empty array",
+        "freeSlots(state) returns 5 when the state holds 3 items",
+        "freeSlots(state) returns 0 when the state holds exactly 8 items",
+        "freeSlots(state) returns 0, not a negative number, when the state holds 10 items",
+        "freeSlots takes its capacity from the existing inventory capacity constant that the addItem full-inventory guard uses, not from a literal 8"
+      ],
+      "scope": {
+        "in_scope": [
+          "Export freeSlots(state) from game/src/systems/inventory.ts",
+          "Unit tests for an empty, a partly filled, an exactly full and an overfull inventory"
+        ],
+        "out_of_scope": [
+          "Wiring freeSlots into any UI, scene or overlay",
+          "Changing addItem, removeItem or hasItem behaviour",
+          "Changing the value of the capacity constant"
+        ],
+        "preserve": [
+          "The existing addItem full-inventory guard and its behaviour",
+          "The existing inventory capacity constant, its name and its value"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: add freeSlots(state) in game/src/systems/inventory.ts",
+        "Hard constraint: the result is 8 minus the items held, never below 0, using the existing capacity constant that the addItem guard uses, not a literal 8",
+        "Hard constraint: unit tests cover an empty, a partly filled and a full inventory",
+        "Known pre-existing failures: none named in the brief; Act and Verify ignore any unrelated failures"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "freeSlots is exported from game/src/systems/inventory.ts",
+        "The unit tests in game/tests/freeSlots.test.ts pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-003.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8B2RAEJR3NQMHCATGSR2H9X",
+      "links": [
+        "trace:01M8B2RAEJR3NQMHCATGSR2H9X",
+        "artifact:.ai-dlc/intent/INT-003.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-003.md",
+      "artifact_id": "INT-003"
+    },
+    {
+      "id": "01M8BAHPEGFN785Q81FD3T28MN",
+      "kind": "requirement",
+      "title": "freeSlots(state) reports the remaining inventory capacity",
+      "body": "Context: the game has no way to read how much room the inventory has left, so any caller would repeat the capacity arithmetic. Desired behavior: freeSlots(state) returns the capacity minus state.inventory.length, floored at 0, with the capacity read from the constant the addItem guard uses. Expected result: the five acceptance cases hold. Why: a single shared helper keeps the free-slot count in line with the full-inventory guard.\n\n## Acceptance criteria\n- freeSlots(state) returns 8 when state.inventory is an empty array\n- freeSlots(state) returns 5 when the state holds 3 items\n- freeSlots(state) returns 0 when the state holds exactly 8 items\n- freeSlots(state) returns 0, not a negative number, when the state holds 10 items\n- freeSlots takes its capacity from the existing inventory capacity constant that the addItem full-inventory guard uses, not from a literal 8\n\n\n## Scope\n- In scope: freeSlots(state) helper\n- In scope: Tests for the empty, partly filled, full and overfull cases\n- Out of scope: UI display of free slots\n- Out of scope: Any change to addItem\n- Preserve: addItem full-inventory guard behaviour\n\n\n## Technical constraints\n- Hard constraint: add freeSlots(state) in game/src/systems/inventory.ts\n- Hard constraint: 8 minus the items held, never below 0, using the existing capacity constant\n\n\n## Dependencies\n- INT-003\n\n\n## Definition of done\n- freeSlots(state) is exported from game/src/systems/inventory.ts and its unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A caller can ask how many more items the inventory can hold, and gets a value that is never negative",
+      "description": "Context: the game has no way to read how much room the inventory has left, so any caller would repeat the capacity arithmetic. Desired behavior: freeSlots(state) returns the capacity minus state.inventory.length, floored at 0, with the capacity read from the constant the addItem guard uses. Expected result: the five acceptance cases hold. Why: a single shared helper keeps the free-slot count in line with the full-inventory guard.",
+      "acceptance_criteria": [
+        "freeSlots(state) returns 8 when state.inventory is an empty array",
+        "freeSlots(state) returns 5 when the state holds 3 items",
+        "freeSlots(state) returns 0 when the state holds exactly 8 items",
+        "freeSlots(state) returns 0, not a negative number, when the state holds 10 items",
+        "freeSlots takes its capacity from the existing inventory capacity constant that the addItem full-inventory guard uses, not from a literal 8"
+      ],
+      "scope": {
+        "in_scope": [
+          "freeSlots(state) helper",
+          "Tests for the empty, partly filled, full and overfull cases"
+        ],
+        "out_of_scope": [
+          "UI display of free slots",
+          "Any change to addItem"
+        ],
+        "preserve": [
+          "addItem full-inventory guard behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: add freeSlots(state) in game/src/systems/inventory.ts",
+        "Hard constraint: 8 minus the items held, never below 0, using the existing capacity constant"
+      ],
+      "dependencies": [
+        "INT-003"
+      ],
+      "definition_of_done": [
+        "freeSlots(state) is exported from game/src/systems/inventory.ts and its unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-003.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BAHPEGCN3YTCRTFF5TN0BM",
+      "matched_feature_id": "01M8B2K1XTSK5B3QGJQH9WQPW5",
+      "links": [
+        "parent:01M8BAHPEGCN3YTCRTFF5TN0BM",
+        "trace:01M8B2K1XTSK5B3QGJQH9WQPW5",
+        "artifact:.ai-dlc/requirements/REQ-003.md"
+      ],
+      "depends_on": [
+        "01M8BAHPEGCN3YTCRTFF5TN0BM"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-003.md",
+      "artifact_id": "REQ-003"
+    },
+    {
+      "id": "01M8BAHPEGCT1AJX9KNSTBTD47",
+      "kind": "unit",
+      "title": "Act: export freeSlots(state) from the inventory capacity constant",
+      "body": "Delivers REQ-003. The current code in game/src/systems/inventory.ts has no exported helper that reports the remaining room, so no caller can read it. This change adds the exported freeSlots(state: GameState): number, which returns the existing capacity constant minus state.inventory.length, floored at 0. It changes no other behaviour.\n\n## Acceptance criteria\n- freeSlots(state) is exported from game/src/systems/inventory.ts and takes a GameState\n- freeSlots(state) returns Math.max(0, capacity - state.inventory.length) with capacity read from the existing constant\n- No literal 8 appears in freeSlots\n\n\n## Scope\n- In scope: game/src/systems/inventory.ts: new freeSlots export\n- Out of scope: Changes to addItem, removeItem, hasItem or any UI file\n- Out of scope: Changes to the capacity constant\n- Preserve: Existing exports and the addItem guard\n\n\n## Technical constraints\n- Hard constraint: add freeSlots(state) in game/src/systems/inventory.ts\n- Hard constraint: never below 0, capacity from the existing constant, not a literal 8\n- Pure function: no I/O, no mutation of state\n- Code path: `game/src/systems/inventory.ts`\n\n\n## Dependencies\n- REQ-003\n\n\n## Definition of done\n- freeSlots is exported from game/src/systems/inventory.ts\n- freeSlots reads only state.inventory\n- The result equals capacity minus inventory.length, floored at 0\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Export freeSlots(state) in game/src/systems/inventory.ts returning capacity minus inventory length, floored at 0",
+      "description": "Delivers REQ-003. The current code in game/src/systems/inventory.ts has no exported helper that reports the remaining room, so no caller can read it. This change adds the exported freeSlots(state: GameState): number, which returns the existing capacity constant minus state.inventory.length, floored at 0. It changes no other behaviour.",
+      "acceptance_criteria": [
+        "freeSlots(state) is exported from game/src/systems/inventory.ts and takes a GameState",
+        "freeSlots(state) returns Math.max(0, capacity - state.inventory.length) with capacity read from the existing constant",
+        "No literal 8 appears in freeSlots"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/src/systems/inventory.ts: new freeSlots export"
+        ],
+        "out_of_scope": [
+          "Changes to addItem, removeItem, hasItem or any UI file",
+          "Changes to the capacity constant"
+        ],
+        "preserve": [
+          "Existing exports and the addItem guard"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: add freeSlots(state) in game/src/systems/inventory.ts",
+        "Hard constraint: never below 0, capacity from the existing constant, not a literal 8",
+        "Pure function: no I/O, no mutation of state",
+        "Code path: `game/src/systems/inventory.ts`"
+      ],
+      "dependencies": [
+        "REQ-003"
+      ],
+      "definition_of_done": [
+        "freeSlots is exported from game/src/systems/inventory.ts",
+        "freeSlots reads only state.inventory",
+        "The result equals capacity minus inventory.length, floored at 0",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-005.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BAHPEGFN785Q81FD3T28MN",
+      "matched_feature_id": "01M8B2RAEK3VNX35G0ACEDM104",
+      "links": [
+        "parent:01M8BAHPEGFN785Q81FD3T28MN",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/units/UNIT-005.md"
+      ],
+      "depends_on": [
+        "01M8BAHPEGFN785Q81FD3T28MN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-005.md",
+      "artifact_id": "UNIT-005",
+      "steps": [
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "the existing inventory capacity constant used by the addItem full-inventory guard",
+          "lines": "existing: locate by symbol, do not edit",
+          "action": "Read the name of the capacity constant that the addItem full-inventory guard compares against. Do not change its name or value. Use this exact name in the next step where <CAPACITY_CONSTANT> appears.",
+          "expected": "The constant name is known and the addItem guard still reads it unchanged."
+        },
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "new: freeSlots",
+          "lines": "new",
+          "action": "Add the export function freeSlots that takes state: GameState and returns a number. Add 'import type { GameState } from ../state/types' only if inventory.ts does not already import GameState. Place the function after the addItem guard code.",
+          "code": "export function freeSlots(state: GameState): number {\n  return Math.max(0, <CAPACITY_CONSTANT> - state.inventory.length);\n}",
+          "expected": "freeSlots(state) returns capacity minus the item count for a state with 3 items (5) and 0 for 10 items, never a negative number."
+        }
+      ]
+    },
+    {
+      "id": "01M8BAHPEGPAE2RXZM90TDX77N",
+      "kind": "unit",
+      "title": "Verify: freeSlots covers empty, partly filled, full and overfull inventories",
+      "body": "Verifies UNIT-005 against REQ-003. Pure-function unit tests, written from the acceptance criteria. No mocks are needed: freeSlots is pure. The state is built with createInitialState from game/src/state/gameState.ts, using validWorld and validScene from game/tests/fixtures/valid-world.ts, with the inventory replaced in the test. Nothing starts the app, a server or a browser.\n\n## Acceptance criteria\n- A test asserts freeSlots returns 8 for an empty inventory\n- A test asserts freeSlots returns 5 for 3 items and 0 for exactly 8 items\n- A test asserts freeSlots returns 0, not a negative number, for 10 items\n- A test asserts freeSlots reaches 0 exactly where addItem starts refusing items\n\n\n## Scope\n- In scope: game/tests/freeSlots.test.ts (new file)\n- Out of scope: Editing other test files\n- Out of scope: Running the whole test suite\n- Preserve: game/tests/fixtures/valid-world.ts unchanged\n\n\n## Technical constraints\n- Every external dependency is faked or not needed: the function is pure, the state is built from the fixture\n- Each command runs only game/tests/freeSlots.test.ts\n- New file: `game/tests/freeSlots.test.ts`\n\n\n## Dependencies\n- UNIT-005\n\n\n## Definition of done\n- All tests in game/tests/freeSlots.test.ts pass\n- Each acceptance criterion of REQ-003 maps to a test\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests in game/tests/freeSlots.test.ts assert freeSlots returns 8, 5, 0 and 0 and matches the addItem guard",
+      "description": "Verifies UNIT-005 against REQ-003. Pure-function unit tests, written from the acceptance criteria. No mocks are needed: freeSlots is pure. The state is built with createInitialState from game/src/state/gameState.ts, using validWorld and validScene from game/tests/fixtures/valid-world.ts, with the inventory replaced in the test. Nothing starts the app, a server or a browser.",
+      "acceptance_criteria": [
+        "A test asserts freeSlots returns 8 for an empty inventory",
+        "A test asserts freeSlots returns 5 for 3 items and 0 for exactly 8 items",
+        "A test asserts freeSlots returns 0, not a negative number, for 10 items",
+        "A test asserts freeSlots reaches 0 exactly where addItem starts refusing items"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/tests/freeSlots.test.ts (new file)"
+        ],
+        "out_of_scope": [
+          "Editing other test files",
+          "Running the whole test suite"
+        ],
+        "preserve": [
+          "game/tests/fixtures/valid-world.ts unchanged"
+        ]
+      },
+      "technical_constraints": [
+        "Every external dependency is faked or not needed: the function is pure, the state is built from the fixture",
+        "Each command runs only game/tests/freeSlots.test.ts",
+        "New file: `game/tests/freeSlots.test.ts`"
+      ],
+      "dependencies": [
+        "UNIT-005"
+      ],
+      "definition_of_done": [
+        "All tests in game/tests/freeSlots.test.ts pass",
+        "Each acceptance criterion of REQ-003 maps to a test",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-006.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BAHPEGCT1AJX9KNSTBTD47",
+      "matched_feature_id": "01M8B2RAEK3VNX35G0ACEDM104",
+      "links": [
+        "parent:01M8BAHPEGCT1AJX9KNSTBTD47",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/units/UNIT-006.md"
+      ],
+      "depends_on": [
+        "01M8BAHPEGCT1AJX9KNSTBTD47"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-006.md",
+      "artifact_id": "UNIT-006",
+      "steps": [
+        {
+          "file": "game/tests/freeSlots.test.ts",
+          "symbol": "new: freeSlots test file with withItems helper and test 'returns 8 for an empty inventory'",
+          "lines": "new",
+          "action": "Create the file. Import { describe, it, expect } from 'vitest'; import { freeSlots, addItem } from '../src/systems/inventory'; import { createInitialState } from '../src/state/gameState'; import { validWorld, validScene } from './fixtures/valid-world'. Add const withItems = (n: number) that returns { ...createInitialState(validWorld, validScene), inventory: n items }, where each item uses the same value shape as the existing addItem unit test under game/tests/. Add describe('freeSlots') with it('returns 8 for an empty inventory') that asserts expect(freeSlots(withItems(0))).toBe(8).",
+          "command": "cd game && npx vitest run tests/freeSlots.test.ts",
+          "expected": "vitest reports 1 passing test and no failures."
+        },
+        {
+          "file": "game/tests/freeSlots.test.ts",
+          "symbol": "describe('freeSlots') tests for 3, 8 and 10 items",
+          "lines": "after the empty-inventory test",
+          "action": "Add three it blocks: it('returns 5 for a state holding 3 items') asserting freeSlots(withItems(3)) is 5; it('returns 0 for a state holding exactly 8 items') asserting freeSlots(withItems(8)) is 0; it('returns 0, not a negative number, for a state holding 10 items') asserting freeSlots(withItems(10)) is 0.",
+          "code": "it('returns 5 for a state holding 3 items', () => { expect(freeSlots(withItems(3))).toBe(5); });\nit('returns 0 for a state holding exactly 8 items', () => { expect(freeSlots(withItems(8))).toBe(0); });\nit('returns 0, not a negative number, for a state holding 10 items', () => { expect(freeSlots(withItems(10))).toBe(0); });",
+          "command": "cd game && npx vitest run tests/freeSlots.test.ts",
+          "expected": "4 passing tests in the file and no failures."
+        },
+        {
+          "file": "game/tests/freeSlots.test.ts",
+          "symbol": "describe('freeSlots') test 'takes its capacity from the addItem guard'",
+          "lines": "after the 10-item test",
+          "action": "Add it('takes its capacity from the addItem guard'). With withItems(8), assert freeSlots is 0 and that addItem called with the same arguments the existing addItem full-inventory test uses returns the state unchanged (toEqual the input state). With withItems(7), assert freeSlots is 1 and that the same addItem call adds the item (inventory length 8).",
+          "command": "cd game && npx vitest run tests/freeSlots.test.ts",
+          "expected": "The test passes, showing freeSlots reaches 0 exactly where addItem starts refusing items, so the two use the same capacity. The file reports 5 passing tests and 0 failing."
+        }
+      ]
+    },
+    {
+      "id": "01M8BAHPEGZK9ZNDP1K37S2J36",
+      "kind": "evidence",
+      "title": "Evidence: freeSlots returns capacity minus items, floored at 0",
+      "body": "Records the result of the unit tests in game/tests/freeSlots.test.ts that verify UNIT-005 for REQ-003. The evidence is the passing run of that file.\n\n## Acceptance criteria\n- The game/tests/freeSlots.test.ts run reports all tests passing\n- The run covers the empty, 3-item, exactly-8-item and 10-item cases\n\n\n## Scope\n- In scope: Result of the freeSlots unit test run\n- Out of scope: Any other test\n\n\n## Dependencies\n- UNIT-006\n\n\n## Definition of done\n- The run output shows all freeSlots tests passing\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test run for freeSlots shows the empty, partly filled, full and overfull cases pass",
+      "description": "Records the result of the unit tests in game/tests/freeSlots.test.ts that verify UNIT-005 for REQ-003. The evidence is the passing run of that file.",
+      "acceptance_criteria": [
+        "The game/tests/freeSlots.test.ts run reports all tests passing",
+        "The run covers the empty, 3-item, exactly-8-item and 10-item cases"
+      ],
+      "scope": {
+        "in_scope": [
+          "Result of the freeSlots unit test run"
+        ],
+        "out_of_scope": [
+          "Any other test"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "UNIT-006"
+      ],
+      "definition_of_done": [
+        "The run output shows all freeSlots tests passing",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-003.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BAHPEGPAE2RXZM90TDX77N",
+      "matched_feature_id": "01M8B2RAEK093N42XAF1VJ6FA1",
+      "links": [
+        "parent:01M8BAHPEGPAE2RXZM90TDX77N",
+        "trace:01M8B2RAEK093N42XAF1VJ6FA1",
+        "artifact:.ai-dlc/evidence/EVD-003.md"
+      ],
+      "depends_on": [
+        "01M8BAHPEGPAE2RXZM90TDX77N"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-003.md",
+      "artifact_id": "EVD-003"
+    }
+  ],
+  "created_at": "2026-11-26T07:01:34.292119+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
