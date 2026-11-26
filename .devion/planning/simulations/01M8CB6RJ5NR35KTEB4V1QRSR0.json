@@ -1,0 +1,612 @@
+{
+  "intent_id": "01M8CB6RJ5NR35KTEB4V1QRSR0",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8CB868JJBZD146QM9BV1P19",
+      "kind": "intent",
+      "title": "SG-3.2 · Pointer click on an object starts the walk to its position.x without emitting objectClick",
+      "body": "Context: SG-3.2 of goal 'Animate the boy and let him walk to what the player picks'. Today the input layer emits objectClick on click, and the boy does not walk. Desired: a click sets the walk target and starts the walk controller; the objectClick emit moves to arrival in SG-3.3. Why: the walk must begin on click before arrival drives the action.\n\n## Acceptance criteria\n- A pointer click on an object in input.ts sets the walk target to that object's position.x and starts the walk controller\n- The pointer click handler calls no objectClick emit through phaserToReact\n- A unit test with a mocked pointer click on an object at position.x 120 records a walk target of 120 and records no objectClick emit\n- A unit test clicking a second object while walking replaces the target, and the first target never reports arrival\n\n\n## Scope\n- In scope: Pointer click handler in game/frontend/src/phaser/input.ts\n- In scope: Walk driver call setTarget(position.x) then start()\n- In scope: Four regression tests named in the unmet points\n- Out of scope: Arrival emitting objectClick (SG-3.3)\n- Out of scope: Interact animation after arrival (SG-3.4)\n- Out of scope: Scene wiring of the walk driver (SG-3.5)\n- Out of scope: Any file under game/src\n- Preserve: Walk speed WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4 in boyWalk.ts\n- Preserve: Scene layout and object positions\n- Preserve: Focus and hover behaviour in input.ts\n\n\n## Technical constraints\n- Unit tests only; no e2e or browser runs\n- Pre-existing: none named beyond the regression gate listed below\n- Regression gate: tests/bootSceneSync.test.ts, tests/inputBounds.test.ts, tests/inputObjectBounds.test.ts and tests/inputPointerTeardown.test.ts expect objectClick and must be updated to walk behaviour, keeping their other assertions\n- Regression gate: tests/inputCharacter.test.ts, tests/inputFocus.test.ts, tests/inputKeyboard.test.ts and tests/noAllocHoverFocus.test.ts fail with TS2554 from the createInputLayer signature change; fix signature or call sites without changing assertions\n- Keep the pixel-art style of the boy and world art\n- Use PALETTE_RAMPS for any boy frame colour\n- Keep the existing scene layout and object positions\n- Do not change game rules in game/src beyond what the walk needs\n- Boy frames come from generateArt and are listed in the asset manifest\n\n\n## Dependencies\n- comp-phaser-scene walk controller (boyWalk.ts, boyWalkController.ts) from SG-3.1\n\n\n## Definition of done\n- Four regression tests pass and type check\n- Both unit tests named in Done when pass\n- No objectClick emit on pointer click\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A pointer click on a scene object sets the boy's walk target to that object's position.x and starts the walk, with no objectClick emit.",
+      "description": "Context: SG-3.2 of goal 'Animate the boy and let him walk to what the player picks'. Today the input layer emits objectClick on click, and the boy does not walk. Desired: a click sets the walk target and starts the walk controller; the objectClick emit moves to arrival in SG-3.3. Why: the walk must begin on click before arrival drives the action.",
+      "acceptance_criteria": [
+        "A pointer click on an object in input.ts sets the walk target to that object's position.x and starts the walk controller",
+        "The pointer click handler calls no objectClick emit through phaserToReact",
+        "A unit test with a mocked pointer click on an object at position.x 120 records a walk target of 120 and records no objectClick emit",
+        "A unit test clicking a second object while walking replaces the target, and the first target never reports arrival"
+      ],
+      "scope": {
+        "in_scope": [
+          "Pointer click handler in game/frontend/src/phaser/input.ts",
+          "Walk driver call setTarget(position.x) then start()",
+          "Four regression tests named in the unmet points"
+        ],
+        "out_of_scope": [
+          "Arrival emitting objectClick (SG-3.3)",
+          "Interact animation after arrival (SG-3.4)",
+          "Scene wiring of the walk driver (SG-3.5)",
+          "Any file under game/src"
+        ],
+        "preserve": [
+          "Walk speed WALK_SPEED_PX_PER_S 60 and ARRIVAL_PX 4 in boyWalk.ts",
+          "Scene layout and object positions",
+          "Focus and hover behaviour in input.ts"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no e2e or browser runs",
+        "Pre-existing: none named beyond the regression gate listed below",
+        "Regression gate: tests/bootSceneSync.test.ts, tests/inputBounds.test.ts, tests/inputObjectBounds.test.ts and tests/inputPointerTeardown.test.ts expect objectClick and must be updated to walk behaviour, keeping their other assertions",
+        "Regression gate: tests/inputCharacter.test.ts, tests/inputFocus.test.ts, tests/inputKeyboard.test.ts and tests/noAllocHoverFocus.test.ts fail with TS2554 from the createInputLayer signature change; fix signature or call sites without changing assertions",
+        "Keep the pixel-art style of the boy and world art",
+        "Use PALETTE_RAMPS for any boy frame colour",
+        "Keep the existing scene layout and object positions",
+        "Do not change game rules in game/src beyond what the walk needs",
+        "Boy frames come from generateArt and are listed in the asset manifest"
+      ],
+      "dependencies": [
+        "comp-phaser-scene walk controller (boyWalk.ts, boyWalkController.ts) from SG-3.1"
+      ],
+      "definition_of_done": [
+        "Four regression tests pass and type check",
+        "Both unit tests named in Done when pass",
+        "No objectClick emit on pointer click",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-079.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-079.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-079.md",
+      "artifact_id": "INT-079"
+    },
+    {
+      "id": "01M8CB868JP2EBNP5237BXJKCH",
+      "kind": "requirement",
+      "title": "REQ-SG3.2-1 · A pointer click on an object sets the walk target to its position.x and starts the walk",
+      "body": "Today the click path emits objectClick and never starts the boy walking. The input layer must call the optional WalkDriver with setTarget(position.x) and then start() on each object click.\n\n## Acceptance criteria\n- Given a pointer click on an object with position.x 120, when the click handler runs, then WalkDriver.setTarget is called with 120 and start is called once\n- Given a click on an object without a WalkDriver, when the click runs, then no error is thrown and no walk starts\n\n\n## Scope\n- In scope: input.ts pointer click path\n- Out of scope: objectClick removal test wording\n- Preserve: Hover and focus behaviour\n\n\n## Technical constraints\n- Walk driver is optional on InputLayer\n\n\n## Definition of done\n- Act unit and Verify unit for this requirement pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Clicking an object gives the walk controller that object's position.x and starts the walk.",
+      "description": "Today the click path emits objectClick and never starts the boy walking. The input layer must call the optional WalkDriver with setTarget(position.x) and then start() on each object click.",
+      "acceptance_criteria": [
+        "Given a pointer click on an object with position.x 120, when the click handler runs, then WalkDriver.setTarget is called with 120 and start is called once",
+        "Given a click on an object without a WalkDriver, when the click runs, then no error is thrown and no walk starts"
+      ],
+      "scope": {
+        "in_scope": [
+          "input.ts pointer click path"
+        ],
+        "out_of_scope": [
+          "objectClick removal test wording"
+        ],
+        "preserve": [
+          "Hover and focus behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Walk driver is optional on InputLayer"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Act unit and Verify unit for this requirement pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-135.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8CB868JJBZD146QM9BV1P19",
+      "links": [
+        "parent:01M8CB868JJBZD146QM9BV1P19",
+        "trace:01M8CAYTFFRFG5YTKMY2X9RBMF",
+        "artifact:.ai-dlc/requirements/REQ-135.md"
+      ],
+      "depends_on": [
+        "01M8CB868JJBZD146QM9BV1P19"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-135.md",
+      "artifact_id": "REQ-135"
+    },
+    {
+      "id": "01M8CB868JT8DK5BXTM7VWKGEJ",
+      "kind": "requirement",
+      "title": "REQ-SG3.2-2 · A pointer click on an object emits no objectClick and a second click replaces the target",
+      "body": "The objectClick emit on pointer click is removed on purpose; arrival-driven emit is SG-3.3. A second click while walking must replace the target via the walk controller, so the first target never reports arrival.\n\n## Acceptance criteria\n- Given a pointer click on an object at position.x 120, when the click runs, then no objectClick is emitted through phaserToReact\n- Given a second object click while walking, when the second target is set, then the first target never reports arrival\n\n\n## Scope\n- In scope: input.ts click handler emit removal\n- In scope: Replacement of walk target on second click\n- Out of scope: Arrival emit\n- Preserve: Walk controller replacement semantics from SG-3.1\n\n\n## Technical constraints\n- Replacement behaviour is provided by createBoyWalkController from SG-3.1\n\n\n## Definition of done\n- Act unit and Verify unit for this requirement pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The click path stops emitting objectClick, and a second click replaces the walk target so the first never reports arrival.",
+      "description": "The objectClick emit on pointer click is removed on purpose; arrival-driven emit is SG-3.3. A second click while walking must replace the target via the walk controller, so the first target never reports arrival.",
+      "acceptance_criteria": [
+        "Given a pointer click on an object at position.x 120, when the click runs, then no objectClick is emitted through phaserToReact",
+        "Given a second object click while walking, when the second target is set, then the first target never reports arrival"
+      ],
+      "scope": {
+        "in_scope": [
+          "input.ts click handler emit removal",
+          "Replacement of walk target on second click"
+        ],
+        "out_of_scope": [
+          "Arrival emit"
+        ],
+        "preserve": [
+          "Walk controller replacement semantics from SG-3.1"
+        ]
+      },
+      "technical_constraints": [
+        "Replacement behaviour is provided by createBoyWalkController from SG-3.1"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Act unit and Verify unit for this requirement pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-136.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8CB868JJBZD146QM9BV1P19",
+      "links": [
+        "parent:01M8CB868JJBZD146QM9BV1P19",
+        "trace:01M8CAYTFF3R85R6DJ7N6S7T05",
+        "artifact:.ai-dlc/requirements/REQ-136.md"
+      ],
+      "depends_on": [
+        "01M8CB868JJBZD146QM9BV1P19"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-136.md",
+      "artifact_id": "REQ-136"
+    },
+    {
+      "id": "01M8CB868JYM3ZTJ791N7HK2P7",
+      "kind": "unit",
+      "title": "Act: pointer click on an object sets the walk target to position.x and starts the walk",
+      "body": "Covers REQ-SG3.2-1 and the emit removal of REQ-SG3.2-2. The current click path emits objectClick, so the boy never walks; the change routes the click into the walk driver. Changes product code only; tests belong to the Verify unit.\n\n## Acceptance criteria\n- A click on an object calls WalkDriver.setTarget with position.x and then start()\n- The objectClick emit is removed so no objectClick event is sent on an object click\n\n\n## Scope\n- In scope: game/frontend/src/phaser/input.ts click handler\n- Out of scope: Arrival emit\n- Out of scope: Test files\n- Preserve: Hover and focus\n\n\n## Technical constraints\n- WalkDriver is optional on InputLayer\n- Do not change game/src\n- Code path: `game/frontend/src/phaser/input.ts`\n\n\n## Definition of done\n- input.ts click handler calls setTarget then start and no objectClick emit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the object click call WalkDriver setTarget(position.x) then start() instead of emitting objectClick.",
+      "description": "Covers REQ-SG3.2-1 and the emit removal of REQ-SG3.2-2. The current click path emits objectClick, so the boy never walks; the change routes the click into the walk driver. Changes product code only; tests belong to the Verify unit.",
+      "acceptance_criteria": [
+        "A click on an object calls WalkDriver.setTarget with position.x and then start()",
+        "The objectClick emit is removed so no objectClick event is sent on an object click"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/phaser/input.ts click handler"
+        ],
+        "out_of_scope": [
+          "Arrival emit",
+          "Test files"
+        ],
+        "preserve": [
+          "Hover and focus"
+        ]
+      },
+      "technical_constraints": [
+        "WalkDriver is optional on InputLayer",
+        "Do not change game/src",
+        "Code path: `game/frontend/src/phaser/input.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "input.ts click handler calls setTarget then start and no objectClick emit",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-272.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8CB868JP2EBNP5237BXJKCH",
+      "links": [
+        "parent:01M8CB868JP2EBNP5237BXJKCH",
+        "trace:01M8CAYTFF5JBS4KKBQDVWPANY",
+        "artifact:.ai-dlc/units/UNIT-272.md"
+      ],
+      "depends_on": [
+        "01M8CB868JP2EBNP5237BXJKCH",
+        "01M8CB868JT8DK5BXTM7VWKGEJ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-272.md",
+      "artifact_id": "UNIT-272",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "InputLayer",
+          "lines": "L21-L30",
+          "action": "Confirm the optional WalkDriver field exists on InputLayer with setTarget(x: number) and start(); if absent add it as optional.",
+          "code": "walkDriver?: WalkDriver",
+          "expected": "InputLayer exposes an optional walkDriver of type WalkDriver."
+        },
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "object click handler",
+          "lines": "L60-L80",
+          "action": "In the object pointer click branch, remove the phaserToReact objectClick emit and call walkDriver?.setTarget(object.position.x) followed by walkDriver?.start().",
+          "code": "before: phaserToReact('objectClick', {id, bounds})\nafter: walkDriver?.setTarget(object.position.x); walkDriver?.start();",
+          "expected": "A click sets the walk target to position.x and starts the walk; no objectClick is emitted."
+        }
+      ]
+    },
+    {
+      "id": "01M8CB868J260G1CC3F6W352B3",
+      "kind": "unit",
+      "title": "Act: a second object click replaces the walk target",
+      "body": "Covers REQ-SG3.2-2. Second click must call setTarget again; the walk controller from SG-3.1 drops the replaced target. Changes product code only.\n\n## Acceptance criteria\n- A second object click calls setTarget with the new position.x and restarts the walk\n- Each object click passes its own position.x to setTarget and no click path skips setTarget\n\n\n## Scope\n- In scope: game/frontend/src/phaser/input.ts click handler\n- Out of scope: Walk controller internals\n- Preserve: SG-3.1 replacement semantics\n\n\n## Technical constraints\n- Do not change game/src\n- Code path: `game/frontend/src/phaser/input.ts`\n\n\n## Definition of done\n- Second click path calls setTarget with the new x\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Ensure a second object click while walking replaces the target through the walk driver so the first never arrives.",
+      "description": "Covers REQ-SG3.2-2. Second click must call setTarget again; the walk controller from SG-3.1 drops the replaced target. Changes product code only.",
+      "acceptance_criteria": [
+        "A second object click calls setTarget with the new position.x and restarts the walk",
+        "Each object click passes its own position.x to setTarget and no click path skips setTarget"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/phaser/input.ts click handler"
+        ],
+        "out_of_scope": [
+          "Walk controller internals"
+        ],
+        "preserve": [
+          "SG-3.1 replacement semantics"
+        ]
+      },
+      "technical_constraints": [
+        "Do not change game/src",
+        "Code path: `game/frontend/src/phaser/input.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Second click path calls setTarget with the new x",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-273.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8CB868JT8DK5BXTM7VWKGEJ",
+      "links": [
+        "parent:01M8CB868JT8DK5BXTM7VWKGEJ",
+        "trace:01M8CAYTFFGHCJNX1N92QE09RF",
+        "artifact:.ai-dlc/units/UNIT-273.md"
+      ],
+      "depends_on": [
+        "01M8CB868JT8DK5BXTM7VWKGEJ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-273.md",
+      "artifact_id": "UNIT-273",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "object click handler",
+          "lines": "L60-L80",
+          "action": "Confirm the click branch calls setTarget on every click without a guard, so a second click replaces the target.",
+          "code": "no guard; setTarget overwrites the previous target",
+          "expected": "Each object click passes its own position.x to setTarget."
+        }
+      ]
+    },
+    {
+      "id": "01M8CB868J5SHN155Z6STR3TT7",
+      "kind": "unit",
+      "title": "Act: createInputLayer signature accepts the walk driver so call sites type check",
+      "body": "The change to createInputLayer broke call sites that pass 2 arguments, with 3-4 expected. Makes the walk driver argument optional so existing calls compile. Changes product code only.\n\n## Acceptance criteria\n- createInputLayer accepts 2 to 4 arguments with the walk driver optional\n- Existing two-argument call sites still type check\n\n\n## Scope\n- In scope: createInputLayer signature in input.ts\n- Out of scope: Test assertions\n- Preserve: Existing argument order\n\n\n## Technical constraints\n- Keep the four regression tests' assertions\n- Code path: `game/frontend/src/phaser/input.ts`\n\n\n## Definition of done\n- createInputLayer type checks for 2 and 3 and 4 arguments\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Fix the createInputLayer signature so the four TS2554 call sites type check with the walk driver argument.",
+      "description": "The change to createInputLayer broke call sites that pass 2 arguments, with 3-4 expected. Makes the walk driver argument optional so existing calls compile. Changes product code only.",
+      "acceptance_criteria": [
+        "createInputLayer accepts 2 to 4 arguments with the walk driver optional",
+        "Existing two-argument call sites still type check"
+      ],
+      "scope": {
+        "in_scope": [
+          "createInputLayer signature in input.ts"
+        ],
+        "out_of_scope": [
+          "Test assertions"
+        ],
+        "preserve": [
+          "Existing argument order"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the four regression tests' assertions",
+        "Code path: `game/frontend/src/phaser/input.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "createInputLayer type checks for 2 and 3 and 4 arguments",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-274.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CB868JP2EBNP5237BXJKCH",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8CB868JP2EBNP5237BXJKCH",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-274.md"
+      ],
+      "depends_on": [
+        "01M8CB868JP2EBNP5237BXJKCH"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-274.md",
+      "artifact_id": "UNIT-274",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer",
+          "lines": "L30-L40",
+          "action": "Make the trailing walkDriver parameter optional with an undefined default so 2-argument calls compile.",
+          "code": "before: createInputLayer(scene, bus, walk: WalkDriver, opts)\nafter: createInputLayer(scene, bus, walk?: WalkDriver, opts?: InputOptions)",
+          "expected": "Call sites with 2 arguments type check."
+        }
+      ]
+    },
+    {
+      "id": "01M8CB868J2D61ZFFXDXWKKZ1B",
+      "kind": "unit",
+      "title": "Verify: pointer click on an object at position.x 120 records target 120 and no objectClick",
+      "body": "Writes the unit test for REQ-SG3.2-1 and REQ-SG3.2-2 TDD-style from the spec. Fakes the walk driver and phaserToReact; no Phaser runtime.\n\n## Acceptance criteria\n- Test asserts setTarget(120), start called once, and phaserToReact objectClick not called\n- start is called exactly once for one object click at position.x 120\n\n\n## Scope\n- In scope: game/frontend/tests/inputObjectClickWalk.test.ts\n- Out of scope: e2e and browser\n\n\n## Technical constraints\n- Mock the walk driver and the event bus; no live Phaser\n- New file: `game/frontend/tests/inputObjectClickWalk.test.ts`\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test with a mocked pointer click at position.x 120 asserting the walk target and no objectClick.",
+      "description": "Writes the unit test for REQ-SG3.2-1 and REQ-SG3.2-2 TDD-style from the spec. Fakes the walk driver and phaserToReact; no Phaser runtime.",
+      "acceptance_criteria": [
+        "Test asserts setTarget(120), start called once, and phaserToReact objectClick not called",
+        "start is called exactly once for one object click at position.x 120"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/inputObjectClickWalk.test.ts"
+        ],
+        "out_of_scope": [
+          "e2e and browser"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mock the walk driver and the event bus; no live Phaser",
+        "New file: `game/frontend/tests/inputObjectClickWalk.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-275.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8CB868JYM3ZTJ791N7HK2P7",
+      "links": [
+        "parent:01M8CB868JYM3ZTJ791N7HK2P7",
+        "trace:01M8CAYTFFDHCW7E4CTSA6NAZX",
+        "artifact:.ai-dlc/units/UNIT-275.md"
+      ],
+      "depends_on": [
+        "01M8CB868JYM3ZTJ791N7HK2P7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-275.md",
+      "artifact_id": "UNIT-275",
+      "steps": [
+        {
+          "file": "game/frontend/tests/inputObjectClickWalk.test.ts",
+          "symbol": "new: inputObjectClickWalk.test.ts",
+          "lines": "new",
+          "action": "Create a test that builds an input layer with a fake WalkDriver {setTarget, start} and a spy on phaserToReact, simulates a pointer click on an object with position.x 120, then asserts setTarget was called with 120, start was called once, and the objectClick spy was not called.",
+          "code": "expect(walk.setTarget).toHaveBeenCalledWith(120); expect(walk.start).toHaveBeenCalledTimes(1); expect(emit).not.toHaveBeenCalledWith('objectClick', expect.anything());",
+          "command": "cd game/frontend && npx vitest run tests/inputObjectClickWalk.test.ts -t 'position.x 120'",
+          "expected": "The test passes: target 120, one start, no objectClick."
+        }
+      ]
+    },
+    {
+      "id": "01M8CB868JHY8N4AK95DE9EWPJ",
+      "kind": "unit",
+      "title": "Verify: a second click replaces the target and the first never reports arrival",
+      "body": "Writes the unit test for REQ-SG3.2-2 TDD-style from the spec. Uses a fake walk controller so arrival can be observed.\n\n## Acceptance criteria\n- After clicks on objects at x 120 then x 300, setTarget last value is 300 and the 120 target never reports arrival\n- The walk controller never reports arrival for the replaced 120 target\n\n\n## Scope\n- In scope: game/frontend/tests/inputObjectClickWalk.test.ts\n- Out of scope: e2e\n\n\n## Technical constraints\n- Mock the walk controller\n- New file: `game/frontend/tests/inputObjectClickWalk.test.ts`\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test clicking two objects in sequence; the second replaces the target and the first never arrives.",
+      "description": "Writes the unit test for REQ-SG3.2-2 TDD-style from the spec. Uses a fake walk controller so arrival can be observed.",
+      "acceptance_criteria": [
+        "After clicks on objects at x 120 then x 300, setTarget last value is 300 and the 120 target never reports arrival",
+        "The walk controller never reports arrival for the replaced 120 target"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/inputObjectClickWalk.test.ts"
+        ],
+        "out_of_scope": [
+          "e2e"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mock the walk controller",
+        "New file: `game/frontend/tests/inputObjectClickWalk.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-276.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8CB868J260G1CC3F6W352B3",
+      "links": [
+        "parent:01M8CB868J260G1CC3F6W352B3",
+        "trace:01M8CAYTFF1ZJNRX3994JKH272",
+        "artifact:.ai-dlc/units/UNIT-276.md"
+      ],
+      "depends_on": [
+        "01M8CB868J260G1CC3F6W352B3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-276.md",
+      "artifact_id": "UNIT-276",
+      "steps": [
+        {
+          "file": "game/frontend/tests/inputObjectClickWalk.test.ts",
+          "symbol": "mod tests::second_click_replaces_target",
+          "lines": "new",
+          "action": "Add a test that clicks an object at x 120, then an object at x 300, using a fake controller whose update reports arrival only for the latest target; assert arrival is reported only for 300.",
+          "code": "expect(arrivals).toEqual([300]);",
+          "command": "cd game/frontend && npx vitest run tests/inputObjectClickWalk.test.ts -t 'second click'",
+          "expected": "Only the second target reports arrival."
+        }
+      ]
+    },
+    {
+      "id": "01M8CB868JPHTRRW8YAMB7BYZC",
+      "kind": "unit",
+      "title": "Verify: regression gate tests type check and pass with the new click behaviour",
+      "body": "Updates tests/bootSceneSync.test.ts, tests/inputBounds.test.ts, tests/inputObjectBounds.test.ts and tests/inputPointerTeardown.test.ts so they expect walk behaviour with other assertions kept, and confirms the four TS2554 tests type check and pass.\n\n## Acceptance criteria\n- The four objectClick tests assert walk target and no objectClick, with names matching behaviour\n- The four TS2554 tests pass unchanged in assertions\n\n\n## Scope\n- In scope: game/frontend/tests/bootSceneSync.test.ts\n- In scope: game/frontend/tests/inputBounds.test.ts\n- In scope: game/frontend/tests/inputObjectBounds.test.ts\n- In scope: game/frontend/tests/inputPointerTeardown.test.ts\n- In scope: game/frontend/tests/inputCharacter.test.ts\n- In scope: game/frontend/tests/inputFocus.test.ts\n- In scope: game/frontend/tests/inputKeyboard.test.ts\n- In scope: game/frontend/tests/noAllocHoverFocus.test.ts\n- Out of scope: Other tests\n- Preserve: Non-objectClick assertions\n\n\n## Technical constraints\n- Keep existing assertions except the objectClick expectations\n- Code path: `game/frontend/tests/bootSceneSync.test.ts`\n- Code path: `game/frontend/tests/inputBounds.test.ts`\n- Code path: `game/frontend/tests/inputObjectBounds.test.ts`\n- Code path: `game/frontend/tests/inputPointerTeardown.test.ts`\n\n\n## Definition of done\n- Each named test file passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Update the four objectClick expectations to walk behaviour and confirm the four TS2554 tests pass.",
+      "description": "Updates tests/bootSceneSync.test.ts, tests/inputBounds.test.ts, tests/inputObjectBounds.test.ts and tests/inputPointerTeardown.test.ts so they expect walk behaviour with other assertions kept, and confirms the four TS2554 tests type check and pass.",
+      "acceptance_criteria": [
+        "The four objectClick tests assert walk target and no objectClick, with names matching behaviour",
+        "The four TS2554 tests pass unchanged in assertions"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/bootSceneSync.test.ts",
+          "game/frontend/tests/inputBounds.test.ts",
+          "game/frontend/tests/inputObjectBounds.test.ts",
+          "game/frontend/tests/inputPointerTeardown.test.ts",
+          "game/frontend/tests/inputCharacter.test.ts",
+          "game/frontend/tests/inputFocus.test.ts",
+          "game/frontend/tests/inputKeyboard.test.ts",
+          "game/frontend/tests/noAllocHoverFocus.test.ts"
+        ],
+        "out_of_scope": [
+          "Other tests"
+        ],
+        "preserve": [
+          "Non-objectClick assertions"
+        ]
+      },
+      "technical_constraints": [
+        "Keep existing assertions except the objectClick expectations",
+        "Code path: `game/frontend/tests/bootSceneSync.test.ts`",
+        "Code path: `game/frontend/tests/inputBounds.test.ts`",
+        "Code path: `game/frontend/tests/inputObjectBounds.test.ts`",
+        "Code path: `game/frontend/tests/inputPointerTeardown.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Each named test file passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-277.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CB868JYM3ZTJ791N7HK2P7",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CB868JYM3ZTJ791N7HK2P7",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-277.md"
+      ],
+      "depends_on": [
+        "01M8CB868JYM3ZTJ791N7HK2P7",
+        "01M8CB868J5SHN155Z6STR3TT7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-277.md",
+      "artifact_id": "UNIT-277",
+      "steps": [
+        {
+          "file": "game/frontend/tests/inputObjectBounds.test.ts",
+          "symbol": "mod tests::click_emits_object_click",
+          "lines": "L1-L60",
+          "action": "Replace the objectClick expectation with an expectation that the click sets walk target to position.x and calls start, and rename the test to click_starts_walk_without_object_click.",
+          "code": "before: expect(emit).toHaveBeenCalledWith('objectClick', {id, bounds})\nafter: expect(walk.setTarget).toHaveBeenCalledWith(x); expect(walk.start).toHaveBeenCalled(); expect(emit).not.toHaveBeenCalledWith('objectClick', expect.anything())",
+          "command": "cd game/frontend && npx vitest run tests/inputObjectBounds.test.ts",
+          "expected": "Test passes with walk expectations."
+        }
+      ]
+    },
+    {
+      "id": "01M8CB868J848R3DYVFT187AAR",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.2 pointer click starts the walk without objectClick",
+      "body": "Devion collects this from the Verify units' test results. No agent runs it.\n\n## Acceptance criteria\n- Both named unit tests pass and the regression gate passes\n- Recorded unit test results show both named tests passing\n\n\n## Definition of done\n- Verify unit results recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the unit test results proving the click sets the walk target and emits no objectClick.",
+      "description": "Devion collects this from the Verify units' test results. No agent runs it.",
+      "acceptance_criteria": [
+        "Both named unit tests pass and the regression gate passes",
+        "Recorded unit test results show both named tests passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify unit results recorded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-080.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CB868J2D61ZFFXDXWKKZ1B",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8CB868J2D61ZFFXDXWKKZ1B",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-080.md"
+      ],
+      "depends_on": [
+        "01M8CB868J2D61ZFFXDXWKKZ1B",
+        "01M8CB868JHY8N4AK95DE9EWPJ",
+        "01M8CB868JPHTRRW8YAMB7BYZC"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-080.md",
+      "artifact_id": "EVD-080"
+    }
+  ],
+  "created_at": "2026-11-26T16:33:05.866602+00:00",
+  "summary": "AI · 6 NEW · 4 UPDATE · 0 UNCHANGED · 10/10 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
