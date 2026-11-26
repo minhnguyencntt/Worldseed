@@ -1,0 +1,341 @@
+{
+  "intent_id": "01M8BCH9ZZVYED6SX9FCVGFQSC",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BCJAH3BSM92AR0W0E30HCV",
+      "kind": "intent",
+      "title": "SG-1 · Add itemCount helper with unit tests",
+      "body": "Context: the inventory system in game/src/systems/inventory.ts exports addItem, removeItem and hasItem but has no helper that reports how many items the inventory holds. Desired behavior: itemCount(state) takes a GameState and returns the number of entries in state.inventory without changing the state. Expected result: unit tests in game/tests/ cover an empty and a three-item inventory and pass. Why: later inventory features need a count without re-reading the array.\n\n## Acceptance criteria\n- itemCount(state) is exported from game/src/systems/inventory.ts and takes a GameState\n- itemCount returns 0 when state.inventory is an empty array\n- itemCount returns 3 when state.inventory holds three items\n- itemCount does not change the state it is given\n- Unit tests in game/tests/ cover the empty inventory case and the filled inventory case and pass\n\n\n## Scope\n- In scope: itemCount(state) in game/src/systems/inventory.ts\n- In scope: Unit tests for itemCount in game/tests/\n- Out of scope: Changes to addItem, removeItem or hasItem\n- Out of scope: UI components that display inventory\n- Out of scope: Round, contribution or backend code\n- Preserve: Existing exports and behaviour of game/src/systems/inventory.ts\n- Preserve: GameState shape in game/src/state/types.ts\n\n\n## Technical constraints\n- Add an itemCount(state) helper in game/src/systems/inventory.ts\n- itemCount returns how many items the inventory holds\n- Include unit tests for an empty inventory and a filled inventory\n\n\n## Definition of done\n- itemCount(state) is exported from game/src/systems/inventory.ts\n- Unit tests for empty and filled inventories exist in game/tests/ and pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Export itemCount(state) from the inventory system and prove it with unit tests for empty and filled inventories",
+      "description": "Context: the inventory system in game/src/systems/inventory.ts exports addItem, removeItem and hasItem but has no helper that reports how many items the inventory holds. Desired behavior: itemCount(state) takes a GameState and returns the number of entries in state.inventory without changing the state. Expected result: unit tests in game/tests/ cover an empty and a three-item inventory and pass. Why: later inventory features need a count without re-reading the array.",
+      "acceptance_criteria": [
+        "itemCount(state) is exported from game/src/systems/inventory.ts and takes a GameState",
+        "itemCount returns 0 when state.inventory is an empty array",
+        "itemCount returns 3 when state.inventory holds three items",
+        "itemCount does not change the state it is given",
+        "Unit tests in game/tests/ cover the empty inventory case and the filled inventory case and pass"
+      ],
+      "scope": {
+        "in_scope": [
+          "itemCount(state) in game/src/systems/inventory.ts",
+          "Unit tests for itemCount in game/tests/"
+        ],
+        "out_of_scope": [
+          "Changes to addItem, removeItem or hasItem",
+          "UI components that display inventory",
+          "Round, contribution or backend code"
+        ],
+        "preserve": [
+          "Existing exports and behaviour of game/src/systems/inventory.ts",
+          "GameState shape in game/src/state/types.ts"
+        ]
+      },
+      "technical_constraints": [
+        "Add an itemCount(state) helper in game/src/systems/inventory.ts",
+        "itemCount returns how many items the inventory holds",
+        "Include unit tests for an empty inventory and a filled inventory"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "itemCount(state) is exported from game/src/systems/inventory.ts",
+        "Unit tests for empty and filled inventories exist in game/tests/ and pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-005.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8B2RAEJR3NQMHCATGSR2H9X",
+      "links": [
+        "trace:01M8B2RAEJR3NQMHCATGSR2H9X",
+        "artifact:.ai-dlc/intent/INT-005.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-005.md",
+      "artifact_id": "INT-005"
+    },
+    {
+      "id": "01M8BCJAH359A6N4TERB3ND39M",
+      "kind": "requirement",
+      "title": "itemCount(state) reports how many items the inventory holds",
+      "body": "Context: callers of the inventory system have no count helper, so each one reads state.inventory.length directly. Desired behavior: itemCount(state) returns the number of entries in state.inventory and leaves the state untouched. Expected result: the value is 0 for an empty inventory and the entry count otherwise. Why: a single named helper keeps the count rule in the inventory system.\n\n## Acceptance criteria\n- itemCount returns 0 when state.inventory is an empty array\n- itemCount returns 3 when state.inventory holds three entries\n- itemCount returns state.inventory.length, the entries held in GameState.inventory, and not a separate counter\n- itemCount leaves the state it is given unchanged, including the inventory array\n\n\n## Scope\n- In scope: itemCount(state) helper\n- Out of scope: Capacity checks such as isInventoryFull or freeSlots\n- Preserve: addItem, removeItem and hasItem\n\n\n## Technical constraints\n- Add an itemCount(state) helper in game/src/systems/inventory.ts\n\n\n## Dependencies\n- INT\n\n\n## Definition of done\n- Act and Verify units for this requirement are done and their tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Provide itemCount(state) that returns the length of state.inventory without mutating state",
+      "description": "Context: callers of the inventory system have no count helper, so each one reads state.inventory.length directly. Desired behavior: itemCount(state) returns the number of entries in state.inventory and leaves the state untouched. Expected result: the value is 0 for an empty inventory and the entry count otherwise. Why: a single named helper keeps the count rule in the inventory system.",
+      "acceptance_criteria": [
+        "itemCount returns 0 when state.inventory is an empty array",
+        "itemCount returns 3 when state.inventory holds three entries",
+        "itemCount returns state.inventory.length, the entries held in GameState.inventory, and not a separate counter",
+        "itemCount leaves the state it is given unchanged, including the inventory array"
+      ],
+      "scope": {
+        "in_scope": [
+          "itemCount(state) helper"
+        ],
+        "out_of_scope": [
+          "Capacity checks such as isInventoryFull or freeSlots"
+        ],
+        "preserve": [
+          "addItem, removeItem and hasItem"
+        ]
+      },
+      "technical_constraints": [
+        "Add an itemCount(state) helper in game/src/systems/inventory.ts"
+      ],
+      "dependencies": [
+        "INT"
+      ],
+      "definition_of_done": [
+        "Act and Verify units for this requirement are done and their tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-005.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BCJAH3BSM92AR0W0E30HCV",
+      "matched_feature_id": "01M8B2RAEKPDE9V8FJ6QH7S9NY",
+      "links": [
+        "parent:01M8BCJAH3BSM92AR0W0E30HCV",
+        "trace:01M8B2RAEKPDE9V8FJ6QH7S9NY",
+        "artifact:.ai-dlc/requirements/REQ-005.md"
+      ],
+      "depends_on": [
+        "01M8BCJAH3BSM92AR0W0E30HCV"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-005.md",
+      "artifact_id": "REQ-005"
+    },
+    {
+      "id": "01M8BCJAH3SH4XYWVFBMSJS6E9",
+      "kind": "unit",
+      "title": "Act: export itemCount(state) from the inventory system",
+      "body": "Acceptance criterion delivered: itemCount(state) is exported and returns the number of entries in state.inventory. The current inventory.ts has no count helper, so no caller can read the count through the inventory system yet. The change adds one exported function that returns state.inventory.length and changes no other export.\n\n## Acceptance criteria\n- itemCount(state) is exported from game/src/systems/inventory.ts and takes a GameState\n- itemCount returns state.inventory.length\n\n\n## Scope\n- In scope: export itemCount(state) from game/src/systems/inventory.ts\n- Out of scope: changing addItem, removeItem or hasItem\n- Out of scope: UI components\n- Preserve: addItem, removeItem and hasItem behaviour and exports\n\n\n## Technical constraints\n- Add an itemCount(state) helper in game/src/systems/inventory.ts\n- itemCount returns how many items the inventory holds\n- Code path: `game/src/systems/inventory.ts`\n\n\n## Dependencies\n- REQ-1\n\n\n## Definition of done\n- itemCount is exported from game/src/systems/inventory.ts with signature itemCount(state: GameState): number\n- Its body returns state.inventory.length and does not write to state\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add and export itemCount(state) in game/src/systems/inventory.ts",
+      "description": "Acceptance criterion delivered: itemCount(state) is exported and returns the number of entries in state.inventory. The current inventory.ts has no count helper, so no caller can read the count through the inventory system yet. The change adds one exported function that returns state.inventory.length and changes no other export.",
+      "acceptance_criteria": [
+        "itemCount(state) is exported from game/src/systems/inventory.ts and takes a GameState",
+        "itemCount returns state.inventory.length"
+      ],
+      "scope": {
+        "in_scope": [
+          "export itemCount(state) from game/src/systems/inventory.ts"
+        ],
+        "out_of_scope": [
+          "changing addItem, removeItem or hasItem",
+          "UI components"
+        ],
+        "preserve": [
+          "addItem, removeItem and hasItem behaviour and exports"
+        ]
+      },
+      "technical_constraints": [
+        "Add an itemCount(state) helper in game/src/systems/inventory.ts",
+        "itemCount returns how many items the inventory holds",
+        "Code path: `game/src/systems/inventory.ts`"
+      ],
+      "dependencies": [
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "itemCount is exported from game/src/systems/inventory.ts with signature itemCount(state: GameState): number",
+        "Its body returns state.inventory.length and does not write to state",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-010.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BCJAH359A6N4TERB3ND39M",
+      "matched_feature_id": "01M8B2RAEK3VNX35G0ACEDM104",
+      "links": [
+        "parent:01M8BCJAH359A6N4TERB3ND39M",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/units/UNIT-010.md"
+      ],
+      "depends_on": [
+        "01M8BCJAH359A6N4TERB3ND39M"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-010.md",
+      "artifact_id": "UNIT-010",
+      "steps": [
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "inventory",
+          "lines": "after the last existing import line",
+          "action": "Add a type-only import of GameState from '../state/types' to the import block, unless the file already imports GameState; add it once only.",
+          "code": "import type { GameState } from '../state/types';",
+          "expected": "The file imports GameState from '../state/types' exactly once."
+        },
+        {
+          "file": "game/src/systems/inventory.ts",
+          "symbol": "new: itemCount",
+          "lines": "new",
+          "action": "Add an exported function itemCount that takes one parameter state of type GameState and returns a number: the length of state.inventory. It reads only and does not assign to state or to state.inventory.",
+          "code": "export function itemCount(state: GameState): number {\n  return state.inventory.length;\n}",
+          "expected": "itemCount(state) returns 0 for state.inventory = [] and 3 for a three-entry inventory; the function body contains no assignment."
+        }
+      ]
+    },
+    {
+      "id": "01M8BCJAH3WCQNE8BMEJ9750M8",
+      "kind": "unit",
+      "title": "Verify: itemCount covers empty and filled inventories and leaves state unchanged",
+      "body": "Acceptance criteria covered: itemCount returns 0 for an empty inventory, returns 3 for three items, and does not change the state. Tests are written from the requirement REQ-1 and the intent criteria, using a state built from createInitialState and validWorld in game/tests/fixtures/valid-world.ts. No external dependency is involved, so nothing is mocked.\n\n## Acceptance criteria\n- itemCount returns 0 when state.inventory is an empty array\n- itemCount returns 3 when state.inventory holds three entries\n- itemCount leaves the state it is given unchanged, including the inventory array\n- Unit tests in game/tests/ cover the empty inventory case and the filled inventory case and pass\n\n\n## Scope\n- In scope: Unit test file game/tests/itemCount.test.ts\n- Out of scope: Any product code under game/src/\n- Out of scope: Running the whole test suite\n- Preserve: Existing tests in game/tests/\n\n\n## Technical constraints\n- Tests run with vitest from the game/ package\n- Each test finishes in seconds and uses no network, clock or filesystem\n\n\n## Dependencies\n- UNIT-1\n\n\n## Definition of done\n- game/tests/itemCount.test.ts passes with its three tests green\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for itemCount in game/tests/itemCount.test.ts",
+      "description": "Acceptance criteria covered: itemCount returns 0 for an empty inventory, returns 3 for three items, and does not change the state. Tests are written from the requirement REQ-1 and the intent criteria, using a state built from createInitialState and validWorld in game/tests/fixtures/valid-world.ts. No external dependency is involved, so nothing is mocked.",
+      "acceptance_criteria": [
+        "itemCount returns 0 when state.inventory is an empty array",
+        "itemCount returns 3 when state.inventory holds three entries",
+        "itemCount leaves the state it is given unchanged, including the inventory array",
+        "Unit tests in game/tests/ cover the empty inventory case and the filled inventory case and pass"
+      ],
+      "scope": {
+        "in_scope": [
+          "Unit test file game/tests/itemCount.test.ts"
+        ],
+        "out_of_scope": [
+          "Any product code under game/src/",
+          "Running the whole test suite"
+        ],
+        "preserve": [
+          "Existing tests in game/tests/"
+        ]
+      },
+      "technical_constraints": [
+        "Tests run with vitest from the game/ package",
+        "Each test finishes in seconds and uses no network, clock or filesystem"
+      ],
+      "dependencies": [
+        "UNIT-1"
+      ],
+      "definition_of_done": [
+        "game/tests/itemCount.test.ts passes with its three tests green",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-011.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BCJAH3SH4XYWVFBMSJS6E9",
+      "matched_feature_id": "01M8B2RAEK3VNX35G0ACEDM104",
+      "links": [
+        "parent:01M8BCJAH3SH4XYWVFBMSJS6E9",
+        "trace:01M8B2RAEK3VNX35G0ACEDM104",
+        "artifact:.ai-dlc/units/UNIT-011.md"
+      ],
+      "depends_on": [
+        "01M8BCJAH3SH4XYWVFBMSJS6E9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-011.md",
+      "artifact_id": "UNIT-011",
+      "steps": [
+        {
+          "file": "game/tests/itemCount.test.ts",
+          "symbol": "new: itemCount tests",
+          "lines": "new",
+          "action": "Create a vitest file importing itemCount from '../src/systems/inventory', createInitialState from '../src/state/gameState', and validWorld and validScene from './fixtures/valid-world'. Build a base state with createInitialState(validWorld, validScene).",
+          "code": "import { describe, it, expect } from 'vitest';\nimport { itemCount } from '../src/systems/inventory';\nimport { createInitialState } from '../src/state/gameState';\nimport { validWorld, validScene } from './fixtures/valid-world';",
+          "command": "cd game && npx vitest run tests/itemCount.test.ts -t \"returns 0 for an empty inventory\"",
+          "expected": "The file compiles and the base state is available to the tests."
+        },
+        {
+          "file": "game/tests/itemCount.test.ts",
+          "symbol": "new: returns 0 for an empty inventory",
+          "lines": "new",
+          "action": "Add a test named 'returns 0 for an empty inventory' that sets base.inventory to an empty array and asserts itemCount(base) equals 0.",
+          "code": "it('returns 0 for an empty inventory', () => {\n  const base = createInitialState(validWorld, validScene);\n  base.inventory = [];\n  expect(itemCount(base)).toBe(0);\n});",
+          "command": "cd game && npx vitest run tests/itemCount.test.ts -t \"returns 0 for an empty inventory\"",
+          "expected": "The test passes and reports 1 passed."
+        },
+        {
+          "file": "game/tests/itemCount.test.ts",
+          "symbol": "new: returns 3 for a three-item inventory and leaves state unchanged",
+          "lines": "new",
+          "action": "Add a test named 'returns 3 for a filled inventory and leaves state unchanged' that sets base.inventory to three entries of the element type GameState.inventory uses in game/src/state/types.ts, takes a deep copy with structuredClone before the call, asserts itemCount(base) equals 3, then asserts base deep-equals the copy and that base.inventory is the same array reference as before the call.",
+          "code": "it('returns 3 for a filled inventory and leaves state unchanged', () => {\n  const base = createInitialState(validWorld, validScene);\n  base.inventory = [ITEM_A, ITEM_B, ITEM_C];\n  const before = structuredClone(base);\n  const ref = base.inventory;\n  expect(itemCount(base)).toBe(3);\n  expect(base).toEqual(before);\n  expect(base.inventory).toBe(ref);\n});",
+          "command": "cd game && npx vitest run tests/itemCount.test.ts -t \"returns 3 for a filled inventory\"",
+          "expected": "The test passes and reports 1 passed, with the state equal to its copy afterwards."
+        }
+      ]
+    },
+    {
+      "id": "01M8BCJAH3HDFVPVCQMMQABGEQ",
+      "kind": "evidence",
+      "title": "Evidence: itemCount covers empty and filled inventories and leaves state unchanged",
+      "body": "Devion collects this evidence from the Verify unit test results. It shows that itemCount returns 0 for an empty inventory, 3 for a three-item inventory, and does not change the state it is given.\n\n## Acceptance criteria\n- The itemCount unit tests in game/tests/itemCount.test.ts pass\n- The results cover the empty inventory case and the filled inventory case\n\n\n## Scope\n- In scope: Test results of UNIT-2\n- Out of scope: Re-running tests or writing reports\n\n\n## Dependencies\n- UNIT-2\n\n\n## Definition of done\n- Test results for UNIT-2 are attached to this evidence\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Evidence that the itemCount unit tests pass",
+      "description": "Devion collects this evidence from the Verify unit test results. It shows that itemCount returns 0 for an empty inventory, 3 for a three-item inventory, and does not change the state it is given.",
+      "acceptance_criteria": [
+        "The itemCount unit tests in game/tests/itemCount.test.ts pass",
+        "The results cover the empty inventory case and the filled inventory case"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of UNIT-2"
+        ],
+        "out_of_scope": [
+          "Re-running tests or writing reports"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "UNIT-2"
+      ],
+      "definition_of_done": [
+        "Test results for UNIT-2 are attached to this evidence",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-006.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BCJAH3WCQNE8BMEJ9750M8",
+      "matched_feature_id": "01M8B2RAEK093N42XAF1VJ6FA1",
+      "links": [
+        "parent:01M8BCJAH3WCQNE8BMEJ9750M8",
+        "trace:01M8B2RAEK093N42XAF1VJ6FA1",
+        "artifact:.ai-dlc/evidence/EVD-006.md"
+      ],
+      "depends_on": [
+        "01M8BCJAH3WCQNE8BMEJ9750M8"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-006.md",
+      "artifact_id": "EVD-006"
+    }
+  ],
+  "created_at": "2026-11-26T07:36:52.007819+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
