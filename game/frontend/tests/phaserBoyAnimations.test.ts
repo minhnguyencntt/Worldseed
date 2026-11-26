@@ -89,7 +89,7 @@ describe('boy animations registered from the sheet entry', () => {
       expect(created_, `key ${SHEET_KEY}/${animId}`).toBeDefined();
       expect(created_?.frames, `frames for ${animId}`).toEqual(entry.animations[animId]);
       expect(created_?.frameRate, `frameRate for ${animId}`).toBe(6);
-      expect(created_?.repeat, `repeat for ${animId}`).toBe(0);
+      expect(created_?.repeat, `repeat for ${animId}`).toBe(animId === 'idle' ? -1 : 0);
     }
     characters.dispose();
   });
