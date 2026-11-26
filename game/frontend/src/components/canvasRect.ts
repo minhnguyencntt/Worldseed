@@ -15,3 +15,23 @@ export function canvasRect(input: CanvasRectInput): Rect {
   }
   return { x: 0, y: headerHeight, width: viewportWidth, height: Math.max(0, availableHeight - sheetHeight) };
 }
+
+// Story panel rectangle for the same inputs: docked is the right-hand column under the
+// header; bottom-sheet is the bottom sheetHeight rows of the viewport.
+export function storyPanelRect(input: CanvasRectInput): Rect {
+  const { viewportWidth, viewportHeight, headerHeight, placement, sheetHeight } = input;
+  if (placement === 'docked') {
+    return {
+      x: Math.max(0, viewportWidth - DOCKED_PANEL_WIDTH),
+      y: headerHeight,
+      width: Math.min(DOCKED_PANEL_WIDTH, viewportWidth),
+      height: Math.max(0, viewportHeight - headerHeight),
+    };
+  }
+  return {
+    x: 0,
+    y: Math.max(0, viewportHeight - sheetHeight),
+    width: viewportWidth,
+    height: sheetHeight,
+  };
+}
