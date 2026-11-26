@@ -29,7 +29,7 @@ function renderFrames(frames: readonly Grid[], palette: readonly string[]) {
   return buildSpriteSheet(normalizeFrames(frames).map((grid) => gridToRgba(grid, palette)));
 }
 
-export type ManifestEntry = AssetEntry;
+export type ManifestEntry = AssetEntry & { animations?: AssetEntry['animations'] };
 
 // Entry as built from an ArtSource: clips may be bare frame lists or parsed defs.
 type EntryInput = Omit<ManifestEntry, 'animations'> & { animations?: NonNullable<ArtSource['animations']> };
