@@ -1,0 +1,300 @@
+{
+  "intent_id": "01M8CHAAAMDT959QGANSMNDB3Y",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8CHBTFABSVJK49FX5GRJKZP",
+      "kind": "intent",
+      "title": "Intent: SG-1.4 · Draw interact frames",
+      "body": "Sub-goal SG-1.4 of the boy animation goal. Draw the three interact frames of the boy from the palette, so the interact animation has real frames to play once the sheet is assembled in SG-1.5.\n\n## Acceptance criteria\n- interact has 3 frames and every pair of interact grids differs in at least one pixel\n- interact grids use only palette indices from PALETTE_RAMPS\n\n\n## Definition of done\n- Three interact frames are drawn from the palette and each pair of frames differs in at least one pixel\n- Every pixel index in every interact frame exists in PALETTE_RAMPS\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Boy has three distinct interact frames in the art pipeline",
+      "description": "Sub-goal SG-1.4 of the boy animation goal. Draw the three interact frames of the boy from the palette, so the interact animation has real frames to play once the sheet is assembled in SG-1.5.",
+      "acceptance_criteria": [
+        "interact has 3 frames and every pair of interact grids differs in at least one pixel",
+        "interact grids use only palette indices from PALETTE_RAMPS"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Three interact frames are drawn from the palette and each pair of frames differs in at least one pixel",
+        "Every pixel index in every interact frame exists in PALETTE_RAMPS",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-087.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CBPP0P57K2HQ5GQCARZSDZ",
+      "links": [
+        "trace:01M8CBPP0P57K2HQ5GQCARZSDZ",
+        "artifact:.ai-dlc/intent/INT-087.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-087.md",
+      "artifact_id": "INT-087"
+    },
+    {
+      "id": "01M8CHBTFA92EA4MKXN5MP9S8M",
+      "kind": "requirement",
+      "title": "Req: boy interact frames are three distinct palette grids",
+      "body": "The boy's interact animation needs three drawn frames that visibly differ, so the interact step can animate the reach. Frames stay in the existing palette and frame size. Sheet layout is SG-1.5.\n\n## Acceptance criteria\n- boyInteractFrame(0), boyInteractFrame(1) and boyInteractFrame(2) each return a grid, and BOY_INTERACT_FRAME_COUNT is 3\n- Each pair of the three interact grids differs in at least one cell\n- Every cell of each interact grid is a palette index that exists in PALETTE_RAMPS\n\n\n## Definition of done\n- boyInteractFrame(0), boyInteractFrame(1) and boyInteractFrame(2) each return a grid and BOY_INTERACT_FRAME_COUNT equals 3\n- No two of the three interact grids are identical\n- Every cell of each interact grid is a palette index present in PALETTE_RAMPS\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Interact animation has three frames that differ from each other",
+      "description": "The boy's interact animation needs three drawn frames that visibly differ, so the interact step can animate the reach. Frames stay in the existing palette and frame size. Sheet layout is SG-1.5.",
+      "acceptance_criteria": [
+        "boyInteractFrame(0), boyInteractFrame(1) and boyInteractFrame(2) each return a grid, and BOY_INTERACT_FRAME_COUNT is 3",
+        "Each pair of the three interact grids differs in at least one cell",
+        "Every cell of each interact grid is a palette index that exists in PALETTE_RAMPS"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyInteractFrame(0), boyInteractFrame(1) and boyInteractFrame(2) each return a grid and BOY_INTERACT_FRAME_COUNT equals 3",
+        "No two of the three interact grids are identical",
+        "Every cell of each interact grid is a palette index present in PALETTE_RAMPS",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-148.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CHBTFABSVJK49FX5GRJKZP",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8CHBTFABSVJK49FX5GRJKZP",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-148.md"
+      ],
+      "depends_on": [
+        "01M8CHBTFABSVJK49FX5GRJKZP"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-148.md",
+      "artifact_id": "REQ-148"
+    },
+    {
+      "id": "01M8CHBTFAESWW5PD2QT327NZB",
+      "kind": "unit",
+      "title": "Act: draw three interact frames in boy.ts",
+      "body": "Covers the requirement that interact has three distinct palette frames. boy.ts has no interact frames yet, so the three frames are added there as a reach of the arm from the rest pose. Only boy.ts changes; the sheet and manifest wait for SG-1.5.\n\n## Acceptance criteria\n- boyInteractFrame(k) returns a grid for k in 0, 1, 2 with the same dimensions as the boy frame grid\n- The grids for k=0, 1, 2 are pairwise different\n- Every cell value comes from the base grid's palette indices\n\n\n## Technical constraints\n- Keep the pixel-art style, palette ramps and frame size\n- Frames come from the art pipeline code, not hand-edited PNGs\n- Unit tests only\n- Code path: `game/frontend/src/art/boy.ts`\n\n\n## Definition of done\n- boyInteractFrame and BOY_INTERACT_FRAME_COUNT are exported from game/frontend/src/art/boy.ts\n- Verify unit tests for the three interact frames pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add boyInteractFrame that reaches the arm over three frames",
+      "description": "Covers the requirement that interact has three distinct palette frames. boy.ts has no interact frames yet, so the three frames are added there as a reach of the arm from the rest pose. Only boy.ts changes; the sheet and manifest wait for SG-1.5.",
+      "acceptance_criteria": [
+        "boyInteractFrame(k) returns a grid for k in 0, 1, 2 with the same dimensions as the boy frame grid",
+        "The grids for k=0, 1, 2 are pairwise different",
+        "Every cell value comes from the base grid's palette indices"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the pixel-art style, palette ramps and frame size",
+        "Frames come from the art pipeline code, not hand-edited PNGs",
+        "Unit tests only",
+        "Code path: `game/frontend/src/art/boy.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyInteractFrame and BOY_INTERACT_FRAME_COUNT are exported from game/frontend/src/art/boy.ts",
+        "Verify unit tests for the three interact frames pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-299.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CHBTFA92EA4MKXN5MP9S8M",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8CHBTFA92EA4MKXN5MP9S8M",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-299.md"
+      ],
+      "depends_on": [
+        "01M8CHBTFA92EA4MKXN5MP9S8M"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-299.md",
+      "artifact_id": "UNIT-299",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "new: BOY_INTERACT_FRAME_COUNT",
+          "lines": "new",
+          "action": "Add an exported constant BOY_INTERACT_FRAME_COUNT with the value 3, placed beside the other boy constants (WALK_STRIDE, BREATH).",
+          "code": "export const BOY_INTERACT_FRAME_COUNT = 3;",
+          "expected": "BOY_INTERACT_FRAME_COUNT is exported and equals 3."
+        },
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "new: BOY_INTERACT_ARM_REACH",
+          "lines": "new",
+          "action": "Add an exported constant giving, per interact frame, how many columns the reaching arm moves right of the rest pose. Frame 0 is the rest pose.",
+          "code": "export const BOY_INTERACT_ARM_REACH = [0, 1, 2] as const;",
+          "expected": "BOY_INTERACT_ARM_REACH has three distinct values, one per interact frame."
+        },
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "new: boyInteractFrame",
+          "lines": "new",
+          "action": "Add exported function boyInteractFrame(index: number): Grid. Throw RangeError if index is not an integer in 0..BOY_INTERACT_FRAME_COUNT-1. Build the base grid by calling boyFrame with the rest (standing) pose that boyFrame already uses. Then for each cell in the arm rows of that base grid, copy it to the column shifted right by BOY_INTERACT_ARM_REACH[index]. Cells outside the arm rows stay unchanged. Reuse only palette index values already in the base grid.",
+          "code": "export function boyInteractFrame(index: number): Grid { if (!Number.isInteger(index) || index < 0 || index >= BOY_INTERACT_FRAME_COUNT) throw new RangeError(...); const base = boyFrame(REST_POSE); return reachArm(base, BOY_INTERACT_ARM_REACH[index]); }",
+          "expected": "boyInteractFrame(0) equals the rest grid; boyInteractFrame(1) and (2) differ from it and from each other; the result has the same width and height as boyFrame output."
+        }
+      ]
+    },
+    {
+      "id": "01M8CHBTFAKR1PVQSX6AXVWNPA",
+      "kind": "unit",
+      "title": "Verify: interact frames are distinct palette grids",
+      "body": "Tests written from the requirement: three interact frames, each pair differs in at least one cell, and every cell is a palette index from PALETTE_RAMPS. Pure function, so no mocks are needed.\n\n## Acceptance criteria\n- Test asserts BOY_INTERACT_FRAME_COUNT is 3 and three grids are returned\n- Test asserts each pair of interact grids differs in at least one cell\n- Test asserts every cell is an integer palette index valid in PALETTE_RAMPS\n\n\n## Technical constraints\n- Unit tests only; no app, server or browser\n- Pure function: no mocks needed\n\n\n## Definition of done\n- All three test cases in game/frontend/src/art/boyInteract.test.ts pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for boyInteractFrame count, distinctness and palette use",
+      "description": "Tests written from the requirement: three interact frames, each pair differs in at least one cell, and every cell is a palette index from PALETTE_RAMPS. Pure function, so no mocks are needed.",
+      "acceptance_criteria": [
+        "Test asserts BOY_INTERACT_FRAME_COUNT is 3 and three grids are returned",
+        "Test asserts each pair of interact grids differs in at least one cell",
+        "Test asserts every cell is an integer palette index valid in PALETTE_RAMPS"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; no app, server or browser",
+        "Pure function: no mocks needed"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three test cases in game/frontend/src/art/boyInteract.test.ts pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-300.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CHBTFAESWW5PD2QT327NZB",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CHBTFAESWW5PD2QT327NZB",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-300.md"
+      ],
+      "depends_on": [
+        "01M8CHBTFAESWW5PD2QT327NZB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-300.md",
+      "artifact_id": "UNIT-300",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/boyInteract.test.ts",
+          "symbol": "new: describe boyInteract > test interact has 3 frames",
+          "lines": "new",
+          "action": "Import BOY_INTERACT_FRAME_COUNT and boyInteractFrame from ./boy. Assert BOY_INTERACT_FRAME_COUNT equals 3 and that boyInteractFrame(0), (1), (2) each return a grid array of length 3 total.",
+          "code": "expect(BOY_INTERACT_FRAME_COUNT).toBe(3); expect([0,1,2].map(boyInteractFrame)).toHaveLength(3);",
+          "command": "npm --prefix game/frontend exec -- vitest run src/art/boyInteract.test.ts -t \"interact has 3 frames\"",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/src/art/boyInteract.test.ts",
+          "symbol": "new: describe boyInteract > test every pair of interact grids differs",
+          "lines": "new",
+          "action": "For each pair (0,1), (0,2), (1,2), compare the grids cell by cell and assert at least one cell differs.",
+          "code": "const [a,b,c] = [0,1,2].map(boyInteractFrame); expect(differs(a,b)).toBe(true); expect(differs(a,c)).toBe(true); expect(differs(b,c)).toBe(true);",
+          "command": "npm --prefix game/frontend exec -- vitest run src/art/boyInteract.test.ts -t \"every pair\"",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/src/art/boyInteract.test.ts",
+          "symbol": "new: describe boyInteract > test interact cells use palette indices",
+          "lines": "new",
+          "action": "Import PALETTE_RAMPS from game/frontend/src/lib/palette.ts. For each interact grid, assert every cell is an integer and is a valid palette index for PALETTE_RAMPS.",
+          "code": "for (const g of [0,1,2].map(boyInteractFrame)) for (const row of g) for (const v of row) expect(Number.isInteger(v) && isValidPaletteIndex(v)).toBe(true);",
+          "command": "npm --prefix game/frontend exec -- vitest run src/art/boyInteract.test.ts -t \"palette indices\"",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8CHBTFAZWYW409YMYQQ0FG2",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.4 interact frames",
+      "body": "Devion collects evidence from the verify unit test results for the three interact frames.\n\n## Acceptance criteria\n- Interact has 3 frames and every pair of interact grids differs in at least one pixel\n- Interact grids use only palette indices from PALETTE_RAMPS\n\n\n## Definition of done\n- Verify unit results for SG-1.4 are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the verify unit results for the interact frames",
+      "description": "Devion collects evidence from the verify unit test results for the three interact frames.",
+      "acceptance_criteria": [
+        "Interact has 3 frames and every pair of interact grids differs in at least one pixel",
+        "Interact grids use only palette indices from PALETTE_RAMPS"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify unit results for SG-1.4 are attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-088.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CHBTFAKR1PVQSX6AXVWNPA",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8CHBTFAKR1PVQSX6AXVWNPA",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-088.md"
+      ],
+      "depends_on": [
+        "01M8CHBTFAKR1PVQSX6AXVWNPA"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-088.md",
+      "artifact_id": "EVD-088"
+    }
+  ],
+  "created_at": "2026-11-26T18:19:56.334082+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
