@@ -109,9 +109,9 @@ export function StoryPanel() {
                 style={{ imageRendering: 'pixelated' }}
               />
             )}
-            <div>
-              <h2 className="font-pixel" style={theme.secondary}>{node.speaker}</h2>
-              <p style={theme.narration}>{node.text}</p>
+            <div className="narration" style={theme.narration}>
+              <h2 className="font-pixel narration-speaker" style={theme.secondary}>{node.speaker}</h2>
+              <p className="narration-body" style={theme.narration}>{node.text}</p>
             </div>
           </div>
           <ul aria-label="Choices">
