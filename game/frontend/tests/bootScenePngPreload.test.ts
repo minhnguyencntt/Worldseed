@@ -97,7 +97,7 @@ describe('BootScene PNG preload', () => {
     expect(boy).toBeDefined();
 
     const characters = createCharacters(fakeScene, scene.characters ?? [], manifest, (id) => id, input);
-    characters.play(boy!.id, 'walk');
+    characters.play(boy!.id, 'walk-left');
     characters.play(boy!.id, 'interact');
 
     expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:idle');
@@ -137,7 +137,7 @@ describe('BootScene PNG preload', () => {
     expect(sheet?.animations?.['walk-left']?.frames).toHaveLength(4);
 
     const characters = createCharacters(fakeScene, scene.characters ?? [], manifest, (id) => id, input);
-    characters.play(boy!.id, 'walk');
+    characters.play(boy!.id, 'walk-left');
     characters.play(boy!.id, 'interact');
 
     expect(sprite.play).toHaveBeenCalledWith('character:boy-sheet:walk-left');
