@@ -41,8 +41,9 @@ export function createCharacters(
     if (asset.id === 'character:boy' && !hasWalkRight && !(hasWalkLeft && hasInteract)) return false;
     return hasWalkLeft || hasWalkRight || hasInteract;
   });
+  let sheetKey: string | undefined;
   if (boyEntry?.animations) {
-    const sheetKey = boyEntry.id;
+    sheetKey = boyEntry.id;
     const clips = boyEntry.animations as Record<string, AnimationDef | number[] | undefined>;
     for (const animId of ['walk-left', 'walk-right', 'idle', 'interact']) {
       const clip = clips[animId];
@@ -53,7 +54,7 @@ export function createCharacters(
         key,
         frames: scene.anims.generateFrameNumbers(sheetKey, { frames }),
         frameRate: 6,
-        repeat: 0,
+        repeat: animId === 'idle' ? -1 : 0,
       });
       createdAnims.push(key);
     }
@@ -91,6 +92,7 @@ export function createCharacters(
       .setScale(spec.scale)
       .setDepth(layerDepth(spec.layer));
     if (idleKey) sprite.play(idleKey);
+    if (spec.id === 'boy' && sheetKey) sprite.play(`${sheetKey}/idle`);
 
     sprite.setInteractive({ useHandCursor: true });
     input.bindCharacter(sprite, spec.id, () => {
