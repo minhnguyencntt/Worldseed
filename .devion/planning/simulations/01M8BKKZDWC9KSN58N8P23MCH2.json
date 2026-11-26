@@ -1,0 +1,516 @@
+{
+  "intent_id": "01M8BKKZDWC9KSN58N8P23MCH2",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BKNSMSZE0TN9KKGM68HSQG",
+      "kind": "intent",
+      "title": "SG-2.2 · Add collapsible bottom sheet to StoryPanel",
+      "body": "Context: SG-2.1 delivered storyPanelPlacement and the sheet heights (56px collapsed, at most 365px expanded). StoryPanel still has no toggle and no collapsed state. Desired behaviour: StoryPanel renders a header bar holding a toggle whose aria-expanded matches the state, and the collapsed state hides everything except that header bar and toggle. Why: under 640px the story panel becomes a bottom sheet the player can collapse, and SG-2.3 wires the placement into GameLayout later.\n\n## Acceptance criteria\n- StoryPanel renders a toggle button whose aria-expanded is 'true' in the expanded state and 'false' in the collapsed state, and activating the toggle switches between the two states\n- In the collapsed state StoryPanel shows only its header bar and toggle; the narration, the dialogue choice buttons, the event log and the inventory are not rendered\n\n\n## Scope\n- In scope: StoryPanel expanded/collapsed state and its toggle\n- In scope: StoryPanel header bar holding the toggle\n- In scope: Unit tests for the toggle and the collapsed rendering\n- Out of scope: Wiring storyPanelPlacement into GameLayout (SG-2.3)\n- Out of scope: Changing storyPanelPlacement or the sheet heights from SG-2.1\n- Out of scope: Any game rule in game/src, the backend or the save format\n- Preserve: Narration and dialogue choice behaviour when expanded\n- Preserve: Existing fonts Press Start 2P and VT323 and the existing frame art\n\n\n## Technical constraints\n- Hard constraint: every UI text has WCAG AA contrast of at least 4.5:1 and takes its colours from the shared theme tokens\n- Hard constraint: header text is at least 14px and the header does not wrap on a 375px-wide screen\n- Hard constraint: keep React overlays, Phaser and Zustand\n- Hard constraint: tests are unit tests only\n- Known pre-existing failures: none named by the focus\n\n\n## Dependencies\n- SG-2.1 storyPanelPlacement and sheet heights (done)\n\n\n## Definition of done\n- Both requirements have their Act and Verify units passing their unit tests\n- The Evidence ticket is collected from the Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "StoryPanel gets a toggle that switches it between collapsed and expanded; collapsed shows only the header bar and toggle.",
+      "description": "Context: SG-2.1 delivered storyPanelPlacement and the sheet heights (56px collapsed, at most 365px expanded). StoryPanel still has no toggle and no collapsed state. Desired behaviour: StoryPanel renders a header bar holding a toggle whose aria-expanded matches the state, and the collapsed state hides everything except that header bar and toggle. Why: under 640px the story panel becomes a bottom sheet the player can collapse, and SG-2.3 wires the placement into GameLayout later.",
+      "acceptance_criteria": [
+        "StoryPanel renders a toggle button whose aria-expanded is 'true' in the expanded state and 'false' in the collapsed state, and activating the toggle switches between the two states",
+        "In the collapsed state StoryPanel shows only its header bar and toggle; the narration, the dialogue choice buttons, the event log and the inventory are not rendered"
+      ],
+      "scope": {
+        "in_scope": [
+          "StoryPanel expanded/collapsed state and its toggle",
+          "StoryPanel header bar holding the toggle",
+          "Unit tests for the toggle and the collapsed rendering"
+        ],
+        "out_of_scope": [
+          "Wiring storyPanelPlacement into GameLayout (SG-2.3)",
+          "Changing storyPanelPlacement or the sheet heights from SG-2.1",
+          "Any game rule in game/src, the backend or the save format"
+        ],
+        "preserve": [
+          "Narration and dialogue choice behaviour when expanded",
+          "Existing fonts Press Start 2P and VT323 and the existing frame art"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: every UI text has WCAG AA contrast of at least 4.5:1 and takes its colours from the shared theme tokens",
+        "Hard constraint: header text is at least 14px and the header does not wrap on a 375px-wide screen",
+        "Hard constraint: keep React overlays, Phaser and Zustand",
+        "Hard constraint: tests are unit tests only",
+        "Known pre-existing failures: none named by the focus"
+      ],
+      "dependencies": [
+        "SG-2.1 storyPanelPlacement and sheet heights (done)"
+      ],
+      "definition_of_done": [
+        "Both requirements have their Act and Verify units passing their unit tests",
+        "The Evidence ticket is collected from the Verify results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-014.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BKGPT3ASWMGSQME41VR9F8",
+      "links": [
+        "trace:01M8BKGPT3ASWMGSQME41VR9F8",
+        "artifact:.ai-dlc/intent/INT-014.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-014.md",
+      "artifact_id": "INT-014"
+    },
+    {
+      "id": "01M8BKNSMS5XB05AVFZ4MV7XSG",
+      "kind": "requirement",
+      "title": "StoryPanel toggle sets aria-expanded to match its collapsed or expanded state",
+      "body": "Context: StoryPanel has no expanded state and no toggle. Desired behaviour: StoryPanel keeps a local expanded flag, defaulting to expanded, and renders a header bar with a toggle button whose aria-expanded equals that flag; each press flips it. The toggle is rendered at every width, because the placement that makes the panel a bottom sheet is wired in by SG-2.3. Why: the player needs a control whose state assistive tech can read.\n\n## Acceptance criteria\n- Given StoryPanel first renders, when the test queries the toggle, then its aria-expanded is 'true'\n- Given the toggle is expanded, when the player activates it, then its aria-expanded becomes 'false', and activating it again sets 'true'\n\n\n## Scope\n- In scope: Expanded flag in StoryPanel\n- In scope: Header bar and toggle button in StoryPanel\n- Out of scope: Hiding the body (REQ-2)\n- Out of scope: Placement logic\n- Preserve: Existing narration and choices markup\n\n\n## Technical constraints\n- Hard constraint: the toggle text meets WCAG AA 4.5:1 using the theme tokens StoryPanel already reads\n- Hard constraint: keep React state; no Zustand change is needed for the local flag\n\n\n## Definition of done\n- The toggle test in VER-1 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "StoryPanel has a toggle button whose aria-expanded reflects whether the panel is expanded.",
+      "description": "Context: StoryPanel has no expanded state and no toggle. Desired behaviour: StoryPanel keeps a local expanded flag, defaulting to expanded, and renders a header bar with a toggle button whose aria-expanded equals that flag; each press flips it. The toggle is rendered at every width, because the placement that makes the panel a bottom sheet is wired in by SG-2.3. Why: the player needs a control whose state assistive tech can read.",
+      "acceptance_criteria": [
+        "Given StoryPanel first renders, when the test queries the toggle, then its aria-expanded is 'true'",
+        "Given the toggle is expanded, when the player activates it, then its aria-expanded becomes 'false', and activating it again sets 'true'"
+      ],
+      "scope": {
+        "in_scope": [
+          "Expanded flag in StoryPanel",
+          "Header bar and toggle button in StoryPanel"
+        ],
+        "out_of_scope": [
+          "Hiding the body (REQ-2)",
+          "Placement logic"
+        ],
+        "preserve": [
+          "Existing narration and choices markup"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: the toggle text meets WCAG AA 4.5:1 using the theme tokens StoryPanel already reads",
+        "Hard constraint: keep React state; no Zustand change is needed for the local flag"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The toggle test in VER-1 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-021.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BKNSMSZE0TN9KKGM68HSQG",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8BKNSMSZE0TN9KKGM68HSQG",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-021.md"
+      ],
+      "depends_on": [
+        "01M8BKNSMSZE0TN9KKGM68HSQG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-021.md",
+      "artifact_id": "REQ-021"
+    },
+    {
+      "id": "01M8BKNSMSBW5D5N5JN9GW6JGE",
+      "kind": "requirement",
+      "title": "Collapsed StoryPanel shows only its header bar and toggle",
+      "body": "Context: StoryPanel renders narration, dialogue choices, the event log and the inventory with no way to hide them. Desired behaviour: when the expanded flag is false, the body containing narration, choices, event log and inventory is not rendered; the header bar and toggle remain. Why: the collapsed bottom sheet must reduce to its header bar so the room stays visible.\n\n## Acceptance criteria\n- Given StoryPanel is collapsed, when the test queries the panel, then no narration text, dialogue choice button, event log or inventory element is rendered\n- Given StoryPanel is collapsed, when the test queries the panel, then the header bar and the toggle are rendered and visible\n\n\n## Scope\n- In scope: Conditional rendering of the StoryPanel body\n- In scope: Header bar text size and no-wrap\n- Out of scope: Bottom-sheet height values (SG-2.1)\n- Out of scope: GameLayout wiring (SG-2.3)\n- Preserve: Body markup when expanded\n\n\n## Technical constraints\n- Hard constraint: header text is at least 14px and does not wrap at 375px wide\n- Hard constraint: header text is at least 4.5:1 contrast against its background, using theme tokens\n\n\n## Dependencies\n- REQ-1\n\n\n## Definition of done\n- The collapsed-rendering test in VER-2 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "When collapsed, StoryPanel renders only its header bar and toggle and hides the rest of its content.",
+      "description": "Context: StoryPanel renders narration, dialogue choices, the event log and the inventory with no way to hide them. Desired behaviour: when the expanded flag is false, the body containing narration, choices, event log and inventory is not rendered; the header bar and toggle remain. Why: the collapsed bottom sheet must reduce to its header bar so the room stays visible.",
+      "acceptance_criteria": [
+        "Given StoryPanel is collapsed, when the test queries the panel, then no narration text, dialogue choice button, event log or inventory element is rendered",
+        "Given StoryPanel is collapsed, when the test queries the panel, then the header bar and the toggle are rendered and visible"
+      ],
+      "scope": {
+        "in_scope": [
+          "Conditional rendering of the StoryPanel body",
+          "Header bar text size and no-wrap"
+        ],
+        "out_of_scope": [
+          "Bottom-sheet height values (SG-2.1)",
+          "GameLayout wiring (SG-2.3)"
+        ],
+        "preserve": [
+          "Body markup when expanded"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: header text is at least 14px and does not wrap at 375px wide",
+        "Hard constraint: header text is at least 4.5:1 contrast against its background, using theme tokens"
+      ],
+      "dependencies": [
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "The collapsed-rendering test in VER-2 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-022.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BKNSMSZE0TN9KKGM68HSQG",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BKNSMSZE0TN9KKGM68HSQG",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-022.md"
+      ],
+      "depends_on": [
+        "01M8BKNSMSZE0TN9KKGM68HSQG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-022.md",
+      "artifact_id": "REQ-022"
+    },
+    {
+      "id": "01M8BKNSMSDHKFJWHDT7F7BVV4",
+      "kind": "unit",
+      "title": "Act: StoryPanel adds an expanded flag and a header toggle with aria-expanded",
+      "body": "Delivers the acceptance criterion that StoryPanel renders a toggle whose aria-expanded matches the collapsed or expanded state. The current code has no toggle and no expanded flag, so it does not meet this criterion yet. Each step's expected result names the behaviour that changes.\n\n## Acceptance criteria\n- Toggle button in the header bar has aria-expanded 'true' by default and flips on each press\n- Toggle button in the header bar reports aria-expanded 'false' after one press and 'true' again after a second press\n\n\n## Scope\n- In scope: game/frontend/src/components/StoryPanel.tsx\n- Out of scope: Hiding the body (ACT-2)\n- Out of scope: Any other file\n- Preserve: Existing narration and choices markup\n\n\n## Technical constraints\n- Hard constraint: toggle text uses theme tokens at 4.5:1 or better\n- Hard constraint: keep React state; Phaser and Zustand unchanged\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n\n\n## Dependencies\n- REQ-1\n\n\n## Definition of done\n- The toggle exists and its aria-expanded flips on click\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the expanded flag and the header toggle to StoryPanel so its aria-expanded matches the state.",
+      "description": "Delivers the acceptance criterion that StoryPanel renders a toggle whose aria-expanded matches the collapsed or expanded state. The current code has no toggle and no expanded flag, so it does not meet this criterion yet. Each step's expected result names the behaviour that changes.",
+      "acceptance_criteria": [
+        "Toggle button in the header bar has aria-expanded 'true' by default and flips on each press",
+        "Toggle button in the header bar reports aria-expanded 'false' after one press and 'true' again after a second press"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/StoryPanel.tsx"
+        ],
+        "out_of_scope": [
+          "Hiding the body (ACT-2)",
+          "Any other file"
+        ],
+        "preserve": [
+          "Existing narration and choices markup"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: toggle text uses theme tokens at 4.5:1 or better",
+        "Hard constraint: keep React state; Phaser and Zustand unchanged",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`"
+      ],
+      "dependencies": [
+        "REQ-1"
+      ],
+      "definition_of_done": [
+        "The toggle exists and its aria-expanded flips on click",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-042.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BKNSMS5XB05AVFZ4MV7XSG",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8BKNSMS5XB05AVFZ4MV7XSG",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-042.md"
+      ],
+      "depends_on": [
+        "01M8BKNSMS5XB05AVFZ4MV7XSG"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-042.md",
+      "artifact_id": "UNIT-042",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "L8",
+          "action": "Add a local state flag 'expanded' with useState initialised to true, at the top of the StoryPanel function body, before the existing return.",
+          "code": "const [expanded, setExpanded] = useState(true);",
+          "expected": "StoryPanel holds an expanded flag that defaults to true."
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "new: StoryPanelHeader",
+          "lines": "new",
+          "action": "Render a header bar element at the top of the returned markup, containing the panel's existing title text (if any) and a native button with type 'button', aria-expanded set to the expanded flag, and onClick that flips the flag using the functional updater.",
+          "code": "<div data-testid='story-panel-header'><button type='button' aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>{expanded ? 'Collapse' : 'Expand'}</button></div>",
+          "expected": "The header bar renders a button whose aria-expanded is 'true' at first and changes to 'false' after one click."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKNSMSJPFHZMZ3N8Z3BE7B",
+      "kind": "unit",
+      "title": "Act: StoryPanel hides its body when collapsed and keeps the header bar",
+      "body": "Delivers the acceptance criterion that the collapsed StoryPanel shows only its header bar and toggle. The current code renders the body unconditionally, so it does not meet this criterion yet. The header bar text becomes at least 14px with no wrap.\n\n## Acceptance criteria\n- When expanded is false, the body container is not rendered, and the header bar and toggle remain\n- The header title text is at least 14px and does not wrap\n\n\n## Scope\n- In scope: game/frontend/src/components/StoryPanel.tsx\n- Out of scope: Any other file\n- Out of scope: Placement or height values\n- Preserve: Body markup when expanded\n- Preserve: Press Start 2P and VT323 fonts\n\n\n## Technical constraints\n- Hard constraint: header text at least 14px and no wrap at 375px wide\n- Hard constraint: all text meets WCAG AA 4.5:1 using theme tokens\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n\n\n## Dependencies\n- REQ-2\n- ACT-1\n\n\n## Definition of done\n- The body is not rendered when collapsed and renders again when expanded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Render the narration, choices, event log and inventory only while StoryPanel is expanded.",
+      "description": "Delivers the acceptance criterion that the collapsed StoryPanel shows only its header bar and toggle. The current code renders the body unconditionally, so it does not meet this criterion yet. The header bar text becomes at least 14px with no wrap.",
+      "acceptance_criteria": [
+        "When expanded is false, the body container is not rendered, and the header bar and toggle remain",
+        "The header title text is at least 14px and does not wrap"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/StoryPanel.tsx"
+        ],
+        "out_of_scope": [
+          "Any other file",
+          "Placement or height values"
+        ],
+        "preserve": [
+          "Body markup when expanded",
+          "Press Start 2P and VT323 fonts"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: header text at least 14px and no wrap at 375px wide",
+        "Hard constraint: all text meets WCAG AA 4.5:1 using theme tokens",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`"
+      ],
+      "dependencies": [
+        "REQ-2",
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "The body is not rendered when collapsed and renders again when expanded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-043.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BKNSMSBW5D5N5JN9GW6JGE",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8BKNSMSBW5D5N5JN9GW6JGE",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-043.md"
+      ],
+      "depends_on": [
+        "01M8BKNSMSBW5D5N5JN9GW6JGE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-043.md",
+      "artifact_id": "UNIT-043",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "new",
+          "action": "Wrap the existing narration, dialogue choice buttons, event log and inventory markup in one container element with id 'story-panel-body', rendered only when the expanded flag is true using a conditional expression. Put the container after the header bar element.",
+          "code": "{expanded && (<div id='story-panel-body'>{/* existing narration, choices, log, inventory */}</div>)}",
+          "expected": "When expanded is false the narration, choices, log and inventory are absent from the DOM and the header bar remains."
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "new: StoryPanelHeader",
+          "lines": "new",
+          "action": "Set the header title element's class to include text-[14px] and whitespace-nowrap, and set aria-controls on the toggle to 'story-panel-body' only while expanded is true, else undefined.",
+          "code": "aria-controls={expanded ? 'story-panel-body' : undefined}  and class 'text-[14px] whitespace-nowrap' on the title",
+          "expected": "The title renders at 14px without wrapping, and aria-controls points at the body only while it exists."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKNSMSYHHT8RKBVHD8NX6K",
+      "kind": "unit",
+      "title": "Verify: StoryPanel toggle reports aria-expanded true then false on each press",
+      "body": "Test written from REQ-1 and the intent's first criterion. It renders StoryPanel with the store setup the existing story* tests use and checks the toggle's aria-expanded before and after a click. No external service is involved, so nothing needs mocking beyond the store setup.\n\n## Acceptance criteria\n- Toggle aria-expanded is 'true' on first render\n- Toggle aria-expanded is 'false' after one click and 'true' after two clicks\n\n\n## Scope\n- In scope: game/frontend/tests/storyPanelCollapse.test.tsx\n- Out of scope: Body rendering assertions (VER-2)\n- Preserve: Existing story* test files\n\n\n## Technical constraints\n- Unit test only; no browser, no live server\n- Mock the store exactly as the existing story* tests do\n- New file: `game/frontend/tests/storyPanelCollapse.test.tsx`\n\n\n## Dependencies\n- ACT-1\n\n\n## Definition of done\n- The test 'toggle aria-expanded flips between true and false' passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test proves the StoryPanel toggle's aria-expanded matches its state.",
+      "description": "Test written from REQ-1 and the intent's first criterion. It renders StoryPanel with the store setup the existing story* tests use and checks the toggle's aria-expanded before and after a click. No external service is involved, so nothing needs mocking beyond the store setup.",
+      "acceptance_criteria": [
+        "Toggle aria-expanded is 'true' on first render",
+        "Toggle aria-expanded is 'false' after one click and 'true' after two clicks"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/storyPanelCollapse.test.tsx"
+        ],
+        "out_of_scope": [
+          "Body rendering assertions (VER-2)"
+        ],
+        "preserve": [
+          "Existing story* test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit test only; no browser, no live server",
+        "Mock the store exactly as the existing story* tests do",
+        "New file: `game/frontend/tests/storyPanelCollapse.test.tsx`"
+      ],
+      "dependencies": [
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "The test 'toggle aria-expanded flips between true and false' passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-044.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BKNSMSDHKFJWHDT7F7BVV4",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BKNSMSDHKFJWHDT7F7BVV4",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-044.md"
+      ],
+      "depends_on": [
+        "01M8BKNSMSDHKFJWHDT7F7BVV4"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-044.md",
+      "artifact_id": "UNIT-044",
+      "steps": [
+        {
+          "file": "game/frontend/tests/storyPanelCollapse.test.tsx",
+          "symbol": "new: toggle aria-expanded flips between true and false",
+          "lines": "new",
+          "action": "Render StoryPanel with the store setup the existing story* tests use. Query the toggle with screen.getByRole('button', { expanded: true }), assert it exists, click it, then assert screen.getByRole('button', { expanded: false }) exists, click again and assert expanded true again.",
+          "code": "render(<StoryPanel />); const t = screen.getByRole('button', { expanded: true }); fireEvent.click(t); expect(screen.getByRole('button', { expanded: false })).toBeTruthy(); fireEvent.click(screen.getByRole('button', { expanded: false })); expect(screen.getByRole('button', { expanded: true })).toBeTruthy();",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelCollapse.test.tsx -t 'toggle aria-expanded flips'",
+          "expected": "The test passes: the toggle reports aria-expanded true, then false, then true again."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKNSMS1X9H53646ZMZA4WF",
+      "kind": "unit",
+      "title": "Verify: collapsed StoryPanel renders only the header bar and toggle",
+      "body": "Test written from REQ-2 and the intent's second criterion. It collapses StoryPanel and checks which elements remain, then checks they return when expanded. Only the store setup the existing story* tests use is set up; nothing external is mocked.\n\n## Acceptance criteria\n- Collapsed: no narration text, no choice button and no log or inventory element is in the DOM\n- Collapsed: the header title has class text-[14px] and whitespace-nowrap, and the toggle is present\n- Expanded again: the narration and choice buttons render\n\n\n## Scope\n- In scope: game/frontend/tests/storyPanelCollapse.test.tsx\n- Out of scope: Toggle aria-expanded assertions (VER-1)\n- Preserve: Existing story* test files\n\n\n## Technical constraints\n- Unit test only; no browser, no live server\n- Mock the store exactly as the existing story* tests do\n- New file: `game/frontend/tests/storyPanelCollapse.test.tsx`\n\n\n## Dependencies\n- ACT-2\n\n\n## Definition of done\n- The test 'collapsed StoryPanel renders only header and toggle' passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test proves collapsing StoryPanel removes the body and keeps the header and toggle.",
+      "description": "Test written from REQ-2 and the intent's second criterion. It collapses StoryPanel and checks which elements remain, then checks they return when expanded. Only the store setup the existing story* tests use is set up; nothing external is mocked.",
+      "acceptance_criteria": [
+        "Collapsed: no narration text, no choice button and no log or inventory element is in the DOM",
+        "Collapsed: the header title has class text-[14px] and whitespace-nowrap, and the toggle is present",
+        "Expanded again: the narration and choice buttons render"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/storyPanelCollapse.test.tsx"
+        ],
+        "out_of_scope": [
+          "Toggle aria-expanded assertions (VER-1)"
+        ],
+        "preserve": [
+          "Existing story* test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit test only; no browser, no live server",
+        "Mock the store exactly as the existing story* tests do",
+        "New file: `game/frontend/tests/storyPanelCollapse.test.tsx`"
+      ],
+      "dependencies": [
+        "ACT-2"
+      ],
+      "definition_of_done": [
+        "The test 'collapsed StoryPanel renders only header and toggle' passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-045.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BKNSMSJPFHZMZ3N8Z3BE7B",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BKNSMSJPFHZMZ3N8Z3BE7B",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-045.md"
+      ],
+      "depends_on": [
+        "01M8BKNSMSJPFHZMZ3N8Z3BE7B"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-045.md",
+      "artifact_id": "UNIT-045",
+      "steps": [
+        {
+          "file": "game/frontend/tests/storyPanelCollapse.test.tsx",
+          "symbol": "new: collapsed StoryPanel renders only header and toggle",
+          "lines": "new",
+          "action": "In the same file, render StoryPanel, click the expanded toggle found with screen.getByRole('button', { expanded: true }), then assert queryByRole('button', { name: /choice/i }) is null, queryByText of the narration text is null, and the element with id 'story-panel-body' is absent. Assert the header title has the class text-[14px] and whitespace-nowrap, and that the toggle is still present. Click the toggle again and assert the narration text is back.",
+          "code": "expect(document.getElementById('story-panel-body')).toBeNull(); expect(screen.getByRole('button', { expanded: false })).toBeTruthy();",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelCollapse.test.tsx -t 'collapsed StoryPanel renders only header and toggle'",
+          "expected": "The test passes: the body is absent when collapsed, the header and toggle remain, and the body returns when expanded."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKNSMSQSRTDTRVNWDA53KV",
+      "kind": "evidence",
+      "title": "Evidence: StoryPanel toggle and collapsed state",
+      "body": "Devion collects this from the Verify units' results. No agent runs it. It shows the toggle's aria-expanded tracks the state and the collapsed panel shows only its header bar and toggle.\n\n## Acceptance criteria\n- VER-1 test results show aria-expanded flips between true and false\n- VER-2 test results show the collapsed panel renders only its header bar and toggle\n\n\n## Scope\n- In scope: Test results from VER-1 and VER-2\n- Out of scope: Re-running tests\n\n\n## Dependencies\n- VER-1\n- VER-2\n\n\n## Definition of done\n- Both Verify results are attached to this ticket\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the unit test results proving the StoryPanel toggle and collapsed rendering.",
+      "description": "Devion collects this from the Verify units' results. No agent runs it. It shows the toggle's aria-expanded tracks the state and the collapsed panel shows only its header bar and toggle.",
+      "acceptance_criteria": [
+        "VER-1 test results show aria-expanded flips between true and false",
+        "VER-2 test results show the collapsed panel renders only its header bar and toggle"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results from VER-1 and VER-2"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-1",
+        "VER-2"
+      ],
+      "definition_of_done": [
+        "Both Verify results are attached to this ticket",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-015.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BKNSMSYHHT8RKBVHD8NX6K",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BKNSMSYHHT8RKBVHD8NX6K",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-015.md"
+      ],
+      "depends_on": [
+        "01M8BKNSMSYHHT8RKBVHD8NX6K",
+        "01M8BKNSMS1X9H53646ZMZA4WF"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-015.md",
+      "artifact_id": "EVD-015"
+    }
+  ],
+  "created_at": "2026-11-26T09:41:05.831226+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
