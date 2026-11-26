@@ -66,22 +66,41 @@ const TROUSER = rampIndex('moon', 1);
 // Column reversal for a facing. Each row is copied and reversed; the input grid is not mutated.
 export const mirrorGrid = (grid: Grid): Grid => grid.map((row) => [...row].reverse());
 
-// Pixel rows an idle body lifts. REQ-SG1.3-1 shifts frame 1 up by this amount.
+// Pixel rows an idle body lifts. Frame 1 of boyFrame('idle') shifts torso and head up by this many rows.
 export const BREATH = 2;
+
+// Head rows 4-16 and the torso rows above the arms (17-18). Arm rows 19-31 and leg rows 34-46
+// are omitted so those scanlines stay identical. Row r of frame 1 is row r + BREATH of frame 0.
+export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 15 }, (_, i) => i + 4);
+
+// Copies torso and head rows from BREATH rows lower. Legs and arms are not in the row list.
+function shiftIdleBreath(base: Grid): Grid {
+  const out = base.map((row) => row.slice());
+  for (const r of IDLE_TORSO_HEAD_ROWS) out[r] = base[r + BREATH].slice();
+  return out;
+}
 
 // Upper-body offset (in pixels) over a 4-step idle breathing cycle. Every step differs from the
 // step two before it, so idle frames 0 and 2 are distinct poses rather than duplicates.
 const BREATH_CYCLE = [0, 1, BREATH, 1];
 
-export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step: number): Grid {
-  const phase = (step % 4) as 0 | 1 | 2 | 3;
-  if (pose === 'walk-left') return mirrorGrid(boyFrame('walk-right', step));
+export function boyFrame(pose: 'idle'): Grid[];
+export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step: number): Grid;
+export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step?: number): Grid | Grid[] {
+  // Idle with no step is the two-frame breath. A step still draws one cell for idle rest and interact.
+  if (pose === 'idle' && step === undefined) {
+    const base = boyFrame('idle', 0);
+    return [base, shiftIdleBreath(base)];
+  }
+  const frameStep = step ?? 0;
+  const phase = (frameStep % 4) as 0 | 1 | 2 | 3;
+  if (pose === 'walk-left') return mirrorGrid(boyFrame('walk-right', frameStep));
   if (pose === 'walk-right') return walkRightFrame(phase);
 
   const g = createGrid(SHEET_W, SHEET_H, 0);
   // Idle keeps the breathing cycle. Walk uses walkOffsets: phase 1 lifts the body, feet stay put.
-  const swing = pose === 'walk' ? walkOffsets((step % 4) as 0 | 1 | 2 | 3) : null;
-  const bob = pose === 'idle' ? BREATH_CYCLE[step % BREATH_CYCLE.length] : swing ? swing.bob : 0;
+  const swing = pose === 'walk' ? walkOffsets(phase) : null;
+  const bob = pose === 'idle' ? BREATH_CYCLE[frameStep % BREATH_CYCLE.length] : swing ? swing.bob : 0;
   const legLeft = swing?.legLeft ?? 0;
   const legRight = swing?.legRight ?? 0;
   const armLeft = swing?.armLeft ?? 0;
@@ -109,7 +128,7 @@ export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step: numbe
   fillRect(g, leftArmX, 30 - bob, ARM_W, 2, rampIndex('parchment', 3));
 
   if (pose === 'interact') {
-    const raiseTop = 8 + BREATH_CYCLE[step % BREATH_CYCLE.length];
+    const raiseTop = 8 + BREATH_CYCLE[frameStep % BREATH_CYCLE.length];
     shadeRect(g, 24, raiseTop + 2, 4, 20 - raiseTop, 'hoodie', 3, 2);
     outlineRect(g, 24, raiseTop + 2, 4, 20 - raiseTop, OUTLINE);
     fillRect(g, 24, raiseTop, 4, 2, rampIndex('parchment', 4));
