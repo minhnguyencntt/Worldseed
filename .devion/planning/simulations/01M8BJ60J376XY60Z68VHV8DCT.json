@@ -1,0 +1,771 @@
+{
+  "intent_id": "01M8BJ60J376XY60Z68VHV8DCT",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BJ94SBYHNKXAQM5C3WS1J0",
+      "kind": "intent",
+      "title": "SG-1.5 · Switch story panel and object overlay to theme tokens and apply theme variables",
+      "body": "Context: SG-1.1 to SG-1.4 defined the theme tokens and pair list, added the WCAG helpers, and switched the intro screen and header overlay to tokens. The story panel and object overlay still take colours from lib/tokens.ts or from literal values, and the App root does not set the theme variables. Desired behaviour: both surfaces read colours only from the theme tokens, the App root sets the eight theme variables on the element that wraps every surface, and neither surface imports colour values from lib/tokens.ts. Why: one shared token set keeps every UI text at WCAG AA 4.5:1 and lets the contrast unit test cover the pairs the UI uses.\n\n## Acceptance criteria\n- StoryPanel renders every text and background colour as a var(--theme-<role>) reference, and no colour in its rendered output is a hex, rgb or hsl literal\n- ObjectOverlay renders every text and background colour as a var(--theme-<role>) reference, and no colour in its rendered output is a hex, rgb or hsl literal\n- The App root element sets the eight --theme-<role> variables to the theme token values, and it wraps the intro, header, story panel and object overlay\n- StoryPanel.tsx and ObjectOverlay.tsx import no colour value from lib/tokens.ts after this intent\n\n\n## Scope\n- In scope: StoryPanel colours\n- In scope: ObjectOverlay colours\n- In scope: App root theme variables\n- In scope: unit tests for these three parts\n- Out of scope: IntroScreen and HeaderOverlay (done in SG-1.3 and SG-1.4)\n- Out of scope: layout changes\n- Out of scope: game rules in game/src, the backend and the save format\n- Out of scope: new fonts or frame art\n- Preserve: Press Start 2P and VT323 fonts\n- Preserve: existing frame art\n- Preserve: React overlays, Phaser and Zustand\n- Preserve: current behaviour of story choices and object actions\n\n\n## Technical constraints\n- Hard: every UI text has WCAG AA contrast of at least 4.5:1 against its background\n- Hard: text and background colours come from the shared theme tokens used by the intro, header, story panel and object overlay\n- Hard: do not change game rules in game/src, the backend or the save format\n- Hard: keep React overlays, Phaser, Zustand, Press Start 2P, VT323 and the existing frame art\n- Hard: tests are unit tests only, run with vitest in game/frontend\n- The theme barrel path is not recorded in the brain: import it from the same path IntroScreen.tsx and HeaderOverlay.tsx use for theme tokens\n\n\n## Dependencies\n- SG-1.1 theme token values and pair list\n- SG-1.2 WCAG relativeLuminance and contrastRatio helpers\n- SG-1.3 intro screen switched to tokens\n- SG-1.4 header overlay switched to tokens\n\n\n## Definition of done\n- REQ-SG15-1, REQ-SG15-2 and REQ-SG15-3 each have an Act and a Verify unit that pass\n- Evidence ticket records the three Verify results\n\n\n## Non-functional requirements\n- Every text in the story panel and object overlay meets 4.5:1 against its background\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "StoryPanel and ObjectOverlay read every text and background colour from the theme tokens, and the App root applies the theme CSS variables before the four surfaces render",
+      "description": "Context: SG-1.1 to SG-1.4 defined the theme tokens and pair list, added the WCAG helpers, and switched the intro screen and header overlay to tokens. The story panel and object overlay still take colours from lib/tokens.ts or from literal values, and the App root does not set the theme variables. Desired behaviour: both surfaces read colours only from the theme tokens, the App root sets the eight theme variables on the element that wraps every surface, and neither surface imports colour values from lib/tokens.ts. Why: one shared token set keeps every UI text at WCAG AA 4.5:1 and lets the contrast unit test cover the pairs the UI uses.",
+      "acceptance_criteria": [
+        "StoryPanel renders every text and background colour as a var(--theme-<role>) reference, and no colour in its rendered output is a hex, rgb or hsl literal",
+        "ObjectOverlay renders every text and background colour as a var(--theme-<role>) reference, and no colour in its rendered output is a hex, rgb or hsl literal",
+        "The App root element sets the eight --theme-<role> variables to the theme token values, and it wraps the intro, header, story panel and object overlay",
+        "StoryPanel.tsx and ObjectOverlay.tsx import no colour value from lib/tokens.ts after this intent"
+      ],
+      "scope": {
+        "in_scope": [
+          "StoryPanel colours",
+          "ObjectOverlay colours",
+          "App root theme variables",
+          "unit tests for these three parts"
+        ],
+        "out_of_scope": [
+          "IntroScreen and HeaderOverlay (done in SG-1.3 and SG-1.4)",
+          "layout changes",
+          "game rules in game/src, the backend and the save format",
+          "new fonts or frame art"
+        ],
+        "preserve": [
+          "Press Start 2P and VT323 fonts",
+          "existing frame art",
+          "React overlays, Phaser and Zustand",
+          "current behaviour of story choices and object actions"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: every UI text has WCAG AA contrast of at least 4.5:1 against its background",
+        "Hard: text and background colours come from the shared theme tokens used by the intro, header, story panel and object overlay",
+        "Hard: do not change game rules in game/src, the backend or the save format",
+        "Hard: keep React overlays, Phaser, Zustand, Press Start 2P, VT323 and the existing frame art",
+        "Hard: tests are unit tests only, run with vitest in game/frontend",
+        "The theme barrel path is not recorded in the brain: import it from the same path IntroScreen.tsx and HeaderOverlay.tsx use for theme tokens"
+      ],
+      "dependencies": [
+        "SG-1.1 theme token values and pair list",
+        "SG-1.2 WCAG relativeLuminance and contrastRatio helpers",
+        "SG-1.3 intro screen switched to tokens",
+        "SG-1.4 header overlay switched to tokens"
+      ],
+      "definition_of_done": [
+        "REQ-SG15-1, REQ-SG15-2 and REQ-SG15-3 each have an Act and a Verify unit that pass",
+        "Evidence ticket records the three Verify results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-011.md`"
+      ],
+      "non_functional": [
+        "Every text in the story panel and object overlay meets 4.5:1 against its background"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BGXXSVNDYCBRHMZGP6XAHQ",
+      "links": [
+        "trace:01M8BGXXSVNDYCBRHMZGP6XAHQ",
+        "artifact:.ai-dlc/intent/INT-011.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-011.md",
+      "artifact_id": "INT-011"
+    },
+    {
+      "id": "01M8BJ94SBEP0PHRYP9ZVKVNDM",
+      "kind": "requirement",
+      "title": "REQ-SG15-1 · StoryPanel takes all its text and background colours from theme tokens",
+      "body": "Context: StoryPanel still takes colours from lib/tokens.ts or from literal values. Desired behaviour: the narration line, choice buttons and panel container use var(--theme-<role>) references whose values come from the theme tokens, and StoryPanel no longer imports colour values from lib/tokens.ts. Why: the done-when for SG-1.5 requires the story panel to read only theme tokens so the contrast test covers its pairs.\n\n## Acceptance criteria\n- The story panel narration line uses var(--theme-text) on var(--theme-surface), and that pair reaches at least 4.5:1 with the theme token values\n- The story panel choice buttons use var(--theme-accentText) on var(--theme-accent), and that pair reaches at least 4.5:1 with the theme token values\n- StoryPanel.tsx imports no colour value from lib/tokens.ts\n\n\n## Scope\n- In scope: colours of StoryPanel\n- Out of scope: moving the event log or inventory out of the panel\n- Out of scope: layout and docking\n- Preserve: dialogue text and choice behaviour\n\n\n## Technical constraints\n- Hard: text and background colours come from the shared theme tokens\n- Hard: every UI text has WCAG AA contrast of at least 4.5:1\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- ACT-1 and VER-1 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The story panel narration and choices read their colours from the theme tokens at 4.5:1 or better",
+      "description": "Context: StoryPanel still takes colours from lib/tokens.ts or from literal values. Desired behaviour: the narration line, choice buttons and panel container use var(--theme-<role>) references whose values come from the theme tokens, and StoryPanel no longer imports colour values from lib/tokens.ts. Why: the done-when for SG-1.5 requires the story panel to read only theme tokens so the contrast test covers its pairs.",
+      "acceptance_criteria": [
+        "The story panel narration line uses var(--theme-text) on var(--theme-surface), and that pair reaches at least 4.5:1 with the theme token values",
+        "The story panel choice buttons use var(--theme-accentText) on var(--theme-accent), and that pair reaches at least 4.5:1 with the theme token values",
+        "StoryPanel.tsx imports no colour value from lib/tokens.ts"
+      ],
+      "scope": {
+        "in_scope": [
+          "colours of StoryPanel"
+        ],
+        "out_of_scope": [
+          "moving the event log or inventory out of the panel",
+          "layout and docking"
+        ],
+        "preserve": [
+          "dialogue text and choice behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: text and background colours come from the shared theme tokens",
+        "Hard: every UI text has WCAG AA contrast of at least 4.5:1"
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "ACT-1 and VER-1 pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-013.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BJ94SBYHNKXAQM5C3WS1J0",
+      "matched_feature_id": "01M8BGXXSVA4Z0JNVWTAJGXF64",
+      "links": [
+        "parent:01M8BJ94SBYHNKXAQM5C3WS1J0",
+        "trace:01M8BGXXSVA4Z0JNVWTAJGXF64",
+        "artifact:.ai-dlc/requirements/REQ-013.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SBYHNKXAQM5C3WS1J0"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-013.md",
+      "artifact_id": "REQ-013"
+    },
+    {
+      "id": "01M8BJ94SBHW24GD68Y903YFDF",
+      "kind": "requirement",
+      "title": "REQ-SG15-2 · ObjectOverlay takes all its text and background colours from theme tokens",
+      "body": "Context: ObjectOverlay still takes colours from lib/tokens.ts or from literal values. Desired behaviour: the name label and the action buttons use var(--theme-<role>) references whose values come from the theme tokens, and ObjectOverlay no longer imports colour values from lib/tokens.ts. Why: the done-when for SG-1.5 requires the object overlay to read only theme tokens.\n\n## Acceptance criteria\n- The object name label uses var(--theme-text) on var(--theme-surface), and that pair reaches at least 4.5:1 with the theme token values\n- Each object action button uses var(--theme-accentText) on var(--theme-accent), and that pair reaches at least 4.5:1 with the theme token values\n- ObjectOverlay.tsx imports no colour value from lib/tokens.ts\n\n\n## Scope\n- In scope: colours of ObjectOverlay\n- Out of scope: anchoring and placement of the overlay\n- Out of scope: action logic\n- Preserve: object actions and their conditions\n\n\n## Technical constraints\n- Hard: text and background colours come from the shared theme tokens\n- Hard: every UI text has WCAG AA contrast of at least 4.5:1\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- ACT-2 and VER-2 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The object name label and action buttons read their colours from the theme tokens at 4.5:1 or better",
+      "description": "Context: ObjectOverlay still takes colours from lib/tokens.ts or from literal values. Desired behaviour: the name label and the action buttons use var(--theme-<role>) references whose values come from the theme tokens, and ObjectOverlay no longer imports colour values from lib/tokens.ts. Why: the done-when for SG-1.5 requires the object overlay to read only theme tokens.",
+      "acceptance_criteria": [
+        "The object name label uses var(--theme-text) on var(--theme-surface), and that pair reaches at least 4.5:1 with the theme token values",
+        "Each object action button uses var(--theme-accentText) on var(--theme-accent), and that pair reaches at least 4.5:1 with the theme token values",
+        "ObjectOverlay.tsx imports no colour value from lib/tokens.ts"
+      ],
+      "scope": {
+        "in_scope": [
+          "colours of ObjectOverlay"
+        ],
+        "out_of_scope": [
+          "anchoring and placement of the overlay",
+          "action logic"
+        ],
+        "preserve": [
+          "object actions and their conditions"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: text and background colours come from the shared theme tokens",
+        "Hard: every UI text has WCAG AA contrast of at least 4.5:1"
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "ACT-2 and VER-2 pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-014.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BJ94SBYHNKXAQM5C3WS1J0",
+      "matched_feature_id": "01M8BGXXSVA4Z0JNVWTAJGXF64",
+      "links": [
+        "parent:01M8BJ94SBYHNKXAQM5C3WS1J0",
+        "trace:01M8BGXXSVA4Z0JNVWTAJGXF64",
+        "artifact:.ai-dlc/requirements/REQ-014.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SBYHNKXAQM5C3WS1J0"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-014.md",
+      "artifact_id": "REQ-014"
+    },
+    {
+      "id": "01M8BJ94SB448KYX858DCAFQTK",
+      "kind": "requirement",
+      "title": "REQ-SG15-3 · The App root sets the theme variables before any of the four surfaces render",
+      "body": "Context: the App root does not set the theme CSS variables, so surfaces depend on values not set on any ancestor. Desired behaviour: App builds one style object of the eight --theme-<role> variables from the theme token values and applies it to a wrapper element with className 'contents', which keeps the layout box unchanged. Why: the done-when for SG-1.5 requires the variables to exist before any of the four surfaces renders.\n\n## Acceptance criteria\n- The App root wrapper element has inline style values for --theme-surface, --theme-surfaceRaised, --theme-text, --theme-textMuted, --theme-accent, --theme-accentText, --theme-danger and --theme-focus\n- Each variable value equals the matching theme token value, not a literal colour written in App.tsx\n- Each of the four surfaces finds a --theme-text value on an ancestor element when its first layout effect runs\n\n\n## Scope\n- In scope: App root wrapper and theme variables\n- Out of scope: changing the layout of the game canvas or the story panel\n- Preserve: the intro-to-game flow\n\n\n## Technical constraints\n- Hard: text and background colours come from the shared theme tokens\n- Hard: keep layout; the wrapper uses className 'contents' so it adds no box\n\n\n## Dependencies\n- INT-1\n\n\n## Definition of done\n- ACT-3 and VER-3 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The App root element carries the eight theme variables, so intro, header, story panel and object overlay all read them on first render",
+      "description": "Context: the App root does not set the theme CSS variables, so surfaces depend on values not set on any ancestor. Desired behaviour: App builds one style object of the eight --theme-<role> variables from the theme token values and applies it to a wrapper element with className 'contents', which keeps the layout box unchanged. Why: the done-when for SG-1.5 requires the variables to exist before any of the four surfaces renders.",
+      "acceptance_criteria": [
+        "The App root wrapper element has inline style values for --theme-surface, --theme-surfaceRaised, --theme-text, --theme-textMuted, --theme-accent, --theme-accentText, --theme-danger and --theme-focus",
+        "Each variable value equals the matching theme token value, not a literal colour written in App.tsx",
+        "Each of the four surfaces finds a --theme-text value on an ancestor element when its first layout effect runs"
+      ],
+      "scope": {
+        "in_scope": [
+          "App root wrapper and theme variables"
+        ],
+        "out_of_scope": [
+          "changing the layout of the game canvas or the story panel"
+        ],
+        "preserve": [
+          "the intro-to-game flow"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: text and background colours come from the shared theme tokens",
+        "Hard: keep layout; the wrapper uses className 'contents' so it adds no box"
+      ],
+      "dependencies": [
+        "INT-1"
+      ],
+      "definition_of_done": [
+        "ACT-3 and VER-3 pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-015.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BJ94SBYHNKXAQM5C3WS1J0",
+      "matched_feature_id": "01M8BGXXSVA4Z0JNVWTAJGXF64",
+      "links": [
+        "parent:01M8BJ94SBYHNKXAQM5C3WS1J0",
+        "trace:01M8BGXXSVA4Z0JNVWTAJGXF64",
+        "artifact:.ai-dlc/requirements/REQ-015.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SBYHNKXAQM5C3WS1J0"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-015.md",
+      "artifact_id": "REQ-015"
+    },
+    {
+      "id": "01M8BJ94SB4760ZNW2CRD2C23K",
+      "kind": "unit",
+      "title": "Act: StoryPanel reads text and background colours from theme tokens",
+      "body": "Delivers REQ-SG15-1. The current StoryPanel takes its colours from lib/tokens.ts (COLOR_TOKENS) and literal values, so it does not read the shared theme tokens and its pairs are not covered by the contrast test. This unit changes only the colour source in StoryPanel.tsx.\n\n## Acceptance criteria\n- The narration line uses var(--theme-text) on var(--theme-surface)\n- The choice buttons use var(--theme-accentText) on var(--theme-accent)\n- StoryPanel.tsx imports nothing from lib/tokens.ts\n\n\n## Scope\n- In scope: game/frontend/src/components/StoryPanel.tsx colour usage and imports\n- Out of scope: event log and inventory\n- Out of scope: layout and docking\n- Preserve: dialogue and choice behaviour\n- Preserve: fonts and frame art\n\n\n## Technical constraints\n- Hard: text and background colours come from the shared theme tokens\n- Hard: every UI text has WCAG AA contrast of at least 4.5:1\n- Hard: keep Press Start 2P and VT323 and the existing frame art\n- The theme barrel path is not recorded in the brain: use the import path IntroScreen.tsx uses\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n\n\n## Dependencies\n- REQ-SG15-1\n\n\n## Definition of done\n- No colour literal and no lib/tokens import remain in StoryPanel.tsx\n- VER-1 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace the colours of StoryPanel with var(--theme-<role>) references and drop the lib/tokens.ts colour import",
+      "description": "Delivers REQ-SG15-1. The current StoryPanel takes its colours from lib/tokens.ts (COLOR_TOKENS) and literal values, so it does not read the shared theme tokens and its pairs are not covered by the contrast test. This unit changes only the colour source in StoryPanel.tsx.",
+      "acceptance_criteria": [
+        "The narration line uses var(--theme-text) on var(--theme-surface)",
+        "The choice buttons use var(--theme-accentText) on var(--theme-accent)",
+        "StoryPanel.tsx imports nothing from lib/tokens.ts"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/StoryPanel.tsx colour usage and imports"
+        ],
+        "out_of_scope": [
+          "event log and inventory",
+          "layout and docking"
+        ],
+        "preserve": [
+          "dialogue and choice behaviour",
+          "fonts and frame art"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: text and background colours come from the shared theme tokens",
+        "Hard: every UI text has WCAG AA contrast of at least 4.5:1",
+        "Hard: keep Press Start 2P and VT323 and the existing frame art",
+        "The theme barrel path is not recorded in the brain: use the import path IntroScreen.tsx uses",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG15-1"
+      ],
+      "definition_of_done": [
+        "No colour literal and no lib/tokens import remain in StoryPanel.tsx",
+        "VER-1 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-026.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BJ94SBEP0PHRYP9ZVKVNDM",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ94SBEP0PHRYP9ZVKVNDM",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-026.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SBEP0PHRYP9ZVKVNDM"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-026.md",
+      "artifact_id": "UNIT-026",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "locate import block",
+          "action": "Remove the import of colour values from '../lib/tokens' (COLOR_TOKENS or any colour constant) and import the theme token values from the theme barrel path that IntroScreen.tsx uses, importing only the names the panel renders with.",
+          "code": "before: import { COLOR_TOKENS } from '../lib/tokens'  after: import { surfaceColors } from '<theme barrel path as IntroScreen.tsx imports it>'",
+          "expected": "No import line in StoryPanel.tsx references lib/tokens"
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "locate render body",
+          "action": "Replace every colour on the panel container, narration line, choice buttons and secondary text with a CSS variable: panel background var(--theme-surface), narration and choice text var(--theme-text), secondary text var(--theme-textMuted), choice button background var(--theme-accent), choice button text var(--theme-accentText), focus outline var(--theme-focus). Replace any hex, rgb or Tailwind colour class with the matching variable.",
+          "code": "before: style={{ color: COLOR_TOKENS.text }}  after: style={{ color: 'var(--theme-text)' }}",
+          "expected": "Every colour style of StoryPanel is a var(--theme-*) reference, and the narration line renders in var(--theme-text)"
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ94SB6ZN3TCEAFGBQ8J0Z",
+      "kind": "unit",
+      "title": "Act: ObjectOverlay reads text and background colours from theme tokens",
+      "body": "Delivers REQ-SG15-2. The current ObjectOverlay takes its colours from lib/tokens.ts and literal values, so its label and action buttons are not drawn from the shared theme tokens. This unit changes only the colour source in ObjectOverlay.tsx.\n\n## Acceptance criteria\n- The object name label uses var(--theme-text) on var(--theme-surface)\n- Each action button uses var(--theme-accentText) on var(--theme-accent)\n- ObjectOverlay.tsx imports nothing from lib/tokens.ts\n\n\n## Scope\n- In scope: game/frontend/src/components/ObjectOverlay.tsx colour usage and imports\n- Out of scope: anchoring and placement\n- Out of scope: action logic\n- Preserve: object actions and conditions\n- Preserve: fonts and frame art\n\n\n## Technical constraints\n- Hard: text and background colours come from the shared theme tokens\n- Hard: every UI text has WCAG AA contrast of at least 4.5:1\n- Hard: keep Press Start 2P and VT323 and the existing frame art\n- The theme barrel path is not recorded in the brain: use the import path IntroScreen.tsx uses\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n\n\n## Dependencies\n- REQ-SG15-2\n\n\n## Definition of done\n- No colour literal and no lib/tokens import remain in ObjectOverlay.tsx\n- VER-2 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace the colours of ObjectOverlay with var(--theme-<role>) references and drop the lib/tokens.ts colour import",
+      "description": "Delivers REQ-SG15-2. The current ObjectOverlay takes its colours from lib/tokens.ts and literal values, so its label and action buttons are not drawn from the shared theme tokens. This unit changes only the colour source in ObjectOverlay.tsx.",
+      "acceptance_criteria": [
+        "The object name label uses var(--theme-text) on var(--theme-surface)",
+        "Each action button uses var(--theme-accentText) on var(--theme-accent)",
+        "ObjectOverlay.tsx imports nothing from lib/tokens.ts"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/ObjectOverlay.tsx colour usage and imports"
+        ],
+        "out_of_scope": [
+          "anchoring and placement",
+          "action logic"
+        ],
+        "preserve": [
+          "object actions and conditions",
+          "fonts and frame art"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: text and background colours come from the shared theme tokens",
+        "Hard: every UI text has WCAG AA contrast of at least 4.5:1",
+        "Hard: keep Press Start 2P and VT323 and the existing frame art",
+        "The theme barrel path is not recorded in the brain: use the import path IntroScreen.tsx uses",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG15-2"
+      ],
+      "definition_of_done": [
+        "No colour literal and no lib/tokens import remain in ObjectOverlay.tsx",
+        "VER-2 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-027.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BJ94SBHW24GD68Y903YFDF",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ94SBHW24GD68Y903YFDF",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-027.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SBHW24GD68Y903YFDF"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-027.md",
+      "artifact_id": "UNIT-027",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "locate import block",
+          "action": "Remove the import of colour values from '../lib/tokens' and import the theme token values from the theme barrel path that IntroScreen.tsx uses.",
+          "code": "before: import { COLOR_TOKENS } from '../lib/tokens'  after: import { surfaceColors } from '<theme barrel path as IntroScreen.tsx imports it>'",
+          "expected": "No import line in ObjectOverlay.tsx references lib/tokens"
+        },
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "locate render body",
+          "action": "Replace every colour on the name label, the overlay panel and each action button with a CSS variable: label text var(--theme-text), overlay background var(--theme-surface), button background var(--theme-accent), button text var(--theme-accentText), focus outline var(--theme-focus). Replace any hex, rgb or Tailwind colour class with the matching variable.",
+          "code": "before: style={{ color: COLOR_TOKENS.text }}  after: style={{ color: 'var(--theme-text)' }}",
+          "expected": "Every colour style of ObjectOverlay is a var(--theme-*) reference, and the name label renders in var(--theme-text)"
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ94SBEWGJWSW19KGXEQ81",
+      "kind": "unit",
+      "title": "Act: App root applies the theme variables before the four surfaces render",
+      "body": "Delivers REQ-SG15-3. The current App root does not set the theme variables, so surfaces have no theme variables on any ancestor. This unit adds one style object built from the theme token values and applies it to a wrapper element. App.tsx is the only file changed.\n\n## Acceptance criteria\n- The App root wrapper has inline style values for all eight --theme-<role> variables\n- Each variable value equals the matching theme token value\n- The wrapper uses className 'contents' and adds no layout box\n\n\n## Scope\n- In scope: game/frontend/src/App.tsx root element and theme style object\n- Out of scope: layout of the game canvas and story panel\n- Out of scope: intro flow\n- Preserve: the intro-to-game flow\n- Preserve: current render order of surfaces\n\n\n## Technical constraints\n- Hard: text and background colours come from the shared theme tokens\n- Hard: keep layout; no empty bands at 1280x800 and 375x812\n- The theme barrel path is not recorded in the brain: use the import path IntroScreen.tsx uses\n- Code path: `game/frontend/src/App.tsx`\n\n\n## Dependencies\n- REQ-SG15-3\n\n\n## Definition of done\n- App.tsx wraps its render in the themed wrapper\n- VER-3 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Set the eight --theme-<role> variables on a wrapper element around everything App renders",
+      "description": "Delivers REQ-SG15-3. The current App root does not set the theme variables, so surfaces have no theme variables on any ancestor. This unit adds one style object built from the theme token values and applies it to a wrapper element. App.tsx is the only file changed.",
+      "acceptance_criteria": [
+        "The App root wrapper has inline style values for all eight --theme-<role> variables",
+        "Each variable value equals the matching theme token value",
+        "The wrapper uses className 'contents' and adds no layout box"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/App.tsx root element and theme style object"
+        ],
+        "out_of_scope": [
+          "layout of the game canvas and story panel",
+          "intro flow"
+        ],
+        "preserve": [
+          "the intro-to-game flow",
+          "current render order of surfaces"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: text and background colours come from the shared theme tokens",
+        "Hard: keep layout; no empty bands at 1280x800 and 375x812",
+        "The theme barrel path is not recorded in the brain: use the import path IntroScreen.tsx uses",
+        "Code path: `game/frontend/src/App.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG15-3"
+      ],
+      "definition_of_done": [
+        "App.tsx wraps its render in the themed wrapper",
+        "VER-3 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-028.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BJ94SB448KYX858DCAFQTK",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ94SB448KYX858DCAFQTK",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-028.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SB448KYX858DCAFQTK"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-028.md",
+      "artifact_id": "UNIT-028",
+      "steps": [
+        {
+          "file": "game/frontend/src/App.tsx",
+          "symbol": "new: themeStyle",
+          "lines": "new",
+          "action": "Add a module-level constant themeStyle typed React.CSSProperties that maps the eight theme roles to CSS variables: --theme-surface, --theme-surfaceRaised, --theme-text, --theme-textMuted, --theme-accent, --theme-accentText, --theme-danger and --theme-focus. Each value is the token value from the theme barrel, not a literal colour.",
+          "code": "const themeStyle = { '--theme-surface': <surface token value>, '--theme-surfaceRaised': <surfaceRaised token value>, '--theme-text': <text token value>, '--theme-textMuted': <textMuted token value>, '--theme-accent': <accent token value>, '--theme-accentText': <accentText token value>, '--theme-danger': <danger token value>, '--theme-focus': <focus token value> } as React.CSSProperties",
+          "expected": "themeStyle has exactly eight keys, each a --theme-* variable with a theme token value"
+        },
+        {
+          "file": "game/frontend/src/App.tsx",
+          "symbol": "App",
+          "lines": "locate root return",
+          "action": "Wrap the existing root return of App in a div that has className 'contents' and style={themeStyle}, so the variables are set on the element that contains every surface.",
+          "code": "before: return <...existing root...>  after: return <div className='contents' style={themeStyle}><...existing root...></div>",
+          "expected": "Every rendered surface has an ancestor with the eight --theme-* variables set inline"
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ94SBJTYZBH0SHZ7TMDDW",
+      "kind": "unit",
+      "title": "Verify: StoryPanel renders narration and choices with theme tokens at 4.5:1 or better",
+      "body": "Proves ACT-1 with unit tests written from REQ-SG15-1. Phaser is mocked so no canvas starts. The store is seeded directly; there is no network.\n\n## Acceptance criteria\n- The narration text has inline colour var(--theme-text) on a panel with var(--theme-surface)\n- No colour in the rendered panel is a hex, rgb or hsl literal\n- Each text and background pair the panel uses is in themePairs and has a contrast ratio of at least 4.5\n\n\n## Scope\n- In scope: tests for StoryPanel colours\n- Out of scope: layout tests\n- Out of scope: browser or e2e checks\n- Preserve: existing story tests\n\n\n## Technical constraints\n- Hard: tests are unit tests only\n- Hard: every external dependency is mocked; Phaser is replaced with vi.mock('phaser')\n\n\n## Dependencies\n- ACT-1\n\n\n## Definition of done\n- npx vitest run tests/storyPanelTheme.test.tsx passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove StoryPanel uses only theme variables and that its pairs reach 4.5:1",
+      "description": "Proves ACT-1 with unit tests written from REQ-SG15-1. Phaser is mocked so no canvas starts. The store is seeded directly; there is no network.",
+      "acceptance_criteria": [
+        "The narration text has inline colour var(--theme-text) on a panel with var(--theme-surface)",
+        "No colour in the rendered panel is a hex, rgb or hsl literal",
+        "Each text and background pair the panel uses is in themePairs and has a contrast ratio of at least 4.5"
+      ],
+      "scope": {
+        "in_scope": [
+          "tests for StoryPanel colours"
+        ],
+        "out_of_scope": [
+          "layout tests",
+          "browser or e2e checks"
+        ],
+        "preserve": [
+          "existing story tests"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: tests are unit tests only",
+        "Hard: every external dependency is mocked; Phaser is replaced with vi.mock('phaser')"
+      ],
+      "dependencies": [
+        "ACT-1"
+      ],
+      "definition_of_done": [
+        "npx vitest run tests/storyPanelTheme.test.tsx passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-029.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BJ94SB4760ZNW2CRD2C23K",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ94SB4760ZNW2CRD2C23K",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-029.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SB4760ZNW2CRD2C23K"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-029.md",
+      "artifact_id": "UNIT-029",
+      "steps": [
+        {
+          "file": "game/frontend/tests/storyPanelTheme.test.tsx",
+          "symbol": "new: narration uses theme text",
+          "lines": "new",
+          "action": "Write a test that seeds useGameStore with a dialogue node fixture {id:'n1', speaker:'boy', text:'The door is shut.', choices:[{text:'Open it', next:null}]} matching DialogueNode in game/src (dom-game-play), renders StoryPanel, finds the element with that text, and asserts its inline colour is 'var(--theme-text)' and the panel container background is 'var(--theme-surface)'.",
+          "code": "expect(narration.style.color).toBe('var(--theme-text)'); expect(panel.style.backgroundColor).toBe('var(--theme-surface)')",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelTheme.test.tsx -t 'narration uses theme text'",
+          "expected": "Test passes; the narration colour is var(--theme-text)"
+        },
+        {
+          "file": "game/frontend/tests/storyPanelTheme.test.tsx",
+          "symbol": "new: no colour literal",
+          "lines": "new",
+          "action": "Render StoryPanel, iterate every element in the container, and assert that no inline color, backgroundColor or borderColor value matches /#|rgb|hsl/ and that every set colour value starts with 'var(--theme-'.",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelTheme.test.tsx -t 'no colour literal'",
+          "expected": "Test passes; zero literal colours are found"
+        },
+        {
+          "file": "game/frontend/tests/storyPanelTheme.test.tsx",
+          "symbol": "new: contrast of rendered pairs",
+          "lines": "new",
+          "action": "Import contrastRatio and themePairs from the theme barrel, map each var name StoryPanel uses back to its token hex value, and assert that each used text and background pair is in themePairs and that contrastRatio is at least 4.5.",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelTheme.test.tsx -t 'contrast'",
+          "expected": "Test passes; every used pair reaches a ratio of at least 4.5"
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ94SBD3GP1A6M9V74JYJG",
+      "kind": "unit",
+      "title": "Verify: ObjectOverlay label and action buttons use theme tokens at 4.5:1 or better",
+      "body": "Proves ACT-2 with unit tests written from REQ-SG15-2. Phaser is mocked and the store is seeded directly.\n\n## Acceptance criteria\n- The name label has inline colour var(--theme-text) on the overlay with var(--theme-surface)\n- Each action button has var(--theme-accentText) on var(--theme-accent)\n- No colour in the rendered overlay is a hex, rgb or hsl literal\n- Each used pair is in themePairs and has a contrast ratio of at least 4.5\n\n\n## Scope\n- In scope: tests for ObjectOverlay colours\n- Out of scope: anchoring tests\n- Out of scope: browser checks\n- Preserve: existing object action tests\n\n\n## Technical constraints\n- Hard: tests are unit tests only\n- Hard: every external dependency is mocked; Phaser is replaced with vi.mock('phaser')\n\n\n## Dependencies\n- ACT-2\n\n\n## Definition of done\n- npx vitest run tests/objectOverlayTheme.test.tsx passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove ObjectOverlay uses only theme variables and that its pairs reach 4.5:1",
+      "description": "Proves ACT-2 with unit tests written from REQ-SG15-2. Phaser is mocked and the store is seeded directly.",
+      "acceptance_criteria": [
+        "The name label has inline colour var(--theme-text) on the overlay with var(--theme-surface)",
+        "Each action button has var(--theme-accentText) on var(--theme-accent)",
+        "No colour in the rendered overlay is a hex, rgb or hsl literal",
+        "Each used pair is in themePairs and has a contrast ratio of at least 4.5"
+      ],
+      "scope": {
+        "in_scope": [
+          "tests for ObjectOverlay colours"
+        ],
+        "out_of_scope": [
+          "anchoring tests",
+          "browser checks"
+        ],
+        "preserve": [
+          "existing object action tests"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: tests are unit tests only",
+        "Hard: every external dependency is mocked; Phaser is replaced with vi.mock('phaser')"
+      ],
+      "dependencies": [
+        "ACT-2"
+      ],
+      "definition_of_done": [
+        "npx vitest run tests/objectOverlayTheme.test.tsx passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-030.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BJ94SB6ZN3TCEAFGBQ8J0Z",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ94SB6ZN3TCEAFGBQ8J0Z",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-030.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SB6ZN3TCEAFGBQ8J0Z"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-030.md",
+      "artifact_id": "UNIT-030",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectOverlayTheme.test.tsx",
+          "symbol": "new: label and buttons use theme tokens",
+          "lines": "new",
+          "action": "Seed the focused object through useGameStore.setFocusedObject with a fixture object {id:'desk', name:'Desk', actions:[{id:'inspect', label:'Inspect'}]} matching ObjectDef in game/src, render ObjectOverlay the way GameScreen mounts it, and assert the name label colour is 'var(--theme-text)' and the button colour is 'var(--theme-accentText)' with background 'var(--theme-accent)'.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlayTheme.test.tsx -t 'label and buttons'",
+          "expected": "Test passes; label and buttons use theme variables"
+        },
+        {
+          "file": "game/frontend/tests/objectOverlayTheme.test.tsx",
+          "symbol": "new: no colour literal and contrast",
+          "lines": "new",
+          "action": "Iterate every element in the rendered overlay, assert no inline colour value matches /#|rgb|hsl/, map the used var names to token hex values, and assert each text and background pair is in themePairs with contrastRatio of at least 4.5.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlayTheme.test.tsx -t 'literal and contrast'",
+          "expected": "Test passes; zero literals and every pair at 4.5 or better"
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ94SBQWHBT2ARJKVRQ9ST",
+      "kind": "unit",
+      "title": "Verify: App root sets the theme variables before the four surfaces render",
+      "body": "Proves ACT-3 with unit tests written from REQ-SG15-3. The four surfaces are replaced by probes, and the API client and Phaser are mocked so nothing starts a network or canvas.\n\n## Acceptance criteria\n- The App root wrapper inline style has all eight --theme-<role> variables with theme token values\n- Each of the four surfaces finds --theme-text on an ancestor when its first layout effect runs\n- The wrapper has className 'contents'\n\n\n## Scope\n- In scope: tests for App root theme variables\n- Out of scope: layout measurement\n- Out of scope: browser checks\n- Preserve: existing app tests\n\n\n## Technical constraints\n- Hard: tests are unit tests only\n- Hard: every external dependency is mocked; api/client, Phaser and the four surfaces are replaced with vi.mock\n\n\n## Dependencies\n- ACT-3\n\n\n## Definition of done\n- npx vitest run tests/appTheme.test.tsx passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the App root wrapper carries the eight theme variables before intro, header, story panel and object overlay render",
+      "description": "Proves ACT-3 with unit tests written from REQ-SG15-3. The four surfaces are replaced by probes, and the API client and Phaser are mocked so nothing starts a network or canvas.",
+      "acceptance_criteria": [
+        "The App root wrapper inline style has all eight --theme-<role> variables with theme token values",
+        "Each of the four surfaces finds --theme-text on an ancestor when its first layout effect runs",
+        "The wrapper has className 'contents'"
+      ],
+      "scope": {
+        "in_scope": [
+          "tests for App root theme variables"
+        ],
+        "out_of_scope": [
+          "layout measurement",
+          "browser checks"
+        ],
+        "preserve": [
+          "existing app tests"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: tests are unit tests only",
+        "Hard: every external dependency is mocked; api/client, Phaser and the four surfaces are replaced with vi.mock"
+      ],
+      "dependencies": [
+        "ACT-3"
+      ],
+      "definition_of_done": [
+        "npx vitest run tests/appTheme.test.tsx passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-031.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BJ94SBEWGJWSW19KGXEQ81",
+      "matched_feature_id": "01M8BGXXSVAA5NQD34FMEGZ9YG",
+      "links": [
+        "parent:01M8BJ94SBEWGJWSW19KGXEQ81",
+        "trace:01M8BGXXSVAA5NQD34FMEGZ9YG",
+        "artifact:.ai-dlc/units/UNIT-031.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SBEWGJWSW19KGXEQ81"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-031.md",
+      "artifact_id": "UNIT-031",
+      "steps": [
+        {
+          "file": "game/frontend/tests/appTheme.test.tsx",
+          "symbol": "new: probes record ancestor variables",
+          "lines": "new",
+          "action": "Use vi.mock to replace IntroScreen, HeaderOverlay, StoryPanel and ObjectOverlay with a probe component that, in useLayoutEffect, reads its own DOM node's closest ancestor with an inline style and records ancestor.style.getPropertyValue('--theme-text') into a shared array. Render App in the intro state and then after the game starts.",
+          "command": "cd game/frontend && npx vitest run tests/appTheme.test.tsx -t 'probes'",
+          "expected": "Test passes; the array has four non-empty entries"
+        },
+        {
+          "file": "game/frontend/tests/appTheme.test.tsx",
+          "symbol": "new: root carries eight variables",
+          "lines": "new",
+          "action": "Assert the App root wrapper style has exactly the eight keys --theme-surface, --theme-surfaceRaised, --theme-text, --theme-textMuted, --theme-accent, --theme-accentText, --theme-danger and --theme-focus, each equal to the theme barrel token value, and that its className is 'contents'.",
+          "command": "cd game/frontend && npx vitest run tests/appTheme.test.tsx -t 'eight variables'",
+          "expected": "Test passes; the wrapper holds all eight variables with token values"
+        }
+      ]
+    },
+    {
+      "id": "01M8BJ94SBYRWN5PYFP2CZG3EP",
+      "kind": "evidence",
+      "title": "Evidence: StoryPanel, ObjectOverlay and App root use theme tokens with 4.5:1 contrast",
+      "body": "Devion collects the results of VER-1, VER-2 and VER-3. No agent runs this ticket. It shows that every text and background pair the two surfaces use is in the theme pair list and reaches 4.5:1, that no colour literal remains, and that the App root sets the theme variables.\n\n## Acceptance criteria\n- VER-1 passes and shows the story panel uses theme variables and 4.5:1 pairs\n- VER-2 passes and shows the object overlay uses theme variables and 4.5:1 pairs\n- VER-3 passes and shows the App root sets the eight theme variables before the surfaces render\n\n\n## Scope\n- In scope: Verify results for SG-1.5\n- Out of scope: new tests or code\n- Preserve: existing evidence\n\n\n## Technical constraints\n- Hard: tests are unit tests only\n\n\n## Dependencies\n- VER-1\n- VER-2\n- VER-3\n\n\n## Definition of done\n- Each Verify unit result is recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify results that show the story panel, object overlay and App root read theme tokens",
+      "description": "Devion collects the results of VER-1, VER-2 and VER-3. No agent runs this ticket. It shows that every text and background pair the two surfaces use is in the theme pair list and reaches 4.5:1, that no colour literal remains, and that the App root sets the theme variables.",
+      "acceptance_criteria": [
+        "VER-1 passes and shows the story panel uses theme variables and 4.5:1 pairs",
+        "VER-2 passes and shows the object overlay uses theme variables and 4.5:1 pairs",
+        "VER-3 passes and shows the App root sets the eight theme variables before the surfaces render"
+      ],
+      "scope": {
+        "in_scope": [
+          "Verify results for SG-1.5"
+        ],
+        "out_of_scope": [
+          "new tests or code"
+        ],
+        "preserve": [
+          "existing evidence"
+        ]
+      },
+      "technical_constraints": [
+        "Hard: tests are unit tests only"
+      ],
+      "dependencies": [
+        "VER-1",
+        "VER-2",
+        "VER-3"
+      ],
+      "definition_of_done": [
+        "Each Verify unit result is recorded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-012.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BJ94SBJTYZBH0SHZ7TMDDW",
+      "matched_feature_id": "01M8BGXXSWBBE1DXZ2H27NJKK9",
+      "links": [
+        "parent:01M8BJ94SBJTYZBH0SHZ7TMDDW",
+        "trace:01M8BGXXSWBBE1DXZ2H27NJKK9",
+        "artifact:.ai-dlc/evidence/EVD-012.md"
+      ],
+      "depends_on": [
+        "01M8BJ94SBJTYZBH0SHZ7TMDDW",
+        "01M8BJ94SBD3GP1A6M9V74JYJG",
+        "01M8BJ94SBQWHBT2ARJKVRQ9ST"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-012.md",
+      "artifact_id": "EVD-012"
+    }
+  ],
+  "created_at": "2026-11-26T09:16:42.682923+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 11/11 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
