@@ -6,6 +6,8 @@ import { boyInteractFrames } from '../src/art/boyInteract';
 import { ART_SOURCES } from '../src/art/sources';
 import { generateAssets } from '../src/lib/generateAssets';
 import { PALETTE } from '../src/lib/palette';
+import { parseManifest } from '@game/assets/manifest';
+import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
 
 // Boy sheet spec (REQ-SG15-1): 13 frames, using only PALETTE indices.
 // Frames 0-7 are walk poses (32 rows by 32 columns); frames 8-12 are idle and interact poses (48 rows by 32 columns).
@@ -73,5 +75,49 @@ describe('generateAssets sheet output', () => {
     expect(sheet, 'characters/boy-sheet.png in generated files').toBeDefined();
     const bytes = sheet!.bytes;
     expect([...bytes.slice(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+  });
+});
+
+// REQ-SG15-2: character:boy-sheet exposes walk-left, walk-right, idle and interact clips whose
+// frame indices resolve to the sheet, use pairwise distinct grids, and the manifest parses.
+describe('character:boy-sheet entry', () => {
+  const ANIMATION_KEYS = ['walk-left', 'walk-right', 'idle', 'interact'];
+  const { entries } = generateAssets(ART_SOURCES, PALETTE);
+  const entry = entries.find((e) => e.id === 'character:boy-sheet');
+
+  // Given the entry generateAssets builds for character:boy-sheet,
+  // When its animations are read, Then the keys are walk-left, walk-right, idle, interact
+  // and every frame index is below the number of sheet frames.
+  it('animation indices resolve to sheet frames', () => {
+    expect(entry, 'character:boy-sheet entry from generateAssets').toBeDefined();
+    const animations = (entry as any).animations as Record<string, { frames: number[] }>;
+    expect(Object.keys(animations)).toEqual(ANIMATION_KEYS);
+    const frameTotal = BOY_SHEET_SOURCE.frames.length;
+    for (const key of ANIMATION_KEYS) {
+      for (const index of animations[key].frames) {
+        expect(index, `${key} index ${index}`).toBeGreaterThanOrEqual(0);
+        expect(index, `${key} index ${index}`).toBeLessThan(frameTotal);
+      }
+    }
+  });
+
+  // Given each animation's indices mapped to BOY_SHEET_SOURCE grids,
+  // When the grids are serialised, Then each animation has as many distinct grids as frames.
+  it('every animation has pairwise distinct grids', () => {
+    const animations = (entry as any).animations as Record<string, { frames: number[] }>;
+    const frames = BOY_SHEET_SOURCE.frames;
+    for (const key of ANIMATION_KEYS) {
+      const indices = animations[key].frames;
+      const grids = indices.map((i) => frames[i]);
+      expect(new Set(grids.map((g) => JSON.stringify(g))).size, `${key} distinct grids`).toBe(indices.length);
+    }
+  });
+
+  // Given the updated the-boys-room manifest.json imported statically,
+  // When parseManifest runs on it, Then it reports no issues.
+  it('parseManifest accepts the updated manifest', () => {
+    // parseManifest returns { ok: true, data } or { ok: false, errors }; "no issues" means no errors.
+    const result = parseManifest(manifest);
+    expect(result.ok ? [] : result.errors).toEqual([]);
   });
 });
