@@ -51,7 +51,7 @@ describe('HistoryList', () => {
   });
 
   it('shows the empty message when history is ready with no entries', () => {
-    render(<HistoryList historyStatus="ready" entries={[]} onRetry={vi.fn()} />);
+    render(<HistoryList historyStatus="empty" entries={[]} onRetry={vi.fn()} />);
 
     expect(screen.getByTestId('contribution-history-empty')).toHaveTextContent('No suggestions yet this round');
     expect(screen.queryByTestId('contribution-history-loading')).toBeNull();
@@ -61,7 +61,7 @@ describe('HistoryList', () => {
   it('lists each entry with the Sent label', () => {
     render(
       <HistoryList
-        historyStatus="ready"
+        historyStatus="list"
         entries={[{ key: -1, prompt: 'Look behind the shelf', state: 'sent' }]}
         onRetry={vi.fn()}
       />,
@@ -76,20 +76,48 @@ describe('HistoryList', () => {
 });
 
 describe('useContributionHistory', () => {
-  it('reports loading, then ready with one history entry when listMine resolves', async () => {
+  it('starts in loading and moves to list with one entry when listMine resolves one contribution', async () => {
     listMineMock.mockResolvedValue([contributionFixture]);
 
     const { result } = renderHook(() => useContributionHistory(true, 'r1'));
 
     expect(result.current.historyStatus).toBe<HistoryStatus>('loading');
 
-    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+    await waitFor(() => expect(result.current.historyStatus).toBe('list'));
     expect(listMineMock).toHaveBeenCalledWith('r1');
     expect(result.current.entries).toHaveLength(1);
     expect(result.current.entries[0]).toMatchObject({
       prompt: 'Look behind the shelf',
       state: 'sent',
     });
+  });
+
+  it('moves to empty with no entries when listMine resolves an empty array', async () => {
+    listMineMock.mockResolvedValue([]);
+
+    const { result } = renderHook(() => useContributionHistory(true, 'r1'));
+
+    await waitFor(() => expect(result.current.historyStatus).toBe<HistoryStatus>('empty'));
+    expect(listMineMock).toHaveBeenCalledWith('r1');
+    expect(result.current.entries).toHaveLength(0);
+  });
+
+  it('reports empty and does not call listMine when the round id is empty', () => {
+    listMineMock.mockClear();
+
+    const { result } = renderHook(() => useContributionHistory(true, null));
+
+    expect(result.current.historyStatus).toBe<HistoryStatus>('empty');
+    expect(listMineMock).toHaveBeenCalledTimes(0);
+  });
+
+  it('moves to error when listMine rejects', async () => {
+    listMineMock.mockRejectedValueOnce(new Error('network'));
+
+    const { result } = renderHook(() => useContributionHistory(true, 'r1'));
+
+    await waitFor(() => expect(result.current.historyStatus).toBe<HistoryStatus>('error'));
+    expect(listMineMock).toHaveBeenCalledWith('r1');
   });
 
   it('reports error when listMine rejects, and retry() calls listMine a second time', async () => {
@@ -105,7 +133,7 @@ describe('useContributionHistory', () => {
       result.current.retry();
     });
 
-    await waitFor(() => expect(result.current.historyStatus).toBe('ready'));
+    await waitFor(() => expect(result.current.historyStatus).toBe('list'));
     expect(listMineMock).toHaveBeenCalledTimes(2);
     expect(result.current.entries).toHaveLength(1);
   });
