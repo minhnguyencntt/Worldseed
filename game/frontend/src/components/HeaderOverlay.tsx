@@ -1,16 +1,38 @@
-import type { Ref } from 'react';
+import { useEffect, useState, type Ref } from 'react';
 import { Volume2, VolumeX, Settings } from 'lucide-react';
 import { useUiStore } from '../store/uiStore';
 import { world } from '../runtime/content';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
-import { Countdown } from './Countdown';
 import { surfaceColors, themePairs } from '../theme';
 import { HEADER_TEXT_MIN_PX } from './canvasRect';
 
 export interface HeaderOverlayProps {
   onSuggest?: () => void;
   suggestRef?: Ref<HTMLButtonElement>;
+}
+
+export function formatCountdown(endsAt: string, nowMs: number): string {
+  const remainingSec = Math.max(0, Math.floor((Date.parse(endsAt) - nowMs) / 1000));
+  const h = Math.floor(remainingSec / 3600);
+  const m = Math.floor((remainingSec % 3600) / 60);
+  const s = remainingSec % 60;
+  return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
+}
+
+function Countdown({ endsAt }: { endsAt: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <span role="timer">{formatCountdown(endsAt, now)}</span>;
+}
+
+function roundStatusLabel(status: string): string {
+  if (status === 'OPEN') return 'Open';
+  if (status === 'CLOSED') return 'Closed';
+  return status;
 }
 
 function headerPairStyle(id: string) {
@@ -70,14 +92,16 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
           <span data-testid="round-pill" data-state="ready" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
             <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
             <span style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
-            <span data-status={round.status} style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.status}</span>
+            <span data-status={round.status} style={{ fontSize: HEADER_TEXT_MIN_PX }}>{roundStatusLabel(round.status)}</span>
           </span>
-          <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
-            <Countdown endsAt={round.ends_at} style={{ fontSize: HEADER_TEXT_MIN_PX }} />
-          </span>
+          {round.status === 'OPEN' ? (
+            <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
+              <Countdown endsAt={round.ends_at} />
+            </span>
+          ) : null}
         </>
       ) : (
-        <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>No active round</span>
+        <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>No round</span>
       )}
       <Button
         type="button"
