@@ -9,13 +9,13 @@ describe('boy sheet layout', () => {
     expect(BOY_SHEET_SOURCE.frames).toHaveLength(13);
   });
 
-  it('walk-left, walk-right, idle and interact map to the ranges [0-3], [4-7], [8-9] and [10-12]', () => {
+  it('idle, walk-right, walk-left and interact map to the ranges [0-1], [2-5], [6-9] and [10-12]', () => {
     // Given the layout of the combined sheet
     // When each pose's index range is read
-    // Then the ranges follow the walk-left, walk-right, idle, interact order
-    expect(BOY_SHEET_LAYOUT['walk-left']).toEqual([0, 1, 2, 3]);
-    expect(BOY_SHEET_LAYOUT['walk-right']).toEqual([4, 5, 6, 7]);
-    expect(BOY_SHEET_LAYOUT.idle).toEqual([8, 9]);
+    // Then the ranges follow the idle, walk-right, walk-left, interact order
+    expect(BOY_SHEET_LAYOUT.idle).toEqual([0, 1]);
+    expect(BOY_SHEET_LAYOUT['walk-right']).toEqual([2, 3, 4, 5]);
+    expect(BOY_SHEET_LAYOUT['walk-left']).toEqual([6, 7, 8, 9]);
     expect(BOY_SHEET_LAYOUT.interact).toEqual([10, 11, 12]);
   });
 

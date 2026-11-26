@@ -86,13 +86,13 @@ describe('walk frames (ACT-1)', () => {
 // REQ-SG15-1: the boy sheet lists walk-left, walk-right, idle and interact frames, in that order.
 describe('boy sheet source', () => {
   // Given BOY_SHEET_SOURCE and the walk frames, When the sheet frames are read,
-  // Then the first four frames are the walk-left grids, followed by walk-right, idle and interact.
-  it('lists walk, idle and interact frames in order', () => {
+  // Then the first two frames are idle, followed by walk-right, walk-left and interact.
+  it('lists idle, walk and interact frames in order', () => {
     const frames = BOY_SHEET_SOURCE.frames;
     expect(frames.length).toBe(13);
-    expect(frames.slice(0, 4)).toEqual(BOY_WALK_FRAMES['walk-left']);
-    expect(frames.slice(4, 8)).toEqual(BOY_WALK_FRAMES['walk-right']);
-    expect(frames.slice(8, 10)).toEqual(boyIdleFrames());
+    expect(frames.slice(0, 2)).toEqual(boyIdleFrames());
+    expect(frames.slice(2, 6)).toEqual(BOY_WALK_FRAMES['walk-right']);
+    expect(frames.slice(6, 10)).toEqual(BOY_WALK_FRAMES['walk-left']);
     expect(frames.slice(10, 13)).toEqual(boyInteractFrames());
   });
 });

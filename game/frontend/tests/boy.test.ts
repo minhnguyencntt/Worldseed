@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boy';
+import { BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS, BOY_SHEET_SOURCE } from '../src/art/boy';
+import { boyIdleFrames } from '../src/art/boyIdle';
+import { boyInteractFrames } from '../src/art/boyInteract';
 
 type Frame = number[][];
 
@@ -66,6 +68,29 @@ describe('boy walk-right frames', () => {
           expect(cell(right[n], x, y)).toBe(cell(left[n], w - 1 - x, y));
         }
       }
+    }
+  });
+});
+
+describe('boy sheet frame order', () => {
+  const sheet = BOY_SHEET_SOURCE.frames as Frame[];
+
+  it('boy sheet frame order: has 13 frames', () => {
+    // Given BOY_SHEET_SOURCE, When its frames are read, Then the sheet holds exactly 13 frames.
+    expect(sheet).toHaveLength(13);
+  });
+
+  it('boy sheet frame order: indices 0-1 are idle, 2-5 walk-right, 6-9 walk-left, 10-12 interact', () => {
+    // Given BOY_SHEET_SOURCE, When each index is compared with its pose source grid,
+    // Then 0-1 match the idle frames, 2-5 the walk-right frames, 6-9 the walk-left frames and 10-12 the interact frames.
+    const idle = boyIdleFrames() as Frame[];
+    const right = BOY_WALK_FRAMES['walk-right'] as Frame[];
+    const left = BOY_WALK_FRAMES['walk-left'] as Frame[];
+    const interact = boyInteractFrames() as Frame[];
+    const expected: Frame[] = [...idle, ...right, ...left, ...interact];
+    expect(expected).toHaveLength(13);
+    for (let i = 0; i < 13; i++) {
+      expect(gridsEqual(sheet[i], expected[i]), `sheet index ${i}`).toBe(true);
     }
   });
 });
