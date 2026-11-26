@@ -3,6 +3,8 @@ import type Phaser from 'phaser';
 import { createGame } from '../phaser/createGame';
 import { computeZoom } from '../phaser/config';
 import { useUiStore } from '../store/uiStore';
+import { canvasRect } from './canvasRect';
+import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 
 export interface PhaserHostProps {
   scenes?: Phaser.Types.Scenes.SceneType[];
@@ -11,6 +13,17 @@ export interface PhaserHostProps {
 export function PhaserHost({ scenes }: PhaserHostProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
+
+  // GameLayout passes no header height (the header is an overlay at top-0), and the
+  // story panel starts expanded, so its expanded height is the sheet the canvas gives up.
+  const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
+  const rect = canvasRect({
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    headerHeight: 0,
+    placement: placement.kind === 'docked' ? 'docked' : 'bottom-sheet',
+    sheetHeight: placement.kind === 'docked' ? 0 : placement.expandedHeight,
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -71,5 +84,12 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     // Mount-once: one game instance per host, destroyed on unmount.
   }, []);
 
-  return <div ref={containerRef} className="h-full w-full" data-testid="phaser-host" />;
+  return (
+    <div
+      ref={containerRef}
+      className="h-full w-full"
+      style={{ width: `${rect.width}px`, height: `${rect.height}px` }}
+      data-testid="phaser-host"
+    />
+  );
 }
