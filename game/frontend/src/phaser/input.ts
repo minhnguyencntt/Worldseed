@@ -26,19 +26,26 @@ export interface InputLayer {
   destroy(): void;
 }
 
-// Object rectangle in canvas coordinates: the world-space bounds minus the main camera scroll.
+// Object rectangle in canvas coordinates: the world-space bounds minus the main camera scroll,
+// scaled by the main camera zoom (1 when the camera reports none).
 export function boundsOf(
   obj: { getBounds(): { x: number; y: number; width: number; height: number } },
-  camera: { scrollX: number; scrollY: number },
+  camera: { scrollX: number; scrollY: number; zoom?: number },
 ): ObjectBounds {
   const b = obj.getBounds();
-  return { x: b.x - camera.scrollX, y: b.y - camera.scrollY, width: b.width, height: b.height };
+  const zoom = camera.zoom ?? 1;
+  return {
+    x: (b.x - camera.scrollX) * zoom,
+    y: (b.y - camera.scrollY) * zoom,
+    width: b.width * zoom,
+    height: b.height * zoom,
+  };
 }
 
 export function createInputLayer(
   input: InputPlugin,
   objects: SceneObject[],
-  camera: { scrollX: number; scrollY: number },
+  camera: { scrollX: number; scrollY: number; zoom?: number },
 ): InputLayer {
   const focusedId = (): string | null => {
     for (let i = 0; i < objects.length; i++) {
