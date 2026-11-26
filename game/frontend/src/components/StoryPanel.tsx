@@ -8,6 +8,7 @@ import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { surfaceColors } from '../theme';
+import { Button } from './ui/button';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
@@ -114,20 +115,19 @@ export function StoryPanel() {
               <p className="narration-body" style={theme.narration}>{node.text}</p>
             </div>
           </div>
-          <ul aria-label="Choices">
+          <div role="group" aria-label="Dialogue choices" className="flex flex-col gap-sf-2">
             {node.choices.map((choice, index) => (
-              <li key={index}>
-                <button
-                  className="sf-btn w-full text-left p-sf-2"
-                  type="button"
-                  style={theme.choice}
-                  onClick={() => onChoose(index)}
-                >
-                  {choice.text}
-                </button>
-              </li>
+              <Button
+                key={index}
+                variant="frame"
+                className="w-full text-left p-sf-2"
+                style={theme.choice}
+                onClick={() => onChoose(index)}
+              >
+                {choice.text}
+              </Button>
             ))}
-          </ul>
+          </div>
         </section>
       )}
 
