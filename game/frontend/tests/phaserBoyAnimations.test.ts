@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
-import type { AssetManifest } from '@game/assets/manifest';
+import { parseAsset, parseManifest, type AssetManifest } from '@game/assets/manifest';
 import { createCharacters } from '../src/phaser/characters';
 import { registerBoyAnimations } from '../src/phaser/boyAnimations';
 import { BOY_SHEET_SOURCE } from '../src/art/boy';
 import { BOY_CLIPS } from '../scripts/boyClips';
 import boyEntryFixture from './fixtures/boy-sheet-entry.json';
+import realManifest from '../../public/assets/worlds/the-boys-room/manifest.json';
 
 // The boy sheet entry as the generator writes it: the fixture's fields, with the clips taken from BOY_CLIPS.
 const boySheetEntry = { ...boyEntryFixture, animations: BOY_CLIPS };
@@ -175,5 +176,73 @@ describe('boy clips registered from the sheet entry', () => {
       registerBoyAnimations(scene.anims as unknown as Phaser.Animations.AnimationManager, SHEET_KEY, entry.animations as Parameters<typeof registerBoyAnimations>[2]),
     ).toThrow(/idle/);
     expect(scene.anims.create).not.toHaveBeenCalled();
+  });
+});
+
+// Expected manifest-name clips on character:boy-sheet, as the spec states them.
+const EXPECTED_SHEET_CLIPS: Record<string, { frames: number[]; repeat: number }> = {
+  idle: { frames: [0, 1], repeat: -1 },
+  'walk-left': { frames: [6, 7, 8, 9], repeat: -1 },
+  'walk-right': { frames: [2, 3, 4, 5], repeat: -1 },
+  interact: { frames: [10, 11, 12], repeat: 0 },
+};
+
+type CreatedClip = { key: string; texture?: string; defaultTextureKey?: string; frames: { key: string; frame: number }[]; frameRate: number; repeat: number };
+
+describe('boy sheet fixture entry and createCharacters registration (UNIT-360)', () => {
+  it('boy-sheet-entry fixture parses against the AssetEntry schema and lists the four animations', () => {
+    // Scenario: Given the boy-sheet-entry fixture, When parseAsset validates it,
+    // Then it parses and its animations are exactly idle, walk-left, walk-right and interact with the spec frames.
+    const result = parseAsset(boyEntryFixture);
+    expect(result.ok, result.ok ? '' : JSON.stringify(result.errors)).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.id).toBe(SHEET_KEY);
+    expect(Object.keys(result.data.animations ?? {}).sort()).toEqual(Object.keys(EXPECTED_SHEET_CLIPS).sort());
+    for (const [name, clip] of Object.entries(EXPECTED_SHEET_CLIPS)) {
+      expect(result.data.animations?.[name]?.frames, `frames for ${name}`).toEqual(clip.frames);
+    }
+  });
+
+  it('boy-sheet-entry fixture matches the committed character:boy-sheet entry in the real manifest', () => {
+    // Scenario: Given the fixture and the committed manifest entry, When both are parsed by the schema,
+    // Then their animations and frame grids are identical, so the fixture follows the backend contract.
+    const fixture = parseAsset(boyEntryFixture);
+    const committed = parseAsset((realManifest.assets as unknown[]).find((asset) => (asset as { id: string }).id === SHEET_KEY));
+    expect(fixture.ok && committed.ok).toBe(true);
+    if (!fixture.ok || !committed.ok) return;
+    expect(fixture.data.animations).toEqual(committed.data.animations);
+    expect(fixture.data.frames).toEqual(committed.data.frames);
+    expect(fixture.data.dimensions).toEqual(committed.data.dimensions);
+  });
+
+  it('createCharacters registers four animations on character:boy-sheet with the manifest entry frames', () => {
+    // Scenario: Given the parsed boy-sheet fixture as the scene's manifest, When createCharacters runs with no specs,
+    // Then anims.create runs four times on the character:boy-sheet texture with the spec frames and repeat modes.
+    const parsed = parseManifest({ version: 1, assets: [JSON.parse(JSON.stringify(boyEntryFixture))] });
+    expect(parsed.ok, parsed.ok ? '' : JSON.stringify(parsed.errors)).toBe(true);
+    if (!parsed.ok) return;
+    const { scene } = makeScene();
+    const input = { bindCharacter: vi.fn() };
+
+    const characters = createCharacters(
+      scene as unknown as Phaser.Scene,
+      [],
+      parsed.data as unknown as AssetManifest,
+      (id) => id,
+      input as unknown as Parameters<typeof createCharacters>[4],
+    );
+
+    const created = scene.anims.create.mock.calls.map((call) => call[0] as CreatedClip);
+    expect(created, 'anims.create call count').toHaveLength(4);
+    expect(created.map((clip) => clip.key).sort()).toEqual(Object.keys(EXPECTED_SHEET_CLIPS).sort());
+    for (const clip of created) {
+      expect(clip.texture, `texture of ${clip.key}`).toBe(SHEET_KEY);
+    }
+    for (const [name, expected] of Object.entries(EXPECTED_SHEET_CLIPS)) {
+      const clip = created.find((c) => c.key === name);
+      expect(clip?.frames, `frames of ${name}`).toEqual(expected.frames.map((frame) => ({ key: SHEET_KEY, frame })));
+      expect(clip?.repeat, `repeat of ${name}`).toBe(expected.repeat);
+    }
+    characters.dispose();
   });
 });
