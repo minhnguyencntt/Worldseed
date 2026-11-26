@@ -128,8 +128,8 @@ describe('Characters.play', () => {
     // When play is called for walk-left, walk-right, idle and interact in turn
     for (const name of ['walk-left', 'walk-right', 'idle', 'interact'] as const) {
       characters.play('boy', name);
-      // Then the sprite starts the animation keyed `${asset}:${name}` for that same name
-      expect(play).toHaveBeenLastCalledWith(`character:boy:${name}`);
+      // Then the sprite starts the animation under the same manifest name (dash form, no prefix)
+      expect(play).toHaveBeenLastCalledWith(name);
     }
   });
 });
@@ -142,8 +142,8 @@ describe('playAnimation', () => {
     play.mockClear();
     // When playAnimation is emitted for the boy with the interact name
     reactToPhaser.emit('playAnimation', { target: 'boy', name: 'interact' });
-    // Then the sprite plays the interact animation key
-    expect(play).toHaveBeenCalledWith('character:boy:interact');
+    // Then the sprite plays the interact animation under its manifest name
+    expect(play).toHaveBeenCalledWith('interact');
   });
 
   it('ignores an unknown target and an unsupported animation name', () => {
@@ -212,6 +212,60 @@ describe('unknown names', () => {
     expect(play).toHaveBeenCalledTimes(1);
     // And the current animation is still walk-left (the last key played on the sprite)
     expect(play.mock.calls.at(-1)?.[0]).toBe('character:boy:walk-left');
+  });
+});
+
+describe('after preload', () => {
+  it('after preload the boy plays idle with repeat -1 on character:boy-sheet', () => {
+    // Given the character:boy-sheet texture is registered and the sheet entry lists the four clips
+    // (fixture copied from the real manifest entry: idle [0, 1], walk-right [2..5], walk-left [6..9], interact [10..12])
+    const sheetManifest = {
+      assets: [
+        {
+          id: 'character:boy-sheet',
+          path: 'worlds/the-boys-room/characters/boy-sheet.png',
+          type: 'spritesheet',
+          frames: { frameWidth: 32, frameHeight: 48, frameCount: 13 },
+          animations: {
+            'walk-left': { frames: [6, 7, 8, 9] },
+            'walk-right': { frames: [2, 3, 4, 5] },
+            idle: { frames: [0, 1] },
+            interact: { frames: [10, 11, 12] },
+          },
+          origin: { x: 0.5, y: 1 },
+        },
+      ],
+    } as unknown as AssetManifest;
+    const sheetSpec: CharacterSpec = {
+      id: 'boy',
+      name: 'The Boy',
+      position: { x: 150, y: 140 },
+      scale: 1,
+      layer: 'characters',
+      animations: {
+        idle: { asset: 'character:boy-sheet', animation: 'idle' },
+        walk: { asset: 'character:boy-sheet', animation: 'walk-left' },
+        interact: { asset: 'character:boy-sheet', animation: 'interact' },
+      },
+    };
+    const { scene, sprites } = makeScene();
+    scene.textures.exists.mockImplementation((key: string) => key === 'character:boy-sheet');
+    const input = { bindCharacter: vi.fn() };
+    // When createCharacters runs after the preload
+    const characters = createCharacters(
+      scene as unknown as Phaser.Scene,
+      [sheetSpec],
+      sheetManifest,
+      (id) => id,
+      input as unknown as InputLayer,
+    );
+    created.push(characters);
+    // Then the idle animation is registered under the manifest name, looping on the boy sheet texture
+    expect(scene.anims.create).toHaveBeenCalledWith(
+      expect.objectContaining({ key: 'idle', texture: 'character:boy-sheet', repeat: -1 }),
+    );
+    // And the boy sprite is started on idle
+    expect(sprites[0]!.play).toHaveBeenCalledWith('idle');
   });
 });
 
