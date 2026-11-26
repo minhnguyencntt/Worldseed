@@ -1,0 +1,594 @@
+{
+  "intent_id": "01M8BPR37M3K0BPKGD1ACDHTD2",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BPTYQQF98VKCC0N4HBQW0Z",
+      "kind": "intent",
+      "title": "SG-6.1 · Send object canvas bounds with hover and click events",
+      "body": "Context: SG-6 anchors the object name label and action buttons to the focused object, and needs each objectHover and objectClick event to carry where the object sits on the canvas. Desired behaviour: the objectHover and objectClick payload types include the object id and bounds {x, y, width, height} in canvas coordinates, and the bus delivers those bounds with each hover and click. Hover-out sends id null and bounds null. Why: the label anchor (SG-6.2) needs the bounds from the event.\n\n## Acceptance criteria\n- The objectHover payload type has id: string | null and bounds: ObjectBounds | null, and ObjectBounds has x, y, width and height in canvas coordinates\n- The objectClick payload type has the object id and bounds: ObjectBounds with x, y, width and height in canvas coordinates\n- A unit test checks that the bus delivers the bounds with each hover and click payload\n\n\n## Scope\n- In scope: Payload types for objectHover and objectClick in game/frontend/src/phaser/events.ts\n- In scope: Input layer emission of bounds in game/frontend/src/phaser/input.ts\n- In scope: Main camera wiring in game/frontend/src/phaser/BootScene.ts\n- In scope: Frontend unit tests affected by the payload change\n- Out of scope: Label placement (SG-6.2) and overlay rendering (SG-6.3)\n- Out of scope: Any change to game/src, backend or save format\n- Preserve: Existing objectHover id and objectClick id behaviour\n- Preserve: Existing event names and the reactToPhaser events\n\n\n## Technical constraints\n- Tests are unit tests only; no live app, browser or Phaser boot in tests\n- Keep React overlays, Phaser and Zustand\n- Do not change the game rules in game/src, the backend or the save format\n\n\n## Dependencies\n- comp-phaser-scene\n\n\n## Definition of done\n- Both payload types match the acceptance criteria\n- Unit tests for types and bus delivery pass\n- Frontend tests affected by the payload change are updated and pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Hover and click events carry the object id and its canvas bounds, delivered through the bus",
+      "description": "Context: SG-6 anchors the object name label and action buttons to the focused object, and needs each objectHover and objectClick event to carry where the object sits on the canvas. Desired behaviour: the objectHover and objectClick payload types include the object id and bounds {x, y, width, height} in canvas coordinates, and the bus delivers those bounds with each hover and click. Hover-out sends id null and bounds null. Why: the label anchor (SG-6.2) needs the bounds from the event.",
+      "acceptance_criteria": [
+        "The objectHover payload type has id: string | null and bounds: ObjectBounds | null, and ObjectBounds has x, y, width and height in canvas coordinates",
+        "The objectClick payload type has the object id and bounds: ObjectBounds with x, y, width and height in canvas coordinates",
+        "A unit test checks that the bus delivers the bounds with each hover and click payload"
+      ],
+      "scope": {
+        "in_scope": [
+          "Payload types for objectHover and objectClick in game/frontend/src/phaser/events.ts",
+          "Input layer emission of bounds in game/frontend/src/phaser/input.ts",
+          "Main camera wiring in game/frontend/src/phaser/BootScene.ts",
+          "Frontend unit tests affected by the payload change"
+        ],
+        "out_of_scope": [
+          "Label placement (SG-6.2) and overlay rendering (SG-6.3)",
+          "Any change to game/src, backend or save format"
+        ],
+        "preserve": [
+          "Existing objectHover id and objectClick id behaviour",
+          "Existing event names and the reactToPhaser events"
+        ]
+      },
+      "technical_constraints": [
+        "Tests are unit tests only; no live app, browser or Phaser boot in tests",
+        "Keep React overlays, Phaser and Zustand",
+        "Do not change the game rules in game/src, the backend or the save format"
+      ],
+      "dependencies": [
+        "comp-phaser-scene"
+      ],
+      "definition_of_done": [
+        "Both payload types match the acceptance criteria",
+        "Unit tests for types and bus delivery pass",
+        "Frontend tests affected by the payload change are updated and pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-028.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8BPEDSQ3YKVKPMPQK9BF7M1",
+        "artifact:.ai-dlc/intent/INT-028.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-028.md",
+      "artifact_id": "INT-028"
+    },
+    {
+      "id": "01M8BPTYQQYEY6TMDA1ATNFK30",
+      "kind": "requirement",
+      "title": "REQ-SG6.1-1 · objectHover and objectClick payload types include the object id and canvas bounds",
+      "body": "Context: the payload types in events.ts do not yet type the bounds field consistently; the objectHover type test fails because it expects id: string only. Desired behaviour: objectHover is {id: string | null; bounds: ObjectBounds | null} and objectClick is {id: string; bounds: ObjectBounds}, with ObjectBounds exported. Why: consumers need the type to say what hover-out sends.\n\n## Acceptance criteria\n- objectHover payload type is { id: string | null; bounds: ObjectBounds | null }\n- objectClick payload type is { id: string; bounds: ObjectBounds }\n- ObjectBounds is exported from events.ts with x, y, width and height as numbers in canvas coordinates\n- A type test in phaserEvents.test.ts asserts both payload shapes\n\n\n## Scope\n- In scope: events.ts payload types\n- In scope: Type tests for the payloads\n- Out of scope: Bus delivery at runtime (REQ-SG6.1-2)\n- Preserve: The objectHover hover-out contract: id null means no object\n\n\n## Technical constraints\n- Keep the hover-out contract: id null means no object under the pointer\n- Do not change the game rules in game/src, the backend or the save format\n\n\n## Dependencies\n- intent-sg6-1\n\n\n## Definition of done\n- Type test passes with nullable id and bounds\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "objectHover and objectClick payload types carry id and ObjectBounds",
+      "description": "Context: the payload types in events.ts do not yet type the bounds field consistently; the objectHover type test fails because it expects id: string only. Desired behaviour: objectHover is {id: string | null; bounds: ObjectBounds | null} and objectClick is {id: string; bounds: ObjectBounds}, with ObjectBounds exported. Why: consumers need the type to say what hover-out sends.",
+      "acceptance_criteria": [
+        "objectHover payload type is { id: string | null; bounds: ObjectBounds | null }",
+        "objectClick payload type is { id: string; bounds: ObjectBounds }",
+        "ObjectBounds is exported from events.ts with x, y, width and height as numbers in canvas coordinates",
+        "A type test in phaserEvents.test.ts asserts both payload shapes"
+      ],
+      "scope": {
+        "in_scope": [
+          "events.ts payload types",
+          "Type tests for the payloads"
+        ],
+        "out_of_scope": [
+          "Bus delivery at runtime (REQ-SG6.1-2)"
+        ],
+        "preserve": [
+          "The objectHover hover-out contract: id null means no object"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the hover-out contract: id null means no object under the pointer",
+        "Do not change the game rules in game/src, the backend or the save format"
+      ],
+      "dependencies": [
+        "intent-sg6-1"
+      ],
+      "definition_of_done": [
+        "Type test passes with nullable id and bounds",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-045.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8BPTYQQF98VKCC0N4HBQW0Z",
+      "links": [
+        "parent:01M8BPTYQQF98VKCC0N4HBQW0Z",
+        "trace:01M8BPEDSQTPEN98PBB028EZDC",
+        "artifact:.ai-dlc/requirements/REQ-045.md"
+      ],
+      "depends_on": [
+        "01M8BPTYQQF98VKCC0N4HBQW0Z"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-045.md",
+      "artifact_id": "REQ-045"
+    },
+    {
+      "id": "01M8BPTYQQ3HJY684YZB74QTD1",
+      "kind": "requirement",
+      "title": "REQ-SG6.1-2 · The bus delivers the bounds with each hover and click payload",
+      "body": "Context: the input layer does not yet compute canvas bounds from the scene camera, and createInputLayer has no camera argument. Desired behaviour: on pointer-over and pointer-down of an object, the input layer sends {id, bounds} with bounds mapped through the main camera to canvas coordinates; on pointer-out it sends {id: null, bounds: null}. Why: SG-6.2 places the label from these bounds.\n\n## Acceptance criteria\n- On pointer-over an object, the bus delivers objectHover with its id and canvas bounds {x, y, width, height}\n- On pointer-down an object, the bus delivers objectClick with its id and canvas bounds\n- On pointer-out, the bus delivers objectHover with id null and bounds null\n- A unit test checks the bus delivers those bounds for hover and click\n\n\n## Scope\n- In scope: createInputLayer camera argument and bounds computation\n- In scope: BootScene wiring of the main camera\n- In scope: Bus delivery unit test\n- Out of scope: Label or action button placement\n- Preserve: Existing pointer teardown behaviour\n\n\n## Technical constraints\n- Bounds are canvas coordinates: world bounds minus camera scroll, times camera zoom\n- Tests are unit tests only\n- Do not change the game rules in game/src, the backend or the save format\n\n\n## Dependencies\n- intent-sg6-1\n- req-sg6-1-1\n\n\n## Definition of done\n- Unit test for bus delivery of bounds passes\n- Existing input and boot tests pass with the new signature\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Hover-in and click events carry the object's canvas bounds; hover-out carries null",
+      "description": "Context: the input layer does not yet compute canvas bounds from the scene camera, and createInputLayer has no camera argument. Desired behaviour: on pointer-over and pointer-down of an object, the input layer sends {id, bounds} with bounds mapped through the main camera to canvas coordinates; on pointer-out it sends {id: null, bounds: null}. Why: SG-6.2 places the label from these bounds.",
+      "acceptance_criteria": [
+        "On pointer-over an object, the bus delivers objectHover with its id and canvas bounds {x, y, width, height}",
+        "On pointer-down an object, the bus delivers objectClick with its id and canvas bounds",
+        "On pointer-out, the bus delivers objectHover with id null and bounds null",
+        "A unit test checks the bus delivers those bounds for hover and click"
+      ],
+      "scope": {
+        "in_scope": [
+          "createInputLayer camera argument and bounds computation",
+          "BootScene wiring of the main camera",
+          "Bus delivery unit test"
+        ],
+        "out_of_scope": [
+          "Label or action button placement"
+        ],
+        "preserve": [
+          "Existing pointer teardown behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Bounds are canvas coordinates: world bounds minus camera scroll, times camera zoom",
+        "Tests are unit tests only",
+        "Do not change the game rules in game/src, the backend or the save format"
+      ],
+      "dependencies": [
+        "intent-sg6-1",
+        "req-sg6-1-1"
+      ],
+      "definition_of_done": [
+        "Unit test for bus delivery of bounds passes",
+        "Existing input and boot tests pass with the new signature",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-046.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8BPTYQQF98VKCC0N4HBQW0Z",
+      "links": [
+        "parent:01M8BPTYQQF98VKCC0N4HBQW0Z",
+        "trace:01M8BPEDSQHC842DRETXP9YS00",
+        "artifact:.ai-dlc/requirements/REQ-046.md"
+      ],
+      "depends_on": [
+        "01M8BPTYQQF98VKCC0N4HBQW0Z"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-046.md",
+      "artifact_id": "REQ-046"
+    },
+    {
+      "id": "01M8BPTYQQ91HZQPHBJ57B2MKV",
+      "kind": "unit",
+      "title": "Act: export ObjectBounds and type objectHover and objectClick payloads with bounds",
+      "body": "Delivers acceptance criteria 1 and 2 of REQ-SG6.1-1. The current objectHover type is {id: string | null; bounds: ObjectBounds}, so hover-out cannot satisfy it without a fabricated bounds value. Change the type to allow bounds null and make hover-out send bounds null. objectClick keeps its shape.\n\n## Acceptance criteria\n- objectHover payload type is { id: string | null; bounds: ObjectBounds | null }\n- objectClick payload type is { id: string; bounds: ObjectBounds }\n\n\n## Scope\n- In scope: events.ts payload types\n- In scope: Pointer-out emit in input.ts\n- Out of scope: Bounds computation on hover-in and click (Act for REQ-SG6.1-2)\n- Preserve: objectClick payload shape\n\n\n## Technical constraints\n- Keep the hover-out contract: id null means no object under the pointer\n- Do not change the game rules in game/src, the backend or the save format\n- Code path: `game/frontend/src/phaser/events.ts`\n- Code path: `game/frontend/src/phaser/input.ts`\n\n\n## Dependencies\n- req-sg6-1-1\n\n\n## Definition of done\n- objectHover type is nullable for id and bounds\n- Pointer-out emits {id: null, bounds: null}\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the objectHover payload type nullable for id and bounds, and send null bounds on hover-out",
+      "description": "Delivers acceptance criteria 1 and 2 of REQ-SG6.1-1. The current objectHover type is {id: string | null; bounds: ObjectBounds}, so hover-out cannot satisfy it without a fabricated bounds value. Change the type to allow bounds null and make hover-out send bounds null. objectClick keeps its shape.",
+      "acceptance_criteria": [
+        "objectHover payload type is { id: string | null; bounds: ObjectBounds | null }",
+        "objectClick payload type is { id: string; bounds: ObjectBounds }"
+      ],
+      "scope": {
+        "in_scope": [
+          "events.ts payload types",
+          "Pointer-out emit in input.ts"
+        ],
+        "out_of_scope": [
+          "Bounds computation on hover-in and click (Act for REQ-SG6.1-2)"
+        ],
+        "preserve": [
+          "objectClick payload shape"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the hover-out contract: id null means no object under the pointer",
+        "Do not change the game rules in game/src, the backend or the save format",
+        "Code path: `game/frontend/src/phaser/events.ts`",
+        "Code path: `game/frontend/src/phaser/input.ts`"
+      ],
+      "dependencies": [
+        "req-sg6-1-1"
+      ],
+      "definition_of_done": [
+        "objectHover type is nullable for id and bounds",
+        "Pointer-out emits {id: null, bounds: null}",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-092.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8BPTYQQYEY6TMDA1ATNFK30",
+      "links": [
+        "parent:01M8BPTYQQYEY6TMDA1ATNFK30",
+        "trace:01M8BPEDSQKH7N7DBEPD9X0NSW",
+        "artifact:.ai-dlc/units/UNIT-092.md"
+      ],
+      "depends_on": [
+        "01M8BPTYQQYEY6TMDA1ATNFK30"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-092.md",
+      "artifact_id": "UNIT-092",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/events.ts",
+          "symbol": "PhaserToReactEvents",
+          "lines": "L6-L14",
+          "action": "Change the objectHover payload so bounds is ObjectBounds | null and id stays string | null. Leave objectClick unchanged.",
+          "code": "after: objectHover: { id: string | null; bounds: ObjectBounds | null }",
+          "expected": "objectHover accepts a hover-out payload with id null and bounds null."
+        },
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer",
+          "lines": "pointer-out handler",
+          "action": "In the pointer-out handler that emits objectHover, send bounds as null next to id null.",
+          "code": "emit('objectHover', { id: null })  ->  emit('objectHover', { id: null, bounds: null })",
+          "expected": "Pointer-out emits objectHover with id null and bounds null."
+        }
+      ]
+    },
+    {
+      "id": "01M8BPTYQQJYA25XPPXE5672Y7",
+      "kind": "unit",
+      "title": "Act: input layer emits canvas bounds with each objectHover and objectClick",
+      "body": "Delivers acceptance criteria 1 and 2 of REQ-SG6.1-2. The input layer has no camera argument, so it cannot map the object's bounds to canvas coordinates. Add the camera argument, compute canvas bounds from the render handle's getBounds(), and send them on hover-in and click. Depends on act-sg6-1-1 for the payload types.\n\n## Acceptance criteria\n- objectHover on pointer-over carries id and canvas bounds\n- objectClick on pointer-down carries id and canvas bounds\n\n\n## Scope\n- In scope: createInputLayer camera argument and bounds computation in input.ts\n- In scope: Main camera passed from BootScene\n- Out of scope: Hover-out payload (done in act-sg6-1-1)\n- Preserve: Existing pointer teardown and focus behaviour\n\n\n## Technical constraints\n- Canvas bounds = (world bounds minus camera scroll) times camera zoom\n- Do not change the game rules in game/src, the backend or the save format\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Dependencies\n- act-sg6-1-1\n- req-sg6-1-2\n\n\n## Definition of done\n- createInputLayer takes the camera as its third argument\n- Hover-in and click send id and canvas bounds\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Input layer takes the main camera and sends canvas bounds with hover-in and click",
+      "description": "Delivers acceptance criteria 1 and 2 of REQ-SG6.1-2. The input layer has no camera argument, so it cannot map the object's bounds to canvas coordinates. Add the camera argument, compute canvas bounds from the render handle's getBounds(), and send them on hover-in and click. Depends on act-sg6-1-1 for the payload types.",
+      "acceptance_criteria": [
+        "objectHover on pointer-over carries id and canvas bounds",
+        "objectClick on pointer-down carries id and canvas bounds"
+      ],
+      "scope": {
+        "in_scope": [
+          "createInputLayer camera argument and bounds computation in input.ts",
+          "Main camera passed from BootScene"
+        ],
+        "out_of_scope": [
+          "Hover-out payload (done in act-sg6-1-1)"
+        ],
+        "preserve": [
+          "Existing pointer teardown and focus behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Canvas bounds = (world bounds minus camera scroll) times camera zoom",
+        "Do not change the game rules in game/src, the backend or the save format",
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [
+        "act-sg6-1-1",
+        "req-sg6-1-2"
+      ],
+      "definition_of_done": [
+        "createInputLayer takes the camera as its third argument",
+        "Hover-in and click send id and canvas bounds",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-093.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8BPTYQQ3HJY684YZB74QTD1",
+      "links": [
+        "parent:01M8BPTYQQ91HZQPHBJ57B2MKV",
+        "trace:01M8BPEDSR987ZWMP6826Z7KRF",
+        "artifact:.ai-dlc/units/UNIT-093.md"
+      ],
+      "depends_on": [
+        "01M8BPTYQQ3HJY684YZB74QTD1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-093.md",
+      "artifact_id": "UNIT-093",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer",
+          "lines": "function signature",
+          "action": "Add a third parameter camera (the scene main camera) and use it for every bounds computation. Two-argument calls stop type-checking.",
+          "code": "createInputLayer(scene, bus)  ->  createInputLayer(scene, bus, camera)",
+          "expected": "createInputLayer requires the camera argument."
+        },
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer pointer-over handler",
+          "lines": "hover-in branch",
+          "action": "On pointer-over of an object, call handle.getBounds(), map it to canvas coordinates, and emit objectHover with {id, bounds}.",
+          "code": "const b = handle.getBounds(); const bounds = { x: (b.x - camera.scrollX) * camera.zoom, y: (b.y - camera.scrollY) * camera.zoom, width: b.width * camera.zoom, height: b.height * camera.zoom }; emit('objectHover', { id, bounds })",
+          "expected": "objectHover carries the object id and canvas bounds with x, y, width and height."
+        },
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer pointer-down handler",
+          "lines": "click branch",
+          "action": "On pointer-down of an object, compute the same canvas bounds and emit objectClick with {id, bounds}.",
+          "code": "emit('objectClick', { id, bounds })",
+          "expected": "objectClick carries the object id and canvas bounds."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "call to createInputLayer",
+          "action": "Pass the scene main camera as the third argument to createInputLayer.",
+          "code": "createInputLayer(scene, bus)  ->  createInputLayer(scene, bus, this.cameras.main)",
+          "expected": "BootScene wires the main camera into the input layer."
+        }
+      ]
+    },
+    {
+      "id": "01M8BPTYQQ1NHX37MCEFH0TMRJ",
+      "kind": "unit",
+      "title": "Verify: objectHover and objectClick payload types include id and bounds",
+      "body": "Proves act-sg6-1-1 with type-level unit tests and updates the existing payload expectations that break on the new shape. Every event is emitted through a fake bus; no app or Phaser boot.\n\n## Acceptance criteria\n- The type test asserts objectHover id is string | null and bounds is ObjectBounds | null\n- The type test asserts objectClick bounds is ObjectBounds\n\n\n## Scope\n- In scope: phaserEvents.test.ts type test and emit fixtures\n- In scope: bootSceneHover.test.ts hover-out expectation\n- In scope: objectOverlay and app* test fixtures that emit objectHover or objectClick\n- Out of scope: Bus delivery at runtime (verify for REQ-SG6.1-2)\n- Preserve: Existing assertions on id values\n\n\n## Technical constraints\n- Tests are unit tests only\n- Do not change the game rules in game/src, the backend or the save format\n\n\n## Dependencies\n- act-sg6-1-1\n\n\n## Definition of done\n- phaserEvents, bootSceneHover, objectOverlay and app* tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Type test asserts nullable hover id, nullable hover bounds and objectClick bounds",
+      "description": "Proves act-sg6-1-1 with type-level unit tests and updates the existing payload expectations that break on the new shape. Every event is emitted through a fake bus; no app or Phaser boot.",
+      "acceptance_criteria": [
+        "The type test asserts objectHover id is string | null and bounds is ObjectBounds | null",
+        "The type test asserts objectClick bounds is ObjectBounds"
+      ],
+      "scope": {
+        "in_scope": [
+          "phaserEvents.test.ts type test and emit fixtures",
+          "bootSceneHover.test.ts hover-out expectation",
+          "objectOverlay and app* test fixtures that emit objectHover or objectClick"
+        ],
+        "out_of_scope": [
+          "Bus delivery at runtime (verify for REQ-SG6.1-2)"
+        ],
+        "preserve": [
+          "Existing assertions on id values"
+        ]
+      },
+      "technical_constraints": [
+        "Tests are unit tests only",
+        "Do not change the game rules in game/src, the backend or the save format"
+      ],
+      "dependencies": [
+        "act-sg6-1-1"
+      ],
+      "definition_of_done": [
+        "phaserEvents, bootSceneHover, objectOverlay and app* tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-094.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8BPTYQQ91HZQPHBJ57B2MKV",
+      "links": [
+        "parent:01M8BPTYQQ91HZQPHBJ57B2MKV",
+        "trace:01M8BPEDSRE7H8D1H78AE3C9PN",
+        "artifact:.ai-dlc/units/UNIT-094.md"
+      ],
+      "depends_on": [
+        "01M8BPTYQQ91HZQPHBJ57B2MKV"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-094.md",
+      "artifact_id": "UNIT-094",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserEvents.test.ts",
+          "symbol": "objectHover payload carries id: string | null and bounds: ObjectBounds | null",
+          "lines": "existing: locate symbol in file",
+          "action": "Replace the test that asserts id is string with one that asserts the nullable id and bounds shape of the objectHover payload.",
+          "code": "expectTypeOf<PhaserToReactEvents['objectHover']>().toEqualTypeOf<{ id: string | null; bounds: ObjectBounds | null }>()",
+          "command": "cd game/frontend && npx vitest run tests/phaserEvents.test.ts",
+          "expected": "The type test passes and the hover-out id null is allowed."
+        },
+        {
+          "file": "game/frontend/tests/phaserEvents.test.ts",
+          "symbol": "objectHover and objectClick emit fixtures",
+          "lines": "existing: locate symbol in file",
+          "action": "Add bounds {x, y, width, height} to every objectHover and objectClick emit in this file; use null bounds for hover-out.",
+          "command": "cd game/frontend && npx vitest run tests/phaserEvents.test.ts",
+          "expected": "Every emit in phaserEvents.test.ts matches the payload type."
+        },
+        {
+          "file": "game/frontend/tests/bootSceneHover.test.ts",
+          "symbol": "emits objectHover ... null id",
+          "lines": "existing: locate symbol in file",
+          "action": "Add getBounds to the scene fake's RenderHandle returning {x, y, width, height}, and change the expected payload from {id: null} to {id: null, bounds: null}.",
+          "command": "cd game/frontend && npx vitest run tests/bootSceneHover.test.ts",
+          "expected": "The test passes with the exact payload {id: null, bounds: null}."
+        },
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "objectHover and objectClick emit fixtures",
+          "lines": "existing: locate symbol in file",
+          "action": "Add bounds {x, y, width, height} to each objectHover and objectClick payload fixture.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx",
+          "expected": "objectOverlay tests pass with bounds in every emitted payload."
+        },
+        {
+          "file": "game/frontend/tests/app.test.tsx",
+          "symbol": "app* objectHover and objectClick emit fixtures",
+          "lines": "existing: locate symbol in file",
+          "action": "Add bounds {x, y, width, height} to every objectHover and objectClick emit in app*.test.tsx files; use null bounds where hover-out is emitted.",
+          "command": "cd game/frontend && npx vitest run tests/app",
+          "expected": "All app* tests pass with bounds in every emitted payload."
+        }
+      ]
+    },
+    {
+      "id": "01M8BPTYQQXX4RQAAQRQ4F2MAJ",
+      "kind": "unit",
+      "title": "Verify: input layer sends canvas bounds with each hover and click",
+      "body": "Proves act-sg6-1-2 with a unit test that drives the input layer through a fake scene and camera, and updates fixtures that break on the new createInputLayer signature. No live app or browser.\n\n## Acceptance criteria\n- A bus subscriber receives objectHover with the object's canvas bounds on pointer-over\n- A bus subscriber receives objectClick with the object's canvas bounds on pointer-down\n- A bus subscriber receives objectHover with id null and bounds null on pointer-out\n\n\n## Scope\n- In scope: New bus delivery test\n- In scope: inputPointerTeardown.test.ts createInputLayer calls and expectations\n- In scope: buildScene.test.ts and moveFocusNoAlloc.test.ts RenderHandle fixtures\n- Out of scope: Payload type tests (verify-sg6-1-1)\n- Preserve: Existing teardown assertions\n\n\n## Technical constraints\n- Tests are unit tests only; the camera is a fake {scrollX, scrollY, zoom}\n- Do not change the game rules in game/src, the backend or the save format\n\n\n## Dependencies\n- act-sg6-1-2\n\n\n## Definition of done\n- inputBounds, inputPointerTeardown, buildScene and moveFocusNoAlloc tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Bus delivery test checks bounds on hover and click, and existing fixtures match the new signature",
+      "description": "Proves act-sg6-1-2 with a unit test that drives the input layer through a fake scene and camera, and updates fixtures that break on the new createInputLayer signature. No live app or browser.",
+      "acceptance_criteria": [
+        "A bus subscriber receives objectHover with the object's canvas bounds on pointer-over",
+        "A bus subscriber receives objectClick with the object's canvas bounds on pointer-down",
+        "A bus subscriber receives objectHover with id null and bounds null on pointer-out"
+      ],
+      "scope": {
+        "in_scope": [
+          "New bus delivery test",
+          "inputPointerTeardown.test.ts createInputLayer calls and expectations",
+          "buildScene.test.ts and moveFocusNoAlloc.test.ts RenderHandle fixtures"
+        ],
+        "out_of_scope": [
+          "Payload type tests (verify-sg6-1-1)"
+        ],
+        "preserve": [
+          "Existing teardown assertions"
+        ]
+      },
+      "technical_constraints": [
+        "Tests are unit tests only; the camera is a fake {scrollX, scrollY, zoom}",
+        "Do not change the game rules in game/src, the backend or the save format"
+      ],
+      "dependencies": [
+        "act-sg6-1-2"
+      ],
+      "definition_of_done": [
+        "inputBounds, inputPointerTeardown, buildScene and moveFocusNoAlloc tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-095.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8BPTYQQJYA25XPPXE5672Y7",
+      "links": [
+        "parent:01M8BPTYQQJYA25XPPXE5672Y7",
+        "trace:01M8BPEDSR46JXVQ7KKCNYC1B7",
+        "artifact:.ai-dlc/units/UNIT-095.md"
+      ],
+      "depends_on": [
+        "01M8BPTYQQJYA25XPPXE5672Y7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-095.md",
+      "artifact_id": "UNIT-095",
+      "steps": [
+        {
+          "file": "game/frontend/tests/inputBounds.test.ts",
+          "symbol": "new: delivers canvas bounds with each hover and click",
+          "lines": "new",
+          "action": "Create a test with a fake scene whose main camera has scrollX 0, scrollY 0 and zoom 1, and a fake object whose getBounds returns {x: 100, y: 200, width: 50, height: 40}. Drive pointer-over, pointer-down and pointer-out through the fake input plugin and capture the events with a subscribed handler on createEventBus.",
+          "code": "expect(hover).toEqual({ id, bounds: { x: 100, y: 200, width: 50, height: 40 } }); expect(click).toEqual({ id, bounds: { x: 100, y: 200, width: 50, height: 40 } }); expect(out).toEqual({ id: null, bounds: null })",
+          "command": "cd game/frontend && npx vitest run tests/inputBounds.test.ts",
+          "expected": "The test passes and both hover and click deliver the bounds."
+        },
+        {
+          "file": "game/frontend/tests/inputPointerTeardown.test.ts",
+          "symbol": "emits objectClick and emits objectHover",
+          "lines": "existing: locate symbol in file",
+          "action": "Pass a camera fake {scrollX: 0, scrollY: 0, zoom: 1} as the third argument to every createInputLayer call, add getBounds to the scene fake, and expect bounds in the objectClick and objectHover payloads.",
+          "command": "cd game/frontend && npx vitest run tests/inputPointerTeardown.test.ts",
+          "expected": "Both tests pass with the camera argument and bounds in the payloads."
+        },
+        {
+          "file": "game/frontend/tests/buildScene.test.ts",
+          "symbol": "RenderHandle fixture",
+          "lines": "existing: locate symbol in file",
+          "action": "Add getBounds returning {x: 0, y: 0, width: 0, height: 0} to the RenderHandle fixture.",
+          "command": "cd game/frontend && npx vitest run tests/buildScene.test.ts",
+          "expected": "buildScene tests pass with the RenderHandle fixture."
+        },
+        {
+          "file": "game/frontend/tests/moveFocusNoAlloc.test.ts",
+          "symbol": "RenderHandle fixture",
+          "lines": "existing: locate symbol in file",
+          "action": "Add getBounds returning {x: 0, y: 0, width: 0, height: 0} to the RenderHandle fixture.",
+          "command": "cd game/frontend && npx vitest run tests/moveFocusNoAlloc.test.ts",
+          "expected": "moveFocusNoAlloc tests pass with the RenderHandle fixture."
+        }
+      ]
+    },
+    {
+      "id": "01M8BPTYQQCW017XBABVCV6QRM",
+      "kind": "evidence",
+      "title": "Evidence: SG-6.1 hover and click payloads carry id and canvas bounds",
+      "body": "Devion collects this from the Verify unit results. It shows that the payload types, the bus delivery and the affected fixtures pass together.\n\n## Acceptance criteria\n- The payload type tests pass for objectHover and objectClick\n- The bus delivery test passes for hover, click and hover-out\n\n\n## Scope\n- In scope: Results of verify-sg6-1-1 and verify-sg6-1-2\n- Out of scope: Re-running tests or writing a report\n\n\n## Dependencies\n- verify-sg6-1-1\n- verify-sg6-1-2\n\n\n## Definition of done\n- Both verify units are green\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the unit test results that prove the hover and click payloads carry id and canvas bounds",
+      "description": "Devion collects this from the Verify unit results. It shows that the payload types, the bus delivery and the affected fixtures pass together.",
+      "acceptance_criteria": [
+        "The payload type tests pass for objectHover and objectClick",
+        "The bus delivery test passes for hover, click and hover-out"
+      ],
+      "scope": {
+        "in_scope": [
+          "Results of verify-sg6-1-1 and verify-sg6-1-2"
+        ],
+        "out_of_scope": [
+          "Re-running tests or writing a report"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "verify-sg6-1-1",
+        "verify-sg6-1-2"
+      ],
+      "definition_of_done": [
+        "Both verify units are green",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-029.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BPTYQQ1NHX37MCEFH0TMRJ",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BPTYQQ1NHX37MCEFH0TMRJ",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-029.md"
+      ],
+      "depends_on": [
+        "01M8BPTYQQ1NHX37MCEFH0TMRJ",
+        "01M8BPTYQQXX4RQAAQRQ4F2MAJ"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-029.md",
+      "artifact_id": "EVD-029"
+    }
+  ],
+  "created_at": "2026-11-26T10:36:20.620570+00:00",
+  "summary": "AI · 7 NEW · 1 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
