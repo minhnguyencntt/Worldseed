@@ -3,9 +3,16 @@
 export type Unsubscribe = () => void;
 export type EmptyPayload = Record<string, never>;
 
+export interface ObjectBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PhaserToReactEvents {
-  objectHover: { id: string | null };
-  objectClick: { id: string };
+  objectHover: { id: string; bounds: ObjectBounds };
+  objectClick: { id: string; bounds: ObjectBounds };
   characterClick: { id: string };
   sceneReady: { sceneId: string };
   focusChange: { id: string | null };
