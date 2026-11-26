@@ -1,0 +1,328 @@
+{
+  "intent_id": "01M8BV3DNBSZ1W3M91SSAD9VHQ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BV51R2RZNS09JANTY55X6N",
+      "kind": "intent",
+      "title": "SG-1.4 · Add the round-trip unit test for FileStore.Save and CurrentRound",
+      "body": "Context: SG-1 makes world.Repo.CurrentRound read worlds/<id>/rounds. SG-1.4 adds the unit test that ties the round writer and the world reader together. Desired behaviour: a Go test in backend/internal/world, in package world_test, saves a round with round.FileStore{Root: t.TempDir()}.Save, reads it with world.Repo{Root: same temp dir}.CurrentRound for the saved world id, and asserts id, number and status. Why: the writer and reader must agree on the layout, and no passing unit test proves it yet.\n\n## Acceptance criteria\n- A Go test in backend/internal/world, declared as package world_test, creates a round with round.FileStore{Root: t.TempDir()}.Save.\n- The same test calls CurrentRound on world.Repo{Root: the same temp dir} for the saved round's world id.\n- The test asserts the returned round's id, number and status equal the saved round's id, number and status.\n- The test file imports no git helper package and no network package, and uses only t.TempDir() for files.\n- The round package does not import the world package, so the production import graph is unchanged.\n\n\n## Scope\n- In scope: One new Go test file in backend/internal/world\n- Out of scope: SG-1.5 selection tests\n- Out of scope: SG-1.6 contribution acceptance\n- Out of scope: SG-1.7 JSON serving\n- Out of scope: Any change to the /api/v1 routes or the contribution file format\n- Preserve: worlds/<id>/rounds layout\n- Preserve: round.yaml fields\n\n\n## Technical constraints\n- Unit tests only: Go tests for the backend, no e2e or live server.\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Pre-existing failures outside this focus are ignored by Act and Verify.\n\n\n## Dependencies\n- SG-1.1, SG-1.2 and SG-1.3 (done): CurrentRound reads worlds/<id>/rounds; RoundsDir exists.\n\n\n## Definition of done\n- The round-trip test passes with go test in backend.\n- Evidence records the passing result.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Prove in a Go unit test that a round written by round.FileStore.Save is read back by world.Repo.CurrentRound with the same id, number and status.",
+      "description": "Context: SG-1 makes world.Repo.CurrentRound read worlds/<id>/rounds. SG-1.4 adds the unit test that ties the round writer and the world reader together. Desired behaviour: a Go test in backend/internal/world, in package world_test, saves a round with round.FileStore{Root: t.TempDir()}.Save, reads it with world.Repo{Root: same temp dir}.CurrentRound for the saved world id, and asserts id, number and status. Why: the writer and reader must agree on the layout, and no passing unit test proves it yet.",
+      "acceptance_criteria": [
+        "A Go test in backend/internal/world, declared as package world_test, creates a round with round.FileStore{Root: t.TempDir()}.Save.",
+        "The same test calls CurrentRound on world.Repo{Root: the same temp dir} for the saved round's world id.",
+        "The test asserts the returned round's id, number and status equal the saved round's id, number and status.",
+        "The test file imports no git helper package and no network package, and uses only t.TempDir() for files.",
+        "The round package does not import the world package, so the production import graph is unchanged."
+      ],
+      "scope": {
+        "in_scope": [
+          "One new Go test file in backend/internal/world"
+        ],
+        "out_of_scope": [
+          "SG-1.5 selection tests",
+          "SG-1.6 contribution acceptance",
+          "SG-1.7 JSON serving",
+          "Any change to the /api/v1 routes or the contribution file format"
+        ],
+        "preserve": [
+          "worlds/<id>/rounds layout",
+          "round.yaml fields"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Go tests for the backend, no e2e or live server.",
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Pre-existing failures outside this focus are ignored by Act and Verify."
+      ],
+      "dependencies": [
+        "SG-1.1, SG-1.2 and SG-1.3 (done): CurrentRound reads worlds/<id>/rounds; RoundsDir exists."
+      ],
+      "definition_of_done": [
+        "The round-trip test passes with go test in backend.",
+        "Evidence records the passing result.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-040.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8B2RAEJR3NQMHCATGSR2H9X",
+      "links": [
+        "trace:01M8B2RAEJR3NQMHCATGSR2H9X",
+        "artifact:.ai-dlc/intent/INT-040.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-040.md",
+      "artifact_id": "INT-040"
+    },
+    {
+      "id": "01M8BV51R27W89CW6RSNSGNWX4",
+      "kind": "requirement",
+      "title": "REQ-SG14-1 · A round saved by round.FileStore.Save is returned by world.Repo.CurrentRound with the same id, number and status",
+      "body": "Context: the reader and writer share worlds/<id>/rounds/<dir>/round.yaml after SG-1.1 to SG-1.3. Desired behaviour: the round-trip test proves the saved fields come back unchanged. Why: no passing unit test covers this today.\n\n## Acceptance criteria\n- Given a round saved by round.FileStore{Root: t.TempDir()}.Save for world W, when world.Repo{Root: same dir}.CurrentRound(W) runs, then the returned id, number and status equal the saved values.\n- Given the test file, when it is compiled, then it imports only the standard testing package, the round package and the world package, plus no git or network package.\n\n\n## Scope\n- In scope: The round-trip assertion on id, number and status\n- Out of scope: Other fields of round.yaml\n- Preserve: Existing world and round packages\n\n\n## Technical constraints\n- Test lives in backend/internal/world as package world_test.\n- Uses only t.TempDir() for files.\n\n\n## Dependencies\n- INT-SG14\n\n\n## Definition of done\n- The requirement is covered by the Verify unit below and its test passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A round written by the round store and read by the world repo keeps its id, number and status.",
+      "description": "Context: the reader and writer share worlds/<id>/rounds/<dir>/round.yaml after SG-1.1 to SG-1.3. Desired behaviour: the round-trip test proves the saved fields come back unchanged. Why: no passing unit test covers this today.",
+      "acceptance_criteria": [
+        "Given a round saved by round.FileStore{Root: t.TempDir()}.Save for world W, when world.Repo{Root: same dir}.CurrentRound(W) runs, then the returned id, number and status equal the saved values.",
+        "Given the test file, when it is compiled, then it imports only the standard testing package, the round package and the world package, plus no git or network package."
+      ],
+      "scope": {
+        "in_scope": [
+          "The round-trip assertion on id, number and status"
+        ],
+        "out_of_scope": [
+          "Other fields of round.yaml"
+        ],
+        "preserve": [
+          "Existing world and round packages"
+        ]
+      },
+      "technical_constraints": [
+        "Test lives in backend/internal/world as package world_test.",
+        "Uses only t.TempDir() for files."
+      ],
+      "dependencies": [
+        "INT-SG14"
+      ],
+      "definition_of_done": [
+        "The requirement is covered by the Verify unit below and its test passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-065.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BV51R2RZNS09JANTY55X6N",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8BV51R2RZNS09JANTY55X6N",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-065.md"
+      ],
+      "depends_on": [
+        "01M8BV51R2RZNS09JANTY55X6N"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-065.md",
+      "artifact_id": "REQ-065"
+    },
+    {
+      "id": "01M8BV51R28KSVWGAWDSVB8JPD",
+      "kind": "unit",
+      "title": "Act: world.Repo.CurrentRound returns the saved round id, number and status unchanged",
+      "body": "Context: REQ-SG14-1 needs CurrentRound to read the same round.yaml that round.FileStore.Save writes. Current code: the reader is already at worlds/<id>/rounds (SG-1.1 and SG-1.2 done), so this Act only confirms the decode of id, number and status matches the writer's fields. Why the current code does not meet it yet: no test has proved the fields survive the round trip. Locate the file in backend/internal/world/ that defines Repo.CurrentRound before editing.\n\n## Acceptance criteria\n- CurrentRound returns a Round whose id, number and status equal the values in the round.yaml written by FileStore.Save.\n- CurrentRound returns ErrNotFound unchanged when no round.yaml exists under worlds/<id>/rounds.\n\n\n## Scope\n- In scope: Repo.CurrentRound decode of id, number and status\n- Out of scope: Test files\n- Out of scope: round package writer\n- Out of scope: /api/v1 routes\n- Preserve: worlds/<id>/rounds lookup\n- Preserve: ErrNotFound behaviour\n\n\n## Technical constraints\n- Keep the contribution file format.\n- Keep the /api/v1 routes.\n- Product code only; tests are written by the Verify unit.\n- New file: `backend/internal/world/repo.go`\n\n\n## Dependencies\n- REQ-SG14-1\n\n\n## Definition of done\n- CurrentRound decodes id, number and status from round.yaml with the round fields as the writer stores them.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the reader's returned Round carry id, number and status exactly as round.yaml stores them, so the round-trip test can pass.",
+      "description": "Context: REQ-SG14-1 needs CurrentRound to read the same round.yaml that round.FileStore.Save writes. Current code: the reader is already at worlds/<id>/rounds (SG-1.1 and SG-1.2 done), so this Act only confirms the decode of id, number and status matches the writer's fields. Why the current code does not meet it yet: no test has proved the fields survive the round trip. Locate the file in backend/internal/world/ that defines Repo.CurrentRound before editing.",
+      "acceptance_criteria": [
+        "CurrentRound returns a Round whose id, number and status equal the values in the round.yaml written by FileStore.Save.",
+        "CurrentRound returns ErrNotFound unchanged when no round.yaml exists under worlds/<id>/rounds."
+      ],
+      "scope": {
+        "in_scope": [
+          "Repo.CurrentRound decode of id, number and status"
+        ],
+        "out_of_scope": [
+          "Test files",
+          "round package writer",
+          "/api/v1 routes"
+        ],
+        "preserve": [
+          "worlds/<id>/rounds lookup",
+          "ErrNotFound behaviour"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the contribution file format.",
+        "Keep the /api/v1 routes.",
+        "Product code only; tests are written by the Verify unit.",
+        "New file: `backend/internal/world/repo.go`"
+      ],
+      "dependencies": [
+        "REQ-SG14-1"
+      ],
+      "definition_of_done": [
+        "CurrentRound decodes id, number and status from round.yaml with the round fields as the writer stores them.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-134.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BV51R27W89CW6RSNSGNWX4",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BV51R27W89CW6RSNSGNWX4",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-134.md"
+      ],
+      "depends_on": [
+        "01M8BV51R27W89CW6RSNSGNWX4"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-134.md",
+      "artifact_id": "UNIT-134",
+      "steps": [
+        {
+          "file": "backend/internal/world/repo.go",
+          "symbol": "world.Repo.CurrentRound",
+          "lines": "locate by symbol",
+          "action": "Confirm the decoded round struct takes id, number and status from the round.yaml keys id, number and status, and change nothing if they already match. If a key differs, change the decode tag to match the writer's key.",
+          "code": "struct tags: `yaml:\"id\"`, `yaml:\"number\"`, `yaml:\"status\"` on the round record read from round.yaml",
+          "expected": "CurrentRound returns the id, number and status written by round.FileStore.Save."
+        }
+      ]
+    },
+    {
+      "id": "01M8BV51R2RT70G03KH88MMSZN",
+      "kind": "unit",
+      "title": "Verify: round saved by FileStore.Save is read back by CurrentRound with the same id, number and status",
+      "body": "Context: ACT-SG14-1 makes the reader return the saved fields. This unit writes the TDD-style test from the spec and proves REQ-SG14-1 with mocks only (temp dir).\n\n## Acceptance criteria\n- The test saves a round with round.FileStore{Root: t.TempDir()}.Save and reads it with world.Repo{Root: same dir}.CurrentRound.\n- The test asserts id, number and status equal the saved values.\n- The test file has no git or network import.\n\n\n## Scope\n- In scope: New test file in backend/internal/world\n- Out of scope: Product code changes\n- Out of scope: Other test files\n- Preserve: Existing world tests\n\n\n## Technical constraints\n- Package world_test.\n- Only t.TempDir() for files.\n- Unit tests only.\n- New file: `backend/internal/world/current_round_roundtrip_test.go`\n\n\n## Dependencies\n- ACT-SG14-1\n\n\n## Definition of done\n- The named test passes via go test with -run filter.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test: save a round to a temp dir and assert CurrentRound returns the same id, number and status.",
+      "description": "Context: ACT-SG14-1 makes the reader return the saved fields. This unit writes the TDD-style test from the spec and proves REQ-SG14-1 with mocks only (temp dir).",
+      "acceptance_criteria": [
+        "The test saves a round with round.FileStore{Root: t.TempDir()}.Save and reads it with world.Repo{Root: same dir}.CurrentRound.",
+        "The test asserts id, number and status equal the saved values.",
+        "The test file has no git or network import."
+      ],
+      "scope": {
+        "in_scope": [
+          "New test file in backend/internal/world"
+        ],
+        "out_of_scope": [
+          "Product code changes",
+          "Other test files"
+        ],
+        "preserve": [
+          "Existing world tests"
+        ]
+      },
+      "technical_constraints": [
+        "Package world_test.",
+        "Only t.TempDir() for files.",
+        "Unit tests only.",
+        "New file: `backend/internal/world/current_round_roundtrip_test.go`"
+      ],
+      "dependencies": [
+        "ACT-SG14-1"
+      ],
+      "definition_of_done": [
+        "The named test passes via go test with -run filter.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-135.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BV51R28KSVWGAWDSVB8JPD",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BV51R28KSVWGAWDSVB8JPD",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-135.md"
+      ],
+      "depends_on": [
+        "01M8BV51R28KSVWGAWDSVB8JPD"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-135.md",
+      "artifact_id": "UNIT-135",
+      "steps": [
+        {
+          "file": "backend/internal/world/current_round_roundtrip_test.go",
+          "symbol": "new: TestCurrentRoundReadsSavedRound",
+          "lines": "new",
+          "action": "Create the file with `package world_test`, importing only testing, the round package and the world package. In TestCurrentRoundReadsSavedRound: set root := t.TempDir(); build a round with id ROUND-0000001, world \"w1\", number 1, status OPEN, starts_at and ends_at as fixed times, base_release 1.0.0; call round.FileStore{Root: root}.Save with that round (read the Save signature in backend/internal/round first); call world.Repo{Root: root}.CurrentRound for \"w1\"; assert the returned id, number and status equal the saved values.",
+          "code": "package world_test\n\nimport (\n\t\"testing\"\n\t\"github.com/.../backend/internal/round\"\n\t\"github.com/.../backend/internal/world\"\n)",
+          "command": "cd backend && go test ./internal/world -run TestCurrentRoundReadsSavedRound -count=1 -v",
+          "expected": "Test passes: PASS TestCurrentRoundReadsSavedRound, with the id, number and status matched."
+        },
+        {
+          "file": "backend/internal/world/current_round_roundtrip_test.go",
+          "symbol": "new: TestCurrentRoundReadsSavedRound",
+          "lines": "new",
+          "action": "Add a check that the test file imports no git helper package and no network package, by reading its import block.",
+          "command": "cd backend && go vet ./internal/world",
+          "expected": "go vet reports no error for the test file."
+        }
+      ]
+    },
+    {
+      "id": "01M8BV51R247WEZGGQZVW73DRE",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.4 round-trip test passes for FileStore.Save and CurrentRound",
+      "body": "Devion collects this evidence from the Verify unit's test result. No agent runs it.\n\n## Acceptance criteria\n- The evidence records the passing run of TestCurrentRoundReadsSavedRound.\n- The evidence states the round id, number and status checked.\n\n\n## Scope\n- In scope: Test result for SG-1.4\n- Out of scope: Re-running tests\n\n\n## Dependencies\n- VER-SG14-1\n\n\n## Definition of done\n- Evidence is attached to SG-1.4.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the passing result of TestCurrentRoundReadsSavedRound as unit test evidence.",
+      "description": "Devion collects this evidence from the Verify unit's test result. No agent runs it.",
+      "acceptance_criteria": [
+        "The evidence records the passing run of TestCurrentRoundReadsSavedRound.",
+        "The evidence states the round id, number and status checked."
+      ],
+      "scope": {
+        "in_scope": [
+          "Test result for SG-1.4"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-SG14-1"
+      ],
+      "definition_of_done": [
+        "Evidence is attached to SG-1.4.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-041.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BV51R2RT70G03KH88MMSZN",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BV51R2RT70G03KH88MMSZN",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-041.md"
+      ],
+      "depends_on": [
+        "01M8BV51R2RT70G03KH88MMSZN"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-041.md",
+      "artifact_id": "EVD-041"
+    }
+  ],
+  "created_at": "2026-11-26T11:51:45.708316+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
