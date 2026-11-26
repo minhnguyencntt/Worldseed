@@ -13,7 +13,7 @@ vi.mock('phaser', () => ({
       tweens = { killAll: vi.fn() };
       anims = { remove: vi.fn() };
       textures = { remove: vi.fn() };
-      cameras = { main: { off: vi.fn() } };
+      cameras = { main: { off: vi.fn(), scrollX: 0, scrollY: 0 } };
       input = { keyboard: { on: vi.fn(), off: vi.fn() } };
     },
     Scenes: { Events: { SHUTDOWN: 'shutdown' } },
@@ -42,6 +42,7 @@ const scene = { id: 'bedroom', title: 'Bedroom', objects: [], dialogue: [], open
 >[1];
 
 const makeFakeObject = () => ({
+  getBounds: () => ({ x: 90, y: 35, width: 64, height: 48 }),
   sync: vi.fn(),
   destroy: vi.fn(),
   onInteract: vi.fn(),
@@ -89,7 +90,7 @@ describe('BootScene state sync', () => {
     expect(fake.sync.mock.calls.length).toBe(callsBeforeNull);
   });
 
-  it('forwards an object interaction to React as objectClick with the object id', () => {
+  it('forwards an object interaction to React as objectClick with the object id and its bounds', () => {
     const emit = vi.spyOn(phaserToReact, 'emit');
     useGameStore.setState({ state: createInitialState(world, scene) });
 
@@ -98,6 +99,6 @@ describe('BootScene state sync', () => {
     const onInteractCb = fake.onInteract.mock.calls[0][0] as (e: { objectId: string; actions: unknown[] }) => void;
     onInteractCb({ objectId: 'abc', actions: [] });
 
-    expect(emit).toHaveBeenCalledWith('objectClick', { id: 'abc' });
+    expect(emit).toHaveBeenCalledWith('objectClick', { id: 'abc', bounds: { x: 90, y: 35, width: 64, height: 48 } });
   });
 });

@@ -3,6 +3,9 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import { createInputLayer, type InputPlugin } from '../src/phaser/input';
 import { phaserToReact } from '../src/phaser/events';
 
+// Main camera at scroll 0,0 and zoom 1: canvas bounds equal the object's world bounds.
+const CAMERA = { scrollX: 0, scrollY: 0, zoom: 1 };
+
 // Fake SceneObject: captures the callbacks input.ts registers with onInteract and onHoverChange,
 // so the test can fire pointer events by hand. No Phaser runtime is started.
 interface FakeObject {
@@ -11,6 +14,7 @@ interface FakeObject {
   isFocused: boolean;
   focus: () => void;
   blur: () => void;
+  getBounds: () => { x: number; y: number; width: number; height: number };
   onInteract: ReturnType<typeof vi.fn>;
   onHoverChange: ReturnType<typeof vi.fn>;
   interactCallback: (e: { objectId: string; actions: unknown[] }) => void;
@@ -28,6 +32,7 @@ function fakeObject(id: string): FakeObject {
     blur: () => {
       obj.isFocused = false;
     },
+    getBounds: () => ({ x: 90, y: 35, width: 64, height: 48 }),
     onInteract: vi.fn((cb: FakeObject['interactCallback']) => {
       obj.interactCallback = cb;
     }),
@@ -68,28 +73,28 @@ describe('input layer pointer and teardown', () => {
     unsubscribeHover();
   });
 
-  it('emits objectClick with the object id when a click interaction fires', () => {
-    createInputLayer(input, [obj] as unknown as SceneObject[]);
+  it('emits objectClick with the object id and its bounds when a click interaction fires', () => {
+    createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA);
 
     obj.interactCallback({ objectId: 'a', actions: [] });
 
     expect(clickHandler).toHaveBeenCalledTimes(1);
-    expect(clickHandler).toHaveBeenCalledWith({ id: 'a' });
+    expect(clickHandler).toHaveBeenCalledWith({ id: 'a', bounds: { x: 90, y: 35, width: 64, height: 48 } });
   });
 
-  it('emits objectHover with the id when the pointer enters and objectHover with null when it leaves', () => {
-    createInputLayer(input, [obj] as unknown as SceneObject[]);
+  it('emits objectHover with the id and bounds when the pointer enters and with null id and null bounds when it leaves', () => {
+    createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA);
 
     obj.hoverCallback({ objectId: 'a', over: true });
-    expect(hoverHandler).toHaveBeenLastCalledWith({ id: 'a' });
+    expect(hoverHandler).toHaveBeenLastCalledWith({ id: 'a', bounds: { x: 90, y: 35, width: 64, height: 48 } });
 
     obj.hoverCallback({ objectId: 'a', over: false });
-    expect(hoverHandler).toHaveBeenLastCalledWith({ id: null });
+    expect(hoverHandler).toHaveBeenLastCalledWith({ id: null, bounds: null });
     expect(hoverHandler).toHaveBeenCalledTimes(2);
   });
 
   it('after destroy, removes the keydown handler registered with keyboard.on and emits nothing for clicks, hovers or Escape', () => {
-    const layer = createInputLayer(input, [obj] as unknown as SceneObject[]);
+    const layer = createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA);
 
     expect(keyboard.on).toHaveBeenCalledWith('keydown', expect.any(Function));
     const keydownHandler = keyboard.on.mock.calls[0][1] as (e: KeyboardEvent) => void;
@@ -107,7 +112,7 @@ describe('input layer pointer and teardown', () => {
   });
 
   it('a second destroy() call leaves keyboard.off called exactly once', () => {
-    const layer = createInputLayer(input, [obj] as unknown as SceneObject[]);
+    const layer = createInputLayer(input, [obj] as unknown as SceneObject[], CAMERA);
 
     layer.destroy();
     layer.destroy();

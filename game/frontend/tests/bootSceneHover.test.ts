@@ -12,7 +12,7 @@ vi.mock('phaser', () => ({
       tweens = { killAll: vi.fn() };
       anims = { remove: vi.fn() };
       textures = { remove: vi.fn() };
-      cameras = { main: { off: vi.fn() } };
+      cameras = { main: { off: vi.fn(), scrollX: 0, scrollY: 0 } };
       input = { keyboard: undefined };
     },
     Scenes: { Events: { SHUTDOWN: 'shutdown' } },
@@ -37,6 +37,7 @@ vi.mock('../src/phaser/effectContext', () => ({ createPhaserEffectContext: vi.fn
 
 const makeFakeObject = () => ({
   spec: { id: 'bookshelf' },
+  getBounds: () => ({ x: 90, y: 35, width: 64, height: 48 }),
   sync: vi.fn(),
   destroy: vi.fn(),
   onInteract: vi.fn(),
@@ -69,7 +70,7 @@ describe('BootScene object hover emission', () => {
     useGameStore.setState({ state: null });
   });
 
-  it('emits objectHover with the bookshelf id when hover starts and with a null id when it ends', () => {
+  it('emits objectHover with the bookshelf id and its bounds when hover starts, and with null id and null bounds when it ends', () => {
     boot.create();
 
     expect(fake.onHoverChange).toHaveBeenCalledTimes(1);
@@ -80,8 +81,8 @@ describe('BootScene object hover emission', () => {
 
     const hoverEmits = emit.mock.calls.filter(([event]) => event === 'objectHover');
     expect(hoverEmits).toEqual([
-      ['objectHover', { id: 'bookshelf' }],
-      ['objectHover', { id: null }],
+      ['objectHover', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }],
+      ['objectHover', { id: null, bounds: null }],
     ]);
   });
 

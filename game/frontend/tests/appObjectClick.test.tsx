@@ -46,8 +46,8 @@ describe('App objectClick bridge', () => {
     begin();
 
     act(() => {
-      phaserToReact.emit('objectHover', { id: 'bookshelf' });
-      phaserToReact.emit('objectClick', { id: 'bookshelf' });
+      phaserToReact.emit('objectHover', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
     });
 
     expect(screen.getByRole('button', { name: 'Inspect Bookshelf' })).toBeInTheDocument();
@@ -77,7 +77,7 @@ describe('App objectClick bridge', () => {
     expect(unsubscribes[0]).toHaveBeenCalledTimes(1);
 
     act(() => {
-      phaserToReact.emit('objectClick', { id: 'bookshelf' });
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
     });
 
     expect(consoleError).not.toHaveBeenCalled();

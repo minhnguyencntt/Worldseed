@@ -15,6 +15,7 @@ function fakeContext() {
     setLabelVisible: vi.fn(),
     onHover: vi.fn(),
     onClick: vi.fn(),
+    getBounds: () => ({ x: 0, y: 0, width: 0, height: 0 }),
   }));
   const ctx: RenderContext = { createSprite };
   return { ctx, createSprite };

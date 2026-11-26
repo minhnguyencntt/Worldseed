@@ -60,7 +60,7 @@ describe('App menuClose', () => {
     begin();
 
     act(() => {
-      phaserToReact.emit('objectClick', { id: 'bookshelf' });
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
     });
     expect(screen.getByRole('button', { name: 'Inspect Bookshelf' })).toBeInTheDocument();
 

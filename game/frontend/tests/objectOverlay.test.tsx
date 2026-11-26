@@ -12,6 +12,7 @@ import { useUiStore } from '../src/store/uiStore';
 // The object under test is the first object in the bundled bedroom spec (`bed`).
 const firstSpec = sceneSpec.objects[0];
 const firstId = firstSpec.id;
+const OBJECT_BOUNDS = { x: 90, y: 35, width: 64, height: 48 };
 
 const START_LAYOUT: CanvasLayout = { left: 0, top: 0, zoom: 1, dpr: 1 };
 const MOVED_LAYOUT: CanvasLayout = { left: 50, top: 10, zoom: 2, dpr: 1 };
@@ -60,7 +61,7 @@ describe('ObjectOverlay driven by events and stores', () => {
     const { container } = render(<ObjectOverlay />);
 
     act(() => {
-      phaserToReact.emit('objectHover', { id: firstId });
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
 
     expect(plaque(container)?.textContent).toBe(firstSpec.name.toUpperCase());
@@ -70,7 +71,7 @@ describe('ObjectOverlay driven by events and stores', () => {
     const { container } = render(<ObjectOverlay />);
 
     act(() => {
-      phaserToReact.emit('objectHover', { id: firstId });
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
 
     const top = expectedTopAnchor(START_LAYOUT);
@@ -82,7 +83,7 @@ describe('ObjectOverlay driven by events and stores', () => {
     render(<ObjectOverlay />);
 
     act(() => {
-      phaserToReact.emit('objectHover', { id: firstId });
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
 
     const labels = firstSpec.actions.map((a) => a.label.toUpperCase());
@@ -93,7 +94,7 @@ describe('ObjectOverlay driven by events and stores', () => {
   it('moves on layout change', () => {
     const { container } = render(<ObjectOverlay />);
     act(() => {
-      phaserToReact.emit('objectHover', { id: firstId });
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
     const before = expectedTopAnchor(START_LAYOUT);
 
@@ -110,7 +111,7 @@ describe('ObjectOverlay driven by events and stores', () => {
   it('menuClose clears click selection', () => {
     const { container } = render(<ObjectOverlay />);
     act(() => {
-      phaserToReact.emit('objectClick', { id: firstId });
+      phaserToReact.emit('objectClick', { id: firstId, bounds: OBJECT_BOUNDS });
     });
     expect(plaque(container)).not.toBeNull();
 
@@ -145,7 +146,7 @@ describe('ObjectOverlay driven by events and stores', () => {
     const { container } = render(<ObjectOverlay />);
 
     act(() => {
-      phaserToReact.emit('objectHover', { id: firstId });
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
 
     expect(container).toBeEmptyDOMElement();
@@ -155,7 +156,7 @@ describe('ObjectOverlay driven by events and stores', () => {
     const user = userEvent.setup();
     render(<ObjectOverlay />);
     act(() => {
-      phaserToReact.emit('objectHover', { id: firstId });
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
 
     const action = firstSpec.actions[0];

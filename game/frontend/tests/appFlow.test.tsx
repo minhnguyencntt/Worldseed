@@ -82,7 +82,7 @@ describe('App flow: action menu', () => {
 
     expect(screen.queryByRole('button', { name: 'Search Bookshelf' })).toBeNull();
 
-    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf' }));
+    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
 
     // ObjectOverlay names each action button "<Action> <Object>" and announces the object's
     // actions through its polite status region (see objectOverlayA11y.test.tsx).
@@ -122,7 +122,7 @@ describe('App flow: story actions and choices', () => {
   it('Search adds the hidden door text to the story history', () => {
     begin();
 
-    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf' }));
+    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
     fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
 
     expect(screen.getByRole('list', { name: 'Story history' })).toHaveTextContent(

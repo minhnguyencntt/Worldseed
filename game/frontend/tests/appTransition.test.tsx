@@ -74,8 +74,8 @@ describe('App transitionTo emission', () => {
 
   function clickInspectBookshelf() {
     act(() => {
-      phaserToReact.emit('objectHover', { id: 'bookshelf' });
-      phaserToReact.emit('objectClick', { id: 'bookshelf' });
+      phaserToReact.emit('objectHover', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
     });
     fireEvent.click(screen.getByRole('button', { name: 'Inspect Bookshelf' }));
   }

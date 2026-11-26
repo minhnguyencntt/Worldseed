@@ -1,12 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import {
   createEventBus,
   phaserToReact,
   reactToPhaser,
+  type ObjectBounds,
   type PhaserToReactEvents,
 } from '../src/phaser/events';
+
+const BOUNDS: ObjectBounds = { x: 90, y: 35, width: 64, height: 48 };
+
+describe('objectHover and objectClick payload types', () => {
+  it('objectHover payload carries id: string | null and bounds: ObjectBounds | null', () => {
+    expectTypeOf<PhaserToReactEvents['objectHover']>().toEqualTypeOf<{ id: string | null; bounds: ObjectBounds | null }>();
+  });
+
+  it('objectClick payload carries id: string and bounds: ObjectBounds', () => {
+    expectTypeOf<PhaserToReactEvents['objectClick']>().toEqualTypeOf<{ id: string; bounds: ObjectBounds }>();
+  });
+});
 
 describe('typed event bus delivery', () => {
   it('delivers a phaser-to-react event payload to a subscribed handler exactly once', () => {
@@ -15,11 +28,11 @@ describe('typed event bus delivery', () => {
     const unsubscribe = phaserToReact.on('objectClick', fn);
 
     // When objectClick is emitted with a payload
-    phaserToReact.emit('objectClick', { id: 'bookshelf' });
+    phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: BOUNDS });
 
     // Then the handler is called once with that exact payload
     expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenCalledWith({ id: 'bookshelf' });
+    expect(fn).toHaveBeenCalledWith({ id: 'bookshelf', bounds: BOUNDS });
 
     unsubscribe();
     phaserToReact.clear();
@@ -29,11 +42,11 @@ describe('typed event bus delivery', () => {
     // Given a handler subscribed to objectClick and the first emit already delivered
     const fn = vi.fn();
     const unsubscribe = phaserToReact.on('objectClick', fn);
-    phaserToReact.emit('objectClick', { id: 'bookshelf' });
+    phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: BOUNDS });
 
     // When the unsubscribe function is called and objectClick is emitted again
     unsubscribe();
-    phaserToReact.emit('objectClick', { id: 'bookshelf' });
+    phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: BOUNDS });
 
     // Then the handler is still called only once
     expect(fn).toHaveBeenCalledTimes(1);
@@ -125,7 +138,7 @@ describe('bus operations', () => {
 
     // When the same handler is removed with off and objectClick is emitted
     bus.off('objectClick', fn);
-    bus.emit('objectClick', { id: 'x' });
+    bus.emit('objectClick', { id: 'x', bounds: BOUNDS });
 
     // Then the handler is not called
     expect(fn).not.toHaveBeenCalled();
@@ -139,7 +152,7 @@ describe('bus operations', () => {
 
     // When objectClick is emitted
     // Then emit completes without throwing
-    expect(() => bus.emit('objectClick', { id: 'x' })).not.toThrow();
+    expect(() => bus.emit('objectClick', { id: 'x', bounds: BOUNDS })).not.toThrow();
 
     bus.clear();
   });
@@ -153,11 +166,11 @@ describe('bus operations', () => {
     bus.on('objectClick', second);
 
     // When objectClick is emitted with { id: 'x' }
-    bus.emit('objectClick', { id: 'x' });
+    bus.emit('objectClick', { id: 'x', bounds: BOUNDS });
 
     // Then both handlers are called with that payload
-    expect(first).toHaveBeenCalledWith({ id: 'x' });
-    expect(second).toHaveBeenCalledWith({ id: 'x' });
+    expect(first).toHaveBeenCalledWith({ id: 'x', bounds: BOUNDS });
+    expect(second).toHaveBeenCalledWith({ id: 'x', bounds: BOUNDS });
 
     bus.clear();
   });
@@ -173,7 +186,7 @@ describe('bus operations', () => {
     bus.on('objectClick', second);
 
     // When objectClick is emitted
-    bus.emit('objectClick', { id: 'x' });
+    bus.emit('objectClick', { id: 'x', bounds: BOUNDS });
 
     // Then the second handler is still called once
     expect(second).toHaveBeenCalledTimes(1);

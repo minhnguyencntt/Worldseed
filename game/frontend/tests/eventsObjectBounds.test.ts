@@ -10,8 +10,8 @@ describe('objectHover and objectClick payload types', () => {
     expectTypeOf<ObjectBounds>().toEqualTypeOf<{ x: number; y: number; width: number; height: number }>();
   });
 
-  it('objectHover payload carries id: string and bounds: ObjectBounds', () => {
-    expectTypeOf<PhaserToReactEvents['objectHover']>().toEqualTypeOf<{ id: string; bounds: ObjectBounds }>();
+  it('objectHover payload carries id: string | null and bounds: ObjectBounds | null', () => {
+    expectTypeOf<PhaserToReactEvents['objectHover']>().toEqualTypeOf<{ id: string | null; bounds: ObjectBounds | null }>();
   });
 
   it('objectClick payload carries id: string and bounds: ObjectBounds', () => {

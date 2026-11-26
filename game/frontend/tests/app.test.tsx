@@ -71,7 +71,7 @@ describe('App playing view', () => {
   it('Given the game view, when Bookshelf is clicked, then Inspect, Push, Search and Leave buttons appear', () => {
     begin();
 
-    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf' }));
+    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
 
     expect(screen.getByRole('button', { name: 'Inspect Bookshelf' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Push Bookshelf' })).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('App playing view', () => {
   it('Given Bookshelf menu, when Search is clicked, then history shows the hidden door text', () => {
     begin();
 
-    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf' }));
+    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
     fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
 
     expect(screen.getByText('A hidden door swings open behind the books.')).toBeInTheDocument();
@@ -115,7 +115,7 @@ describe('App remount and saved state', () => {
   it('Given a played game is unmounted, when the App remounts and Begin is clicked, then history and the Inventory region are restored', () => {
     const first = render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
-    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf' }));
+    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
     fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
 
     first.unmount();
