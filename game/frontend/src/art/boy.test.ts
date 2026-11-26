@@ -2,7 +2,7 @@
 // boyFrame is pure, so these tests import the real product code and mock nothing.
 
 import { describe, it, expect } from 'vitest';
-import { boyFrame, BOY_LEG_ROWS, BOY_ARM_ROWS } from './boy';
+import { boyFrame, BOY_LEG_ROWS, BOY_ARM_ROWS, BREATH } from './boy';
 import { PALETTE_RAMPS } from '../lib/palette';
 
 type Grid = number[][];
@@ -63,5 +63,46 @@ describe('boyFrame walk-right', () => {
         });
       });
     });
+  });
+});
+
+// Idle breath: the boy's idle loop is two frames, and frame 1 raises the torso and head by BREATH rows.
+// Torso and head rows are 4 to 18 (head 4-16, torso above the arms 17-18). Arm rows 19-31 and
+// leg rows 34-46 must stay identical between the two idle frames.
+const TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 15 }, (_, i) => i + 4);
+const ARM_ROWS_IDLE: readonly number[] = Array.from({ length: 13 }, (_, i) => i + 19);
+const LEG_ROWS_IDLE: readonly number[] = Array.from({ length: 13 }, (_, i) => i + 34);
+
+describe('boyFrame idle breath', () => {
+  it('idle has exactly 2 frames', () => {
+    // Given the idle pose,
+    // When boyFrame is called for idle,
+    // Then it returns exactly two grids.
+    expect(boyFrame('idle')).toHaveLength(2);
+  });
+
+  it('idle frame 1 equals frame 0 shifted up by BREATH in torso and head rows', () => {
+    // Given idle frame 0 and idle frame 1,
+    // When each torso and head row r of frame 1 is compared with row r + BREATH of frame 0,
+    // Then every such row matches, and arm and leg rows are identical between the two frames.
+    const [frame0, frame1] = boyFrame('idle');
+    for (const r of TORSO_HEAD_ROWS) {
+      expect(frame1[r], `idle frame 1 row ${r} vs frame 0 row ${r + BREATH}`).toEqual(
+        frame0[r + BREATH],
+      );
+    }
+    for (const r of ARM_ROWS_IDLE) {
+      expect(frame1[r], `idle frame 1 arm row ${r} vs frame 0`).toEqual(frame0[r]);
+    }
+    for (const r of LEG_ROWS_IDLE) {
+      expect(frame1[r], `idle frame 1 leg row ${r} vs frame 0`).toEqual(frame0[r]);
+    }
+  });
+
+  it('BREATH is 2', () => {
+    // Given the exported BREATH constant,
+    // When its value is read,
+    // Then it is 2 rows.
+    expect(BREATH).toBe(2);
   });
 });
