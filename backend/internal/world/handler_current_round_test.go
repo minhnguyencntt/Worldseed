@@ -75,3 +75,30 @@ func TestCurrentRoundOpenReturnsJSON(t *testing.T) {
 		t.Errorf("ends_at = %q, want %q", body.EndsAt, "2026-12-01T10:00:00Z")
 	}
 }
+
+// TestCurrentRoundMissingRoundsDirReturns404 covers REQ-SG17-3 through ACT-SG17-3:
+// a known world with no rounds directory answers 404 from the current round endpoint.
+//
+// Given a temp root holding only worlds/the-boys-room (with its world.yaml) and no rounds directory
+// When GET /api/v1/worlds/the-boys-room/round/current is served by Handler.CurrentRound
+// Then the response code is 404.
+func TestCurrentRoundMissingRoundsDirReturns404(t *testing.T) {
+	root := t.TempDir()
+
+	// world.yaml is written so the lookup passes the world check and reaches the
+	// rounds directory check; without it the 404 would come from the world check.
+	writeFile(t, filepath.Join(root, "worlds", "the-boys-room", "world.yaml"),
+		"id: the-boys-room\ntitle: The Boys Room\n")
+
+	h := Handler{Repo: &Repo{Root: root}}
+	r := chi.NewRouter()
+	r.Get("/api/v1/worlds/{id}/round/current", h.CurrentRound)
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/worlds/the-boys-room/round/current", nil)
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status code = %d, want %d; body = %q", rec.Code, http.StatusNotFound, rec.Body.String())
+	}
+}
