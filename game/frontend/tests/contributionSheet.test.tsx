@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listMine } from '../src/api/client';
 import { ContributionSheet } from '../src/components/ContributionSheet';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
+import { COLOR_TOKENS } from '../src/lib/tokens';
 import { fireEvent } from '@testing-library/react';
 import { useUiStore } from '../src/store/uiStore';
 import { contributionFixture, roundFixture } from './fixtures/api';
@@ -91,6 +92,45 @@ describe('ContributionSheet round header', () => {
     // And no round number or time left line is rendered
     expect(screen.queryByText(/^Round \d+$/)).toBeNull();
     expect(screen.queryByText(/Time left/)).toBeNull();
+  });
+});
+
+describe('ContributionSheet colour tokens', () => {
+  beforeEach(() => {
+    listMineMock.mockReset();
+    listMineMock.mockResolvedValue([contributionFixture]);
+    hookMocks.handleSubmit.mockReset();
+    hookMocks.onTextChange.mockReset();
+    useUiStore.setState(useUiStore.getInitialState(), true);
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('rendered sheet has no hex or rgb literal and uses the text token', () => {
+    // Given the round fixture is set in the real uiStore
+    useUiStore.setState({ round: roundFixture, roundLoading: false, roundError: undefined });
+
+    // When the contribution sheet is rendered open
+    render(<ContributionSheet open onClose={vi.fn()} roundId={roundFixture.id} />);
+
+    // Then no element in the rendered sheet (the Radix dialog portals into document.body) carries a hex or rgb colour literal
+    const nodes = Array.from(document.body.querySelectorAll('*'));
+    expect(nodes.length).toBeGreaterThan(0);
+    const hexOrRgb = /#[0-9a-fA-F]{3,8}|rgb\(/;
+    for (const node of nodes) {
+      const className = node.getAttribute('class') ?? '';
+      const style = node.getAttribute('style') ?? '';
+      expect(hexOrRgb.test(className), `className literal on <${node.tagName.toLowerCase()}>: ${className}`).toBe(false);
+      expect(className.includes('[#'), `arbitrary hex class on <${node.tagName.toLowerCase()}>: ${className}`).toBe(false);
+      expect(hexOrRgb.test(style), `style literal on <${node.tagName.toLowerCase()}>: ${style}`).toBe(false);
+    }
+
+    // And the dialog title text colour equals the COLOR_TOKENS.text token
+    const title = screen.getByRole('heading', { name: /suggest what happens next/i });
+    const textToken = (COLOR_TOKENS as unknown as { readonly text: string }).text;
+    expect(window.getComputedStyle(title).color).toBe(textToken);
   });
 });
 
