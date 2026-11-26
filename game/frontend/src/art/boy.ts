@@ -157,11 +157,11 @@ export function boyInteractFrame(index: number): Grid {
   return out;
 }
 
-// Sheet index ranges: walk-left, walk-right, idle, then interact. The four ranges cover indices 0 through 12 once each.
+// Sheet index ranges: idle, walk-right, walk-left, then interact. The four ranges cover indices 0 through 12 once each.
 export const BOY_SHEET_LAYOUT: Record<'walk-left' | 'walk-right' | 'idle' | 'interact', number[]> = {
-  'walk-left': [0, 1, 2, 3],
-  'walk-right': [4, 5, 6, 7],
-  idle: [8, 9],
+  idle: [0, 1],
+  'walk-right': [2, 3, 4, 5],
+  'walk-left': [6, 7, 8, 9],
   interact: [10, 11, 12],
 };
 
@@ -171,9 +171,9 @@ let cachedSheetFrames: Grid[] | undefined;
 function combinedBoySheetFrames(): Grid[] {
   if (cachedSheetFrames === undefined) {
     cachedSheetFrames = [
-      ...BOY_WALK_FRAMES['walk-left'],
-      ...BOY_WALK_FRAMES['walk-right'],
       ...boyIdleFrames(),
+      ...BOY_WALK_FRAMES['walk-right'],
+      ...BOY_WALK_FRAMES['walk-left'],
       ...boyInteractFrames(),
     ];
   }
@@ -187,9 +187,9 @@ export const BOY_SHEET_SOURCE: ArtSource = {
     return combinedBoySheetFrames();
   },
   animations: {
-    'walk-left': { frames: [0, 1, 2, 3], frameRate: 10, repeat: -1 },
-    'walk-right': { frames: [4, 5, 6, 7], frameRate: 10, repeat: -1 },
-    idle: { frames: [8, 9], frameRate: 4, repeat: -1 },
+    idle: { frames: [0, 1], frameRate: 4, repeat: -1 },
+    'walk-right': { frames: [2, 3, 4, 5], frameRate: 10, repeat: -1 },
+    'walk-left': { frames: [6, 7, 8, 9], frameRate: 10, repeat: -1 },
     interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
   },
   origin: { x: 0.5, y: 1 },
