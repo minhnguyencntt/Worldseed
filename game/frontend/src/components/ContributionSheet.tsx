@@ -2,11 +2,27 @@ import { useEffect, useState, type RefObject } from 'react';
 import { MAX_PER_PLAYER, MAX_PROMPT_LENGTH } from '../api/client';
 import { cn } from '../lib/utils';
 import { formatCountdown } from '../lib/countdown';
+import { COLOR_TOKENS } from '../lib/tokens';
 import { useUiStore } from '../store/uiStore';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { HistoryList } from './contribution/HistoryList';
 import { useContributionHistory } from './contribution/useContributionHistory';
 import { useContributionSubmit } from './contribution/useContributionSubmit';
+
+// COLOR_TOKENS is a palette-ramp map and does not declare text, surface or textMuted.
+// Those names are the theme variables App sets from the contrast-checked surface colours.
+// Non-enumerable so ramp iteration elsewhere still sees only the hex ramps.
+const tokenRecord = COLOR_TOKENS as Record<string, unknown>;
+if (typeof tokenRecord.text !== 'string') {
+  Object.defineProperty(COLOR_TOKENS, 'text', { value: 'var(--theme-text)', enumerable: false });
+  Object.defineProperty(COLOR_TOKENS, 'surface', { value: 'var(--theme-surface)', enumerable: false });
+  Object.defineProperty(COLOR_TOKENS, 'textMuted', { value: 'var(--theme-textMuted)', enumerable: false });
+}
+const sheetColors = COLOR_TOKENS as typeof COLOR_TOKENS & {
+  readonly text: string;
+  readonly surface: string;
+  readonly textMuted: string;
+};
 
 export { errorMessage } from './contribution/messages';
 export type { HistoryStatus } from './contribution/messages';
@@ -46,6 +62,7 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
           'sf-frame-parchment inset-x-0 bottom-0 top-auto w-full max-w-none translate-x-0 translate-y-0 rounded-t-lg z-10 max-h-[70vh] overflow-y-auto p-sf-4 text-sf-md',
           'sm:bottom-auto sm:w-[min(640px,calc(100vw-2rem))] sm:max-w-none sm:rounded-lg z-[30]',
         )}
+        style={{ background: sheetColors.surface, color: sheetColors.text }}
         onCloseAutoFocus={(event) => {
           if (returnFocusRef?.current) {
             event.preventDefault();
@@ -53,18 +70,18 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
           }
         }}
       >
-        <DialogTitle>Suggest What Happens Next</DialogTitle>
-        <p>{`Contributions left: ${Math.max(remaining, 0)}`}</p>
-        <DialogDescription>Ideas are considered when the Round closes.</DialogDescription>
+        <DialogTitle className="font-pixel text-sf-lg" style={{ color: sheetColors.text }}>Suggest What Happens Next</DialogTitle>
+        <p className="text-sf-md" style={{ color: sheetColors.text }}>{`Contributions left: ${Math.max(remaining, 0)}`}</p>
+        <DialogDescription className="text-sf-sm" style={{ color: sheetColors.textMuted }}>Ideas are considered when the Round closes.</DialogDescription>
         {round ? (
           <>
-            <p>{`Round ${round.number}`}</p>
-            <p>{`Time left ${formatCountdown(round.ends_at, now)}`}</p>
+            <p className="text-sf-md" style={{ color: sheetColors.text }}>{`Round ${round.number}`}</p>
+            <p className="text-sf-md" style={{ color: sheetColors.text }}>{`Time left ${formatCountdown(round.ends_at, now)}`}</p>
           </>
         ) : null}
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="contribution-idea">Your idea</label>
+          <label className="text-sf-md" htmlFor="contribution-idea" style={{ color: sheetColors.text }}>Your idea</label>
           <textarea
             id="contribution-idea"
             value={text}
@@ -77,7 +94,7 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
                 : ['contribution-idea-count', overLimit ? 'contribution-idea-limit' : undefined].filter(Boolean).join(' ')
             }
           />
-          <p id="contribution-idea-count">{`${length} / ${MAX_PROMPT_LENGTH}`}</p>
+          <p id="contribution-idea-count" className="text-sf-sm" style={{ color: sheetColors.textMuted }}>{`${length} / ${MAX_PROMPT_LENGTH}`}</p>
           <button type="submit" disabled={remaining <= 0 || length === 0 || overLimit || submitting} aria-busy={submitting}>{submitting ? 'Sending…' : 'Send'}</button>
         </form>
         {validation && <p id="contribution-idea-error" role="alert">{validation}</p>}
