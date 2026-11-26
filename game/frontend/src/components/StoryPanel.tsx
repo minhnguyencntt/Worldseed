@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
-import { buildInventorySlots } from '../lib/storyPanelData';
 import { portraitPath } from '../lib/storyPanelData';
+import { InventoryTab } from './InventoryTab';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
@@ -148,26 +148,7 @@ export function StoryPanel() {
 
       <section aria-label="Inventory">
         <h2>Inventory</h2>
-        <ul className="grid grid-cols-3 gap-2">
-          {buildInventorySlots(inventory).map((slot, i) => (
-            <li key={i} className="sf-frame-slot" data-slot={i} data-empty={slot.id === null}>
-              {slot.id !== null && (
-                <>
-                  {slot.icon && (
-                    <img
-                      src={slot.icon}
-                      width={16}
-                      height={16}
-                      alt=""
-                      style={{ imageRendering: 'pixelated' }}
-                    />
-                  )}
-                  <span>{slot.name}</span>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+        <InventoryTab inventory={inventory} />
         {inventory.length === 0 && <p>Empty</p>}
       </section>
       </div>)}
