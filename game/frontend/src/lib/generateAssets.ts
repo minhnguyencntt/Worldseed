@@ -140,8 +140,8 @@ export function mergeManifest<M extends { version: number; assets: { id: string 
     const next = incoming.get(asset.id);
     if (!next) return asset;
     const existing = asset as unknown as ManifestEntry;
-    // Animations come only from the generated entry, so clips left by an older run are dropped.
-    const merged = { ...existing, ...next, animations: next.animations };
+    // Incoming clips replace existing ones; an entry with none keeps the clips already stored.
+    const merged = { ...existing, ...next, animations: next.animations ?? existing.animations };
     return merged as unknown as (typeof manifest.assets)[number];
   });
   const appended = [...incoming.values()].filter((entry) => !existingIds.has(entry.id));
