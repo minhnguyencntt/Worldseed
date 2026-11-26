@@ -11,7 +11,7 @@ const SHEET_H = 48;
 
 const OUTLINE = rampIndex('indigo', 0);
 
-// Leg swing in pixels for walk phases 0 and 2. Phases 1 and 3 are the passing poses.
+// Extreme leg swing in pixels. The four phases use four different offsets around this stride.
 export const WALK_STRIDE = 2;
 
 // Pixels the body rises on walk phase 1.
@@ -35,7 +35,8 @@ const TROUSER = rampIndex('moon', 1);
 // Walk-only.
 const SLEEVE = rampIndex('hoodie', 3);
 
-const LEG_CYCLE = [WALK_STRIDE, 0, -WALK_STRIDE, 0] as const;
+// Contact, down, passing, up. Each phase has its own leg offset so the four frames cannot match.
+const LEG_CYCLE = [WALK_STRIDE, 1, -WALK_STRIDE, -1] as const;
 
 export function walkOffsets(phase: 0 | 1 | 2 | 3): {
   legLeft: number;
@@ -111,12 +112,12 @@ export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
   return paintWalk(walkOffsets(phase), 'none');
 }
 
-// Walk-right stride. legOffset is WALK_STRIDE, 0, -WALK_STRIDE, 0 across the four frames.
+// Walk-right stride. legOffset is WALK_STRIDE, 1, -WALK_STRIDE, -1 across the four frames.
 // The left leg takes +legOffset and the right leg -legOffset. Each arm offset is the
 // negation of that frame's leg offset, so the limbs swing in opposition. Frames 1 and 3
-// are the passing poses: both legs are at 0 and one foot is lifted by a row.
+// lift one foot by a row.
 export function walkRightFrame(phase: 0 | 1 | 2 | 3): Grid {
-  const legOffset = ([WALK_STRIDE, 0, -WALK_STRIDE, 0] as const)[phase];
+  const legOffset = LEG_CYCLE[phase];
   const armOffset = -legOffset;
   const footLift: FootLift = phase === 1 ? 'left' : phase === 3 ? 'right' : 'none';
   return paintWalk(

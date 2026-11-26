@@ -69,10 +69,12 @@ export const mirrorGrid = (grid: Grid): Grid => grid.map((row) => [...row].rever
 // Pixel rows the idle breath lifts. Frame 1 of boyFrame('idle') moves IDLE_TORSO_HEAD_ROWS up by this many rows.
 export const BREATH = 2;
 
-// Head rows 4-16 and the torso rows above the arms (17-18). Arm rows 19-31 and leg rows stay put.
+// One row above the drawn crown (3), head rows 4-16, and the torso rows above the arms (17-18).
+// The crown's outline is palette index 0, so the first opaque head row is 5. Lifting from row 3
+// lets that opaque row land on row 3, two rows above frame 0. Arm rows 19-31 and leg rows stay put.
 // Idle frame 1 sets each of these rows to the frame 0 row BREATH rows below it.
 // Every row not in this list is copied from idle frame 0 unchanged.
-export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 15 }, (_, i) => i + 4);
+export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 16 }, (_, i) => i + 3);
 
 // Three interact frames. Each value is how many columns the arm rows move right of the standing rest pose.
 export const BOY_INTERACT_FRAME_COUNT = 3;
