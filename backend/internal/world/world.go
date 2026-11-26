@@ -108,6 +108,9 @@ func (r *Repo) CurrentRound(worldID string) (Round, error) {
 		}
 		var rd Round
 		if err := decodeYAML(filepath.Join(roundsDir, e.Name(), "round.yaml"), &rd); err != nil {
+			if errors.Is(err, ErrNotFound) {
+				continue
+			}
 			return Round{}, err
 		}
 		if !found || rd.Number > best.Number {
