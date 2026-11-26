@@ -46,8 +46,8 @@ const animationSchema = z
     });
   });
 
-// A bare frame list is the same clip as { frames }. Timing stays on the parsed def so
-// playback still has a frame rate; the generator writes the list itself.
+// A bare frame list and a { frames } object with no frameRate are the same clip.
+// Timing stays on the parsed def so playback still has a frame rate.
 const LIST_CLIP_TIMING: Record<string, { frameRate: number; repeat: number }> = {
   idle: { frameRate: 4, repeat: -1 },
   'walk-left': { frameRate: 10, repeat: -1 },
@@ -55,13 +55,33 @@ const LIST_CLIP_TIMING: Record<string, { frameRate: number; repeat: number }> = 
   interact: { frameRate: 8, repeat: 0 },
 };
 
+function listClipTiming(name: string): { frameRate: number; repeat: number } {
+  return LIST_CLIP_TIMING[name] ?? { frameRate: 8, repeat: -1 };
+}
+
+// A { frames } clip with no frameRate is the same shape as a bare list: playback timing
+// is filled here, and the generator may still write the frames-only object.
+function framesOnlyClip(clip: unknown): { frames: unknown; repeat?: unknown } | undefined {
+  if (!clip || typeof clip !== 'object' || Array.isArray(clip)) return undefined;
+  const record = clip as { frames?: unknown; frameRate?: unknown; repeat?: unknown };
+  if (!Array.isArray(record.frames) || record.frameRate !== undefined) return undefined;
+  return { frames: record.frames, repeat: record.repeat };
+}
+
 function normalizeAnimationLists(value: unknown): unknown {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
   const normalized: Record<string, unknown> = {};
   for (const [name, clip] of Object.entries(value)) {
+    const timing = listClipTiming(name);
+    const framesOnly = framesOnlyClip(clip);
     if (Array.isArray(clip)) {
-      const timing = LIST_CLIP_TIMING[name] ?? { frameRate: 8, repeat: -1 };
       normalized[name] = { frames: clip, frameRate: timing.frameRate, repeat: timing.repeat };
+    } else if (framesOnly) {
+      normalized[name] = {
+        frames: framesOnly.frames,
+        frameRate: timing.frameRate,
+        repeat: typeof framesOnly.repeat === 'number' ? framesOnly.repeat : timing.repeat,
+      };
     } else {
       normalized[name] = clip;
     }
