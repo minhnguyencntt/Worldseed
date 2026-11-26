@@ -48,7 +48,8 @@ export const BOY_PORTRAIT_SOURCE: ArtSource = {
   frames: [boyPortraitGrid()],
 };
 
-// Full-body poses drawn by boyFrame are 32 by 48. The sheet lists the 13 combined frames.
+// Every boy-sheet frame is this 32 by 48 cell. boyFrame draws idle and interact here;
+// walkLeftFrame uses the same cell. The sheet lists the 13 combined frames.
 const SHEET_W = 32;
 const SHEET_H = 48;
 const OUTLINE = rampIndex('indigo', 0);

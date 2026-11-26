@@ -9,8 +9,8 @@ import { buildSpriteSheet } from './spriteSheet';
 
 const BOY_SHEET_PNG = 'worlds/the-boys-room/characters/boy-sheet.png';
 
-// Walk frames are 32×32 and idle/interact frames are 32×48. Pad to one cell so
-// buildSpriteSheet, which requires equal frame sizes, can pack the combined sheet.
+// buildSpriteSheet requires equal frame sizes. Boy sheet frames are already one 32×48 cell;
+// shorter grids are padded up to the largest cell.
 function padGrid(grid: Grid, width: number, height: number): Grid {
   return Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => grid[y]?.[x] ?? 0));
 }

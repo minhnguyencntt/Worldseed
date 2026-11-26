@@ -5,7 +5,9 @@
 
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
 
-const PORTRAIT_SIZE = 32;
+// Same cell as boy.ts SHEET_W × SHEET_H. This file cannot import boy.ts: boy.ts imports this module.
+const SHEET_W = 32;
+const SHEET_H = 48;
 
 const OUTLINE = rampIndex('indigo', 0);
 
@@ -15,9 +17,9 @@ export const WALK_STRIDE = 2;
 // Pixels the body rises on walk phase 1.
 export const WALK_BOB = 1;
 
-// Leg and arm rows of the portrait-sized walk grid (0..31, so each index is a row of
-// boyPortraitGrid). The portrait art itself is a head, so these bands are the leg and
-// sleeve rows of the walk poses, painted with the sheet's moon trouser and hoodie sleeve.
+// Leg and arm rows of the walk pose, inside the top 32 rows of the 32×48 sheet cell.
+// Rows 32..47 stay empty so a walk frame is the same size as idle and interact.
+// These bands are the leg and sleeve rows, painted with the sheet's moon trouser and hoodie sleeve.
 export const BOY_LEG_ROWS: number[] = [22, 23, 24, 25, 26, 27, 28];
 export const BOY_ARM_ROWS: number[] = [13, 14, 15, 16, 17, 18, 19];
 
@@ -52,10 +54,11 @@ export function walkOffsets(phase: 0 | 1 | 2 | 3): {
   };
 }
 
-// Portrait-sized left-facing walk pose. Head and torso lift by bob; legs and arms stay on
-// their rows and swing in opposite directions.
+// Left-facing walk pose on the 32×48 sheet cell. The figure stays in the top 32 rows
+// (the lower rows stay empty). Head and torso lift by bob; legs and arms stay on their
+// rows and swing in opposite directions.
 export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
-  const grid = createGrid(PORTRAIT_SIZE, PORTRAIT_SIZE, 0);
+  const grid = createGrid(SHEET_W, SHEET_H, 0);
   const o = walkOffsets(phase);
   const bob = o.bob;
 
