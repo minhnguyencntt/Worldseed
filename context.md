@@ -10,7 +10,8 @@ UNKNOWN
 
 ## Components
 
-- `game/frontend/src/phaser/boyWalk.ts`: boy walk logic. Exports `stepTowards` (moves x toward a target at 60 px/s, never past it), `chooseWalkAnimation` (picks walk-left, walk-right or idle from distance to target), and `createBoyWalkController` (holds a target, advances x each `update(dtMs)`, calls `onArrive` once when within 4 px of the target, and drops arrival for replaced targets).
+- `game/frontend/src/phaser/boyWalk.ts`: boy walk logic. Exports `WALK_SPEED_PX_PER_S` (60) and `ARRIVAL_PX` (4), `stepTowards` (moves x toward a target at 60 px/s, never past it), `chooseWalkAnimation` (picks walk-left, walk-right or idle from distance to target, using `ARRIVAL_PX`), and `createBoyWalkController` (holds a target, advances x each `update(dtMs)`, calls `onArrive` once when within 4 px of the target, and drops arrival for replaced targets).
+- `game/frontend/src/phaser/boyWalkController.ts`: boy walk controller. Exports `WALK_SPEED_PX_PER_S` (60), `ARRIVAL_PX` (4), `stepTowards`, and `createBoyWalkController`, whose `update(boyX, deltaMs)` returns `{ x, arrivedId }` and reports arrival once within `ARRIVAL_PX`.
 
 ## Domains
 
@@ -27,5 +28,4 @@ UNKNOWN
 ## Unknowns
 
 - Purpose, architecture, entry points and features are not shown by this case's changes.
-- `ARRIVE_DISTANCE_PX` and `ARRIVAL_PX` both equal 4 in `boyWalk.ts`; whether they are meant to stay separate is not shown.
 - Scan meta has not been set by a scan.
