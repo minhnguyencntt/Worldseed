@@ -6,9 +6,13 @@ import { scene, sceneSpec } from '../runtime/content';
 import { performObjectAction } from '../runtime/objectActions';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
+import { actionGroupRect } from '../lib/anchor';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
+
+const ACTION_GROUP_WIDTH = 200;
+const ACTION_GROUP_HEIGHT = 40;
 
 // Colour values stay on the shared theme. This overlay only names the CSS variables
 // the App root sets from those tokens.
@@ -61,6 +65,13 @@ export function ObjectOverlay() {
   // The canvas rectangle is the viewport, because the layout only reports the canvas origin.
   const canvasRect: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
   const labelPosition = labelAnchor(objectRect, canvasRect, null, labelSize);
+  const labelRect: Rect = { x: labelPosition.x, y: labelPosition.y, width: labelSize.width, height: labelSize.height };
+  const groupRect = actionGroupRect(
+    labelRect,
+    { width: ACTION_GROUP_WIDTH, height: ACTION_GROUP_HEIGHT },
+    null,
+    canvasRect,
+  );
 
   const announcement = `${object.name}. Actions: ${object.actions.map((action) => action.label).join(', ')}`;
 
@@ -80,7 +91,7 @@ export function ObjectOverlay() {
       <Frame
         kind="panel"
         className="fixed z-20 flex gap-2 p-2"
-        style={{ left: labelPosition.x, top: labelPosition.y, ...theme.panel }}
+        style={{ left: groupRect.x, top: groupRect.y, ...theme.panel }}
         data-testid="object-actions"
         onKeyDown={(e) => { handleMenuKey(e.key); }}
       >

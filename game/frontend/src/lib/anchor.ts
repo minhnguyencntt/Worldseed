@@ -1,3 +1,5 @@
+import type { Rect } from '../ui-layout/labelAnchor';
+
 export interface CanvasLayout { left: number; top: number; zoom: number; dpr: number; }
 
 export interface AnchorInput {
@@ -32,4 +34,31 @@ export function anchorFor(input: AnchorInput): Anchor | null {
     top: { x, y: topY },
     bottom: { x, y: bottomY },
   };
+}
+
+const ACTION_GROUP_GAP = 8;
+
+/**
+ * Places the object action group in its own rectangle beside the name label:
+ * 8px below the label, or 8px above it when that position would overlap the panel.
+ * The result is clamped inside the canvas rectangle.
+ */
+export function actionGroupRect(
+  label: Rect,
+  group: { width: number; height: number },
+  panel: Rect | null,
+  canvas: Rect,
+): Rect {
+  let top = label.y + label.height + ACTION_GROUP_GAP;
+  const below: Rect = { x: label.x, y: top, width: group.width, height: group.height };
+  if (panel && rectsOverlap(below, panel)) {
+    top = label.y - ACTION_GROUP_GAP - group.height;
+  }
+  const left = Math.min(Math.max(label.x, canvas.x), canvas.x + canvas.width - group.width);
+  top = Math.min(Math.max(top, canvas.y), canvas.y + canvas.height - group.height);
+  return { x: left, y: top, width: group.width, height: group.height };
+}
+
+function rectsOverlap(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
