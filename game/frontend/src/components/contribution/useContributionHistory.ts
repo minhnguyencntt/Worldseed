@@ -10,26 +10,32 @@ interface HistoryState {
 export function useContributionHistory(open: boolean, roundId: string | null) {
   // Status and entries live in one state value so they always change together.
   const [state, setState] = useState<HistoryState>({ status: 'loading', entries: [] });
-  const [reloadKey, setReloadKey] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   // The round id whose history was requested. A ref survives StrictMode's second
   // effect run, so the request is issued once per round id.
   const requestedFor = useRef<string | null>(null);
+  // Token of the request whose result may still be applied. Setting a new token
+  // (new round id or retry) makes any earlier, still-pending result stale.
+  const activeRequest = useRef<object | null>(null);
 
   // Load the player's existing suggestions for this round when the sheet opens.
   useEffect(() => {
     if (!open) return;
     if (!roundId) {
       requestedFor.current = null;
+      activeRequest.current = null;
       setState({ status: 'empty', entries: [] });
       return;
     }
     if (requestedFor.current === roundId) return;
     requestedFor.current = roundId;
+    const request = {};
+    activeRequest.current = request;
     setState((s) => ({ ...s, status: 'loading' }));
     listMine(roundId).then(
       (list) => {
-        // Ignore a late result for a round that is no longer the requested one.
-        if (requestedFor.current !== roundId) return;
+        // Ignore a late result from a request that has been superseded.
+        if (activeRequest.current !== request) return;
         // Merge rather than overwrite: entries sent or still sending while the
         // history request was in flight must survive the response.
         setState((s) => {
@@ -44,12 +50,12 @@ export function useContributionHistory(open: boolean, roundId: string | null) {
         });
       },
       () => {
-        if (requestedFor.current !== roundId) return;
+        if (activeRequest.current !== request) return;
         // History is best-effort; the sheet still works without it.
         setState((s) => ({ ...s, status: 'error' }));
       },
     );
-  }, [open, roundId, reloadKey]);
+  }, [open, roundId, attempt]);
 
   // Same signature as the React setter it replaces: accepts a value or an updater.
   const setEntries = useCallback((action: SetStateAction<Entry[]>) => {
@@ -66,7 +72,7 @@ export function useContributionHistory(open: boolean, roundId: string | null) {
     retry: () => {
       // Clear the guard so the effect re-issues the request for the same round.
       requestedFor.current = null;
-      setReloadKey((k) => k + 1);
+      setAttempt((n) => n + 1);
     },
   };
 }
