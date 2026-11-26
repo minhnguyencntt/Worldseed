@@ -61,9 +61,12 @@ const RIGHT_ARM_X = 24;
 const ARM_W = 4;
 const TROUSER = rampIndex('moon', 1);
 
+// Pixel rows an idle body lifts. REQ-SG1.3-1 shifts frame 1 up by this amount.
+export const BREATH = 2;
+
 // Upper-body offset (in pixels) over a 4-step idle breathing cycle. Every step differs from the
 // step two before it, so idle frames 0 and 2 are distinct poses rather than duplicates.
-const BREATH = [0, 1, 2, 1];
+const BREATH_CYCLE = [0, 1, BREATH, 1];
 
 export function boyFrame(pose: BoyPose | 'walk-left', step: number): Grid {
   if (pose === 'walk-left') return walkLeftFrame((step % 4) as 0 | 1 | 2 | 3);
@@ -71,7 +74,7 @@ export function boyFrame(pose: BoyPose | 'walk-left', step: number): Grid {
   const g = createGrid(SHEET_W, SHEET_H, 0);
   // Idle keeps the breathing cycle. Walk uses walkOffsets: phase 1 lifts the body, feet stay put.
   const swing = pose === 'walk' ? walkOffsets((step % 4) as 0 | 1 | 2 | 3) : null;
-  const bob = pose === 'idle' ? BREATH[step % BREATH.length] : swing ? swing.bob : 0;
+  const bob = pose === 'idle' ? BREATH_CYCLE[step % BREATH_CYCLE.length] : swing ? swing.bob : 0;
   const legLeft = swing?.legLeft ?? 0;
   const legRight = swing?.legRight ?? 0;
   const armLeft = swing?.armLeft ?? 0;
@@ -99,7 +102,7 @@ export function boyFrame(pose: BoyPose | 'walk-left', step: number): Grid {
   fillRect(g, leftArmX, 30 - bob, ARM_W, 2, rampIndex('parchment', 3));
 
   if (pose === 'interact') {
-    const raiseTop = 8 + BREATH[step % BREATH.length];
+    const raiseTop = 8 + BREATH_CYCLE[step % BREATH_CYCLE.length];
     shadeRect(g, 24, raiseTop + 2, 4, 20 - raiseTop, 'hoodie', 3, 2);
     outlineRect(g, 24, raiseTop + 2, 4, 20 - raiseTop, OUTLINE);
     fillRect(g, 24, raiseTop, 4, 2, rampIndex('parchment', 4));
