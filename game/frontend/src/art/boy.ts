@@ -179,9 +179,27 @@ export function boyFrame(pose: BoyPose | 'walk-left', step: number): Grid {
   return g;
 }
 
-// Four left-facing walk poses, phases 0-3. walk-right is added by the mirror step.
+// Horizontal mirror. out[y][x] = grid[y][width - 1 - x]. The input grid is not mutated.
+export function mirrorGrid(grid: Grid): Grid {
+  const height = grid.length;
+  if (height === 0) return [];
+  const width = grid[0].length;
+  const out: Grid = new Array(height);
+  for (let y = 0; y < height; y++) {
+    const row = grid[y];
+    const mirrored: number[] = new Array(width);
+    for (let x = 0; x < width; x++) mirrored[x] = row[width - 1 - x];
+    out[y] = mirrored;
+  }
+  return out;
+}
+
+// Four left-facing walk poses, phases 0-3, and their horizontal mirrors as walk-right.
+const walkLeftFrames = ([0, 1, 2, 3] as const).map((phase) => boyFrame('walk-left', phase));
+
 export const BOY_WALK_FRAMES = {
-  'walk-left': ([0, 1, 2, 3] as const).map((phase) => boyFrame('walk-left', phase)),
+  'walk-left': walkLeftFrames,
+  'walk-right': walkLeftFrames.map(mirrorGrid),
 };
 
 export const BOY_SHEET_SOURCE: ArtSource = {
