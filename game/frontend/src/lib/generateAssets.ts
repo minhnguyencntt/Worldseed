@@ -64,7 +64,30 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
     const dimensions = { width: sheet.width, height: sheet.height };
     files.push({ path: source.path, bytes: encodePng(sheet) });
 
-    if (sheet.frameCount > 1) {
+    // character:boy-sheet lists indices 0-12 (frameCount) and the four clips.
+    // The manifest schema stores clip indices on AnimationDef.frames, not as a bare number list.
+    if (source.id === BOY_SHEET_SOURCE.id) {
+      entries.push(
+        accept({
+          id: 'character:boy-sheet',
+          path: BOY_SHEET_PNG,
+          type: 'spritesheet',
+          dimensions,
+          frames: {
+            frameWidth: sheet.frameWidth,
+            frameHeight: sheet.frameHeight,
+            frameCount: sheet.frameCount,
+          },
+          animations: {
+            'walk-left': { frames: [0, 1, 2, 3], frameRate: 10, repeat: -1 },
+            'walk-right': { frames: [4, 5, 6, 7], frameRate: 10, repeat: -1 },
+            idle: { frames: [8, 9], frameRate: 4, repeat: -1 },
+            interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
+          },
+          ...(source.origin ? { origin: source.origin } : {}),
+        }),
+      );
+    } else if (sheet.frameCount > 1) {
       entries.push(
         accept({
           id: source.id,
