@@ -55,7 +55,7 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
             id="contribution-idea"
             value={text}
             onChange={(e) => onTextChange(e.target.value)}
-            rows={3}
+            rows={4}
             aria-invalid={validation !== undefined || overLimit}
             aria-describedby={
               validation
