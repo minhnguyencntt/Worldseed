@@ -45,45 +45,46 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
   return (
     <header
       data-testid="header-bar"
-      className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex items-center gap-3 px-3 py-2"
+      className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full overflow-hidden gap-3 px-3 py-2"
       style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >
-      <span className="sf-logo font-pixel" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
-      <Frame kind="plaque" as="span" className="px-3 py-1" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{world.title}</Frame>
+      <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
+      <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{world.title}</Frame>
       {error ? (
         <>
-          <span data-testid="round-pill" data-state="error" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>
+          <span data-testid="round-pill" data-state="error" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>
             <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>Round unavailable: {error}</span>
           </span>
-          <Button type="button" variant="frame" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Retry</span></Button>
+          <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Retry</span></Button>
         </>
       ) : loading ? (
-        <span data-testid="round-pill" data-state="loading" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
+        <span data-testid="round-pill" data-state="loading" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
       ) : round ? (
         <>
-          <span data-testid="round-pill" data-state="ready" className="sf-pill" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
+          <span data-testid="round-pill" data-state="ready" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
             <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
             <span style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
             <span data-status={round.status} style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.status}</span>
           </span>
-          <span style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
+          <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
             <Countdown endsAt={round.ends_at} />
           </span>
         </>
       ) : (
-        <span data-testid="round-pill" data-state="empty" className="sf-pill" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>No active round</span>
+        <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>No active round</span>
       )}
       <Button
         type="button"
         variant="gold"
         ref={suggestRef}
+        className="shrink-0 whitespace-nowrap"
         aria-label="Suggest What Happens Next"
         onClick={onSuggest}
         style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontSize: HEADER_TEXT_MIN_PX }}
       >
         + SUGGEST WHAT HAPPENS NEXT
       </Button>
-      <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2">
+      <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
         <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound}>
           {soundEnabled ? <Volume2 aria-hidden="true" className="h-4 w-4" /> : <VolumeX aria-hidden="true" className="h-4 w-4" />}
         </Button>
