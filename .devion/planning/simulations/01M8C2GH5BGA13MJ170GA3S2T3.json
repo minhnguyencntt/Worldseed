@@ -1,0 +1,288 @@
+{
+  "intent_id": "01M8C2GH5BGA13MJ170GA3S2T3",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8C2HPJKYPTBNM5687SZ7MMX",
+      "kind": "intent",
+      "title": "SG-1.1 · Draw walk cycle frames for both facings",
+      "body": "The walk cycle for both facings already exists in boy.ts, but the round grew boy.ts past 200 lines and the sourceSize regression test now fails. This cycle moves the walk-frame code into its own module and keeps the walk frames and their tests unchanged.\n\n## Acceptance criteria\n- The sourceSize test 'no source file exceeds 200 lines' passes.\n- boy.test.ts still passes with no change to its assertions.\n- boy.ts re-exports walkLeftFrame, walkOffsets, mirrorGrid and BOY_WALK_FRAMES, so existing imports keep working.\n- The walk frames for each facing are still 4 frames, pairwise distinct, with walk-right frame n equal to walk-left frame n mirrored.\n\n\n## Definition of done\n- sourceSize and boy tests pass with the commands in the Verify unit.\n- No file under game/frontend/src exceeds 200 lines.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Fix the regression gate that the walk-frame code broke by moving it out of boy.ts",
+      "description": "The walk cycle for both facings already exists in boy.ts, but the round grew boy.ts past 200 lines and the sourceSize regression test now fails. This cycle moves the walk-frame code into its own module and keeps the walk frames and their tests unchanged.",
+      "acceptance_criteria": [
+        "The sourceSize test 'no source file exceeds 200 lines' passes.",
+        "boy.test.ts still passes with no change to its assertions.",
+        "boy.ts re-exports walkLeftFrame, walkOffsets, mirrorGrid and BOY_WALK_FRAMES, so existing imports keep working.",
+        "The walk frames for each facing are still 4 frames, pairwise distinct, with walk-right frame n equal to walk-left frame n mirrored."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "sourceSize and boy tests pass with the commands in the Verify unit.",
+        "No file under game/frontend/src exceeds 200 lines.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-060.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8C1792BE3RCTN157ZQR1HJG",
+        "artifact:.ai-dlc/intent/INT-060.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-060.md",
+      "artifact_id": "INT-060"
+    },
+    {
+      "id": "01M8C2HPJKJVAHKZ8E3BMKQRGT",
+      "kind": "requirement",
+      "title": "REQ-SG1.1-3 · The walk-frame code lives in its own module and every art source file stays under 200 lines",
+      "body": "boy.ts is over the 200-line limit because walk code was added to it. The walk frames must move to a separate module under game/frontend/src/art/ and boy.ts must re-export them.\n\n## Acceptance criteria\n- sourceSize passes with the walk code in game/frontend/src/art/boyWalk.ts.\n- boy.ts exports walkLeftFrame, walkOffsets, mirrorGrid and BOY_WALK_FRAMES unchanged in name and value.\n\n\n## Definition of done\n- The Act unit moves the walk code and its constants out of boy.ts.\n- The Verify unit proves sourceSize and boy tests pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Split the walk-frame code out of boy.ts so the size gate passes",
+      "description": "boy.ts is over the 200-line limit because walk code was added to it. The walk frames must move to a separate module under game/frontend/src/art/ and boy.ts must re-export them.",
+      "acceptance_criteria": [
+        "sourceSize passes with the walk code in game/frontend/src/art/boyWalk.ts.",
+        "boy.ts exports walkLeftFrame, walkOffsets, mirrorGrid and BOY_WALK_FRAMES unchanged in name and value."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The Act unit moves the walk code and its constants out of boy.ts.",
+        "The Verify unit proves sourceSize and boy tests pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-099.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8C2HPJKYPTBNM5687SZ7MMX",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8C2HPJKYPTBNM5687SZ7MMX",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-099.md"
+      ],
+      "depends_on": [
+        "01M8C2HPJKYPTBNM5687SZ7MMX"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-099.md",
+      "artifact_id": "REQ-099"
+    },
+    {
+      "id": "01M8C2HPJKD8T8JWG9874SXYB8",
+      "kind": "unit",
+      "title": "Act: move the walk-frame code from boy.ts into boyWalk.ts and re-export it",
+      "body": "boy.ts exceeds 200 lines, so sourceSize fails. Move the walk-frame definitions into a new module and leave a re-export in boy.ts; the pixel output must not change.\n\n## Acceptance criteria\n- boy.ts has no walk-frame definitions and re-exports the four walk names from ./boyWalk.\n- boyWalk.ts exports the same four names with the same values as before.\n\n\n## Technical constraints\n- Keep the pixel-art style and use PALETTE_RAMPS for every colour.\n- Do not change game rules in game/src.\n- Do not change the scene layout.\n- Unit tests only; no browser runs.\n- Code path: `game/frontend/src/art/boy.ts`\n- New file: `game/frontend/src/art/boyWalk.ts`\n\n\n## Definition of done\n- Both files are under 200 lines.\n- The Verify unit passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Move walkLeftFrame, walkOffsets, mirrorGrid, BOY_WALK_FRAMES and the walk-only constants to art/boyWalk.ts",
+      "description": "boy.ts exceeds 200 lines, so sourceSize fails. Move the walk-frame definitions into a new module and leave a re-export in boy.ts; the pixel output must not change.",
+      "acceptance_criteria": [
+        "boy.ts has no walk-frame definitions and re-exports the four walk names from ./boyWalk.",
+        "boyWalk.ts exports the same four names with the same values as before."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the pixel-art style and use PALETTE_RAMPS for every colour.",
+        "Do not change game rules in game/src.",
+        "Do not change the scene layout.",
+        "Unit tests only; no browser runs.",
+        "Code path: `game/frontend/src/art/boy.ts`",
+        "New file: `game/frontend/src/art/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both files are under 200 lines.",
+        "The Verify unit passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-202.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8C2HPJKJVAHKZ8E3BMKQRGT",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8C2HPJKJVAHKZ8E3BMKQRGT",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-202.md"
+      ],
+      "depends_on": [
+        "01M8C2HPJKJVAHKZ8E3BMKQRGT"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-202.md",
+      "artifact_id": "UNIT-202",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "walkLeftFrame",
+          "lines": "locate",
+          "action": "Cut the walk-only definitions walkLeftFrame, walkOffsets, mirrorGrid, BOY_WALK_FRAMES and the walk-only constants (WALK_STRIDE and any other constant only the walk code uses) out of boy.ts. Keep every other boy export in place.",
+          "code": "before: export function walkLeftFrame(...) {...} / const BOY_WALK_FRAMES = ... -> after: export { walkLeftFrame, walkOffsets, mirrorGrid, BOY_WALK_FRAMES } from \"./boyWalk\";",
+          "expected": "boy.ts holds no walk definitions, re-exports the four names, and is under 200 lines."
+        },
+        {
+          "file": "game/frontend/src/art/boyWalk.ts",
+          "symbol": "new: boyWalk",
+          "lines": "new",
+          "action": "Create the module with the moved definitions exported unchanged. Import Grid from ./types and any boy helper the moved code calls (such as boyFrame or BoyPose) from ./boy. If boy.ts re-exports boyWalk, compute BOY_WALK_FRAMES inside a function, not at module top level, to avoid an import cycle.",
+          "code": "import type { Grid } from \"./types\"; import { boyFrame } from \"./boy\"; export function walkLeftFrame(...) {...}; export function walkOffsets(...) {...}; export function mirrorGrid(...) {...}; export const BOY_WALK_FRAMES = ...;",
+          "expected": "boyWalk.ts exports walkLeftFrame, walkOffsets, mirrorGrid and BOY_WALK_FRAMES, is under 200 lines, and produces the same grids as before."
+        }
+      ]
+    },
+    {
+      "id": "01M8C2HPJKWDKG1ECPPTZNFZAY",
+      "kind": "unit",
+      "title": "Verify: boyWalk frames stay distinct and mirrored, and the size and boy tests pass",
+      "body": "Add a unit test for the moved module, then run the existing sourceSize and boy tests unchanged. The walk frames must still be 4 per facing, pairwise distinct, with walk-right mirroring walk-left.\n\n## Acceptance criteria\n- boyWalk test asserts 4 walk-left frames, pairwise distinct, with frames 0 and 2 differing in leg and arm rows.\n- boyWalk test asserts walk-right frame n equals walk-left frame n with x mapped to width minus 1 minus x.\n- sourceSize test passes.\n- boy.test passes.\n\n\n## Definition of done\n- All three commands below exit 0.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Prove the moved walk frames keep their properties and the gate passes",
+      "description": "Add a unit test for the moved module, then run the existing sourceSize and boy tests unchanged. The walk frames must still be 4 per facing, pairwise distinct, with walk-right mirroring walk-left.",
+      "acceptance_criteria": [
+        "boyWalk test asserts 4 walk-left frames, pairwise distinct, with frames 0 and 2 differing in leg and arm rows.",
+        "boyWalk test asserts walk-right frame n equals walk-left frame n with x mapped to width minus 1 minus x.",
+        "sourceSize test passes.",
+        "boy.test passes."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three commands below exit 0.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-203.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C2HPJKD8T8JWG9874SXYB8",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C2HPJKD8T8JWG9874SXYB8",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-203.md"
+      ],
+      "depends_on": [
+        "01M8C2HPJKD8T8JWG9874SXYB8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-203.md",
+      "artifact_id": "UNIT-203",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: boyWalk walk frames",
+          "lines": "new",
+          "action": "Import walkLeftFrame and BOY_WALK_FRAMES from boyWalk. Read the exported shape without changing it. Assert the 4 walk-left frames are pairwise distinct, frames 0 and 2 differ in leg and arm rows, and walk-right frame n equals walk-left frame n mirrored horizontally (x = width - 1 - x).",
+          "code": "expect(new Set(frames.map(serialize)).size).toBe(4);",
+          "command": "cd game/frontend && npx vitest run boyWalk",
+          "expected": "The boyWalk tests pass."
+        },
+        {
+          "file": "game/frontend/tests/sourceSize.test.ts",
+          "symbol": "no source file exceeds 200 lines",
+          "lines": "locate",
+          "action": "Run the existing test without editing it.",
+          "command": "cd game/frontend && npx vitest run sourceSize",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/src/art/boy.test.ts",
+          "symbol": "existing boy tests",
+          "lines": "locate",
+          "action": "Run the existing boy tests without editing them.",
+          "command": "cd game/frontend && npx vitest run boy.test",
+          "expected": "The existing boy tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8C2HPJKHK6VA6B2QMHBYAMN",
+      "kind": "evidence",
+      "title": "Evidence: sourceSize passes and boy walk frames stay distinct and mirrored",
+      "body": "Collect the results of the Verify unit as evidence for the sub-goal gate.\n\n## Acceptance criteria\n- The sourceSize result is recorded as passing.\n- The boyWalk and boy test results are recorded as passing.\n\n\n## Definition of done\n- Evidence lists the three Verify commands and their results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the passing gate and the walk-frame tests",
+      "description": "Collect the results of the Verify unit as evidence for the sub-goal gate.",
+      "acceptance_criteria": [
+        "The sourceSize result is recorded as passing.",
+        "The boyWalk and boy test results are recorded as passing."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence lists the three Verify commands and their results.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-061.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C2HPJKWDKG1ECPPTZNFZAY",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8C2HPJKWDKG1ECPPTZNFZAY",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-061.md"
+      ],
+      "depends_on": [
+        "01M8C2HPJKWDKG1ECPPTZNFZAY"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-061.md",
+      "artifact_id": "EVD-061"
+    }
+  ],
+  "created_at": "2026-11-26T14:01:00.300007+00:00",
+  "summary": "AI · 1 NEW · 4 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
