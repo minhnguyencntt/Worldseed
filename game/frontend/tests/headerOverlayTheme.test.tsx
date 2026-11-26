@@ -3,7 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HeaderOverlay, type HeaderOverlayProps } from '../src/components/HeaderOverlay';
 import { surfaceColors } from '../src/theme';
@@ -96,6 +96,27 @@ describe('HeaderOverlay renders theme token colours and no colour literal', () =
     // Given the header text and surface tokens,
     // when their WCAG contrast ratio is computed,
     // then it is at least 4.5:1 for normal text.
+    expect(contrastRatio(headerTextToken, headerSurfaceToken)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('renders error state Retry button with header.text and surface tokens', () => {
+    // Given the header is in the round error state with no round loaded,
+    // when the Retry button is found and its computed colours are read,
+    // then its text colour equals the header.text token,
+    // its background equals the header surface token,
+    // and the two tokens reach a contrast ratio of at least 4.5:1.
+    storeState.current = {
+      ...storeState.current,
+      round: null,
+      roundLoading: false,
+      roundError: 'network down',
+      loadRound: vi.fn(),
+    };
+    render(<HeaderOverlay {...props} />);
+
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(effectiveColour(retry)).toBe(toRgb(headerTextToken));
+    expect(toRgb(getComputedStyle(retry).backgroundColor)).toBe(toRgb(headerSurfaceToken));
     expect(contrastRatio(headerTextToken, headerSurfaceToken)).toBeGreaterThanOrEqual(4.5);
   });
 
