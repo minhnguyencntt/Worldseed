@@ -4,6 +4,27 @@ import { buildInventorySlots } from '../lib/storyPanelData';
 import { portraitPath } from '../lib/storyPanelData';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
+import { surfaceColors } from '../theme';
+
+// Colour values stay on the shared theme. This panel only names the CSS variables
+// the App root sets from those tokens. The story-panel surface must still define
+// the text, muted text and background the variables stand for.
+function storyPanelThemeStyles() {
+  const surface = surfaceColors.storyPanel;
+  if (surface.background.length === 0 || surface.text.length === 0 || surface.textMuted.length === 0) {
+    throw new Error('theme is missing story panel tokens');
+  }
+  return {
+    panel: { backgroundColor: 'var(--theme-surface)' },
+    narration: { color: 'var(--theme-text)' },
+    secondary: { color: 'var(--theme-textMuted)' },
+    choice: {
+      backgroundColor: 'var(--theme-accent)',
+      color: 'var(--theme-accentText)',
+      outlineColor: 'var(--theme-focus)',
+    },
+  } as const;
+}
 
 export function StoryPanel() {
   const state = useGameStore((s) => s.state);
@@ -13,9 +34,13 @@ export function StoryPanel() {
   const history = state.history;
   const inventory = state.inventory;
   const onChoose = chooseOption;
+  const theme = storyPanelThemeStyles();
 
   return (
-    <div className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto">
+    <div
+      className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto"
+      style={theme.panel}
+    >
       <h1>{sceneTitle}</h1>
       {node && (
         <section className="dialogue sf-frame-parchment" aria-label="Dialogue">
@@ -30,14 +55,19 @@ export function StoryPanel() {
               />
             )}
             <div>
-              <h2 className="font-pixel">{node.speaker}</h2>
-              <p>{node.text}</p>
+              <h2 className="font-pixel" style={theme.secondary}>{node.speaker}</h2>
+              <p style={theme.narration}>{node.text}</p>
             </div>
           </div>
           <ul aria-label="Choices">
             {node.choices.map((choice, index) => (
               <li key={index}>
-                <button className="sf-btn sf-btn-gold w-full text-left p-sf-2" type="button" onClick={() => onChoose(index)}>
+                <button
+                  className="sf-btn w-full text-left p-sf-2"
+                  type="button"
+                  style={theme.choice}
+                  onClick={() => onChoose(index)}
+                >
                   {choice.text}
                 </button>
               </li>
