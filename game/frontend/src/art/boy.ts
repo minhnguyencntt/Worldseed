@@ -2,7 +2,7 @@
 // Each grid is row-major palette indices (see src/lib/palette.ts).
 
 import type { ArtSource } from './types';
-import { BOY_SHEET_CLIPS } from '../../scripts/boyClips';
+import { BOY_CLIPS } from '../../scripts/boyClips';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
 import { walkLeftFrame, walkOffsets } from './boyWalk';
 import { boyIdleFrames, shiftBreath } from './boyIdle';
@@ -180,7 +180,7 @@ export const BOY_SHEET_SOURCE: ArtSource = {
     return combinedBoySheetFrames();
   },
   // Frames-only clips. The manifest parser fills walk, idle and interact timing.
-  animations: BOY_SHEET_CLIPS,
+  animations: BOY_CLIPS,
   origin: { x: 0.5, y: 1 },
 };
 
