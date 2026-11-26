@@ -8,6 +8,44 @@ import { generateAssets } from '../src/lib/generateAssets';
 import { PALETTE } from '../src/lib/palette';
 import { parseManifest } from '@game/assets/manifest';
 import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
+import { gridToRgba } from '../src/lib/gridToRgba';
+
+// UNIT-338: every animation of character:boy-sheet in the committed manifest.json must hold frames
+// that are pairwise distinct when each frame is rendered to RGBA pixels from the boy sheet source.
+describe('boy sheet distinct frames (UNIT-338)', () => {
+  const sheetEntry = (manifest.assets as Array<{ id: string; animations?: Record<string, { frames: number[] }> }>).find(
+    (asset) => asset.id === 'character:boy-sheet',
+  );
+
+  // Renders one sheet frame to a byte string of its RGBA pixels, so two frames compare by what is drawn.
+  const renderBoyFrame = (index: number): string => {
+    const grid = BOY_SHEET_SOURCE.frames[index];
+    expect(grid, `boy sheet frame ${index} exists`).toBeDefined();
+    const img = gridToRgba(grid);
+    return `${img.width}x${img.height}:${Array.from(img.data).join(',')}`;
+  };
+
+  // Given the character:boy-sheet entry in manifest.json,
+  // When every animation's frames are rendered from BOY_SHEET_SOURCE,
+  // Then the frames of idle, walk-left, walk-right and interact are pairwise distinct grids.
+  it('boy sheet distinct frames: every animation has pairwise distinct rendered frames', () => {
+    expect(sheetEntry, 'character:boy-sheet entry in manifest.json').toBeDefined();
+    const animations = sheetEntry!.animations ?? {};
+    expect(Object.keys(animations).sort()).toEqual(['idle', 'interact', 'walk-left', 'walk-right']);
+    for (const name of Object.keys(animations)) {
+      const rendered = animations[name].frames.map((index) => renderBoyFrame(index));
+      for (let i = 0; i < rendered.length; i++) {
+        for (let j = i + 1; j < rendered.length; j++) {
+          expect(
+            rendered[i] !== rendered[j],
+            `${name}: frame ${animations[name].frames[i]} and frame ${animations[name].frames[j]} are distinct`,
+          ).toBe(true);
+        }
+      }
+    }
+  });
+});
+
 
 // Boy sheet spec (REQ-SG15-1): 13 frames, using only PALETTE indices.
 // Frames 0-7 are walk poses and frames 8-12 are idle and interact poses; all are 48 rows by 32 columns.
@@ -122,7 +160,8 @@ describe('character:boy-sheet entry', () => {
   it('animation indices resolve to sheet frames', () => {
     expect(entry, 'character:boy-sheet entry from generateAssets').toBeDefined();
     const animations = (entry as any).animations as Record<string, { frames: number[] }>;
-    expect(Object.keys(animations)).toEqual(ANIMATION_KEYS);
+    // Clip order is not significant (manifest keys may be emitted in any order); the set of clips is.
+    expect(Object.keys(animations).sort()).toEqual([...ANIMATION_KEYS].sort());
     const frameTotal = BOY_SHEET_SOURCE.frames.length;
     for (const key of ANIMATION_KEYS) {
       for (const index of animations[key].frames) {
