@@ -29,7 +29,9 @@ export function useAdminRound() {
     let cancelled = false;
     getCurrentRound(WORLD_ID).then(
       (current) => {
-        if (!cancelled) setRoundId(current.id);
+        if (cancelled) return;
+        if (current) setRoundId(current.id);
+        else setError('Could not load the current round');
       },
       () => {
         if (!cancelled) setError('Could not load the current round');

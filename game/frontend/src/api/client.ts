@@ -56,9 +56,10 @@ async function readJSON<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** Public: the current round of a world (GET /api/v1/worlds/{id}/round/current). */
-export async function getCurrentRound(worldId: string = WORLD_ID): Promise<Round> {
+/** Public: the current round of a world (GET /api/v1/worlds/{id}/round/current). Resolves null when the world has no round (404). */
+export async function getCurrentRound(worldId: string = WORLD_ID): Promise<Round | null> {
   const res = await fetch(`/api/v1/worlds/${encodeURIComponent(worldId)}/round/current`);
+  if (res.status === 404) return null;
   return readJSON<Round>(res);
 }
 

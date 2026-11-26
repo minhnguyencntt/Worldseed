@@ -41,7 +41,7 @@ export const useUiStore = create<UiState>()((set) => ({
   loadRound: async () => {
     set({ roundLoading: true, roundError: undefined });
     try {
-      set({ round: await getCurrentRound() });
+      set({ round: (await getCurrentRound()) ?? undefined });
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         set({ round: undefined });
