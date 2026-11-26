@@ -5,7 +5,7 @@ import type { ArtSource } from './types';
 import { BOY_SHEET_CLIPS } from '../../scripts/boyClips';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
 import { walkOffsets, walkRightFrame } from './boyWalk';
-import { boyIdleFrames } from './boyIdle';
+import { boyIdleFrames, shiftBreath } from './boyIdle';
 import { boyInteractFrames } from './boyInteract';
 
 export {
@@ -66,22 +66,12 @@ const TROUSER = rampIndex('moon', 1);
 // Column reversal for a facing. Each row is copied and reversed; the input grid is not mutated.
 export const mirrorGrid = (grid: Grid): Grid => grid.map((row) => [...row].reverse());
 
-// Pixel rows an idle body lifts. Frame 1 of boyFrame('idle') shifts torso and head up by this many rows.
+// Pixel rows the idle body lifts. Frame 1 of boyFrame('idle') is frame 0's body rows moved up by this many rows.
 export const BREATH = 2;
 
 // Three interact frames. Each value is how many columns the arm rows move right of the standing rest pose.
 export const BOY_INTERACT_FRAME_COUNT = 3;
 export const BOY_INTERACT_ARM_REACH = [0, 1, 2] as const;
-
-// Head rows 4-16 and torso rows 17-18. Arm rows 19-31 and leg rows 34-46 stay put. Row r of frame 1 is row r + BREATH of frame 0.
-export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 15 }, (_, i) => i + 4);
-
-// Copies torso and head rows from BREATH rows lower. Legs and arms are not in the row list.
-function shiftIdleBreath(base: Grid): Grid {
-  const out = base.map((row) => row.slice());
-  for (const r of IDLE_TORSO_HEAD_ROWS) out[r] = base[r + BREATH].slice();
-  return out;
-}
 
 // Upper-body offset over a 4-step idle breath. Steps two apart differ, so idle frames 0 and 2 are distinct.
 const BREATH_CYCLE = [0, 1, BREATH, 1];
@@ -89,10 +79,10 @@ const BREATH_CYCLE = [0, 1, BREATH, 1];
 export function boyFrame(pose: 'idle'): Grid[];
 export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step: number): Grid;
 export function boyFrame(pose: BoyPose | 'walk-left' | 'walk-right', step?: number): Grid | Grid[] {
-  // Idle with no step is the two-frame breath. A step still draws one cell for idle rest and interact.
+  // Idle with no step is the two-frame breath. Frame 0 is the unlifted stand; frame 1 shifts its body rows up by BREATH.
   if (pose === 'idle' && step === undefined) {
     const base = boyFrame('idle', 0);
-    return [base, shiftIdleBreath(base)];
+    return [base, shiftBreath(base)];
   }
   const frameStep = step ?? 0;
   const phase = (frameStep % 4) as 0 | 1 | 2 | 3;
