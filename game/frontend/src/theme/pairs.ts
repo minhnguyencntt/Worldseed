@@ -1,0 +1,14 @@
+import type { SurfaceName } from './tokens';
+
+export type ThemePair = { id: string; surface: SurfaceName; text: string; background: string };
+
+export const themePairs: readonly ThemePair[] = [
+  { id: 'intro.text', surface: 'intro', text: 'text', background: 'background' },
+  { id: 'intro.textMuted', surface: 'intro', text: 'textMuted', background: 'background' },
+  { id: 'header.text', surface: 'header', text: 'text', background: 'background' },
+  { id: 'header.textAccent', surface: 'header', text: 'textAccent', background: 'background' },
+  { id: 'storyPanel.text', surface: 'storyPanel', text: 'text', background: 'background' },
+  { id: 'storyPanel.textMuted', surface: 'storyPanel', text: 'textMuted', background: 'background' },
+  { id: 'objectOverlay.text', surface: 'objectOverlay', text: 'text', background: 'background' },
+  { id: 'objectOverlay.textAccent', surface: 'objectOverlay', text: 'textAccent', background: 'background' },
+];
