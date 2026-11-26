@@ -6,6 +6,14 @@ import { BODY_BOTTOM_ROW } from '../src/art/boyIdle';
 import { generateAssets } from '../src/lib/generateAssets';
 import { PALETTE } from '../src/lib/palette';
 
+// Reads a boy sheet animation as an object clip and returns its frame indices.
+// Fails if the source still carries a bare frame list, so the object clip shape is asserted.
+const boyClipFrames = (name: string): number[] => {
+  const clip = BOY_SHEET_SOURCE.animations?.[name];
+  if (!clip || Array.isArray(clip)) throw new Error(`${name} must be an object clip with frames`);
+  return clip.frames;
+};
+
 // Generates only the boy sheet source with the shipped palette and returns its manifest entry.
 const boySheetEntry = () => {
   const { entries } = generateAssets([BOY_SHEET_SOURCE], PALETTE);
@@ -105,7 +113,7 @@ describe('character:boy-sheet animations', () => {
     // Given idle frame 0 and idle frame 1 from the boy sheet (sheet indices 8 and 9),
     // when frame 1 is compared with frame 0 moved up by BREATH rows,
     // then every body row from BREATH through the body bottom row matches column by column.
-    const idle = BOY_SHEET_SOURCE.animations?.idle?.frames ?? [];
+    const idle = boyClipFrames('idle');
     const frames = BOY_SHEET_SOURCE.frames;
     const idleIndex0 = idle[0];
     const idleIndex1 = idle[1];
@@ -127,10 +135,10 @@ describe('character:boy-sheet animations', () => {
     // Given the interact animation of the boy sheet,
     // when its frame indices are listed and its grids compared pairwise,
     // then there are exactly 3 frames and every pair differs.
-    const interact = BOY_SHEET_SOURCE.animations?.interact?.frames ?? [];
+    const interact = boyClipFrames('interact');
     expect(interact.length).toBe(3);
 
-    const grids = interact.map((index) => JSON.stringify(BOY_SHEET_SOURCE.frames[index]));
+    const grids = interact.map((index: number) => JSON.stringify(BOY_SHEET_SOURCE.frames[index]));
     expect(new Set(grids).size).toBe(3);
   });
 });
