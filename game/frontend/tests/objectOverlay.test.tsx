@@ -2,7 +2,8 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectOverlay } from '../src/components/ObjectOverlay';
-import { anchorFor, type CanvasLayout } from '../src/lib/anchor';
+import { actionGroupRect, anchorFor, type CanvasLayout } from '../src/lib/anchor';
+import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
@@ -17,8 +18,22 @@ const OBJECT_BOUNDS = { x: 90, y: 35, width: 64, height: 48 };
 const START_LAYOUT: CanvasLayout = { left: 0, top: 0, zoom: 1, dpr: 1 };
 const MOVED_LAYOUT: CanvasLayout = { left: 50, top: 10, zoom: 2, dpr: 1 };
 
-// The anchor the overlay must place its plaque at, computed from the same spec object the overlay reads.
-function expectedTopAnchor(layout: CanvasLayout) {
+// jsdom reports 0 for offsetWidth/offsetHeight, so the overlay would measure a 0x0 label.
+// The label size is stubbed so labelAnchor and the disjointness check work on a real rectangle.
+const LABEL_SIZE = { width: 120, height: 20 };
+const ACTION_GROUP_SIZE = { width: 200, height: 40 };
+
+// Strict overlap test: rectangles that only share an edge do not intersect.
+function rectsIntersect(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+function canvasRect(): Rect {
+  return { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+}
+
+// The object rectangle in viewport CSS pixels, derived from the anchorFor top-centre and bottom-centre points.
+function objectRectFor(layout: CanvasLayout): Rect {
   const anchor = anchorFor({
     position: firstSpec.position,
     bounds: firstSpec.interactionBounds,
@@ -28,11 +43,26 @@ function expectedTopAnchor(layout: CanvasLayout) {
     dpr: layout.dpr,
   });
   if (!anchor) throw new Error('first object has no interaction bounds');
-  return anchor.top;
+  const width = firstSpec.interactionBounds!.width * firstSpec.scale * (layout.zoom / layout.dpr);
+  return {
+    x: anchor.top.x - width / 2,
+    y: anchor.top.y,
+    width,
+    height: anchor.bottom.y - anchor.top.y,
+  };
+}
+
+// The label position the overlay must place its plaque at, computed by calling labelAnchor on the same object rectangle.
+function expectedLabelPosition(layout: CanvasLayout) {
+  return labelAnchor(objectRectFor(layout), canvasRect(), null, LABEL_SIZE);
 }
 
 function plaque(container: HTMLElement) {
   return container.querySelector<HTMLElement>('[data-frame="plaque"]');
+}
+
+function actionPanel(container: HTMLElement) {
+  return container.querySelector<HTMLElement>('[data-testid="object-actions"]');
 }
 
 // Only the action runner is spied on, the real implementation still runs, so the bridge is exercised end to end.
@@ -44,17 +74,42 @@ vi.mock('../src/runtime/objectActions', async (importOriginal) => {
 import { performObjectAction } from '../src/runtime/objectActions';
 
 describe('ObjectOverlay driven by events and stores', () => {
+  let offsetWidthSpy: ReturnType<typeof vi.spyOn>;
+  let offsetHeightSpy: ReturnType<typeof vi.spyOn>;
+
   beforeEach(() => {
     useGameStore.getState().hydrate();
     useGameStore.getState().setFocusedObject(null);
     useUiStore.setState({ canvasLayout: START_LAYOUT });
+    offsetWidthSpy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(LABEL_SIZE.width);
+    offsetHeightSpy = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(LABEL_SIZE.height);
   });
 
   // Vitest runs without globals, so RTL does not clean up on its own; unmount between tests so queries see one overlay.
   afterEach(() => {
     cleanup();
+    offsetWidthSpy.mockRestore();
+    offsetHeightSpy.mockRestore();
     useGameStore.getState().setFocusedObject(null);
     useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it('places the label and action group at the labelAnchor result', () => {
+    const { container } = render(<ObjectOverlay />);
+
+    act(() => {
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
+    });
+
+    const label = expectedLabelPosition(START_LAYOUT);
+    const labelRect: Rect = { x: label.x, y: label.y, width: LABEL_SIZE.width, height: LABEL_SIZE.height };
+    const groupRect = actionGroupRect(labelRect, ACTION_GROUP_SIZE, null, canvasRect());
+
+    expect(plaque(container)!.style.left).toBe(`${label.x}px`);
+    expect(plaque(container)!.style.top).toBe(`${label.y}px`);
+    expect(actionPanel(container)!.style.left).toBe(`${groupRect.x}px`);
+    expect(actionPanel(container)!.style.top).toBe(`${groupRect.y}px`);
+    expect(rectsIntersect(labelRect, groupRect)).toBe(false);
   });
 
   it('shows the uppercased object name on the plaque after a hover event', () => {
@@ -67,16 +122,16 @@ describe('ObjectOverlay driven by events and stores', () => {
     expect(plaque(container)?.textContent).toBe(firstSpec.name.toUpperCase());
   });
 
-  it('anchors the plaque to the top-centre of the object bounds computed by anchorFor', () => {
+  it('anchors the plaque to the labelAnchor position of the object bounds', () => {
     const { container } = render(<ObjectOverlay />);
 
     act(() => {
       phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
 
-    const top = expectedTopAnchor(START_LAYOUT);
-    expect(plaque(container)!.style.left).toBe(`${top.x}px`);
-    expect(plaque(container)!.style.top).toBe(`${top.y}px`);
+    const label = expectedLabelPosition(START_LAYOUT);
+    expect(plaque(container)!.style.left).toBe(`${label.x}px`);
+    expect(plaque(container)!.style.top).toBe(`${label.y}px`);
   });
 
   it('renders one upper-case button per action of the object, in order', () => {
@@ -96,13 +151,13 @@ describe('ObjectOverlay driven by events and stores', () => {
     act(() => {
       phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
     });
-    const before = expectedTopAnchor(START_LAYOUT);
+    const before = expectedLabelPosition(START_LAYOUT);
 
     act(() => {
       useUiStore.setState({ canvasLayout: MOVED_LAYOUT });
     });
 
-    const after = expectedTopAnchor(MOVED_LAYOUT);
+    const after = expectedLabelPosition(MOVED_LAYOUT);
     expect(after).not.toEqual(before);
     expect(plaque(container)!.style.left).toBe(`${after.x}px`);
     expect(plaque(container)!.style.top).toBe(`${after.y}px`);
