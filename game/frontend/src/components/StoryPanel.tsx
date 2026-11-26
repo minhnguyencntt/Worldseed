@@ -74,6 +74,7 @@ export function StoryPanel() {
   if (state === null) return null;
   const node = getActiveNode(state, scene);
   const sceneTitle = scene.title;
+  const activeDialogue = state.activeDialogue;
   const history = state.history;
   const inventory = state.inventory;
   const theme = storyPanelThemeStyles();
@@ -114,19 +115,21 @@ export function StoryPanel() {
               <p className="narration-body" style={theme.narration}>{node.text}</p>
             </div>
           </div>
-          <div role="group" aria-label="Dialogue choices" className="flex flex-col gap-sf-2">
-            {node.choices.map((choice, index) => (
-              <Button
-                key={index}
-                variant="frame"
-                className="w-full text-left p-sf-2"
-                style={theme.choice}
-                onClick={() => chooseOption(index)}
-              >
-                {choice.text}
-              </Button>
-            ))}
-          </div>
+          {activeDialogue !== null ? (
+            <div role="group" aria-label="Dialogue choices" className="flex flex-col gap-sf-2">
+              {node.choices.map((choice, index) => (
+                <Button
+                  key={index}
+                  variant="frame"
+                  className="w-full text-left p-sf-2"
+                  style={theme.choice}
+                  onClick={() => chooseOption(index)}
+                >
+                  {choice.text}
+                </Button>
+              ))}
+            </div>
+          ) : null}
         </section>
       )}
 
