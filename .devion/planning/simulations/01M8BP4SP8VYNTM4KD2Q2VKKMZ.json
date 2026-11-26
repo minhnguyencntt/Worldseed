@@ -1,0 +1,751 @@
+{
+  "intent_id": "01M8BP4SP8VYNTM4KD2Q2VKKMZ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BP6N9X3HEB4VC2H5PQ7TRM",
+      "kind": "intent",
+      "title": "SG-5.3 · Add tab control and remove inventory and log from StoryPanel",
+      "body": "Context: SG-5 moves the inventory and event log out of the story panel into tabs beside the room. SG-5.1 built the inventory tab and SG-5.2 built the event log tab, but StoryPanel still renders both. Desired behavior: a tab control switches between Inventory and Log and mounts only the selected tab's content; StoryPanel shows only narration and choices; the tab control is rendered by GameScreen outside StoryPanel. Why: the story panel should show only the current narration and choices.\n\n## Acceptance criteria\n- A tab control with an Inventory tab and a Log tab switches the selected tab, and only the selected tab's content is mounted\n- StoryPanel renders no inventory slot and no event log entry\n- The tab control is rendered by GameScreen beside StoryPanel, not inside it\n\n\n## Scope\n- In scope: GameTabs tab control with Inventory and Log\n- In scope: Removing the inventory and event log output from StoryPanel\n- In scope: Rendering GameTabs from GameScreen\n- Out of scope: Changing the content of the inventory or event log tabs\n- Out of scope: Changing game rules in game/src, the backend or the save format\n- Out of scope: Changing the header, canvas or bottom-sheet placement logic\n- Preserve: Narration line and dialogue choice buttons in StoryPanel\n- Preserve: Fonts Press Start 2P and VT323 and the existing frame art\n- Preserve: Zustand stores and React overlays\n\n\n## Technical constraints\n- Every UI text has WCAG AA contrast of at least 4.5:1 against its background\n- Text and background colours come from the shared theme tokens in lib/tokens.ts, no colour literals\n- A unit test checks the contrast of every token pair the UI uses\n- On desktop the story panel is docked below or beside the room and never covers its centre\n- Under 640px the story panel is a bottom sheet the player can collapse\n- Tests are unit tests only; no live app, server or browser\n\n\n## Dependencies\n- SG-5.1 inventory tab (done)\n- SG-5.2 event log tab (done)\n\n\n## Definition of done\n- Each requirement below has its Act and Verify units passing\n- Evidence ticket lists the passing unit tests\n\n\n## Non-functional requirements\n- Every UI text reads theme token colours at 4.5:1 or better\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Add a tab control that switches between Inventory and Log, and remove both from StoryPanel",
+      "description": "Context: SG-5 moves the inventory and event log out of the story panel into tabs beside the room. SG-5.1 built the inventory tab and SG-5.2 built the event log tab, but StoryPanel still renders both. Desired behavior: a tab control switches between Inventory and Log and mounts only the selected tab's content; StoryPanel shows only narration and choices; the tab control is rendered by GameScreen outside StoryPanel. Why: the story panel should show only the current narration and choices.",
+      "acceptance_criteria": [
+        "A tab control with an Inventory tab and a Log tab switches the selected tab, and only the selected tab's content is mounted",
+        "StoryPanel renders no inventory slot and no event log entry",
+        "The tab control is rendered by GameScreen beside StoryPanel, not inside it"
+      ],
+      "scope": {
+        "in_scope": [
+          "GameTabs tab control with Inventory and Log",
+          "Removing the inventory and event log output from StoryPanel",
+          "Rendering GameTabs from GameScreen"
+        ],
+        "out_of_scope": [
+          "Changing the content of the inventory or event log tabs",
+          "Changing game rules in game/src, the backend or the save format",
+          "Changing the header, canvas or bottom-sheet placement logic"
+        ],
+        "preserve": [
+          "Narration line and dialogue choice buttons in StoryPanel",
+          "Fonts Press Start 2P and VT323 and the existing frame art",
+          "Zustand stores and React overlays"
+        ]
+      },
+      "technical_constraints": [
+        "Every UI text has WCAG AA contrast of at least 4.5:1 against its background",
+        "Text and background colours come from the shared theme tokens in lib/tokens.ts, no colour literals",
+        "A unit test checks the contrast of every token pair the UI uses",
+        "On desktop the story panel is docked below or beside the room and never covers its centre",
+        "Under 640px the story panel is a bottom sheet the player can collapse",
+        "Tests are unit tests only; no live app, server or browser"
+      ],
+      "dependencies": [
+        "SG-5.1 inventory tab (done)",
+        "SG-5.2 event log tab (done)"
+      ],
+      "definition_of_done": [
+        "Each requirement below has its Act and Verify units passing",
+        "Evidence ticket lists the passing unit tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-026.md`"
+      ],
+      "non_functional": [
+        "Every UI text reads theme token colours at 4.5:1 or better"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BMC0A4JJXBCJGAHJ8VKMV1",
+      "links": [
+        "trace:01M8BMC0A4JJXBCJGAHJ8VKMV1",
+        "artifact:.ai-dlc/intent/INT-026.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-026.md",
+      "artifact_id": "INT-026"
+    },
+    {
+      "id": "01M8BP6N9XX7W9SNSPD5P6MAS8",
+      "kind": "requirement",
+      "title": "REQ-SG5.3-1 · A tab control switches between Inventory and Log and mounts only the selected tab's content",
+      "body": "Context: the inventory and log tabs exist as components but nothing lets the player switch between them. Desired behavior: one tab control with two tabs, Inventory (selected at start) and Log. Expected result: the selected tab's content is mounted and the other is not in the DOM. Why: the player reaches both views from one place beside the room.\n\n## Acceptance criteria\n- Given the tab control is shown, when it first renders, then the Inventory tab has aria-selected true and the Inventory content is mounted\n- Given the Inventory tab is selected, when the player presses the Log tab, then the Log content is mounted, the Inventory content is not in the DOM, and the Log tab has aria-selected true\n- Given the Log tab is selected, when the player presses the Inventory tab, then the Inventory content is mounted and the Log content is not in the DOM\n\n\n## Scope\n- In scope: GameTabs component with two tabs and one tabpanel\n- Out of scope: Rendering GameTabs in the layout (covered by REQ-SG5.3-2)\n- Preserve: InventoryTab and EventLogTab component output\n\n\n## Technical constraints\n- Tab text and background use theme tokens from lib/tokens.ts, each pair at least 4.5:1\n\n\n## Dependencies\n- INT-SG5.3\n\n\n## Definition of done\n- Act and Verify units for REQ-SG5.3-1 pass\n- The tab control switches tabs and mounts only the selected content\n\n\n## Non-functional requirements\n- Tab text reads 4.5:1 or better against its background\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Tab control switches Inventory and Log and mounts only the selected tab",
+      "description": "Context: the inventory and log tabs exist as components but nothing lets the player switch between them. Desired behavior: one tab control with two tabs, Inventory (selected at start) and Log. Expected result: the selected tab's content is mounted and the other is not in the DOM. Why: the player reaches both views from one place beside the room.",
+      "acceptance_criteria": [
+        "Given the tab control is shown, when it first renders, then the Inventory tab has aria-selected true and the Inventory content is mounted",
+        "Given the Inventory tab is selected, when the player presses the Log tab, then the Log content is mounted, the Inventory content is not in the DOM, and the Log tab has aria-selected true",
+        "Given the Log tab is selected, when the player presses the Inventory tab, then the Inventory content is mounted and the Log content is not in the DOM"
+      ],
+      "scope": {
+        "in_scope": [
+          "GameTabs component with two tabs and one tabpanel"
+        ],
+        "out_of_scope": [
+          "Rendering GameTabs in the layout (covered by REQ-SG5.3-2)"
+        ],
+        "preserve": [
+          "InventoryTab and EventLogTab component output"
+        ]
+      },
+      "technical_constraints": [
+        "Tab text and background use theme tokens from lib/tokens.ts, each pair at least 4.5:1"
+      ],
+      "dependencies": [
+        "INT-SG5.3"
+      ],
+      "definition_of_done": [
+        "Act and Verify units for REQ-SG5.3-1 pass",
+        "The tab control switches tabs and mounts only the selected content",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-041.md`"
+      ],
+      "non_functional": [
+        "Tab text reads 4.5:1 or better against its background"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BP6N9X3HEB4VC2H5PQ7TRM",
+      "matched_feature_id": "01M8BKNSNGSH36YNVS8WJT0VP5",
+      "links": [
+        "parent:01M8BP6N9X3HEB4VC2H5PQ7TRM",
+        "trace:01M8BKNSNGSH36YNVS8WJT0VP5",
+        "artifact:.ai-dlc/requirements/REQ-041.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9X3HEB4VC2H5PQ7TRM"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-041.md",
+      "artifact_id": "REQ-041"
+    },
+    {
+      "id": "01M8BP6N9XYXQTH7XBBQAD9GXR",
+      "kind": "requirement",
+      "title": "REQ-SG5.3-2 · StoryPanel renders no inventory slot and no event log entry, and GameScreen renders the tabs beside it",
+      "body": "Context: StoryPanel still renders the inventory slots and the history entries. Desired behavior: StoryPanel renders the narration line and choice buttons only; GameScreen renders GameTabs as a sibling of StoryPanel. Expected result: no inventory slot and no history entry appears inside StoryPanel. Why: the panel must show only the current narration and choices.\n\n## Acceptance criteria\n- Given StoryPanel renders with inventory items and history entries in the state, when it renders, then no inventory slot element and no history entry text appears inside it\n- Given StoryPanel renders with an active dialogue, when it renders, then the narration line and one button per choice are still present\n- Given GameScreen renders, when the tree is inspected, then the tab control is a sibling of StoryPanel and not a descendant of it\n\n\n## Scope\n- In scope: Removing inventory and event log output from StoryPanel\n- In scope: Mounting GameTabs in GameScreen beside StoryPanel\n- Out of scope: Changing narration or choice behaviour\n- Out of scope: Changing the bottom-sheet or docked placement rules\n- Preserve: StoryPanel narration and choice buttons\n- Preserve: storyPanelPlacement results\n\n\n## Technical constraints\n- INVENTORY_SLOT_COUNT and buildInventorySlots stay in lib/storyPanelData.ts and are reused by InventoryTab\n- On desktop the story panel never covers the room centre\n\n\n## Dependencies\n- INT-SG5.3\n- REQ-SG5.3-1\n\n\n## Definition of done\n- Act and Verify units for REQ-SG5.3-2 pass\n- StoryPanel has no inventory or log output and GameScreen renders GameTabs beside it\n\n\n## Non-functional requirements\n- Every UI text in StoryPanel and GameTabs reads 4.5:1 or better against its background\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "StoryPanel shows only narration and choices; GameScreen mounts the tabs next to it",
+      "description": "Context: StoryPanel still renders the inventory slots and the history entries. Desired behavior: StoryPanel renders the narration line and choice buttons only; GameScreen renders GameTabs as a sibling of StoryPanel. Expected result: no inventory slot and no history entry appears inside StoryPanel. Why: the panel must show only the current narration and choices.",
+      "acceptance_criteria": [
+        "Given StoryPanel renders with inventory items and history entries in the state, when it renders, then no inventory slot element and no history entry text appears inside it",
+        "Given StoryPanel renders with an active dialogue, when it renders, then the narration line and one button per choice are still present",
+        "Given GameScreen renders, when the tree is inspected, then the tab control is a sibling of StoryPanel and not a descendant of it"
+      ],
+      "scope": {
+        "in_scope": [
+          "Removing inventory and event log output from StoryPanel",
+          "Mounting GameTabs in GameScreen beside StoryPanel"
+        ],
+        "out_of_scope": [
+          "Changing narration or choice behaviour",
+          "Changing the bottom-sheet or docked placement rules"
+        ],
+        "preserve": [
+          "StoryPanel narration and choice buttons",
+          "storyPanelPlacement results"
+        ]
+      },
+      "technical_constraints": [
+        "INVENTORY_SLOT_COUNT and buildInventorySlots stay in lib/storyPanelData.ts and are reused by InventoryTab",
+        "On desktop the story panel never covers the room centre"
+      ],
+      "dependencies": [
+        "INT-SG5.3",
+        "REQ-SG5.3-1"
+      ],
+      "definition_of_done": [
+        "Act and Verify units for REQ-SG5.3-2 pass",
+        "StoryPanel has no inventory or log output and GameScreen renders GameTabs beside it",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-042.md`"
+      ],
+      "non_functional": [
+        "Every UI text in StoryPanel and GameTabs reads 4.5:1 or better against its background"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BP6N9X3HEB4VC2H5PQ7TRM",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8BP6N9X3HEB4VC2H5PQ7TRM",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-042.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9X3HEB4VC2H5PQ7TRM"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-042.md",
+      "artifact_id": "REQ-042"
+    },
+    {
+      "id": "01M8BP6N9XF67E8GT4V886KRA3",
+      "kind": "unit",
+      "title": "Act: GameTabs renders a tablist that switches between Inventory and Log",
+      "body": "Delivers REQ-SG5.3-1. Currently no tab control exists, so the player cannot reach the inventory or log tab from one place. This unit creates GameTabs, which holds the selected tab in local state and renders only the selected content.\n\n## Acceptance criteria\n- Given GameTabs first renders, when inspected, then the Inventory tab has aria-selected true and only InventoryTab is mounted\n- Given the Log tab is pressed, when the tree is inspected, then only EventLogTab is mounted\n\n\n## Scope\n- In scope: New GameTabs component\n- Out of scope: Rendering GameTabs in GameScreen (UNIT-SG5.3-2-ACT)\n- Out of scope: Changing InventoryTab or EventLogTab\n- Preserve: Theme tokens in lib/tokens.ts\n\n\n## Technical constraints\n- Text and background colours come from lib/tokens.ts COLOR_TOKENS, no colour literals\n- Each text/background pair is at least 4.5:1\n- New file: `game/frontend/src/components/GameTabs.tsx`\n\n\n## Dependencies\n- REQ-SG5.3-1\n\n\n## Definition of done\n- GameTabs file exists and exports GameTabs\n- Verify unit for REQ-SG5.3-1 passes\n\n\n## Non-functional requirements\n- Tab text reads 4.5:1 or better\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Create GameTabs with two tabs and mount only the selected tab's content",
+      "description": "Delivers REQ-SG5.3-1. Currently no tab control exists, so the player cannot reach the inventory or log tab from one place. This unit creates GameTabs, which holds the selected tab in local state and renders only the selected content.",
+      "acceptance_criteria": [
+        "Given GameTabs first renders, when inspected, then the Inventory tab has aria-selected true and only InventoryTab is mounted",
+        "Given the Log tab is pressed, when the tree is inspected, then only EventLogTab is mounted"
+      ],
+      "scope": {
+        "in_scope": [
+          "New GameTabs component"
+        ],
+        "out_of_scope": [
+          "Rendering GameTabs in GameScreen (UNIT-SG5.3-2-ACT)",
+          "Changing InventoryTab or EventLogTab"
+        ],
+        "preserve": [
+          "Theme tokens in lib/tokens.ts"
+        ]
+      },
+      "technical_constraints": [
+        "Text and background colours come from lib/tokens.ts COLOR_TOKENS, no colour literals",
+        "Each text/background pair is at least 4.5:1",
+        "New file: `game/frontend/src/components/GameTabs.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG5.3-1"
+      ],
+      "definition_of_done": [
+        "GameTabs file exists and exports GameTabs",
+        "Verify unit for REQ-SG5.3-1 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-082.md`"
+      ],
+      "non_functional": [
+        "Tab text reads 4.5:1 or better"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BP6N9XX7W9SNSPD5P6MAS8",
+      "matched_feature_id": "01M8BGXXSVSFHPXCPZVMQSADPQ",
+      "links": [
+        "parent:01M8BP6N9XX7W9SNSPD5P6MAS8",
+        "trace:01M8BGXXSVSFHPXCPZVMQSADPQ",
+        "artifact:.ai-dlc/units/UNIT-082.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9XX7W9SNSPD5P6MAS8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-082.md",
+      "artifact_id": "UNIT-082",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "new: GameTabs",
+          "lines": "new",
+          "action": "Create the file and export function GameTabs() with no props. Inside it write const [selected, setSelected] = useState<'inventory' | 'log'>('inventory'). Import useState from react.",
+          "expected": "GameTabs is exported and its initial selected value is 'inventory'."
+        },
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "GameTabs",
+          "lines": "new",
+          "action": "Render a div with role=\"tablist\" containing two button elements. The first has role=\"tab\", id=\"inventory\", text \"Inventory\", aria-selected={selected === 'inventory'} and onClick={() => setSelected('inventory')}. The second has role=\"tab\", id=\"log\", text \"Log\", aria-selected={selected === 'log'} and onClick={() => setSelected('log')}.",
+          "code": "<div role=\"tablist\"><button role=\"tab\" id=\"inventory\" aria-selected={selected === 'inventory'} onClick={() => setSelected('inventory')}>Inventory</button><button role=\"tab\" id=\"log\" aria-selected={selected === 'log'} onClick={() => setSelected('log')}>Log</button></div>",
+          "expected": "Pressing the Log button sets aria-selected true on Log and false on Inventory."
+        },
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "GameTabs",
+          "lines": "after the tablist",
+          "action": "Below the tablist render one wrapper div with role=\"tabpanel\" that contains exactly one child: the InventoryTab component when selected is 'inventory', otherwise the EventLogTab component. Import InventoryTab and EventLogTab from their existing modules. Do not render the unselected component, not even hidden.",
+          "code": "<div role=\"tabpanel\">{selected === 'inventory' ? <InventoryTab /> : <EventLogTab />}</div>",
+          "expected": "Only the selected tab's component is in the DOM at any time."
+        },
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "GameTabs",
+          "lines": "the button and panel classes",
+          "action": "Set the tab button and tabpanel text colour and background colour from the theme tokens in lib/tokens.ts (the same text and surface token names StoryPanel uses). Do not write any hex or rgb literal in this file.",
+          "expected": "Every colour in GameTabs.tsx resolves to a COLOR_TOKENS entry, and each text/background pair is at least 4.5:1."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP6N9X8YB8G1ZYQ37VF4GF",
+      "kind": "unit",
+      "title": "Act: StoryPanel drops the inventory and event log sections",
+      "body": "Delivers REQ-SG5.3-2 (StoryPanel part). StoryPanel still renders inventory slots and history entries, so the panel does not show only the current narration and choices. This unit removes those two outputs and their now-unused imports and variables.\n\n## Acceptance criteria\n- Given StoryPanel renders with inventory items and history entries, when inspected, then no inventory slot element and no history entry text is rendered\n- Given StoryPanel renders with an active dialogue, when inspected, then the narration line and one button per choice are rendered\n\n\n## Scope\n- In scope: StoryPanel inventory block and event log block removal\n- Out of scope: Changing narration or choice markup\n- Out of scope: Changing storyPanelPlacement or the bottom-sheet collapse\n- Preserve: Narration line\n- Preserve: Choice buttons\n- Preserve: Frame art and fonts\n\n\n## Technical constraints\n- Remaining StoryPanel text keeps theme token colours at 4.5:1 or better\n- buildInventorySlots and INVENTORY_SLOT_COUNT stay in lib/storyPanelData.ts unchanged\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n\n\n## Dependencies\n- REQ-SG5.3-2\n\n\n## Definition of done\n- StoryPanel renders no inventory slot and no history entry\n- Verify unit for REQ-SG5.3-2 StoryPanel part passes\n\n\n## Non-functional requirements\n- Narration and choice text reads 4.5:1 or better\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove the inventory slots and history entries from StoryPanel",
+      "description": "Delivers REQ-SG5.3-2 (StoryPanel part). StoryPanel still renders inventory slots and history entries, so the panel does not show only the current narration and choices. This unit removes those two outputs and their now-unused imports and variables.",
+      "acceptance_criteria": [
+        "Given StoryPanel renders with inventory items and history entries, when inspected, then no inventory slot element and no history entry text is rendered",
+        "Given StoryPanel renders with an active dialogue, when inspected, then the narration line and one button per choice are rendered"
+      ],
+      "scope": {
+        "in_scope": [
+          "StoryPanel inventory block and event log block removal"
+        ],
+        "out_of_scope": [
+          "Changing narration or choice markup",
+          "Changing storyPanelPlacement or the bottom-sheet collapse"
+        ],
+        "preserve": [
+          "Narration line",
+          "Choice buttons",
+          "Frame art and fonts"
+        ]
+      },
+      "technical_constraints": [
+        "Remaining StoryPanel text keeps theme token colours at 4.5:1 or better",
+        "buildInventorySlots and INVENTORY_SLOT_COUNT stay in lib/storyPanelData.ts unchanged",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG5.3-2"
+      ],
+      "definition_of_done": [
+        "StoryPanel renders no inventory slot and no history entry",
+        "Verify unit for REQ-SG5.3-2 StoryPanel part passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-083.md`"
+      ],
+      "non_functional": [
+        "Narration and choice text reads 4.5:1 or better"
+      ],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BP6N9XYXQTH7XBBQAD9GXR",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8BP6N9XYXQTH7XBBQAD9GXR",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-083.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9XYXQTH7XBBQAD9GXR"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-083.md",
+      "artifact_id": "UNIT-083",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "the inventory render block",
+          "action": "Delete the JSX block that maps the output of buildInventorySlots into slot elements. Delete the import of buildInventorySlots and INVENTORY_SLOT_COUNT from lib/storyPanelData if they are no longer used in this file.",
+          "expected": "StoryPanel's output has no inventory slot elements."
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "the event log render block",
+          "action": "Delete the JSX block that maps the history entries from gameStore state into list items. Delete the history selector and any import that becomes unused.",
+          "expected": "StoryPanel's output has no history entry text."
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "the narration and choices blocks",
+          "action": "Keep the narration block that shows the active DialogueNode speaker and text, and keep the choice Buttons mapped from activeDialogue.choices. Do not change their props or handlers.",
+          "expected": "StoryPanel still renders the narration line and one button per choice when activeDialogue is set."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP6N9XK0491EHCCZYAHYET",
+      "kind": "unit",
+      "title": "Act: GameScreen renders GameTabs beside StoryPanel",
+      "body": "Delivers REQ-SG5.3-2 (GameScreen part). Without this, GameTabs from UNIT-SG5.3-1-ACT is never reached from the product. This unit renders GameTabs in GameScreen in the same layout region as StoryPanel, as a sibling, so GameTabs is outside StoryPanel.\n\n## Acceptance criteria\n- Given GameScreen renders, when inspected, then a tablist element is present and it is not a descendant of the StoryPanel element\n- Given GameScreen renders, when inspected, then the room area and StoryPanel are unchanged in order\n\n\n## Scope\n- In scope: GameScreen import and render of GameTabs\n- Out of scope: GameLayout placement math\n- Out of scope: Changing StoryPanel props\n- Preserve: Existing GameScreen children order for the room and StoryPanel\n\n\n## Technical constraints\n- On desktop the story panel is docked below or beside the room and never covers its centre\n- Under 640px the story panel is a bottom sheet the player can collapse\n- Tab control colours come from lib/tokens.ts at 4.5:1 or better\n- Code path: `game/frontend/src/components/GameScreen.tsx`\n\n\n## Dependencies\n- REQ-SG5.3-2\n- UNIT-SG5.3-1-ACT\n\n\n## Definition of done\n- GameScreen renders GameTabs as a sibling of StoryPanel\n- Verify unit for REQ-SG5.3-2 GameScreen part passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Mount the tab control in GameScreen as a sibling of StoryPanel",
+      "description": "Delivers REQ-SG5.3-2 (GameScreen part). Without this, GameTabs from UNIT-SG5.3-1-ACT is never reached from the product. This unit renders GameTabs in GameScreen in the same layout region as StoryPanel, as a sibling, so GameTabs is outside StoryPanel.",
+      "acceptance_criteria": [
+        "Given GameScreen renders, when inspected, then a tablist element is present and it is not a descendant of the StoryPanel element",
+        "Given GameScreen renders, when inspected, then the room area and StoryPanel are unchanged in order"
+      ],
+      "scope": {
+        "in_scope": [
+          "GameScreen import and render of GameTabs"
+        ],
+        "out_of_scope": [
+          "GameLayout placement math",
+          "Changing StoryPanel props"
+        ],
+        "preserve": [
+          "Existing GameScreen children order for the room and StoryPanel"
+        ]
+      },
+      "technical_constraints": [
+        "On desktop the story panel is docked below or beside the room and never covers its centre",
+        "Under 640px the story panel is a bottom sheet the player can collapse",
+        "Tab control colours come from lib/tokens.ts at 4.5:1 or better",
+        "Code path: `game/frontend/src/components/GameScreen.tsx`"
+      ],
+      "dependencies": [
+        "REQ-SG5.3-2",
+        "UNIT-SG5.3-1-ACT"
+      ],
+      "definition_of_done": [
+        "GameScreen renders GameTabs as a sibling of StoryPanel",
+        "Verify unit for REQ-SG5.3-2 GameScreen part passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-084.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BP6N9XYXQTH7XBBQAD9GXR",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8BP6N9XYXQTH7XBBQAD9GXR",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-084.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9XYXQTH7XBBQAD9GXR"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-084.md",
+      "artifact_id": "UNIT-084",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/GameScreen.tsx",
+          "symbol": "GameScreen",
+          "lines": "the imports",
+          "action": "Add import of GameTabs from './GameTabs'.",
+          "expected": "GameScreen imports GameTabs."
+        },
+        {
+          "file": "game/frontend/src/components/GameScreen.tsx",
+          "symbol": "GameScreen",
+          "lines": "the JSX that renders StoryPanel",
+          "action": "Render <GameTabs /> immediately before or after <StoryPanel /> in the same parent element. Do not place <GameTabs /> inside StoryPanel's element and do not pass it as a prop.",
+          "code": "<StoryPanel />  ->  <GameTabs />\\n<StoryPanel />",
+          "expected": "GameTabs and StoryPanel are siblings under the same parent."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP6N9X9Y13G4KW6E8Q427B",
+      "kind": "unit",
+      "title": "Verify: GameTabs mounts only the selected tab's content",
+      "body": "Proves UNIT-SG5.3-1-ACT and REQ-SG5.3-1. Written TDD-style from the acceptance criteria. InventoryTab and EventLogTab are stubbed so no store or Phaser is involved.\n\n## Acceptance criteria\n- Given GameTabs renders, when the test runs, then the Inventory stub is mounted and the Log stub is not\n- Given the Log tab is pressed, when the test runs, then the Log stub is mounted and the Inventory stub is not\n\n\n## Scope\n- In scope: tests/gameTabs.test.tsx\n- Out of scope: Running the whole frontend test suite\n- Out of scope: Starting the app\n- Preserve: Existing test files\n\n\n## Technical constraints\n- Unit test only; InventoryTab and EventLogTab are mocked with vi.mock\n\n\n## Dependencies\n- UNIT-SG5.3-1-ACT\n\n\n## Definition of done\n- All tests in tests/gameTabs.test.tsx pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that GameTabs switches tabs and mounts only the selected content",
+      "description": "Proves UNIT-SG5.3-1-ACT and REQ-SG5.3-1. Written TDD-style from the acceptance criteria. InventoryTab and EventLogTab are stubbed so no store or Phaser is involved.",
+      "acceptance_criteria": [
+        "Given GameTabs renders, when the test runs, then the Inventory stub is mounted and the Log stub is not",
+        "Given the Log tab is pressed, when the test runs, then the Log stub is mounted and the Inventory stub is not"
+      ],
+      "scope": {
+        "in_scope": [
+          "tests/gameTabs.test.tsx"
+        ],
+        "out_of_scope": [
+          "Running the whole frontend test suite",
+          "Starting the app"
+        ],
+        "preserve": [
+          "Existing test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit test only; InventoryTab and EventLogTab are mocked with vi.mock"
+      ],
+      "dependencies": [
+        "UNIT-SG5.3-1-ACT"
+      ],
+      "definition_of_done": [
+        "All tests in tests/gameTabs.test.tsx pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-085.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BP6N9XF67E8GT4V886KRA3",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BP6N9XF67E8GT4V886KRA3",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-085.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9XF67E8GT4V886KRA3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-085.md",
+      "artifact_id": "UNIT-085",
+      "steps": [
+        {
+          "file": "game/frontend/tests/gameTabs.test.tsx",
+          "symbol": "new: mounts only selected tab",
+          "lines": "new",
+          "action": "Create the test file. Use vi.mock for the module that exports InventoryTab and the module that exports EventLogTab, each returning a stub component that renders a div with data-testid \"inventory-stub\" or \"log-stub\".",
+          "command": "cd game/frontend && npx vitest run tests/gameTabs.test.tsx",
+          "expected": "The file loads and the suite runs with the mocks in place."
+        },
+        {
+          "file": "game/frontend/tests/gameTabs.test.tsx",
+          "symbol": "mounts only selected tab",
+          "lines": "new",
+          "action": "Add test 'renders only the Inventory content first': render GameTabs, assert getByTestId('inventory-stub') is in the document, assert queryByTestId('log-stub') is null, and assert the Inventory tab has aria-selected 'true'.",
+          "command": "cd game/frontend && npx vitest run tests/gameTabs.test.tsx -t 'renders only the Inventory content first'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/gameTabs.test.tsx",
+          "symbol": "mounts only selected tab",
+          "lines": "new",
+          "action": "Add test 'switches to Log and unmounts Inventory': render GameTabs, click the element with role tab and name 'Log', assert queryByTestId('log-stub') is in the document and queryByTestId('inventory-stub') is null.",
+          "command": "cd game/frontend && npx vitest run tests/gameTabs.test.tsx -t 'switches to Log and unmounts Inventory'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/gameTabs.test.tsx",
+          "symbol": "mounts only selected tab",
+          "lines": "new",
+          "action": "Add test 'switches back to Inventory': click Log, then click the tab named 'Inventory', assert inventory-stub is in the document and log-stub is null.",
+          "command": "cd game/frontend && npx vitest run tests/gameTabs.test.tsx -t 'switches back to Inventory'",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP6N9XJ8MWHHFWW9WWSRHB",
+      "kind": "unit",
+      "title": "Verify: StoryPanel renders no inventory slot and no event log entry",
+      "body": "Proves UNIT-SG5.3-2-ACT-STORY and the StoryPanel part of REQ-SG5.3-2.\n\n## Acceptance criteria\n- Given StoryPanel renders with inventory and history in the state, when the test runs, then no inventory slot and no history entry is found\n- Given StoryPanel renders with an active dialogue, when the test runs, then the narration text and one choice button per choice are found\n\n\n## Scope\n- In scope: tests/storyPanelTabs.test.tsx\n- Out of scope: Changing existing story tests\n- Preserve: Existing story*.test files\n\n\n## Technical constraints\n- Unit test only; gameStore is set with setState in the test\n\n\n## Dependencies\n- UNIT-SG5.3-2-ACT-STORY\n\n\n## Definition of done\n- All tests in tests/storyPanelTabs.test.tsx pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that StoryPanel shows only narration and choices",
+      "description": "Proves UNIT-SG5.3-2-ACT-STORY and the StoryPanel part of REQ-SG5.3-2.",
+      "acceptance_criteria": [
+        "Given StoryPanel renders with inventory and history in the state, when the test runs, then no inventory slot and no history entry is found",
+        "Given StoryPanel renders with an active dialogue, when the test runs, then the narration text and one choice button per choice are found"
+      ],
+      "scope": {
+        "in_scope": [
+          "tests/storyPanelTabs.test.tsx"
+        ],
+        "out_of_scope": [
+          "Changing existing story tests"
+        ],
+        "preserve": [
+          "Existing story*.test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit test only; gameStore is set with setState in the test"
+      ],
+      "dependencies": [
+        "UNIT-SG5.3-2-ACT-STORY"
+      ],
+      "definition_of_done": [
+        "All tests in tests/storyPanelTabs.test.tsx pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-086.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BP6N9X8YB8G1ZYQ37VF4GF",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BP6N9X8YB8G1ZYQ37VF4GF",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-086.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9X8YB8G1ZYQ37VF4GF"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-086.md",
+      "artifact_id": "UNIT-086",
+      "steps": [
+        {
+          "file": "game/frontend/tests/storyPanelTabs.test.tsx",
+          "symbol": "new: StoryPanel shows only narration and choices",
+          "lines": "new",
+          "action": "Create the file. In beforeEach set gameStore state with inventory items and two history entries with distinct text, and an activeDialogue node with two choices.",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelTabs.test.tsx",
+          "expected": "The file loads and the suite runs."
+        },
+        {
+          "file": "game/frontend/tests/storyPanelTabs.test.tsx",
+          "symbol": "StoryPanel shows only narration and choices",
+          "lines": "new",
+          "action": "Add test 'renders no inventory slot': render StoryPanel and assert queryAllByRole for inventory slot elements has length 0 (use the data-testid or role used by the Act agent's slot markup).",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelTabs.test.tsx -t 'renders no inventory slot'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/storyPanelTabs.test.tsx",
+          "symbol": "StoryPanel shows only narration and choices",
+          "lines": "new",
+          "action": "Add test 'renders no event log entry': render StoryPanel and assert queryByText for each history entry text is null.",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelTabs.test.tsx -t 'renders no event log entry'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/storyPanelTabs.test.tsx",
+          "symbol": "StoryPanel shows only narration and choices",
+          "lines": "new",
+          "action": "Add test 'keeps narration and choice buttons': assert the speaker and body text are in the document and getAllByRole('button') has length 2 for the two choices.",
+          "command": "cd game/frontend && npx vitest run tests/storyPanelTabs.test.tsx -t 'keeps narration and choice buttons'",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP6N9XMM7TT8X9TCGXN9K3",
+      "kind": "unit",
+      "title": "Verify: GameScreen mounts GameTabs outside StoryPanel",
+      "body": "Proves UNIT-SG5.3-2-ACT-SCREEN and the GameScreen part of REQ-SG5.3-2. PhaserHost is mocked so no canvas or Phaser runs.\n\n## Acceptance criteria\n- Given GameScreen renders, when the test runs, then the tablist is found\n- Given GameScreen renders, when the test runs, then the tablist is not inside the StoryPanel element\n\n\n## Scope\n- In scope: tests/gameScreenTabs.test.tsx\n- Out of scope: Running Phaser or a browser\n- Preserve: Existing app*.test files\n\n\n## Technical constraints\n- Unit test only; PhaserHost and StoryPanel's store reads are mocked\n\n\n## Dependencies\n- UNIT-SG5.3-2-ACT-SCREEN\n\n\n## Definition of done\n- All tests in tests/gameScreenTabs.test.tsx pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that GameScreen renders the tab control as a sibling of StoryPanel",
+      "description": "Proves UNIT-SG5.3-2-ACT-SCREEN and the GameScreen part of REQ-SG5.3-2. PhaserHost is mocked so no canvas or Phaser runs.",
+      "acceptance_criteria": [
+        "Given GameScreen renders, when the test runs, then the tablist is found",
+        "Given GameScreen renders, when the test runs, then the tablist is not inside the StoryPanel element"
+      ],
+      "scope": {
+        "in_scope": [
+          "tests/gameScreenTabs.test.tsx"
+        ],
+        "out_of_scope": [
+          "Running Phaser or a browser"
+        ],
+        "preserve": [
+          "Existing app*.test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit test only; PhaserHost and StoryPanel's store reads are mocked"
+      ],
+      "dependencies": [
+        "UNIT-SG5.3-2-ACT-SCREEN"
+      ],
+      "definition_of_done": [
+        "All tests in tests/gameScreenTabs.test.tsx pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-087.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BP6N9XK0491EHCCZYAHYET",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BP6N9XK0491EHCCZYAHYET",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-087.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9XK0491EHCCZYAHYET"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-087.md",
+      "artifact_id": "UNIT-087",
+      "steps": [
+        {
+          "file": "game/frontend/tests/gameScreenTabs.test.tsx",
+          "symbol": "new: GameScreen mounts GameTabs outside StoryPanel",
+          "lines": "new",
+          "action": "Create the file. vi.mock the PhaserHost module to return a div with data-testid \"phaser-stub\". Import GameScreen.",
+          "command": "cd game/frontend && npx vitest run tests/gameScreenTabs.test.tsx",
+          "expected": "The file loads with the PhaserHost mock in place."
+        },
+        {
+          "file": "game/frontend/tests/gameScreenTabs.test.tsx",
+          "symbol": "GameScreen mounts GameTabs outside StoryPanel",
+          "lines": "new",
+          "action": "Add test 'renders the tablist': render GameScreen and assert getByRole('tablist') is in the document.",
+          "command": "cd game/frontend && npx vitest run tests/gameScreenTabs.test.tsx -t 'renders the tablist'",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/gameScreenTabs.test.tsx",
+          "symbol": "GameScreen mounts GameTabs outside StoryPanel",
+          "lines": "new",
+          "action": "Add test 'keeps the tablist outside StoryPanel': get the tablist element, get the StoryPanel root by its existing test id or the element containing its narration, and assert storyPanelRoot.contains(tablist) is false.",
+          "command": "cd game/frontend && npx vitest run tests/gameScreenTabs.test.tsx -t 'keeps the tablist outside StoryPanel'",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8BP6N9XZAKYJPGZXS3GPP9Y",
+      "kind": "evidence",
+      "title": "Evidence: tab control switches content and StoryPanel holds only narration and choices",
+      "body": "Collected by Devion from the Verify units' test results. No agent runs this ticket. It shows the passing unit tests for REQ-SG5.3-1 and REQ-SG5.3-2.\n\n## Acceptance criteria\n- The gameTabs, storyPanelTabs and gameScreenTabs unit tests all pass\n- The evidence names each passing test\n\n\n## Scope\n- In scope: Test results of the three Verify units\n- Out of scope: Re-running tests or writing reports\n\n\n## Dependencies\n- UNIT-SG5.3-1-VERIFY\n- UNIT-SG5.3-2-VERIFY-STORY\n- UNIT-SG5.3-2-VERIFY-SCREEN\n\n\n## Definition of done\n- Evidence lists the passing tests of all three Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Evidence that the tab control, StoryPanel removal and GameScreen wiring pass unit tests",
+      "description": "Collected by Devion from the Verify units' test results. No agent runs this ticket. It shows the passing unit tests for REQ-SG5.3-1 and REQ-SG5.3-2.",
+      "acceptance_criteria": [
+        "The gameTabs, storyPanelTabs and gameScreenTabs unit tests all pass",
+        "The evidence names each passing test"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of the three Verify units"
+        ],
+        "out_of_scope": [
+          "Re-running tests or writing reports"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "UNIT-SG5.3-1-VERIFY",
+        "UNIT-SG5.3-2-VERIFY-STORY",
+        "UNIT-SG5.3-2-VERIFY-SCREEN"
+      ],
+      "definition_of_done": [
+        "Evidence lists the passing tests of all three Verify units",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-027.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BP6N9X9Y13G4KW6E8Q427B",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BP6N9X9Y13G4KW6E8Q427B",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-027.md"
+      ],
+      "depends_on": [
+        "01M8BP6N9X9Y13G4KW6E8Q427B",
+        "01M8BP6N9XJ8MWHHFWW9WWSRHB",
+        "01M8BP6N9XMM7TT8X9TCGXN9K3"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-027.md",
+      "artifact_id": "EVD-027"
+    }
+  ],
+  "created_at": "2026-11-26T10:25:15.605601+00:00",
+  "summary": "AI · 0 NEW · 10 UPDATE · 0 UNCHANGED · 10/10 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
