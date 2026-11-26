@@ -8,9 +8,10 @@ import { playSceneTransition } from '@game/engine/playSceneTransition';
 import { scene, sceneSpec, manifest } from '../runtime/content';
 import { resolveTextureKey } from '@game/engine/planPreload';
 import { createPreloader, FALLBACK_KEY, type Preloader } from './preload';
-import { createInputLayer, type InputLayer } from './input';
+import { boundsOf, createInputLayer, type InputLayer, type WalkDriver } from './input';
 import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
+import { createBoyWalkController } from './boyWalkController';
 
 export { FALLBACK_KEY };
 export { TRANSITION_FADE_MS };
@@ -23,6 +24,23 @@ export class BootScene extends Phaser.Scene {
   private characters: Characters | null = null;
   private transitions: Transitions | null = null;
   private inputLayer: InputLayer | null = null;
+  // Walk state for the boy: the clicked object id waiting for arrival, and the walk controller.
+  private pendingTargetId: string | null = null;
+  private walking = false;
+  private boyX = 0;
+  private readonly boyWalk = createBoyWalkController();
+  private readonly walkDriver: WalkDriver = {
+    select: (id) => {
+      this.pendingTargetId = id;
+    },
+    setTarget: (x) => {
+      // A replaced target overwrites pendingTargetId through select, so the abandoned id never reports.
+      this.boyWalk.setTarget(this.pendingTargetId ?? '', x);
+    },
+    start: () => {
+      this.walking = true;
+    },
+  };
 
   constructor() {
     super('BootScene');
@@ -45,13 +63,16 @@ export class BootScene extends Phaser.Scene {
     this.unsubscribe = useGameStore.subscribe(() => this.onStateChange());
     const resolve = (id: string): string => this.resolveKey(id);
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
-    this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main);
+    this.boyX = scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0;
+    this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver);
     this.characters = createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer);
     this.transitions = createTransitions(this);
     this.onStateChange();
     playSceneTransition(createPhaserEffectContext(this, resolve), scene);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.tweens.killAll();
+      this.walking = false;
+      this.pendingTargetId = null;
       this.inputLayer?.destroy();
       this.inputLayer = null;
       this.unsubscribe?.();
@@ -67,6 +88,25 @@ export class BootScene extends Phaser.Scene {
       this.preloader = null;
     });
     phaserToReact.emit('sceneReady', { sceneId: 'boot' });
+  }
+
+  // Phaser calls update every frame; advances the boy's walk and runs the arrival handler once.
+  update(_time: number, deltaMs: number): void {
+    if (!this.walking) return;
+    const { x, arrivedId } = this.boyWalk.update(this.boyX, deltaMs);
+    this.boyX = x;
+    if (arrivedId === null) return;
+    this.walking = false;
+    this.onBoyArrive(arrivedId);
+  }
+
+  // Arrival: report the clicked object once with its id and bounds, then play interact.
+  private onBoyArrive(id: string): void {
+    if (this.pendingTargetId !== id) return;
+    this.pendingTargetId = null;
+    const obj = this.build?.objects.find((o) => o.spec.id === id);
+    if (obj) phaserToReact.emit('objectClick', { id, bounds: boundsOf(obj, this.cameras.main) });
+    this.characters?.play('boy', 'interact');
   }
 
   onStateChange(): void {
