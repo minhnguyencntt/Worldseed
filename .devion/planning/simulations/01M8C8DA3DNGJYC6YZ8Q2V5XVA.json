@@ -1,0 +1,453 @@
+{
+  "intent_id": "01M8C8DA3DNGJYC6YZ8Q2V5XVA",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8C8F3MYBE28M5V3BKA19H7Q",
+      "kind": "intent",
+      "title": "SG-2.2 · Play walk, idle and interact animations on the boy",
+      "body": "The boy must play walk-left, walk-right, idle and interact by name, so the walk logic from SG-2.1 can drive him. An unknown name must not disturb the animation that is already playing.\n\n## Acceptance criteria\n- Characters.play('walk-left'), ('walk-right'), ('idle') and ('interact') each start the boy-sheet animation with the same key.\n- Characters.play with a name outside those four leaves the current animation unchanged.\n- No existing test asserts the previous animation names after this change.\n\n\n## Definition of done\n- All verify units for REQ-1 and REQ-2 pass with the commands in their steps.\n- Evidence ticket records the passing unit tests.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Characters.play starts the boy-sheet animation named by the request and ignores unknown names.",
+      "description": "The boy must play walk-left, walk-right, idle and interact by name, so the walk logic from SG-2.1 can drive him. An unknown name must not disturb the animation that is already playing.",
+      "acceptance_criteria": [
+        "Characters.play('walk-left'), ('walk-right'), ('idle') and ('interact') each start the boy-sheet animation with the same key.",
+        "Characters.play with a name outside those four leaves the current animation unchanged.",
+        "No existing test asserts the previous animation names after this change."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All verify units for REQ-1 and REQ-2 pass with the commands in their steps.",
+        "Evidence ticket records the passing unit tests.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-070.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-070.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-070.md",
+      "artifact_id": "INT-070"
+    },
+    {
+      "id": "01M8C8F3MYR7AYQ5RXZQS9MXCS",
+      "kind": "requirement",
+      "title": "REQ-1 · Characters.play starts the boy-sheet animation of the same name for walk-left, walk-right, idle and interact",
+      "body": "Characters.play currently accepts the previous animation names, so the walk and interact names cannot be played. The change narrows the accepted names to the four new ones and starts the animation with the same key.\n\n## Acceptance criteria\n- Characters.play('walk-left') starts the animation with key 'walk-left' on the boy sprite.\n- Characters.play('walk-right') starts the animation with key 'walk-right' on the boy sprite.\n- Characters.play('idle') and Characters.play('interact') start animations with keys 'idle' and 'interact'.\n- Existing tests that assert the previous animation names are changed to the new names and pass.\n\n\n## Definition of done\n- Characters.play accepts the four names and starts the same-named boy-sheet animation.\n- Existing tests asserting the previous animation names are updated and pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Characters.play accepts the four animation names and starts the matching boy-sheet animation.",
+      "description": "Characters.play currently accepts the previous animation names, so the walk and interact names cannot be played. The change narrows the accepted names to the four new ones and starts the animation with the same key.",
+      "acceptance_criteria": [
+        "Characters.play('walk-left') starts the animation with key 'walk-left' on the boy sprite.",
+        "Characters.play('walk-right') starts the animation with key 'walk-right' on the boy sprite.",
+        "Characters.play('idle') and Characters.play('interact') start animations with keys 'idle' and 'interact'.",
+        "Existing tests that assert the previous animation names are changed to the new names and pass."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Characters.play accepts the four names and starts the same-named boy-sheet animation.",
+        "Existing tests asserting the previous animation names are updated and pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-117.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8C8F3MYBE28M5V3BKA19H7Q",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8C8F3MYBE28M5V3BKA19H7Q",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-117.md"
+      ],
+      "depends_on": [
+        "01M8C8F3MYBE28M5V3BKA19H7Q"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-117.md",
+      "artifact_id": "REQ-117"
+    },
+    {
+      "id": "01M8C8F3MYBJGM9EJSAZ2KMMQ0",
+      "kind": "requirement",
+      "title": "REQ-2 · Characters.play with an unknown name leaves the current animation unchanged",
+      "body": "Without a guard, an unknown name would be passed to the sprite and could stop the walk. The guard returns before the sprite is touched when the name is not one of the four.\n\n## Acceptance criteria\n- After play('walk-left'), play('unknown') does not call the sprite's play and the current animation remains 'walk-left'.\n- Characters.play with an empty string or a name with different case leaves the current animation unchanged.\n\n\n## Definition of done\n- Characters.play returns without touching the sprite for names outside the four.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "An unknown animation name is ignored and the playing animation stays as it was.",
+      "description": "Without a guard, an unknown name would be passed to the sprite and could stop the walk. The guard returns before the sprite is touched when the name is not one of the four.",
+      "acceptance_criteria": [
+        "After play('walk-left'), play('unknown') does not call the sprite's play and the current animation remains 'walk-left'.",
+        "Characters.play with an empty string or a name with different case leaves the current animation unchanged."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Characters.play returns without touching the sprite for names outside the four.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-118.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8C8F3MYBE28M5V3BKA19H7Q",
+      "matched_feature_id": "01M8BVP58M7STRF8PZ3RTFYTFP",
+      "links": [
+        "parent:01M8C8F3MYBE28M5V3BKA19H7Q",
+        "trace:01M8BVP58M7STRF8PZ3RTFYTFP",
+        "artifact:.ai-dlc/requirements/REQ-118.md"
+      ],
+      "depends_on": [
+        "01M8C8F3MYBE28M5V3BKA19H7Q"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-118.md",
+      "artifact_id": "REQ-118"
+    },
+    {
+      "id": "01M8C8F3MY1FQANDK3BVXM5WDC",
+      "kind": "unit",
+      "title": "Act: Characters.play accepts walk-left, walk-right, idle and interact and starts the same-named animation",
+      "body": "This Act delivers REQ-1, which the current Characters.play does not meet because it still uses the previous animation names. It changes only the name type and the key passed to the sprite.\n\n## Acceptance criteria\n- Characters.play accepts exactly the four names and starts the animation of the same key.\n- Calling play with 'walk-left', 'walk-right', 'idle' or 'interact' passes that same name to sprite.anims.play.\n\n\n## Scope\n- In scope: game/frontend/src/phaser/characters.ts\n- Out of scope: BootScene animation building\n- Out of scope: Scene layout and object positions\n- Preserve: Characters.dispose and createCharacters signatures\n\n\n## Technical constraints\n- Unit tests only; no e2e or browser runs.\n- Do not change game rules in game/src.\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- Characters.play typed to the four names.\n- Each name starts the animation of the same key.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Narrow Characters.play to the four names and start each boy-sheet animation under its own name.",
+      "description": "This Act delivers REQ-1, which the current Characters.play does not meet because it still uses the previous animation names. It changes only the name type and the key passed to the sprite.",
+      "acceptance_criteria": [
+        "Characters.play accepts exactly the four names and starts the animation of the same key.",
+        "Calling play with 'walk-left', 'walk-right', 'idle' or 'interact' passes that same name to sprite.anims.play."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/phaser/characters.ts"
+        ],
+        "out_of_scope": [
+          "BootScene animation building",
+          "Scene layout and object positions"
+        ],
+        "preserve": [
+          "Characters.dispose and createCharacters signatures"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no e2e or browser runs.",
+        "Do not change game rules in game/src.",
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Characters.play typed to the four names.",
+        "Each name starts the animation of the same key.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-234.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8C8F3MYR7AYQ5RXZQS9MXCS",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8C8F3MYR7AYQ5RXZQS9MXCS",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-234.md"
+      ],
+      "depends_on": [
+        "01M8C8F3MYR7AYQ5RXZQS9MXCS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-234.md",
+      "artifact_id": "UNIT-234",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "new: BoyAnimation",
+          "lines": "new",
+          "action": "Add and export a type BoyAnimation as the union of the four names 'walk-left' | 'walk-right' | 'idle' | 'interact'.",
+          "code": "export type BoyAnimation = 'walk-left' | 'walk-right' | 'idle' | 'interact';",
+          "expected": "The type is importable from characters.ts and accepts exactly the four names."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "Characters.play",
+          "lines": "L12",
+          "action": "Change the parameter type from the previous animation names to BoyAnimation and pass the name unchanged as the animation key to the sprite's play call.",
+          "code": "play(name: string) -> play(name: BoyAnimation) and sprite.anims.play(name)",
+          "expected": "Calling play with each of the four names starts the animation whose key equals that name."
+        }
+      ]
+    },
+    {
+      "id": "01M8C8F3MY6CVHGT5NENWHBJ3Q",
+      "kind": "unit",
+      "title": "Act: Characters.play ignores an unknown name and keeps the current animation",
+      "body": "This Act delivers REQ-2, which the current Characters.play does not meet because it forwards any name to the sprite. It adds one guard that returns early for names outside the four.\n\n## Acceptance criteria\n- play with a name outside BoyAnimation returns without calling sprite.anims.play.\n- play with an empty string returns without calling sprite.anims.play and leaves the current animation unchanged.\n\n\n## Scope\n- In scope: game/frontend/src/phaser/characters.ts\n- Out of scope: BootScene\n- Out of scope: Scene layout\n- Preserve: The four valid names and their keys from ACT-1\n\n\n## Technical constraints\n- Unit tests only; no e2e or browser runs.\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- play returns early for names outside the four.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Guard Characters.play so an unknown name returns before the sprite is touched.",
+      "description": "This Act delivers REQ-2, which the current Characters.play does not meet because it forwards any name to the sprite. It adds one guard that returns early for names outside the four.",
+      "acceptance_criteria": [
+        "play with a name outside BoyAnimation returns without calling sprite.anims.play.",
+        "play with an empty string returns without calling sprite.anims.play and leaves the current animation unchanged."
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/phaser/characters.ts"
+        ],
+        "out_of_scope": [
+          "BootScene",
+          "Scene layout"
+        ],
+        "preserve": [
+          "The four valid names and their keys from ACT-1"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; no e2e or browser runs.",
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "play returns early for names outside the four.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-235.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8C8F3MYBJGM9EJSAZ2KMMQ0",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8C8F3MYBJGM9EJSAZ2KMMQ0",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-235.md"
+      ],
+      "depends_on": [
+        "01M8C8F3MYBJGM9EJSAZ2KMMQ0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-235.md",
+      "artifact_id": "UNIT-235",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "new: BOY_ANIMATIONS",
+          "lines": "new",
+          "action": "Add a constant array of the four names, typed as readonly BoyAnimation[], and use it as the source for the guard.",
+          "code": "export const BOY_ANIMATIONS: readonly BoyAnimation[] = ['walk-left', 'walk-right', 'idle', 'interact'];",
+          "expected": "BOY_ANIMATIONS lists exactly the four names in that order."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "Characters.play",
+          "lines": "L12",
+          "action": "At the top of play, return without calling sprite.anims.play when name is not in BOY_ANIMATIONS.",
+          "code": "if (!BOY_ANIMATIONS.includes(name)) return;",
+          "expected": "play with an unknown name leaves sprite.anims.play uncalled and the current animation unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8C8F3MYMT5NHD234RSKXF8V",
+      "kind": "unit",
+      "title": "Verify: Characters.play starts the same-named animation for each of the four names",
+      "body": "This Verify proves ACT-1 with a fake sprite, so no Phaser runtime is started. It also updates any existing test that still asserts the previous animation names.\n\n## Acceptance criteria\n- A unit test calls play with each of the four names and asserts the fake sprite's anims.play received that key.\n- No test under game/frontend/tests asserts the previous animation names.\n\n\n## Technical constraints\n- Unit tests only; the sprite is a fake object with a vi.fn play method.\n- Mock the clock and any Phaser scene object.\n\n\n## Definition of done\n- The new test file passes.\n- No existing test asserts the previous names.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that each of the four names starts the animation with that key and updates old-name assertions.",
+      "description": "This Verify proves ACT-1 with a fake sprite, so no Phaser runtime is started. It also updates any existing test that still asserts the previous animation names.",
+      "acceptance_criteria": [
+        "A unit test calls play with each of the four names and asserts the fake sprite's anims.play received that key.",
+        "No test under game/frontend/tests asserts the previous animation names."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; the sprite is a fake object with a vi.fn play method.",
+        "Mock the clock and any Phaser scene object."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The new test file passes.",
+        "No existing test asserts the previous names.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-236.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C8F3MY1FQANDK3BVXM5WDC",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8C8F3MY1FQANDK3BVXM5WDC",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-236.md"
+      ],
+      "depends_on": [
+        "01M8C8F3MY1FQANDK3BVXM5WDC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-236.md",
+      "artifact_id": "UNIT-236",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserCharacters.test.ts",
+          "symbol": "new: tests Characters.play names",
+          "lines": "new",
+          "action": "Create a test that builds a fake sprite {anims: {play: vi.fn(), currentAnim: null}} and a Characters instance over it, then calls play for 'walk-left', 'walk-right', 'idle' and 'interact' in turn, asserting anims.play was called with that same key each time.",
+          "code": "for (const name of ['walk-left','walk-right','idle','interact']) { chars.play(name); expect(sprite.anims.play).toHaveBeenLastCalledWith(name); }",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacters.test.ts -t 'four names'",
+          "expected": "The test passes with all four assertions green."
+        },
+        {
+          "file": "game/frontend/tests/phaserCharacters.test.ts",
+          "symbol": "new: old-name assertions",
+          "lines": "new",
+          "action": "Search game/frontend/tests for assertions on the previous animation names and change each to the matching new name ('walk-left', 'walk-right', 'idle' or 'interact'); keep the test count unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacters.test.ts",
+          "expected": "The whole test file passes and no test references the previous names."
+        }
+      ]
+    },
+    {
+      "id": "01M8C8F3MYRPN0245D9PBQV8FB",
+      "kind": "unit",
+      "title": "Verify: an unknown name leaves the current animation unchanged",
+      "body": "This Verify proves ACT-2 with a fake sprite. It checks that an unknown name, an empty string and a wrong-case name all leave the current animation as it was.\n\n## Acceptance criteria\n- After play('walk-left'), play('unknown') does not call sprite.anims.play a second time.\n- play('') and play('Walk-Left') also leave the current animation unchanged.\n\n\n## Technical constraints\n- Unit tests only; the sprite is a fake object with a vi.fn play method.\n\n\n## Definition of done\n- The unknown-name test passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that play with an unknown name does not call the sprite or change the current animation.",
+      "description": "This Verify proves ACT-2 with a fake sprite. It checks that an unknown name, an empty string and a wrong-case name all leave the current animation as it was.",
+      "acceptance_criteria": [
+        "After play('walk-left'), play('unknown') does not call sprite.anims.play a second time.",
+        "play('') and play('Walk-Left') also leave the current animation unchanged."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; the sprite is a fake object with a vi.fn play method."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The unknown-name test passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-237.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C8F3MY6CVHGT5NENWHBJ3Q",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8C8F3MY6CVHGT5NENWHBJ3Q",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-237.md"
+      ],
+      "depends_on": [
+        "01M8C8F3MY6CVHGT5NENWHBJ3Q"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-237.md",
+      "artifact_id": "UNIT-237",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserCharacters.test.ts",
+          "symbol": "new: tests unknown names are ignored",
+          "lines": "new",
+          "action": "Add a test that calls play('walk-left') then play('unknown'), play('') and play('Walk-Left'), asserting anims.play was called exactly once in total and the fake sprite's currentAnim stays 'walk-left'.",
+          "code": "chars.play('walk-left'); chars.play('unknown'); chars.play(''); chars.play('Walk-Left'); expect(sprite.anims.play).toHaveBeenCalledTimes(1);",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacters.test.ts -t 'unknown'",
+          "expected": "The test passes; the sprite was called once and the current animation is still 'walk-left'."
+        }
+      ]
+    },
+    {
+      "id": "01M8C8F3MYPRTHDZ7PEMYVBP56",
+      "kind": "evidence",
+      "title": "Evidence: Characters.play names and unknown-name guard pass unit tests",
+      "body": "Devion collects this evidence from the VERIFY test results of VER-1 and VER-2. No agent runs it.\n\n## Acceptance criteria\n- The VER-1 and VER-2 test results are recorded as passing for SG-2.2.\n- The recorded results name the unit tests for the four names and the unknown-name guard.\n\n\n## Definition of done\n- Both verify units are green in the recorded results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the passing unit tests for the four names and the unknown-name guard.",
+      "description": "Devion collects this evidence from the VERIFY test results of VER-1 and VER-2. No agent runs it.",
+      "acceptance_criteria": [
+        "The VER-1 and VER-2 test results are recorded as passing for SG-2.2.",
+        "The recorded results name the unit tests for the four names and the unknown-name guard."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both verify units are green in the recorded results.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-071.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8C8F3MYMT5NHD234RSKXF8V",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8C8F3MYMT5NHD234RSKXF8V",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-071.md"
+      ],
+      "depends_on": [
+        "01M8C8F3MYMT5NHD234RSKXF8V",
+        "01M8C8F3MYRPN0245D9PBQV8FB"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-071.md",
+      "artifact_id": "EVD-071"
+    }
+  ],
+  "created_at": "2026-11-26T15:44:26.859221+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
