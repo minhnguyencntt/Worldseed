@@ -170,6 +170,48 @@ describe('boyWalk module exports', () => {
   });
 });
 
+describe('createBoyWalkController arrival spec (REQ-3)', () => {
+  it('reports arrival once when the boy is 3 px from the target and stepped twice', () => {
+    // Given a controller with target x 100 and a spy arrival callback, and the boy at x 97 (3 px away),
+    // When the controller is stepped, and then stepped again,
+    // Then the spy is called exactly once.
+    const spy = vi.fn();
+    const c = createBoyWalkController(97, spy);
+    c.setTarget(100);
+    c.update(0);
+    c.update(0);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays silent after arrival: no further calls when stepped three more times at x 100', () => {
+    // Given a controller with target x 100, the boy at x 100, and a spy arrival callback,
+    // When the arrival step runs and then three more steps run with the boy at x 100,
+    // Then the spy is still called exactly once.
+    const spy = vi.fn();
+    const c = createBoyWalkController(100, spy);
+    c.setTarget(100);
+    c.update(0);
+    expect(spy).toHaveBeenCalledTimes(1);
+    c.update(0);
+    c.update(0);
+    c.update(0);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('replaced target reports only for the new target: one step at x 198 toward target 200', () => {
+    // Given a controller with target x 100, then the target replaced by x 200 before any arrival,
+    // and the boy moved to x 198 (2 px from the new target),
+    // When one step runs at x 198,
+    // Then the spy is called exactly once, for the replacement target only.
+    const spy = vi.fn();
+    const c = createBoyWalkController(198, spy);
+    c.setTarget(100);
+    c.setTarget(200);
+    c.update(0);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('createBoyWalkController arrival reporting', () => {
   it('arrival reported once: onArrive fires exactly once when the boy reaches the target within 4 px', () => {
     // Given a controller starting at x 0 with an onArrive spy,
