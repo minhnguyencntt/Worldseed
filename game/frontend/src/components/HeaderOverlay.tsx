@@ -67,7 +67,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
             <span data-status={round.status} style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.status}</span>
           </span>
           <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
-            <Countdown endsAt={round.ends_at} />
+            <Countdown endsAt={round.ends_at} style={{ fontSize: HEADER_TEXT_MIN_PX }} />
           </span>
         </>
       ) : (

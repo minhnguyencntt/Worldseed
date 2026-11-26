@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 const CLOSED = 'Round closed';
 
@@ -20,9 +20,10 @@ export function formatRemaining(ms: number): string {
 export interface CountdownProps {
   endsAt: string;
   now?: () => number;
+  style?: CSSProperties;
 }
 
-export function Countdown({ endsAt, now = () => Date.now() }: CountdownProps) {
+export function Countdown({ endsAt, now = () => Date.now(), style }: CountdownProps) {
   const target = Date.parse(endsAt);
   const [remaining, setRemaining] = useState(() => target - now());
 
@@ -35,5 +36,5 @@ export function Countdown({ endsAt, now = () => Date.now() }: CountdownProps) {
     // `now` is intentionally excluded: a default arrow is recreated every render.
   }, [target]);
 
-  return <time role="timer">{formatRemaining(remaining)}</time>;
+  return <time role="timer" style={style}>{formatRemaining(remaining)}</time>;
 }
