@@ -134,7 +134,13 @@ export function mergeManifest<M extends { version: number; assets: { id: string 
   for (const entry of entries) incoming.set(entry.id, entry);
 
   const existingIds = new Set(manifest.assets.map((asset) => asset.id));
-  const replaced = manifest.assets.map((asset) => incoming.get(asset.id) ?? asset);
+  const replaced = manifest.assets.map((asset) => {
+    const next = incoming.get(asset.id);
+    if (!next) return asset;
+    const existing = asset as unknown as ManifestEntry;
+    const merged = { ...existing, ...next, animations: next.animations ?? existing.animations };
+    return merged as unknown as (typeof manifest.assets)[number];
+  });
   const appended = [...incoming.values()].filter((entry) => !existingIds.has(entry.id));
 
   return { ...manifest, assets: [...replaced, ...appended] } as M;
