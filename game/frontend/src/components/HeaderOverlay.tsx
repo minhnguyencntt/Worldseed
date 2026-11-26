@@ -68,6 +68,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
   const suggest = deriveSuggestState(round ?? null);
 
   const handleSuggest = () => {
+    if (!suggest.enabled) return;
     openModal('contribution');
     onSuggest?.();
   };
