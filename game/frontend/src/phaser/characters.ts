@@ -13,7 +13,7 @@ const BOY_ANIMATIONS: readonly BoyAnimation[] = ['walk-left', 'walk-right', 'idl
 
 export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
-  play(target: string, name: BoyAnimation): void;
+  play(target: string, name: BoyAnimation, onComplete?: () => void): void;
   dispose(): void;
 }
 
@@ -74,7 +74,7 @@ export function createCharacters(
   };
 
   // Plays a named animation on the character with the given id; unknown targets or names are ignored.
-  const playCharacterAnimation = (target: string, name: BoyAnimation): void => {
+  const playCharacterAnimation = (target: string, name: BoyAnimation, onComplete?: () => void): void => {
     const entry = map.get(target);
     if (!entry || !BOY_ANIMATIONS.includes(name)) return;
     // Walk clips share the walk asset; the requested name is the manifest animation name.
@@ -85,6 +85,7 @@ export function createCharacters(
     const key = ensureAnim(ref.asset, ref.animation);
     if (!key) return;
     entry.sprite.play(key);
+    if (onComplete) entry.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => onComplete());
     if (name !== 'idle') {
       const idle = resolveCharacterAnimation(entry.spec, 'idle', manifest);
       const idleKey = ensureAnim(idle.asset, idle.animation);
