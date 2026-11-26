@@ -29,9 +29,7 @@ function renderFrames(frames: readonly Grid[], palette: readonly string[]) {
   return buildSpriteSheet(normalizeFrames(frames).map((grid) => gridToRgba(grid, palette)));
 }
 
-export type ManifestEntry = Omit<AssetEntry, 'animations'> & {
-  animations?: Record<string, number[]>;
-};
+export type ManifestEntry = AssetEntry;
 
 export interface GeneratedFile {
   path: string;
@@ -58,12 +56,13 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
           result.errors.map((e) => `${e.path}: ${e.message}`).join('; '),
       );
     }
-    // parseAsset expands a frame list into an animation def. The entry keeps the list.
+    // A source with no clips must not grow an animations field. When clips are present,
+    // keep the parsed defs ({ frames, frameRate, repeat }) so callers can read clip.frames.
     if (entry.animations === undefined) {
       const { animations: _animations, ...rest } = result.data;
       return rest;
     }
-    return { ...result.data, animations: entry.animations };
+    return result.data;
   };
 
   for (const source of sources) {
