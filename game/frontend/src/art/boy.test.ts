@@ -1,0 +1,67 @@
+// Unit tests for the boy's walk-right stride frames built by boyFrame.
+// boyFrame is pure, so these tests import the real product code and mock nothing.
+
+import { describe, it, expect } from 'vitest';
+import { boyFrame, BOY_LEG_ROWS, BOY_ARM_ROWS } from './boy';
+import { PALETTE_RAMPS } from '../lib/palette';
+
+type Grid = number[][];
+
+const FRAME_COUNT = 4;
+
+// Pick the given rows out of a grid, in order, so row ranges can be compared as whole slices.
+const rowsOf = (grid: Grid, rows: readonly number[]): number[][] => rows.map((y) => grid[y]);
+
+// Every palette index the ramps can produce: the flat PALETTE_RAMPS list is indexed 0..n-1.
+const allowedIndices = (): Set<number> => {
+  const count = Object.values(PALETTE_RAMPS).flat().length;
+  return new Set(Array.from({ length: count }, (_, i) => i));
+};
+
+describe('boyFrame walk-right', () => {
+  const grids: Grid[] = Array.from({ length: FRAME_COUNT }, (_, i) =>
+    boyFrame('walk-right', i) as Grid,
+  );
+
+  it('walk-right grids are pairwise distinct', () => {
+    // Given the four walk-right frames (indices 0 to 3),
+    // When each pair of frames is compared,
+    // Then no two frames are deep-equal.
+    for (let a = 0; a < FRAME_COUNT; a++) {
+      for (let b = a + 1; b < FRAME_COUNT; b++) {
+        expect(grids[a], `walk-right frame ${a} must differ from frame ${b}`).not.toEqual(grids[b]);
+      }
+    }
+  });
+
+  it('frame 0 and frame 2 differ in leg rows and arm rows', () => {
+    // Given walk-right frame 0 and frame 2,
+    // When the leg rows and arm rows (from the boy.ts constants) are compared,
+    // Then both row ranges differ between the two frames.
+    const grid0 = grids[0];
+    const grid2 = grids[2];
+    expect(rowsOf(grid0, BOY_LEG_ROWS), 'leg rows of frame 0 vs frame 2').not.toEqual(
+      rowsOf(grid2, BOY_LEG_ROWS),
+    );
+    expect(rowsOf(grid0, BOY_ARM_ROWS), 'arm rows of frame 0 vs frame 2').not.toEqual(
+      rowsOf(grid2, BOY_ARM_ROWS),
+    );
+  });
+
+  it('walk-right uses only palette indices from PALETTE_RAMPS', () => {
+    // Given the four walk-right frames,
+    // When every cell is read,
+    // Then each cell is an integer palette index that exists in PALETTE_RAMPS.
+    const allowed = allowedIndices();
+    grids.forEach((grid, frame) => {
+      grid.forEach((row, y) => {
+        row.forEach((cell, x) => {
+          expect(
+            allowed.has(cell),
+            `walk-right frame ${frame} cell (${x},${y}) = ${cell} is not a PALETTE_RAMPS index`,
+          ).toBe(true);
+        });
+      });
+    });
+  });
+});
