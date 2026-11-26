@@ -27,3 +27,7 @@ export function isInventoryFull(state: GameState): boolean {
 export function freeSlots(state: GameState): number {
   return Math.max(0, INVENTORY_CAPACITY - state.inventory.length);
 }
+
+export function itemCount(state: GameState): number {
+  return state.inventory.length;
+}
