@@ -1,0 +1,142 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import App from '../src/App';
+import { surfaceColors } from '../src/theme';
+
+// Every theme variable the App root must set before the four surfaces render (REQ-SG15-3).
+// Values come from the theme barrel. The barrel has no danger or focus token, so those two
+// expectations stay undefined and the test reports that gap instead of inventing a value.
+const expectedVariables: Record<string, string | undefined> = {
+  '--theme-surface': surfaceColors.storyPanel.background,
+  '--theme-surfaceRaised': surfaceColors.header.background,
+  '--theme-text': surfaceColors.storyPanel.text,
+  '--theme-textMuted': surfaceColors.storyPanel.textMuted,
+  '--theme-accent': surfaceColors.storyPanel.accent,
+  '--theme-accentText': surfaceColors.storyPanel.accentText,
+  '--theme-danger': undefined,
+  '--theme-focus': undefined,
+};
+
+// Shared log: each surface probe records the --theme-text value its nearest styled ancestor
+// holds at layout time, i.e. before the browser paints the surface.
+const probeLog = vi.hoisted(() => ({ records: [] as string[] }));
+
+vi.mock('../src/components/IntroScreen', async () => {
+  const { useLayoutEffect, useRef } = await import('react');
+  return {
+    IntroScreen: ({ onBegin }: { onBegin: () => void }) => {
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => {
+        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
+        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+      }, []);
+      return (
+        <div>
+          <span ref={ref} data-probe="intro" />
+          <button type="button" onClick={onBegin}>Begin probe</button>
+        </div>
+      );
+    },
+  };
+});
+
+vi.mock('../src/components/HeaderOverlay', async () => {
+  const { useLayoutEffect, useRef } = await import('react');
+  return {
+    HeaderOverlay: () => {
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => {
+        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
+        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+      }, []);
+      return <span ref={ref} data-probe="header" />;
+    },
+  };
+});
+
+vi.mock('../src/components/StoryPanel', async () => {
+  const { useLayoutEffect, useRef } = await import('react');
+  return {
+    StoryPanel: () => {
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => {
+        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
+        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+      }, []);
+      return <span ref={ref} data-probe="story" />;
+    },
+  };
+});
+
+vi.mock('../src/components/ObjectOverlay', async () => {
+  const { useLayoutEffect, useRef } = await import('react');
+  return {
+    ObjectOverlay: () => {
+      const ref = useRef<HTMLSpanElement>(null);
+      useLayoutEffect(() => {
+        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
+        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+      }, []);
+      return <span ref={ref} data-probe="object" />;
+    },
+  };
+});
+
+// The canvas host and the Phaser scene are replaced: nothing starts a canvas or a network request.
+vi.mock('../src/components/PhaserHost', () => ({ PhaserHost: () => null }));
+vi.mock('../src/phaser/BootScene', () => ({ BootScene: class {} }));
+vi.mock('../src/components/ContributionSheet', () => ({ ContributionSheet: () => null }));
+vi.mock('../src/runtime/storage', () => ({
+  readSaved: () => null,
+  writeSaved: () => true,
+}));
+vi.mock('../src/api/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/api/client')>();
+  return {
+    ...actual,
+    getCurrentRound: vi.fn(() => Promise.resolve(null)),
+  };
+});
+
+afterEach(() => {
+  cleanup();
+  probeLog.records.length = 0;
+});
+
+describe('App theme root', () => {
+  it('probes record ancestor variables', () => {
+    // Given the App renders in the intro state
+    const { getByRole } = render(<App />);
+
+    // When the game starts and the four surfaces mount
+    fireEvent.click(getByRole('button', { name: 'Begin probe' }));
+
+    // Then every surface saw a non-empty --theme-text on its nearest styled ancestor
+    expect(probeLog.records).toHaveLength(4);
+    for (const value of probeLog.records) {
+      expect(value).not.toBe('');
+    }
+  });
+
+  it('root carries eight variables', () => {
+    // Given the App is rendered
+    const { container } = render(<App />);
+    const root = container.firstElementChild as HTMLElement;
+
+    // Then the root is the contents wrapper
+    expect(root.className).toBe('contents');
+
+    // And its inline style holds exactly the eight theme variables
+    const keys = Object.keys(expectedVariables);
+    expect(keys).toHaveLength(8);
+    expect(root.style.length).toBe(8);
+
+    // And each variable equals the theme barrel token value
+    for (const key of keys) {
+      const expected = expectedVariables[key];
+      expect(expected, `barrel token for ${key}`).toBeDefined();
+      expect(root.style.getPropertyValue(key)).toBe(expected);
+    }
+  });
+});
