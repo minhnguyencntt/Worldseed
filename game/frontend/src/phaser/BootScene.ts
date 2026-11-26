@@ -31,7 +31,7 @@ export class BootScene extends Phaser.Scene {
   private walking = false;
   private boyX = 0;
   private readonly boyWalk = createBoyWalkController();
-  private onBoyPreloadComplete: (() => void) | null = null;
+  private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
   private readonly walkDriver: WalkDriver = {
     select: (id, bounds) => {
