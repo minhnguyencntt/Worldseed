@@ -1,0 +1,513 @@
+{
+  "intent_id": "01M8BKF67TDN363ESBYZ9B15V3",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BKGPS6FQGETJRKTGZF9EYT",
+      "kind": "intent",
+      "title": "SG-2.1 · Implement storyPanelPlacement and sheet heights",
+      "body": "Context: the story panel must dock on desktop and become a collapsible bottom sheet under 640px wide. No placement logic exists yet. Desired behaviour: storyPanelPlacement returns kind 'docked' at widths of 640px and above, and kind 'bottom-sheet' below 640px. At 812px viewport height the bottom sheet has a collapsed height of 56px and an expanded height of at most 365px. Why: SG-2.2 and SG-2.3 need this placement function before the sheet and the GameLayout can use it.\n\n## Acceptance criteria\n- storyPanelPlacement(640, 800) and storyPanelPlacement(1280, 800) return kind 'docked'\n- storyPanelPlacement(639, 800) and storyPanelPlacement(375, 812) return kind 'bottom-sheet'\n- At height 812 the bottom-sheet collapsedHeight is 56 and expandedHeight is at most 365\n\n\n## Scope\n- In scope: storyPanelPlacement in game/frontend/src/layout/storyPanelPlacement.ts\n- In scope: Unit tests for it in game/frontend/tests/layout/storyPanelPlacement.test.ts\n- Out of scope: Rendering the sheet or its toggle (SG-2.2)\n- Out of scope: Wiring placement into GameLayout (SG-2.3)\n- Out of scope: The docked rectangle and room centre intersection check (SG-2 other steps)\n- Out of scope: Changes to game/src rules, backend, save format\n- Preserve: React overlays, Phaser and Zustand\n- Preserve: Press Start 2P and VT323 fonts and the existing frame art\n\n\n## Technical constraints\n- Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse\n- Hard constraint: tests are unit tests only, layout checked in code\n- storyPanelPlacement reads only its width and height arguments and touches no DOM or store\n\n\n## Definition of done\n- Both requirements have their Act and Verify units done and their unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Add a pure storyPanelPlacement(width, height) that picks docked or bottom-sheet and gives the sheet its collapsed and expanded heights.",
+      "description": "Context: the story panel must dock on desktop and become a collapsible bottom sheet under 640px wide. No placement logic exists yet. Desired behaviour: storyPanelPlacement returns kind 'docked' at widths of 640px and above, and kind 'bottom-sheet' below 640px. At 812px viewport height the bottom sheet has a collapsed height of 56px and an expanded height of at most 365px. Why: SG-2.2 and SG-2.3 need this placement function before the sheet and the GameLayout can use it.",
+      "acceptance_criteria": [
+        "storyPanelPlacement(640, 800) and storyPanelPlacement(1280, 800) return kind 'docked'",
+        "storyPanelPlacement(639, 800) and storyPanelPlacement(375, 812) return kind 'bottom-sheet'",
+        "At height 812 the bottom-sheet collapsedHeight is 56 and expandedHeight is at most 365"
+      ],
+      "scope": {
+        "in_scope": [
+          "storyPanelPlacement in game/frontend/src/layout/storyPanelPlacement.ts",
+          "Unit tests for it in game/frontend/tests/layout/storyPanelPlacement.test.ts"
+        ],
+        "out_of_scope": [
+          "Rendering the sheet or its toggle (SG-2.2)",
+          "Wiring placement into GameLayout (SG-2.3)",
+          "The docked rectangle and room centre intersection check (SG-2 other steps)",
+          "Changes to game/src rules, backend, save format"
+        ],
+        "preserve": [
+          "React overlays, Phaser and Zustand",
+          "Press Start 2P and VT323 fonts and the existing frame art"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse",
+        "Hard constraint: tests are unit tests only, layout checked in code",
+        "storyPanelPlacement reads only its width and height arguments and touches no DOM or store"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements have their Act and Verify units done and their unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-013.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "artifact:.ai-dlc/intent/INT-013.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-013.md",
+      "artifact_id": "INT-013"
+    },
+    {
+      "id": "01M8BKGPS6DZ22PB1TJC08X979",
+      "kind": "requirement",
+      "title": "REQ-SG2-1 · storyPanelPlacement picks docked at 640px and above and bottom-sheet below",
+      "body": "Context: the story panel has no placement decision yet, so it would cover the room on narrow screens. Desired behaviour: a pure function maps the width to the placement kind at the 640px threshold. Expected result: 640 and wider is docked, below 640 is bottom-sheet. Why: this is the first half of the SG-2 done-when.\n\n## Acceptance criteria\n- storyPanelPlacement(640, 800).kind equals 'docked'\n- storyPanelPlacement(1280, 800).kind equals 'docked'\n- storyPanelPlacement(639, 800).kind equals 'bottom-sheet'\n- storyPanelPlacement(375, 812).kind equals 'bottom-sheet'\n- The threshold comes from the exported constant DOCKED_MIN_WIDTH = 640, not a literal inside the function\n\n\n## Scope\n- In scope: Kind selection by width in storyPanelPlacement\n- Out of scope: Sheet heights (REQ-SG2-2)\n- Out of scope: Any DOM or store access\n- Preserve: Existing files outside game/frontend/src/layout/\n\n\n## Technical constraints\n- Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse\n\n\n## Dependencies\n- INT-SG2-1\n\n\n## Definition of done\n- ACT-SG2-1 and VER-SG2-1 are done and the kind tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "storyPanelPlacement returns kind 'docked' for width >= 640 and kind 'bottom-sheet' for narrower widths.",
+      "description": "Context: the story panel has no placement decision yet, so it would cover the room on narrow screens. Desired behaviour: a pure function maps the width to the placement kind at the 640px threshold. Expected result: 640 and wider is docked, below 640 is bottom-sheet. Why: this is the first half of the SG-2 done-when.",
+      "acceptance_criteria": [
+        "storyPanelPlacement(640, 800).kind equals 'docked'",
+        "storyPanelPlacement(1280, 800).kind equals 'docked'",
+        "storyPanelPlacement(639, 800).kind equals 'bottom-sheet'",
+        "storyPanelPlacement(375, 812).kind equals 'bottom-sheet'",
+        "The threshold comes from the exported constant DOCKED_MIN_WIDTH = 640, not a literal inside the function"
+      ],
+      "scope": {
+        "in_scope": [
+          "Kind selection by width in storyPanelPlacement"
+        ],
+        "out_of_scope": [
+          "Sheet heights (REQ-SG2-2)",
+          "Any DOM or store access"
+        ],
+        "preserve": [
+          "Existing files outside game/frontend/src/layout/"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse"
+      ],
+      "dependencies": [
+        "INT-SG2-1"
+      ],
+      "definition_of_done": [
+        "ACT-SG2-1 and VER-SG2-1 are done and the kind tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-019.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8BKGPS6FQGETJRKTGZF9EYT",
+      "links": [
+        "parent:01M8BKGPS6FQGETJRKTGZF9EYT",
+        "artifact:.ai-dlc/requirements/REQ-019.md"
+      ],
+      "depends_on": [
+        "01M8BKGPS6FQGETJRKTGZF9EYT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-019.md",
+      "artifact_id": "REQ-019"
+    },
+    {
+      "id": "01M8BKGPS675ZG0WQZ5Y2EPF4X",
+      "kind": "requirement",
+      "title": "REQ-SG2-2 · The bottom sheet has a 56px collapsed and at most 365px expanded height at 812px",
+      "body": "Context: the bottom sheet needs fixed heights so the canvas gets the remaining space. Desired behaviour: collapsedHeight is the constant 56; expandedHeight is min(365, floor(height * 0.45)). Expected result: at 812px height the expanded height is 365 and never above 365. Why: this is the second half of the SG-2 done-when.\n\n## Acceptance criteria\n- storyPanelPlacement(375, 812) returns collapsedHeight 56 from the constant BOTTOM_SHEET_COLLAPSED_HEIGHT\n- storyPanelPlacement(375, 812) returns expandedHeight 365 or less\n- expandedHeight equals Math.min(BOTTOM_SHEET_MAX_EXPANDED, Math.floor(height * BOTTOM_SHEET_EXPANDED_RATIO)) with the max 365 and ratio 0.45\n- storyPanelPlacement(375, 400) returns expandedHeight 180\n\n\n## Scope\n- In scope: collapsedHeight and expandedHeight on the bottom-sheet placement\n- Out of scope: Docked placement fields\n- Out of scope: Rendering and toggling the sheet (SG-2.2)\n- Preserve: The docked placement and its kind selection from REQ-SG2-1\n\n\n## Technical constraints\n- Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse\n- storyPanelPlacement reads only its width and height arguments and touches no DOM or store\n\n\n## Dependencies\n- INT-SG2-1\n- REQ-SG2-1\n\n\n## Definition of done\n- ACT-SG2-2 and VER-SG2-2 are done and the sheet height tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The bottom-sheet placement reports a 56px collapsed height and an expanded height no larger than 365px at 812px.",
+      "description": "Context: the bottom sheet needs fixed heights so the canvas gets the remaining space. Desired behaviour: collapsedHeight is the constant 56; expandedHeight is min(365, floor(height * 0.45)). Expected result: at 812px height the expanded height is 365 and never above 365. Why: this is the second half of the SG-2 done-when.",
+      "acceptance_criteria": [
+        "storyPanelPlacement(375, 812) returns collapsedHeight 56 from the constant BOTTOM_SHEET_COLLAPSED_HEIGHT",
+        "storyPanelPlacement(375, 812) returns expandedHeight 365 or less",
+        "expandedHeight equals Math.min(BOTTOM_SHEET_MAX_EXPANDED, Math.floor(height * BOTTOM_SHEET_EXPANDED_RATIO)) with the max 365 and ratio 0.45",
+        "storyPanelPlacement(375, 400) returns expandedHeight 180"
+      ],
+      "scope": {
+        "in_scope": [
+          "collapsedHeight and expandedHeight on the bottom-sheet placement"
+        ],
+        "out_of_scope": [
+          "Docked placement fields",
+          "Rendering and toggling the sheet (SG-2.2)"
+        ],
+        "preserve": [
+          "The docked placement and its kind selection from REQ-SG2-1"
+        ]
+      },
+      "technical_constraints": [
+        "Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse",
+        "storyPanelPlacement reads only its width and height arguments and touches no DOM or store"
+      ],
+      "dependencies": [
+        "INT-SG2-1",
+        "REQ-SG2-1"
+      ],
+      "definition_of_done": [
+        "ACT-SG2-2 and VER-SG2-2 are done and the sheet height tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-020.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8BKGPS6FQGETJRKTGZF9EYT",
+      "links": [
+        "parent:01M8BKGPS6FQGETJRKTGZF9EYT",
+        "artifact:.ai-dlc/requirements/REQ-020.md"
+      ],
+      "depends_on": [
+        "01M8BKGPS6FQGETJRKTGZF9EYT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-020.md",
+      "artifact_id": "REQ-020"
+    },
+    {
+      "id": "01M8BKGPS6ZDKDKWH32WES6X69",
+      "kind": "unit",
+      "title": "Act: storyPanelPlacement picks docked or bottom-sheet by width",
+      "body": "Delivers REQ-SG2-1: today no placement function exists, so the story panel has no docked or bottom-sheet decision. Create game/frontend/src/layout/storyPanelPlacement.ts with DOCKED_MIN_WIDTH = 640 and storyPanelPlacement(width, height) returning { kind: 'docked' } or { kind: 'bottom-sheet' }. The height parameter is accepted and not read in this unit.\n\n## Acceptance criteria\n- storyPanelPlacement(640, 800).kind equals 'docked'\n- storyPanelPlacement(639, 800).kind equals 'bottom-sheet'\n\n\n## Scope\n- In scope: game/frontend/src/layout/storyPanelPlacement.ts\n- Out of scope: Sheet heights\n- Out of scope: Tests (VER-SG2-1 owns them)\n- Preserve: Other files in game/frontend/src/\n\n\n## Technical constraints\n- Pure function, no DOM, store, React, Phaser or Zustand imports\n- Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse\n- New file: `game/frontend/src/layout/storyPanelPlacement.ts`\n\n\n## Dependencies\n- REQ-SG2-1\n\n\n## Definition of done\n- The file exists, exports DOCKED_MIN_WIDTH and storyPanelPlacement, and VER-SG2-1 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Create the layout module with the width threshold and the kind decision.",
+      "description": "Delivers REQ-SG2-1: today no placement function exists, so the story panel has no docked or bottom-sheet decision. Create game/frontend/src/layout/storyPanelPlacement.ts with DOCKED_MIN_WIDTH = 640 and storyPanelPlacement(width, height) returning { kind: 'docked' } or { kind: 'bottom-sheet' }. The height parameter is accepted and not read in this unit.",
+      "acceptance_criteria": [
+        "storyPanelPlacement(640, 800).kind equals 'docked'",
+        "storyPanelPlacement(639, 800).kind equals 'bottom-sheet'"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/layout/storyPanelPlacement.ts"
+        ],
+        "out_of_scope": [
+          "Sheet heights",
+          "Tests (VER-SG2-1 owns them)"
+        ],
+        "preserve": [
+          "Other files in game/frontend/src/"
+        ]
+      },
+      "technical_constraints": [
+        "Pure function, no DOM, store, React, Phaser or Zustand imports",
+        "Hard constraint: under 640px wide the story panel becomes a bottom sheet the player can collapse",
+        "New file: `game/frontend/src/layout/storyPanelPlacement.ts`"
+      ],
+      "dependencies": [
+        "REQ-SG2-1"
+      ],
+      "definition_of_done": [
+        "The file exists, exports DOCKED_MIN_WIDTH and storyPanelPlacement, and VER-SG2-1 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-038.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8BKGPS6DZ22PB1TJC08X979",
+      "links": [
+        "parent:01M8BKGPS6DZ22PB1TJC08X979",
+        "artifact:.ai-dlc/units/UNIT-038.md"
+      ],
+      "depends_on": [
+        "01M8BKGPS6DZ22PB1TJC08X979"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-038.md",
+      "artifact_id": "UNIT-038",
+      "steps": [
+        {
+          "file": "game/frontend/src/layout/storyPanelPlacement.ts",
+          "symbol": "new: DOCKED_MIN_WIDTH and StoryPanelPlacement",
+          "lines": "new",
+          "action": "Create the file. Export const DOCKED_MIN_WIDTH = 640. Export type StoryPanelPlacement = { kind: 'docked' } | { kind: 'bottom-sheet' }.",
+          "code": "export const DOCKED_MIN_WIDTH = 640;\nexport type StoryPanelPlacement = { kind: 'docked' } | { kind: 'bottom-sheet' };",
+          "expected": "The module compiles and exports DOCKED_MIN_WIDTH and the StoryPanelPlacement type."
+        },
+        {
+          "file": "game/frontend/src/layout/storyPanelPlacement.ts",
+          "symbol": "new: storyPanelPlacement",
+          "lines": "new",
+          "action": "Export function storyPanelPlacement(width: number, height: number): StoryPanelPlacement. Return { kind: 'docked' } when width >= DOCKED_MIN_WIDTH, otherwise { kind: 'bottom-sheet' }. Do not read height in this unit.",
+          "code": "export function storyPanelPlacement(width: number, height: number): StoryPanelPlacement {\n  return width >= DOCKED_MIN_WIDTH ? { kind: 'docked' } : { kind: 'bottom-sheet' };\n}",
+          "expected": "storyPanelPlacement(640, 800) returns kind 'docked' and storyPanelPlacement(639, 800) returns kind 'bottom-sheet'."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKGPS6AVY4DF2AQ8887V8P",
+      "kind": "unit",
+      "title": "Act: bottom-sheet placement reports collapsed 56 and expanded at most 365 heights",
+      "body": "Delivers REQ-SG2-2: the bottom-sheet placement has no heights yet, so the sheet cannot size itself. Add BOTTOM_SHEET_COLLAPSED_HEIGHT = 56, BOTTOM_SHEET_MAX_EXPANDED = 365 and BOTTOM_SHEET_EXPANDED_RATIO = 0.45, and return collapsedHeight and expandedHeight from the bottom-sheet branch.\n\n## Acceptance criteria\n- storyPanelPlacement(375, 812) returns collapsedHeight 56\n- storyPanelPlacement(375, 812) returns expandedHeight 365, never more than 365\n\n\n## Scope\n- In scope: game/frontend/src/layout/storyPanelPlacement.ts bottom-sheet variant and branch\n- Out of scope: The docked branch\n- Out of scope: Tests (VER-SG2-2 owns them)\n- Preserve: DOCKED_MIN_WIDTH and the kind selection from ACT-SG2-1\n\n\n## Technical constraints\n- Pure function, no DOM, store, React, Phaser or Zustand imports\n- Expanded height is computed from height only, not from a literal\n- New file: `game/frontend/src/layout/storyPanelPlacement.ts`\n\n\n## Dependencies\n- ACT-SG2-1\n- REQ-SG2-2\n\n\n## Definition of done\n- The bottom-sheet result carries collapsedHeight 56 and expandedHeight min(365, floor(height*0.45)), and VER-SG2-2 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the collapsed and expanded heights to the bottom-sheet placement.",
+      "description": "Delivers REQ-SG2-2: the bottom-sheet placement has no heights yet, so the sheet cannot size itself. Add BOTTOM_SHEET_COLLAPSED_HEIGHT = 56, BOTTOM_SHEET_MAX_EXPANDED = 365 and BOTTOM_SHEET_EXPANDED_RATIO = 0.45, and return collapsedHeight and expandedHeight from the bottom-sheet branch.",
+      "acceptance_criteria": [
+        "storyPanelPlacement(375, 812) returns collapsedHeight 56",
+        "storyPanelPlacement(375, 812) returns expandedHeight 365, never more than 365"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/layout/storyPanelPlacement.ts bottom-sheet variant and branch"
+        ],
+        "out_of_scope": [
+          "The docked branch",
+          "Tests (VER-SG2-2 owns them)"
+        ],
+        "preserve": [
+          "DOCKED_MIN_WIDTH and the kind selection from ACT-SG2-1"
+        ]
+      },
+      "technical_constraints": [
+        "Pure function, no DOM, store, React, Phaser or Zustand imports",
+        "Expanded height is computed from height only, not from a literal",
+        "New file: `game/frontend/src/layout/storyPanelPlacement.ts`"
+      ],
+      "dependencies": [
+        "ACT-SG2-1",
+        "REQ-SG2-2"
+      ],
+      "definition_of_done": [
+        "The bottom-sheet result carries collapsedHeight 56 and expandedHeight min(365, floor(height*0.45)), and VER-SG2-2 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-039.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8BKGPS675ZG0WQZ5Y2EPF4X",
+      "links": [
+        "parent:01M8BKGPS6ZDKDKWH32WES6X69",
+        "artifact:.ai-dlc/units/UNIT-039.md"
+      ],
+      "depends_on": [
+        "01M8BKGPS675ZG0WQZ5Y2EPF4X"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-039.md",
+      "artifact_id": "UNIT-039",
+      "steps": [
+        {
+          "file": "game/frontend/src/layout/storyPanelPlacement.ts",
+          "symbol": "new: BOTTOM_SHEET_COLLAPSED_HEIGHT, BOTTOM_SHEET_MAX_EXPANDED, BOTTOM_SHEET_EXPANDED_RATIO",
+          "lines": "new",
+          "action": "Export const BOTTOM_SHEET_COLLAPSED_HEIGHT = 56, export const BOTTOM_SHEET_MAX_EXPANDED = 365 and export const BOTTOM_SHEET_EXPANDED_RATIO = 0.45, placed after DOCKED_MIN_WIDTH.",
+          "code": "export const BOTTOM_SHEET_COLLAPSED_HEIGHT = 56;\nexport const BOTTOM_SHEET_MAX_EXPANDED = 365;\nexport const BOTTOM_SHEET_EXPANDED_RATIO = 0.45;",
+          "expected": "The three constants are exported and their values are 56, 365 and 0.45."
+        },
+        {
+          "file": "game/frontend/src/layout/storyPanelPlacement.ts",
+          "symbol": "StoryPanelPlacement",
+          "lines": "L1-L10",
+          "action": "Change the bottom-sheet variant from { kind: 'bottom-sheet' } to an object with kind 'bottom-sheet', collapsedHeight: number and expandedHeight: number.",
+          "code": "{ kind: 'bottom-sheet' } -> { kind: 'bottom-sheet'; collapsedHeight: number; expandedHeight: number }",
+          "expected": "The type requires both height fields on the bottom-sheet variant and leaves the docked variant as { kind: 'docked' }."
+        },
+        {
+          "file": "game/frontend/src/layout/storyPanelPlacement.ts",
+          "symbol": "storyPanelPlacement",
+          "lines": "L1-L20",
+          "action": "In the bottom-sheet branch return collapsedHeight BOTTOM_SHEET_COLLAPSED_HEIGHT and expandedHeight Math.min(BOTTOM_SHEET_MAX_EXPANDED, Math.floor(height * BOTTOM_SHEET_EXPANDED_RATIO)). Keep the docked branch unchanged and read height now.",
+          "code": "return { kind: 'bottom-sheet', collapsedHeight: BOTTOM_SHEET_COLLAPSED_HEIGHT, expandedHeight: Math.min(BOTTOM_SHEET_MAX_EXPANDED, Math.floor(height * BOTTOM_SHEET_EXPANDED_RATIO)) };",
+          "expected": "storyPanelPlacement(375, 812) returns collapsedHeight 56 and expandedHeight 365, and storyPanelPlacement(375, 400) returns expandedHeight 180."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKGPS6C0EESYVC68H8JBQE",
+      "kind": "unit",
+      "title": "Verify: storyPanelPlacement returns docked at 640 and above and bottom-sheet below",
+      "body": "Proves ACT-SG2-1 with tests written from REQ-SG2-1: the kind is docked at 640 and 1280 wide and bottom-sheet at 639 and 375 wide.\n\n## Acceptance criteria\n- storyPanelPlacement(640, 800).kind equals 'docked'\n- storyPanelPlacement(639, 800).kind equals 'bottom-sheet'\n\n\n## Scope\n- In scope: game/frontend/tests/layout/storyPanelPlacement.test.ts kind cases\n- Out of scope: Height assertions (VER-SG2-2)\n- Out of scope: Starting the app or any browser\n- Preserve: Other test files\n\n\n## Technical constraints\n- Unit tests only, pure function called directly, no DOM or store mocks needed\n\n\n## Dependencies\n- ACT-SG2-1\n\n\n## Definition of done\n- The kind tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the kind decision at the 640px threshold.",
+      "description": "Proves ACT-SG2-1 with tests written from REQ-SG2-1: the kind is docked at 640 and 1280 wide and bottom-sheet at 639 and 375 wide.",
+      "acceptance_criteria": [
+        "storyPanelPlacement(640, 800).kind equals 'docked'",
+        "storyPanelPlacement(639, 800).kind equals 'bottom-sheet'"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/layout/storyPanelPlacement.test.ts kind cases"
+        ],
+        "out_of_scope": [
+          "Height assertions (VER-SG2-2)",
+          "Starting the app or any browser"
+        ],
+        "preserve": [
+          "Other test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only, pure function called directly, no DOM or store mocks needed"
+      ],
+      "dependencies": [
+        "ACT-SG2-1"
+      ],
+      "definition_of_done": [
+        "The kind tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-040.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BKGPS6ZDKDKWH32WES6X69",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BKGPS6ZDKDKWH32WES6X69",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-040.md"
+      ],
+      "depends_on": [
+        "01M8BKGPS6ZDKDKWH32WES6X69"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-040.md",
+      "artifact_id": "UNIT-040",
+      "steps": [
+        {
+          "file": "game/frontend/tests/layout/storyPanelPlacement.test.ts",
+          "symbol": "new: describe 'storyPanelPlacement kind'",
+          "lines": "new",
+          "action": "Create the test file. Import storyPanelPlacement and DOCKED_MIN_WIDTH from the layout module. Add a describe block with four cases: (640, 800) expects kind 'docked'; (1280, 800) expects kind 'docked'; (639, 800) expects kind 'bottom-sheet'; (375, 812) expects kind 'bottom-sheet'. Also assert DOCKED_MIN_WIDTH equals 640.",
+          "code": "expect(storyPanelPlacement(640, 800).kind).toBe('docked');\nexpect(storyPanelPlacement(639, 800).kind).toBe('bottom-sheet');",
+          "command": "cd game/frontend && npx vitest run tests/layout/storyPanelPlacement.test.ts -t \"storyPanelPlacement kind\"",
+          "expected": "All four kind cases and the constant assertion pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKGPS6AMVDTNZNWVFJM5TH",
+      "kind": "unit",
+      "title": "Verify: bottom-sheet heights are 56 collapsed and at most 365 expanded at 812px",
+      "body": "Proves ACT-SG2-2 with tests written from REQ-SG2-2: at 375x812 the collapsed height is 56 and the expanded height is at most 365, and the expanded height follows min(365, floor(height*0.45)).\n\n## Acceptance criteria\n- storyPanelPlacement(375, 812) returns collapsedHeight 56\n- storyPanelPlacement(375, 812) returns expandedHeight 365 or less\n- storyPanelPlacement(375, 400) returns expandedHeight 180\n\n\n## Scope\n- In scope: game/frontend/tests/layout/storyPanelPlacement.test.ts height cases\n- Out of scope: Kind cases (VER-SG2-1)\n- Out of scope: Starting the app or any browser\n- Preserve: Kind cases already in the file\n\n\n## Technical constraints\n- Unit tests only, pure function called directly, no DOM or store mocks needed\n\n\n## Dependencies\n- ACT-SG2-2\n- VER-SG2-1\n\n\n## Definition of done\n- The height cases pass alongside the kind cases\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the collapsed and expanded heights.",
+      "description": "Proves ACT-SG2-2 with tests written from REQ-SG2-2: at 375x812 the collapsed height is 56 and the expanded height is at most 365, and the expanded height follows min(365, floor(height*0.45)).",
+      "acceptance_criteria": [
+        "storyPanelPlacement(375, 812) returns collapsedHeight 56",
+        "storyPanelPlacement(375, 812) returns expandedHeight 365 or less",
+        "storyPanelPlacement(375, 400) returns expandedHeight 180"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/layout/storyPanelPlacement.test.ts height cases"
+        ],
+        "out_of_scope": [
+          "Kind cases (VER-SG2-1)",
+          "Starting the app or any browser"
+        ],
+        "preserve": [
+          "Kind cases already in the file"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only, pure function called directly, no DOM or store mocks needed"
+      ],
+      "dependencies": [
+        "ACT-SG2-2",
+        "VER-SG2-1"
+      ],
+      "definition_of_done": [
+        "The height cases pass alongside the kind cases",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-041.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BKGPS6AVY4DF2AQ8887V8P",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BKGPS6AVY4DF2AQ8887V8P",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-041.md"
+      ],
+      "depends_on": [
+        "01M8BKGPS6AVY4DF2AQ8887V8P"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-041.md",
+      "artifact_id": "UNIT-041",
+      "steps": [
+        {
+          "file": "game/frontend/tests/layout/storyPanelPlacement.test.ts",
+          "symbol": "new: describe 'storyPanelPlacement sheet heights'",
+          "lines": "new",
+          "action": "Add a describe block. Case 1: storyPanelPlacement(375, 812) expects collapsedHeight toBe 56. Case 2: storyPanelPlacement(375, 812) expects expandedHeight toBeLessThanOrEqual 365 and toBe 365. Case 3: storyPanelPlacement(375, 400) expects expandedHeight toBe 180. Import BOTTOM_SHEET_COLLAPSED_HEIGHT and BOTTOM_SHEET_MAX_EXPANDED and assert they equal 56 and 365.",
+          "code": "const p = storyPanelPlacement(375, 812);\nif (p.kind !== 'bottom-sheet') throw new Error('expected bottom-sheet');\nexpect(p.collapsedHeight).toBe(56);\nexpect(p.expandedHeight).toBeLessThanOrEqual(365);",
+          "command": "cd game/frontend && npx vitest run tests/layout/storyPanelPlacement.test.ts -t \"storyPanelPlacement sheet heights\"",
+          "expected": "All three height cases and the constant assertions pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8BKGPS633T15371MQ9EJ30W",
+      "kind": "evidence",
+      "title": "Evidence: storyPanelPlacement returns docked and bottom-sheet kinds with 56px collapsed and at most 365px expanded at 812px",
+      "body": "Collected from the results of VER-SG2-1 and VER-SG2-2. Shows the SG-2.1 done-when: docked at 640 and above, bottom-sheet below 640, collapsed 56 and expanded at most 365 at 812px.\n\n## Acceptance criteria\n- VER-SG2-1 kind cases pass\n- VER-SG2-2 height cases pass\n\n\n## Scope\n- In scope: Collecting the test results of VER-SG2-1 and VER-SG2-2\n- Out of scope: Re-running tests or writing a report by an agent\n\n\n## Dependencies\n- VER-SG2-1\n- VER-SG2-2\n\n\n## Definition of done\n- Both verify units report passing results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Evidence that the kind and sheet height unit tests pass.",
+      "description": "Collected from the results of VER-SG2-1 and VER-SG2-2. Shows the SG-2.1 done-when: docked at 640 and above, bottom-sheet below 640, collapsed 56 and expanded at most 365 at 812px.",
+      "acceptance_criteria": [
+        "VER-SG2-1 kind cases pass",
+        "VER-SG2-2 height cases pass"
+      ],
+      "scope": {
+        "in_scope": [
+          "Collecting the test results of VER-SG2-1 and VER-SG2-2"
+        ],
+        "out_of_scope": [
+          "Re-running tests or writing a report by an agent"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-SG2-1",
+        "VER-SG2-2"
+      ],
+      "definition_of_done": [
+        "Both verify units report passing results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-014.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BKGPS6C0EESYVC68H8JBQE",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BKGPS6C0EESYVC68H8JBQE",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-014.md"
+      ],
+      "depends_on": [
+        "01M8BKGPS6C0EESYVC68H8JBQE",
+        "01M8BKGPS6AMVDTNZNWVFJM5TH"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-014.md",
+      "artifact_id": "EVD-014"
+    }
+  ],
+  "created_at": "2026-11-26T09:38:19.065255+00:00",
+  "summary": "AI · 5 NEW · 3 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
