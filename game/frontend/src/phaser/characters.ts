@@ -101,6 +101,20 @@ export function createCharacters(
   const playCharacterAnimation = (target: string, name: BoyAnimation, onComplete?: () => void): void => {
     const entry = map.get(target);
     if (!entry || !BOY_ANIMATIONS.includes(name)) return;
+    // Boy interact and idle use the sheet clips; interact returns the boy to the sheet idle loop when it completes.
+    if (entry.spec.id === 'boy' && sheetKey && (name === 'interact' || name === 'idle')) {
+      const boy = entry.sprite;
+      if (name === 'idle') {
+        boy.play({ key: `${sheetKey}-idle`, repeat: -1 });
+        return;
+      }
+      boy.play({ key: `${sheetKey}-interact`, repeat: 0 });
+      if (onComplete) boy.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => onComplete());
+      boy.once(Phaser.Animations.Events.ANIMATION_COMPLETE, (anim: Phaser.Animations.Animation) => {
+        if (anim.key === `${sheetKey}-interact`) boy.play({ key: `${sheetKey}-idle`, repeat: -1 });
+      });
+      return;
+    }
     // Walk clips share the walk asset; the requested name is the manifest animation name.
     const ref =
       name === 'walk-left' || name === 'walk-right'

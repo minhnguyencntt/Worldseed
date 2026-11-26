@@ -109,8 +109,8 @@ export class BootScene extends Phaser.Scene {
     const bounds = this.pendingTargetBounds;
     this.pendingTargetId = null;
     this.pendingTargetBounds = null;
-    if (bounds) phaserToReact.emit('objectClick', { id, bounds });
     this.characters?.play('boy', 'interact', () => this.characters?.play('boy', 'idle'));
+    if (bounds) phaserToReact.emit('objectClick', { id, bounds });
   }
 
   onStateChange(): void {
