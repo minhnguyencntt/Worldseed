@@ -1,0 +1,303 @@
+{
+  "intent_id": "01M8D3XHKQ325GAZ3BHDS8PZ8E",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D3YWTNGT9CB1GZV4WBZVS4",
+      "kind": "intent",
+      "title": "SG-3.2 · Map walk, interact and idle to animation names",
+      "body": "Context: resolveFacing (SG-3.1) already gives the boy a facing, but resolveCharacterAnimation does not yet map walking, interacting and stopped to the walk-left, walk-right, interact and idle names. Desired behaviour: the mapping in comp-game-core engine/characterAnimation covers all three states, and the tests that assert the old mapping are updated.\n\n## Acceptance criteria\n- resolveCharacterAnimation returns 'walk-left' when the boy is walking and the facing from resolveFacing is 'left'\n- resolveCharacterAnimation returns 'walk-right' when the boy is walking and the facing is 'right'\n- resolveCharacterAnimation returns 'interact' while the boy is interacting, including when a walk input is also set\n- resolveCharacterAnimation returns 'idle' when the boy is neither walking nor interacting\n- Existing tests that assert the old animation mapping are updated to the new names and pass\n\n\n## Scope\n- In scope: engine/characterAnimation resolveCharacterAnimation mapping\n- In scope: its unit tests\n- Out of scope: resolveFacing\n- Out of scope: frames and asset manifest (SG-3.4)\n- Out of scope: Phaser playback and objectClick wiring (SG-3.4 to SG-3.6)\n- Preserve: resolveFacing behaviour from SG-3.1\n- Preserve: game rules in game/src\n\n\n## Technical constraints\n- Unit tests only\n- Do not change game rules in game/src beyond what the walk needs\n- Keep the pixel-art style and palette ramps; this step does not touch art\n\n\n## Definition of done\n- All acceptance criteria covered by unit tests that pass\n- No change to resolveFacing or its callers\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "resolveCharacterAnimation returns the walk, interact and idle animation names from facing and state.",
+      "description": "Context: resolveFacing (SG-3.1) already gives the boy a facing, but resolveCharacterAnimation does not yet map walking, interacting and stopped to the walk-left, walk-right, interact and idle names. Desired behaviour: the mapping in comp-game-core engine/characterAnimation covers all three states, and the tests that assert the old mapping are updated.",
+      "acceptance_criteria": [
+        "resolveCharacterAnimation returns 'walk-left' when the boy is walking and the facing from resolveFacing is 'left'",
+        "resolveCharacterAnimation returns 'walk-right' when the boy is walking and the facing is 'right'",
+        "resolveCharacterAnimation returns 'interact' while the boy is interacting, including when a walk input is also set",
+        "resolveCharacterAnimation returns 'idle' when the boy is neither walking nor interacting",
+        "Existing tests that assert the old animation mapping are updated to the new names and pass"
+      ],
+      "scope": {
+        "in_scope": [
+          "engine/characterAnimation resolveCharacterAnimation mapping",
+          "its unit tests"
+        ],
+        "out_of_scope": [
+          "resolveFacing",
+          "frames and asset manifest (SG-3.4)",
+          "Phaser playback and objectClick wiring (SG-3.4 to SG-3.6)"
+        ],
+        "preserve": [
+          "resolveFacing behaviour from SG-3.1",
+          "game rules in game/src"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Do not change game rules in game/src beyond what the walk needs",
+        "Keep the pixel-art style and palette ramps; this step does not touch art"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All acceptance criteria covered by unit tests that pass",
+        "No change to resolveFacing or its callers",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-109.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-109.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-109.md",
+      "artifact_id": "INT-109"
+    },
+    {
+      "id": "01M8D3YWTNXQQYT27X4AS17ZP6",
+      "kind": "requirement",
+      "title": "Map walking facing, interacting and stopped to animation names",
+      "body": "Context: the animation resolver does not yet produce walk-left, walk-right, interact or idle from the walk facing and state. Desired result: resolveCharacterAnimation returns the right name for each state, with interact taking priority over walking. Why: the later Phaser step plays whatever name this function returns.\n\n## Acceptance criteria\n- Walking with facing 'left' yields 'walk-left'; walking with facing 'right' yields 'walk-right'\n- Interacting yields 'interact', and interact wins over walking\n- Stopped yields 'idle'\n- Old-mapping test expectations are replaced by the new names\n\n\n## Scope\n- In scope: resolveCharacterAnimation branches for walk, interact and idle\n- Out of scope: animation frames and manifest\n- Out of scope: playback in Phaser\n- Preserve: resolveFacing output\n\n\n## Technical constraints\n- Unit tests only\n\n\n## Definition of done\n- Act and Verify units for this requirement are done and their tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy's animation name follows his walk facing, interaction and stopped state.",
+      "description": "Context: the animation resolver does not yet produce walk-left, walk-right, interact or idle from the walk facing and state. Desired result: resolveCharacterAnimation returns the right name for each state, with interact taking priority over walking. Why: the later Phaser step plays whatever name this function returns.",
+      "acceptance_criteria": [
+        "Walking with facing 'left' yields 'walk-left'; walking with facing 'right' yields 'walk-right'",
+        "Interacting yields 'interact', and interact wins over walking",
+        "Stopped yields 'idle'",
+        "Old-mapping test expectations are replaced by the new names"
+      ],
+      "scope": {
+        "in_scope": [
+          "resolveCharacterAnimation branches for walk, interact and idle"
+        ],
+        "out_of_scope": [
+          "animation frames and manifest",
+          "playback in Phaser"
+        ],
+        "preserve": [
+          "resolveFacing output"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Act and Verify units for this requirement are done and their tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-184.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D3YWTNGT9CB1GZV4WBZVS4",
+      "matched_feature_id": "01M8C8XRAY6ZMHG6PPX86V6WJ3",
+      "links": [
+        "parent:01M8D3YWTNGT9CB1GZV4WBZVS4",
+        "trace:01M8C8XRAY6ZMHG6PPX86V6WJ3",
+        "artifact:.ai-dlc/requirements/REQ-184.md"
+      ],
+      "depends_on": [
+        "01M8D3YWTNGT9CB1GZV4WBZVS4"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-184.md",
+      "artifact_id": "REQ-184"
+    },
+    {
+      "id": "01M8D3YWTNCF38E8BPRQ0W68JP",
+      "kind": "unit",
+      "title": "Act: resolveCharacterAnimation returns walk, interact and idle names",
+      "body": "This delivers the mapping acceptance criteria. The current resolver still returns the old mapping, so the walk facing and interact state do not reach the animation name. Read game/src/engine/characterAnimation.ts before editing; resolveFacing is already there from SG-3.1.\n\n## Acceptance criteria\n- resolveCharacterAnimation returns the four names specified in the requirement\n- When the boy is walking with facing 'left' resolveCharacterAnimation returns 'walk-left', and with facing 'right' it returns 'walk-right'\n\n\n## Technical constraints\n- Do not change game rules in game/src beyond what the walk needs\n- Code path: `game/src/engine/characterAnimation.ts`\n\n\n## Definition of done\n- resolveCharacterAnimation contains the new branches\n- Only product code changed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Change resolveCharacterAnimation so it returns walk-left, walk-right, interact or idle.",
+      "description": "This delivers the mapping acceptance criteria. The current resolver still returns the old mapping, so the walk facing and interact state do not reach the animation name. Read game/src/engine/characterAnimation.ts before editing; resolveFacing is already there from SG-3.1.",
+      "acceptance_criteria": [
+        "resolveCharacterAnimation returns the four names specified in the requirement",
+        "When the boy is walking with facing 'left' resolveCharacterAnimation returns 'walk-left', and with facing 'right' it returns 'walk-right'"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Do not change game rules in game/src beyond what the walk needs",
+        "Code path: `game/src/engine/characterAnimation.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "resolveCharacterAnimation contains the new branches",
+        "Only product code changed",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-371.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D3YWTNXQQYT27X4AS17ZP6",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8D3YWTNXQQYT27X4AS17ZP6",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-371.md"
+      ],
+      "depends_on": [
+        "01M8D3YWTNXQQYT27X4AS17ZP6"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-371.md",
+      "artifact_id": "UNIT-371",
+      "steps": [
+        {
+          "file": "game/src/engine/characterAnimation.ts",
+          "symbol": "resolveCharacterAnimation",
+          "lines": "locate-by-symbol",
+          "action": "Replace the walking branch so that when the boy is walking it returns 'walk-left' if the facing is 'left' and 'walk-right' otherwise; check interacting first so it returns 'interact'; return 'idle' in all other cases. Keep the existing parameter names and the resolveFacing import.",
+          "code": "before: old walk key or old mapping -> after:\nif (interacting) return 'interact';\nif (walking) return facing === 'left' ? 'walk-left' : 'walk-right';\nreturn 'idle';",
+          "expected": "resolveCharacterAnimation returns walk-left, walk-right, interact or idle for the walk, facing and interact inputs."
+        },
+        {
+          "file": "game/src/engine/characterAnimation.ts",
+          "symbol": "resolveFacing",
+          "lines": "locate-by-symbol",
+          "action": "Do not change resolveFacing; only confirm the facing type it returns is 'left' | 'right' and that resolveCharacterAnimation accepts it.",
+          "expected": "resolveFacing is unchanged and its return type matches the facing argument of resolveCharacterAnimation."
+        }
+      ]
+    },
+    {
+      "id": "01M8D3YWTNRFCVYAWHERPB1BC7",
+      "kind": "unit",
+      "title": "Verify: resolveCharacterAnimation walk, interact and idle mapping",
+      "body": "Unit tests written from the requirement, with no mocks needed because resolveCharacterAnimation is a pure function. Locate the existing test file that holds resolveFacing and resolveCharacterAnimation tests (added in INT-108-UNIT-370); if the name differs, use that file.\n\n## Acceptance criteria\n- Tests assert walk-left, walk-right, interact and idle for their inputs\n- Old expectations are updated, not deleted\n\n\n## Technical constraints\n- Unit tests only\n\n\n## Definition of done\n- All resolveCharacterAnimation tests pass\n- No Act code changed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the four animation names from the mapping and update the old expectations.",
+      "description": "Unit tests written from the requirement, with no mocks needed because resolveCharacterAnimation is a pure function. Locate the existing test file that holds resolveFacing and resolveCharacterAnimation tests (added in INT-108-UNIT-370); if the name differs, use that file.",
+      "acceptance_criteria": [
+        "Tests assert walk-left, walk-right, interact and idle for their inputs",
+        "Old expectations are updated, not deleted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All resolveCharacterAnimation tests pass",
+        "No Act code changed",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-372.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D3YWTNCF38E8BPRQ0W68JP",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D3YWTNCF38E8BPRQ0W68JP",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-372.md"
+      ],
+      "depends_on": [
+        "01M8D3YWTNCF38E8BPRQ0W68JP"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-372.md",
+      "artifact_id": "UNIT-372",
+      "steps": [
+        {
+          "file": "game/tests/characterAnimation.test.ts",
+          "symbol": "describe resolveCharacterAnimation",
+          "lines": "locate-by-symbol",
+          "action": "Update every existing expectation that asserts the old walk key so it expects 'walk-left' for facing 'left' or 'walk-right' for facing 'right'.",
+          "code": "before: expect(resolveCharacterAnimation(walking, 'left')).toBe(<old walk key>) -> after: expect(resolveCharacterAnimation(walking, 'left')).toBe('walk-left')",
+          "command": "cd game && npx vitest run tests/characterAnimation.test.ts",
+          "expected": "Updated old-mapping tests pass."
+        },
+        {
+          "file": "game/tests/characterAnimation.test.ts",
+          "symbol": "new: it('maps walking and interacting to walk-left, walk-right, interact and idle')",
+          "lines": "new",
+          "action": "Add cases: walking with facing 'left' expects 'walk-left'; walking with facing 'right' expects 'walk-right'; interacting expects 'interact'; interacting while walking expects 'interact'; neither walking nor interacting expects 'idle'.",
+          "code": "expect(resolveCharacterAnimation({walking:true,interacting:false}, 'left')).toBe('walk-left');",
+          "command": "cd game && npx vitest run tests/characterAnimation.test.ts -t 'maps walking and interacting'",
+          "expected": "All five new assertions pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8D3YWTNETDW7JP7A5W436W2",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.2 walk, interact and idle mapping",
+      "body": "Devion gathers the result of the Verify unit's tests for the animation mapping. No agent runs this ticket.\n\n## Acceptance criteria\n- The Verify unit test results show walk-left, walk-right, interact and idle passing\n- Evidence records the Verify unit test run for resolveCharacterAnimation with its pass or fail output\n\n\n## Definition of done\n- Verify unit results recorded as evidence\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify test results proving the animation mapping.",
+      "description": "Devion gathers the result of the Verify unit's tests for the animation mapping. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "The Verify unit test results show walk-left, walk-right, interact and idle passing",
+        "Evidence records the Verify unit test run for resolveCharacterAnimation with its pass or fail output"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify unit results recorded as evidence",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-110.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D3YWTNRFCVYAWHERPB1BC7",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D3YWTNRFCVYAWHERPB1BC7",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-110.md"
+      ],
+      "depends_on": [
+        "01M8D3YWTNRFCVYAWHERPB1BC7"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-110.md",
+      "artifact_id": "EVD-110"
+    }
+  ],
+  "created_at": "2026-11-26T23:44:55.699804+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
