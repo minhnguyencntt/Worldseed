@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addItem, isInventoryFull } from '../src/systems/inventory';
+import { addItem, freeSlots, isInventoryFull, INVENTORY_CAPACITY } from '../src/systems/inventory';
 import { createInitialState } from '../src/state/gameState';
 import { validWorld, validScene } from './fixtures/valid-world';
 
@@ -10,7 +10,30 @@ function makeState(n: number) {
   };
 }
 
+const withItems = (n: number) => makeState(n);
+
+describe('INVENTORY_CAPACITY', () => {
+  it('INVENTORY_CAPACITY is 8', () => {
+    expect(INVENTORY_CAPACITY).toBe(8);
+  });
+});
+
+describe('freeSlots', () => {
+  it('freeSlots returns 8, 5, 0 and 0 for 0, 3, 8 and 10 items', () => {
+    expect([0, 3, 8, 10].map((n) => freeSlots(withItems(n)))).toEqual([8, 5, 0, 0]);
+  });
+
+  it('freeSlots equals INVENTORY_CAPACITY minus inventory.length', () => {
+    expect(freeSlots(withItems(3))).toBe(INVENTORY_CAPACITY - 3);
+  });
+});
+
 describe('isInventoryFull', () => {
+  it('isInventoryFull is true at 8 and false at 7', () => {
+    expect(isInventoryFull(withItems(8))).toBe(true);
+    expect(isInventoryFull(withItems(7))).toBe(false);
+  });
+
   it('returns true when the inventory holds exactly 8 items', () => {
     expect(isInventoryFull(makeState(8))).toBe(true);
   });
