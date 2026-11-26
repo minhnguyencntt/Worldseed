@@ -1,7 +1,6 @@
-// Idle frame 1 is frame 0 with body rows moved up by BREATH. Legs stay on their rows.
+// Idle frame 1 is frame 0 with IDLE_TORSO_HEAD_ROWS moved up by BREATH. Other rows stay.
 
-import { BREATH, boyFrame, type BoyPose } from './boy';
-import { createGrid } from './draw';
+import { BREATH, IDLE_TORSO_HEAD_ROWS, boyFrame, type BoyPose } from './boy';
 import type { Grid } from './types';
 
 // Keyed like BOY_WALK_FRAMES. idle holds sheet frame indices, not drawn grids.
@@ -13,27 +12,11 @@ export const IDLE_POSE: BoyPose = 'idle';
 // boyFrame draws legs from row 34 (fillRect y = 34). The torso outline ends on the row above.
 export const BODY_BOTTOM_ROW = 33;
 
-// createGrid has no default fill; boyFrame and every other sheet grid pass 0 for empty.
-const EMPTY = 0;
-
-function copyRow(out: Grid, destY: number, src: Grid, srcY: number): void {
-  out[destY] = src[srcY].slice();
-}
-
-function fillRowEmpty(out: Grid, y: number): void {
-  out[y].fill(EMPTY);
-}
-
+// Copies each IDLE_TORSO_HEAD_ROWS row up by BREATH. Every other row stays as in frame 0.
 export function shiftBreath(frame0: Grid): Grid {
-  const height = frame0.length;
-  const width = height === 0 ? 0 : frame0[0].length;
-  const out = createGrid(width, height, EMPTY);
-  for (let y = 0; y < height; y++) {
-    if (y <= BODY_BOTTOM_ROW - BREATH) copyRow(out, y, frame0, y + BREATH);
-    else if (y <= BODY_BOTTOM_ROW) fillRowEmpty(out, y);
-    else copyRow(out, y, frame0, y);
-  }
-  return out;
+  const frame1 = frame0.map((row) => row.slice());
+  for (const row of IDLE_TORSO_HEAD_ROWS) frame1[row - BREATH] = frame0[row].slice();
+  return frame1;
 }
 
 export function boyIdleFrames(): Grid[] {
