@@ -51,7 +51,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
   return (
     <header
       data-testid="header-bar"
-      className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full overflow-hidden gap-3 px-3 py-2"
+      className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full h-full overflow-hidden gap-3 px-3 py-2"
       style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >
       <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>

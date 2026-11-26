@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
+import { HEADER_HEIGHT } from './canvasRect';
 
 export function GameLayout({
   header,
@@ -17,13 +18,19 @@ export function GameLayout({
     return () => window.removeEventListener('resize', onResize);
   }, []);
   const placement = storyPanelPlacement(viewport.width, viewport.height);
+  // Header slot: exactly HEADER_HEIGHT tall; the header node (HeaderOverlay) fills it.
+  const headerSlot = (
+    <div data-testid="header-slot" className="relative" style={{ height: HEADER_HEIGHT, flex: '0 0 auto' }}>
+      {header}
+    </div>
+  );
 
   if (placement.kind === 'docked') {
     return (
       <div className="relative h-screen w-full overflow-hidden bg-sf-ink-1">
         <div className="flex h-full w-full flex-row">
           <div data-testid="room-slot" className="flex-1 min-h-0 min-w-0">
-            <main className="relative h-full w-full">{header}{scene}</main>
+            <main className="relative h-full w-full">{headerSlot}{scene}</main>
           </div>
           {story}
         </div>
@@ -35,7 +42,7 @@ export function GameLayout({
     <div className="relative h-screen w-full overflow-hidden bg-sf-ink-1">
       <div className="flex h-full w-full flex-col">
         <div data-testid="room-slot" className="flex-1 min-h-0 min-w-0">
-          <main className="relative h-full w-full">{header}{scene}</main>
+          <main className="relative h-full w-full">{headerSlot}{scene}</main>
         </div>
         <div className="shrink-0">{story}</div>
       </div>
