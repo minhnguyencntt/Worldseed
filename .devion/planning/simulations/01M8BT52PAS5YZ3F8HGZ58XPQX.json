@@ -1,0 +1,412 @@
+{
+  "intent_id": "01M8BT52PAS5YZ3F8HGZ58XPQX",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BT6P4J5BFWPKD0HN1C0W7V",
+      "kind": "intent",
+      "title": "SG-1.1 · Point CurrentRound at worlds/<id>/rounds",
+      "body": "Context: world.Repo.CurrentRound reads <Root>/rounds/, but round.FileStore writes <Root>/worlds/<w>/rounds/<r>/round.yaml, so GET /api/v1/worlds/{id}/round/current cannot find an open round. Desired behaviour: CurrentRound lists round.yaml files under worlds/<id>/rounds/<dir>/ and returns the one with the highest number, or ErrNotFound when that directory is missing or holds no round.yaml. Why: this is the first step of the round and suggestion flow, which needs the reader to see the writer's round.\n\n## Acceptance criteria\n- CurrentRound lists round.yaml files under <Root>/worlds/<id>/rounds/<dir>/ and returns the round with the highest number\n- CurrentRound returns ErrNotFound when <Root>/worlds/<id>/rounds/ is missing\n- CurrentRound returns ErrNotFound when <Root>/worlds/<id>/rounds/ exists but holds no round.yaml\n\n\n## Scope\n- In scope: world.Repo.CurrentRound directory lookup and not-found result\n- In scope: Unit tests for the new layout\n- Out of scope: Moving the existing world repo tests to the store layout (SG-1.2)\n- Out of scope: Shared writer and reader layout tests (SG-1.3)\n- Out of scope: Contribution acceptance (SG-1.4)\n- Out of scope: Round status endpoint changes (SG-1.5)\n- Out of scope: Route, handler and file format changes\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n- Preserve: world.Round decoding from round.yaml\n- Preserve: Highest-number selection rule\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Go tests for the backend.\n- Existing world tests that write rounds under <Root>/rounds will fail after this change until SG-1.2; no unit in this intent edits them.\n\n\n## Definition of done\n- CurrentRound reads only <Root>/worlds/<id>/rounds/<dir>/round.yaml\n- The Verify unit for this requirement passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "world.Repo.CurrentRound reads the current round from the layout round.FileStore writes, worlds/<id>/rounds/<dir>/round.yaml.",
+      "description": "Context: world.Repo.CurrentRound reads <Root>/rounds/, but round.FileStore writes <Root>/worlds/<w>/rounds/<r>/round.yaml, so GET /api/v1/worlds/{id}/round/current cannot find an open round. Desired behaviour: CurrentRound lists round.yaml files under worlds/<id>/rounds/<dir>/ and returns the one with the highest number, or ErrNotFound when that directory is missing or holds no round.yaml. Why: this is the first step of the round and suggestion flow, which needs the reader to see the writer's round.",
+      "acceptance_criteria": [
+        "CurrentRound lists round.yaml files under <Root>/worlds/<id>/rounds/<dir>/ and returns the round with the highest number",
+        "CurrentRound returns ErrNotFound when <Root>/worlds/<id>/rounds/ is missing",
+        "CurrentRound returns ErrNotFound when <Root>/worlds/<id>/rounds/ exists but holds no round.yaml"
+      ],
+      "scope": {
+        "in_scope": [
+          "world.Repo.CurrentRound directory lookup and not-found result",
+          "Unit tests for the new layout"
+        ],
+        "out_of_scope": [
+          "Moving the existing world repo tests to the store layout (SG-1.2)",
+          "Shared writer and reader layout tests (SG-1.3)",
+          "Contribution acceptance (SG-1.4)",
+          "Round status endpoint changes (SG-1.5)",
+          "Route, handler and file format changes"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format",
+          "world.Round decoding from round.yaml",
+          "Highest-number selection rule"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Go tests for the backend.",
+        "Existing world tests that write rounds under <Root>/rounds will fail after this change until SG-1.2; no unit in this intent edits them."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "CurrentRound reads only <Root>/worlds/<id>/rounds/<dir>/round.yaml",
+        "The Verify unit for this requirement passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-036.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BJ1GCND10AY1QZXT8CSSJA",
+      "links": [
+        "trace:01M8BJ1GCND10AY1QZXT8CSSJA",
+        "artifact:.ai-dlc/intent/INT-036.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-036.md",
+      "artifact_id": "INT-036"
+    },
+    {
+      "id": "01M8BT6P4JDGEWK9FD6BE61C9R",
+      "kind": "requirement",
+      "title": "REQ-SG1.1-1 · CurrentRound reads the open round from worlds/<id>/rounds and returns ErrNotFound when none exists",
+      "body": "Context: the round writer stores rounds under worlds/<w>/rounds/<r>/round.yaml, while the reader looks in <Root>/rounds/. Desired behaviour: with rounds numbered 2 and 7 under worlds/<id>/rounds/, CurrentRound returns number 7; with no worlds/<id>/rounds/ directory, or no round.yaml in it, it returns ErrNotFound. Why: GET /round/current returns 404 for a round that exists, so the reader must use the writer's path.\n\n## Acceptance criteria\n- With rounds numbered 2 and 7 under <Root>/worlds/<id>/rounds/, CurrentRound returns the round numbered 7\n- With no <Root>/worlds/<id>/rounds/ directory, CurrentRound returns ErrNotFound\n- With <Root>/worlds/<id>/rounds/ present but holding no round.yaml, CurrentRound returns ErrNotFound\n\n\n## Scope\n- In scope: CurrentRound lookup path\n- In scope: CurrentRound not-found result\n- Out of scope: Handler and route changes\n- Out of scope: Contribution intake\n- Preserve: Highest-number selection\n- Preserve: world.Round fields\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Go tests for the backend.\n\n\n## Dependencies\n- INT-SG1.1\n\n\n## Definition of done\n- Act and Verify units for this requirement are done and their tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "CurrentRound finds the highest-numbered round.yaml under worlds/<id>/rounds/ and returns ErrNotFound when the directory or any round.yaml is missing.",
+      "description": "Context: the round writer stores rounds under worlds/<w>/rounds/<r>/round.yaml, while the reader looks in <Root>/rounds/. Desired behaviour: with rounds numbered 2 and 7 under worlds/<id>/rounds/, CurrentRound returns number 7; with no worlds/<id>/rounds/ directory, or no round.yaml in it, it returns ErrNotFound. Why: GET /round/current returns 404 for a round that exists, so the reader must use the writer's path.",
+      "acceptance_criteria": [
+        "With rounds numbered 2 and 7 under <Root>/worlds/<id>/rounds/, CurrentRound returns the round numbered 7",
+        "With no <Root>/worlds/<id>/rounds/ directory, CurrentRound returns ErrNotFound",
+        "With <Root>/worlds/<id>/rounds/ present but holding no round.yaml, CurrentRound returns ErrNotFound"
+      ],
+      "scope": {
+        "in_scope": [
+          "CurrentRound lookup path",
+          "CurrentRound not-found result"
+        ],
+        "out_of_scope": [
+          "Handler and route changes",
+          "Contribution intake"
+        ],
+        "preserve": [
+          "Highest-number selection",
+          "world.Round fields"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Go tests for the backend."
+      ],
+      "dependencies": [
+        "INT-SG1.1"
+      ],
+      "definition_of_done": [
+        "Act and Verify units for this requirement are done and their tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-061.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BT6P4J5BFWPKD0HN1C0W7V",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8BT6P4J5BFWPKD0HN1C0W7V",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-061.md"
+      ],
+      "depends_on": [
+        "01M8BT6P4J5BFWPKD0HN1C0W7V"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-061.md",
+      "artifact_id": "REQ-061"
+    },
+    {
+      "id": "01M8BT6P4JD96CXTQ1A48JYAKW",
+      "kind": "unit",
+      "title": "Act: CurrentRound reads round.yaml from worlds/<id>/rounds and returns ErrNotFound when none exists",
+      "body": "Delivers REQ-SG1.1-1. Today CurrentRound lists <Root>/rounds/, which the round store never writes to, so it finds no round and the endpoint returns 404. This unit changes the directory it lists to the writer's layout and makes a missing directory or missing round.yaml return ErrNotFound. Selection of the highest number stays as it is.\n\n## Acceptance criteria\n- CurrentRound lists <Root>/worlds/<worldID>/rounds/<dir>/round.yaml and no longer reads <Root>/rounds/\n- CurrentRound returns ErrNotFound when the worlds/<worldID>/rounds directory is missing or holds no round.yaml\n\n\n## Scope\n- In scope: backend/internal/world/world.go: world.Repo.CurrentRound\n- Out of scope: Existing world tests\n- Out of scope: Handler, route and contribution code\n- Preserve: /api/v1 routes\n- Preserve: Contribution file format\n- Preserve: world.Round decoding\n- Preserve: Highest-number selection\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Go tests for the backend.\n- Use the same worldID path-segment check (safepath.Segment) that world.Repo.Get uses.\n- Do not edit existing world tests; SG-1.2 owns them.\n- Code path: `backend/internal/world/world.go`\n\n\n## Dependencies\n- REQ-SG1.1-1\n\n\n## Definition of done\n- CurrentRound reads only <Root>/worlds/<worldID>/rounds/<dir>/round.yaml\n- A missing directory or missing round.yaml returns ErrNotFound\n- Only the file listed in code_paths changes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Change world.Repo.CurrentRound to list round.yaml under <Root>/worlds/<worldID>/rounds/<dir>/ and return ErrNotFound when none is found.",
+      "description": "Delivers REQ-SG1.1-1. Today CurrentRound lists <Root>/rounds/, which the round store never writes to, so it finds no round and the endpoint returns 404. This unit changes the directory it lists to the writer's layout and makes a missing directory or missing round.yaml return ErrNotFound. Selection of the highest number stays as it is.",
+      "acceptance_criteria": [
+        "CurrentRound lists <Root>/worlds/<worldID>/rounds/<dir>/round.yaml and no longer reads <Root>/rounds/",
+        "CurrentRound returns ErrNotFound when the worlds/<worldID>/rounds directory is missing or holds no round.yaml"
+      ],
+      "scope": {
+        "in_scope": [
+          "backend/internal/world/world.go: world.Repo.CurrentRound"
+        ],
+        "out_of_scope": [
+          "Existing world tests",
+          "Handler, route and contribution code"
+        ],
+        "preserve": [
+          "/api/v1 routes",
+          "Contribution file format",
+          "world.Round decoding",
+          "Highest-number selection"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Go tests for the backend.",
+        "Use the same worldID path-segment check (safepath.Segment) that world.Repo.Get uses.",
+        "Do not edit existing world tests; SG-1.2 owns them.",
+        "Code path: `backend/internal/world/world.go`"
+      ],
+      "dependencies": [
+        "REQ-SG1.1-1"
+      ],
+      "definition_of_done": [
+        "CurrentRound reads only <Root>/worlds/<worldID>/rounds/<dir>/round.yaml",
+        "A missing directory or missing round.yaml returns ErrNotFound",
+        "Only the file listed in code_paths changes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-125.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BT6P4JDGEWK9FD6BE61C9R",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8BT6P4JDGEWK9FD6BE61C9R",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-125.md"
+      ],
+      "depends_on": [
+        "01M8BT6P4JDGEWK9FD6BE61C9R"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-125.md",
+      "artifact_id": "UNIT-125",
+      "steps": [
+        {
+          "file": "backend/internal/world/world.go",
+          "symbol": "world.Repo.CurrentRound",
+          "lines": "locate symbol world.Repo.CurrentRound",
+          "action": "Replace the rounds directory expression that is built from r.Root and the literal \"rounds\" with filepath.Join(r.Root, \"worlds\", worldID, \"rounds\"). Run safepath.Segment(worldID) before building the path, and return its error the same way world.Repo.Get does. Keep the loop that picks the round with the highest number as it is.",
+          "code": "filepath.Join(r.Root, \"rounds\") -> filepath.Join(r.Root, \"worlds\", worldID, \"rounds\")",
+          "expected": "CurrentRound builds its directory from the worldID argument, and no code path reads <Root>/rounds/."
+        },
+        {
+          "file": "backend/internal/world/world.go",
+          "symbol": "world.Repo.CurrentRound",
+          "lines": "locate symbol world.Repo.CurrentRound",
+          "action": "When the rounds directory does not exist, or the walk finds no round.yaml, return the package sentinel ErrNotFound (wrapped with %w if the function already wraps errors). Any other filesystem or YAML error is returned as it is.",
+          "code": "if errors.Is(err, fs.ErrNotExist) || no round.yaml found -> return Round{}, ErrNotFound",
+          "expected": "A missing worlds/<id>/rounds directory, or one with no round.yaml, makes CurrentRound return an error for which errors.Is(err, ErrNotFound) is true."
+        }
+      ]
+    },
+    {
+      "id": "01M8BT6P4JHCH1KYCD8A97W8SF",
+      "kind": "unit",
+      "title": "Verify: CurrentRound returns the highest-numbered round under worlds/<id>/rounds",
+      "body": "Proves ACT-SG1.1-1 for the first acceptance criterion. The test writes two round.yaml files into a temp dir and checks which one CurrentRound returns. No real filesystem outside t.TempDir() is used.\n\n## Acceptance criteria\n- With rounds numbered 2 and 7 under <Root>/worlds/<id>/rounds/, CurrentRound returns the round numbered 7\n- CurrentRound does not read the round written only under <Root>/rounds/\n\n\n## Scope\n- In scope: backend/internal/world/world_currentround_test.go\n- Out of scope: Existing world tests\n- Out of scope: Real server, network, or git\n- Preserve: Existing test files\n\n\n## Technical constraints\n- Unit tests only: Go tests for the backend.\n- Use t.TempDir() for Repo.Root; do not touch the real repo.\n- Do not edit existing world tests.\n- New file: `backend/internal/world/world_currentround_test.go`\n\n\n## Dependencies\n- ACT-SG1.1-1\n\n\n## Definition of done\n- TestCurrentRoundWorldsLayout passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that CurrentRound reads round.yaml from the store layout and returns number 7 over number 2.",
+      "description": "Proves ACT-SG1.1-1 for the first acceptance criterion. The test writes two round.yaml files into a temp dir and checks which one CurrentRound returns. No real filesystem outside t.TempDir() is used.",
+      "acceptance_criteria": [
+        "With rounds numbered 2 and 7 under <Root>/worlds/<id>/rounds/, CurrentRound returns the round numbered 7",
+        "CurrentRound does not read the round written only under <Root>/rounds/"
+      ],
+      "scope": {
+        "in_scope": [
+          "backend/internal/world/world_currentround_test.go"
+        ],
+        "out_of_scope": [
+          "Existing world tests",
+          "Real server, network, or git"
+        ],
+        "preserve": [
+          "Existing test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Go tests for the backend.",
+        "Use t.TempDir() for Repo.Root; do not touch the real repo.",
+        "Do not edit existing world tests.",
+        "New file: `backend/internal/world/world_currentround_test.go`"
+      ],
+      "dependencies": [
+        "ACT-SG1.1-1"
+      ],
+      "definition_of_done": [
+        "TestCurrentRoundWorldsLayout passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-126.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BT6P4JD96CXTQ1A48JYAKW",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BT6P4JD96CXTQ1A48JYAKW",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-126.md"
+      ],
+      "depends_on": [
+        "01M8BT6P4JD96CXTQ1A48JYAKW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-126.md",
+      "artifact_id": "UNIT-126",
+      "steps": [
+        {
+          "file": "backend/internal/world/world_currentround_test.go",
+          "symbol": "new: TestCurrentRoundWorldsLayout",
+          "lines": "new",
+          "action": "Create the test file in package world. In a t.Run subtest, set root := t.TempDir() and repo := Repo{Root: root}. Write root/worlds/the-boys-room/rounds/ROUND-0000002/round.yaml with id ROUND-0000002, world the-boys-room, number 2, status OPEN and write root/worlds/the-boys-room/rounds/ROUND-0000007/round.yaml with id ROUND-0000007, number 7, status OPEN. Call repo.CurrentRound(\"the-boys-room\").",
+          "code": "round.yaml fields: id, world, number, status, starts_at, ends_at, base_release",
+          "command": "cd backend && go test ./internal/world -run '^TestCurrentRoundWorldsLayout$' -count=1 -v",
+          "expected": "The returned round has Number 7 and ID ROUND-0000007, and the test passes."
+        },
+        {
+          "file": "backend/internal/world/world_currentround_test.go",
+          "symbol": "new: TestCurrentRoundWorldsLayout",
+          "lines": "new",
+          "action": "In a second t.Run subtest, write a round.yaml only under root/rounds/ROUND-0000001/round.yaml (the old layout) and no worlds/ directory. Call repo.CurrentRound(\"the-boys-room\") and assert errors.Is(err, ErrNotFound).",
+          "command": "cd backend && go test ./internal/world -run '^TestCurrentRoundWorldsLayout$' -count=1 -v",
+          "expected": "CurrentRound returns ErrNotFound and the old root/rounds path is not read."
+        }
+      ]
+    },
+    {
+      "id": "01M8BT6P4JY4REVDCENCRA0VHD",
+      "kind": "unit",
+      "title": "Verify: CurrentRound returns ErrNotFound for a missing rounds directory or missing round.yaml",
+      "body": "Proves ACT-SG1.1-1 for the not-found acceptance criteria. Both cases use a temp dir and assert errors.Is against ErrNotFound.\n\n## Acceptance criteria\n- With no <Root>/worlds/<id>/rounds/ directory, CurrentRound returns ErrNotFound\n- With <Root>/worlds/<id>/rounds/ present but holding no round.yaml, CurrentRound returns ErrNotFound\n\n\n## Scope\n- In scope: backend/internal/world/world_currentround_test.go\n- Out of scope: Existing world tests\n- Out of scope: Handler tests\n- Preserve: Existing test files\n\n\n## Technical constraints\n- Unit tests only: Go tests for the backend.\n- Use t.TempDir() for Repo.Root.\n- Do not edit existing world tests.\n- New file: `backend/internal/world/world_currentround_test.go`\n\n\n## Dependencies\n- ACT-SG1.1-1\n\n\n## Definition of done\n- TestCurrentRoundNotFound passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests that CurrentRound returns ErrNotFound when worlds/<id>/rounds is missing or holds no round.yaml.",
+      "description": "Proves ACT-SG1.1-1 for the not-found acceptance criteria. Both cases use a temp dir and assert errors.Is against ErrNotFound.",
+      "acceptance_criteria": [
+        "With no <Root>/worlds/<id>/rounds/ directory, CurrentRound returns ErrNotFound",
+        "With <Root>/worlds/<id>/rounds/ present but holding no round.yaml, CurrentRound returns ErrNotFound"
+      ],
+      "scope": {
+        "in_scope": [
+          "backend/internal/world/world_currentround_test.go"
+        ],
+        "out_of_scope": [
+          "Existing world tests",
+          "Handler tests"
+        ],
+        "preserve": [
+          "Existing test files"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Go tests for the backend.",
+        "Use t.TempDir() for Repo.Root.",
+        "Do not edit existing world tests.",
+        "New file: `backend/internal/world/world_currentround_test.go`"
+      ],
+      "dependencies": [
+        "ACT-SG1.1-1"
+      ],
+      "definition_of_done": [
+        "TestCurrentRoundNotFound passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-127.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BT6P4JD96CXTQ1A48JYAKW",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8BT6P4JD96CXTQ1A48JYAKW",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-127.md"
+      ],
+      "depends_on": [
+        "01M8BT6P4JD96CXTQ1A48JYAKW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-127.md",
+      "artifact_id": "UNIT-127",
+      "steps": [
+        {
+          "file": "backend/internal/world/world_currentround_test.go",
+          "symbol": "new: TestCurrentRoundNotFound",
+          "lines": "new",
+          "action": "Create the test in package world with two t.Run subtests. Subtest one uses an empty t.TempDir() root with no worlds/ directory and calls Repo{Root: root}.CurrentRound(\"the-boys-room\"). Subtest two creates root/worlds/the-boys-room/rounds/ as an empty directory and makes the same call. Assert errors.Is(err, ErrNotFound) in both.",
+          "command": "cd backend && go test ./internal/world -run '^TestCurrentRoundNotFound$' -count=1 -v",
+          "expected": "Both subtests return ErrNotFound and the test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8BT6P4JWW7DEZC57KDYMBGH",
+      "kind": "evidence",
+      "title": "Evidence: CurrentRound reads worlds/<id>/rounds and returns ErrNotFound when none exists",
+      "body": "Collects the results of VER-SG1.1-1 and VER-SG1.1-2 for REQ-SG1.1-1. Devion gathers the output from the Verify units; no agent runs it.\n\n## Acceptance criteria\n- Tests show CurrentRound returns number 7 for rounds 2 and 7 under worlds/<id>/rounds/\n- Tests show CurrentRound returns ErrNotFound for a missing rounds directory and for a rounds directory with no round.yaml\n\n\n## Scope\n- In scope: Results of VER-SG1.1-1 and VER-SG1.1-2\n- Out of scope: Running any test\n\n\n## Dependencies\n- VER-SG1.1-1\n- VER-SG1.1-2\n\n\n## Definition of done\n- Test results for both Verify units are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Test results showing CurrentRound reads the store layout, returns the highest-numbered round and returns ErrNotFound when no round exists.",
+      "description": "Collects the results of VER-SG1.1-1 and VER-SG1.1-2 for REQ-SG1.1-1. Devion gathers the output from the Verify units; no agent runs it.",
+      "acceptance_criteria": [
+        "Tests show CurrentRound returns number 7 for rounds 2 and 7 under worlds/<id>/rounds/",
+        "Tests show CurrentRound returns ErrNotFound for a missing rounds directory and for a rounds directory with no round.yaml"
+      ],
+      "scope": {
+        "in_scope": [
+          "Results of VER-SG1.1-1 and VER-SG1.1-2"
+        ],
+        "out_of_scope": [
+          "Running any test"
+        ],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-SG1.1-1",
+        "VER-SG1.1-2"
+      ],
+      "definition_of_done": [
+        "Test results for both Verify units are attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-037.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BT6P4JHCH1KYCD8A97W8SF",
+      "matched_feature_id": "01M8BK60V0W5ZM7C4RDNQHW1KG",
+      "links": [
+        "parent:01M8BT6P4JHCH1KYCD8A97W8SF",
+        "trace:01M8BK60V0W5ZM7C4RDNQHW1KG",
+        "artifact:.ai-dlc/evidence/EVD-037.md"
+      ],
+      "depends_on": [
+        "01M8BT6P4JHCH1KYCD8A97W8SF",
+        "01M8BT6P4JY4REVDCENCRA0VHD"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-037.md",
+      "artifact_id": "EVD-037"
+    }
+  ],
+  "created_at": "2026-11-26T11:35:10.779381+00:00",
+  "summary": "AI · 0 NEW · 6 UPDATE · 0 UNCHANGED · 6/6 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
