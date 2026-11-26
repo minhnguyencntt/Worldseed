@@ -1,0 +1,445 @@
+{
+  "intent_id": "01M8CNFBWT4B75ZQYGNVAQT7EW",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8CNJ46W55JCXWT6B25X36XT",
+      "kind": "intent",
+      "title": "SG-2.3 Register boy animations and loop idle in the scene",
+      "body": "The boy sheet entry lists walk-left, walk-right, idle and interact. The phaser scene must register them from that entry and loop idle on the boy sheet key so the boy is visibly alive. No game rule in game/src changes.\n\n## Acceptance criteria\n- createCharacters registers boy animations walk-left, walk-right, idle and interact from the boy sheet entry's animations, not from hard-coded frames.\n- After preload the boy plays the idle animation with repeat -1 on the boy sheet key.\n- Existing tests that assert the old boy sprite setup are updated and pass.\n\n\n## Definition of done\n- All three acceptance criteria are verified by unit tests that pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy sprite registers its four manifest animations and loops idle after preload.",
+      "description": "The boy sheet entry lists walk-left, walk-right, idle and interact. The phaser scene must register them from that entry and loop idle on the boy sheet key so the boy is visibly alive. No game rule in game/src changes.",
+      "acceptance_criteria": [
+        "createCharacters registers boy animations walk-left, walk-right, idle and interact from the boy sheet entry's animations, not from hard-coded frames.",
+        "After preload the boy plays the idle animation with repeat -1 on the boy sheet key.",
+        "Existing tests that assert the old boy sprite setup are updated and pass."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three acceptance criteria are verified by unit tests that pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-093.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CKTPCZ4M8A729D04X37WXD",
+      "links": [
+        "trace:01M8CKTPCZ4M8A729D04X37WXD",
+        "artifact:.ai-dlc/intent/INT-093.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-093.md",
+      "artifact_id": "INT-093"
+    },
+    {
+      "id": "01M8CNJ46WN0PRMC9FV6DX6BRW",
+      "kind": "requirement",
+      "title": "Req: boy animations come from the sheet entry",
+      "body": "The scene must build the four boy animations from the manifest entry so the frames shown are the ones generateArt wrote. Today the boy setup does not read these animations from the manifest.\n\n## Acceptance criteria\n- Given the boy sheet entry lists four animations, when createCharacters runs, then the scene registers the keys sheetKey/walk-left, sheetKey/walk-right, sheetKey/idle and sheetKey/interact.\n- Each registered animation uses the frame list that the manifest entry gives for it.\n- A listed animation missing from the entry makes createCharacters throw an error that names its id.\n\n\n## Technical constraints\n- Frames come from the manifest entry, never from hand-written frame numbers.\n- Keep the existing scene layout and pixel-art rendering.\n\n\n## Definition of done\n- Unit tests prove the four keys and their frames, and the missing-id error, and they pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The scene registers walk-left, walk-right, idle and interact from the boy sheet entry.",
+      "description": "The scene must build the four boy animations from the manifest entry so the frames shown are the ones generateArt wrote. Today the boy setup does not read these animations from the manifest.",
+      "acceptance_criteria": [
+        "Given the boy sheet entry lists four animations, when createCharacters runs, then the scene registers the keys sheetKey/walk-left, sheetKey/walk-right, sheetKey/idle and sheetKey/interact.",
+        "Each registered animation uses the frame list that the manifest entry gives for it.",
+        "A listed animation missing from the entry makes createCharacters throw an error that names its id."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Frames come from the manifest entry, never from hand-written frame numbers.",
+        "Keep the existing scene layout and pixel-art rendering."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests prove the four keys and their frames, and the missing-id error, and they pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-158.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CNJ46W55JCXWT6B25X36XT",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8CNJ46W55JCXWT6B25X36XT",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-158.md"
+      ],
+      "depends_on": [
+        "01M8CNJ46W55JCXWT6B25X36XT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-158.md",
+      "artifact_id": "REQ-158"
+    },
+    {
+      "id": "01M8CNJ46W75WHDSXE5VP47YCX",
+      "kind": "requirement",
+      "title": "Req: boy plays idle on a loop after preload",
+      "body": "Once the boy is created after preload, the scene must start the idle animation on a loop. The walk and interact clips stay non-looping until their own steps change them.\n\n## Acceptance criteria\n- Given preload has finished, when the boy sprite is created, then it plays the key sheetKey/idle.\n- The idle animation is created with repeat -1.\n- The walk-left, walk-right and interact animations are created with repeat 0.\n\n\n## Definition of done\n- Unit tests prove the idle play call and the repeat values, and they pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "After preload the boy sprite plays sheetKey/idle with repeat -1.",
+      "description": "Once the boy is created after preload, the scene must start the idle animation on a loop. The walk and interact clips stay non-looping until their own steps change them.",
+      "acceptance_criteria": [
+        "Given preload has finished, when the boy sprite is created, then it plays the key sheetKey/idle.",
+        "The idle animation is created with repeat -1.",
+        "The walk-left, walk-right and interact animations are created with repeat 0."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests prove the idle play call and the repeat values, and they pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-159.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8CNJ46W55JCXWT6B25X36XT",
+      "matched_feature_id": "01M8C8XRAY6ZMHG6PPX86V6WJ3",
+      "links": [
+        "parent:01M8CNJ46W55JCXWT6B25X36XT",
+        "trace:01M8C8XRAY6ZMHG6PPX86V6WJ3",
+        "artifact:.ai-dlc/requirements/REQ-159.md"
+      ],
+      "depends_on": [
+        "01M8CNJ46W55JCXWT6B25X36XT"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-159.md",
+      "artifact_id": "REQ-159"
+    },
+    {
+      "id": "01M8CNJ46W1J6RAGTP0HJX5KFW",
+      "kind": "unit",
+      "title": "Act: register boy animations from the sheet entry in characters.ts",
+      "body": "Delivers REQ-1: the scene does not yet create these four animation keys from the manifest entry. Only createCharacters changes; sheetKey is the boy texture key, the manifest id character:boy.\n\n## Acceptance criteria\n- createCharacters creates sheetKey/walk-left, sheetKey/walk-right, sheetKey/idle and sheetKey/interact from the entry.\n- A missing animation id in the manifest entry makes createCharacters throw an Error that names that id.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- createCharacters registers the four keys from the entry and throws on a missing id.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "createCharacters registers the four boy clips from the manifest entry.",
+      "description": "Delivers REQ-1: the scene does not yet create these four animation keys from the manifest entry. Only createCharacters changes; sheetKey is the boy texture key, the manifest id character:boy.",
+      "acceptance_criteria": [
+        "createCharacters creates sheetKey/walk-left, sheetKey/walk-right, sheetKey/idle and sheetKey/interact from the entry.",
+        "A missing animation id in the manifest entry makes createCharacters throw an Error that names that id."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "createCharacters registers the four keys from the entry and throws on a missing id.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-319.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CNJ46WN0PRMC9FV6DX6BRW",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8CNJ46WN0PRMC9FV6DX6BRW",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-319.md"
+      ],
+      "depends_on": [
+        "01M8CNJ46WN0PRMC9FV6DX6BRW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-319.md",
+      "artifact_id": "UNIT-319",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "the function body where the boy sprite is set up today",
+          "action": "Replace the hard-coded boy animation setup with a loop over the ids walk-left, walk-right, idle and interact. For each id read clip = entry.animations[id]; if clip is undefined throw an Error naming the id; frames = Array.isArray(clip) ? clip : clip.frames; then call scene.anims.create with key sheetKey + '/' + id, frames scene.anims.generateFrameNumbers(sheetKey, { frames }), frameRate 6 and repeat 0.",
+          "code": "for (const animId of ['walk-left', 'walk-right', 'idle', 'interact']) {\n  const clip = entry.animations[animId]\n  if (!clip) throw new Error(`boy animation ${animId} missing from manifest`)\n  const frames = Array.isArray(clip) ? clip : clip.frames\n  scene.anims.create({ key: `${sheetKey}/${animId}`, frames: scene.anims.generateFrameNumbers(sheetKey, { frames }), frameRate: 6, repeat: 0 })\n}",
+          "expected": "For an entry listing the four ids, anims.create is called four times with the exact keys and the manifest frames; a missing id throws naming it."
+        }
+      ]
+    },
+    {
+      "id": "01M8CNJ46W94XE5F6SP7RE6FP7",
+      "kind": "unit",
+      "title": "Act: loop idle and play it on the boy sprite",
+      "body": "Delivers REQ-2: the registered idle clip does not loop and is not played on the boy sprite yet. This step builds on ACT-1 in the same file.\n\n## Acceptance criteria\n- The idle clip is created with repeat -1 and the boy sprite plays sheetKey/idle after creation.\n- The walk-left, walk-right and interact clips keep repeat 0 after the change.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- createCharacters makes idle loop and plays it on the boy sprite.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "After preload the boy sprite plays the idle clip with repeat -1.",
+      "description": "Delivers REQ-2: the registered idle clip does not loop and is not played on the boy sprite yet. This step builds on ACT-1 in the same file.",
+      "acceptance_criteria": [
+        "The idle clip is created with repeat -1 and the boy sprite plays sheetKey/idle after creation.",
+        "The walk-left, walk-right and interact clips keep repeat 0 after the change."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "createCharacters makes idle loop and plays it on the boy sprite.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-320.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8CNJ46W75WHDSXE5VP47YCX",
+      "matched_feature_id": "01M8CBPP0QVEWKZ5YDZYY4PEJH",
+      "links": [
+        "parent:01M8CNJ46W75WHDSXE5VP47YCX",
+        "trace:01M8CBPP0QVEWKZ5YDZYY4PEJH",
+        "artifact:.ai-dlc/units/UNIT-320.md"
+      ],
+      "depends_on": [
+        "01M8CNJ46W75WHDSXE5VP47YCX"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-320.md",
+      "artifact_id": "UNIT-320",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "the anims.create loop added by ACT-1",
+          "action": "Change the repeat value in that loop to -1 for animId idle and 0 for the others.",
+          "code": "repeat: animId === 'idle' ? -1 : 0",
+          "expected": "The idle clip is created with repeat -1; the other three clips keep repeat 0."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "the boy sprite creation, after the animation loop",
+          "action": "After the boy sprite is created, call sprite.play with the idle key sheetKey + '/idle'.",
+          "code": "sprite.play(`${sheetKey}/idle`)",
+          "expected": "The boy sprite starts the idle clip as soon as it is created after preload."
+        }
+      ]
+    },
+    {
+      "id": "01M8CNJ46W2JCSDW49GR9QKT7G",
+      "kind": "unit",
+      "title": "Verify: boy animations are registered from the entry",
+      "body": "Proves ACT-1 with TDD unit tests on a fake Phaser scene. The fixture is the character:boy entry that generateArt writes, so the test follows the real contract.\n\n## Acceptance criteria\n- A test asserts the four keys and frames from the fixture entry.\n- A test asserts that a missing id throws.\n\n\n## Definition of done\n- The tests in game/frontend/tests/phaserBoyAnimations.test.ts pass against the boy fixture entry.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove createCharacters registers the four clips from the fixture entry.",
+      "description": "Proves ACT-1 with TDD unit tests on a fake Phaser scene. The fixture is the character:boy entry that generateArt writes, so the test follows the real contract.",
+      "acceptance_criteria": [
+        "A test asserts the four keys and frames from the fixture entry.",
+        "A test asserts that a missing id throws."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The tests in game/frontend/tests/phaserBoyAnimations.test.ts pass against the boy fixture entry.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-321.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CNJ46W1J6RAGTP0HJX5KFW",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CNJ46W1J6RAGTP0HJX5KFW",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-321.md"
+      ],
+      "depends_on": [
+        "01M8CNJ46W1J6RAGTP0HJX5KFW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-321.md",
+      "artifact_id": "UNIT-321",
+      "steps": [
+        {
+          "file": "game/frontend/tests/fixtures/boy-sheet-entry.json",
+          "symbol": "new: boy sheet entry fixture",
+          "lines": "new",
+          "action": "Create the fixture as a copy of the character:boy entry from game/public/assets/manifest.json, the output of generateArt that the scene reads. Copy the animations object as it is and do not write frame numbers by hand.",
+          "command": "cd game/frontend && node -e \"JSON.parse(require('fs').readFileSync('tests/fixtures/boy-sheet-entry.json','utf8'))\"",
+          "expected": "The fixture file parses as JSON and has the id character:boy with an animations object."
+        },
+        {
+          "file": "game/frontend/tests/phaserBoyAnimations.test.ts",
+          "symbol": "new: test registers walk-left, walk-right, idle and interact from the boy entry",
+          "lines": "new",
+          "action": "Build a fake scene with anims.create as vi.fn() and anims.generateFrameNumbers as vi.fn((key, cfg) => cfg.frames), and a fake add.sprite that returns an object with play as vi.fn(). Import the fixture entry, call createCharacters with the fake scene and the entry following its existing signature, and assert anims.create was called four times with keys character:boy/walk-left, character:boy/walk-right, character:boy/idle and character:boy/interact, each with the fixture's frame list.",
+          "command": "cd game/frontend && npx vitest run tests/phaserBoyAnimations.test.ts",
+          "expected": "The test passes: four keys with the exact frame lists from the fixture."
+        },
+        {
+          "file": "game/frontend/tests/phaserBoyAnimations.test.ts",
+          "symbol": "new: test throws when a listed animation is missing",
+          "lines": "new",
+          "action": "Copy the fixture entry, delete its idle key from the animations object, call createCharacters with the fake scene, and assert it throws an error whose message contains idle.",
+          "command": "cd game/frontend && npx vitest run tests/phaserBoyAnimations.test.ts -t missing",
+          "expected": "The test passes: the throw names the missing id."
+        }
+      ]
+    },
+    {
+      "id": "01M8CNJ46WDE94CGGWXR38M4X3",
+      "kind": "unit",
+      "title": "Verify: boy idle loops after preload and old setup tests pass",
+      "body": "Proves ACT-2 with TDD unit tests that reuse the fixture from VER-1. It also updates existing tests that assert the old boy sprite setup, keeping their intent.\n\n## Acceptance criteria\n- A test asserts that idle is created with repeat -1 and played on the boy sprite.\n- A test asserts the other three boy clips use repeat 0.\n- Existing tests about the old boy setup pass with the new keys.\n\n\n## Definition of done\n- The tests in game/frontend/tests/phaserBoyIdle.test.ts and the updated existing boy tests pass with the new keys and repeat values.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove idle loops with repeat -1 and the existing boy tests are updated.",
+      "description": "Proves ACT-2 with TDD unit tests that reuse the fixture from VER-1. It also updates existing tests that assert the old boy sprite setup, keeping their intent.",
+      "acceptance_criteria": [
+        "A test asserts that idle is created with repeat -1 and played on the boy sprite.",
+        "A test asserts the other three boy clips use repeat 0.",
+        "Existing tests about the old boy setup pass with the new keys."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The tests in game/frontend/tests/phaserBoyIdle.test.ts and the updated existing boy tests pass with the new keys and repeat values.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-322.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CNJ46W94XE5F6SP7RE6FP7",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8CNJ46W94XE5F6SP7RE6FP7",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-322.md"
+      ],
+      "depends_on": [
+        "01M8CNJ46W94XE5F6SP7RE6FP7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-322.md",
+      "artifact_id": "UNIT-322",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserBoyIdle.test.ts",
+          "symbol": "new: test loops idle with repeat -1 after preload",
+          "lines": "new",
+          "action": "Reuse the fixture entry and a fake scene as in VER-1. Call createCharacters, then assert anims.create received key character:boy/idle with repeat -1 and that sprite.play was called with character:boy/idle.",
+          "command": "cd game/frontend && npx vitest run tests/phaserBoyIdle.test.ts",
+          "expected": "The test passes: idle is created with repeat -1 and played on the boy sprite."
+        },
+        {
+          "file": "game/frontend/tests/phaserBoyIdle.test.ts",
+          "symbol": "new: test other boy clips do not loop",
+          "lines": "new",
+          "action": "With the same setup, assert that the create calls for character:boy/walk-left, character:boy/walk-right and character:boy/interact each have repeat 0.",
+          "command": "cd game/frontend && npx vitest run tests/phaserBoyIdle.test.ts -t repeat",
+          "expected": "The test passes: the three clips have repeat 0."
+        },
+        {
+          "file": "game/frontend/tests/",
+          "symbol": "existing tests that assert the old boy sprite setup (find them with a search for the boy sprite setup in game/frontend/tests/*.test.ts)",
+          "lines": "the existing assertions on the boy sprite",
+          "action": "Update each existing assertion about the old boy sprite setup to the new keys sheetKey + '/' + animId and the new repeat values, keeping what it checks. Do not delete any test.",
+          "command": "cd game/frontend && npx vitest run -t boy",
+          "expected": "Those tests assert the new setup and pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8CNJ46WKBPVCR96HCDV09FG",
+      "kind": "evidence",
+      "title": "Evidence: SG-2.3 boy animations registered and idle loops",
+      "body": "Devion collects the results of the VERIFY units VER-1 and VER-2. It shows that the four clips come from the manifest entry, that idle loops with repeat -1 after preload, and that the updated old-setup tests pass.\n\n## Acceptance criteria\n- The VER-1 results show the four keys and frames from the fixture entry.\n- The VER-2 results show idle created with repeat -1 and played on the boy sprite, and the updated boy tests pass.\n\n\n## Definition of done\n- Test results for VER-1 and VER-2 are attached to this evidence.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the unit test results that show the boy clips and the idle loop.",
+      "description": "Devion collects the results of the VERIFY units VER-1 and VER-2. It shows that the four clips come from the manifest entry, that idle loops with repeat -1 after preload, and that the updated old-setup tests pass.",
+      "acceptance_criteria": [
+        "The VER-1 results show the four keys and frames from the fixture entry.",
+        "The VER-2 results show idle created with repeat -1 and played on the boy sprite, and the updated boy tests pass."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results for VER-1 and VER-2 are attached to this evidence.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-094.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8CNJ46W2JCSDW49GR9QKT7G",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8CNJ46W2JCSDW49GR9QKT7G",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-094.md"
+      ],
+      "depends_on": [
+        "01M8CNJ46W2JCSDW49GR9QKT7G",
+        "01M8CNJ46WDE94CGGWXR38M4X3"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-094.md",
+      "artifact_id": "EVD-094"
+    }
+  ],
+  "created_at": "2026-11-26T19:33:17.240001+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
