@@ -1,40 +1,61 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { listMine } from '../src/api/client';
+import { listMine, submitContribution } from '../src/api/client';
 import { ContributionSheet } from '../src/components/ContributionSheet';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { COLOR_TOKENS } from '../src/lib/tokens';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, waitFor } from '@testing-library/react';
 import { useUiStore } from '../src/store/uiStore';
 import { contributionFixture, roundFixture } from './fixtures/api';
 
 // All network calls are mocked: the sheet's history loader must never reach a real server.
 vi.mock('../src/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/api/client')>()),
-  submitContribution: vi.fn(),
+  submitContribution: vi.fn(async () => contributionFixture),
   listMine: vi.fn(),
 }));
 
-// The submit hook is mocked; its submit (handleSubmit) is a vi.fn. The uiStore stays real.
+// The submit hook is stubbed by default. A test sets hookMocks.passthrough to run the real hook;
+// the spies below still record each call before delegating to it.
 const hookMocks = vi.hoisted(() => ({
+  passthrough: false,
   handleSubmit: vi.fn(),
   onTextChange: vi.fn(),
 }));
-vi.mock('../src/components/contribution/useContributionSubmit', () => ({
-  useContributionSubmit: () => ({
-    text: '',
-    error: undefined,
-    validation: undefined,
-    success: undefined,
-    remaining: 5,
-    length: 11,
-    overLimit: false,
-    submitting: false,
-    handleSubmit: hookMocks.handleSubmit,
-    onTextChange: hookMocks.onTextChange,
-  }),
-}));
+vi.mock('../src/components/contribution/useContributionSubmit', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/components/contribution/useContributionSubmit')>();
+  return {
+    useContributionSubmit: (...args: Parameters<typeof actual.useContributionSubmit>) => {
+      if (!hookMocks.passthrough) {
+        return {
+          text: '',
+          error: undefined,
+          validation: undefined,
+          success: undefined,
+          remaining: 5,
+          length: 11,
+          overLimit: false,
+          submitting: false,
+          handleSubmit: hookMocks.handleSubmit,
+          onTextChange: hookMocks.onTextChange,
+        };
+      }
+      const real = actual.useContributionSubmit(...args);
+      return {
+        ...real,
+        handleSubmit: (event: Parameters<typeof real.handleSubmit>[0]) => {
+          hookMocks.handleSubmit(event);
+          return real.handleSubmit(event);
+        },
+        onTextChange: (value: string) => {
+          hookMocks.onTextChange(value);
+          real.onTextChange(value);
+        },
+      };
+    },
+  };
+});
 
 const listMineMock = vi.mocked(listMine);
 
@@ -138,6 +159,8 @@ describe('ContributionSheet send and close', () => {
   beforeEach(() => {
     listMineMock.mockReset();
     listMineMock.mockResolvedValue([contributionFixture]);
+    vi.mocked(submitContribution).mockClear();
+    hookMocks.passthrough = false;
     hookMocks.handleSubmit.mockReset();
     hookMocks.onTextChange.mockReset();
     useUiStore.setState(useUiStore.getInitialState(), true);
@@ -147,8 +170,9 @@ describe('ContributionSheet send and close', () => {
     cleanup();
   });
 
-  it('Send submits the trimmed textarea value once', () => {
+  it('Send submits the trimmed textarea value once', async () => {
     // Given the idea "  hello world  " is typed into the textarea
+    hookMocks.passthrough = true;
     const onClose = vi.fn();
     render(<ContributionSheet open onClose={onClose} roundId={roundFixture.id} />);
     const textarea = screen.getByRole('textbox', { name: /your idea/i });
@@ -160,6 +184,10 @@ describe('ContributionSheet send and close', () => {
 
     // Then the submit of the hook is called exactly once
     expect(hookMocks.handleSubmit).toHaveBeenCalledTimes(1);
+
+    // And the API client receives the trimmed text exactly once
+    await waitFor(() => expect(submitContribution).toHaveBeenCalledTimes(1));
+    expect(submitContribution).toHaveBeenCalledWith('hello world');
   });
 
   it('Close sets uiStore modal to null', () => {
