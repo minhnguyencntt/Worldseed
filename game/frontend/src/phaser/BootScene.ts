@@ -1,14 +1,14 @@
 import Phaser from 'phaser';
 import type { GameState } from '@game/state/types';
 import { useGameStore } from '../store/gameStore';
-import { phaserToReact, type Unsubscribe } from './events';
+import { phaserToReact, type ObjectBounds, type Unsubscribe } from './events';
 import { createTransitions, TRANSITION_FADE_MS, type Transitions } from './transitions';
 import { createPhaserEffectContext } from './effectContext';
 import { playSceneTransition } from '@game/engine/playSceneTransition';
 import { scene, sceneSpec, manifest } from '../runtime/content';
 import { resolveTextureKey } from '@game/engine/planPreload';
 import { createPreloader, FALLBACK_KEY, type Preloader } from './preload';
-import { boundsOf, createInputLayer, type InputLayer, type WalkDriver } from './input';
+import { createInputLayer, type InputLayer, type WalkDriver } from './input';
 import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
 import { createBoyWalkController } from './boyWalkController';
@@ -26,12 +26,14 @@ export class BootScene extends Phaser.Scene {
   private inputLayer: InputLayer | null = null;
   // Walk state for the boy: the clicked object id waiting for arrival, and the walk controller.
   private pendingTargetId: string | null = null;
+  private pendingTargetBounds: ObjectBounds | null = null;
   private walking = false;
   private boyX = 0;
   private readonly boyWalk = createBoyWalkController();
   private readonly walkDriver: WalkDriver = {
-    select: (id) => {
+    select: (id, bounds) => {
       this.pendingTargetId = id;
+      this.pendingTargetBounds = bounds;
     },
     setTarget: (x) => {
       // A replaced target overwrites pendingTargetId through select, so the abandoned id never reports.
@@ -73,6 +75,7 @@ export class BootScene extends Phaser.Scene {
       this.tweens.killAll();
       this.walking = false;
       this.pendingTargetId = null;
+      this.pendingTargetBounds = null;
       this.inputLayer?.destroy();
       this.inputLayer = null;
       this.unsubscribe?.();
@@ -103,9 +106,10 @@ export class BootScene extends Phaser.Scene {
   // Arrival: report the clicked object once with its id and bounds, then play interact.
   private onBoyArrive(id: string): void {
     if (this.pendingTargetId !== id) return;
+    const bounds = this.pendingTargetBounds;
     this.pendingTargetId = null;
-    const obj = this.build?.objects.find((o) => o.spec.id === id);
-    if (obj) phaserToReact.emit('objectClick', { id, bounds: boundsOf(obj, this.cameras.main) });
+    this.pendingTargetBounds = null;
+    if (bounds) phaserToReact.emit('objectClick', { id, bounds });
     this.characters?.play('boy', 'interact');
   }
 
