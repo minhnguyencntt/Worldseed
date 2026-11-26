@@ -7,28 +7,19 @@ import { scene, sceneSpec } from '../runtime/content';
 import { performObjectAction } from '../runtime/objectActions';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
-import { surfaceColors } from '../theme';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 
 // Colour values stay on the shared theme. This overlay only names the CSS variables
-// the App root sets from those tokens. The object-overlay surface must still define
-// the text and background the variables stand for.
-function objectOverlayThemeStyles() {
-  const surface = surfaceColors.objectOverlay;
-  if (surface.background.length === 0 || surface.text.length === 0) {
-    throw new Error('theme is missing object overlay tokens');
-  }
-  return {
-    label: { color: 'var(--theme-text)' },
-    panel: { backgroundColor: 'var(--theme-surface)' },
-    button: {
-      backgroundColor: 'var(--theme-accent)',
-      color: 'var(--theme-accentText)',
-      outlineColor: 'var(--theme-focus)',
-    },
-  } as const;
-}
+// the App root sets from those tokens.
+const objectOverlayThemeStyles = {
+  label: { color: 'var(--theme-object-overlay-text-accent)' },
+  panel: { backgroundColor: 'var(--theme-object-overlay-surface)' },
+  button: {
+    backgroundColor: 'var(--theme-object-overlay-surface)',
+    color: 'var(--theme-object-overlay-text)',
+  },
+} as const;
 
 // Name plaque above the object's top edge and its action buttons below the bottom edge, both anchored to the canvas.
 export function ObjectOverlay() {
@@ -36,7 +27,7 @@ export function ObjectOverlay() {
   const state = useGameStore((s) => s.state);
   const { activeId, focusFirst } = useActiveObject();
   const firstButtonRef = useRef<HTMLButtonElement>(null);
-  const theme = objectOverlayThemeStyles();
+  const theme = objectOverlayThemeStyles;
 
   useEffect(() => {
     if (focusFirst) firstButtonRef.current?.focus();
