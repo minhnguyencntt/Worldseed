@@ -91,7 +91,10 @@ func (r *Repo) CurrentRound(worldID string) (Round, error) {
 		return Round{}, err
 	}
 
-	roundsDir := filepath.Join(r.Root, "worlds", worldID, "rounds")
+	roundsDir, err := RoundsDir(r.Root, worldID)
+	if err != nil {
+		return Round{}, err
+	}
 	entries, err := os.ReadDir(roundsDir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return Round{}, ErrNotFound
@@ -122,6 +125,15 @@ func (r *Repo) CurrentRound(worldID string) (Round, error) {
 		return Round{}, ErrNotFound
 	}
 	return best, nil
+}
+
+// RoundsDir returns the store directory that holds the rounds of one world:
+// <root>/worlds/<worldID>/rounds. It returns an error for an unsafe world id.
+func RoundsDir(root, worldID string) (string, error) {
+	if err := safepath.Segment(worldID); err != nil {
+		return "", err
+	}
+	return filepath.Join(root, "worlds", worldID, "rounds"), nil
 }
 
 // Game returns the world metadata and scene documents for a world as
