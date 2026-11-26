@@ -1,0 +1,576 @@
+{
+  "intent_id": "01M8BWB8Q1YNENPC33SKQBHK3T",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8BWD51SXTF3W2692CYNX2YR",
+      "kind": "intent",
+      "title": "SG-3.2 · Wire the Suggest button to the derived state",
+      "body": "Context: SG-3.1 derives the Suggest button enabled state and reason from the round state, but the header Suggest button does not yet use that result. Desired behaviour: when enabled is false the button is disabled and its reason text is shown next to it; a click opens the contribution modal (uiStore modal 'contribution') only when enabled is true. Why: a player must see why suggesting is unavailable instead of opening an empty form.\n\n## Acceptance criteria\n- With no round the Suggest what happens next button is disabled and shows the reason No round is open\n- With a CLOSED round the button is disabled and shows the reason The round is closed\n- With an OPEN round the button is enabled, and a click sets uiStore modal to contribution\n- A click on the disabled button leaves uiStore modal unchanged\n\n\n## Scope\n- In scope: The header Suggest button's disabled state, reason text and click handler in HeaderOverlay\n- Out of scope: Changing the derivation rules of deriveSuggestState (SG-3.1, done)\n- Out of scope: Backend routes and the contribution form itself\n- Preserve: Keep the /api/v1 routes\n- Preserve: Keep the contribution file format\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Unit tests only: Vitest for the UI.\n\n\n## Dependencies\n- SG-3.1 · deriveSuggestState (done)\n\n\n## Definition of done\n- All four acceptance criteria are covered by passing Vitest unit tests\n- Evidence ticket records the passing tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Drive the header Suggest button from the derived enabled state and reason, and open the contribution modal only when enabled",
+      "description": "Context: SG-3.1 derives the Suggest button enabled state and reason from the round state, but the header Suggest button does not yet use that result. Desired behaviour: when enabled is false the button is disabled and its reason text is shown next to it; a click opens the contribution modal (uiStore modal 'contribution') only when enabled is true. Why: a player must see why suggesting is unavailable instead of opening an empty form.",
+      "acceptance_criteria": [
+        "With no round the Suggest what happens next button is disabled and shows the reason No round is open",
+        "With a CLOSED round the button is disabled and shows the reason The round is closed",
+        "With an OPEN round the button is enabled, and a click sets uiStore modal to contribution",
+        "A click on the disabled button leaves uiStore modal unchanged"
+      ],
+      "scope": {
+        "in_scope": [
+          "The header Suggest button's disabled state, reason text and click handler in HeaderOverlay"
+        ],
+        "out_of_scope": [
+          "Changing the derivation rules of deriveSuggestState (SG-3.1, done)",
+          "Backend routes and the contribution form itself"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes",
+          "Keep the contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Unit tests only: Vitest for the UI."
+      ],
+      "dependencies": [
+        "SG-3.1 · deriveSuggestState (done)"
+      ],
+      "definition_of_done": [
+        "All four acceptance criteria are covered by passing Vitest unit tests",
+        "Evidence ticket records the passing tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-046.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BVP58MJXF08E4QACK8WP2Y",
+      "links": [
+        "trace:01M8BVP58MJXF08E4QACK8WP2Y",
+        "artifact:.ai-dlc/intent/INT-046.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-046.md",
+      "artifact_id": "INT-046"
+    },
+    {
+      "id": "01M8BWD51S8KGKFVFM8HGY4R1H",
+      "kind": "requirement",
+      "title": "REQ-SG3.2-1 · The Suggest button is disabled and shows its reason when enabled is false",
+      "body": "Context: the header Suggest button ignores the derived enabled state and reason, so a player with no open round sees an active button. Desired behaviour: enabled false gives a disabled button and the reason text beside it, with the text taken from the derived reason.\n\n## Acceptance criteria\n- When enabled is false the Suggest button has the disabled attribute\n- When enabled is false the reason text from the derived state is rendered next to the button\n- When enabled is true the button is not disabled and no reason text is rendered\n\n\n## Scope\n- In scope: HeaderOverlay Suggest button disabled attribute and reason text\n- Out of scope: The click handler (REQ-SG3.2-2)\n- Preserve: Keep the /api/v1 routes\n- Preserve: Keep the contribution file format\n\n\n## Technical constraints\n- Reason text comes from the reason field of deriveSuggestState, not a string typed in the header.\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- intent-sg32\n\n\n## Definition of done\n- Vitest tests for no round, CLOSED and OPEN pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "When the derived state is not enabled, the header Suggest button is disabled and its reason text is shown next to it",
+      "description": "Context: the header Suggest button ignores the derived enabled state and reason, so a player with no open round sees an active button. Desired behaviour: enabled false gives a disabled button and the reason text beside it, with the text taken from the derived reason.",
+      "acceptance_criteria": [
+        "When enabled is false the Suggest button has the disabled attribute",
+        "When enabled is false the reason text from the derived state is rendered next to the button",
+        "When enabled is true the button is not disabled and no reason text is rendered"
+      ],
+      "scope": {
+        "in_scope": [
+          "HeaderOverlay Suggest button disabled attribute and reason text"
+        ],
+        "out_of_scope": [
+          "The click handler (REQ-SG3.2-2)"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes",
+          "Keep the contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Reason text comes from the reason field of deriveSuggestState, not a string typed in the header.",
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "intent-sg32"
+      ],
+      "definition_of_done": [
+        "Vitest tests for no round, CLOSED and OPEN pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-075.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BWD51SXTF3W2692CYNX2YR",
+      "matched_feature_id": "01M8B2RAEKPDE9V8FJ6QH7S9NY",
+      "links": [
+        "parent:01M8BWD51SXTF3W2692CYNX2YR",
+        "trace:01M8B2RAEKPDE9V8FJ6QH7S9NY",
+        "artifact:.ai-dlc/requirements/REQ-075.md"
+      ],
+      "depends_on": [
+        "01M8BWD51SXTF3W2692CYNX2YR"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-075.md",
+      "artifact_id": "REQ-075"
+    },
+    {
+      "id": "01M8BWD51T8S9YSNCCNKRX1PZB",
+      "kind": "requirement",
+      "title": "REQ-SG3.2-2 · A click opens the contribution modal only when enabled is true",
+      "body": "Context: the Suggest button currently opens the contribution modal on every click. Desired behaviour: when enabled is true a click sets uiStore modal to 'contribution'; when enabled is false a click leaves uiStore modal unchanged.\n\n## Acceptance criteria\n- With an OPEN round a click on the Suggest button sets uiStore modal to contribution\n- With no round or a CLOSED round a click leaves uiStore modal unchanged\n- The Suggest button has exactly one click handler after the change\n\n\n## Scope\n- In scope: HeaderOverlay Suggest button onClick\n- Out of scope: The disabled attribute and reason text (REQ-SG3.2-1)\n- Preserve: Keep the /api/v1 routes\n- Preserve: Keep the contribution file format\n\n\n## Technical constraints\n- Use the same uiStore setter the header already uses to set modal.\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- intent-sg32\n\n\n## Definition of done\n- Vitest tests for the OPEN click and the disabled clicks pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The Suggest button sets uiStore modal to contribution only when the derived state is enabled",
+      "description": "Context: the Suggest button currently opens the contribution modal on every click. Desired behaviour: when enabled is true a click sets uiStore modal to 'contribution'; when enabled is false a click leaves uiStore modal unchanged.",
+      "acceptance_criteria": [
+        "With an OPEN round a click on the Suggest button sets uiStore modal to contribution",
+        "With no round or a CLOSED round a click leaves uiStore modal unchanged",
+        "The Suggest button has exactly one click handler after the change"
+      ],
+      "scope": {
+        "in_scope": [
+          "HeaderOverlay Suggest button onClick"
+        ],
+        "out_of_scope": [
+          "The disabled attribute and reason text (REQ-SG3.2-1)"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes",
+          "Keep the contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Use the same uiStore setter the header already uses to set modal.",
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "intent-sg32"
+      ],
+      "definition_of_done": [
+        "Vitest tests for the OPEN click and the disabled clicks pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-076.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8BWD51SXTF3W2692CYNX2YR",
+      "matched_feature_id": "01M8B2RAEKPDE9V8FJ6QH7S9NY",
+      "links": [
+        "parent:01M8BWD51SXTF3W2692CYNX2YR",
+        "trace:01M8B2RAEKPDE9V8FJ6QH7S9NY",
+        "artifact:.ai-dlc/requirements/REQ-076.md"
+      ],
+      "depends_on": [
+        "01M8BWD51SXTF3W2692CYNX2YR"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-076.md",
+      "artifact_id": "REQ-076"
+    },
+    {
+      "id": "01M8BWD51TWT55EE8AQFB571H3",
+      "kind": "unit",
+      "title": "Act: HeaderOverlay shows the derived reason next to a disabled Suggest button",
+      "body": "Delivers REQ-SG3.2-1. Today the header Suggest button does not read the derived enabled state or reason, so it is never disabled and shows no reason. Change HeaderOverlay to call deriveSuggestState with the round from uiStore, bind the button's disabled attribute to it, and render its reason text next to the button while enabled is false.\n\n## Acceptance criteria\n- When enabled is false the Suggest button has the disabled attribute\n- When enabled is false the reason text from the derived state is rendered next to the button\n- When enabled is true the button is not disabled and no reason text is rendered\n\n\n## Scope\n- In scope: game/frontend/src/components/HeaderOverlay.tsx\n- Out of scope: The click handler (act-sg32-2)\n- Out of scope: Tests (verify units)\n- Preserve: Keep the /api/v1 routes\n- Preserve: Keep the contribution file format\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Keep the contribution file format.\n- Reason text must come from deriveSuggestState, not a literal.\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n\n\n## Dependencies\n- req-sg32-1\n\n\n## Definition of done\n- HeaderOverlay reads deriveSuggestState output for the Suggest button\n- Disabled attribute and reason text follow the derived enabled value\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Read the derived Suggest state in HeaderOverlay, disable the button when not enabled and render the reason beside it",
+      "description": "Delivers REQ-SG3.2-1. Today the header Suggest button does not read the derived enabled state or reason, so it is never disabled and shows no reason. Change HeaderOverlay to call deriveSuggestState with the round from uiStore, bind the button's disabled attribute to it, and render its reason text next to the button while enabled is false.",
+      "acceptance_criteria": [
+        "When enabled is false the Suggest button has the disabled attribute",
+        "When enabled is false the reason text from the derived state is rendered next to the button",
+        "When enabled is true the button is not disabled and no reason text is rendered"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/HeaderOverlay.tsx"
+        ],
+        "out_of_scope": [
+          "The click handler (act-sg32-2)",
+          "Tests (verify units)"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes",
+          "Keep the contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Keep the contribution file format.",
+        "Reason text must come from deriveSuggestState, not a literal.",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`"
+      ],
+      "dependencies": [
+        "req-sg32-1"
+      ],
+      "definition_of_done": [
+        "HeaderOverlay reads deriveSuggestState output for the Suggest button",
+        "Disabled attribute and reason text follow the derived enabled value",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-154.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BWD51S8KGKFVFM8HGY4R1H",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8BWD51S8KGKFVFM8HGY4R1H",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-154.md"
+      ],
+      "depends_on": [
+        "01M8BWD51S8KGKFVFM8HGY4R1H"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-154.md",
+      "artifact_id": "UNIT-154",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "in symbol",
+          "action": "Import deriveSuggestState (the SG-3.1 function in comp-frontend-ui; locate its module by name before importing). Read the round with useUiStore((s) => s.round) and compute const suggest = deriveSuggestState(round) in the component body.",
+          "code": "const round = useUiStore((s) => s.round);\nconst suggest = deriveSuggestState(round); // {enabled: boolean, reason: string}",
+          "expected": "HeaderOverlay holds one suggest value from deriveSuggestState; no reason string is typed in the header."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "in symbol",
+          "action": "On the Suggest what happens next button set disabled to !suggest.enabled and aria-describedby to 'suggest-reason' only when suggest.enabled is false.",
+          "code": "before: <button ...>\nafter:  <button disabled={!suggest.enabled} aria-describedby={suggest.enabled ? undefined : 'suggest-reason'} ...>",
+          "expected": "When suggest.enabled is false the rendered button has the disabled attribute; when it is true the attribute is absent."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "in symbol",
+          "action": "Render directly after the Suggest button, only when !suggest.enabled, a paragraph with id 'suggest-reason' containing suggest.reason, using the same theme token text class the header's other text uses.",
+          "code": "{!suggest.enabled && <p id=\"suggest-reason\" className=\"<same token text class as header text>\">{suggest.reason}</p>}",
+          "expected": "The reason text is in the DOM next to the button only while enabled is false, and its text equals suggest.reason."
+        }
+      ]
+    },
+    {
+      "id": "01M8BWD51TW9Y2T83A6KAFMHQB",
+      "kind": "unit",
+      "title": "Act: the Suggest button opens the contribution modal only when enabled",
+      "body": "Delivers REQ-SG3.2-2. Today the Suggest button opens the contribution modal on every click, including with no open round. Add a guard in its click handler so the modal opens only when suggest.enabled is true, and remove any other click handler on the button that opens it.\n\n## Acceptance criteria\n- With an OPEN round a click on the Suggest button sets uiStore modal to contribution\n- With no round or a CLOSED round a click leaves uiStore modal unchanged\n- The Suggest button has exactly one click handler after the change\n\n\n## Scope\n- In scope: game/frontend/src/components/HeaderOverlay.tsx\n- Out of scope: The disabled attribute and reason text (act-sg32-1)\n- Out of scope: Tests (verify units)\n- Preserve: Keep the /api/v1 routes\n- Preserve: Keep the contribution file format\n\n\n## Technical constraints\n- Keep the /api/v1 routes.\n- Use the same uiStore setter the header already uses to set modal to 'contribution'.\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n\n\n## Dependencies\n- req-sg32-2\n- act-sg32-1\n\n\n## Definition of done\n- The Suggest button click handler returns early when suggest.enabled is false\n- Only one click handler sets modal on the Suggest button\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Guard the Suggest button click so it sets uiStore modal to contribution only when the derived state is enabled",
+      "description": "Delivers REQ-SG3.2-2. Today the Suggest button opens the contribution modal on every click, including with no open round. Add a guard in its click handler so the modal opens only when suggest.enabled is true, and remove any other click handler on the button that opens it.",
+      "acceptance_criteria": [
+        "With an OPEN round a click on the Suggest button sets uiStore modal to contribution",
+        "With no round or a CLOSED round a click leaves uiStore modal unchanged",
+        "The Suggest button has exactly one click handler after the change"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/HeaderOverlay.tsx"
+        ],
+        "out_of_scope": [
+          "The disabled attribute and reason text (act-sg32-1)",
+          "Tests (verify units)"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes",
+          "Keep the contribution file format"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the /api/v1 routes.",
+        "Use the same uiStore setter the header already uses to set modal to 'contribution'.",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`"
+      ],
+      "dependencies": [
+        "req-sg32-2",
+        "act-sg32-1"
+      ],
+      "definition_of_done": [
+        "The Suggest button click handler returns early when suggest.enabled is false",
+        "Only one click handler sets modal on the Suggest button",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-155.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8BWD51T8S9YSNCCNKRX1PZB",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8BWD51T8S9YSNCCNKRX1PZB",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-155.md"
+      ],
+      "depends_on": [
+        "01M8BWD51T8S9YSNCCNKRX1PZB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-155.md",
+      "artifact_id": "UNIT-155",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "in symbol",
+          "action": "On the Suggest button replace the unconditional modal-opening onClick with a handler that returns early when suggest.enabled is false and otherwise calls the header's existing uiStore setter with 'contribution'.",
+          "code": "before: onClick={() => setModal('contribution')}\nafter:  onClick={() => { if (!suggest.enabled) return; setModal('contribution'); }}",
+          "expected": "A click when suggest.enabled is true sets uiStore modal to 'contribution'; a click when it is false leaves modal unchanged."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "in symbol",
+          "action": "Remove any other onClick on the Suggest button that sets uiStore modal, so the guarded handler is the only path.",
+          "expected": "The Suggest button has exactly one click handler, the guarded one."
+        }
+      ]
+    },
+    {
+      "id": "01M8BWD51TJBMX7KD7FAC6NGRS",
+      "kind": "unit",
+      "title": "Verify: HeaderOverlay disables the Suggest button and shows its reason per round state",
+      "body": "Proves act-sg32-1 with Vitest unit tests written from REQ-SG3.2-1. The round is set directly in uiStore; no network is used.\n\n## Acceptance criteria\n- With no round the Suggest button is disabled and No round is open is shown next to it\n- With a CLOSED round the button is disabled and The round is closed is shown next to it\n- With an OPEN round the button is enabled and no reason text is rendered\n\n\n## Scope\n- In scope: game/frontend/tests/headerSuggestReason.test.tsx\n- Out of scope: Click behaviour (ver-sg32-2)\n- Preserve: Keep the /api/v1 routes\n\n\n## Technical constraints\n- Unit tests only: Vitest.\n- No network: round data comes from uiStore.setState.\n\n\n## Dependencies\n- act-sg32-1\n\n\n## Definition of done\n- All three tests pass with the command below\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the disabled state and reason text for no round, CLOSED and OPEN rounds",
+      "description": "Proves act-sg32-1 with Vitest unit tests written from REQ-SG3.2-1. The round is set directly in uiStore; no network is used.",
+      "acceptance_criteria": [
+        "With no round the Suggest button is disabled and No round is open is shown next to it",
+        "With a CLOSED round the button is disabled and The round is closed is shown next to it",
+        "With an OPEN round the button is enabled and no reason text is rendered"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/headerSuggestReason.test.tsx"
+        ],
+        "out_of_scope": [
+          "Click behaviour (ver-sg32-2)"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest.",
+        "No network: round data comes from uiStore.setState."
+      ],
+      "dependencies": [
+        "act-sg32-1"
+      ],
+      "definition_of_done": [
+        "All three tests pass with the command below",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-156.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BWD51TWT55EE8AQFB571H3",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8BWD51TWT55EE8AQFB571H3",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-156.md"
+      ],
+      "depends_on": [
+        "01M8BWD51TWT55EE8AQFB571H3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-156.md",
+      "artifact_id": "UNIT-156",
+      "steps": [
+        {
+          "file": "game/frontend/tests/headerSuggestReason.test.tsx",
+          "symbol": "new: headerSuggestReason tests",
+          "lines": "new",
+          "action": "Create a Vitest file that renders HeaderOverlay. Before each test set the round with useUiStore.setState({round}) to null, to roundFixture from game/frontend/tests/fixtures/api.ts with status 'CLOSED', and to roundFixture with status 'OPEN'. Mirror the GET /round/current contract the fixture already follows.",
+          "code": "useUiStore.setState({ round: null }); // then CLOSED and OPEN fixtures",
+          "command": "cd game/frontend && npx vitest run tests/headerSuggestReason.test.tsx",
+          "expected": "The file loads and its three round states are set up for the tests."
+        },
+        {
+          "file": "game/frontend/tests/headerSuggestReason.test.tsx",
+          "symbol": "new: test 'no round disables the button and shows No round is open'",
+          "lines": "new",
+          "action": "Assert the Suggest what happens next button has the disabled attribute and the text 'No round is open' is rendered next to it, in the same header row.",
+          "code": "expect(button).toBeDisabled(); expect(screen.getByText('No round is open')).toBeInTheDocument();",
+          "command": "cd game/frontend && npx vitest run tests/headerSuggestReason.test.tsx -t \"no round\"",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/headerSuggestReason.test.tsx",
+          "symbol": "new: test 'CLOSED round disables the button and shows The round is closed'",
+          "lines": "new",
+          "action": "Assert the Suggest button is disabled and the text 'The round is closed' is rendered next to it.",
+          "code": "expect(button).toBeDisabled(); expect(screen.getByText('The round is closed')).toBeInTheDocument();",
+          "command": "cd game/frontend && npx vitest run tests/headerSuggestReason.test.tsx -t \"closed\"",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/headerSuggestReason.test.tsx",
+          "symbol": "new: test 'OPEN round enables the button and renders no reason'",
+          "lines": "new",
+          "action": "Assert the Suggest button is not disabled and that no element with id 'suggest-reason' is rendered.",
+          "code": "expect(button).toBeEnabled(); expect(container.querySelector('#suggest-reason')).toBeNull();",
+          "command": "cd game/frontend && npx vitest run tests/headerSuggestReason.test.tsx -t \"open\"",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8BWD51TQ7SBCQVDRSB52754",
+      "kind": "unit",
+      "title": "Verify: the Suggest click sets the contribution modal only for an enabled state",
+      "body": "Proves act-sg32-2 with Vitest unit tests written from REQ-SG3.2-2. The round is set directly in uiStore; no network is used.\n\n## Acceptance criteria\n- With an OPEN round a click on the Suggest button sets uiStore modal to contribution\n- With no round a click on the Suggest button leaves uiStore modal unchanged\n- With a CLOSED round a click on the Suggest button leaves uiStore modal unchanged\n\n\n## Scope\n- In scope: game/frontend/tests/headerSuggestClick.test.tsx\n- Out of scope: Disabled state and reason text (ver-sg32-1)\n- Preserve: Keep the /api/v1 routes\n\n\n## Technical constraints\n- Unit tests only: Vitest.\n- No network: round data comes from uiStore.setState.\n\n\n## Dependencies\n- act-sg32-2\n\n\n## Definition of done\n- All three tests pass with the command below\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the click gating: OPEN opens the modal, no round and CLOSED leave it unchanged",
+      "description": "Proves act-sg32-2 with Vitest unit tests written from REQ-SG3.2-2. The round is set directly in uiStore; no network is used.",
+      "acceptance_criteria": [
+        "With an OPEN round a click on the Suggest button sets uiStore modal to contribution",
+        "With no round a click on the Suggest button leaves uiStore modal unchanged",
+        "With a CLOSED round a click on the Suggest button leaves uiStore modal unchanged"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/headerSuggestClick.test.tsx"
+        ],
+        "out_of_scope": [
+          "Disabled state and reason text (ver-sg32-1)"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest.",
+        "No network: round data comes from uiStore.setState."
+      ],
+      "dependencies": [
+        "act-sg32-2"
+      ],
+      "definition_of_done": [
+        "All three tests pass with the command below",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-157.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BWD51TW9Y2T83A6KAFMHQB",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8BWD51TW9Y2T83A6KAFMHQB",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-157.md"
+      ],
+      "depends_on": [
+        "01M8BWD51TW9Y2T83A6KAFMHQB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-157.md",
+      "artifact_id": "UNIT-157",
+      "steps": [
+        {
+          "file": "game/frontend/tests/headerSuggestClick.test.tsx",
+          "symbol": "new: headerSuggestClick tests",
+          "lines": "new",
+          "action": "Create a Vitest file that renders HeaderOverlay. Before each test reset the modal with useUiStore.setState({modal: null}) and set the round with useUiStore.setState({round}) to roundFixture from game/frontend/tests/fixtures/api.ts with status 'OPEN', to the same fixture with status 'CLOSED', and to null.",
+          "code": "useUiStore.setState({ modal: null, round: openRound });",
+          "command": "cd game/frontend && npx vitest run tests/headerSuggestClick.test.tsx",
+          "expected": "The file loads and each round state is set up before its test."
+        },
+        {
+          "file": "game/frontend/tests/headerSuggestClick.test.tsx",
+          "symbol": "new: test 'OPEN round click sets modal to contribution'",
+          "lines": "new",
+          "action": "Click the Suggest button and assert useUiStore.getState().modal equals 'contribution'.",
+          "code": "fireEvent.click(button); expect(useUiStore.getState().modal).toBe('contribution');",
+          "command": "cd game/frontend && npx vitest run tests/headerSuggestClick.test.tsx -t \"open round\"",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/headerSuggestClick.test.tsx",
+          "symbol": "new: test 'disabled click leaves modal unchanged for no round and CLOSED'",
+          "lines": "new",
+          "action": "For the null round and the CLOSED round, click the Suggest button and assert useUiStore.getState().modal is still null.",
+          "code": "fireEvent.click(button); expect(useUiStore.getState().modal).toBeNull();",
+          "command": "cd game/frontend && npx vitest run tests/headerSuggestClick.test.tsx -t \"disabled\"",
+          "expected": "The test passes for both round states."
+        }
+      ]
+    },
+    {
+      "id": "01M8BWD51TY9V783J1NN13J1JH",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.2 Suggest button disabled-with-reason and click gating pass unit tests",
+      "body": "Devion collects this from the Verify units' test results: the disabled state and reason per round state, and the click gating for OPEN, CLOSED and no round.\n\n## Acceptance criteria\n- Every SG-3.2 acceptance criterion maps to a passing Verify unit test\n- The Verify unit test results are attached\n\n\n## Scope\n- In scope: Test results of ver-sg32-1 and ver-sg32-2\n- Out of scope: Re-running tests\n- Preserve: Keep the /api/v1 routes\n\n\n## Technical constraints\n- Unit tests only: Vitest.\n\n\n## Dependencies\n- ver-sg32-1\n- ver-sg32-2\n\n\n## Definition of done\n- Evidence lists each acceptance criterion with its passing test\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected Vitest results for the disabled state, reason text and click gating of the Suggest button",
+      "description": "Devion collects this from the Verify units' test results: the disabled state and reason per round state, and the click gating for OPEN, CLOSED and no round.",
+      "acceptance_criteria": [
+        "Every SG-3.2 acceptance criterion maps to a passing Verify unit test",
+        "The Verify unit test results are attached"
+      ],
+      "scope": {
+        "in_scope": [
+          "Test results of ver-sg32-1 and ver-sg32-2"
+        ],
+        "out_of_scope": [
+          "Re-running tests"
+        ],
+        "preserve": [
+          "Keep the /api/v1 routes"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only: Vitest."
+      ],
+      "dependencies": [
+        "ver-sg32-1",
+        "ver-sg32-2"
+      ],
+      "definition_of_done": [
+        "Evidence lists each acceptance criterion with its passing test",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-047.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8BWD51TJBMX7KD7FAC6NGRS",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8BWD51TJBMX7KD7FAC6NGRS",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-047.md"
+      ],
+      "depends_on": [
+        "01M8BWD51TJBMX7KD7FAC6NGRS",
+        "01M8BWD51TQ7SBCQVDRSB52754"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-047.md",
+      "artifact_id": "EVD-047"
+    }
+  ],
+  "created_at": "2026-11-26T12:13:39.829254+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
