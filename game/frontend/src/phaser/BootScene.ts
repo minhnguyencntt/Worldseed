@@ -28,6 +28,7 @@ import {
   withBoySpritePlayHeld,
   type BoyWalkDeps,
   type BoyWalkScene,
+  type WalkFacing,
 } from './boyWalk';
 
 export { FALLBACK_KEY };
@@ -67,11 +68,39 @@ export class BootScene extends Phaser.Scene {
       setPendingWalkX(this.walkScene, x);
       this.boyWalk.setTarget(getPendingWalk(this.walkScene)?.id ?? '', x);
     },
-    start: () => startBoyWalk(this.walkScene),
+    // With a target and an arrival callback, walks the boy directly; with neither (the input layer's call), walks to the scene's pending target.
+    start: (targetX?: number, onArrive?: () => void) => {
+      if (targetX === undefined || onArrive === undefined) {
+        startBoyWalk(this.walkScene);
+        return;
+      }
+      startBoyWalk(this, targetX, onArrive);
+    },
   };
 
   constructor() {
     super('BootScene');
+  }
+
+  // The scene is the boy's walk deps: x and facing read and write the boy, and walkTo moves his sprite.
+  get x(): number {
+    return this.boy.x;
+  }
+
+  set x(value: number) {
+    this.boy.x = value;
+  }
+
+  get facing(): WalkFacing {
+    return this.boy.facing;
+  }
+
+  set facing(value: WalkFacing) {
+    this.boy.facing = value;
+  }
+
+  walkTo(toX: number, onArrive: () => void): void {
+    this.characters?.walkTo(toX, onArrive);
   }
 
   readState(): GameState | null {
