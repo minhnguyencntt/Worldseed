@@ -66,7 +66,9 @@ export const ARRIVAL_PX = 4;
 
 // Returns x moved toward targetX by WALK_SPEED times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
 export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
-  return x + Math.sign(targetX - x) * Math.min(WALK_SPEED * elapsedSeconds, Math.abs(targetX - x));
+  const delta = WALK_SPEED * elapsedSeconds;
+  const remaining = targetX - x;
+  return Math.abs(remaining) <= delta ? targetX : x + Math.sign(remaining) * delta;
 }
 
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
