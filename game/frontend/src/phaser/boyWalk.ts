@@ -21,7 +21,7 @@ export interface WalkThenActDeps extends BoyWalkDeps {
 }
 
 // Walks the boy to targetX, runs onArrive exactly once on arrival, then plays interact (and idle after it).
-export function walkThenAct(targetX: number, onArrive: () => void, boy: WalkThenActDeps): void {
+function walkThenAct(targetX: number, onArrive: () => void, boy: WalkThenActDeps): void {
   startBoyWalk(boy, targetX, () => {
     onArrive();
     boy.interactThenIdle();
@@ -74,7 +74,7 @@ export interface BoyWalkScene {
   arrive(id: string): boolean;
 }
 
-export function startSceneWalk(scene: BoyWalkScene): void {
+function startSceneWalk(scene: BoyWalkScene): void {
   scene.setWalking(true);
   const { id, x } = scene.target();
   const characters = scene.characters();
