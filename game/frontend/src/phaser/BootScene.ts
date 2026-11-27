@@ -20,8 +20,7 @@ import {
 } from './boyWalk';
 import { performObjectAction } from '../runtime/objectActions';
 
-export { FALLBACK_KEY };
-export { TRANSITION_FADE_MS };
+export { FALLBACK_KEY, TRANSITION_FADE_MS };
 
 // Reads game state from the shared Zustand store; never keeps its own copy of GameState.
 export class BootScene extends Phaser.Scene implements BoyWalkScene {
