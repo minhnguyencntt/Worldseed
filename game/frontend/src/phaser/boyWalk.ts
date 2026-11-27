@@ -127,8 +127,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive:
   charactersOf(scene)?.play('boy', walkClipFor(boyX, targetX, facing));
   boy.facing = resolveFacing(boyX, targetX, facing);
   const actionId = target.spec.actions?.[0]?.id ?? 'inspect';
-  const record: WalkRecord = { objectId: target.spec.id, actionId, targetX, onArrive };
-  pendingWalks.set(scene, record);
+  const record: WalkRecord = pendingWalks.get(scene) ?? { objectId: target.spec.id, actionId, targetX, onArrive };
+  pendingWalks.set(scene, Object.assign(record, { objectId: target.spec.id, actionId, targetX, onArrive })); // second call overwrites the pending record: one record, earlier onArrive never runs
   boy.walkTo(targetX, () => {
     // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
     if (pendingWalks.get(scene) !== record) return;
