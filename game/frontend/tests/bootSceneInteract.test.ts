@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BootScene } from '../src/phaser/BootScene';
+import type { SceneObject } from '@game/entities/SceneObject';
 
 // The walk controller is replaced so the test decides when the boy has arrived.
 const walk = vi.hoisted(() => ({
@@ -35,23 +36,26 @@ const BOUNDS = { x: 100, y: 100, width: 40, height: 40 } as const;
 
 // Internal fields BootScene uses for a walk; set through the same driver the input layer calls.
 interface BootSceneInternals {
-  characters: { play: ReturnType<typeof vi.fn>; sprites: unknown[]; dispose: () => void } | null;
+  characters: { play: ReturnType<typeof vi.fn>; walkTo: ReturnType<typeof vi.fn>; sprites: unknown[]; dispose: () => void } | null;
   walkDriver: {
     select: (id: string, bounds: typeof BOUNDS) => void;
     setTarget: (x: number) => void;
-    start: () => void;
+    start: (target: SceneObject, onArrive: () => void) => void;
+    arrive: (target: SceneObject) => void;
   };
 }
 
 // Builds a BootScene whose characters are a mocked object with a play spy, and starts a boy walk to object 'bed'.
+// The walk driver takes the clicked SceneObject and an arrival callback, as input.ts calls it.
 function startBoyWalkToBed(): { boot: BootScene; play: ReturnType<typeof vi.fn> } {
   const boot = new BootScene();
   const internals = boot as unknown as BootSceneInternals;
   const play = vi.fn();
-  internals.characters = { play, sprites: [], dispose: vi.fn() };
+  internals.characters = { play, walkTo: vi.fn(), sprites: [], dispose: vi.fn() };
+  const bed = { spec: { id: 'bed', position: { x: 150 } } } as unknown as SceneObject;
   internals.walkDriver.select('bed', BOUNDS);
   internals.walkDriver.setTarget(150);
-  internals.walkDriver.start();
+  internals.walkDriver.start(bed, () => internals.walkDriver.arrive(bed));
   return { boot, play };
 }
 

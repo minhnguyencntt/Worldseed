@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Characters } from '../src/phaser/characters';
 import type { BoyWalkScene, BoyWalkDeps } from '../src/phaser/boyWalk';
 import type { ObjectBounds } from '../src/phaser/events';
+import type { SceneObject } from '@game/entities/SceneObject';
 
 // Phaser is mocked: boyWalk.ts only type-imports it, so the mock keeps any runtime import inert.
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
@@ -19,6 +20,7 @@ beforeEach(() => {
 
 interface FakeScene extends BoyWalkScene {
   pendingArrival: (() => void) | null;
+  arrive: (id: string) => boolean;
   advanceArrival(): void;
 }
 
@@ -65,7 +67,9 @@ describe('boyWalk pending walk target', () => {
     const scene = makeFakeScene(spy);
 
     selectPendingWalk(scene, 'bed', bounds);
-    startBoyWalk(scene);
+    // The bed object as startBoyWalk receives it: a SceneObject whose spec gives the walk target x.
+    const bed = { spec: { id: 'bed', position: { x: 120 } } } as unknown as SceneObject;
+    startBoyWalk(scene, bed, () => scene.arrive('bed'));
 
     expect(getPendingWalk(scene)?.id).toBe('bed');
 

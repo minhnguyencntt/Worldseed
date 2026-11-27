@@ -52,7 +52,7 @@ vi.mock('@game/engine/buildScene', async (orig) => ({
 }));
 // Characters is replaced by a fake whose play method is the spy that records the interact call.
 vi.mock('../src/phaser/characters', () => ({
-  createCharacters: vi.fn(() => ({ sprites: [], play: playSpy, dispose: vi.fn() })),
+  createCharacters: vi.fn(() => ({ sprites: [], play: playSpy, walkTo: vi.fn(), dispose: vi.fn() })),
 }));
 vi.mock('@game/engine/buildEffects', () => ({ buildEffects: vi.fn(() => []), destroyEffects: vi.fn() }));
 vi.mock('@game/engine/playSceneTransition', () => ({ playSceneTransition: vi.fn() }));

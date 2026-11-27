@@ -4,6 +4,7 @@ import type { CharacterSpec } from '@game/content/schema';
 import type { AssetManifest } from '@game/assets/manifest';
 import { BootScene } from '../src/phaser/BootScene';
 import { createCharacters, type Characters } from '../src/phaser/characters';
+import type { SceneObject } from '@game/entities/SceneObject';
 import { performObjectAction } from '../src/runtime/objectActions';
 import boyEntryFixture from './fixtures/boy-sheet-entry.json';
 
@@ -51,7 +52,8 @@ interface BootSceneInternals {
   walkDriver: {
     select: (id: string, bounds: typeof BOUNDS) => void;
     setTarget: (x: number) => void;
-    start: () => void;
+    start: (target: SceneObject, onArrive: () => void) => void;
+    arrive?: (target: SceneObject) => void;
   };
 }
 
@@ -105,6 +107,7 @@ function makeCharacters(sprite: FakeSprite): Characters {
       remove: vi.fn(),
     },
     textures: { exists: vi.fn(() => true) },
+    tweens: { add: vi.fn() },
   };
   const manifest = { version: 1, assets: [JSON.parse(JSON.stringify(boyEntryFixture))] } as unknown as AssetManifest;
   const input = { bindCharacter: vi.fn() };
@@ -126,7 +129,9 @@ function startBoyWalkToBed(): { boot: BootScene; sprite: FakeSprite; characters:
   internals.characters = characters;
   internals.walkDriver.select('bed', BOUNDS);
   internals.walkDriver.setTarget(150);
-  internals.walkDriver.start();
+  // startBoyWalk takes the clicked SceneObject and the arrival callback, as input.ts passes them.
+  const bed = { spec: { id: 'bed', position: { x: 150 } } } as unknown as SceneObject;
+  internals.walkDriver.start(bed, () => internals.walkDriver.arrive?.(bed));
   return { boot, sprite, characters };
 }
 
