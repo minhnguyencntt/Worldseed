@@ -24,7 +24,10 @@ export interface WalkDriver {
   // Optional: told the clicked object id and its canvas bounds before the target is set, so arrival can report both.
   select?(id: string, bounds: ObjectBounds): void;
   setTarget(x: number): void;
-  start(): void;
+  // Starts the walk to the clicked object; onArrive runs once when the boy arrives.
+  start(target: SceneObject, onArrive: () => void): void;
+  // Runs the arrival for a clicked object: its action, then interact.
+  arrive?(target: SceneObject): void;
 }
 
 export interface InputLayer {
@@ -92,7 +95,7 @@ export function createInputLayer(
       // Walk to the object's x and start walking; objectClick is emitted on arrival (SG-3.3).
       walk?.select?.(o.spec.id, boundsOf(o, camera));
       walk?.setTarget(walkTargetX(o.spec));
-      walk?.start();
+      walk?.start(o, () => walk?.arrive?.(o));
     });
     o.onHoverChange((e) => {
       if (!active) return;

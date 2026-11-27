@@ -13,67 +13,53 @@ import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
 import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
-import { createBoyWalkController } from './boyWalkController';
+import { createBoyWalkController, type BoyWalkController } from './boyWalkController';
 import {
-  cancelBoyWalk,
-  clearPendingWalk,
-  createBoyWalkSession,
-  findBoySprite,
-  getPendingWalk,
-  playArrivalInteract,
-  selectPendingWalk,
-  setPendingWalkX,
-  startBoyWalk,
-  stepWalk,
-  withBoySpritePlayHeld,
-  type BoyWalkDeps,
-  type BoyWalkScene,
-  type WalkFacing,
+  cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, playArrivalInteract,
+  startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps, type WalkFacing,
 } from './boyWalk';
+import {
+  boyFacing, boyWalkSelect, boyWalkSetTarget, boyWalkTo, boyWalkUpdate, boyX, takeBoyArrival,
+  type BoyWalkHost, type BoyWalkSession,
+} from './boyWalkScene';
 
 export { FALLBACK_KEY };
 export { TRANSITION_FADE_MS };
 
 // Reads game state from the shared Zustand store; never keeps its own copy of GameState.
-export class BootScene extends Phaser.Scene {
+export class BootScene extends Phaser.Scene implements BoyWalkHost {
   private unsubscribe: Unsubscribe | null = null;
   private preloader: Preloader | null = null;
   private build: SceneBuild | null = null;
   private characters: Characters | null = null;
   private transitions: Transitions | null = null;
   private inputLayer: InputLayer | null = null;
-  // Walk state for the boy: whether he is walking. The pending target itself lives in boyWalk.ts.
-  private walking = false;
-  // The boy's x lives on this deps object, which the walk driver also reads.
-  private readonly boy: BoyWalkDeps = {
+  // Whether the boy is walking. The pending target itself lives in boyWalk.ts.
+  walking = false;
+  // The boy's x and facing live on this deps object; the walk functions in boyWalk.ts read them through the scene.
+  readonly boy: BoyWalkDeps = {
     x: 0,
     facing: 'right',
     walkTo: (toX, onArrive) => this.characters?.walkTo(toX, onArrive),
   };
-  private readonly boyWalk = createBoyWalkController();
+  readonly session: BoyWalkSession = createBoyWalkSession();
+  readonly boyWalk: BoyWalkController = createBoyWalkController();
   private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
-  private readonly walkScene: BoyWalkScene = {
-    boy: this.boy,
-    session: createBoyWalkSession(),
-  };
   private readonly walkDriver: WalkDriver = {
-    select: (id, bounds) => selectPendingWalk(this.walkScene, id, bounds),
-    setTarget: (x) => {
-      // A replaced target overwrites the id through select, so the abandoned id never reports.
-      setPendingWalkX(this.walkScene, x);
-      this.boyWalk.setTarget(getPendingWalk(this.walkScene)?.id ?? '', x);
-    },
-    start: () => this.startPendingWalk(),
+    select: (id, bounds) => boyWalkSelect(this, id, bounds),
+    setTarget: (x) => boyWalkSetTarget(this, x),
+    start: (target, onArrive) => startBoyWalk(this, target, onArrive),
+    arrive: (target) => this.arriveAt(target.spec.id),
   };
 
   constructor() {
     super('BootScene');
   }
 
-  // The scene is the boy's walk deps: x and facing read and write the boy, and walkTo moves his sprite.
+  // The scene is the boy's walk deps: x, facing and walkTo read and write the boy through boyWalkScene.ts.
   get x(): number {
-    return this.boy.x;
+    return boyX(this);
   }
 
   set x(value: number) {
@@ -81,7 +67,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   get facing(): WalkFacing {
-    return this.boy.facing;
+    return boyFacing(this);
   }
 
   set facing(value: WalkFacing) {
@@ -89,7 +75,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   walkTo(toX: number, onArrive: () => void): void {
-    this.characters?.walkTo(toX, onArrive);
+    boyWalkTo(this, toX, onArrive);
   }
 
   readState(): GameState | null {
@@ -124,9 +110,9 @@ export class BootScene extends Phaser.Scene {
       }
       this.boySheetBuilt = null;
       this.tweens.killAll();
-      cancelBoyWalk(this.walkScene.session);
+      cancelBoyWalk(this.session);
       this.walking = false;
-      clearPendingWalk(this.walkScene);
+      clearPendingWalk(this);
       this.inputLayer?.destroy();
       this.inputLayer = null;
       this.unsubscribe?.();
@@ -147,29 +133,11 @@ export class BootScene extends Phaser.Scene {
   // Phaser calls update every frame; advances the boy's walk and runs the arrival handler once.
   update(_time: number, deltaMs: number): void {
     if (!this.walking) return;
-    // Step toward the clicked object's walk target at WALK_SPEED. Arrival stays with the controller.
-    this.boy.x = stepWalk(this.boy.x, getPendingWalk(this.walkScene)?.x ?? this.boy.x, deltaMs);
+    boyWalkUpdate(this, deltaMs);
     const { arrivedId } = this.boyWalk.update(this.boy.x, 0);
     if (arrivedId === null) return;
     this.walking = false;
-    if (this.onBoyArrive(arrivedId)) playArrivalInteract(this.characters);
-  }
-
-  // Starts the walk to the pending target's object: arrival runs the action once, then interact, then idle.
-  // Only the newest walk completes: startBoyWalk drops the arrival of any walk a later start replaced.
-  private startPendingWalk(): void {
-    this.walking = true;
-    const id = getPendingWalk(this.walkScene)?.id ?? null;
-    const object = id === null ? undefined : this.build?.objects.find((o) => o.spec.id === id);
-    if (id === null || !object || !this.characters || typeof this.characters.walkTo !== 'function') return;
-    try {
-      // The tween's arrival runs the action once, then interact, then idle.
-      startBoyWalk(this.walkScene, object, () => {
-        if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
-      });
-    } catch {
-      // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
-    }
+    this.arriveAt(arrivedId);
   }
 
   // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.
@@ -205,19 +173,19 @@ export class BootScene extends Phaser.Scene {
     return findBoySprite(this.characters?.sprites ?? [], scene.characters ?? [], this.boySheetBuilt, BOY_SHEET_TEXTURE);
   }
 
+  // A walk's arrival: runs the object's action, then plays interact (idle follows it). A stale arrival does nothing.
+  private arriveAt(id: string): void {
+    if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
+  }
+
   // Arrival: the object's action runs once and objectClick is emitted. Returns false when this arrival was stale.
-  // The caller plays interact after it, and idle follows only once interact completes.
   private onBoyArrive(id: string): boolean {
-    // Runs once per walk: a stale or repeated arrival for an id that is no longer pending does nothing.
-    const pending = getPendingWalk(this.walkScene);
-    if (!pending || pending.id !== id) return false;
-    this.walking = false;
-    const bounds = pending.bounds;
-    clearPendingWalk(this.walkScene);
+    const pending = takeBoyArrival(this, id);
+    if (!pending) return false;
     const object = scene.objects?.find((candidate) => candidate.id === id);
     const actionId = object?.actions[0]?.id ?? 'inspect';
     performObjectAction(id, actionId);
-    if (bounds) phaserToReact.emit('objectClick', { id, bounds });
+    if (pending.bounds) phaserToReact.emit('objectClick', { id, bounds: pending.bounds });
     return true;
   }
 
