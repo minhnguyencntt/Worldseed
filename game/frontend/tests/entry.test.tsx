@@ -14,6 +14,17 @@ vi.mock('react-dom/client', () => ({
   createRoot: vi.fn(() => ({ render: vi.fn() })),
 }));
 
+// Phaser probes a canvas 2D context when it is first imported, and jsdom has none, so the entry
+// graph would fail to load. The stub mirrors the one in appPhaserHost.test.tsx; no Phaser runtime starts.
+vi.mock('phaser', () => ({
+  default: {
+    AUTO: 0,
+    Scale: { FIT: 3, CENTER_BOTH: 1 },
+    Game: class {},
+    Scene: class {},
+  },
+}));
+
 describe('entry point', () => {
   beforeEach(() => {
     vi.resetModules();
