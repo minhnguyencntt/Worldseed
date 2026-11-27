@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { GameState } from '@game/state/types';
 import { useGameStore } from '../store/gameStore';
-import { phaserToReact, type ObjectBounds, type Unsubscribe } from './events';
+import { phaserToReact, type Unsubscribe } from './events';
 import { createTransitions, TRANSITION_FADE_MS, type Transitions } from './transitions';
 import { createPhaserEffectContext } from './effectContext';
 import { playSceneTransition } from '@game/engine/playSceneTransition';
@@ -16,9 +16,13 @@ import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController } from './boyWalkController';
 import {
   cancelBoyWalk,
+  clearPendingWalk,
   createBoyWalkSession,
   findBoySprite,
+  getPendingWalk,
   playArrivalInteract,
+  selectPendingWalk,
+  setPendingWalkX,
   startBoyWalk,
   stepWalk,
   withBoySpritePlayHeld,
@@ -37,10 +41,7 @@ export class BootScene extends Phaser.Scene {
   private characters: Characters | null = null;
   private transitions: Transitions | null = null;
   private inputLayer: InputLayer | null = null;
-  // Walk state for the boy: the clicked object id waiting for arrival, and the walk controller.
-  private pendingTargetId: string | null = null;
-  private pendingTargetBounds: ObjectBounds | null = null;
-  private pendingTargetX = 0;
+  // Walk state for the boy: whether he is walking. The pending target itself lives in boyWalk.ts.
   private walking = false;
   // The boy's x lives on this deps object, which the walk driver also reads.
   private readonly boy: BoyWalkDeps = {
@@ -55,19 +56,16 @@ export class BootScene extends Phaser.Scene {
     boy: this.boy,
     session: createBoyWalkSession(),
     characters: () => this.characters,
-    target: () => ({ id: this.pendingTargetId, x: this.pendingTargetX }),
+    target: () => ({ id: getPendingWalk(this.walkScene)?.id ?? null, x: getPendingWalk(this.walkScene)?.x ?? 0 }),
     setWalking: (walking) => { this.walking = walking; },
     arrive: (id) => this.onBoyArrive(id),
   };
   private readonly walkDriver: WalkDriver = {
-    select: (id, bounds) => {
-      this.pendingTargetId = id;
-      this.pendingTargetBounds = bounds;
-    },
+    select: (id, bounds) => selectPendingWalk(this.walkScene, id, bounds),
     setTarget: (x) => {
-      // A replaced target overwrites pendingTargetId through select, so the abandoned id never reports.
-      this.pendingTargetX = x;
-      this.boyWalk.setTarget(this.pendingTargetId ?? '', x);
+      // A replaced target overwrites the id through select, so the abandoned id never reports.
+      setPendingWalkX(this.walkScene, x);
+      this.boyWalk.setTarget(getPendingWalk(this.walkScene)?.id ?? '', x);
     },
     start: () => startBoyWalk(this.walkScene),
   };
@@ -110,8 +108,7 @@ export class BootScene extends Phaser.Scene {
       this.tweens.killAll();
       cancelBoyWalk(this.walkScene.session);
       this.walking = false;
-      this.pendingTargetId = null;
-      this.pendingTargetBounds = null;
+      clearPendingWalk(this.walkScene);
       this.inputLayer?.destroy();
       this.inputLayer = null;
       this.unsubscribe?.();
@@ -133,7 +130,7 @@ export class BootScene extends Phaser.Scene {
   update(_time: number, deltaMs: number): void {
     if (!this.walking) return;
     // Step toward the clicked object's walk target at WALK_SPEED. Arrival stays with the controller.
-    this.boy.x = stepWalk(this.boy.x, this.pendingTargetX, deltaMs);
+    this.boy.x = stepWalk(this.boy.x, getPendingWalk(this.walkScene)?.x ?? this.boy.x, deltaMs);
     const { arrivedId } = this.boyWalk.update(this.boy.x, 0);
     if (arrivedId === null) return;
     this.walking = false;
@@ -177,11 +174,11 @@ export class BootScene extends Phaser.Scene {
   // The caller plays interact after it, and idle follows only once interact completes.
   private onBoyArrive(id: string): boolean {
     // Runs once per walk: a stale or repeated arrival for an id that is no longer pending does nothing.
-    if (this.pendingTargetId !== id) return false;
+    const pending = getPendingWalk(this.walkScene);
+    if (!pending || pending.id !== id) return false;
     this.walking = false;
-    const bounds = this.pendingTargetBounds;
-    this.pendingTargetId = null;
-    this.pendingTargetBounds = null;
+    const bounds = pending.bounds;
+    clearPendingWalk(this.walkScene);
     const object = scene.objects?.find((candidate) => candidate.id === id);
     const actionId = object?.actions[0]?.id ?? 'inspect';
     performObjectAction(id, actionId);

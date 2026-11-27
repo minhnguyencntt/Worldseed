@@ -1,6 +1,46 @@
 import { resolveFacing } from '@game/engine/characterAnimation';
 import type { Characters } from './characters';
 import type { BoyWalkSession } from './boyWalkScene';
+import type { ObjectBounds } from './events';
+
+// The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
+export interface PendingWalkTarget {
+  id: string | null;
+  bounds: ObjectBounds | null;
+  x: number;
+}
+
+// Keyed by the scene's BoyWalkScene object, so only this module reads or writes a scene's pending target.
+const pendingWalkTarget = new WeakMap<BoyWalkScene, PendingWalkTarget>();
+
+function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
+  let pending = pendingWalkTarget.get(scene);
+  if (!pending) {
+    pending = { id: null, bounds: null, x: 0 };
+    pendingWalkTarget.set(scene, pending);
+  }
+  return pending;
+}
+
+// Records the clicked object as the pending walk target; a later select replaces the earlier one.
+export function selectPendingWalk(scene: BoyWalkScene, id: string, bounds: ObjectBounds): void {
+  const pending = pendingOf(scene);
+  pending.id = id;
+  pending.bounds = bounds;
+}
+
+export function setPendingWalkX(scene: BoyWalkScene, x: number): void {
+  pendingOf(scene).x = x;
+}
+
+export function getPendingWalk(scene: BoyWalkScene): PendingWalkTarget | undefined {
+  return pendingWalkTarget.get(scene);
+}
+
+// Clears the pending target once its walk has arrived or the scene shuts down.
+export function clearPendingWalk(scene: BoyWalkScene): void {
+  pendingWalkTarget.delete(scene);
+}
 
 export { withBoySpritePlayHeld, findBoySprite } from './boySprites';
 
