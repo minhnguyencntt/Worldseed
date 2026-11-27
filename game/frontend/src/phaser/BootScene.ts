@@ -15,14 +15,16 @@ import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController } from './boyWalkController';
 import {
+  cancelBoyWalk,
+  createBoyWalkSession,
   findBoySprite,
   playArrivalInteract,
   startBoyWalk,
   stepWalk,
   withBoySpritePlayHeld,
   type BoyWalkDeps,
+  type BoyWalkScene,
 } from './boyWalk';
-import { cancelBoyWalk, createBoyWalkSession, type BoyWalkScene } from './boyWalkScene';
 
 export { FALLBACK_KEY };
 export { TRANSITION_FADE_MS };
