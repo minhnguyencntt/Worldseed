@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { advanceBoyWalk, cancelBoyWalk, startBoyWalk, type BoyWalkScene } from '../src/phaser/boyWalk';
+import {
+  ARRIVAL_PX,
+  advanceBoyWalk,
+  cancelBoyWalk,
+  startBoyWalk,
+  WALK_SPEED_PX_PER_S,
+  type BoyWalkScene,
+} from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
 
 // Phaser is mocked: boyWalk.ts only reaches the engine through its sprite helpers, so the mock keeps that import inert.
@@ -113,6 +120,43 @@ describe('single mover: startBoyWalk moves the boy only through the boyWalk upda
     expect(xWrites.every((w) => w.inBoyWalkUpdate)).toBe(true);
     // Movement is at most 60 px/s on 16 ms ticks, so the walk takes several ticks.
     expect(ticks).toBeGreaterThan(1);
+  });
+
+  it('only_start_boy_walk_moves_boy: the boy advances 60 px per second and every boy.x write happens inside advanceBoyWalk', () => {
+    const { scene, boy, xWrites } = fakeScene(0);
+    const onArrive = vi.fn();
+
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
+    startBoyWalk(scene, sceneObjectAt('desk', 120), onArrive);
+    // One simulated second: 60 ticks of 1/60 s, all driven through the boyWalk update.
+    updateRunning = true;
+    try {
+      for (let i = 0; i < 60; i++) advanceBoyWalk(scene, 1 / 60);
+    } finally {
+      updateRunning = false;
+    }
+
+    expect(boy.x).toBeCloseTo(60, 6);
+    expect(onArrive).not.toHaveBeenCalled();
+    expect(xWrites.length).toBeGreaterThan(0);
+    expect(xWrites.every((w) => w.inBoyWalkUpdate)).toBe(true);
+  });
+
+  it('stops_within_arrival_px: the boy stops within ARRIVAL_PX of the target and onArrive runs exactly once', () => {
+    const { scene, boy } = fakeScene(0);
+    const clock = fakeClock();
+    const onArrive = vi.fn();
+
+    expect(ARRIVAL_PX).toBe(4);
+    startBoyWalk(scene, sceneObjectAt('desk', 120), onArrive);
+    let ticks = 0;
+    while (onArrive.mock.calls.length === 0 && ticks < MAX_TICKS) {
+      tickBoyWalk(scene, clock);
+      ticks += 1;
+    }
+
+    expect(Math.abs(boy.x - 120)).toBeLessThanOrEqual(4);
+    expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
   it('cancelBoyWalk does not write boy.x itself', () => {
