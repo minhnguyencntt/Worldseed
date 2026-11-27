@@ -9,7 +9,7 @@ vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 
 import { performObjectAction } from '../src/runtime/objectActions';
-import { advanceBoyWalk, startBoyWalk, WALK_SPEED } from '../src/phaser/boyWalk';
+import { advanceBoyWalk, startBoyWalk, WALK_SPEED_PX_PER_S } from '../src/phaser/boyWalk';
 
 const STEP_MS = 10;
 
@@ -50,7 +50,7 @@ describe('boyWalk arrival action', () => {
       setAnimation('interact');
     });
 
-    expect(WALK_SPEED).toBe(60);
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
     expect(walkTick).not.toBeNull();
     const tick = walkTick as unknown as (dtMs: number) => void;
 

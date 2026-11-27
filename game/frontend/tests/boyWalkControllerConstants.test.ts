@@ -2,23 +2,23 @@ import { describe, it, expect, vi } from 'vitest';
 import { createFakeWalk } from './helpers/fakeWalk';
 
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
-import { WALK_SPEED, ARRIVAL_PX } from '../src/phaser/boyWalk';
+import { WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
 
 // The controller in boyWalk.ts is driven through its public API: setTarget(x) and update(deltaMs) returns the new x.
 // Arrival is reported once through the onArrive callback given at construction.
 describe('boyWalk controller uses boyWalk constants', () => {
-  it('Given boyWalk.ts, When its walk constants are read, Then WALK_SPEED is 60 px per second and ARRIVAL_PX is 4', () => {
-    expect(WALK_SPEED).toBe(60);
+  it('Given boyWalk.ts, When its walk constants are read, Then WALK_SPEED_PX_PER_S is 60 px per second and ARRIVAL_PX is 4', () => {
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
     expect(ARRIVAL_PX).toBe(4);
   });
 
-  it('Given a boy at x 0 walking to x 100, When 0.5 s passes, Then x advances by WALK_SPEED * 0.5 = 30', () => {
+  it('Given a boy at x 0 walking to x 100, When 0.5 s passes, Then x advances by WALK_SPEED_PX_PER_S * 0.5 = 30', () => {
     const controller = createFakeWalk(0, () => {});
     controller.setTarget(100);
 
     const x = controller.update(500);
 
-    expect(x).toBe(WALK_SPEED * 0.5);
+    expect(x).toBe(WALK_SPEED_PX_PER_S * 0.5);
   });
 
   it('Given a boy walking to x 100, When updates run until arrival, Then arrival is reported once and the final x is within ARRIVAL_PX of 100', () => {

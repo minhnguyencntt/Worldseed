@@ -1,14 +1,14 @@
 import { expect, test } from 'vitest';
-import { stepBoyWalkX, WALK_SPEED } from '../src/phaser/boyWalk';
+import { stepBoyWalkX, WALK_SPEED_PX_PER_S } from '../src/phaser/boyWalk';
 
-// Scenario: the boy walks at WALK_SPEED px per second and never passes his target.
+// Scenario: the boy walks at WALK_SPEED_PX_PER_S px per second and never passes his target.
 
-test('Given the boy at x 0 walking to 1000, When one second elapses, Then he moves exactly WALK_SPEED px', () => {
-  expect(stepBoyWalkX(0, 1000, 1)).toBe(WALK_SPEED);
+test('Given the boy at x 0 walking to 1000, When one second elapses, Then he moves exactly WALK_SPEED_PX_PER_S px', () => {
+  expect(stepBoyWalkX(0, 1000, 1)).toBe(WALK_SPEED_PX_PER_S);
 });
 
-test('Given the boy at x 0 walking to 1000, When one half second elapses, Then he moves WALK_SPEED times 0.5 px', () => {
-  expect(stepBoyWalkX(0, 1000, 0.5)).toBe(WALK_SPEED * 0.5);
+test('Given the boy at x 0 walking to 1000, When one half second elapses, Then he moves WALK_SPEED_PX_PER_S times 0.5 px', () => {
+  expect(stepBoyWalkX(0, 1000, 0.5)).toBe(WALK_SPEED_PX_PER_S * 0.5);
 });
 
 test('Given the boy at x 0 walking to 10, When one second elapses, Then he stops exactly on the target 10', () => {

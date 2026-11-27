@@ -15,7 +15,7 @@ import { BootScene } from '../src/phaser/BootScene';
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import {
   ARRIVAL_PX,
-  WALK_SPEED,
+  WALK_SPEED_PX_PER_S,
   chooseWalkAnimation,
   clearPendingWalk,
   startBoyWalk,
@@ -170,7 +170,7 @@ describe('stepBoyWalkX walk speed and overshoot', () => {
     // When stepBoyWalkX is called, Then the boy advances exactly 60 px,
     // and the walk speed constant is 60 px per second with a 4 px arrival distance.
     expect(stepBoyWalkX(0, 1000, 1)).toBe(60);
-    expect(WALK_SPEED).toBe(60);
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
     expect(ARRIVAL_PX).toBe(4);
   });
 
@@ -225,10 +225,10 @@ describe('startBoyWalk facing and walk', () => {
 
 describe('boyWalk module exports', () => {
   it('exports 60 px per second and 4 px arrival', () => {
-    // Given the boyWalk module, When WALK_SPEED and ARRIVAL_PX are read,
+    // Given the boyWalk module, When WALK_SPEED_PX_PER_S and ARRIVAL_PX are read,
     // Then the walk speed is 60 px per second and the arrival radius is 4 px,
     // and the module has no ARRIVE_DISTANCE_PX export.
-    expect(WALK_SPEED).toBe(60);
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
     expect(ARRIVAL_PX).toBe(4);
     expect('ARRIVE_DISTANCE_PX' in boyWalkModule).toBe(false);
   });
@@ -319,10 +319,10 @@ describe('startBoyWalk cancel', () => {
   });
 });
 
-describe('stepWalk moves at WALK_SPEED and never overshoots', () => {
+describe('stepWalk moves at WALK_SPEED_PX_PER_S and never overshoots', () => {
   it('stepWalk moves the boy 60 px in one second toward a target 100 px away', () => {
     // Given the boy at x 0 and a walk target at x 100, When one 1000 ms step runs,
-    // Then the boy moves at WALK_SPEED = 60 px per second to x 60.
+    // Then the boy moves at WALK_SPEED_PX_PER_S = 60 px per second to x 60.
     expect(stepWalk(0, 100, 1000)).toBe(60);
   });
 

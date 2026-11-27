@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
-import { startBoyWalk, WALK_SPEED, ARRIVAL_PX } from '../src/phaser/boyWalk';
+import { startBoyWalk, WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { countLines, overLimit } from '../src/lib/sourceSize';
 
@@ -10,7 +10,7 @@ vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn(() =
 
 type WalkScene = Parameters<typeof startBoyWalk>[0];
 
-// Fake Phaser scene: the boy's walkTo is the tween boundary. The fake tween moves the boy at WALK_SPEED
+// Fake Phaser scene: the boy's walkTo is the tween boundary. The fake tween moves the boy at WALK_SPEED_PX_PER_S
 // on a fake clock and fires onArrive once when its duration has elapsed.
 function fakeWalkScene(startX: number) {
   let now = 0;
@@ -19,7 +19,7 @@ function fakeWalkScene(startX: number) {
     x: startX,
     facing: 'right' as 'left' | 'right',
     walkTo: vi.fn((toX: number, onArrive: () => void) => {
-      const durationMs = (Math.abs(toX - boy.x) / WALK_SPEED) * 1000;
+      const durationMs = (Math.abs(toX - boy.x) / WALK_SPEED_PX_PER_S) * 1000;
       tween = { fromX: boy.x, toX, startMs: now, durationMs, onArrive };
     }),
   };
@@ -54,7 +54,7 @@ describe('boy walk speed and arrival through startBoyWalk', () => {
     startBoyWalk(scene, walkTarget('bed', 120), vi.fn());
     advance(1000);
 
-    expect(WALK_SPEED).toBe(60);
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
     expect(Math.abs(boy.x - 60)).toBeLessThanOrEqual(0.5);
   });
 

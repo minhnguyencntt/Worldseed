@@ -9,7 +9,7 @@ vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 
 import { performObjectAction } from '../src/runtime/objectActions';
-import { advanceBoyWalk, arrivalActionRan, startBoyWalk } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, advanceBoyWalk, arrivalActionRan, startBoyWalk } from '../src/phaser/boyWalk';
 
 // One update every 500 ms: the boy moves 30 px per update at 60 px per second, so the walk from x 40 to x 120
 // goes 40 -> 70 -> 100 -> 120. Arrival (within 4 px) is first reported on the update that lands on x 120.
@@ -54,6 +54,7 @@ describe('performObjectAction runs once after the walk arrives at walkTargetX', 
 
     tick(TICK_MS); // x 120: arrival
     expect(boy.x).toBe(120);
+    expect(Math.abs(boy.x - 120)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(performObjectAction).toHaveBeenCalledTimes(1);
     expect(vi.mocked(performObjectAction).mock.calls[0]).toEqual(['bed', 'sit']);
     expect(onArrive).toHaveBeenCalledTimes(1);
