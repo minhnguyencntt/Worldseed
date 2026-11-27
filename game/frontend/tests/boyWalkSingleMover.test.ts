@@ -1,7 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { stepBoyWalkX, WALK_SPEED, ARRIVAL_PX } from '../src/phaser/boyWalk';
+import { startBoyWalk } from '../src/phaser/boyWalk';
+import { performObjectAction } from '../src/runtime/objectActions';
+
+// Phaser is mocked: boyWalk.ts only reaches the engine through its sprite helpers, so the mock keeps that import inert.
+vi.mock('phaser', () => ({ default: { Scene: class {} } }));
+// performObjectAction is a collaborator (the action runner), so it is a spy here and the real walk runs against it.
+vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 
 const SRC_DIR = resolve(__dirname, '..', 'src');
 
@@ -19,14 +25,57 @@ function readSourceFiles(dir: string = SRC_DIR): Array<[string, string]> {
   return out;
 }
 
-// Given the deleted walk modules, When every source file is scanned, Then none of their names appear in source text.
-describe('frontend source has no references to the deleted walk modules', () => {
-  it('no file under game/frontend/src imports boyWalkController, boyWalkScene, boyWalkTo, boyWalkUpdate or stepTowards', () => {
-    const forbidden = /boyWalkController|boyWalkScene|boyWalkTo|boyWalkUpdate|stepTowards/;
-    const hits = readSourceFiles()
-      .filter(([, text]) => forbidden.test(text))
-      .map(([file]) => file);
-    expect(hits).toEqual([]);
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+// A fake scene: the boy's walkTo records each walk and its arrival callback, so the test decides when each walk arrives.
+interface RecordedWalk { toX: number; onArrive: () => void }
+
+function fakeScene(boyX: number) {
+  const walks: RecordedWalk[] = [];
+  const scene = {
+    boy: {
+      x: boyX,
+      facing: 'right' as const,
+      walkTo: (toX: number, onArrive: () => void) => { walks.push({ toX, onArrive }); },
+    },
+    session: { seq: 0 },
+  };
+  return { scene: scene as unknown as Parameters<typeof startBoyWalk>[0], walks };
+}
+
+// A clickable object whose walk target is x, with one action so the arrival action has a known id.
+function sceneObjectAt(id: string, x: number) {
+  return { spec: { id, position: { x, y: 0 }, actions: [{ id: 'inspect' }] } } as unknown as Parameters<typeof startBoyWalk>[1];
+}
+
+// Given a boy walking to the desk at x 100,
+// When a second startBoyWalk retargets him to the bed at x 20 before he arrives,
+// Then the pending target is the second one and the earlier onArrive is never called.
+describe('single mover: a second startBoyWalk replaces the pending target', () => {
+  it('the earlier onArrive is never called after retarget, and the second onArrive runs once', () => {
+    const { scene, walks } = fakeScene(0);
+    const firstArrive = vi.fn();
+    const secondArrive = vi.fn();
+
+    startBoyWalk(scene, sceneObjectAt('desk', 100), firstArrive);
+    startBoyWalk(scene, sceneObjectAt('bed', 20), secondArrive);
+    expect(walks.map((w) => w.toX)).toEqual([100, 20]);
+
+    // The first walk's tween reports arrival after the retarget: it must do nothing, so neither
+    // the earlier onArrive nor the pending (second) target's action and onArrive may run yet.
+    walks[0].onArrive();
+    expect(firstArrive).not.toHaveBeenCalled();
+    expect(secondArrive).not.toHaveBeenCalled();
+    expect(performObjectAction).not.toHaveBeenCalled();
+
+    // The second walk arrives: its action and onArrive run exactly once.
+    walks[1].onArrive();
+    expect(secondArrive).toHaveBeenCalledTimes(1);
+    expect(firstArrive).not.toHaveBeenCalled();
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('bed', 'inspect');
   });
 });
 
@@ -38,24 +87,5 @@ describe('boy.x writers in frontend source', () => {
       .filter(([, text]) => writer.test(text))
       .map(([file]) => file);
     expect(writers).toEqual(['phaser/boyWalk.ts']);
-  });
-});
-
-// Given the single boy walk mover in boyWalk.ts, When it steps boy.x, Then it advances at WALK_SPEED and stops within ARRIVAL_PX.
-describe('stepBoyWalkX (single mover in boyWalk.ts)', () => {
-  it('advances boy.x by WALK_SPEED px per elapsed second toward the target', () => {
-    // stepBoyWalkX takes elapsed seconds and applies WALK_SPEED internally: 1 s at 60 px/s moves 60 px.
-    expect(WALK_SPEED).toBe(60);
-    expect(stepBoyWalkX(0, 100, 1)).toBe(60);
-  });
-
-  it('stops at the target once the remaining distance fits in one step', () => {
-    const x = stepBoyWalkX(98, 100, 1);
-    expect(Math.abs(100 - x)).toBeLessThanOrEqual(ARRIVAL_PX);
-    expect(x).toBe(100);
-  });
-
-  it('arrival tolerance is 4 px', () => {
-    expect(ARRIVAL_PX).toBe(4);
   });
 });

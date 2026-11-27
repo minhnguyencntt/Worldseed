@@ -63,6 +63,14 @@ describe('no module imports the deleted walk modules or removed helpers', () => 
     expect(offenders).toEqual({});
   });
 
+  it('Given every product source file, When its text is scanned, Then the name createBoyWalkController appears nowhere', () => {
+    // Scenario: Given the product source, When each file's text is read, Then the deleted factory name is absent.
+    const offenders = sourceFiles(join(FRONTEND_ROOT, 'src')).filter((file) =>
+      /createBoyWalkController/.test(readFileSync(file, 'utf8')),
+    );
+    expect(offenders.map((file) => file.slice(FRONTEND_ROOT.length + 1))).toEqual([]);
+  });
+
   it('Given boyWalkController.ts and boyWalkScene.ts, When checked on disk, Then both files are absent', () => {
     // Scenario: Given the two legacy walk modules, When their paths are checked, Then neither file exists.
     for (const file of DELETED_FILES) {
