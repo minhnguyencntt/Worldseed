@@ -8,7 +8,7 @@ vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 // performObjectAction is the external action dispatcher: mocked so the test only observes the call.
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 
-import { startBoyWalk, advanceBoyWalk, createBoyWalkSession } from '../src/phaser/boyWalk';
+import { startBoyWalk, advanceBoyWalk, createBoyWalkSession, WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
 
 // Unit test for UNIT-500 (REQ-245): the boy reaches arrival only through startBoyWalk,
 // and a walk replaced by a later startBoyWalk never calls its onArrive.
@@ -33,6 +33,16 @@ function objectAt(id: string, x: number): SceneObject {
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+describe('boyWalkMover: single walk constants exported from boyWalk.ts', () => {
+  it('exposes_single_walk_constants: walk speed is 60 px/s and arrival tolerance is 4 px', () => {
+    // Given the walk mover module boyWalk.ts,
+    // When its walk speed and arrival constants are imported,
+    // Then WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4.
+    expect(WALK_SPEED_PX_PER_S).toBe(60);
+    expect(ARRIVAL_PX).toBe(4);
+  });
 });
 
 describe('boyWalkMover: walks reach arrival only through startBoyWalk', () => {
