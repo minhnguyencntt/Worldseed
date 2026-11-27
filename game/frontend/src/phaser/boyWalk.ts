@@ -56,17 +56,17 @@ export function clearPendingWalk(scene: BoyWalkScene): void {
 
 export { withBoySpritePlayHeld, findBoySprite } from './boySprites';
 
-export const WALK_SPEED = 60; // px per second
+export const WALK_SPEED_PX_PER_S = 60; // px per second
 export const ARRIVAL_PX = 4;
 
-// Returns x moved toward targetX by WALK_SPEED times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
+// Returns x moved toward targetX by WALK_SPEED_PX_PER_S times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
 export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
-  const delta = WALK_SPEED * elapsedSeconds;
+  const delta = WALK_SPEED_PX_PER_S * elapsedSeconds;
   const remaining = targetX - x;
   return Math.abs(remaining) <= delta ? targetX : x + Math.sign(remaining) * delta;
 }
 
-// The only boy.x write during a walk. stepBoyWalkX applies WALK_SPEED to elapsed seconds.
+// The only boy.x write during a walk. stepBoyWalkX applies WALK_SPEED_PX_PER_S to elapsed seconds.
 export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   const record = pendingWalks.get(scene);
   if (!record) return;
@@ -156,7 +156,7 @@ export interface BoyWalkScene {
   readonly session: BoyWalkSession;
 }
 
-// Moves current toward target by at most WALK_SPEED px per second, never past target.
+// Moves current toward target by at most WALK_SPEED_PX_PER_S px per second, never past target.
 export function stepWalk(current: number, target: number, deltaMs: number): number {
   return stepBoyWalkX(current, target, deltaMs / 1000);
 }
