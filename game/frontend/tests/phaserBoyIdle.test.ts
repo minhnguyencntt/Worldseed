@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AssetManifest } from '@game/assets/manifest';
-import { createCharacters } from '../src/phaser/characters';
+import { resolveCharacterAnimation } from '@game/engine/characterAnimation';
+import { createCharacters, type Characters } from '../src/phaser/characters';
+import { setInteractHold } from '../src/phaser/boySprites';
 import boyEntryFixture from './fixtures/boy-sheet-entry.json';
 
 // Phaser is a browser canvas runtime, so only the constant characters.ts reads is faked.
@@ -78,6 +80,55 @@ function runWithBoy(entry: BoyEntry) {
   const created = scene.anims.create.mock.calls.map((call) => call[0] as { key: string; repeat: number });
   return { sprite, created, characters };
 }
+
+// Characters built by the interact tests; disposed after each so the module-level interact hold is cleared.
+const interactCharacters: Characters[] = [];
+
+afterEach(() => {
+  for (const characters of interactCharacters.splice(0)) characters.dispose();
+  setInteractHold(false);
+});
+
+// Returns the completion listener the interact start registered for the interact clip's complete event.
+function interactCompletion(sprite: { once: ReturnType<typeof vi.fn> }): () => void {
+  const entry = sprite.once.mock.calls.find(([event]) => event === 'animationcomplete-interact');
+  if (!entry) throw new Error("no 'animationcomplete-interact' listener was registered on the boy sprite");
+  return entry[1] as () => void;
+}
+
+describe('boy idle waits for interact', () => {
+  it('resolveCharacterAnimation interact then idle: returns interact while interacting and idle after the interact completion callback', () => {
+    // Given the boy is interacting, the resolver picks the interact clip
+    expect(resolveCharacterAnimation({ walking: false, interacting: true }, 'right')).toBe('interact');
+    // And given a real boy sprite that starts interact, the interact completion callback runs
+    const { sprite, characters } = runWithBoy(freshEntry());
+    interactCharacters.push(characters);
+    characters.interactThenIdle();
+    interactCompletion(sprite)();
+    // Then with interacting false the resolver picks idle
+    expect(resolveCharacterAnimation({ walking: false, interacting: false }, 'right')).toBe('idle');
+  });
+
+  it('idle blocked during interact: an idle play request is held while the interact hold is set and allowed after completion', () => {
+    // Given a real boy sprite with its start-up idle play cleared
+    const { sprite, characters } = runWithBoy(freshEntry());
+    interactCharacters.push(characters);
+    sprite.play.mockClear();
+    // When interact starts, the hold is set
+    characters.interactThenIdle();
+    expect(sprite.play).toHaveBeenCalledWith('interact', true);
+    sprite.play.mockClear();
+    // And an idle request arrives while interact plays
+    characters.play('boy', 'idle');
+    // Then the sprite is not asked to play idle
+    expect(sprite.play).not.toHaveBeenCalled();
+    // When the interact completion callback runs
+    interactCompletion(sprite)();
+    // Then idle is played exactly once, with the boy sheet loop flag
+    expect(sprite.play).toHaveBeenCalledWith('idle', true);
+    expect(sprite.play).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('boy idle loop after preload', () => {
   it('Given preload has finished, When the boy sprite is created, Then idle is created with repeat -1 and played on the boy sprite', () => {
