@@ -1,6 +1,6 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BootScene } from '../src/phaser/BootScene';
-import { stepBoyWalkX, WALK_SPEED } from '../src/phaser/boyWalk';
+import * as boyWalk from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
@@ -8,6 +8,13 @@ import type { ObjectBounds } from '../src/phaser/events';
 import type { SceneDef, WorldDef } from '@game/state/types';
 import type { AssetManifest } from '@game/assets/manifest';
 import type { SceneSpec } from '@game/content/schema';
+
+// The boy's walk is replaced by a spy (a no-op mock of startBoyWalk) so the test decides when arrival fires.
+// Every other export of boyWalk stays real, so BootScene's arrival code runs unchanged.
+vi.mock('../src/phaser/boyWalk', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/phaser/boyWalk')>()),
+  startBoyWalk: vi.fn(),
+}));
 
 // The action runner is replaced by a spy so the test counts its calls and orders them against the animation.
 vi.mock('../src/runtime/objectActions', () => ({
@@ -67,11 +74,9 @@ vi.mock('../src/runtime/content', (): {
   return { world, scene, manifest, sceneSpec };
 });
 
-const TICK_MS = 100;
-const START_X = 0;
-const TARGET_X = 120; // 120 px away at WALK_SPEED = 60 px per second: two seconds of walking.
+const TARGET_X = 120;
 
-// The walk driver and the boy's walk mover are private to BootScene; the test reads them the way the input layer does.
+// The walk driver is private to BootScene; the test reads it the way the input layer does.
 type WalkDriverLike = {
   select(id: string, bounds: ObjectBounds): void;
   setTarget(x: number): void;
@@ -79,62 +84,43 @@ type WalkDriverLike = {
   arrive(target: SceneObject): void;
 };
 
+const startBoyWalkSpy = () => vi.mocked(boyWalk.startBoyWalk);
+
 describe('bootSceneArrival', () => {
-  let timer: ReturnType<typeof setInterval> | null = null;
   let log: string[];
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    vi.mocked(performObjectAction).mockReset();
+    vi.clearAllMocks();
     log = [];
     vi.mocked(performObjectAction).mockImplementation((objectId: string, actionId: string) => {
-      log.push(`performObjectAction:${objectId}:${actionId}`);
+      log.push(`action:${objectId}:${actionId}`);
       return [];
     });
   });
 
-  afterEach(() => {
-    if (timer) clearInterval(timer);
-    timer = null;
-    vi.useRealTimers();
-  });
-
-  // Builds a BootScene whose Phaser walk tween is a fake that steps the boy on the fake clock at WALK_SPEED.
+  // Builds a BootScene with a fake character layer, and a lamp target whose walk x is 120.
+  // The characters' play completes the interact clip at once, as a finished tween does.
   function setUpScene(): { boot: BootScene; walkDriver: WalkDriverLike; target: SceneObject } {
     const boot = new BootScene();
-    boot.boy.x = START_X;
-
-    const walkTo = (toX: number, onArrive: () => void): void => {
-      if (timer) clearInterval(timer);
-      timer = setInterval(() => {
-        boot.boy.x = stepBoyWalkX(boot.boy.x, toX, TICK_MS / 1000);
-        if (boot.boy.x === toX) {
-          if (timer) clearInterval(timer);
-          timer = null;
-          onArrive();
-        }
-      }, TICK_MS);
-    };
-
-    // The character adapter: its walk is the fake tween above, and every animation call is recorded in order.
+    boot.boy.x = 0;
     const characters = {
-      walkTo,
-      play: vi.fn((_target: string, name: string, _onComplete?: () => void) => {
-        log.push(`play:${name}`);
-      }),
-      interactThenIdle: vi.fn(() => {
-        log.push('interact');
+      play: vi.fn((_target: string, name: string, onComplete?: () => void) => {
+        if (name === 'interact') {
+          log.push('interact');
+          onComplete?.();
+        } else if (name === 'idle') {
+          log.push('idle');
+        }
       }),
       dispose: vi.fn(),
     };
     (boot as unknown as { characters: unknown }).characters = characters;
-
     const target = { spec: { id: 'lamp', position: { x: TARGET_X, y: 0 } } } as unknown as SceneObject;
     const walkDriver = (boot as unknown as { walkDriver: WalkDriverLike }).walkDriver;
     return { boot, walkDriver, target };
   }
 
-  // Starts the walk the way the input layer does on a click: select the object, set the target x, then start with arrive.
+  // Starts the walk the way the input layer does on a click: select the object, set its walk x, then start with arrive.
   function clickObject(walkDriver: WalkDriverLike, target: SceneObject): void {
     const bounds = { x: 0, y: 0, width: 10, height: 10 } as unknown as ObjectBounds;
     walkDriver.select(target.spec.id, bounds);
@@ -142,42 +128,26 @@ describe('bootSceneArrival', () => {
     walkDriver.start(target, () => walkDriver.arrive(target));
   }
 
-  it('Given a walk to an object 120 px away, When one second passes, Then performObjectAction has not been called yet', () => {
-    // Scenario: Given a walk to x 120 at 60 px/s, When 1 second elapses, Then performObjectAction is called zero times.
+  it('arrival_calls_start_boy_walk: Given an object click, When BootScene starts the walk, Then startBoyWalk is called once with the scene, the object whose walk x is 120, and an arrival callback', () => {
     const { boot, walkDriver, target } = setUpScene();
+    expect(walkTargetX(target.spec)).toBe(TARGET_X);
+
     clickObject(walkDriver, target);
 
-    vi.advanceTimersByTime(1000);
-
-    expect(boot.boy.x).toBeCloseTo(WALK_SPEED * 1, 5);
-    expect(performObjectAction).toHaveBeenCalledTimes(0);
-    expect(log).not.toContain('interact');
+    expect(startBoyWalkSpy()).toHaveBeenCalledTimes(1);
+    expect(startBoyWalkSpy()).toHaveBeenCalledWith(boot, target, expect.any(Function));
   });
 
-  it('Given the boy reaches the target x, When the walk completes, Then performObjectAction is called exactly once with the object id', () => {
-    // Scenario: Given the boy walks to the target x, When he arrives, Then performObjectAction is called once with the clicked object id.
-    const { boot, walkDriver, target } = setUpScene();
-    clickObject(walkDriver, target);
-
-    vi.advanceTimersByTime(2000);
-
-    expect(boot.boy.x).toBe(TARGET_X);
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('lamp', 'inspect');
-  });
-
-  it('Given the boy arrives, When the arrival runs, Then performObjectAction is recorded before the interact animation', () => {
-    // Scenario: Given an arrival at the target x, When the arrival runs, Then the action call index is lower than the interact call index.
+  it('arrival_runs_action_then_interact_then_idle: Given the arrival callback with no action yet run, When it fires, Then the action runs once, then interact, then idle', () => {
     const { walkDriver, target } = setUpScene();
     clickObject(walkDriver, target);
 
-    vi.advanceTimersByTime(2000);
+    // The captured third argument of the startBoyWalk call is the arrival callback; fire it.
+    const onArrive = startBoyWalkSpy().mock.calls[0]![2] as () => void;
+    onArrive();
 
-    const actionIndex = log.indexOf('performObjectAction:lamp:inspect');
-    const interactIndex = log.indexOf('interact');
-    expect(actionIndex).toBeGreaterThanOrEqual(0);
-    expect(interactIndex).toBeGreaterThanOrEqual(0);
-    expect(actionIndex).toBeLessThan(interactIndex);
-    expect(log.filter((entry) => entry === 'interact')).toHaveLength(1);
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('lamp', 'inspect');
+    expect(log).toEqual(['action:lamp:inspect', 'interact', 'idle']);
   });
 });

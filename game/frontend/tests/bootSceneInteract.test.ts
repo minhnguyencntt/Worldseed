@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BootScene } from '../src/phaser/BootScene';
+import * as boyWalk from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
+
+// startBoyWalk is spied on and keeps its real behaviour, so the walk still reaches the characters' walkTo.
+vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../src/phaser/boyWalk')>();
+  return { ...original, startBoyWalk: vi.fn(original.startBoyWalk) };
+});
 
 // performObjectAction is an external runtime dependency: it is replaced so only the call order is observed.
 vi.mock('../src/runtime/objectActions', () => ({
@@ -42,7 +49,7 @@ interface BootSceneInternals {
 
 // Builds a BootScene whose characters are a mocked object with play and walkTo spies, and starts a boy walk to object 'bed'.
 // The walk driver takes the clicked SceneObject and an arrival callback, as input.ts calls it.
-function startBoyWalkToBed(): { boot: BootScene; play: ReturnType<typeof vi.fn>; internals: BootSceneInternals } {
+function startBoyWalkToBed(): { boot: BootScene; play: ReturnType<typeof vi.fn>; internals: BootSceneInternals; bed: SceneObject } {
   const boot = new BootScene();
   const internals = boot as unknown as BootSceneInternals;
   const play = vi.fn();
@@ -51,12 +58,12 @@ function startBoyWalkToBed(): { boot: BootScene; play: ReturnType<typeof vi.fn>;
   internals.walkDriver.select('bed', BOUNDS);
   internals.walkDriver.setTarget(150);
   internals.walkDriver.start(bed, () => internals.walkDriver.arrive(bed));
-  return { boot, play, internals };
+  return { boot, play, internals, bed };
 }
 
-// The boy's walk ends when the characters' walkTo calls back: this fires that callback, as the tween's complete does.
-function arriveAtBed(internals: BootSceneInternals): void {
-  const onArrive = internals.characters!.walkTo.mock.calls[0]![1] as () => void;
+// The boy's walk ends when startBoyWalk's arrival callback fires: this fires the callback the spy received.
+function arriveAtBed(): void {
+  const onArrive = vi.mocked(boyWalk.startBoyWalk).mock.calls.at(-1)![2] as () => void;
   onArrive();
 }
 
@@ -68,11 +75,12 @@ describe('BootScene boy interact after arrival', () => {
     vi.clearAllMocks();
   });
 
-  it('before arrival: does not play interact for the boy', () => {
+  it('interact_after_start_boy_walk: before arrival, startBoyWalk is called for the object and interact does not play', () => {
     // Given a boy walk to the clicked object has started and the boy has not arrived
-    const { play, internals } = startBoyWalkToBed();
-    // Then the walk was handed to the characters' walkTo with target x 150
-    expect(internals.characters!.walkTo).toHaveBeenCalledWith(150, expect.any(Function));
+    const { boot, play, bed } = startBoyWalkToBed();
+    // Then startBoyWalk was called once with the scene, the clicked object (whose walk x is 150) and an arrival callback
+    expect(boyWalk.startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(boyWalk.startBoyWalk).toHaveBeenCalledWith(boot, bed, expect.any(Function));
     // And play was never called with 'interact'
     expect(interactCalls(play)).toHaveLength(0);
     expect(play).not.toHaveBeenCalledWith('boy', 'interact', expect.any(Function));
@@ -80,9 +88,9 @@ describe('BootScene boy interact after arrival', () => {
 
   it('after arrival: plays interact for the boy and returns to idle when interact completes', () => {
     // Given a boy walk to the clicked object has started
-    const { play, internals } = startBoyWalkToBed();
+    const { play } = startBoyWalkToBed();
     // When the boy arrives at the target
-    arriveAtBed(internals);
+    arriveAtBed();
     // Then play is called with 'interact' for the boy, carrying a completion callback
     expect(play).toHaveBeenCalledWith('boy', 'interact', expect.any(Function));
     expect(interactCalls(play)).toHaveLength(1);

@@ -3,9 +3,16 @@ import { BootScene } from '../src/phaser/BootScene';
 import { useGameStore } from '../src/store/gameStore';
 import { buildScene } from '@game/engine/buildScene';
 import { performObjectAction } from '../src/runtime/objectActions';
+import * as boyWalk from '../src/phaser/boyWalk';
 
 // The walk's arrival callback is captured here, the way the Phaser tween hands it over; the test decides when it fires.
 const walkTo = vi.hoisted(() => vi.fn());
+
+// startBoyWalk is spied on and keeps its real behaviour, so the walk still reaches the characters' walkTo.
+vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../src/phaser/boyWalk')>();
+  return { ...original, startBoyWalk: vi.fn(original.startBoyWalk) };
+});
 
 // Characters is replaced by a fake: walkTo stores its onArrive argument, the other methods are no-op spies.
 vi.mock('../src/phaser/characters', () => ({
@@ -147,7 +154,8 @@ describe('bootSceneObjectClick', () => {
     // Then the walk to 120 starts and performObjectAction has 0 calls before any frame is advanced.
     bed.click();
 
-    expect(walkTo, 'walkTo call').toHaveBeenCalledWith(TARGET_X, expect.any(Function));
+    // startBoyWalk receives the same arguments input.ts passes: the scene, the clicked object and an arrival callback.
+    expect(boyWalk.startBoyWalk, 'startBoyWalk call').toHaveBeenCalledWith(boot, bed, expect.any(Function));
     expect(performObjectAction).toHaveBeenCalledTimes(0);
   });
 
