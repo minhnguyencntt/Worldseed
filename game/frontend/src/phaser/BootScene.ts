@@ -15,7 +15,7 @@ import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController, type BoyWalkController } from './boyWalkController';
 import {
-  cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, playArrivalInteract,
+  arrivalActionRan, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, playArrivalInteract,
   startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps, type WalkFacing,
 } from './boyWalk';
 import {
@@ -178,13 +178,13 @@ export class BootScene extends Phaser.Scene implements BoyWalkHost {
     if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
   }
 
-  // Arrival: the object's action runs once and objectClick is emitted. Returns false when this arrival was stale.
+  // Arrival: the object's action runs once (skipped if startBoyWalk already ran it) and objectClick is emitted. Returns false when stale.
   private onBoyArrive(id: string): boolean {
     const pending = takeBoyArrival(this, id);
     if (!pending) return false;
     const object = scene.objects?.find((candidate) => candidate.id === id);
     const actionId = object?.actions[0]?.id ?? 'inspect';
-    performObjectAction(id, actionId);
+    if (!arrivalActionRan(pending)) performObjectAction(id, actionId);
     if (pending.bounds) phaserToReact.emit('objectClick', { id, bounds: pending.bounds });
     return true;
   }
