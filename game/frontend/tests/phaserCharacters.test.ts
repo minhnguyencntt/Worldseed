@@ -129,8 +129,30 @@ describe('Characters.play', () => {
     for (const name of ['walk-left', 'walk-right', 'idle', 'interact'] as const) {
       characters.play('boy', name);
       // Then the sprite starts the animation under the same manifest name (dash form, no prefix)
-      expect(play).toHaveBeenLastCalledWith(name);
+      expect(play).toHaveBeenLastCalledWith(name, true);
     }
+  });
+
+  it('new: boy keys never flip the sprite', () => {
+    // Given the boy character has been spawned, with a mock setFlipX on its sprite
+    const { sprites, characters } = setup();
+    const boy = sprites[0]!;
+    boy.setFlipX = vi.fn(() => boy);
+    const play = boy.play as ReturnType<typeof vi.fn>;
+    play.mockClear();
+    // When play is called with walk-left, walk-right, interact and idle in order
+    for (const name of ['walk-left', 'walk-right', 'interact', 'idle'] as const) {
+      characters.play('boy', name);
+    }
+    // Then the sprite plays each key with true, in that order
+    expect(play.mock.calls).toEqual([
+      ['walk-left', true],
+      ['walk-right', true],
+      ['interact', true],
+      ['idle', true],
+    ]);
+    // And setFlipX is never called across the four keys
+    expect(boy.setFlipX).not.toHaveBeenCalled();
   });
 });
 
@@ -143,7 +165,7 @@ describe('playAnimation', () => {
     // When playAnimation is emitted for the boy with the interact name
     reactToPhaser.emit('playAnimation', { target: 'boy', name: 'interact' });
     // Then the sprite plays the interact animation under its manifest name
-    expect(play).toHaveBeenCalledWith('interact');
+    expect(play).toHaveBeenCalledWith('interact', true);
   });
 
   it('ignores an unknown target and an unsupported animation name', () => {
