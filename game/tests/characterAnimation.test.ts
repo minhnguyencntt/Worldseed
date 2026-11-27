@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { ZodError } from 'zod';
 import { parseManifest } from '../src/assets/manifest';
-import { resolveCharacterAnimation } from '../src/engine/characterAnimation';
+import { resolveCharacterAnimation, resolveFacing } from '../src/engine/characterAnimation';
 import { planPreload } from '../src/engine/planPreload';
 import { sceneSchema, type CharacterSpec } from '../src/content/schema';
 
@@ -22,6 +22,29 @@ const manifest = parsedManifest.data;
 
 const rawScene = parse(readFileSync(scenePath, 'utf8')) as unknown;
 const boy = (sceneSchema.parse(rawScene).characters ?? [])[0] as CharacterSpec;
+
+describe('resolveFacing', () => {
+  it('faces left when the move goes from x 10 to x 5, whatever the previous facing', () => {
+    // Given the boy at x 10 moving to x 5 with previous facing 'right'
+    // When resolving the facing
+    // Then the facing is 'left'
+    expect(resolveFacing(10, 5, 'right')).toBe('left');
+  });
+
+  it('faces right when the move goes from x 5 to x 10, whatever the previous facing', () => {
+    // Given the boy at x 5 moving to x 10 with previous facing 'left'
+    // When resolving the facing
+    // Then the facing is 'right'
+    expect(resolveFacing(5, 10, 'left')).toBe('right');
+  });
+
+  it('keeps the previous facing when the x position is unchanged', () => {
+    // Given the boy at x 5 with target x 5 and previous facing 'left'
+    // When resolving the facing
+    // Then the previous facing 'left' is kept
+    expect(resolveFacing(5, 5, 'left')).toBe('left');
+  });
+});
 
 describe('resolveCharacterAnimation and sceneSchema characters', () => {
   it('walk: a walking boy facing left resolves to the walk-left animation name', () => {
