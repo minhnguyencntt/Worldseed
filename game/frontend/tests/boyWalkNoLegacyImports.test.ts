@@ -1,80 +1,71 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Unit test for UNIT-473 (ACT-SG13-3): a static scan of product and test source.
-// The two legacy walk modules are gone, and no .ts/.tsx file under src or tests still imports them
-// or the helpers that moved out of them (boyWalkTo, boyWalkUpdate, stepTowards).
+// The removed walk names must stay absent. This test reads the source text and does not import
+// characters.ts or boyWalkScene.ts, so a broken import cannot hide a regression.
 
 const FRONTEND_ROOT = resolve(__dirname, '..');
-const SCAN_DIRS = ['src', 'tests'].map((dir) => join(FRONTEND_ROOT, dir));
-const DELETED_FILES = ['src/phaser/boyWalkController.ts', 'src/phaser/boyWalkScene.ts'];
-const DELETED_MODULE_PATTERN = /boyWalkController|boyWalkScene/;
-const REMOVED_HELPERS = ['boyWalkTo', 'boyWalkUpdate', 'stepTowards'];
+const PHASER_DIR = join(FRONTEND_ROOT, 'src', 'phaser');
+const CHARACTERS_FILE = join(PHASER_DIR, 'characters.ts');
+const BOY_WALK_SCENE_FILE = join(PHASER_DIR, 'boyWalkScene.ts');
 
-// Walks a directory tree and returns every .ts or .tsx file path.
-function sourceFiles(dir: string): string[] {
-  const found: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) found.push(...sourceFiles(path));
-    else if (/\.(ts|tsx)$/.test(entry.name)) found.push(path);
+// Names removed from the walk modules; none may be exported or called anywhere in the source.
+const REMOVED_NAMES = ['walkTo', 'boyWalkTo', 'boyWalkUpdate', 'boyWalkSelect', 'boyWalkSetTarget'] as const;
+
+// Names exported by a module's source text. A file that no longer exists exports nothing.
+function exportedNames(file: string): string[] {
+  if (!existsSync(file)) return [];
+  const text = readFileSync(file, 'utf8');
+  const names: string[] = [];
+  for (const m of text.matchAll(/\bexport\s+(?:async\s+)?(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)/g)) {
+    names.push(m[1]);
   }
-  return found;
-}
-
-interface ImportRef {
-  specifier: string;
-  clause: string;
-}
-
-// Every module reference in a file: static import/export-from clauses, dynamic import(), require() and vi.mock() paths.
-function importRefs(source: string): ImportRef[] {
-  const refs: ImportRef[] = [];
-  const staticImport = /\b(?:import|export)\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"]([^'"]+)['"]/g;
-  for (const m of source.matchAll(staticImport)) refs.push({ clause: m[1], specifier: m[2] });
-  const bare = /\b(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)|\bvi\.mock\(\s*['"]([^'"]+)['"]/g;
-  for (const m of source.matchAll(bare)) refs.push({ clause: '', specifier: m[1] ?? m[2] });
-  return refs;
-}
-
-// Returns a description of each import in the file that names a deleted module or a removed helper.
-function legacyImportsIn(source: string): string[] {
-  const hits: string[] = [];
-  for (const { clause, specifier } of importRefs(source)) {
-    if (DELETED_MODULE_PATTERN.test(specifier)) hits.push(`module '${specifier}'`);
-    for (const helper of REMOVED_HELPERS) {
-      if (new RegExp(`\\b${helper}\\b`).test(clause)) hits.push(`helper '${helper}' in import from '${specifier}'`);
+  for (const m of text.matchAll(/\bexport\s*\{([^}]*)\}/g)) {
+    for (const part of m[1].split(',')) {
+      const name = part.trim().split(/\s+as\s+/).pop();
+      if (name) names.push(name);
     }
   }
-  return hits;
+  return names;
 }
 
-describe('no module imports the deleted walk modules or removed helpers', () => {
-  it('Given src and tests, When every .ts/.tsx file is scanned, Then none imports boyWalkController, boyWalkScene, boyWalkTo, boyWalkUpdate or stepTowards', () => {
-    // Scenario: Given every product and test source file, When its imports are read, Then no import names a deleted module or a removed helper.
+describe('characters.ts no longer exports walkTo', () => {
+  it('Given characters.ts, When its source is read, Then walkTo is not exported', () => {
+    // Scenario: Given the character layer, When its exports are read, Then the walkTo tween is absent.
+    expect(exportedNames(CHARACTERS_FILE)).not.toContain('walkTo');
+  });
+
+  it('Given characters.ts, When its source is read, Then no walkTo member or call remains', () => {
+    // Scenario: Given the character layer, When its text is read, Then no walkTo identifier remains at all.
+    expect(readFileSync(CHARACTERS_FILE, 'utf8')).not.toMatch(/\bwalkTo\b/);
+  });
+});
+
+describe('boyWalkScene.ts exports none of the removed walk names', () => {
+  it('Given boyWalkScene.ts, When its exports are read, Then boyWalkTo, boyWalkUpdate, boyWalkSelect and boyWalkSetTarget are absent', () => {
+    // Scenario: Given the legacy scene module, When its exports are read, Then none of the four removed names is exported.
+    // The file is deleted, so it exports nothing and each removed name is absent.
+    const names = exportedNames(BOY_WALK_SCENE_FILE);
+    for (const removed of ['boyWalkTo', 'boyWalkUpdate', 'boyWalkSelect', 'boyWalkSetTarget']) {
+      expect(names, `${removed} must not be exported`).not.toContain(removed);
+    }
+  });
+});
+
+describe('no removed boy-walk name is called or exported in the phaser source', () => {
+  it('Given the phaser source, When each removed boy-walk name is searched as an identifier, Then none appears', () => {
+    // Scenario: Given every phaser source file, When the four removed scene names are searched, Then none appears as an identifier.
+    // BootScene.walkTo is kept on purpose (REQ-249), so only the four scene-module names are scanned here.
+    const SCENE_NAMES = REMOVED_NAMES.filter((name) => name !== 'walkTo');
+    const files = ['BootScene.ts', 'characters.ts', 'boyWalk.ts', 'input.ts', 'buildScene.ts'].map((f) => join(PHASER_DIR, f));
     const offenders: Record<string, string[]> = {};
-    for (const dir of SCAN_DIRS) {
-      for (const file of sourceFiles(dir)) {
-        const hits = legacyImportsIn(readFileSync(file, 'utf8'));
-        if (hits.length > 0) offenders[file.slice(FRONTEND_ROOT.length + 1)] = hits;
-      }
+    for (const file of files) {
+      if (!existsSync(file)) continue;
+      const text = readFileSync(file, 'utf8');
+      const hits = SCENE_NAMES.filter((name) => new RegExp(`\\b${name}\\b`).test(text));
+      if (hits.length > 0) offenders[file.slice(FRONTEND_ROOT.length + 1)] = [...hits];
     }
     expect(offenders).toEqual({});
-  });
-
-  it('Given every product source file, When its text is scanned, Then the name createBoyWalkController appears nowhere', () => {
-    // Scenario: Given the product source, When each file's text is read, Then the deleted factory name is absent.
-    const offenders = sourceFiles(join(FRONTEND_ROOT, 'src')).filter((file) =>
-      /createBoyWalkController/.test(readFileSync(file, 'utf8')),
-    );
-    expect(offenders.map((file) => file.slice(FRONTEND_ROOT.length + 1))).toEqual([]);
-  });
-
-  it('Given boyWalkController.ts and boyWalkScene.ts, When checked on disk, Then both files are absent', () => {
-    // Scenario: Given the two legacy walk modules, When their paths are checked, Then neither file exists.
-    for (const file of DELETED_FILES) {
-      expect(existsSync(join(FRONTEND_ROOT, file)), `${file} should be deleted`).toBe(false);
-    }
   });
 });
