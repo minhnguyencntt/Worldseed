@@ -4,7 +4,6 @@ import { useGameStore } from '../store/gameStore';
 import { phaserToReact, type ObjectBounds, type Unsubscribe } from './events';
 import { createTransitions, TRANSITION_FADE_MS, type Transitions } from './transitions';
 import { createPhaserEffectContext } from './effectContext';
-import { resolveFacing } from '@game/engine/characterAnimation';
 import { playSceneTransition } from '@game/engine/playSceneTransition';
 import { scene, sceneSpec, manifest } from '../runtime/content';
 import { resolveTextureKey } from '@game/engine/planPreload';
@@ -16,13 +15,14 @@ import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController } from './boyWalkController';
 import {
-  createBoyWalkDriver,
   findBoySprite,
   playArrivalInteract,
   stepWalk,
+  walkThenAct,
   withBoySpritePlayHeld,
   type BoyWalkDeps,
-  type BoyWalkDriver,
+  type WalkFacing,
+  type WalkThenActDeps,
 } from './boyWalk';
 
 export { FALLBACK_KEY };
@@ -48,8 +48,8 @@ export class BootScene extends Phaser.Scene {
     walkTo: (toX, onArrive) => this.characters?.walkTo(toX, onArrive),
   };
   private readonly boyWalk = createBoyWalkController();
-  // Each click-to-walk takes a new token inside the driver; a tween from an earlier walk that completes later does nothing.
-  private readonly boyWalkDriver: BoyWalkDriver = createBoyWalkDriver(this.boy);
+  // Each click-to-walk takes a new sequence number; a tween from an earlier walk that completes later does nothing.
+  private walkSeq = 0;
   private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
   private readonly walkDriver: WalkDriver = {
@@ -63,17 +63,35 @@ export class BootScene extends Phaser.Scene {
       this.boyWalk.setTarget(this.pendingTargetId ?? '', x);
     },
     start: () => {
-      // Facing follows the walk direction before the first step.
-      this.boy.facing = resolveFacing(this.boy.x, this.pendingTargetX, this.boy.facing);
       this.walking = true;
-      // The tween walks the boy to the target; its completion runs the same guarded arrival as update().
       const id = this.pendingTargetId;
-      if (id !== null && this.characters && typeof this.characters.walkTo === 'function') {
-        try {
-          this.boyWalkDriver.start(this.pendingTargetX, () => this.onBoyArrive(id));
-        } catch {
-          // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
-        }
+      if (id === null || !this.characters || typeof this.characters.walkTo !== 'function') return;
+      // Each walk takes a new sequence number: a walk that completes after a later click or a shutdown does nothing.
+      const seq = ++this.walkSeq;
+      // Set by the arrival action: interact plays only when this walk's own arrival ran the action.
+      let performed = false;
+      const boy = this.boy;
+      const deps: WalkThenActDeps = {
+        get x() { return boy.x; },
+        set x(v: number) { boy.x = v; },
+        get facing() { return boy.facing; },
+        set facing(v: WalkFacing) { boy.facing = v; },
+        walkTo: (toX, onArrive) => boy.walkTo(toX, onArrive),
+        interactThenIdle: () => {
+          if (performed) playArrivalInteract(this.characters);
+        },
+      };
+      try {
+        // Facing follows the walk direction before the first step. The tween's arrival runs the action once, then interact, then idle.
+        walkThenAct(
+          this.pendingTargetX,
+          () => {
+            performed = seq === this.walkSeq && this.onBoyArrive(id);
+          },
+          deps,
+        );
+      } catch {
+        // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
       }
     },
   };
@@ -114,7 +132,7 @@ export class BootScene extends Phaser.Scene {
       }
       this.boySheetBuilt = null;
       this.tweens.killAll();
-      this.boyWalkDriver.cancel();
+      this.walkSeq++;
       this.walking = false;
       this.pendingTargetId = null;
       this.pendingTargetBounds = null;
@@ -143,7 +161,7 @@ export class BootScene extends Phaser.Scene {
     const { arrivedId } = this.boyWalk.update(this.boy.x, 0);
     if (arrivedId === null) return;
     this.walking = false;
-    this.onBoyArrive(arrivedId);
+    if (this.onBoyArrive(arrivedId)) playArrivalInteract(this.characters);
   }
 
   // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.
@@ -179,10 +197,11 @@ export class BootScene extends Phaser.Scene {
     return findBoySprite(this.characters?.sprites ?? [], scene.characters ?? [], this.boySheetBuilt, BOY_SHEET_TEXTURE);
   }
 
-  // Arrival: the object's action runs once, objectClick is emitted, then interact plays and idle waits for interact to finish.
-  private onBoyArrive(id: string): void {
+  // Arrival: the object's action runs once and objectClick is emitted. Returns false when this arrival was stale.
+  // The caller plays interact after it, and idle follows only once interact completes.
+  private onBoyArrive(id: string): boolean {
     // Runs once per walk: a stale or repeated arrival for an id that is no longer pending does nothing.
-    if (this.pendingTargetId !== id) return;
+    if (this.pendingTargetId !== id) return false;
     this.walking = false;
     const bounds = this.pendingTargetBounds;
     this.pendingTargetId = null;
@@ -191,7 +210,7 @@ export class BootScene extends Phaser.Scene {
     const actionId = object?.actions[0]?.id ?? 'inspect';
     performObjectAction(id, actionId);
     if (bounds) phaserToReact.emit('objectClick', { id, bounds });
-    playArrivalInteract(this.characters);
+    return true;
   }
 
   onStateChange(): void {

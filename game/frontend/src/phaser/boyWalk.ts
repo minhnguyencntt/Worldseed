@@ -26,6 +26,19 @@ export function startBoyWalk(boy: BoyWalkDeps, targetX: number, onArrive: () => 
   });
 }
 
+// The boy as walkThenAct needs him: the walk deps plus the interact-then-idle play that follows arrival.
+export interface WalkThenActDeps extends BoyWalkDeps {
+  interactThenIdle(): void;
+}
+
+// Walks the boy to targetX, runs onArrive exactly once on arrival, then plays interact (and idle after it).
+export function walkThenAct(targetX: number, onArrive: () => void, boy: WalkThenActDeps): void {
+  startBoyWalk(boy, targetX, () => {
+    onArrive();
+    boy.interactThenIdle();
+  });
+}
+
 export interface BoyWalkDriver {
   start(targetX: number, onArrive: () => void): void;
   cancel(): void;
