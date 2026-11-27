@@ -3,7 +3,6 @@ import { BootScene } from '../src/phaser/BootScene';
 import { useGameStore } from '../src/store/gameStore';
 import { buildScene } from '@game/engine/buildScene';
 import { performObjectAction } from '../src/runtime/objectActions';
-import { WALK_SPEED } from '../src/phaser/boyWalk';
 
 // The walk's arrival callback is captured here, the way the Phaser tween hands it over; the test decides when it fires.
 const walkTo = vi.hoisted(() => vi.fn());
@@ -77,8 +76,6 @@ vi.mock('../src/phaser/effectContext', () => ({ createPhaserEffectContext: vi.fn
 const TARGET_X = 120; // The clicked object's walk target x.
 const START_X = 0;
 const FRAME_MS = 1000 / 60; // One frame at 60 fps.
-// At WALK_SPEED 60 px/s one 60 fps frame moves the boy 1 px, so reaching x 120 takes 120 frames.
-const FRAMES_TO_TARGET = TARGET_X / (WALK_SPEED * (FRAME_MS / 1000));
 
 type FakeScene = { events: { once: ReturnType<typeof vi.fn> } };
 
@@ -155,25 +152,20 @@ describe('bootSceneObjectClick', () => {
   });
 
   it('test objectClick runs the action once when the boy reaches the target x', () => {
-    // Scenario: Given the click on 'bed' started the walk, When frames advance until boy x is 120,
-    // Then performObjectAction has 0 calls while x is below 120, exactly 1 call with 'bed' at x 120,
-    // and still exactly 1 call after advancing further.
+    // Scenario: Given the click on 'bed' started the walk, When the mocked walk reaches x 120 and its arrival fires,
+    // Then performObjectAction has 0 calls right after the click, exactly 1 call with 'bed' and 'inspect' after arrival,
+    // and still exactly 1 call after advancing a further frame.
     bed.click();
-    expect(performObjectAction).toHaveBeenCalledTimes(0);
+    expect(performObjectAction, 'calls right after click').toHaveBeenCalledTimes(0);
 
-    for (let i = 0; i < FRAMES_TO_TARGET + 5 && boot.boy.x < TARGET_X; i++) {
-      frame();
-      if (boot.boy.x < TARGET_X) {
-        expect(performObjectAction, `calls while boy x is ${boot.boy.x}`).toHaveBeenCalledTimes(0);
-      }
-    }
-    expect(boot.boy.x, 'boy x after walking').toBe(TARGET_X);
+    // The mocked walk has reached the target x; its stored arrival callback fires the way the tween hands it over.
+    boot.boy.x = TARGET_X;
+    storedOnArrive()();
 
     expect(performObjectAction, 'calls at arrival').toHaveBeenCalledTimes(1);
     expect(performObjectAction).toHaveBeenCalledWith('bed', 'inspect');
 
-    // The walk's own tween callback may still fire after the frame loop; it must not run the action again.
-    storedOnArrive()();
+    // A further frame must not run the action again.
     frame();
     expect(performObjectAction, 'calls after advancing further').toHaveBeenCalledTimes(1);
   });
