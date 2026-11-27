@@ -83,9 +83,10 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive:
     // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
     if (pendingWalks.get(scene) !== record) return;
     // Drop only the walk record here: the pending target must survive until onArrive, which
-    // takeBoyArrival reads and clears so the arrival runs once.
+    // takeBoyArrival reads so the arrival action runs once. The target is cleared after onArrive returns.
     pendingWalks.delete(scene);
     record.onArrive();
+    clearPendingWalk(scene);
   });
 }
 
