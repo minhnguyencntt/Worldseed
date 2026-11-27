@@ -1,0 +1,298 @@
+{
+  "intent_id": "01M8DVW9MFQ7KQPMVWFYB3VX8P",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8DVXA35PJMDHYHAG32VYX8P",
+      "kind": "intent",
+      "title": "Intent: SG-1.2 walk clip before first step and arrival sequence",
+      "body": "Context: SG-1 makes boyWalk.ts the single walk mover. Desired outcome: the walk clip is shown before the boy moves, arrival order is fixed, and retargeting drops the earlier onArrive. Stale boyWalk* tests must match the order the code has.\n\n## Acceptance criteria\n- startBoyWalk plays walk-left when targetX < boyX and walk-right otherwise, before the first step moves the boy\n- On arrival the object's first action runs exactly once, then interact plays, then idle returns\n- A second startBoyWalk while walking replaces the pending target and the earlier onArrive is never called\n- Existing boyWalk* tests that assert the old walk or arrival order are updated to the new order and pass\n\n\n## Scope\n- In scope: startBoyWalk clip order in boyWalk.ts\n- In scope: arrival order in BootScene.ts arrival callback\n- In scope: boyWalk* tests asserting the old order\n- Out of scope: SG-1.1 WALK_SPEED/ARRIVAL_PX constants (done)\n- Out of scope: SG-1.3 routing object clicks through startBoyWalk\n- Preserve: boy frames and manifest clips\n- Preserve: click-to-walk behaviour\n- Preserve: WALK_SPEED = 60 px/s and ARRIVAL_PX = 4 px\n\n\n## Technical constraints\n- Unit tests only\n- Exactly one mover writes boy.x, at WALK_SPEED\n\n\n## Definition of done\n- All four acceptance criteria are covered by passing unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Lock SG-1.2: the walk clip plays before the first step, and arrival runs the action once, then interact, then idle.",
+      "description": "Context: SG-1 makes boyWalk.ts the single walk mover. Desired outcome: the walk clip is shown before the boy moves, arrival order is fixed, and retargeting drops the earlier onArrive. Stale boyWalk* tests must match the order the code has.",
+      "acceptance_criteria": [
+        "startBoyWalk plays walk-left when targetX < boyX and walk-right otherwise, before the first step moves the boy",
+        "On arrival the object's first action runs exactly once, then interact plays, then idle returns",
+        "A second startBoyWalk while walking replaces the pending target and the earlier onArrive is never called",
+        "Existing boyWalk* tests that assert the old walk or arrival order are updated to the new order and pass"
+      ],
+      "scope": {
+        "in_scope": [
+          "startBoyWalk clip order in boyWalk.ts",
+          "arrival order in BootScene.ts arrival callback",
+          "boyWalk* tests asserting the old order"
+        ],
+        "out_of_scope": [
+          "SG-1.1 WALK_SPEED/ARRIVAL_PX constants (done)",
+          "SG-1.3 routing object clicks through startBoyWalk"
+        ],
+        "preserve": [
+          "boy frames and manifest clips",
+          "click-to-walk behaviour",
+          "WALK_SPEED = 60 px/s and ARRIVAL_PX = 4 px"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Exactly one mover writes boy.x, at WALK_SPEED"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four acceptance criteria are covered by passing unit tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-135.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-135.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-135.md",
+      "artifact_id": "INT-135"
+    },
+    {
+      "id": "01M8DVXA35MK1F9EQN51W9R71C",
+      "kind": "requirement",
+      "title": "Requirement: walk clip is shown before the first step",
+      "body": "Context: the walk clip and arrival order already exist in the code (commits 07574608, 0ca3efcf). The unmet point is that boyWalk* tests still assert the old order, so they fail or pass for the wrong reason.\n\n## Acceptance criteria\n- Before the first step, the walk clip matches the direction: walk-left when targetX < boyX, else walk-right\n- Arrival runs the object's first action once, then interact, then idle\n- Retargeting while walking drops the earlier onArrive\n\n\n## Definition of done\n- Requirement criteria are met by the Act and proven by the Verify tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy shows the walk clip facing his target before he moves, and arrival order is action, interact, idle.",
+      "description": "Context: the walk clip and arrival order already exist in the code (commits 07574608, 0ca3efcf). The unmet point is that boyWalk* tests still assert the old order, so they fail or pass for the wrong reason.",
+      "acceptance_criteria": [
+        "Before the first step, the walk clip matches the direction: walk-left when targetX < boyX, else walk-right",
+        "Arrival runs the object's first action once, then interact, then idle",
+        "Retargeting while walking drops the earlier onArrive"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Requirement criteria are met by the Act and proven by the Verify tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-230.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8DVXA35PJMDHYHAG32VYX8P",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8DVXA35PJMDHYHAG32VYX8P",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-230.md"
+      ],
+      "depends_on": [
+        "01M8DVXA35PJMDHYHAG32VYX8P"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-230.md",
+      "artifact_id": "REQ-230"
+    },
+    {
+      "id": "01M8DVXA35W8M8ZMJNQ10RS546",
+      "kind": "unit",
+      "title": "Act: startBoyWalk plays the walk clip before the first step",
+      "body": "Delivers the first requirement criterion. The clip is applied on the call path before any step, so the first frame cannot move the boy before the clip plays. Arrival order is also set in BootScene.\n\n## Acceptance criteria\n- startBoyWalk applies the walk clip before the first stepBoyWalkX call\n- BootScene arrival runs action, then onArrive, then interact, then idle\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Product code change in boyWalk.ts and BootScene.ts only\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "startBoyWalk sets the walk clip from targetX vs boyX before stepBoyWalkX moves the boy.",
+      "description": "Delivers the first requirement criterion. The clip is applied on the call path before any step, so the first frame cannot move the boy before the clip plays. Arrival order is also set in BootScene.",
+      "acceptance_criteria": [
+        "startBoyWalk applies the walk clip before the first stepBoyWalkX call",
+        "BootScene arrival runs action, then onArrive, then interact, then idle"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Product code change in boyWalk.ts and BootScene.ts only",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-465.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8DVXA35MK1F9EQN51W9R71C",
+      "links": [
+        "parent:01M8DVXA35MK1F9EQN51W9R71C",
+        "trace:01M8DVC0J4HJ2H0P1SC8S6XJ0F",
+        "artifact:.ai-dlc/units/UNIT-465.md"
+      ],
+      "depends_on": [
+        "01M8DVXA35MK1F9EQN51W9R71C"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-465.md",
+      "artifact_id": "UNIT-465",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "L1-L60",
+          "action": "Before the first stepBoyWalkX call in startBoyWalk, select the clip with chooseWalkAnimation(boyX, targetX, facing) and play it on the boy sprite. Use walk-left when targetX < boyX and walk-right otherwise.",
+          "code": "before -> after: stepBoyWalkX(...) first -> play(chooseWalkAnimation(boyX, targetX, facing)); then stepBoyWalkX(...)",
+          "expected": "On the first frame the walk clip is already playing and the boy has not yet moved."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.walkTo",
+          "lines": "L76-L80",
+          "action": "In the arrival callback, run the object's first action once (skip it when arrivalActionRan is set), then call onArrive, then play interact, then return to idle.",
+          "code": "before -> after: arrival: onArrive -> interact -> idle; action skipped at arrival -> action once, onArrive, interact, idle",
+          "expected": "Action runs exactly once, followed by interact and then idle."
+        }
+      ]
+    },
+    {
+      "id": "01M8DVXA35C1687FWDKE3HNWDT",
+      "kind": "unit",
+      "title": "Verify: boyWalk tests match the walk clip and arrival order",
+      "body": "Proves ACT-SG12-WALK with unit tests written from the spec. The Phaser scene and sprite are faked. Existing tests that assert the old order are updated to the new order.\n\n## Acceptance criteria\n- Each boyWalk* test that asserted the old order is updated to clip-before-first-step and action, onArrive, interact, idle\n- A test asserts walk-left when targetX < boyX and walk-right otherwise, before any x change\n- A test asserts a second startBoyWalk replaces the pending target and the earlier onArrive is never called\n\n\n## Definition of done\n- All boyWalk* unit tests pass\n- No test calls a function that no longer exists\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Update stale boyWalk* tests to the new order and add tests for the clip, arrival and retarget criteria.",
+      "description": "Proves ACT-SG12-WALK with unit tests written from the spec. The Phaser scene and sprite are faked. Existing tests that assert the old order are updated to the new order.",
+      "acceptance_criteria": [
+        "Each boyWalk* test that asserted the old order is updated to clip-before-first-step and action, onArrive, interact, idle",
+        "A test asserts walk-left when targetX < boyX and walk-right otherwise, before any x change",
+        "A test asserts a second startBoyWalk replaces the pending target and the earlier onArrive is never called"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All boyWalk* unit tests pass",
+        "No test calls a function that no longer exists",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-466.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DVXA35W8M8ZMJNQ10RS546",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8DVXA35W8M8ZMJNQ10RS546",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-466.md"
+      ],
+      "depends_on": [
+        "01M8DVXA35W8M8ZMJNQ10RS546"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-466.md",
+      "artifact_id": "UNIT-466",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk*.test.ts",
+          "symbol": "each existing boyWalk test asserting the old walk or arrival order",
+          "lines": "existing",
+          "action": "Find each boyWalk* test that asserts the old order and update the assertions to: walk clip played before the first step; arrival action, then onArrive, then interact, then idle. Keep the same fakes.",
+          "code": "before -> after: expect(order).toEqual(['step','clip']) -> expect(order).toEqual(['clip','step']); expect(order).toEqual(['onArrive','action','interact']) -> expect(order).toEqual(['action','onArrive','interact','idle'])",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk",
+          "expected": "All updated boyWalk* tests pass against the current code."
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: startBoyWalk plays walk-left and walk-right before the first step",
+          "lines": "new",
+          "action": "Add tests that fake the scene and sprite. Call startBoyWalk with targetX < boyX and then with targetX >= boyX; record the clip and x changes; assert the clip is played before the first x change in each case.",
+          "code": "startBoyWalk(fakeScene, {x: 10}, onArrive) with boyX=50 -> expect clip 'walk-left' before x changes; boyX=0 -> 'walk-right'",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"walk-left and walk-right\"",
+          "expected": "Both tests pass; the clip is recorded before the first x change."
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: a second startBoyWalk drops the earlier onArrive",
+          "lines": "new",
+          "action": "Call startBoyWalk with target A, then again with target B before arrival. Advance the fake clock until arrival. Assert onArrive for B is called once and onArrive for A is never called.",
+          "code": "startBoyWalk(scene, A, onA); startBoyWalk(scene, B, onB); tick until arrival -> expect(onA).not.toHaveBeenCalled(); expect(onB).toHaveBeenCalledTimes(1)",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"second startBoyWalk\"",
+          "expected": "Test passes; onA is never called."
+        }
+      ]
+    },
+    {
+      "id": "01M8DVXA35A8XEZBJT41K96ND1",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.2 walk clip and arrival order unit tests",
+      "body": "Devion collects evidence from the Verify unit results. Nothing runs here.\n\n## Acceptance criteria\n- Results from VER-SG12-WALK show all boyWalk* tests passing\n- Each of the four intent criteria maps to at least one passing test\n\n\n## Definition of done\n- Evidence records the passing boyWalk* test results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the unit test results proving SG-1.2.",
+      "description": "Devion collects evidence from the Verify unit results. Nothing runs here.",
+      "acceptance_criteria": [
+        "Results from VER-SG12-WALK show all boyWalk* tests passing",
+        "Each of the four intent criteria maps to at least one passing test"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence records the passing boyWalk* test results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-136.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DVXA35C1687FWDKE3HNWDT",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8DVXA35C1687FWDKE3HNWDT",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-136.md"
+      ],
+      "depends_on": [
+        "01M8DVXA35C1687FWDKE3HNWDT"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-136.md",
+      "artifact_id": "EVD-136"
+    }
+  ],
+  "created_at": "2026-11-27T06:43:29.595203+00:00",
+  "summary": "AI · 1 NEW · 4 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
