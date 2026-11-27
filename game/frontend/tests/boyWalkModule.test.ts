@@ -73,6 +73,27 @@ describe('walk arrival fires once through startBoyWalk', () => {
   });
 });
 
+// UNIT-495: the deleted walk module and its unused exports must not be referenced anywhere under game/frontend/src.
+function sourceFilesUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = resolve(dir, entry.name);
+    if (entry.isDirectory()) return sourceFilesUnder(full);
+    return /\.(ts|tsx)$/.test(entry.name) ? [full] : [];
+  });
+}
+
+describe('no_legacy_walk_exports: no legacy walk module references under game/frontend/src', () => {
+  it('Given every source file under game/frontend/src, When scanned for the deleted walk names, Then none contains boyWalkScene, boyX( or boyFacing(', () => {
+    const srcDir = resolve(__dirname, '../src');
+    const forbidden = ['boyWalkScene', 'boyX(', 'boyFacing('];
+    const hits = sourceFilesUnder(srcDir).flatMap((file) => {
+      const text = readFileSync(file, 'utf8');
+      return forbidden.filter((name) => text.includes(name)).map((name) => `${file}: ${name}`);
+    });
+    expect(hits).toEqual([]);
+  });
+});
+
 // REQ-203: every file under game/frontend/src/phaser stays at or under 200 lines.
 describe('source line budget for src/phaser', () => {
   it('Given every file under src/phaser, When line counts are read, Then each is at or under 200 lines', () => {
