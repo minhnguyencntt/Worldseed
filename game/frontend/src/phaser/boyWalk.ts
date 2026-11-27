@@ -66,10 +66,7 @@ export const ARRIVAL_PX = 4;
 
 // Returns x moved toward targetX by WALK_SPEED times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
 export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
-  const delta = targetX - x;
-  const maxStep = WALK_SPEED * elapsedSeconds;
-  if (Math.abs(delta) <= maxStep) return targetX;
-  return x + Math.sign(delta) * maxStep;
+  return x + Math.sign(targetX - x) * Math.min(WALK_SPEED * elapsedSeconds, Math.abs(targetX - x));
 }
 
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
@@ -132,10 +129,6 @@ export interface BoyWalkScene {
   readonly session: BoyWalkSession;
 }
 
-export function stepTowards(x: number, targetX: number, dtMs: number): number {
-  return stepBoyWalkX(x, targetX, dtMs / 1000);
-}
-
 // Moves current toward target by at most WALK_SPEED px per second, never past target.
 export function stepWalk(current: number, target: number, deltaMs: number): number {
   return stepBoyWalkX(current, target, deltaMs / 1000);
@@ -160,7 +153,7 @@ export function createBoyWalkController(startX: number, onArrive: () => void) {
     setTarget(t: number) { target = t; arrived = false; },
     update(dtMs: number): number {
       if (target === null) return x;
-      x = stepTowards(x, target, dtMs);
+      x = stepBoyWalkX(x, target, dtMs / 1000);
       if (!arrived && Math.abs(target - x) <= ARRIVAL_PX) {
         arrived = true;
         onArrive();
