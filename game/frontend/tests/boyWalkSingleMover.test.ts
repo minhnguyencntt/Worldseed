@@ -5,10 +5,12 @@ import {
   ARRIVAL_PX,
   advanceBoyWalk,
   cancelBoyWalk,
+  playArrivalInteract,
   startBoyWalk,
   WALK_SPEED_PX_PER_S,
   type BoyWalkScene,
 } from '../src/phaser/boyWalk';
+import type { Characters } from '../src/phaser/characters';
 import { performObjectAction } from '../src/runtime/objectActions';
 
 // Phaser is mocked: boyWalk.ts only reaches the engine through its sprite helpers, so the mock keeps that import inert.
@@ -157,6 +159,100 @@ describe('single mover: startBoyWalk moves the boy only through the boyWalk upda
 
     expect(Math.abs(boy.x - 120)).toBeLessThanOrEqual(4);
     expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('retarget_never_calls_earlier_onArrive: a second startBoyWalk drops the desk onArrive, and the bed onArrive runs once', () => {
+    const { scene, boy } = fakeScene(0);
+    const clock = fakeClock();
+    const deskArrive = vi.fn();
+    const bedArrive = vi.fn();
+
+    startBoyWalk(scene, sceneObjectAt('desk', 120), deskArrive);
+    startBoyWalk(scene, sceneObjectAt('bed', 40), bedArrive);
+    let ticks = 0;
+    while (bedArrive.mock.calls.length === 0 && ticks < MAX_TICKS) {
+      tickBoyWalk(scene, clock);
+      ticks += 1;
+    }
+
+    expect(deskArrive).toHaveBeenCalledTimes(0);
+    expect(bedArrive).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('bed', 'inspect');
+    expect(Math.abs(boy.x - 40)).toBeLessThanOrEqual(4);
+  });
+
+  it('walk_clip_before_first_step: walk-left is played for a left target and walk-right for a right target, both before the first boy.x write', () => {
+    // Shared log: a clip play and a boy.x write land in one ordered list, so the order between them is visible.
+    const runStart = (startX: number, targetX: number): string[] => {
+      const log: string[] = [];
+      let x = startX;
+      const boy = {
+        get x(): number { return x; },
+        set x(value: number) { log.push('x'); x = value; },
+        y: 0,
+        facing: 'right' as 'left' | 'right',
+        play(clip: string) { log.push(`play:${clip}`); },
+        walkTo(_toX: number, _onArrive: () => void): void {},
+      };
+      const scene = {
+        boy,
+        characters: { play: (_target: string, name: string) => boy.play(name) },
+        session: { seq: 0 },
+      } as unknown as BoyWalkScene;
+      startBoyWalk(scene, sceneObjectAt('target', targetX), vi.fn());
+      advanceBoyWalk(scene, TICK_MS / 1000);
+      return log;
+    };
+
+    const leftLog = runStart(50, 20);
+    expect(leftLog[0]).toBe('play:walk-left');
+    expect(leftLog.indexOf('play:walk-left')).toBeLessThan(leftLog.indexOf('x'));
+
+    const rightLog = runStart(0, 100);
+    expect(rightLog[0]).toBe('play:walk-right');
+    expect(rightLog.indexOf('play:walk-right')).toBeLessThan(rightLog.indexOf('x'));
+  });
+
+  it('arrival_action_once_then_interact_then_idle: the arrival action runs once, then interact plays, then idle', () => {
+    const log: string[] = [];
+    vi.mocked(performObjectAction).mockImplementation(() => { log.push('action'); });
+    try {
+      let x = 0;
+      const boy = {
+        get x(): number { return x; },
+        set x(value: number) { x = value; },
+        y: 0,
+        facing: 'right' as 'left' | 'right',
+        walkTo(_toX: number, _onArrive: () => void): void {},
+      };
+      // Fake sprite layer: interact completes at once, so the older play chain in playArrivalInteract reaches idle.
+      const characters = {
+        play: (_target: string, name: string, onComplete?: () => void) => {
+          log.push(`play:${name}`);
+          if (name === 'interact') onComplete?.();
+        },
+      };
+      const scene = { boy, characters, session: { seq: 0 } } as unknown as BoyWalkScene;
+      const clock = fakeClock();
+      const onArrive = vi.fn(() => playArrivalInteract(characters as unknown as Characters));
+
+      startBoyWalk(scene, sceneObjectAt('desk', 60), onArrive);
+      let ticks = 0;
+      while (onArrive.mock.calls.length === 0 && ticks < MAX_TICKS) {
+        clock.tick();
+        advanceBoyWalk(scene, TICK_MS / 1000);
+        ticks += 1;
+      }
+
+      const actionCount = log.filter((entry) => entry === 'action').length;
+      expect(actionCount).toBe(1);
+      expect(onArrive).toHaveBeenCalledTimes(1);
+      // The action comes first, then the interact clip, then idle.
+      expect(log.slice(log.indexOf('action'))).toEqual(['action', 'play:interact', 'play:idle']);
+    } finally {
+      vi.mocked(performObjectAction).mockReset();
+    }
   });
 
   it('cancelBoyWalk does not write boy.x itself', () => {
