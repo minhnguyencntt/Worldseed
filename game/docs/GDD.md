@@ -32,4 +32,4 @@ A boy's room, explored by pointing, focusing and acting. The player moves throug
 | Suggest What Happens Next | `game/frontend/src/components/ContributionSheet.tsx`, `game/frontend/src/components/contribution/HistoryList.tsx`, `game/frontend/src/api/client.ts` |
 | Admin console | `game/frontend/src/components/AdminApp.tsx`, `game/frontend/src/components/admin/AdminControls.tsx` |
 | Art and asset generation | `game/frontend/src/lib/generateAssets.ts`, `game/frontend/scripts/generateArt.ts`, `game/frontend/src/art/sources.ts` |
-| Repo guards | `game/frontend/src/lib/importBoundary.ts`, `game/frontend/src/lib/sourceSize.ts`, `game/frontend/src/lib/trackedNodeModules.ts` |
+| Repo guards | `game/frontend/src/lib/importBoundary.ts`, `game/frontend/src/lib/trackedNodeModules.ts` |

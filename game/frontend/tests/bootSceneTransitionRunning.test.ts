@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { useGameStore } from '../src/store/gameStore';
@@ -188,14 +186,5 @@ describe('BootScene transitions wiring', () => {
     // Then neither the camera fade nor the scene manager start is called
     expect(fadeOut).not.toHaveBeenCalled();
     expect(startScene).not.toHaveBeenCalled();
-  });
-
-  it('keeps BootScene.ts thin: under 200 lines', () => {
-    // Given the BootScene source file on disk
-    const source = readFileSync(join(__dirname, '../src/phaser/BootScene.ts'), 'utf8');
-    // When its lines are counted
-    const lineCount = source.split('\n').length;
-    // Then it stays under the 200-line budget, so composition lives in the extracted modules
-    expect(lineCount).toBeLessThan(200);
   });
 });

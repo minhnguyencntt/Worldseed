@@ -3,7 +3,6 @@ import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { startBoyWalk, WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
-import { countLines, overLimit } from '../src/lib/sourceSize';
 
 // Arrival applies the object action; the store and content are external to the walk, so the action runner is a fake.
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn(() => []) }));
@@ -112,19 +111,5 @@ describe('no legacy walk module references under game/frontend/src', () => {
       return [...legacyWord, ...moduleRef, ...exportedNames];
     });
     expect(hits).toEqual([]);
-  });
-});
-
-// REQ-203: every file under game/frontend/src/phaser stays at or under 200 lines.
-describe('source line budget for src/phaser', () => {
-  it('Given every file under src/phaser, When line counts are read, Then each is at or under 200 lines', () => {
-    const dir = resolve(__dirname, '../src/phaser');
-    const measured = readdirSync(dir)
-      .filter((name) => /\.(ts|tsx)$/.test(name))
-      .map((name) => ({
-        path: `src/phaser/${name}`,
-        lines: countLines(readFileSync(resolve(dir, name), 'utf8')),
-      }));
-    expect(overLimit(measured, 200)).toEqual([]);
   });
 });

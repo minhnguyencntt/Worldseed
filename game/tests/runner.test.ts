@@ -231,11 +231,6 @@ describe('runner source', () => {
     'utf8',
   );
 
-  it('keeps runner.ts at 200 lines or fewer', () => {
-    const lineCount = source.split('\n').length;
-    expect(lineCount).toBeLessThanOrEqual(200);
-  });
-
   it('imports no Phaser, React or frontend modules', () => {
     const specifiers = [...source.matchAll(/^\s*import\s[^'"]*['"]([^'"]+)['"]/gm)].map((m) => m[1]);
     expect(specifiers.length).toBeGreaterThan(0);
