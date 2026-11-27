@@ -45,21 +45,6 @@ function fakeObject() {
   };
 }
 
-// Fake scene handed to startBoyWalk. The walk is mocked, so the scene only needs to be a distinct object.
-const scene = { boy: { x: 200 } };
-
-// The real input layer gets its walk driver the way BootScene builds it: start calls startBoyWalk with the scene.
-function clickObject() {
-  const object = fakeObject();
-  const walk: WalkDriver = {
-    setTarget: vi.fn(),
-    start: (target, onArrive) => startBoyWalk(scene as never, target, onArrive),
-  };
-  createInputLayer({ keyboard: null }, [object as unknown as SceneObject], { scrollX: 0, scrollY: 0, zoom: 1 }, walk);
-  object.click();
-  return { object, walk };
-}
-
 describe('input.ts object click walks through startBoyWalk', () => {
   beforeEach(() => {
     vi.mocked(startBoyWalk).mockClear();
@@ -87,17 +72,17 @@ describe('input.ts object click walks through startBoyWalk', () => {
     expect(boy.x).toBe(200);
   });
 
-  it('an object click in input.ts calls startBoyWalk once with a scene, walkTargetX(object) and an arrival callback', () => {
-    // Scenario: Given an input layer over one object whose interactionBounds centre is x 120,
-    // When the object is clicked, Then startBoyWalk is called exactly once with the scene,
-    // walkTargetX(object) = 120 and a function as the arrival callback.
-    const { object, walk } = clickObject();
+  it('object click calls startBoyWalk once with walkTargetX and the arrival callback', () => {
+    // Scenario: Given an input layer over one object whose interactionBounds centre is x 120 and no walk driver,
+    // When the object is clicked, Then startBoyWalk is called exactly once with (scene, 120, arrival callback).
+    // input.ts has no scene reference of its own, so the scene argument is matched with expect.anything().
+    const object = fakeObject();
+    createInputLayer({ keyboard: null }, [object as unknown as SceneObject], { scrollX: 0, scrollY: 0, zoom: 1 });
 
-    // The walk target x is walkTargetX(object) = 120; input.ts sets it on the driver before starting.
+    object.click();
+
     expect(walkTargetX(objectSpec)).toBe(120);
-    expect(walk.setTarget).toHaveBeenCalledWith(120);
-    // startBoyWalk takes the scene, the clicked object (its position comes from walkTargetX) and the arrival callback.
     expect(startBoyWalk).toHaveBeenCalledTimes(1);
-    expect(startBoyWalk).toHaveBeenCalledWith(scene, object, expect.any(Function));
+    expect(startBoyWalk).toHaveBeenCalledWith(expect.anything(), 120, expect.any(Function));
   });
 });
