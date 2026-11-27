@@ -3,6 +3,10 @@ import { BootScene } from '../src/phaser/BootScene';
 import { useGameStore } from '../src/store/gameStore';
 import { phaserToReact } from '../src/phaser/events';
 import { buildScene } from '@game/engine/buildScene';
+import { performObjectAction } from '../src/runtime/objectActions';
+
+// The action is an external store call: the mock counts how many times the arrival runs it.
+vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn(() => []) }));
 
 // One shared call log: the emit spy and the Characters.play spy both push into it, so the order of calls is observable.
 const callLog = vi.hoisted(() => [] as string[]);
@@ -127,6 +131,32 @@ describe('BootScene arrival order (emit_before_interact)', () => {
     }
 
     expect(callLog).toEqual(['emit', 'interact']);
-    expect(playSpy).toHaveBeenCalledWith('boy', 'interact');
+    // The interact call also carries the completion callback that starts idle, so the check reads the first two arguments.
+    expect(playSpy.mock.calls[0].slice(0, 2)).toEqual(['boy', 'interact']);
+  });
+
+  it('objectClick walks to walkTargetX and runs the action once on arrival', () => {
+    // Given the object at x 50 and the boy at x 0, When the object is clicked, Then the boy walks at 60 px/s:
+    // 100 ms steps leave him at x 42 after seven steps (still more than 4 px short), and he arrives on the eighth step at x 48.
+    fake.click();
+    for (let i = 0; i < 7; i++) boot.update(0, 100);
+    expect(performObjectAction).not.toHaveBeenCalled();
+    expect(callLog).toEqual([]);
+
+    boot.update(0, 100);
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(callLog).toEqual(['emit', 'interact']);
+
+    // Idle waits for the interact completion callback; the play spy does not run it, so idle has not started yet.
+    expect(playSpy).not.toHaveBeenCalledWith('boy', 'idle');
+    const interactDone = (playSpy.mock.calls[0] as unknown[])[2] as () => void;
+    interactDone();
+    expect(playSpy).toHaveBeenCalledWith('boy', 'idle');
+
+    // Frames after arrival do not run the action or the interact play again.
+    boot.update(0, 100);
+    boot.update(0, 100);
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(callLog).toEqual(['emit', 'interact']);
   });
 });

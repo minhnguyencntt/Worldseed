@@ -5,6 +5,7 @@ import {
   WALK_SPEED_PX_PER_S,
   chooseWalkAnimation,
   createBoyWalkController,
+  startBoyWalk,
   createBoyWalkDriver,
   stepTowards,
 } from '../src/phaser/boyWalk';
@@ -160,6 +161,29 @@ describe('REQ-2 stepTowards with a mocked 1000 ms step', () => {
   });
 });
 
+describe('startBoyWalk facing and walk', () => {
+  it('startBoyWalk sets facing before first step', () => {
+    // Given a fake boy at x 10 facing left and a walk to targetX 40 with a fake walkTo that keeps the target,
+    // When startBoyWalk is called, Then facing is 'right' before any step runs and the walk is aimed at 40,
+    // and one 100 ms step moves the boy toward 40 (x increases, stays short of 40).
+    let pending: { toX: number; onArrive: () => void } | null = null;
+    const boy = {
+      x: 10,
+      facing: 'left' as 'left' | 'right',
+      walkTo: vi.fn((toX: number, onArrive: () => void) => {
+        pending = { toX, onArrive };
+      }),
+    };
+    startBoyWalk(boy, 40, vi.fn());
+    expect(boy.facing).toBe('right');
+    expect(boy.walkTo).toHaveBeenCalledWith(40, expect.any(Function));
+    expect(pending).not.toBeNull();
+    boy.x = stepTowards(boy.x, pending!.toX, 100);
+    expect(boy.x).toBeGreaterThan(10);
+    expect(boy.x).toBeLessThan(40);
+  });
+});
+
 describe('boyWalk module exports', () => {
   it('exports 60 px per second and 4 px arrival', () => {
     // Given the boyWalk module, When WALK_SPEED_PX_PER_S and ARRIVAL_PX are read,
@@ -246,7 +270,7 @@ describe('createBoyWalkDriver cancel', () => {
     // Given a mocked boy whose walkTo keeps its arrival callback, and a driver that starts a walk to x 100,
     // When cancel() runs before the walk completes and the boy then arrives,
     // Then onArrive is not called after cancel.
-    let arrive: (() => void) | null = null;
+    let arrive = null as (() => void) | null;
     const boy = {
       x: 0,
       facing: 'right' as const,
