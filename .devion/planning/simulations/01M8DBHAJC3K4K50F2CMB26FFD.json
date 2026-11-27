@@ -1,0 +1,509 @@
+{
+  "intent_id": "01M8DBHAJC3K4K50F2CMB26FFD",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8DBRCG9FYK69HF068FKZ399",
+      "kind": "intent",
+      "title": "SG-3.9 Make one mover own boy.x at WALK_SPEED 60 px per second",
+      "body": "The boy walk moves boy.x in the phaser runtime. This cycle makes boyWalk.ts the only walk speed and the only writer of boy.x during a walk, and restores the arrival behaviour the regression gate lists.\n\n## Acceptance criteria\n- WALK_SPEED = 60 in game/frontend/src/phaser/boyWalk.ts is the only walk speed constant in comp-phaser-scene\n- A unit test with a mocked clock shows the boy moves 60 px in one second from x = 0 to target x = 300\n- The listed regression tests (bootSceneInteract, boyWalkPendingTarget, phaserArrivalEmit, phaserBoyArrival, phaserInteractIdle) pass again\n\n\n## Scope\n- In scope: game/frontend/src/phaser/boyWalk.ts\n- In scope: game/frontend/src/phaser/boyWalkScene.ts\n- In scope: game/frontend/src/phaser/BootScene.ts\n- In scope: game/frontend/tests/\n- Out of scope: SG-3.8, SG-3.10, SG-3.11, SG-3.12\n- Out of scope: game/src rules\n- Preserve: Pixel-art style, palette ramps and scene layout\n- Preserve: resolveFacing(fromX, toX) semantics\n\n\n## Technical constraints\n- Unit tests only\n- Do not change the game rules in game/src beyond what the walk needs\n- Pre-existing failures named by the last check are the regression gate for this cycle\n\n\n## Dependencies\n- SG-3.7 (done)\n\n\n## Definition of done\n- Both requirements have their Act and Verify units done\n- Evidence collected from the Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One mover in boyWalk.ts moves boy.x toward the walk target at 60 px per second, with facing set first.",
+      "description": "The boy walk moves boy.x in the phaser runtime. This cycle makes boyWalk.ts the only walk speed and the only writer of boy.x during a walk, and restores the arrival behaviour the regression gate lists.",
+      "acceptance_criteria": [
+        "WALK_SPEED = 60 in game/frontend/src/phaser/boyWalk.ts is the only walk speed constant in comp-phaser-scene",
+        "A unit test with a mocked clock shows the boy moves 60 px in one second from x = 0 to target x = 300",
+        "The listed regression tests (bootSceneInteract, boyWalkPendingTarget, phaserArrivalEmit, phaserBoyArrival, phaserInteractIdle) pass again"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/phaser/boyWalk.ts",
+          "game/frontend/src/phaser/boyWalkScene.ts",
+          "game/frontend/src/phaser/BootScene.ts",
+          "game/frontend/tests/"
+        ],
+        "out_of_scope": [
+          "SG-3.8, SG-3.10, SG-3.11, SG-3.12",
+          "game/src rules"
+        ],
+        "preserve": [
+          "Pixel-art style, palette ramps and scene layout",
+          "resolveFacing(fromX, toX) semantics"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Do not change the game rules in game/src beyond what the walk needs",
+        "Pre-existing failures named by the last check are the regression gate for this cycle"
+      ],
+      "dependencies": [
+        "SG-3.7 (done)"
+      ],
+      "definition_of_done": [
+        "Both requirements have their Act and Verify units done",
+        "Evidence collected from the Verify results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-124.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8DB85AK6TM11S79PKVE4SPQ",
+        "artifact:.ai-dlc/intent/INT-124.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-124.md",
+      "artifact_id": "INT-124"
+    },
+    {
+      "id": "01M8DBRCG9KT8NZPACJJQD81DP",
+      "kind": "requirement",
+      "title": "Boy walks 60 px per second toward the target x with facing set first",
+      "body": "Today the walk speed and the boy.x writes are not owned by one mover, so REQ-209 is not met. The mover must be the only code that writes boy.x during a walk.\n\n## Acceptance criteria\n- WALK_SPEED is 60 in boyWalk.ts and no other walk speed value remains in comp-phaser-scene\n- Each update the mover adds WALK_SPEED multiplied by elapsed seconds to boy.x, capped at the target x\n- Facing comes from resolveFacing(fromX, toX) before the first step of the walk\n- No code outside the mover assigns boy.x while a walk is in progress\n- A mocked-clock test shows x = 60 after one second from x = 0 toward target x = 300\n\n\n## Scope\n- In scope: Walk speed constant\n- In scope: Mover step per update\n- In scope: Facing set at walk start\n- Out of scope: Arrival callback and pending target (REQ-SG-3.9-B)\n- Preserve: resolveFacing semantics\n\n\n## Definition of done\n- WALK_SPEED is 60 and the mover is the only code that writes boy.x during a walk\n- VER-SG-3.9-A unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The mover advances boy.x by WALK_SPEED per elapsed second and sets facing before the first step.",
+      "description": "Today the walk speed and the boy.x writes are not owned by one mover, so REQ-209 is not met. The mover must be the only code that writes boy.x during a walk.",
+      "acceptance_criteria": [
+        "WALK_SPEED is 60 in boyWalk.ts and no other walk speed value remains in comp-phaser-scene",
+        "Each update the mover adds WALK_SPEED multiplied by elapsed seconds to boy.x, capped at the target x",
+        "Facing comes from resolveFacing(fromX, toX) before the first step of the walk",
+        "No code outside the mover assigns boy.x while a walk is in progress",
+        "A mocked-clock test shows x = 60 after one second from x = 0 toward target x = 300"
+      ],
+      "scope": {
+        "in_scope": [
+          "Walk speed constant",
+          "Mover step per update",
+          "Facing set at walk start"
+        ],
+        "out_of_scope": [
+          "Arrival callback and pending target (REQ-SG-3.9-B)"
+        ],
+        "preserve": [
+          "resolveFacing semantics"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "WALK_SPEED is 60 and the mover is the only code that writes boy.x during a walk",
+        "VER-SG-3.9-A unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-211.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8DBRCG9FYK69HF068FKZ399",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8DBRCG9FYK69HF068FKZ399",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-211.md"
+      ],
+      "depends_on": [
+        "01M8DBRCG9FYK69HF068FKZ399"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-211.md",
+      "artifact_id": "REQ-211"
+    },
+    {
+      "id": "01M8DBRCG9MKHRTHGAEDN7D270",
+      "kind": "requirement",
+      "title": "Walk arrival clears the pending target and runs the action once",
+      "body": "The mover change broke the arrival path the regression gate checks. Arrival must clear the pending target and call the arrival callback once, and the call site must match the startBoyWalk signature.\n\n## Acceptance criteria\n- The pending walk target is set by the click and cleared on arrival, as tested by pending_target_set_then_cleared_on_arrival\n- The arrival callback runs once after the target is cleared\n- The TS2554 call-site mismatch in boyWalkPendingTarget is resolved without changing the startBoyWalk signature\n- bootSceneInteract, phaserArrivalEmit, phaserBoyArrival and phaserInteractIdle tests pass\n\n\n## Scope\n- In scope: Pending target clear on arrival\n- In scope: Arrival callback call\n- In scope: startBoyWalk call site\n- Out of scope: Interact and idle sequencing (SG-3.10, SG-3.11)\n- Preserve: Existing arrival action dispatch from BootScene\n\n\n## Definition of done\n- Pending target is cleared on arrival and the arrival callback runs once\n- The listed regression unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The pending walk target is cleared on arrival and the arrival callback runs once, so the listed regression tests pass again.",
+      "description": "The mover change broke the arrival path the regression gate checks. Arrival must clear the pending target and call the arrival callback once, and the call site must match the startBoyWalk signature.",
+      "acceptance_criteria": [
+        "The pending walk target is set by the click and cleared on arrival, as tested by pending_target_set_then_cleared_on_arrival",
+        "The arrival callback runs once after the target is cleared",
+        "The TS2554 call-site mismatch in boyWalkPendingTarget is resolved without changing the startBoyWalk signature",
+        "bootSceneInteract, phaserArrivalEmit, phaserBoyArrival and phaserInteractIdle tests pass"
+      ],
+      "scope": {
+        "in_scope": [
+          "Pending target clear on arrival",
+          "Arrival callback call",
+          "startBoyWalk call site"
+        ],
+        "out_of_scope": [
+          "Interact and idle sequencing (SG-3.10, SG-3.11)"
+        ],
+        "preserve": [
+          "Existing arrival action dispatch from BootScene"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Pending target is cleared on arrival and the arrival callback runs once",
+        "The listed regression unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-212.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8DBRCG9FYK69HF068FKZ399",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8DBRCG9FYK69HF068FKZ399",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-212.md"
+      ],
+      "depends_on": [
+        "01M8DBRCG9FYK69HF068FKZ399"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-212.md",
+      "artifact_id": "REQ-212"
+    },
+    {
+      "id": "01M8DBRCG979A12JJM12SNHTEJ",
+      "kind": "unit",
+      "title": "Act: One WALK_SPEED mover advances boy.x and sets facing first",
+      "body": "Delivers REQ-SG-3.9-A. The current mover does not apply WALK_SPEED per elapsed second and boy.x is written from other code, so REQ-209 fails.\n\n## Acceptance criteria\n- WALK_SPEED = 60 is the only walk speed constant\n- The mover adds WALK_SPEED * elapsedSeconds to boy.x per update, capped at target x\n\n\n## Technical constraints\n- Unit tests only\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/boyWalkScene.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- The mover advances boy.x by WALK_SPEED per elapsed second\n- Facing is set before the first step of the walk\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make boyWalk.ts the single mover that advances boy.x at WALK_SPEED.",
+      "description": "Delivers REQ-SG-3.9-A. The current mover does not apply WALK_SPEED per elapsed second and boy.x is written from other code, so REQ-209 fails.",
+      "acceptance_criteria": [
+        "WALK_SPEED = 60 is the only walk speed constant",
+        "The mover adds WALK_SPEED * elapsedSeconds to boy.x per update, capped at target x"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalkScene.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The mover advances boy.x by WALK_SPEED per elapsed second",
+        "Facing is set before the first step of the walk",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-425.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8DBRCG9KT8NZPACJJQD81DP",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8DBRCG9KT8NZPACJJQD81DP",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-425.md"
+      ],
+      "depends_on": [
+        "01M8DBRCG9KT8NZPACJJQD81DP"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-425.md",
+      "artifact_id": "UNIT-425",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "WALK_SPEED",
+          "lines": "locate",
+          "action": "Keep exactly one export const WALK_SPEED = 60 and delete any other walk speed constant or literal in the phaser runtime that the walk uses.",
+          "code": "before: any other walk speed constant -> after: export const WALK_SPEED = 60",
+          "expected": "WALK_SPEED is 60 and is the only walk speed value used by the walk."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "per-update mover in boyWalk.ts (the function that changes x each update)",
+          "lines": "locate",
+          "action": "Compute step = WALK_SPEED * (elapsedMs / 1000). Move x toward the target by step, and clamp so x never passes the target x.",
+          "code": "before: fixed or unscaled step -> after: const step = WALK_SPEED * (elapsedMs / 1000); x = direction > 0 ? Math.min(targetX, x + step) : Math.max(targetX, x - step)",
+          "expected": "boy.x increases by 60 px per elapsed second toward the target and stops at the target."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "locate",
+          "action": "Before the first mover update, set facing through resolveFacing(boy.x, targetX) using the scene adapter in boyWalkScene.ts.",
+          "code": "before: facing set after the first step or not set -> after: setFacing(resolveFacing(boy.x, targetX)); then the first update",
+          "expected": "Facing is 'left' or 'right' before any x change in the walk."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "the boy x adapter setter (the scene adapter that writes boy.x)",
+          "lines": "locate",
+          "action": "Keep this setter as the only write path used by the mover. Remove any other assignment of boy.x that BootScene.ts makes during a walk.",
+          "code": "before: boy.x = ... in BootScene.ts during a walk -> after: no assignment; the mover calls setX through this adapter",
+          "expected": "Only the mover writes boy.x while a walk is in progress."
+        }
+      ]
+    },
+    {
+      "id": "01M8DBRCG9M5KX6Y2CQGZAK58B",
+      "kind": "unit",
+      "title": "Act: Walk arrival clears the pending target and runs the action once",
+      "body": "Delivers REQ-SG-3.9-B. The regression gate shows the pending target is not cleared and the arrival callback result differs, so these tests fail now.\n\n## Acceptance criteria\n- Arrival clears the pending target before the arrival callback runs\n- startBoyWalk keeps its current signature and the product call site matches it\n\n\n## Technical constraints\n- Unit tests only\n- Do not change the game rules in game/src beyond what the walk needs\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Arrival clears the pending walk target and then calls the arrival callback once\n- Every startBoyWalk call site matches the signature\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Restore the arrival path the mover change broke.",
+      "description": "Delivers REQ-SG-3.9-B. The regression gate shows the pending target is not cleared and the arrival callback result differs, so these tests fail now.",
+      "acceptance_criteria": [
+        "Arrival clears the pending target before the arrival callback runs",
+        "startBoyWalk keeps its current signature and the product call site matches it"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Do not change the game rules in game/src beyond what the walk needs",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Arrival clears the pending walk target and then calls the arrival callback once",
+        "Every startBoyWalk call site matches the signature",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-426.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8DBRCG9MKHRTHGAEDN7D270",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8DBRCG9MKHRTHGAEDN7D270",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-426.md"
+      ],
+      "depends_on": [
+        "01M8DBRCG9MKHRTHGAEDN7D270"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-426.md",
+      "artifact_id": "UNIT-426",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "locate",
+          "action": "Keep the signature as it is. Make the product call site (BootScene.ts) pass the arguments the signature requires, so no call passes only one argument.",
+          "code": "before: startBoyWalk(obj) -> after: startBoyWalk(obj, targetX, onArrive)",
+          "expected": "Every product call to startBoyWalk matches its signature."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "arrival in boyWalk.ts (the code path where the mover reaches the target)",
+          "lines": "locate",
+          "action": "On arrival, clear the pending walk target first, then call the arrival callback once. Do not call it on cancel.",
+          "code": "before: callback before clear, or called twice -> after: pendingTarget = null; onArrive(); // once",
+          "expected": "pendingTarget is null after arrival and onArrive runs exactly once."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create (the arrival callback passed to startBoyWalk)",
+          "lines": "locate",
+          "action": "Keep the performObjectAction dispatch in the arrival callback only, and not in the objectClick path.",
+          "code": "before: action dispatched in objectClick and again on arrival -> after: action dispatched only in the arrival callback",
+          "expected": "performObjectAction runs once per click, on arrival."
+        }
+      ]
+    },
+    {
+      "id": "01M8DBRCG9FJAW380TFC8WXXWE",
+      "kind": "unit",
+      "title": "Verify: Mocked-clock walk moves the boy 60 px per second",
+      "body": "Written TDD-style from REQ-SG-3.9-A: fake clock, no real timers, no Phaser runtime.\n\n## Acceptance criteria\n- A mocked-clock test asserts x = 60 after one second from x = 0 toward target x = 300\n- The test asserts facing is set before the first x change\n\n\n## Definition of done\n- The moves_60px_per_second unit test passes\n- The only_mover_writes_x unit test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test proves the mover moves boy.x 60 px in one second and sets facing first.",
+      "description": "Written TDD-style from REQ-SG-3.9-A: fake clock, no real timers, no Phaser runtime.",
+      "acceptance_criteria": [
+        "A mocked-clock test asserts x = 60 after one second from x = 0 toward target x = 300",
+        "The test asserts facing is set before the first x change"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The moves_60px_per_second unit test passes",
+        "The only_mover_writes_x unit test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-427.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DBRCG979A12JJM12SNHTEJ",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8DBRCG979A12JJM12SNHTEJ",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-427.md"
+      ],
+      "depends_on": [
+        "01M8DBRCG979A12JJM12SNHTEJ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-427.md",
+      "artifact_id": "UNIT-427",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkMover.test.ts",
+          "symbol": "new: mod boyWalkMover::moves_60px_per_second",
+          "lines": "new",
+          "action": "Create a test with a fake clock and a fake boy scene adapter (x = 0, facing undefined). Start the walk toward target x = 300, then run one update with elapsedMs = 1000.",
+          "code": "const clock = fakeClock(); const boy = fakeBoy({x: 0}); startBoyWalk(boy, 300); clock.advance(1000); mover.update(clock.elapsed);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkMover.test.ts -t moves_60px_per_second",
+          "expected": "Test passes: boy.x is 60 after one second and facing is 'right' before the first x change."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkMover.test.ts",
+          "symbol": "new: mod boyWalkMover::only_mover_writes_x",
+          "lines": "new",
+          "action": "Create a test that wraps the boy x adapter setter in a spy and runs the walk to completion. Assert every x write comes from the mover and that WALK_SPEED is 60.",
+          "code": "expect(setX.mock.calls.every(c => c.source === 'mover')).toBe(true); expect(WALK_SPEED).toBe(60);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkMover.test.ts -t only_mover_writes_x",
+          "expected": "Test passes and no other code assigns boy.x during the walk."
+        }
+      ]
+    },
+    {
+      "id": "01M8DBRCG9QPFMMN7N07HSM9GR",
+      "kind": "unit",
+      "title": "Verify: Arrival clears the pending target and runs the action once",
+      "body": "Written from REQ-SG-3.9-B. Runs the five regression tests the gate lists.\n\n## Acceptance criteria\n- pending_target_set_then_cleared_on_arrival passes\n- The four listed arrival and interact tests pass\n\n\n## Definition of done\n- The pending_target_set_then_cleared_on_arrival test passes\n- The four listed arrival and interact tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the pending target clears and the action runs once on arrival.",
+      "description": "Written from REQ-SG-3.9-B. Runs the five regression tests the gate lists.",
+      "acceptance_criteria": [
+        "pending_target_set_then_cleared_on_arrival passes",
+        "The four listed arrival and interact tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The pending_target_set_then_cleared_on_arrival test passes",
+        "The four listed arrival and interact tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-428.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DBRCG9M5KX6Y2CQGZAK58B",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8DBRCG9M5KX6Y2CQGZAK58B",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-428.md"
+      ],
+      "depends_on": [
+        "01M8DBRCG9M5KX6Y2CQGZAK58B"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-428.md",
+      "artifact_id": "UNIT-428",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkPendingTarget.test.ts",
+          "symbol": "pending_target_set_then_cleared_on_arrival",
+          "lines": "locate",
+          "action": "If the test's startBoyWalk call passes one argument and the signature is kept, add the missing arguments in the test so the call matches startBoyWalk. Assert the pending target is set on click and null after arrival.",
+          "code": "before: startBoyWalk(obj) -> after: startBoyWalk(obj, 300, () => {})",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkPendingTarget.test.ts",
+          "expected": "Test passes and the file has no TS2554 mismatch."
+        },
+        {
+          "file": "game/frontend/tests/bootSceneInteract.test.ts",
+          "symbol": "after arrival: plays interact for the boy and returns to idle when interact completes; before arrival: does not play interact for the boy",
+          "lines": "locate",
+          "action": "Keep these expectations. Update them only where the arrival change intentionally changed them.",
+          "code": "n/a",
+          "command": "cd game/frontend && npx vitest run tests/bootSceneInteract.test.ts tests/phaserArrivalEmit.test.ts tests/phaserBoyArrival.test.ts tests/phaserInteractIdle.test.ts",
+          "expected": "All listed tests pass: objectClick walks and runs the action once on arrival, interact returns the boy to idle, action runs before interact."
+        }
+      ]
+    },
+    {
+      "id": "01M8DBRCG9ZM9VQR7BBCKD9NYN",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.9 walk speed and arrival tests pass",
+      "body": "Devion collects this from the Verify unit results. No agent runs it.\n\n## Acceptance criteria\n- Verify results for VER-SG-3.9-A and VER-SG-3.9-B are attached\n- The 60 px per second mocked-clock test result is recorded\n\n\n## Definition of done\n- Test output of both Verify units recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect results of the Verify units for the mover and arrival behaviour.",
+      "description": "Devion collects this from the Verify unit results. No agent runs it.",
+      "acceptance_criteria": [
+        "Verify results for VER-SG-3.9-A and VER-SG-3.9-B are attached",
+        "The 60 px per second mocked-clock test result is recorded"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test output of both Verify units recorded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-125.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DBRCG9FJAW380TFC8WXXWE",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8DBRCG9FJAW380TFC8WXXWE",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-125.md"
+      ],
+      "depends_on": [
+        "01M8DBRCG9FJAW380TFC8WXXWE",
+        "01M8DBRCG9QPFMMN7N07HSM9GR"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-125.md",
+      "artifact_id": "EVD-125"
+    }
+  ],
+  "created_at": "2026-11-27T02:01:11.025932+00:00",
+  "summary": "AI · 1 NEW · 7 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
