@@ -3,7 +3,7 @@ import {
   getPendingWalk,
   selectPendingWalk,
   setPendingWalkX,
-  stepWalk,
+  stepBoyWalkX,
   type BoyWalkScene,
   type PendingWalkTarget,
   type WalkFacing,
@@ -36,7 +36,7 @@ export function boyWalkTo(scene: BoyWalkScene, toX: number, onArrive: () => void
 
 // Steps the boy toward the pending walk's target at WALK_SPEED, never past it. Arrival is reported by the controller.
 export function boyWalkUpdate(scene: BoyWalkScene, dtMs: number): void {
-  scene.boy.x = stepWalk(scene.boy.x, getPendingWalk(scene)?.x ?? scene.boy.x, dtMs);
+  scene.boy.x = stepBoyWalkX(scene.boy.x, getPendingWalk(scene)?.x ?? scene.boy.x, dtMs / 1000);
 }
 
 export function boyWalkSelect(scene: BoyWalkScene, id: string, bounds: ObjectBounds): void {

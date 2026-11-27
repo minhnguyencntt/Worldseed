@@ -51,9 +51,18 @@ export function clearPendingWalk(scene: BoyWalkScene): void {
 
 export { withBoySpritePlayHeld, findBoySprite } from './boySprites';
 
-export const WALK_SPEED_PX_PER_S = 60;
-export const WALK_SPEED = 60;
+export const WALK_SPEED = 60; // px per second
+// Alias for existing imports: the same constant, not a second speed value.
+export const WALK_SPEED_PX_PER_S = WALK_SPEED;
 export const ARRIVAL_PX = 4;
+
+// Returns x moved toward targetX by WALK_SPEED times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
+export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
+  const delta = targetX - x;
+  const maxStep = WALK_SPEED * elapsedSeconds;
+  if (Math.abs(delta) <= maxStep) return targetX;
+  return x + Math.sign(delta) * maxStep;
+}
 
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
 export interface BoyWalkDeps {
@@ -95,18 +104,12 @@ export interface BoyWalkScene {
 }
 
 export function stepTowards(x: number, targetX: number, dtMs: number): number {
-  const step = (WALK_SPEED_PX_PER_S * dtMs) / 1000;
-  const delta = targetX - x;
-  if (Math.abs(delta) <= step) return targetX;
-  return x + Math.sign(delta) * step;
+  return stepBoyWalkX(x, targetX, dtMs / 1000);
 }
 
 // Moves current toward target by at most WALK_SPEED px per second, never past target.
 export function stepWalk(current: number, target: number, deltaMs: number): number {
-  const max = (WALK_SPEED * deltaMs) / 1000;
-  const d = target - current;
-  if (Math.abs(d) <= max) return target;
-  return current + Math.sign(d) * max;
+  return stepBoyWalkX(current, target, deltaMs / 1000);
 }
 
 export type WalkFacing = 'left' | 'right'
