@@ -4,16 +4,44 @@ import {
   ARRIVAL_PX,
   WALK_SPEED_PX_PER_S,
   chooseWalkAnimation,
+  clearPendingWalk,
   createBoyWalkController,
   startBoyWalk,
-  createBoyWalkDriver,
   stepTowards,
   stepWalk,
-  walkThenAct,
   playArrivalInteract,
+  type BoyWalkScene,
+  type WalkFacing,
 } from '../src/phaser/boyWalk';
 
 type Frame = number[][];
+
+// A fake target object: startBoyWalk reads only the spec position for the walk x.
+function fakeTarget(x: number) {
+  return { spec: { id: 'fake-object', position: { x, y: 0 } } } as unknown as Parameters<typeof startBoyWalk>[1];
+}
+
+// A fake scene whose boy walkTo keeps the arrival callback, so the test decides when the walk arrives.
+// runUntilArrival is a fake clock: it steps the boy toward the walk target in 1000 ms ticks, then fires the arrival.
+function fakeWalkScene(startX = 0) {
+  const walk = { toX: null as number | null, onArrive: null as (() => void) | null };
+  const boy = {
+    x: startX,
+    facing: 'right' as WalkFacing,
+    walkTo: vi.fn((toX: number, onArrive: () => void) => {
+      walk.toX = toX;
+      walk.onArrive = onArrive;
+    }),
+  };
+  const scene: BoyWalkScene = { boy, session: { seq: 0 } };
+  const runUntilArrival = () => {
+    for (let i = 0; i < 100 && walk.toX !== null && boy.x !== walk.toX; i++) {
+      boy.x = stepWalk(boy.x, walk.toX, 1000);
+    }
+    walk.onArrive?.();
+  };
+  return { scene, boy, walk, runUntilArrival };
+}
 
 const height = (f: Frame): number => f.length;
 const width = (f: Frame): number => (f[0] ? f[0].length : 0);
@@ -169,21 +197,17 @@ describe('startBoyWalk facing and walk', () => {
     // Given a fake boy at x 10 facing left and a walk to targetX 40 with a fake walkTo that keeps the target,
     // When startBoyWalk is called, Then facing is 'right' before any step runs and the walk is aimed at 40,
     // and one 100 ms step moves the boy toward 40 (x increases, stays short of 40).
-    let pending: { toX: number; onArrive: () => void } | null = null;
-    const boy = {
-      x: 10,
-      facing: 'left' as 'left' | 'right',
-      walkTo: vi.fn((toX: number, onArrive: () => void) => {
-        pending = { toX, onArrive };
-      }),
-    };
-    startBoyWalk(boy, 40, vi.fn());
-    expect(boy.facing).toBe('right');
-    expect(boy.walkTo).toHaveBeenCalledWith(40, expect.any(Function));
-    expect(pending).not.toBeNull();
-    boy.x = stepTowards(boy.x, pending!.toX, 100);
-    expect(boy.x).toBeGreaterThan(10);
-    expect(boy.x).toBeLessThan(40);
+    const fake = fakeWalkScene(10);
+    fake.boy.facing = 'left';
+    const onArrive = vi.fn();
+    startBoyWalk(fake.scene, fakeTarget(40), onArrive);
+    expect(fake.boy.facing).toBe('right');
+    expect(fake.boy.walkTo).toHaveBeenCalledWith(40, expect.any(Function));
+    expect(fake.walk.toX).toBe(40);
+    expect(onArrive).not.toHaveBeenCalled();
+    fake.boy.x = stepTowards(fake.boy.x, fake.walk.toX!, 100);
+    expect(fake.boy.x).toBeGreaterThan(10);
+    expect(fake.boy.x).toBeLessThan(40);
   });
 });
 
@@ -268,25 +292,17 @@ describe('createBoyWalkController arrival reporting', () => {
   });
 });
 
-describe('createBoyWalkDriver cancel', () => {
-  it('new: test createBoyWalkDriver cancel stops arrival', () => {
-    // Given a mocked boy whose walkTo keeps its arrival callback, and a driver that starts a walk to x 100,
-    // When cancel() runs before the walk completes and the boy then arrives,
-    // Then onArrive is not called after cancel.
-    let arrive = null as (() => void) | null;
-    const boy = {
-      x: 0,
-      facing: 'right' as const,
-      walkTo: vi.fn((_toX: number, onArrive: () => void) => {
-        arrive = onArrive;
-      }),
-    };
+describe('startBoyWalk cancel', () => {
+  it('a walk cancelled by clearPendingWalk does not call onArrive when the boy later arrives', () => {
+    // Given a fake scene whose walkTo keeps its arrival callback, and startBoyWalk to x 100,
+    // When clearPendingWalk cancels the walk before the boy arrives,
+    // Then the late arrival does not call onArrive.
+    const fake = fakeWalkScene(0);
     const onArrive = vi.fn();
-    const driver = createBoyWalkDriver(boy);
-    driver.start(100, onArrive);
-    expect(boy.walkTo).toHaveBeenCalledTimes(1);
-    driver.cancel();
-    arrive?.();
+    startBoyWalk(fake.scene, fakeTarget(100), onArrive);
+    expect(fake.boy.walkTo).toHaveBeenCalledTimes(1);
+    clearPendingWalk(fake.scene);
+    fake.walk.onArrive?.();
     expect(onArrive).not.toHaveBeenCalled();
   });
 });
@@ -311,61 +327,70 @@ describe('stepWalk moves at WALK_SPEED and never overshoots', () => {
   });
 });
 
-describe('walkThenAct arrival dispatch and interact-then-idle sequencing', () => {
-  function mockBoy() {
-    let arrive: (() => void) | null = null;
-    const boy = {
-      x: 0,
-      facing: 'right' as 'left' | 'right',
-      walkTo: vi.fn((_toX: number, onArrive: () => void) => {
-        arrive = onArrive;
-      }),
-      interactThenIdle: vi.fn(),
-    };
-    return { boy, arrive: () => arrive };
-  }
-
-  it('walkThenAct calls onArrive exactly once on arrival', () => {
-    // Given a mocked boy at x 0 and an onArrive spy, When walkThenAct walks to x 100 and the boy arrives,
-    // Then onArrive has been called exactly once.
-    const { boy, arrive } = mockBoy();
+describe('startBoyWalk arrival dispatch and interact-then-idle sequencing', () => {
+  it('startBoyWalk walks the boy to the target x and calls onArrive exactly once on arrival', () => {
+    // Given a fake scene with the boy at x 0 and an onArrive spy, When startBoyWalk walks to target x 100
+    // and the fake clock reaches it, Then the boy stands at x 100 and onArrive has been called exactly once.
+    const fake = fakeWalkScene(0);
     const onArrive = vi.fn();
-    walkThenAct(100, onArrive, boy);
-    arrive()?.();
+    startBoyWalk(fake.scene, fakeTarget(100), onArrive);
+    expect(fake.boy.walkTo).toHaveBeenCalledWith(100, expect.any(Function));
+    fake.runUntilArrival();
+    expect(fake.boy.x).toBe(100);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
-  it('walkThenAct does not call onArrive a second time when the walk reports arrival again', () => {
-    // Given a walkThenAct to x 100 whose walk callback fires twice,
+  it('startBoyWalk does not call onArrive a second time when the walk reports arrival again', () => {
+    // Given a startBoyWalk to x 100 whose walk callback fires twice,
     // When both arrivals are reported, Then onArrive is still called exactly once.
-    const { boy, arrive } = mockBoy();
+    const fake = fakeWalkScene(0);
     const onArrive = vi.fn();
-    walkThenAct(100, onArrive, boy);
-    arrive()?.();
-    arrive()?.();
+    startBoyWalk(fake.scene, fakeTarget(100), onArrive);
+    fake.runUntilArrival();
+    fake.walk.onArrive?.();
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
-  it('walkThenAct runs onArrive before the interact play call', () => {
-    // Given a mocked boy and walkThenAct to x 100, When the boy arrives,
-    // Then onArrive is invoked before interactThenIdle, which starts interact.
-    const { boy, arrive } = mockBoy();
-    const onArrive = vi.fn();
-    walkThenAct(100, onArrive, boy);
-    arrive()?.();
+  it('startBoyWalk runs onArrive before the interact play call', () => {
+    // Given a fake characters double and startBoyWalk to x 100 whose onArrive plays the arrival interact,
+    // When the boy arrives, Then onArrive runs before interactThenIdle starts interact, and each runs once.
+    const fake = fakeWalkScene(0);
+    const characters = { interactThenIdle: vi.fn() };
+    const onArrive = vi.fn(() => playArrivalInteract(characters as unknown as Parameters<typeof playArrivalInteract>[0]));
+    startBoyWalk(fake.scene, fakeTarget(100), onArrive);
+    fake.runUntilArrival();
     expect(onArrive).toHaveBeenCalledTimes(1);
-    expect(boy.interactThenIdle).toHaveBeenCalledTimes(1);
-    expect(onArrive.mock.invocationCallOrder[0]).toBeLessThan(boy.interactThenIdle.mock.invocationCallOrder[0]);
+    expect(characters.interactThenIdle).toHaveBeenCalledTimes(1);
+    expect(onArrive.mock.invocationCallOrder[0]).toBeLessThan(
+      characters.interactThenIdle.mock.invocationCallOrder[0],
+    );
   });
 
-  it('walkThenAct starts no interact or action before the boy arrives', () => {
-    // Given a mocked boy walking to x 100 that has not yet arrived,
-    // When walkThenAct has only started the walk, Then onArrive and interactThenIdle have not been called.
-    const { boy } = mockBoy();
-    const onArrive = vi.fn();
-    walkThenAct(100, onArrive, boy);
+  it('startBoyWalk starts no interact or action before the boy arrives', () => {
+    // Given a fake scene with the boy walking to x 100 that has not yet arrived,
+    // When startBoyWalk has only started the walk, Then onArrive has not been called and no interact plays.
+    const fake = fakeWalkScene(0);
+    const characters = { interactThenIdle: vi.fn() };
+    const onArrive = vi.fn(() => playArrivalInteract(characters as unknown as Parameters<typeof playArrivalInteract>[0]));
+    startBoyWalk(fake.scene, fakeTarget(100), onArrive);
     expect(onArrive).not.toHaveBeenCalled();
-    expect(boy.interactThenIdle).not.toHaveBeenCalled();
+    expect(characters.interactThenIdle).not.toHaveBeenCalled();
+  });
+
+  it('startBoyWalk writes pending target and clears it on arrival', () => {
+    // Given a fake scene and startBoyWalk to x 100, When the walk is started,
+    // Then the walk is pending: it asked for x 100 and onArrive has not run. When the boy arrives,
+    // Then onArrive has run once, a repeated arrival does nothing, and the scene holds no walk state of its own.
+    const fake = fakeWalkScene(0);
+    const onArrive = vi.fn();
+    startBoyWalk(fake.scene, fakeTarget(100), onArrive);
+    expect(fake.walk.toX).toBe(100);
+    expect(onArrive).not.toHaveBeenCalled();
+    fake.runUntilArrival();
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    fake.walk.onArrive?.();
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(Object.keys(fake.scene).sort()).toEqual(['boy', 'session']);
   });
 });
 

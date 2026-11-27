@@ -7,8 +7,14 @@ import { countLines, overLimit } from '../src/lib/sourceSize';
 
 // UNIT-410: boyWalk.ts owns the walk start; boyWalkScene.ts no longer exports it (REQ-203).
 describe('boyWalk module ownership of the walk start', () => {
-  it('Given boyWalk.ts, When imported, Then startSceneWalk, createBoyWalkSession and cancelBoyWalk are functions', () => {
-    expect(typeof walk.startSceneWalk).toBe('function');
+  it('Given boyWalk.ts, When imported, Then startBoyWalk is exported and startSceneWalk and walkThenAct are not', () => {
+    // REQ-207: startBoyWalk is the one walk start; the scene-only and walkThenAct entries are gone.
+    expect(typeof walk.startBoyWalk).toBe('function');
+    expect('startSceneWalk' in walk).toBe(false);
+    expect('walkThenAct' in walk).toBe(false);
+  });
+
+  it('Given boyWalk.ts, When imported, Then createBoyWalkSession and cancelBoyWalk are functions', () => {
     expect(typeof walk.createBoyWalkSession).toBe('function');
     expect(typeof walk.cancelBoyWalk).toBe('function');
   });

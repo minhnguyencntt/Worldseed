@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { setPendingWalkX, startSceneWalk, type BoyWalkScene } from '../src/phaser/boyWalk';
+import * as walk from '../src/phaser/boyWalk';
+import { setPendingWalkX, type BoyWalkScene } from '../src/phaser/boyWalk';
 import { boyWalkUpdate } from '../src/phaser/boyWalkScene';
 import { countLines } from '../src/lib/sourceSize';
 
@@ -12,9 +13,12 @@ function readSource(relativeToFrontend: string): string {
 }
 
 describe('boyWalk module exports the walk start', () => {
-  it('exports startSceneWalk as a function', () => {
-    // Scenario: Given the boyWalk module, When startSceneWalk is imported, Then it is a function.
-    expect(typeof startSceneWalk).toBe('function');
+  it('exports startBoyWalk as a function and no startSceneWalk or walkThenAct', () => {
+    // Scenario: Given the boyWalk module, When its exports are read, Then startBoyWalk is a function
+    // and startSceneWalk and walkThenAct are not exported.
+    expect(typeof walk.startBoyWalk).toBe('function');
+    expect('startSceneWalk' in walk).toBe(false);
+    expect('walkThenAct' in walk).toBe(false);
   });
 
   it('exports the BoyWalkScene type, which is an interface and so has no runtime value', () => {
@@ -23,14 +27,10 @@ describe('boyWalk module exports the walk start', () => {
     const source = readSource('src/phaser/boyWalk.ts');
     expect(source).toMatch(/export interface BoyWalkScene\b/);
     const scene: BoyWalkScene = {
-      boy: { x: 0, facing: 'right', walkTo: () => {} } as unknown as BoyWalkScene['boy'],
+      boy: { x: 0, facing: 'right', walkTo: () => {} },
       session: { seq: 0 },
-      characters: () => null,
-      target: () => ({ id: null, x: 0 }),
-      setWalking: () => {},
-      arrive: () => false,
     };
-    expect(typeof scene.arrive).toBe('function');
+    expect(typeof scene.boy.walkTo).toBe('function');
   });
 });
 
