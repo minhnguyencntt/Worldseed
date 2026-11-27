@@ -14,9 +14,9 @@ import { createCharacters, type Characters } from './characters';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import {
   cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk, playArrivalInteract,
-  setPendingWalkX, startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps, type BoyWalkScene, type WalkFacing,
+  selectPendingWalk, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps, type BoyWalkScene,
+  type BoyWalkSession, type WalkFacing,
 } from './boyWalk';
-import { boyFacing, boyWalkSelect, boyWalkTo, boyX, type BoyWalkSession } from './boyWalkScene';
 
 export { FALLBACK_KEY };
 export { TRANSITION_FADE_MS };
@@ -40,7 +40,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
   // Clicks: select records the object, setTarget records its walk x, start runs startBoyWalk (its arrival calls arrive).
   private readonly walkDriver: WalkDriver = {
-    select: (id, bounds) => boyWalkSelect(this, id, bounds),
+    select: (id, bounds) => selectPendingWalk(this, id, bounds),
     setTarget: (x) => setPendingWalkX(this, x),
     start: (target, onArrive) => startBoyWalk(this, target, onArrive),
     arrive: (target) => this.arriveAt(target.spec.id),
@@ -50,9 +50,9 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     super('BootScene');
   }
 
-  // The scene is the boy's walk deps: x, facing and walkTo read and write the boy through boyWalkScene.ts.
+  // The scene is the boy's walk deps: x, facing and walkTo read and write the boy held on this.boy.
   get x(): number {
-    return boyX(this);
+    return this.boy.x;
   }
 
   set x(value: number) {
@@ -60,7 +60,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   }
 
   get facing(): WalkFacing {
-    return boyFacing(this);
+    return this.boy.facing;
   }
 
   set facing(value: WalkFacing) {
@@ -68,7 +68,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   }
 
   walkTo(toX: number, onArrive: () => void): void {
-    boyWalkTo(this, toX, onArrive);
+    this.boy.walkTo(toX, onArrive);
   }
 
   readState(): GameState | null {

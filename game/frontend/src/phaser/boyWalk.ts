@@ -2,7 +2,6 @@ import { resolveFacing } from '@game/engine/characterAnimation';
 import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
-import type { BoyWalkSession } from './boyWalkScene';
 import type { ObjectBounds } from './events';
 import { performObjectAction } from '../runtime/objectActions';
 
@@ -81,7 +80,7 @@ export interface BoyWalkDeps {
 // Finishes a walk record once: its object's action runs first, then onArrive (which plays interact).
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   // Drop only the walk record here: the pending target must survive until onArrive, which
-  // takeBoyArrival reads. The target is cleared after onArrive returns.
+  // BootScene's arrival handler reads. The target is cleared after onArrive returns.
   pendingWalks.delete(scene);
   // Mark the pending target before the action runs, so the scene does not run the action again.
   const pending = pendingWalkTarget.get(scene);
@@ -137,6 +136,10 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive:
 }
 
 // Each click-to-walk takes a new sequence number; a walk that completes after a later click or a cancel does nothing.
+export interface BoyWalkSession {
+  seq: number;
+}
+
 export function createBoyWalkSession(): BoyWalkSession {
   return { seq: 0 };
 }
