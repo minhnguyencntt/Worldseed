@@ -413,3 +413,91 @@ describe('playArrivalInteract idle gate', () => {
     expect(play).toHaveBeenNthCalledWith(2, 'boy', 'idle');
   });
 });
+
+// Records clip requests and x writes in one log, so a test can see which came first.
+interface WalkEvent { kind: 'clip' | 'move'; value: string | number }
+function fakeClipScene(startX: number, facing: WalkFacing = 'right') {
+  let x = startX;
+  let currentFacing: WalkFacing = facing;
+  const events: WalkEvent[] = [];
+  const walks: Array<{ toX: number; onArrive: () => void }> = [];
+  const boy = {
+    get x(): number {
+      return x;
+    },
+    set x(value: number) {
+      events.push({ kind: 'move', value });
+      x = value;
+    },
+    get facing(): WalkFacing {
+      return currentFacing;
+    },
+    set facing(value: WalkFacing) {
+      currentFacing = value;
+    },
+    walkTo(toX: number, onArrive: () => void) {
+      walks.push({ toX, onArrive });
+    },
+  };
+  const characters = {
+    play: vi.fn((_target: string, name: string) => {
+      events.push({ kind: 'clip', value: name });
+    }),
+  };
+  const scene = { boy, session: { seq: 0 }, characters } as unknown as BoyWalkScene;
+  return { scene, events, walks, read: () => x };
+}
+
+describe('startBoyWalk plays walk-left and walk-right before the first step', () => {
+  it('plays walk-left before the first x change when the target is left of the boy', () => {
+    // Given the boy at x 50 and a target at x 10, to his left,
+    // When the walk starts and the boy is stepped,
+    // Then walk-left is recorded before the first x change.
+    const fake = fakeClipScene(50);
+    startBoyWalk(fake.scene, fakeTarget(10), () => undefined);
+    fake.scene.boy.x = stepWalk(fake.read(), fake.walks[0].toX, 100);
+
+    const firstClip = fake.events.findIndex((e) => e.kind === 'clip');
+    const firstMove = fake.events.findIndex((e) => e.kind === 'move');
+    expect(fake.events[firstClip]).toEqual({ kind: 'clip', value: 'walk-left' });
+    expect(firstClip).toBeLessThan(firstMove);
+  });
+
+  it('plays walk-right before the first x change when the target is right of the boy', () => {
+    // Given the boy at x 0 and a target at x 80, to his right,
+    // When the walk starts and the boy is stepped,
+    // Then walk-right is recorded before the first x change.
+    const fake = fakeClipScene(0);
+    startBoyWalk(fake.scene, fakeTarget(80), () => undefined);
+    fake.scene.boy.x = stepWalk(fake.read(), fake.walks[0].toX, 100);
+
+    const firstClip = fake.events.findIndex((e) => e.kind === 'clip');
+    const firstMove = fake.events.findIndex((e) => e.kind === 'move');
+    expect(fake.events[firstClip]).toEqual({ kind: 'clip', value: 'walk-right' });
+    expect(firstClip).toBeLessThan(firstMove);
+  });
+});
+
+describe('startBoyWalk: a second startBoyWalk drops the earlier onArrive', () => {
+  it('calls only the second onArrive once when a second walk replaces the first before arrival', () => {
+    // Given the boy at x 0, a walk to target A at x 100 with onA, and then a walk to target B at x 40 with onB,
+    // When the clock runs until the boy reaches the pending target and the stale walk's callback fires,
+    // Then onB is called once and onA is never called.
+    const fake = fakeClipScene(0);
+    const onA = vi.fn();
+    const onB = vi.fn();
+    startBoyWalk(fake.scene, fakeTarget(100), onA);
+    startBoyWalk(fake.scene, fakeTarget(40), onB);
+
+    // Step the boy to the most recent target, then fire its arrival callback.
+    const latest = fake.walks[fake.walks.length - 1];
+    for (let i = 0; i < 100 && fake.read() !== latest.toX; i++) {
+      fake.scene.boy.x = stepWalk(fake.read(), latest.toX, 1000);
+    }
+    latest.onArrive();
+    fake.walks[0].onArrive();
+
+    expect(onB).toHaveBeenCalledTimes(1);
+    expect(onA).not.toHaveBeenCalled();
+  });
+});

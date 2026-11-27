@@ -36,6 +36,11 @@ afterEach(() => {
 // call before it plays the arrival interact, so the log shows the real arrival order.
 function makeFakeWalkScene(startX: number) {
   const order: string[] = [];
+  // The action dispatcher logs into the same order log, so the test sees action before onArrive.
+  vi.mocked(performObjectAction).mockImplementation(() => {
+    order.push('action');
+    return [];
+  });
   const boy: BoyWalkDeps & { x: number } = {
     x: startX,
     facing: 'right',
@@ -45,12 +50,20 @@ function makeFakeWalkScene(startX: number) {
     },
   };
   const walks: Array<{ toX: number; onArrive: () => void; controller: ReturnType<typeof createBoyWalkController> }> = [];
+  // The real interactThenIdle logs interact at once and starts idle only when the interact animation completes;
+  // finishInteract stands in for that completion callback.
+  let idleAfterInteract: (() => void) | null = null;
   const characters = {
     play: vi.fn(),
     interactThenIdle: vi.fn(() => {
-      order.push('interactThenIdle');
+      order.push('interact');
+      idleAfterInteract = () => order.push('idle');
     }),
   } as unknown as Characters;
+  const finishInteract = (): void => {
+    idleAfterInteract?.();
+    idleAfterInteract = null;
+  };
   const scene = { boy, session: { seq: 0 }, characters } as unknown as BoyWalkScene;
 
   // Advances the fake clock one tick at a time until the most recent walk reports arrival (the boy is within ARRIVAL_PX).
@@ -64,18 +77,19 @@ function makeFakeWalkScene(startX: number) {
     throw new Error('the boy never reached the target within the step limit');
   };
 
-  return { scene, boy, walks, order, characters, runUntilArrival };
+  return { scene, boy, walks, order, characters, runUntilArrival, finishInteract };
 }
 
 function targetAt(x: number): SceneObject {
   return { spec: { id: 'bed', position: { x }, actions: [{ id: 'sit' }] } } as unknown as SceneObject;
 }
 
-describe('boyWalkArrivalSequence: arrival runs onArrive once, then interactThenIdle', () => {
-  it('calls onArrive once on arrival and then starts interactThenIdle', () => {
+describe('boyWalkArrivalSequence: arrival runs action, onArrive, interact, then idle', () => {
+  it('runs the action, then onArrive, then interact, then idle on arrival', () => {
     // Given the boy at x 0 and a bed at x 100 with a fake Characters,
     // When the walk starts and the fake clock advances until the boy is within ARRIVAL_PX,
-    // Then onArrive is called once, before interactThenIdle, and the action ran once.
+    // and the interact animation completes,
+    // Then the action runs once, then onArrive, then interact, then idle.
     const fake = makeFakeWalkScene(0);
     const onArrive = vi.fn(() => {
       fake.order.push('onArrive');
@@ -84,11 +98,12 @@ describe('boyWalkArrivalSequence: arrival runs onArrive once, then interactThenI
 
     startBoyWalk(fake.scene, targetAt(100), onArrive);
     fake.runUntilArrival();
+    fake.finishInteract();
 
     expect(Math.abs(fake.boy.x - 100)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(onArrive).toHaveBeenCalledTimes(1);
     expect(fake.characters.interactThenIdle).toHaveBeenCalledTimes(1);
-    expect(fake.order).toEqual(['onArrive', 'interactThenIdle']);
+    expect(fake.order).toEqual(['action', 'onArrive', 'interact', 'idle']);
     expect(performObjectAction).toHaveBeenCalledTimes(1);
     expect(vi.mocked(performObjectAction).mock.calls[0]).toEqual(['bed', 'sit']);
   });
@@ -107,15 +122,16 @@ describe('boyWalkArrivalSequence: arrival runs onArrive once, then interactThenI
     startBoyWalk(fake.scene, targetAt(100), firstOnArrive);
     startBoyWalk(fake.scene, targetAt(50), secondOnArrive);
     fake.runUntilArrival();
+    fake.finishInteract();
 
     expect(Math.abs(fake.boy.x - 50)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(secondOnArrive).toHaveBeenCalledTimes(1);
-    expect(fake.order).toEqual(['onArrive', 'interactThenIdle']);
+    expect(fake.order).toEqual(['action', 'onArrive', 'interact', 'idle']);
     expect(firstOnArrive).not.toHaveBeenCalled();
 
     // The first walk's arrival callback is still held by the fake boy; firing it now must not reach onArrive.
     fake.walks[0].onArrive();
     expect(firstOnArrive).not.toHaveBeenCalled();
-    expect(fake.order).toEqual(['onArrive', 'interactThenIdle']);
+    expect(fake.order).toEqual(['action', 'onArrive', 'interact', 'idle']);
   });
 });
