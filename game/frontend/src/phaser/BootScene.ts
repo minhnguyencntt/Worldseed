@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { GameState } from '@game/state/types';
+import type { SceneObject } from '@game/entities/SceneObject';
 import { useGameStore } from '../store/gameStore';
 import { phaserToReact, type Unsubscribe } from './events';
 import { createTransitions, TRANSITION_FADE_MS, type Transitions } from './transitions';
@@ -76,8 +77,9 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.boy.facing = value;
   }
 
-  walkTo(toX: number, onArrive: () => void): void {
-    this.boy.walkTo(toX, onArrive);
+  // Object walk entry: startBoyWalk moves the boy to walkTargetX(object). Arrival runs the action once (in completeWalk), then interact, then idle.
+  walkTo(object: SceneObject): void {
+    startBoyWalk(this, object, () => this.arriveAt(object.spec.id));
   }
 
   // Frame step. boyWalk.ts writes boy.x; this method does not.
