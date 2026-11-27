@@ -7,6 +7,21 @@ import type { SceneDef, WorldDef } from '@game/state/types';
 import type { AssetManifest } from '@game/assets/manifest';
 import type { SceneSpec } from '@game/content/schema';
 import { scene, world } from '../src/runtime/content';
+import { selectPendingWalk, startBoyWalk } from '../src/phaser/boyWalk';
+import { performObjectAction } from '../src/runtime/objectActions';
+import type { SceneObject } from '@game/entities/SceneObject';
+
+// startBoyWalk is a spy; the rest of boyWalk stays real because BootScene imports its helpers from that module.
+vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/phaser/boyWalk')>();
+  return { ...actual, startBoyWalk: vi.fn() };
+});
+
+// performObjectAction is a spy so the test can see whether the object's first action ran.
+vi.mock('../src/runtime/objectActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/objectActions')>();
+  return { ...actual, performObjectAction: vi.fn(() => []) };
+});
 
 // Phaser is a browser canvas runtime; the scene needs Scene.events, the game-object factories
 // used by effects and sprites, camera and scale, and the event-name constants.
@@ -147,5 +162,57 @@ describe('BootScene state reading', () => {
 
     expect(received).toHaveBeenCalledWith({ sceneId: 'boot' });
     off();
+  });
+});
+
+describe('bootScene object walk', () => {
+  beforeEach(() => {
+    vi.mocked(startBoyWalk).mockClear();
+    vi.mocked(performObjectAction).mockClear();
+  });
+
+  // Desk spec: interactionBounds x 100 and width 40, so walkTargetX(desk) = 100 + 40 / 2 = 120.
+  const deskSpec = {
+    id: 'desk',
+    position: { x: 50, y: 0 },
+    interactionBounds: { x: 100, y: 0, width: 40, height: 20 },
+    actions: [{ id: 'inspect' }],
+  };
+  const deskBounds = { x: 100, y: 0, width: 40, height: 20 };
+
+  it('object walk calls startBoyWalk once with the clicked object and an arrival callback', () => {
+    // Scenario: Given a BootScene with a desk whose walk target x is 120,
+    // When the object walk starts, Then startBoyWalk is called once with the scene, the object and a function.
+    const boot = new BootScene();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+
+    boot.walkTo(desk);
+
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(startBoyWalk).toHaveBeenCalledWith(boot, desk, expect.any(Function));
+  });
+
+  it('the arrival callback runs the first action, then interact, then idle when arrivalActionRan is false', () => {
+    // Scenario: Given an object walk whose arrivalActionRan flag is false,
+    // When the captured arrival callback runs, Then the first action runs, then interact, then idle.
+    const boot = new BootScene();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+    const interactThenIdle = vi.fn();
+    const order: string[] = [];
+    vi.mocked(performObjectAction).mockImplementation(() => { order.push('action'); return []; });
+    interactThenIdle.mockImplementation(() => { order.push('interact-then-idle'); });
+    // The character layer is a double: only interactThenIdle is observed here.
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle };
+    // A click records the pending walk for the object, as the input layer does before startBoyWalk.
+    selectPendingWalk(boot, 'desk', deskBounds);
+
+    boot.walkTo(desk);
+    const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
+    onArrive();
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(interactThenIdle).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(['action', 'interact-then-idle']);
   });
 });
