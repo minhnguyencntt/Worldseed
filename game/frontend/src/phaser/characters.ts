@@ -15,6 +15,7 @@ const BOY_ANIMATIONS: readonly BoyAnimation[] = BOY_CLIP_NAMES;
 export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
   play(target: string, name: BoyAnimation, onComplete?: () => void): void;
+  interactThenIdle(): void;
   walkTo(toX: number, onArrive: () => void): void;
   dispose(): void;
 }
@@ -133,14 +134,33 @@ export function createCharacters(
     });
   };
 
+  // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.
+  const interactAnimationKey = (): string => {
+    const entry = map.get('boy');
+    if (!entry) return 'interact';
+    if (entry.spec.id === 'boy' && boySheet.boySheetReady) return 'interact';
+    const ref = resolveCharacterAnimation(entry.spec, 'interact', manifest);
+    return ensureAnim(ref.asset, ref.animation) ?? 'interact';
+  };
+
   for (const spec of specs) sprites.push(createCharacter(spec));
 
   const unsubscribe: Unsubscribe = reactToPhaser.on('playAnimation', ({ target, name }) => playCharacterAnimation(target, name as BoyAnimation));
 
-  return {
+  const characters: Characters = {
     sprites,
     play: playCharacterAnimation,
     walkTo,
+    // Interact starts immediately. Idle is requested only from that clip's complete event.
+    interactThenIdle(): void {
+      this.play('boy', 'interact');
+      const boy = map.get('boy')?.sprite;
+      if (!boy || typeof boy.once !== 'function') return;
+      const interactKey = interactAnimationKey();
+      boy.once(`${Phaser.Animations.Events.ANIMATION_COMPLETE}-${interactKey}`, () => {
+        this.play('boy', 'idle');
+      });
+    },
     dispose(): void {
       unsubscribe();
       boySheet.unbind();
@@ -154,4 +174,5 @@ export function createCharacters(
       createdAnims.length = 0;
     },
   };
+  return characters;
 }

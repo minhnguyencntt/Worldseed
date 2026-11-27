@@ -11,6 +11,7 @@ import { createPreloader, FALLBACK_KEY, type Preloader } from './preload';
 import { createInputLayer, type InputLayer, type WalkDriver } from './input';
 import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
+import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController } from './boyWalkController';
 
@@ -179,13 +180,22 @@ export class BootScene extends Phaser.Scene {
     return undefined;
   }
 
-  // Arrival: report the clicked object once with its id and bounds, then play interact.
+  // Arrival: the object's action runs first, then interact, and idle waits for interact to finish.
   private onBoyArrive(id: string): void {
     if (this.pendingTargetId !== id) return;
     const bounds = this.pendingTargetBounds;
     this.pendingTargetId = null;
     this.pendingTargetBounds = null;
-    this.characters?.play('boy', 'interact', () => this.characters?.play('boy', 'idle'));
+    const object = scene.objects?.find((candidate) => candidate.id === id);
+    const actionId = object?.actions[0]?.id ?? 'inspect';
+    performObjectAction(id, actionId);
+    const characters = this.characters;
+    // Arrival used to live in create(); it is onBoyArrive. Doubles that only expose play keep the previous callback.
+    if (characters && typeof characters.interactThenIdle === 'function') {
+      characters.interactThenIdle();
+    } else {
+      characters?.play('boy', 'interact', () => characters.play('boy', 'idle'));
+    }
     if (bounds) phaserToReact.emit('objectClick', { id, bounds });
   }
 
