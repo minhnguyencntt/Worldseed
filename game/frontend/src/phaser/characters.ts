@@ -15,6 +15,7 @@ const BOY_ANIMATIONS: readonly BoyAnimation[] = BOY_CLIP_NAMES;
 export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
   play(target: string, name: BoyAnimation, onComplete?: () => void): void;
+  walkTo(toX: number, onArrive: () => void): void;
   dispose(): void;
 }
 
@@ -111,6 +112,16 @@ export function createCharacters(
     }
   };
 
+  // Tweens the boy sprite from his current x to toX at 60 px per second. The arrival callback is wired in a later step.
+  const walkTo = (toX: number, onArrive: () => void): void => {
+    const boyEntry = map.get('boy');
+    if (!boyEntry) return;
+    const boy = boyEntry.sprite;
+    const fromX = boy.x;
+    const durationMs = (Math.abs(toX - fromX) / 60) * 1000;
+    scene.tweens.add({ targets: boy, x: toX, duration: durationMs, onComplete: () => {} });
+  };
+
   for (const spec of specs) sprites.push(createCharacter(spec));
 
   const unsubscribe: Unsubscribe = reactToPhaser.on('playAnimation', ({ target, name }) => playCharacterAnimation(target, name as BoyAnimation));
@@ -118,6 +129,7 @@ export function createCharacters(
   return {
     sprites,
     play: playCharacterAnimation,
+    walkTo,
     dispose(): void {
       unsubscribe();
       boySheet.unbind();
