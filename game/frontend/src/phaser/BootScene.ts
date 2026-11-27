@@ -53,7 +53,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   private readonly walkDriver: WalkDriver = {
     select: (id, bounds) => selectPendingWalk(this, id, bounds),
     setTarget: (x) => setPendingWalkX(this, x),
-    start: (target, onArrive) => startBoyWalk(this, target, onArrive),
+    start: (target, onArrive) => this.walkTo(target, onArrive),
     arrive: (target) => this.arriveAt(target),
   };
 
@@ -79,8 +79,9 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   }
 
   // Object walk entry: startBoyWalk moves the boy to walkTargetX(object). Arrival runs the action once (in completeWalk), then interact, then idle.
-  walkTo(object: SceneObject): void {
-    startBoyWalk(this, object, () => this.arriveAt(object));
+  // The input layer passes its own onArrive; without one, arrival goes to arriveAt for this object.
+  walkTo(object: SceneObject, onArrive?: () => void): void {
+    startBoyWalk(this, object, onArrive ?? (() => this.arriveAt(object)));
   }
 
   // Frame step. boyWalk.ts writes boy.x; this method does not.
