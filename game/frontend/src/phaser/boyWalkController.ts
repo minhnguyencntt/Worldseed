@@ -21,8 +21,7 @@ export function createBoyWalkController(): BoyWalkController {
     update(boyX, deltaMs) {
       if (targetId === null) return { x: boyX, arrivedId: null };
       const x = stepTowards(boyX, targetX, deltaMs / 1000);
-      // Arrival is exact: stepBoyWalkX lands on targetX itself, so the walk's own arrival and this one meet at the same x.
-      if (x !== targetX) return { x, arrivedId: null };
+      if (Math.abs(targetX - x) > ARRIVAL_PX) return { x, arrivedId: null };
       const arrived = targetId;
       targetId = null;
       return { x, arrivedId: arrived };

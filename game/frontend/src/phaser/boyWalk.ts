@@ -16,6 +16,14 @@ export interface PendingWalkTarget {
 // Keyed by the scene's BoyWalkScene object, so only this module reads or writes a scene's pending target.
 const pendingWalkTarget = new WeakMap<BoyWalkScene, PendingWalkTarget>();
 
+// Pending targets whose arrival action already ran in completeWalk.
+const actionRanFor = new WeakSet<PendingWalkTarget>();
+
+// True when the arrival action for this pending target already ran, so the caller must not run it again.
+export function arrivalActionRan(pending: PendingWalkTarget): boolean {
+  return actionRanFor.has(pending);
+}
+
 // The pending walk started by startBoyWalk: the object, its action, the target x and the arrival callback, per scene.
 // Written only by startBoyWalk, read and cleared only by completeWalk in this module.
 interface WalkRecord { objectId: string; actionId: string; targetX: number; onArrive: () => void }
@@ -78,6 +86,9 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   // Drop only the walk record here: the pending target must survive until onArrive, which
   // takeBoyArrival reads. The target is cleared after onArrive returns.
   pendingWalks.delete(scene);
+  // Mark the pending target before the action runs, so the scene does not run the action again.
+  const pending = pendingWalkTarget.get(scene);
+  if (pending) actionRanFor.add(pending);
   performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
