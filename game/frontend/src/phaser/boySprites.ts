@@ -1,6 +1,19 @@
 import type Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 
+// True while the boy's interact clip plays: an idle play request is held until the interact completes.
+let interactHeld = false;
+
+// Sets or clears the interact hold. Only the interact start and its completion callback call this.
+export function setInteractHold(held: boolean): void {
+  interactHeld = held;
+}
+
+// Whether the interact hold is set, so the play path can skip an idle request.
+export function isInteractHeld(): boolean {
+  return interactHeld;
+}
+
 // Runs build() with the scene's sprite factory wrapped: the sprite built under key keeps its play held
 // during build(), so the caller's own idle play is the only one. Returns build()'s result and that sprite
 // (null when none was built). The factory is restored afterwards, even if build() throws.

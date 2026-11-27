@@ -8,6 +8,7 @@ import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 import { BOY_CLIP_NAMES, BOY_SHEET_TEXTURE, bindBoySheetAnimations, type BoyClipName } from './boyAnimations';
 import { WALK_SPEED } from './boyWalk';
+import { isInteractHeld, setInteractHold } from './boySprites';
 
 export type BoyAnimation = BoyClipName;
 
@@ -87,6 +88,8 @@ export function createCharacters(
   const playCharacterAnimation = (target: string, name: BoyAnimation, onComplete?: () => void): void => {
     const entry = map.get(target);
     if (!entry || !BOY_ANIMATIONS.includes(name)) return;
+    // While interact plays, an idle request is held; the interact completion callback plays idle.
+    if (name === 'idle' && isInteractHeld()) return;
     // The boy sheet clips are keyed by the manifest name. Pass that name through with no reformatting.
     // A one-shot returns to the looping idle when it completes.
     if (entry.spec.id === 'boy' && boySheet.boySheetReady) {
@@ -154,15 +157,21 @@ export function createCharacters(
     walkTo,
     // Interact starts immediately. Idle is requested only from that clip's complete event.
     interactThenIdle(): void {
+      setInteractHold(true);
       this.play('boy', 'interact');
       const boy = map.get('boy')?.sprite;
-      if (!boy || typeof boy.once !== 'function') return;
+      if (!boy || typeof boy.once !== 'function') {
+        setInteractHold(false);
+        return;
+      }
       const interactKey = interactAnimationKey();
       boy.once(`${Phaser.Animations.Events.ANIMATION_COMPLETE}-${interactKey}`, () => {
-        this.play('boy', 'idle');
+        setInteractHold(false);
+        this.play('boy', resolveCharacterAnimation({ walking: false, interacting: false }, 'right') as BoyAnimation);
       });
     },
     dispose(): void {
+      setInteractHold(false);
       unsubscribe();
       boySheet.unbind();
       for (let i = 0; i < sprites.length; i++) {
