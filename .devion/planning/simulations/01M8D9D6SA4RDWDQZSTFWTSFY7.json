@@ -1,0 +1,320 @@
+{
+  "intent_id": "01M8D9D6SA4RDWDQZSTFWTSFY7",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D9F1WGXCN8MTY5EV9Z4JKE",
+      "kind": "intent",
+      "title": "SG-3.7 · Move the walk start body into boyWalk.ts",
+      "body": "The walk start body, createBoyWalkSession, cancelBoyWalk and the WalkThenActDeps construction still live in boyWalkScene.ts. Move them into boyWalk.ts so the walk module owns the walk start, with no change to walk behaviour.\n\n## Acceptance criteria\n- boyWalk.ts holds startSceneWalk, createBoyWalkSession, cancelBoyWalk and the WalkThenActDeps construction\n- boyWalkScene.ts no longer holds the walk start body\n\n\n## Definition of done\n- The walk start body, createBoyWalkSession, cancelBoyWalk and the WalkThenActDeps construction are removed from boyWalkScene.ts and live in boyWalk.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "boyWalk.ts owns the walk start, session and cancel helpers, and BootScene reaches them there.",
+      "description": "The walk start body, createBoyWalkSession, cancelBoyWalk and the WalkThenActDeps construction still live in boyWalkScene.ts. Move them into boyWalk.ts so the walk module owns the walk start, with no change to walk behaviour.",
+      "acceptance_criteria": [
+        "boyWalk.ts holds startSceneWalk, createBoyWalkSession, cancelBoyWalk and the WalkThenActDeps construction",
+        "boyWalkScene.ts no longer holds the walk start body"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The walk start body, createBoyWalkSession, cancelBoyWalk and the WalkThenActDeps construction are removed from boyWalkScene.ts and live in boyWalk.ts",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-120.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-120.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-120.md",
+      "artifact_id": "INT-120"
+    },
+    {
+      "id": "01M8D9F1WGEVVCSCMR4YN4YH7C",
+      "kind": "requirement",
+      "title": "boyWalk.ts owns the walk start and BootScene reaches it there",
+      "body": "Walk start code sits in boyWalkScene.ts, so the walk module does not own its own entry point. Move the start body, its helpers and the deps construction into boyWalk.ts and repoint BootScene's import.\n\n## Acceptance criteria\n- startSceneWalk, createBoyWalkSession and cancelBoyWalk are exported from game/frontend/src/phaser/boyWalk.ts\n- game/frontend/src/phaser/boyWalkScene.ts exports none of startSceneWalk, createBoyWalkSession or cancelBoyWalk\n- boyWalk.ts is at or under 200 lines and every file under game/frontend/src/phaser stays at or under 200 lines\n- BootScene's import of startSceneWalk resolves to ./boyWalk and the BootScene, boyWalk and phaserArrivalEmit tests pass with unchanged assertions\n\n\n## Definition of done\n- startSceneWalk, createBoyWalkSession and cancelBoyWalk are exported from boyWalk.ts and not from boyWalkScene.ts\n- BootScene imports startSceneWalk from ./boyWalk\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The walk entry point, its helpers and the BootScene import all resolve through boyWalk.ts.",
+      "description": "Walk start code sits in boyWalkScene.ts, so the walk module does not own its own entry point. Move the start body, its helpers and the deps construction into boyWalk.ts and repoint BootScene's import.",
+      "acceptance_criteria": [
+        "startSceneWalk, createBoyWalkSession and cancelBoyWalk are exported from game/frontend/src/phaser/boyWalk.ts",
+        "game/frontend/src/phaser/boyWalkScene.ts exports none of startSceneWalk, createBoyWalkSession or cancelBoyWalk",
+        "boyWalk.ts is at or under 200 lines and every file under game/frontend/src/phaser stays at or under 200 lines",
+        "BootScene's import of startSceneWalk resolves to ./boyWalk and the BootScene, boyWalk and phaserArrivalEmit tests pass with unchanged assertions"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "startSceneWalk, createBoyWalkSession and cancelBoyWalk are exported from boyWalk.ts and not from boyWalkScene.ts",
+        "BootScene imports startSceneWalk from ./boyWalk",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-203.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D9F1WGXCN8MTY5EV9Z4JKE",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8D9F1WGXCN8MTY5EV9Z4JKE",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-203.md"
+      ],
+      "depends_on": [
+        "01M8D9F1WGXCN8MTY5EV9Z4JKE"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-203.md",
+      "artifact_id": "REQ-203"
+    },
+    {
+      "id": "01M8D9F1WGG86AA2YQD6MQX1C0",
+      "kind": "unit",
+      "title": "Act: move the walk start body into boyWalk.ts",
+      "body": "Delivers the boyWalk.ts ownership criterion of req-1. boyWalkScene.ts still holds the walk start body, both helpers and the deps construction, so boyWalk.ts does not own them yet. Behaviour, WALK_SPEED and the arrival dispatch stay unchanged.\n\n## Acceptance criteria\n- boyWalk.ts exports startSceneWalk, createBoyWalkSession and cancelBoyWalk\n- boyWalkScene.ts no longer defines or exports them, and never imports boyWalk.ts\n\n\n## Scope\n- In scope: move the four pieces listed in the summary\n- In scope: repoint the BootScene import\n- Out of scope: changing walk behaviour, WALK_SPEED or arrival timing\n- Out of scope: changing frames, palette or scene layout\n- Preserve: the signatures and return types of the moved symbols\n- Preserve: the walk start body as written\n\n\n## Technical constraints\n- Unit tests only\n- boyWalkScene.ts must not import boyWalk.ts (no cycle); boyWalk.ts may import from boyWalkScene.ts only for helpers that stay there\n- boyWalk.ts stays at or under 200 lines\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/boyWalkScene.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- boyWalk.ts holds the moved symbols and exports them\n- boyWalkScene.ts has none of them and no import of boyWalk.ts\n- BootScene imports startSceneWalk from ./boyWalk\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Move startSceneWalk, createBoyWalkSession, cancelBoyWalk and the WalkThenActDeps construction from boyWalkScene.ts into boyWalk.ts.",
+      "description": "Delivers the boyWalk.ts ownership criterion of req-1. boyWalkScene.ts still holds the walk start body, both helpers and the deps construction, so boyWalk.ts does not own them yet. Behaviour, WALK_SPEED and the arrival dispatch stay unchanged.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports startSceneWalk, createBoyWalkSession and cancelBoyWalk",
+        "boyWalkScene.ts no longer defines or exports them, and never imports boyWalk.ts"
+      ],
+      "scope": {
+        "in_scope": [
+          "move the four pieces listed in the summary",
+          "repoint the BootScene import"
+        ],
+        "out_of_scope": [
+          "changing walk behaviour, WALK_SPEED or arrival timing",
+          "changing frames, palette or scene layout"
+        ],
+        "preserve": [
+          "the signatures and return types of the moved symbols",
+          "the walk start body as written"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "boyWalkScene.ts must not import boyWalk.ts (no cycle); boyWalk.ts may import from boyWalkScene.ts only for helpers that stay there",
+        "boyWalk.ts stays at or under 200 lines",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalkScene.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalk.ts holds the moved symbols and exports them",
+        "boyWalkScene.ts has none of them and no import of boyWalk.ts",
+        "BootScene imports startSceneWalk from ./boyWalk",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-409.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D9F1WGEVVCSCMR4YN4YH7C",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8D9F1WGEVVCSCMR4YN4YH7C",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-409.md"
+      ],
+      "depends_on": [
+        "01M8D9F1WGEVVCSCMR4YN4YH7C"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-409.md",
+      "artifact_id": "UNIT-409",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: createBoyWalkSession",
+          "lines": "new",
+          "action": "Move createBoyWalkSession from boyWalkScene.ts into boyWalk.ts as an export with the same parameters and return type; copy the body unchanged and add the imports it needs from their current modules.",
+          "expected": "boyWalk.ts exports createBoyWalkSession and it returns the same session object as before."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: cancelBoyWalk",
+          "lines": "new",
+          "action": "Move cancelBoyWalk from boyWalkScene.ts into boyWalk.ts as an export with the same parameters; copy the body unchanged and add the imports it needs.",
+          "expected": "boyWalk.ts exports cancelBoyWalk and cancelling a walk stops it exactly as before."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: startSceneWalk",
+          "lines": "new",
+          "action": "Move the startSceneWalk body from boyWalkScene.ts into boyWalk.ts as an export with the same signature; inside it, build the WalkThenActDeps object literal exactly as before, calling createBoyWalkSession and cancelBoyWalk from this file.",
+          "code": "boyWalkScene.ts: export function startSceneWalk(...) { ...; const deps: WalkThenActDeps = { ... }; ... } -> boyWalk.ts: export function startSceneWalk(...) { same body; same WalkThenActDeps literal }",
+          "expected": "boyWalk.ts exports startSceneWalk and the walk still moves the boy at WALK_SPEED = 60 px per second and runs the action once on arrival."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "startSceneWalk, createBoyWalkSession, cancelBoyWalk",
+          "lines": "locate by symbol",
+          "action": "Delete the three definitions and the WalkThenActDeps construction that only they used; delete any import used only by the deleted code; do not add an import of boyWalk.ts.",
+          "expected": "boyWalkScene.ts exports none of the three symbols and has no import of boyWalk.ts."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "locate by symbol",
+          "action": "Set the module specifier of the import of startSceneWalk to './boyWalk'.",
+          "code": "import { startSceneWalk } from './boyWalkScene' -> import { startSceneWalk } from './boyWalk'",
+          "expected": "BootScene imports startSceneWalk from ./boyWalk and the walk call still compiles."
+        }
+      ]
+    },
+    {
+      "id": "01M8D9F1WGR25MHWJPYP5HXPZ8",
+      "kind": "unit",
+      "title": "Verify: boyWalk.ts owns the walk start with unchanged tests",
+      "body": "Proves act-1. Write the module test first, then run the size guard and the existing walk and BootScene tests without changing their assertions. Every external dependency stays mocked.\n\n## Acceptance criteria\n- boyWalk.ts exports the three symbols\n- boyWalkScene.ts exports none of them\n- the size guard passes\n- the existing BootScene, boyWalk and phaserArrivalEmit tests pass\n\n\n## Definition of done\n- tests/boyWalkModule.test.ts passes\n- the size guard and existing walk and BootScene tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the moved exports, the removal from boyWalkScene.ts, the size guard and the unchanged BootScene, boyWalk and phaserArrivalEmit tests.",
+      "description": "Proves act-1. Write the module test first, then run the size guard and the existing walk and BootScene tests without changing their assertions. Every external dependency stays mocked.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports the three symbols",
+        "boyWalkScene.ts exports none of them",
+        "the size guard passes",
+        "the existing BootScene, boyWalk and phaserArrivalEmit tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkModule.test.ts passes",
+        "the size guard and existing walk and BootScene tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-410.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D9F1WGG86AA2YQD6MQX1C0",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D9F1WGG86AA2YQD6MQX1C0",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-410.md"
+      ],
+      "depends_on": [
+        "01M8D9F1WGG86AA2YQD6MQX1C0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-410.md",
+      "artifact_id": "UNIT-410",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkModule.test.ts",
+          "symbol": "new: mod boyWalkModule",
+          "lines": "new",
+          "action": "Write the test first: import startSceneWalk, createBoyWalkSession and cancelBoyWalk from '../src/phaser/boyWalk' and assert each is a function; import the module namespace of '../src/phaser/boyWalkScene' and assert it has none of the three keys.",
+          "code": "import * as walk from '../src/phaser/boyWalk'; import * as scene from '../src/phaser/boyWalkScene'; expect(typeof walk.startSceneWalk).toBe('function'); expect('startSceneWalk' in scene).toBe(false);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkModule.test.ts",
+          "expected": "both tests pass after act-1."
+        },
+        {
+          "file": "game/frontend/tests/",
+          "symbol": "existing bootScene*, boyWalk* and phaserArrivalEmit* test files",
+          "lines": "locate by symbol",
+          "action": "Run the existing BootScene, boyWalk and phaserArrivalEmit tests without editing any assertion.",
+          "command": "cd game/frontend && npx vitest run bootScene boyWalk phaserArrivalEmit",
+          "expected": "all matching tests pass, which proves the BootScene import resolves and the walk behaviour is unchanged."
+        },
+        {
+          "file": "game/frontend/tests/",
+          "symbol": "existing sourceSize repo guard test",
+          "lines": "locate by symbol",
+          "action": "Run the existing source size guard, which fails when a file under game/frontend/src/phaser exceeds 200 lines.",
+          "command": "cd game/frontend && npx vitest run sourceSize",
+          "expected": "the guard passes, so boyWalk.ts is at or under 200 lines."
+        }
+      ]
+    },
+    {
+      "id": "01M8D9F1WGYVR5M8W23XAM9A3C",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.7 walk start lives in boyWalk.ts",
+      "body": "Collected from verify-1 test results: the module test, the size guard and the existing BootScene, boyWalk and phaserArrivalEmit tests.\n\n## Acceptance criteria\n- verify-1 test results are attached for each criterion of req-1\n- verify-1 unit test results show the boyWalk.ts size guard and the BootScene import criteria pass\n\n\n## Definition of done\n- evidence lists the verify-1 test results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Evidence that boyWalk.ts owns the walk start and the existing tests still pass.",
+      "description": "Collected from verify-1 test results: the module test, the size guard and the existing BootScene, boyWalk and phaserArrivalEmit tests.",
+      "acceptance_criteria": [
+        "verify-1 test results are attached for each criterion of req-1",
+        "verify-1 unit test results show the boyWalk.ts size guard and the BootScene import criteria pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "evidence lists the verify-1 test results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-121.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D9F1WGR25MHWJPYP5HXPZ8",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D9F1WGR25MHWJPYP5HXPZ8",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-121.md"
+      ],
+      "depends_on": [
+        "01M8D9F1WGR25MHWJPYP5HXPZ8"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-121.md",
+      "artifact_id": "EVD-121"
+    }
+  ],
+  "created_at": "2026-11-27T01:21:08.074895+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
