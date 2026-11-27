@@ -14,6 +14,7 @@ import { createCharacters, type Characters } from './characters';
 import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController } from './boyWalkController';
+import { startBoyWalk } from './boyWalk';
 
 export { FALLBACK_KEY };
 export { TRANSITION_FADE_MS };
@@ -55,9 +56,13 @@ export class BootScene extends Phaser.Scene {
       const characters = this.characters;
       if (id !== null && characters && typeof characters.walkTo === 'function') {
         try {
-          characters.walkTo(this.pendingTargetX, () => {
-            if (token === this.walkToken) this.onBoyArrive(id);
-          });
+          startBoyWalk(
+            { x: this.boyX, facing: 'right', walkTo: (toX, onArrive) => characters.walkTo(toX, onArrive) },
+            this.pendingTargetX,
+            () => {
+              if (token === this.walkToken) this.onBoyArrive(id);
+            },
+          );
         } catch {
           // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
         }
@@ -197,7 +202,7 @@ export class BootScene extends Phaser.Scene {
     return undefined;
   }
 
-  // Arrival: the object's action runs first, then interact, and idle waits for interact to finish.
+  // Arrival: the object's action runs once, objectClick is emitted, then interact plays and idle waits for interact to finish.
   private onBoyArrive(id: string): void {
     // Runs once per walk: a stale or repeated arrival for an id that is no longer pending does nothing.
     if (this.pendingTargetId !== id) return;
@@ -208,6 +213,7 @@ export class BootScene extends Phaser.Scene {
     const object = scene.objects?.find((candidate) => candidate.id === id);
     const actionId = object?.actions[0]?.id ?? 'inspect';
     performObjectAction(id, actionId);
+    if (bounds) phaserToReact.emit('objectClick', { id, bounds });
     const characters = this.characters;
     // Arrival used to live in create(); it is onBoyArrive. Doubles that only expose play keep the previous callback.
     if (characters && typeof characters.interactThenIdle === 'function') {
@@ -215,7 +221,6 @@ export class BootScene extends Phaser.Scene {
     } else {
       characters?.play('boy', 'interact', () => characters.play('boy', 'idle'));
     }
-    if (bounds) phaserToReact.emit('objectClick', { id, bounds });
   }
 
   onStateChange(): void {

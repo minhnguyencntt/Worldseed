@@ -1,5 +1,26 @@
+import { resolveFacing } from '@game/engine/characterAnimation';
+
 export const WALK_SPEED_PX_PER_S = 60;
 export const ARRIVAL_PX = 4;
+
+// The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
+export interface BoyWalkDeps {
+  x: number;
+  facing: WalkFacing;
+  walkTo(toX: number, onArrive: () => void): void;
+}
+
+// Starts the boy walking to targetX. Facing is set from the direction of travel before the first step,
+// and onArrive runs exactly once when he reaches targetX.
+export function startBoyWalk(boy: BoyWalkDeps, targetX: number, onArrive: () => void): void {
+  boy.facing = resolveFacing(boy.x, targetX, boy.facing);
+  let arrived = false;
+  boy.walkTo(targetX, () => {
+    if (arrived) return;
+    arrived = true;
+    onArrive();
+  });
+}
 
 export function stepTowards(x: number, targetX: number, dtMs: number): number {
   const step = (WALK_SPEED_PX_PER_S * dtMs) / 1000;
