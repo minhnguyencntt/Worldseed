@@ -172,24 +172,6 @@ export function chooseWalkAnimation(boyX: number, targetX: number, facing: WalkF
   return { animation: 'idle', facing }
 }
 
-export function createBoyWalkController(startX: number, onArrive: () => void) {
-  let x = startX;
-  let target: number | null = null;
-  let arrived = false;
-  return {
-    setTarget(t: number) { target = t; arrived = false; },
-    update(dtMs: number): number {
-      if (target === null) return x;
-      x = stepBoyWalkX(x, target, dtMs / 1000);
-      if (!arrived && Math.abs(target - x) <= ARRIVAL_PX) {
-        arrived = true;
-        onArrive();
-      }
-      return x;
-    },
-  };
-}
-
 // Arrival plays interact, then idle once interact completes. Doubles that only expose play keep the older chain.
 export function playArrivalInteract(characters: Characters | null): void {
   if (characters && typeof characters.interactThenIdle === 'function') {
