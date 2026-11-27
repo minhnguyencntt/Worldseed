@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createBoyWalkController, ARRIVAL_PX } from '../src/phaser/boyWalkController';
+import { createBoyWalkController } from '../src/phaser/boyWalkController';
+import { ARRIVAL_PX } from '../src/phaser/boyWalk';
 
 // The controller reports arrival through the `arrivedId` field of update()'s result
 // and takes deltaMs. This helper forwards a reported arrival to the onArrive mock so
