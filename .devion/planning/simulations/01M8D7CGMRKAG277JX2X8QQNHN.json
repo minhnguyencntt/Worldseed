@@ -1,0 +1,495 @@
+{
+  "intent_id": "01M8D7CGMRKAG277JX2X8QQNHN",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D7EQ5E4CYGHC8ABR4WBGED",
+      "kind": "intent",
+      "title": "SG-3.6 · Wire objectClick to walk, act on arrival and idle",
+      "body": "Context: the walk, facing and animation pieces exist (SG-3.1 to SG-3.5), but objectClick still dispatches the action directly and the arrival order is wrong. Desired behavior: objectClick starts the walk to walkTargetX, the action runs once on arrival before interact starts, and idle plays after interact completes. Why: the boy should react to the object only after he reaches it.\n\n## Acceptance criteria\n- objectClick starts the walk to walkTargetX of the clicked object and plays interact only after arrival\n- performObjectAction is dispatched exactly once on arrival, before the interact animation starts\n- after the interact animation completes the boy plays idle, and idle does not start while interact is playing\n- the direct action dispatch in the objectClick path is removed\n- existing tests that assert an immediate action on objectClick are updated to the arrival order\n\n\n## Scope\n- In scope: objectClick walk, arrival, interact and idle wiring in the phaser runtime\n- Out of scope: walk speed, facing rules and animation name mapping (SG-3.1 to SG-3.4, done)\n- Out of scope: game rules in game/src\n- Preserve: WALK_SPEED = 60 px per second\n- Preserve: pixel-art style, palettes and scene layout\n\n\n## Definition of done\n- objectClick walk, arrival, interact and idle behaviour is verified by the VER-1 unit tests\n- the direct action dispatch is removed from the objectClick path\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Clicking an object walks the boy to it, runs its action once on arrival, then plays interact and idle.",
+      "description": "Context: the walk, facing and animation pieces exist (SG-3.1 to SG-3.5), but objectClick still dispatches the action directly and the arrival order is wrong. Desired behavior: objectClick starts the walk to walkTargetX, the action runs once on arrival before interact starts, and idle plays after interact completes. Why: the boy should react to the object only after he reaches it.",
+      "acceptance_criteria": [
+        "objectClick starts the walk to walkTargetX of the clicked object and plays interact only after arrival",
+        "performObjectAction is dispatched exactly once on arrival, before the interact animation starts",
+        "after the interact animation completes the boy plays idle, and idle does not start while interact is playing",
+        "the direct action dispatch in the objectClick path is removed",
+        "existing tests that assert an immediate action on objectClick are updated to the arrival order"
+      ],
+      "scope": {
+        "in_scope": [
+          "objectClick walk, arrival, interact and idle wiring in the phaser runtime"
+        ],
+        "out_of_scope": [
+          "walk speed, facing rules and animation name mapping (SG-3.1 to SG-3.4, done)",
+          "game rules in game/src"
+        ],
+        "preserve": [
+          "WALK_SPEED = 60 px per second",
+          "pixel-art style, palettes and scene layout"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "objectClick walk, arrival, interact and idle behaviour is verified by the VER-1 unit tests",
+        "the direct action dispatch is removed from the objectClick path",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-116.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8D605QY32V9N6BX25M6ERX3",
+        "artifact:.ai-dlc/intent/INT-116.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-116.md",
+      "artifact_id": "INT-116"
+    },
+    {
+      "id": "01M8D7EQ5EDFVX7XWVM78SX2A3",
+      "kind": "requirement",
+      "title": "Clicking an object walks the boy to it and runs its action once on arrival",
+      "body": "Context: objectClick in the Phaser runtime dispatches the action immediately, so the boy never waits for arrival. Desired behavior: the action runs from the arrival callback only, followed by interact and then idle.\n\n## Acceptance criteria\n- Given an object with walkTargetX, when it is clicked, then the boy walks from his current x to walkTargetX at 60 px per second with facing set before the first step\n- Given the boy arrives, when the arrival callback runs, then objectClick (performObjectAction) is emitted once before the interact play call\n- Given interact completes, when the animation ends, then the boy plays idle\n\n\n## Definition of done\n- the VER-1 unit tests covering walk, arrival order and idle pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Object click walks the boy to walkTargetX, then runs the action once, then plays interact and idle.",
+      "description": "Context: objectClick in the Phaser runtime dispatches the action immediately, so the boy never waits for arrival. Desired behavior: the action runs from the arrival callback only, followed by interact and then idle.",
+      "acceptance_criteria": [
+        "Given an object with walkTargetX, when it is clicked, then the boy walks from his current x to walkTargetX at 60 px per second with facing set before the first step",
+        "Given the boy arrives, when the arrival callback runs, then objectClick (performObjectAction) is emitted once before the interact play call",
+        "Given interact completes, when the animation ends, then the boy plays idle"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "the VER-1 unit tests covering walk, arrival order and idle pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-195.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8D7EQ5E4CYGHC8ABR4WBGED",
+      "links": [
+        "parent:01M8D7EQ5E4CYGHC8ABR4WBGED",
+        "trace:01M8D605QZPYBNSZ4B8VEQFVRQ",
+        "artifact:.ai-dlc/requirements/REQ-195.md"
+      ],
+      "depends_on": [
+        "01M8D7EQ5E4CYGHC8ABR4WBGED"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-195.md",
+      "artifact_id": "REQ-195"
+    },
+    {
+      "id": "01M8D7EQ5EV7GSW4QVBATZAXXB",
+      "kind": "requirement",
+      "title": "BootScene stays under 200 lines and the frontend suite loads and passes",
+      "body": "Context: BootScene.ts is 226 lines, over the 200-line limit, and tests/entry.test.tsx fails to load under jsdom. Desired behavior: BootScene.ts is under 200 lines, the walk and arrival handling lives in a phaser module, and the entry suite loads.\n\n## Acceptance criteria\n- BootScene.ts has fewer than 200 lines and tests/bootSceneTransitionRunning.test.ts passes\n- tests/sourceSize.test.ts passes with no source file over 200 lines\n- tests/entry.test.tsx loads and its tests pass under jsdom\n\n\n## Definition of done\n- BootScene.ts is under 200 lines according to the size test\n- the VER-2 unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The walk and arrival code moves out of BootScene.ts so the size gates and the entry suite pass again.",
+      "description": "Context: BootScene.ts is 226 lines, over the 200-line limit, and tests/entry.test.tsx fails to load under jsdom. Desired behavior: BootScene.ts is under 200 lines, the walk and arrival handling lives in a phaser module, and the entry suite loads.",
+      "acceptance_criteria": [
+        "BootScene.ts has fewer than 200 lines and tests/bootSceneTransitionRunning.test.ts passes",
+        "tests/sourceSize.test.ts passes with no source file over 200 lines",
+        "tests/entry.test.tsx loads and its tests pass under jsdom"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene.ts is under 200 lines according to the size test",
+        "the VER-2 unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-196.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D7EQ5E4CYGHC8ABR4WBGED",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8D7EQ5E4CYGHC8ABR4WBGED",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-196.md"
+      ],
+      "depends_on": [
+        "01M8D7EQ5E4CYGHC8ABR4WBGED"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-196.md",
+      "artifact_id": "REQ-196"
+    },
+    {
+      "id": "01M8D7EQ5EG3DCBG1XWNVYK755",
+      "kind": "unit",
+      "title": "Act: objectClick walks to walkTargetX, emits the action on arrival, then interact and idle",
+      "body": "REQ-1 is not met because objectClick dispatches the action before the walk and interact plays before the action on arrival. Arrival order becomes: objectClick emit (performObjectAction), then interact play, then idle on interact completion. The stale arrival-order expectations are updated to this order.\n\n## Acceptance criteria\n- objectClick path contains no direct performObjectAction call\n- arrival emits objectClick before the interact play call\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- ACT steps applied and the new arrival order is in place\n- no direct action dispatch remains in the objectClick path\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Move the arrival handling into phaser/boyWalk.ts with action-then-interact order and remove the direct dispatch.",
+      "description": "REQ-1 is not met because objectClick dispatches the action before the walk and interact plays before the action on arrival. Arrival order becomes: objectClick emit (performObjectAction), then interact play, then idle on interact completion. The stale arrival-order expectations are updated to this order.",
+      "acceptance_criteria": [
+        "objectClick path contains no direct performObjectAction call",
+        "arrival emits objectClick before the interact play call"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "ACT steps applied and the new arrival order is in place",
+        "no direct action dispatch remains in the objectClick path",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-393.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D7EQ5EDFVX7XWVM78SX2A3",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8D7EQ5EDFVX7XWVM78SX2A3",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-393.md"
+      ],
+      "depends_on": [
+        "01M8D7EQ5EDFVX7XWVM78SX2A3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-393.md",
+      "artifact_id": "UNIT-393",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "L44-L72",
+          "action": "In the objectClick subscription, delete the direct performObjectAction call; keep only the call that starts the walk to the clicked object's walkTargetX and pass it an arrival callback.",
+          "code": "before: on objectClick -> performObjectAction(id) ; start walk\nafter: on objectClick -> startBoyWalk(targetX, onArrive)",
+          "expected": "objectClick no longer dispatches the action synchronously; the walk starts alone."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: startBoyWalk",
+          "lines": "new",
+          "action": "Create startBoyWalk(boy, targetX, onArrive): set facing from resolveFacing(boy.x, targetX) before the first step, walk at WALK_SPEED 60 px/s to targetX, and on arrival call onArrive once.",
+          "code": "export function startBoyWalk(boy: BoyWalkDeps, targetX: number, onArrive: () => void): void",
+          "expected": "The boy moves to targetX with walk-left or walk-right facing and onArrive fires exactly once."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: onArrive handler (inside startBoyWalk arrival)",
+          "lines": "new",
+          "action": "On arrival run in this order: emit phaserToReact objectClick with the object id (this dispatches performObjectAction), then call Characters.play with 'interact', then when interact completes call Characters.play with 'idle'. Do not start idle while interact plays.",
+          "code": "arrive -> emit objectClick -> play('interact') -> on interact complete play('idle')",
+          "expected": "Action is dispatched before interact starts and idle starts only after interact completes."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.onStateChange",
+          "lines": "L72-L226",
+          "action": "Do not change the state-change logic; only confirm the arrival path no longer calls performObjectAction outside boyWalk.ts.",
+          "expected": "performObjectAction is referenced only from the arrival callback path."
+        }
+      ]
+    },
+    {
+      "id": "01M8D7EQ5ET1VCXAFEHS6Y9FN2",
+      "kind": "unit",
+      "title": "Act: move the sprite-factory workaround and arrival code out of BootScene.ts",
+      "body": "REQ-2 is not met because BootScene.ts is 226 lines and the sprite-factory workaround in spawnCharacters blocks the entry suite from loading under jsdom. The walkDriver start and token logic moves into boyWalk.ts, leaving BootScene.ts as a thin wiring file.\n\n## Acceptance criteria\n- BootScene.ts has fewer than 200 lines\n- entry suite loads\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- BootScene.ts under 200 lines\n- walkDriver and sprite-factory workaround live in phaser/boyWalk.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Extract the remaining walk driver and sprite-factory workaround so BootScene.ts is under 200 lines and entry loads.",
+      "description": "REQ-2 is not met because BootScene.ts is 226 lines and the sprite-factory workaround in spawnCharacters blocks the entry suite from loading under jsdom. The walkDriver start and token logic moves into boyWalk.ts, leaving BootScene.ts as a thin wiring file.",
+      "acceptance_criteria": [
+        "BootScene.ts has fewer than 200 lines",
+        "entry suite loads"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene.ts under 200 lines",
+        "walkDriver and sprite-factory workaround live in phaser/boyWalk.ts",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-394.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D7EQ5EV7GSW4QVBATZAXXB",
+      "matched_feature_id": "01M8CBPP0PT7WMHZH3C8JY60JA",
+      "links": [
+        "parent:01M8D7EQ5EV7GSW4QVBATZAXXB",
+        "trace:01M8CBPP0PT7WMHZH3C8JY60JA",
+        "artifact:.ai-dlc/units/UNIT-394.md"
+      ],
+      "depends_on": [
+        "01M8D7EQ5EV7GSW4QVBATZAXXB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-394.md",
+      "artifact_id": "UNIT-394",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: createBoyWalkDriver",
+          "lines": "new",
+          "action": "Move the walkDriver start and token logic from BootScene.ts into createBoyWalkDriver(), returning start(targetX, onArrive) and cancel().",
+          "code": "export function createBoyWalkDriver(boy: BoyWalkDeps): { start(targetX: number, onArrive: () => void): void; cancel(): void }",
+          "expected": "BootScene.ts calls the driver and holds no walk token logic."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: createBoySprite",
+          "lines": "new",
+          "action": "Move the sprite-factory workaround from spawnCharacters into createBoySprite(scene, key), so the entry load does not depend on BootScene-only code.",
+          "code": "export function createBoySprite(scene: Phaser.Scene, key: string): Phaser.GameObjects.Sprite",
+          "expected": "spawnCharacters calls createBoySprite and BootScene.ts no longer contains the workaround."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.spawnCharacters",
+          "lines": "L35-L71",
+          "action": "Replace the inline walk driver and sprite-factory code with imports from ./boyWalk and calls to createBoyWalkDriver and createBoySprite.",
+          "expected": "BootScene.ts is under 200 lines and imports the walk module."
+        }
+      ]
+    },
+    {
+      "id": "01M8D7EQ5EB9K6THJFJJ9YYCND",
+      "kind": "unit",
+      "title": "Verify: arrival order and walk unit tests for objectClick",
+      "body": "VER-1 proves ACT-1 with unit tests that mock the Phaser sprite, the event bus and the clock. The stale arrival-order expectations in the existing test are updated to action then interact.\n\n## Acceptance criteria\n- objectClick walks to walkTargetX and runs the action once on arrival\n- emit_before_interact passes with the action before interact\n\n\n## Definition of done\n- phaserArrivalEmit.test.ts and boyWalk.test.ts pass using the commands in the steps\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests assert walk to walkTargetX, action once on arrival, then interact and idle.",
+      "description": "VER-1 proves ACT-1 with unit tests that mock the Phaser sprite, the event bus and the clock. The stale arrival-order expectations in the existing test are updated to action then interact.",
+      "acceptance_criteria": [
+        "objectClick walks to walkTargetX and runs the action once on arrival",
+        "emit_before_interact passes with the action before interact"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "phaserArrivalEmit.test.ts and boyWalk.test.ts pass using the commands in the steps",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-395.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D7EQ5EG3DCBG1XWNVYK755",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D7EQ5EG3DCBG1XWNVYK755",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-395.md"
+      ],
+      "depends_on": [
+        "01M8D7EQ5EG3DCBG1XWNVYK755"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-395.md",
+      "artifact_id": "UNIT-395",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserArrivalEmit.test.ts",
+          "symbol": "emit_before_interact",
+          "lines": "existing",
+          "action": "Update the expected order so objectClick emit is recorded before the interact play call; mock the event bus and the Characters play call.",
+          "command": "cd game/frontend && npx vitest run tests/phaserArrivalEmit.test.ts",
+          "expected": "emit_before_interact passes."
+        },
+        {
+          "file": "game/frontend/tests/phaserArrivalEmit.test.ts",
+          "symbol": "objectClick walks to walkTargetX and runs the action once on arrival",
+          "lines": "existing",
+          "action": "Update the test: assert no action before arrival, one objectClick emit at arrival before interact, and idle only after interact completes; use a fake clock to step to walkTargetX at 60 px/s.",
+          "command": "cd game/frontend && npx vitest run tests/phaserArrivalEmit.test.ts -t \"objectClick walks to walkTargetX\"",
+          "expected": "The test passes with the action counted once."
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: test startBoyWalk sets facing before first step",
+          "lines": "new",
+          "action": "Add a test that calls startBoyWalk with a fake boy at x 10 and targetX 40, and asserts facing is right before the first update.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts",
+          "expected": "Facing is 'right' before the first step and the boy moves toward 40."
+        }
+      ]
+    },
+    {
+      "id": "01M8D7EQ5ET09JM25FNWKGXCNE",
+      "kind": "unit",
+      "title": "Verify: size gates and entry load unit tests",
+      "body": "VER-2 proves ACT-2 with the existing size and load tests and one new unit test for the extracted driver. No Phaser runtime starts.\n\n## Acceptance criteria\n- bootSceneTransitionRunning.test.ts passes\n- sourceSize.test.ts passes\n- entry.test.tsx loads and passes\n\n\n## Definition of done\n- bootSceneTransitionRunning, sourceSize and entry tests pass\n- the boyWalk.test.ts cancel test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests cover the BootScene size gate, source size and entry load.",
+      "description": "VER-2 proves ACT-2 with the existing size and load tests and one new unit test for the extracted driver. No Phaser runtime starts.",
+      "acceptance_criteria": [
+        "bootSceneTransitionRunning.test.ts passes",
+        "sourceSize.test.ts passes",
+        "entry.test.tsx loads and passes"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "bootSceneTransitionRunning, sourceSize and entry tests pass",
+        "the boyWalk.test.ts cancel test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-396.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D7EQ5ET1VCXAFEHS6Y9FN2",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D7EQ5ET1VCXAFEHS6Y9FN2",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-396.md"
+      ],
+      "depends_on": [
+        "01M8D7EQ5ET1VCXAFEHS6Y9FN2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-396.md",
+      "artifact_id": "UNIT-396",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootSceneTransitionRunning.test.ts",
+          "symbol": "keeps BootScene.ts thin: under 200 lines",
+          "lines": "existing",
+          "action": "Run the existing size assertion unchanged; it reads BootScene.ts line count.",
+          "command": "cd game/frontend && npx vitest run tests/bootSceneTransitionRunning.test.ts",
+          "expected": "The test passes with BootScene.ts under 200 lines."
+        },
+        {
+          "file": "game/frontend/tests/sourceSize.test.ts",
+          "symbol": "no source file exceeds 200 lines",
+          "lines": "existing",
+          "action": "Run the existing size scan unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/sourceSize.test.ts",
+          "expected": "The test passes with no source file over 200 lines."
+        },
+        {
+          "file": "game/frontend/tests/entry.test.tsx",
+          "symbol": "entry suite load",
+          "lines": "existing",
+          "action": "Run the existing entry suite unchanged to confirm it loads under jsdom after the extraction.",
+          "command": "cd game/frontend && npx vitest run tests/entry.test.tsx",
+          "expected": "The suite loads and its tests pass."
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: test createBoyWalkDriver cancel stops arrival",
+          "lines": "new",
+          "action": "Add a test with a mocked boy that calls start then cancel, and asserts onArrive is not called after cancel.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts",
+          "expected": "onArrive is not called after cancel."
+        }
+      ]
+    },
+    {
+      "id": "01M8D7EQ5ERD83FC5QY0B0EPEV",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.6 arrival walk and size gates",
+      "body": "Devion collects evidence from VER-1 and VER-2 results. No agent runs this ticket.\n\n## Acceptance criteria\n- VER-1 and VER-2 test results are recorded\n- the recorded results show the exact command and pass or fail status for each of VER-1 and VER-2\n\n\n## Definition of done\n- the VER-1 and VER-2 test output is attached to the evidence record\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected test results for the arrival order, the walk unit tests and the size and entry gates.",
+      "description": "Devion collects evidence from VER-1 and VER-2 results. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "VER-1 and VER-2 test results are recorded",
+        "the recorded results show the exact command and pass or fail status for each of VER-1 and VER-2"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "the VER-1 and VER-2 test output is attached to the evidence record",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-117.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D7EQ5EB9K6THJFJJ9YYCND",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D7EQ5EB9K6THJFJJ9YYCND",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-117.md"
+      ],
+      "depends_on": [
+        "01M8D7EQ5EB9K6THJFJJ9YYCND",
+        "01M8D7EQ5ET09JM25FNWKGXCNE"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-117.md",
+      "artifact_id": "EVD-117"
+    }
+  ],
+  "created_at": "2026-11-27T00:45:59.956177+00:00",
+  "summary": "AI · 2 NEW · 6 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
