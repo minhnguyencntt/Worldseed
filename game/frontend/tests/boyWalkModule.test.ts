@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { startBoyWalk, WALK_SPEED, ARRIVAL_PX } from '../src/phaser/boyWalk';
@@ -86,12 +86,30 @@ function sourceFilesUnder(dir: string): string[] {
 }
 
 describe('no legacy walk module references under game/frontend/src', () => {
-  it('Given every source file under game/frontend/src, When scanned for the deleted walk names, Then none contains boyWalkScene, boyX( or boyFacing(', () => {
+  it('Given every source file under game/frontend/src, When scanned for the deleted walk names, Then boyWalkScene.ts is absent from src/phaser, the five legacy walk names appear nowhere as identifiers, and boyX and boyFacing are neither exported, imported nor called', () => {
     const srcDir = resolve(__dirname, '../src');
-    const forbidden = ['boyWalkScene', 'boyX(', 'boyFacing('];
+    const phaserDir = resolve(srcDir, 'phaser');
+    // The deleted legacy module must not exist.
+    expect(existsSync(resolve(phaserDir, 'boyWalkScene.ts'))).toBe(false);
+
+    const legacyIdentifiers = ['boyWalkTo', 'boyWalkUpdate', 'boyWalkSelect', 'takeBoyArrival', 'boyWalkSetTarget'];
+    // boyX and boyFacing may exist as local names; they fail only as exports, imports or calls.
+    // Export forms: `export const|let|var|function|class|type|interface boyX`, `export { ... boyX ... }`, `import { ... boyX ... }`, or a call `boyX(`.
+    const exportedOrCalled = (name: string) =>
+      new RegExp(
+        `\\bexport\\s+(?:(?:const|let|var|function\\*?|class|type|interface|enum|async\\s+function)\\s+)?${name}\\b` +
+          `|\\bexport\\s*\\{[^}]*\\b${name}\\b|\\bimport\\s*\\{[^}]*\\b${name}\\b|\\b${name}\\s*\\(`,
+      );
     const hits = sourceFilesUnder(srcDir).flatMap((file) => {
       const text = readFileSync(file, 'utf8');
-      return forbidden.filter((name) => text.includes(name)).map((name) => `${file}: ${name}`);
+      const legacyWord = legacyIdentifiers
+        .filter((name) => new RegExp(`\\b${name}\\b`).test(text))
+        .map((name) => `${file}: ${name}`);
+      const moduleRef = text.includes('boyWalkScene') ? [`${file}: boyWalkScene`] : [];
+      const exportedNames = ['boyX', 'boyFacing']
+        .filter((name) => exportedOrCalled(name).test(text))
+        .map((name) => `${file}: ${name}`);
+      return [...legacyWord, ...moduleRef, ...exportedNames];
     });
     expect(hits).toEqual([]);
   });
