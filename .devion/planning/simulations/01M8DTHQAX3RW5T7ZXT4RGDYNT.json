@@ -1,0 +1,510 @@
+{
+  "intent_id": "01M8DTHQAX3RW5T7ZXT4RGDYNT",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8DTM4C64XHVYRM9CMMMT5HF",
+      "kind": "intent",
+      "title": "SG-1.1 Keep one speed and arrival constant in boyWalk.ts",
+      "body": "Sub-goal SG-1.1 of SG-1 Make boyWalk.ts the one walk mover. Today the walk has two speed constants and two stepping functions, so this cycle leaves one of each in boyWalk.ts.\n\n## Acceptance criteria\n- boyWalk.ts exports WALK_SPEED = 60 (px per second) and ARRIVAL_PX = 4, and WALK_SPEED_PX_PER_S is declared nowhere under game/frontend/src/phaser\n- stepBoyWalkX moves x toward the target by WALK_SPEED per second and never passes the target\n- stepTowards is not exported from boyWalk.ts, and tests that used it call stepBoyWalkX instead\n\n\n## Definition of done\n- All three acceptance criteria pass in unit tests\n- The feat-focus-and-act walk still starts through startBoyWalk\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "boyWalk.ts is the single source of WALK_SPEED and ARRIVAL_PX, and its one stepping function never overshoots the target.",
+      "description": "Sub-goal SG-1.1 of SG-1 Make boyWalk.ts the one walk mover. Today the walk has two speed constants and two stepping functions, so this cycle leaves one of each in boyWalk.ts.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports WALK_SPEED = 60 (px per second) and ARRIVAL_PX = 4, and WALK_SPEED_PX_PER_S is declared nowhere under game/frontend/src/phaser",
+        "stepBoyWalkX moves x toward the target by WALK_SPEED per second and never passes the target",
+        "stepTowards is not exported from boyWalk.ts, and tests that used it call stepBoyWalkX instead"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three acceptance criteria pass in unit tests",
+        "The feat-focus-and-act walk still starts through startBoyWalk",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-131.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CBPP0P57K2HQ5GQCARZSDZ",
+      "links": [
+        "trace:01M8CBPP0P57K2HQ5GQCARZSDZ",
+        "artifact:.ai-dlc/intent/INT-131.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-131.md",
+      "artifact_id": "INT-131"
+    },
+    {
+      "id": "01M8DTM4C6WM4E087K69GWAMYD",
+      "kind": "requirement",
+      "title": "One walk speed and arrival constant exported from boyWalk.ts",
+      "body": "boyWalk.ts and boyWalkController.ts each declare a walk speed and an arrival distance, so the walk has two speed constants. After this change boyWalk.ts is the only declaration, with WALK_SPEED 60 and ARRIVAL_PX 4.\n\n## Acceptance criteria\n- Importing WALK_SPEED and ARRIVAL_PX from boyWalk.ts yields 60 and 4\n- WALK_SPEED_PX_PER_S is declared in no file under game/frontend/src/phaser\n- boyWalkController.ts imports WALK_SPEED and ARRIVAL_PX from boyWalk.ts and declares neither\n\n\n## Definition of done\n- The constants unit test passes\n- No file under game/frontend/src/phaser declares WALK_SPEED_PX_PER_S\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Walk speed and arrival distance are declared only in boyWalk.ts.",
+      "description": "boyWalk.ts and boyWalkController.ts each declare a walk speed and an arrival distance, so the walk has two speed constants. After this change boyWalk.ts is the only declaration, with WALK_SPEED 60 and ARRIVAL_PX 4.",
+      "acceptance_criteria": [
+        "Importing WALK_SPEED and ARRIVAL_PX from boyWalk.ts yields 60 and 4",
+        "WALK_SPEED_PX_PER_S is declared in no file under game/frontend/src/phaser",
+        "boyWalkController.ts imports WALK_SPEED and ARRIVAL_PX from boyWalk.ts and declares neither"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The constants unit test passes",
+        "No file under game/frontend/src/phaser declares WALK_SPEED_PX_PER_S",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-221.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8DTM4C64XHVYRM9CMMMT5HF",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8DTM4C64XHVYRM9CMMMT5HF",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-221.md"
+      ],
+      "depends_on": [
+        "01M8DTM4C64XHVYRM9CMMMT5HF"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-221.md",
+      "artifact_id": "REQ-221"
+    },
+    {
+      "id": "01M8DTM4C6SRE93D7GY14PPH29",
+      "kind": "requirement",
+      "title": "stepBoyWalkX is the one stepping rule and never overshoots",
+      "body": "boyWalk.ts has stepBoyWalkX and an exported stepTowards, and the controller's stepTowards has its own rule. After this change stepBoyWalkX is the one stepping rule, and the controller delegates to it.\n\n## Acceptance criteria\n- stepBoyWalkX(0, 1000, 0.5) returns 30, which is WALK_SPEED times 0.5 seconds\n- stepBoyWalkX(0, 10, 1) returns 10 and stepBoyWalkX(50, 40, 1) returns 40, so the result never passes the target\n- stepTowards is not exported from boyWalk.ts, and every test that imported it calls stepBoyWalkX with the same arguments\n\n\n## Definition of done\n- The stepping unit tests pass\n- No export named stepTowards exists in boyWalk.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy's per-frame step uses WALK_SPEED and clamps at the target.",
+      "description": "boyWalk.ts has stepBoyWalkX and an exported stepTowards, and the controller's stepTowards has its own rule. After this change stepBoyWalkX is the one stepping rule, and the controller delegates to it.",
+      "acceptance_criteria": [
+        "stepBoyWalkX(0, 1000, 0.5) returns 30, which is WALK_SPEED times 0.5 seconds",
+        "stepBoyWalkX(0, 10, 1) returns 10 and stepBoyWalkX(50, 40, 1) returns 40, so the result never passes the target",
+        "stepTowards is not exported from boyWalk.ts, and every test that imported it calls stepBoyWalkX with the same arguments"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The stepping unit tests pass",
+        "No export named stepTowards exists in boyWalk.ts",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-222.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8DTM4C64XHVYRM9CMMMT5HF",
+      "matched_feature_id": "01M8CCGSJ4VFN7SEKXG5DT7AHY",
+      "links": [
+        "parent:01M8DTM4C64XHVYRM9CMMMT5HF",
+        "trace:01M8CCGSJ4VFN7SEKXG5DT7AHY",
+        "artifact:.ai-dlc/requirements/REQ-222.md"
+      ],
+      "depends_on": [
+        "01M8DTM4C64XHVYRM9CMMMT5HF"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-222.md",
+      "artifact_id": "REQ-222"
+    },
+    {
+      "id": "01M8DTM4C64R0EPHD11ZJ3KKBW",
+      "kind": "unit",
+      "title": "Act: export WALK_SPEED 60 and ARRIVAL_PX 4 only from boyWalk.ts",
+      "body": "Implements REQ-1. boyWalk.ts exports WALK_SPEED and ARRIVAL_PX but boyWalkController.ts still declares WALK_SPEED_PX_PER_S and its own ARRIVAL_PX, so the walk has two speed constants. Remove those controller declarations and import the boyWalk.ts constants instead.\n\n## Acceptance criteria\n- boyWalk.ts exports WALK_SPEED = 60 and ARRIVAL_PX = 4 and no WALK_SPEED_PX_PER_S\n- boyWalkController.ts declares neither WALK_SPEED_PX_PER_S nor ARRIVAL_PX\n\n\n## Technical constraints\n- Exactly one walk speed constant, WALK_SPEED in boyWalk.ts\n- boyWalk.ts must not import boyWalkController.ts (no import cycle)\n- Unit tests only\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/boyWalkController.ts`\n\n\n## Definition of done\n- boyWalk.ts exports WALK_SPEED = 60 and ARRIVAL_PX = 4\n- boyWalkController.ts imports both from ./boyWalk and declares neither\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make boyWalk.ts the only declaration of the walk speed and arrival constants.",
+      "description": "Implements REQ-1. boyWalk.ts exports WALK_SPEED and ARRIVAL_PX but boyWalkController.ts still declares WALK_SPEED_PX_PER_S and its own ARRIVAL_PX, so the walk has two speed constants. Remove those controller declarations and import the boyWalk.ts constants instead.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports WALK_SPEED = 60 and ARRIVAL_PX = 4 and no WALK_SPEED_PX_PER_S",
+        "boyWalkController.ts declares neither WALK_SPEED_PX_PER_S nor ARRIVAL_PX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Exactly one walk speed constant, WALK_SPEED in boyWalk.ts",
+        "boyWalk.ts must not import boyWalkController.ts (no import cycle)",
+        "Unit tests only",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalkController.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalk.ts exports WALK_SPEED = 60 and ARRIVAL_PX = 4",
+        "boyWalkController.ts imports both from ./boyWalk and declares neither",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-447.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8DTM4C6WM4E087K69GWAMYD",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8DTM4C6WM4E087K69GWAMYD",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-447.md"
+      ],
+      "depends_on": [
+        "01M8DTM4C6WM4E087K69GWAMYD"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-447.md",
+      "artifact_id": "UNIT-447",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "WALK_SPEED",
+          "lines": "locate symbol",
+          "action": "Keep WALK_SPEED as the only walk speed constant, exported, with value 60 (px per second).",
+          "code": "export const WALK_SPEED = 60;",
+          "expected": "boyWalk.ts exports WALK_SPEED equal to 60"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "ARRIVAL_PX",
+          "lines": "locate symbol",
+          "action": "Export ARRIVAL_PX with value 4 (px) from boyWalk.ts.",
+          "code": "export const ARRIVAL_PX = 4;",
+          "expected": "boyWalk.ts exports ARRIVAL_PX equal to 4"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "WALK_SPEED_PX_PER_S",
+          "lines": "locate symbol",
+          "action": "Delete the WALK_SPEED_PX_PER_S declaration and replace every use of it in this file with WALK_SPEED.",
+          "code": "WALK_SPEED_PX_PER_S -> WALK_SPEED",
+          "expected": "boyWalk.ts contains no identifier WALK_SPEED_PX_PER_S"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkController.ts",
+          "symbol": "WALK_SPEED_PX_PER_S",
+          "lines": "locate symbol",
+          "action": "Delete the local WALK_SPEED_PX_PER_S declaration, add an import of WALK_SPEED from ./boyWalk, and replace each use in this file with WALK_SPEED. Any module under game/frontend/src/phaser that imported WALK_SPEED_PX_PER_S from this file imports WALK_SPEED from ./boyWalk instead.",
+          "code": "const WALK_SPEED_PX_PER_S = <current value> -> import { WALK_SPEED } from './boyWalk';",
+          "expected": "boyWalkController.ts declares no speed constant and uses WALK_SPEED from boyWalk.ts"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkController.ts",
+          "symbol": "ARRIVAL_PX",
+          "lines": "locate symbol",
+          "action": "Delete the local ARRIVAL_PX declaration and import ARRIVAL_PX from ./boyWalk. Keep its uses unchanged. Any module that imported ARRIVAL_PX from this file imports it from ./boyWalk instead.",
+          "code": "const ARRIVAL_PX = <current value> -> import { ARRIVAL_PX } from './boyWalk';",
+          "expected": "boyWalkController.ts declares no ARRIVAL_PX and its arrival check uses the boyWalk.ts value 4"
+        }
+      ]
+    },
+    {
+      "id": "01M8DTM4C68YJ94581NEQ2BG2B",
+      "kind": "unit",
+      "title": "Act: stepBoyWalkX is the one stepping rule and clamps at the target",
+      "body": "Implements REQ-2. stepBoyWalkX and an exported stepTowards both move the boy, and the controller's stepTowards has its own rule. Change stepBoyWalkX to clamp at the target, delete the export from boyWalk.ts, and make the controller's stepTowards delegate to stepBoyWalkX.\n\n## Acceptance criteria\n- stepBoyWalkX(0, 1000, 0.5) returns 30 and stepBoyWalkX(0, 10, 1) returns 10\n- stepTowards is not exported from boyWalk.ts and boyWalkController.ts stepTowards returns the stepBoyWalkX result\n\n\n## Technical constraints\n- WALK_SPEED is the only walk speed constant (from ACT-1)\n- Unit tests only\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/boyWalkController.ts`\n\n\n## Definition of done\n- stepBoyWalkX moves by WALK_SPEED times the elapsed seconds and clamps at the target\n- boyWalk.ts has no export named stepTowards\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make stepBoyWalkX move at WALK_SPEED without overshoot and remove the second stepping export.",
+      "description": "Implements REQ-2. stepBoyWalkX and an exported stepTowards both move the boy, and the controller's stepTowards has its own rule. Change stepBoyWalkX to clamp at the target, delete the export from boyWalk.ts, and make the controller's stepTowards delegate to stepBoyWalkX.",
+      "acceptance_criteria": [
+        "stepBoyWalkX(0, 1000, 0.5) returns 30 and stepBoyWalkX(0, 10, 1) returns 10",
+        "stepTowards is not exported from boyWalk.ts and boyWalkController.ts stepTowards returns the stepBoyWalkX result"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "WALK_SPEED is the only walk speed constant (from ACT-1)",
+        "Unit tests only",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalkController.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "stepBoyWalkX moves by WALK_SPEED times the elapsed seconds and clamps at the target",
+        "boyWalk.ts has no export named stepTowards",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-448.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8DTM4C6SRE93D7GY14PPH29",
+      "matched_feature_id": "01M8CBPP0PPXAQE9HQQSYRP6SX",
+      "links": [
+        "parent:01M8DTM4C6SRE93D7GY14PPH29",
+        "trace:01M8CBPP0PPXAQE9HQQSYRP6SX",
+        "artifact:.ai-dlc/units/UNIT-448.md"
+      ],
+      "depends_on": [
+        "01M8DTM4C6SRE93D7GY14PPH29"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-448.md",
+      "artifact_id": "UNIT-448",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "stepBoyWalkX",
+          "lines": "locate symbol",
+          "action": "Keep the existing parameters. Compute step length as min(WALK_SPEED * dtSeconds, abs(targetX - x)), where dtSeconds is the elapsed time in seconds the function already receives, and direction as the sign of targetX - x. Return x plus direction times step, so the result never passes targetX; return x when x equals targetX.",
+          "code": "before: x moved by an unclamped speed -> after: return x + Math.sign(targetX - x) * Math.min(WALK_SPEED * dtSeconds, Math.abs(targetX - x));",
+          "expected": "stepBoyWalkX(0, 100, 0.5) returns 30 and stepBoyWalkX(0, 10, 1) returns 10"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "stepTowards",
+          "lines": "locate symbol",
+          "action": "Delete the exported stepTowards function from boyWalk.ts and any use of it inside boyWalk.ts.",
+          "code": "export function stepTowards(...) {...} -> removed",
+          "expected": "boyWalk.ts has no export named stepTowards"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkController.ts",
+          "symbol": "stepTowards",
+          "lines": "locate symbol",
+          "action": "Keep the controller's stepTowards with its existing parameters and order. Add an import of stepBoyWalkX from ./boyWalk. Replace its body with a call to stepBoyWalkX passing the same arguments in the same order.",
+          "code": "body -> return stepBoyWalkX(<same arguments in same order>);",
+          "expected": "boyWalkController.ts stepTowards returns exactly the stepBoyWalkX result for the same arguments"
+        }
+      ]
+    },
+    {
+      "id": "01M8DTM4C6EM4C0KQY3WTGGCMM",
+      "kind": "unit",
+      "title": "Verify: boyWalk.ts exports one speed and arrival constant",
+      "body": "Proves ACT-1 with a unit test written from REQ-1. It imports the two modules directly and needs no mocks because both are pure constants.\n\n## Acceptance criteria\n- boyWalk exports WALK_SPEED 60 and ARRIVAL_PX 4\n- WALK_SPEED_PX_PER_S is not exported from boyWalk or from boyWalkController\n\n\n## Definition of done\n- tests/boyWalkSpeedConstant.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that the constants have the required values and the old speed name is gone.",
+      "description": "Proves ACT-1 with a unit test written from REQ-1. It imports the two modules directly and needs no mocks because both are pure constants.",
+      "acceptance_criteria": [
+        "boyWalk exports WALK_SPEED 60 and ARRIVAL_PX 4",
+        "WALK_SPEED_PX_PER_S is not exported from boyWalk or from boyWalkController"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkSpeedConstant.test.ts passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-449.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DTM4C64R0EPHD11ZJ3KKBW",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8DTM4C64R0EPHD11ZJ3KKBW",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-449.md"
+      ],
+      "depends_on": [
+        "01M8DTM4C64R0EPHD11ZJ3KKBW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-449.md",
+      "artifact_id": "UNIT-449",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkSpeedConstant.test.ts",
+          "symbol": "new: test exports one walk speed and arrival constant",
+          "lines": "new",
+          "action": "Create the file. Import { expect, test } from 'vitest' and import * as boyWalk from '../src/phaser/boyWalk'. Assert boyWalk.WALK_SPEED is 60, boyWalk.ARRIVAL_PX is 4, and 'WALK_SPEED_PX_PER_S' in boyWalk is false. No mocks.",
+          "code": "expect(boyWalk.WALK_SPEED).toBe(60); expect(boyWalk.ARRIVAL_PX).toBe(4); expect('WALK_SPEED_PX_PER_S' in boyWalk).toBe(false);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkSpeedConstant.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkSpeedConstant.test.ts",
+          "symbol": "new: test controller declares no speed or arrival constant",
+          "lines": "new",
+          "action": "In the same file, import * as controller from '../src/phaser/boyWalkController'. Assert 'WALK_SPEED_PX_PER_S' in controller is false and 'ARRIVAL_PX' in controller is false. No mocks.",
+          "code": "expect('WALK_SPEED_PX_PER_S' in controller).toBe(false); expect('ARRIVAL_PX' in controller).toBe(false);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkSpeedConstant.test.ts",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8DTM4C6NZXBZ40YAB7HDKEV",
+      "kind": "unit",
+      "title": "Verify: stepBoyWalkX moves at WALK_SPEED and never overshoots",
+      "body": "Proves ACT-2 with unit tests written from REQ-2. The stepping functions are pure, so the tests need no mocks, and the test file that imported stepTowards is updated to stepBoyWalkX.\n\n## Acceptance criteria\n- stepBoyWalkX moves x by WALK_SPEED per second and stops at the target, with no overshoot in either direction\n- stepTowards is not exported from boyWalk.ts\n- Existing tests that imported stepTowards from boyWalk.ts now call stepBoyWalkX with the same arguments and their assertions match the new result\n\n\n## Definition of done\n- tests/boyWalkStep.test.ts passes\n- tests/boyWalkModule.test.ts passes with no reference to stepTowards\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the step rule, the removed stepTowards export and the updated callers.",
+      "description": "Proves ACT-2 with unit tests written from REQ-2. The stepping functions are pure, so the tests need no mocks, and the test file that imported stepTowards is updated to stepBoyWalkX.",
+      "acceptance_criteria": [
+        "stepBoyWalkX moves x by WALK_SPEED per second and stops at the target, with no overshoot in either direction",
+        "stepTowards is not exported from boyWalk.ts",
+        "Existing tests that imported stepTowards from boyWalk.ts now call stepBoyWalkX with the same arguments and their assertions match the new result"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkStep.test.ts passes",
+        "tests/boyWalkModule.test.ts passes with no reference to stepTowards",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-450.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DTM4C68YJ94581NEQ2BG2B",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8DTM4C68YJ94581NEQ2BG2B",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-450.md"
+      ],
+      "depends_on": [
+        "01M8DTM4C68YJ94581NEQ2BG2B"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-450.md",
+      "artifact_id": "UNIT-450",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkStep.test.ts",
+          "symbol": "new: test steps at WALK_SPEED per second",
+          "lines": "new",
+          "action": "Create the file. Import { expect, test } from 'vitest' and { stepBoyWalkX, WALK_SPEED } from '../src/phaser/boyWalk'. Assert stepBoyWalkX(0, 1000, 0.5) equals WALK_SPEED * 0.5. No mocks.",
+          "code": "expect(stepBoyWalkX(0, 1000, 0.5)).toBe(WALK_SPEED * 0.5);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkStep.test.ts",
+          "expected": "The test passes with the value 30."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkStep.test.ts",
+          "symbol": "new: test never overshoots the target",
+          "lines": "new",
+          "action": "In the same file, assert stepBoyWalkX(0, 10, 1) equals 10, stepBoyWalkX(50, 40, 1) equals 40 when moving left, and stepBoyWalkX(40, 40, 1) equals 40.",
+          "code": "expect(stepBoyWalkX(0, 10, 1)).toBe(10); expect(stepBoyWalkX(50, 40, 1)).toBe(40); expect(stepBoyWalkX(40, 40, 1)).toBe(40);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkStep.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkStep.test.ts",
+          "symbol": "new: test controller stepTowards matches stepBoyWalkX",
+          "lines": "new",
+          "action": "In the same file, import { stepTowards } from '../src/phaser/boyWalkController'. For the arguments (0, 1000, 0.5) in the argument order the controller uses, assert stepTowards returns the same value as stepBoyWalkX with those arguments. No mocks.",
+          "code": "expect(stepTowards(0, 1000, 0.5)).toBe(stepBoyWalkX(0, 1000, 0.5));",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkStep.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkStep.test.ts",
+          "symbol": "new: test boyWalk no longer exports stepTowards",
+          "lines": "new",
+          "action": "In the same file, import * as boyWalk from '../src/phaser/boyWalk' and assert 'stepTowards' in boyWalk is false.",
+          "code": "expect('stepTowards' in boyWalk).toBe(false);",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkStep.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkModule.test.ts",
+          "symbol": "every test that imports stepTowards from boyWalk.ts",
+          "lines": "locate symbol",
+          "action": "Replace the stepTowards import from boyWalk.ts and each call with stepBoyWalkX, using the same arguments. Update any assertion that encoded the old stepTowards result to the stepBoyWalkX result. Do the same in any other test file under game/frontend/tests that imports stepTowards from boyWalk.ts.",
+          "code": "stepTowards(x, target, dt) -> stepBoyWalkX(x, target, dt)",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkModule.test.ts",
+          "expected": "No test file under game/frontend/tests references stepTowards from boyWalk.ts, and the boyWalkModule tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8DTM4C6XCC1MC35YE6AQ243",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.1 walk speed constant and step tests",
+      "body": "Devion collects this from the Verify units' test results. It shows that boyWalk.ts exports WALK_SPEED 60 and ARRIVAL_PX 4, that stepBoyWalkX clamps at the target, and that stepTowards is gone from boyWalk.ts.\n\n## Acceptance criteria\n- tests/boyWalkSpeedConstant.test.ts results are attached and passing\n- tests/boyWalkStep.test.ts and the updated tests/boyWalkModule.test.ts results are attached and passing\n\n\n## Definition of done\n- Both Verify units report passing unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected unit test results proving one walk speed and arrival constant and the clamped step rule.",
+      "description": "Devion collects this from the Verify units' test results. It shows that boyWalk.ts exports WALK_SPEED 60 and ARRIVAL_PX 4, that stepBoyWalkX clamps at the target, and that stepTowards is gone from boyWalk.ts.",
+      "acceptance_criteria": [
+        "tests/boyWalkSpeedConstant.test.ts results are attached and passing",
+        "tests/boyWalkStep.test.ts and the updated tests/boyWalkModule.test.ts results are attached and passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both Verify units report passing unit tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-132.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DTM4C6EM4C0KQY3WTGGCMM",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8DTM4C6EM4C0KQY3WTGGCMM",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-132.md"
+      ],
+      "depends_on": [
+        "01M8DTM4C6EM4C0KQY3WTGGCMM",
+        "01M8DTM4C6NZXBZ40YAB7HDKEV"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-132.md",
+      "artifact_id": "EVD-132"
+    }
+  ],
+  "created_at": "2026-11-27T06:21:00.255112+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
