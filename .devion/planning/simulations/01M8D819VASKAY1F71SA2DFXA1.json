@@ -1,0 +1,618 @@
+{
+  "intent_id": "01M8D819VASKAY1F71SA2DFXA1",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D82G64P7FGQN60KDM7874B",
+      "kind": "intent",
+      "title": "SG-3: Walk the boy to a clicked object, then act and idle",
+      "body": "Outcome lock for sub-goal SG-3. The boy walks from his current x to the clicked object's walk target at 60 px/s, faces the direction he moves, runs performObjectAction once on arrival, plays interact, then idle. Builds on SG-2. Components: comp-game-core, comp-phaser-scene.\n\n## Acceptance criteria\n- resolveFacing(fromX, toX) returns 'left' when toX < fromX, 'right' when toX > fromX, and keeps the previous facing when equal\n- resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing, 'interact' while interacting, otherwise 'idle'\n- Clicking an object moves the boy from his current x to the walk target x at WALK_SPEED = 60 px per second, with facing set before the first step\n- performObjectAction runs once, on arrival, before interact starts\n- After interact completes the boy plays idle; idle does not start while interact plays\n- The direct action dispatch in the objectClick path is removed; the action runs only from the arrival callback\n\n\n## Scope\n- In scope: Walk-to-object logic, facing, arrival dispatch, interact-then-idle sequencing\n- Out of scope: New art frames\n- Out of scope: Changes to game rules in game/src beyond the walk\n- Preserve: Pixel-art style, world palette ramps, existing scene layout\n\n\n## Definition of done\n- All six acceptance criteria covered by passing unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Clicking an object walks the boy to it, runs the action on arrival, then plays interact and idle.",
+      "description": "Outcome lock for sub-goal SG-3. The boy walks from his current x to the clicked object's walk target at 60 px/s, faces the direction he moves, runs performObjectAction once on arrival, plays interact, then idle. Builds on SG-2. Components: comp-game-core, comp-phaser-scene.",
+      "acceptance_criteria": [
+        "resolveFacing(fromX, toX) returns 'left' when toX < fromX, 'right' when toX > fromX, and keeps the previous facing when equal",
+        "resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing, 'interact' while interacting, otherwise 'idle'",
+        "Clicking an object moves the boy from his current x to the walk target x at WALK_SPEED = 60 px per second, with facing set before the first step",
+        "performObjectAction runs once, on arrival, before interact starts",
+        "After interact completes the boy plays idle; idle does not start while interact plays",
+        "The direct action dispatch in the objectClick path is removed; the action runs only from the arrival callback"
+      ],
+      "scope": {
+        "in_scope": [
+          "Walk-to-object logic, facing, arrival dispatch, interact-then-idle sequencing"
+        ],
+        "out_of_scope": [
+          "New art frames",
+          "Changes to game rules in game/src beyond the walk"
+        ],
+        "preserve": [
+          "Pixel-art style, world palette ramps, existing scene layout"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All six acceptance criteria covered by passing unit tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-117.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-117.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-117.md",
+      "artifact_id": "INT-117"
+    },
+    {
+      "id": "01M8D82G64J0A4MHHBP4AVTKCS",
+      "kind": "requirement",
+      "title": "Req: boy walks to a clicked object at WALK_SPEED",
+      "body": "Result: clicking an object moves the boy at a constant speed to the target. Currently the objectClick path does not walk the boy, it dispatches the action directly.\n\n## Acceptance criteria\n- Clicking an object moves the boy from his current x to the walk target x at WALK_SPEED = 60 px per second\n- The walk target x is the clicked object's position, not a hard-coded value\n\n\n## Scope\n- In scope: Walk stepping in the Phaser scene\n- Out of scope: Pathing around obstacles\n- Preserve: Existing scene layout\n\n\n## Definition of done\n- Walk unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy walks from his x to the clicked object's walk target x at 60 px/s.",
+      "description": "Result: clicking an object moves the boy at a constant speed to the target. Currently the objectClick path does not walk the boy, it dispatches the action directly.",
+      "acceptance_criteria": [
+        "Clicking an object moves the boy from his current x to the walk target x at WALK_SPEED = 60 px per second",
+        "The walk target x is the clicked object's position, not a hard-coded value"
+      ],
+      "scope": {
+        "in_scope": [
+          "Walk stepping in the Phaser scene"
+        ],
+        "out_of_scope": [
+          "Pathing around obstacles"
+        ],
+        "preserve": [
+          "Existing scene layout"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Walk unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-197.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D82G64P7FGQN60KDM7874B",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8D82G64P7FGQN60KDM7874B",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-197.md"
+      ],
+      "depends_on": [
+        "01M8D82G64P7FGQN60KDM7874B"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-197.md",
+      "artifact_id": "REQ-197"
+    },
+    {
+      "id": "01M8D82G64QZKGRB8AB7CNS5F1",
+      "kind": "requirement",
+      "title": "Req: boy faces the direction he moves",
+      "body": "Result: facing follows movement direction, set before the first step, and the walk animation follows facing.\n\n## Acceptance criteria\n- resolveFacing(fromX, toX) returns 'left' when toX < fromX, 'right' when toX > fromX, previous facing when equal\n- resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing\n\n\n## Scope\n- In scope: resolveFacing and resolveCharacterAnimation in comp-game-core\n- Out of scope: Frame art\n- Preserve: Existing character animation names\n\n\n## Definition of done\n- Facing unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "resolveFacing picks left or right from the move direction and keeps facing when stationary.",
+      "description": "Result: facing follows movement direction, set before the first step, and the walk animation follows facing.",
+      "acceptance_criteria": [
+        "resolveFacing(fromX, toX) returns 'left' when toX < fromX, 'right' when toX > fromX, previous facing when equal",
+        "resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing"
+      ],
+      "scope": {
+        "in_scope": [
+          "resolveFacing and resolveCharacterAnimation in comp-game-core"
+        ],
+        "out_of_scope": [
+          "Frame art"
+        ],
+        "preserve": [
+          "Existing character animation names"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Facing unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-198.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D82G64P7FGQN60KDM7874B",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8D82G64P7FGQN60KDM7874B",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-198.md"
+      ],
+      "depends_on": [
+        "01M8D82G64P7FGQN60KDM7874B"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-198.md",
+      "artifact_id": "REQ-198"
+    },
+    {
+      "id": "01M8D82G642HF6YQYQS6VJDY11",
+      "kind": "requirement",
+      "title": "Req: action runs once after arrival, then interact then idle",
+      "body": "Result: the action fires once on arrival before interact, and idle only starts after interact finishes. The direct dispatch in objectClick is removed.\n\n## Acceptance criteria\n- performObjectAction runs once, on arrival, before interact starts\n- After interact completes the boy plays idle; idle does not start while interact plays\n- The direct action dispatch in the objectClick path is removed\n\n\n## Scope\n- In scope: Arrival callback and interact/idle sequencing in comp-phaser-scene\n- Out of scope: Action content changes\n- Preserve: Existing action dispatch signature\n\n\n## Definition of done\n- Arrival and sequencing unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "performObjectAction runs on arrival, then interact plays, then idle resumes after interact completes.",
+      "description": "Result: the action fires once on arrival before interact, and idle only starts after interact finishes. The direct dispatch in objectClick is removed.",
+      "acceptance_criteria": [
+        "performObjectAction runs once, on arrival, before interact starts",
+        "After interact completes the boy plays idle; idle does not start while interact plays",
+        "The direct action dispatch in the objectClick path is removed"
+      ],
+      "scope": {
+        "in_scope": [
+          "Arrival callback and interact/idle sequencing in comp-phaser-scene"
+        ],
+        "out_of_scope": [
+          "Action content changes"
+        ],
+        "preserve": [
+          "Existing action dispatch signature"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Arrival and sequencing unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-199.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D82G64P7FGQN60KDM7874B",
+      "matched_feature_id": "01M8CBPP0PEW28KQB3A1Z50WBA",
+      "links": [
+        "parent:01M8D82G64P7FGQN60KDM7874B",
+        "trace:01M8CBPP0PEW28KQB3A1Z50WBA",
+        "artifact:.ai-dlc/requirements/REQ-199.md"
+      ],
+      "depends_on": [
+        "01M8D82G64P7FGQN60KDM7874B"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-199.md",
+      "artifact_id": "REQ-199"
+    },
+    {
+      "id": "01M8D82G645ZR03WKSTFX07QTB",
+      "kind": "unit",
+      "title": "Act: step the boy toward the walk target at WALK_SPEED",
+      "body": "Delivers the walk criterion. The objectClick path currently does not walk the boy, so the boy never moves to the target. Adds a walk step function in the Phaser boy walk module.\n\n## Acceptance criteria\n- Clicking an object moves the boy at WALK_SPEED = 60 px per second with facing set before the first step\n- stepWalk never overshoots the walk target x\n\n\n## Scope\n- In scope: Walk step function\n- Out of scope: Tests\n- Out of scope: Art\n- Preserve: Existing scene layout\n\n\n## Technical constraints\n- WALK_SPEED = 60 px per second\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Walk step code exists and is called from objectClick\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Walk stepping moves the boy at 60 px/s and sets facing before the first step.",
+      "description": "Delivers the walk criterion. The objectClick path currently does not walk the boy, so the boy never moves to the target. Adds a walk step function in the Phaser boy walk module.",
+      "acceptance_criteria": [
+        "Clicking an object moves the boy at WALK_SPEED = 60 px per second with facing set before the first step",
+        "stepWalk never overshoots the walk target x"
+      ],
+      "scope": {
+        "in_scope": [
+          "Walk step function"
+        ],
+        "out_of_scope": [
+          "Tests",
+          "Art"
+        ],
+        "preserve": [
+          "Existing scene layout"
+        ]
+      },
+      "technical_constraints": [
+        "WALK_SPEED = 60 px per second",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Walk step code exists and is called from objectClick",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-397.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D82G64J0A4MHHBP4AVTKCS",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8D82G64J0A4MHHBP4AVTKCS",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-397.md"
+      ],
+      "depends_on": [
+        "01M8D82G64J0A4MHHBP4AVTKCS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-397.md",
+      "artifact_id": "UNIT-397",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: WALK_SPEED",
+          "lines": "new",
+          "action": "Export a constant WALK_SPEED = 60 (pixels per second).",
+          "code": "export const WALK_SPEED = 60;",
+          "expected": "WALK_SPEED equals 60 and is importable from boyWalk.ts."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: stepWalk",
+          "lines": "new",
+          "action": "Add stepWalk(current: number, target: number, deltaMs: number): number. Move current toward target by WALK_SPEED * deltaMs / 1000, never overshooting target.",
+          "code": "export function stepWalk(current: number, target: number, deltaMs: number): number { const max = WALK_SPEED * deltaMs / 1000; const d = target - current; if (Math.abs(d) <= max) return target; return current + Math.sign(d) * max; }",
+          "expected": "stepWalk(0, 100, 1000) returns 60 and stepWalk(0, 10, 1000) returns 10."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.objectClick handler",
+          "lines": "L72-L120",
+          "action": "In the objectClick handler, call stepWalk each frame in the boy update loop from his current x to the object's walk target x. Remove the direct performObjectAction call from this handler.",
+          "code": "before: performObjectAction(objectId) directly in objectClick -> after: boy.x = stepWalk(boy.x, targetX, deltaMs) each update until boy.x === targetX, then the arrival callback runs",
+          "expected": "The boy's x changes by 60 px per second toward the object, and performObjectAction is not called in the objectClick handler body."
+        }
+      ]
+    },
+    {
+      "id": "01M8D82G64YYMD0C88SBVPAA4T",
+      "kind": "unit",
+      "title": "Act: resolve boy facing from move direction",
+      "body": "Delivers the facing criterion. Adds resolveFacing in the core and wires walk-left/walk-right selection.\n\n## Acceptance criteria\n- resolveFacing(fromX, toX) returns 'left' when toX < fromX, 'right' when toX > fromX, previous facing when equal\n- Walk animation selects walk-left or walk-right from the move direction\n\n\n## Technical constraints\n- Code path: `game/src/engine/characterAnimation.ts`\n\n\n## Definition of done\n- resolveFacing exported from the core\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "resolveFacing and walk animation selection follow the move direction.",
+      "description": "Delivers the facing criterion. Adds resolveFacing in the core and wires walk-left/walk-right selection.",
+      "acceptance_criteria": [
+        "resolveFacing(fromX, toX) returns 'left' when toX < fromX, 'right' when toX > fromX, previous facing when equal",
+        "Walk animation selects walk-left or walk-right from the move direction"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/src/engine/characterAnimation.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "resolveFacing exported from the core",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-398.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D82G64QZKGRB8AB7CNS5F1",
+      "matched_feature_id": "01M8BVP58MPM2B24GR4RM41VY6",
+      "links": [
+        "parent:01M8D82G64QZKGRB8AB7CNS5F1",
+        "trace:01M8BVP58MPM2B24GR4RM41VY6",
+        "artifact:.ai-dlc/units/UNIT-398.md"
+      ],
+      "depends_on": [
+        "01M8D82G64QZKGRB8AB7CNS5F1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-398.md",
+      "artifact_id": "UNIT-398",
+      "steps": [
+        {
+          "file": "game/src/engine/characterAnimation.ts",
+          "symbol": "new: resolveFacing",
+          "lines": "new",
+          "action": "Export resolveFacing(fromX: number, toX: number, previous: 'left'|'right'): 'left'|'right'. Return 'left' if toX < fromX, 'right' if toX > fromX, else previous.",
+          "code": "export function resolveFacing(fromX: number, toX: number, previous: 'left' | 'right'): 'left' | 'right' { if (toX < fromX) return 'left'; if (toX > fromX) return 'right'; return previous; }",
+          "expected": "resolveFacing(10, 5, 'right') returns 'left'; resolveFacing(5, 10, 'left') returns 'right'; resolveFacing(5, 5, 'left') returns 'left'."
+        }
+      ]
+    },
+    {
+      "id": "01M8D82G647MCN7Y4N48MJW3Y5",
+      "kind": "unit",
+      "title": "Act: run the action on arrival, then interact then idle",
+      "body": "Delivers the arrival and sequencing criteria. Moves the action dispatch into the arrival callback and gates idle behind interact completion.\n\n## Acceptance criteria\n- performObjectAction runs once, on arrival, before interact starts\n- After interact completes the boy plays idle; idle does not start while interact plays\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- Arrival callback is the only caller of performObjectAction in objectClick\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Arrival callback runs performObjectAction once, then interact, then idle after interact completes.",
+      "description": "Delivers the arrival and sequencing criteria. Moves the action dispatch into the arrival callback and gates idle behind interact completion.",
+      "acceptance_criteria": [
+        "performObjectAction runs once, on arrival, before interact starts",
+        "After interact completes the boy plays idle; idle does not start while interact plays"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Arrival callback is the only caller of performObjectAction in objectClick",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-399.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D82G642HF6YQYQS6VJDY11",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8D82G642HF6YQYQS6VJDY11",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-399.md"
+      ],
+      "depends_on": [
+        "01M8D82G642HF6YQYQS6VJDY11"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-399.md",
+      "artifact_id": "UNIT-399",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: walkThenAct",
+          "lines": "new",
+          "action": "Add walkThenAct(targetX, onArrive) that calls onArrive exactly once when the boy reaches targetX, then plays interact; on interact complete, play idle.",
+          "code": "export function walkThenAct(targetX: number, onArrive: () => void): void { /* set interact after arrival, call onArrive once, idle on interact complete */ }",
+          "expected": "onArrive is called once when x equals targetX, before the interact animation starts."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.objectClick handler",
+          "lines": "L72-L120",
+          "action": "Pass performObjectAction(objectId) as onArrive into walkThenAct. Remove any direct performObjectAction call from the objectClick path.",
+          "code": "before: performObjectAction(objectId) -> after: walkThenAct(targetX, () => performObjectAction(objectId))",
+          "expected": "performObjectAction is invoked only from the arrival callback."
+        }
+      ]
+    },
+    {
+      "id": "01M8D82G643Z4SGQNA5SNNH8Y2",
+      "kind": "unit",
+      "title": "Verify: stepWalk moves at WALK_SPEED and never overshoots",
+      "body": "Tests the walk stepping in isolation with pure inputs; no Phaser needed.\n\n## Acceptance criteria\n- Clicking an object moves the boy at WALK_SPEED = 60 px per second\n- stepWalk unit tests assert 60 px per second and no overshoot\n\n\n## Technical constraints\n- Unit tests only\n\n\n## Definition of done\n- stepWalk unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for stepWalk speed and clamping.",
+      "description": "Tests the walk stepping in isolation with pure inputs; no Phaser needed.",
+      "acceptance_criteria": [
+        "Clicking an object moves the boy at WALK_SPEED = 60 px per second",
+        "stepWalk unit tests assert 60 px per second and no overshoot"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "stepWalk unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-400.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D82G645ZR03WKSTFX07QTB",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D82G645ZR03WKSTFX07QTB",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-400.md"
+      ],
+      "depends_on": [
+        "01M8D82G645ZR03WKSTFX07QTB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-400.md",
+      "artifact_id": "UNIT-400",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: describe stepWalk",
+          "lines": "new",
+          "action": "Add tests: stepWalk(0,100,1000) equals 60; stepWalk(0,10,1000) equals 10 (no overshoot); stepWalk(100,0,500) equals 70.",
+          "code": "expect(stepWalk(0,100,1000)).toBe(60); expect(stepWalk(0,10,1000)).toBe(10); expect(stepWalk(100,0,500)).toBe(70);",
+          "command": "npm --prefix game/frontend run test -- boyWalk.test.ts",
+          "expected": "All stepWalk tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8D82G64SD5BK6AR70E6MB7F",
+      "kind": "unit",
+      "title": "Verify: resolveFacing and walk animation selection",
+      "body": "Covers both facing directions, the equal-x case and animation mapping.\n\n## Acceptance criteria\n- resolveFacing returns 'left', 'right', or previous facing as specified\n- resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing, 'interact' while interacting, otherwise 'idle'\n\n\n## Technical constraints\n- Unit tests only\n\n\n## Definition of done\n- Facing unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for facing and animation resolution.",
+      "description": "Covers both facing directions, the equal-x case and animation mapping.",
+      "acceptance_criteria": [
+        "resolveFacing returns 'left', 'right', or previous facing as specified",
+        "resolveCharacterAnimation returns 'walk-left' or 'walk-right' from facing, 'interact' while interacting, otherwise 'idle'"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Facing unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-401.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D82G64YYMD0C88SBVPAA4T",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D82G64YYMD0C88SBVPAA4T",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-401.md"
+      ],
+      "depends_on": [
+        "01M8D82G64YYMD0C88SBVPAA4T"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-401.md",
+      "artifact_id": "UNIT-401",
+      "steps": [
+        {
+          "file": "game/tests/characterAnimation.test.ts",
+          "symbol": "new: describe resolveFacing",
+          "lines": "new",
+          "action": "Add tests for the three resolveFacing branches and for resolveCharacterAnimation mapping walk-left, walk-right, interact and idle.",
+          "code": "expect(resolveFacing(10,5,'right')).toBe('left'); expect(resolveFacing(5,10,'left')).toBe('right'); expect(resolveFacing(5,5,'left')).toBe('left');",
+          "command": "npm --prefix game run test -- characterAnimation.test.ts",
+          "expected": "All facing and animation tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8D82G64VCMDFSRPQG32VH5P",
+      "kind": "unit",
+      "title": "Verify: arrival dispatch and interact-then-idle sequencing",
+      "body": "Uses mocked Phaser sprite and animation callbacks; asserts single dispatch and ordering.\n\n## Acceptance criteria\n- performObjectAction runs once, on arrival, before interact starts\n- After interact completes the boy plays idle; idle does not start while interact plays\n\n\n## Technical constraints\n- Unit tests only\n- Mock Phaser module\n\n\n## Definition of done\n- Arrival and sequencing unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the arrival callback and the idle gate.",
+      "description": "Uses mocked Phaser sprite and animation callbacks; asserts single dispatch and ordering.",
+      "acceptance_criteria": [
+        "performObjectAction runs once, on arrival, before interact starts",
+        "After interact completes the boy plays idle; idle does not start while interact plays"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Mock Phaser module"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Arrival and sequencing unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-402.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D82G647MCN7Y4N48MJW3Y5",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D82G647MCN7Y4N48MJW3Y5",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-402.md"
+      ],
+      "depends_on": [
+        "01M8D82G647MCN7Y4N48MJW3Y5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-402.md",
+      "artifact_id": "UNIT-402",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: describe walkThenAct",
+          "lines": "new",
+          "action": "Mock the Phaser sprite and animation events. Assert onArrive is called once, that the call happens before the interact play call, and that idle plays only after the interact complete event.",
+          "code": "const onArrive = vi.fn(); walkThenAct(100, onArrive); expect(onArrive).toHaveBeenCalledTimes(1);",
+          "command": "npm --prefix game/frontend run test -- boyWalk.test.ts",
+          "expected": "Arrival and sequencing tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8D82G64TZ1WZTP9SD5RVBCB",
+      "kind": "evidence",
+      "title": "Evidence: SG-3 walk, facing and arrival tests",
+      "body": "Devion collects results from the Verify units above; no agent runs this.\n\n## Acceptance criteria\n- All Verify units for SG-3 report passing unit tests\n- Evidence lists the passing result of every SG-3 Verify unit\n\n\n## Definition of done\n- Test results from VER-WALK-STEP, VER-FACING and VER-ARRIVAL attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the Verify unit results for SG-3.",
+      "description": "Devion collects results from the Verify units above; no agent runs this.",
+      "acceptance_criteria": [
+        "All Verify units for SG-3 report passing unit tests",
+        "Evidence lists the passing result of every SG-3 Verify unit"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results from VER-WALK-STEP, VER-FACING and VER-ARRIVAL attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-118.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D82G643Z4SGQNA5SNNH8Y2",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D82G643Z4SGQNA5SNNH8Y2",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-118.md"
+      ],
+      "depends_on": [
+        "01M8D82G643Z4SGQNA5SNNH8Y2",
+        "01M8D82G64SD5BK6AR70E6MB7F",
+        "01M8D82G64VCMDFSRPQG32VH5P"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-118.md",
+      "artifact_id": "EVD-118"
+    }
+  ],
+  "created_at": "2026-11-27T00:56:48.180185+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 11/11 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
