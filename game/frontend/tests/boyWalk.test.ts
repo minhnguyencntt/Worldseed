@@ -5,6 +5,7 @@ import {
   WALK_SPEED_PX_PER_S,
   chooseWalkAnimation,
   createBoyWalkController,
+  createBoyWalkDriver,
   stepTowards,
 } from '../src/phaser/boyWalk';
 
@@ -237,5 +238,28 @@ describe('createBoyWalkController arrival reporting', () => {
     for (let i = 0; i < 3; i++) x = c.update(1000);
     expect(x).toBe(0);
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('createBoyWalkDriver cancel', () => {
+  it('new: test createBoyWalkDriver cancel stops arrival', () => {
+    // Given a mocked boy whose walkTo keeps its arrival callback, and a driver that starts a walk to x 100,
+    // When cancel() runs before the walk completes and the boy then arrives,
+    // Then onArrive is not called after cancel.
+    let arrive: (() => void) | null = null;
+    const boy = {
+      x: 0,
+      facing: 'right' as const,
+      walkTo: vi.fn((_toX: number, onArrive: () => void) => {
+        arrive = onArrive;
+      }),
+    };
+    const onArrive = vi.fn();
+    const driver = createBoyWalkDriver(boy);
+    driver.start(100, onArrive);
+    expect(boy.walkTo).toHaveBeenCalledTimes(1);
+    driver.cancel();
+    arrive?.();
+    expect(onArrive).not.toHaveBeenCalled();
   });
 });
