@@ -1,0 +1,279 @@
+{
+  "intent_id": "01M8D8SE613K14DE45J2SCJ2D7",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D8V3X2KW8WV15JC96EWCGH",
+      "kind": "intent",
+      "title": "SG-3.7 · Move boy walk wiring out of BootScene into boyWalk.ts",
+      "body": "BootScene.ts holds the boy walk driver, its WalkThenActDeps construction and the walkSeq handling, which pushes it past the 200-line limit. This intent moves that wiring into phaser/boyWalk.ts with no behaviour change. Other SG-3 steps are out of scope.\n\n## Acceptance criteria\n- BootScene.ts is under 200 lines so the bootSceneTransitionRunning and sourceSize checks pass\n- The walkDriver start body, the WalkThenActDeps construction and the walkSeq handling live in phaser/boyWalk.ts\n- BootScene.ts imports the boy walk entry point from phaser/boyWalk.ts and defines no walk logic itself\n- Existing BootScene, boyWalk and phaserArrivalEmit unit tests pass with their assertions unchanged\n\n\n## Definition of done\n- BootScene.ts is under 200 lines and imports startBoyWalk from phaser/boyWalk.ts\n- Existing BootScene, boyWalk and phaserArrivalEmit unit tests pass unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Move the boy walk wiring out of BootScene into phaser/boyWalk.ts so BootScene only calls into it.",
+      "description": "BootScene.ts holds the boy walk driver, its WalkThenActDeps construction and the walkSeq handling, which pushes it past the 200-line limit. This intent moves that wiring into phaser/boyWalk.ts with no behaviour change. Other SG-3 steps are out of scope.",
+      "acceptance_criteria": [
+        "BootScene.ts is under 200 lines so the bootSceneTransitionRunning and sourceSize checks pass",
+        "The walkDriver start body, the WalkThenActDeps construction and the walkSeq handling live in phaser/boyWalk.ts",
+        "BootScene.ts imports the boy walk entry point from phaser/boyWalk.ts and defines no walk logic itself",
+        "Existing BootScene, boyWalk and phaserArrivalEmit unit tests pass with their assertions unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene.ts is under 200 lines and imports startBoyWalk from phaser/boyWalk.ts",
+        "Existing BootScene, boyWalk and phaserArrivalEmit unit tests pass unchanged",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-118.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-118.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-118.md",
+      "artifact_id": "INT-118"
+    },
+    {
+      "id": "01M8D8V3X22Q06FK5CAKGF5XBR",
+      "kind": "requirement",
+      "title": "Boy walk wiring is owned by phaser/boyWalk.ts",
+      "body": "The walk start, deps construction and walkSeq handling must sit in boyWalk.ts, and BootScene must only call into it. Walk behaviour and the existing tests stay as they are.\n\n## Acceptance criteria\n- phaser/boyWalk.ts exports the boy walk entry point that BootScene calls\n- BootScene.ts no longer contains walkDriver start, WalkThenActDeps construction or walkSeq handling\n- BootScene.ts is under 200 lines\n- Existing BootScene, boyWalk and phaserArrivalEmit unit tests pass unchanged\n\n\n## Definition of done\n- phaser/boyWalk.ts owns the walk start, deps construction and walkSeq handling\n- bootSceneBoyWalkWiring unit test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "BootScene calls one boy walk entry point and the walk wiring lives in boyWalk.ts.",
+      "description": "The walk start, deps construction and walkSeq handling must sit in boyWalk.ts, and BootScene must only call into it. Walk behaviour and the existing tests stay as they are.",
+      "acceptance_criteria": [
+        "phaser/boyWalk.ts exports the boy walk entry point that BootScene calls",
+        "BootScene.ts no longer contains walkDriver start, WalkThenActDeps construction or walkSeq handling",
+        "BootScene.ts is under 200 lines",
+        "Existing BootScene, boyWalk and phaserArrivalEmit unit tests pass unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "phaser/boyWalk.ts owns the walk start, deps construction and walkSeq handling",
+        "bootSceneBoyWalkWiring unit test passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-200.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D8V3X2KW8WV15JC96EWCGH",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8D8V3X2KW8WV15JC96EWCGH",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-200.md"
+      ],
+      "depends_on": [
+        "01M8D8V3X2KW8WV15JC96EWCGH"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-200.md",
+      "artifact_id": "REQ-200"
+    },
+    {
+      "id": "01M8D8V3X2Y3F6VN0ZPZ3RX7B1",
+      "kind": "unit",
+      "title": "Act: move boy walk wiring from BootScene into boyWalk.ts",
+      "body": "BootScene.ts still holds the walk wiring, so it is over 200 lines and does not import boyWalk.ts; this Act meets the module-ownership criterion. Only the location of the code changes, not its behaviour.\n\n## Acceptance criteria\n- phaser/boyWalk.ts exports startBoyWalk holding the moved wiring\n- BootScene.ts imports startBoyWalk and no longer defines walk logic\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- boyWalk.ts exports startBoyWalk containing the moved code\n- BootScene.ts calls startBoyWalk and is under 200 lines\n- Walk behaviour is unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Move the walk driver start, deps construction and walkSeq handling into boyWalk.ts and call it from BootScene.",
+      "description": "BootScene.ts still holds the walk wiring, so it is over 200 lines and does not import boyWalk.ts; this Act meets the module-ownership criterion. Only the location of the code changes, not its behaviour.",
+      "acceptance_criteria": [
+        "phaser/boyWalk.ts exports startBoyWalk holding the moved wiring",
+        "BootScene.ts imports startBoyWalk and no longer defines walk logic"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalk.ts exports startBoyWalk containing the moved code",
+        "BootScene.ts calls startBoyWalk and is under 200 lines",
+        "Walk behaviour is unchanged",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-403.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D8V3X22Q06FK5CAKGF5XBR",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8D8V3X22Q06FK5CAKGF5XBR",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-403.md"
+      ],
+      "depends_on": [
+        "01M8D8V3X22Q06FK5CAKGF5XBR"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-403.md",
+      "artifact_id": "UNIT-403",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: startBoyWalk",
+          "lines": "new",
+          "action": "Create boyWalk.ts exporting startBoyWalk(scene, deps) that holds the walkDriver start body, the WalkThenActDeps object construction and the walkSeq handling moved from BootScene, taking the scene dependencies as parameters.",
+          "code": "before: walk body inline in BootScene -> after: export function startBoyWalk(scene, deps) { /* moved walkDriver start, WalkThenActDeps build, walkSeq handling */ }",
+          "expected": "boyWalk.ts exports startBoyWalk and the moved code behaves as before."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "L44-L71",
+          "action": "Delete the walkDriver start body, the WalkThenActDeps construction and the walkSeq handling from BootScene.create (and any BootScene method that held them); import startBoyWalk from './boyWalk' and call it with the same scene dependencies; remove imports used only by the moved code.",
+          "code": "before: inline walk wiring -> after: startBoyWalk(this, deps)",
+          "expected": "BootScene.ts has no walk logic, is under 200 lines, and objectClick still walks, acts on arrival, then idles."
+        }
+      ]
+    },
+    {
+      "id": "01M8D8V3X2KHW8VPKS4Q45589A",
+      "kind": "unit",
+      "title": "Verify: boy walk wiring moved and existing tests pass",
+      "body": "Write a wiring unit test first, then run the existing BootScene, boyWalk and phaserArrivalEmit tests without editing their assertions. Tests run through vitest with mocked dependencies.\n\n## Acceptance criteria\n- A wiring test asserts BootScene.ts is under 200 lines and imports startBoyWalk from ./boyWalk\n- Existing bootScene, boyWalk and phaserArrivalEmit tests pass with unchanged assertions\n\n\n## Definition of done\n- bootSceneBoyWalkWiring.test.ts passes\n- Existing tests pass with no assertion edits\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Prove BootScene only calls startBoyWalk and that the existing unit tests still pass unchanged.",
+      "description": "Write a wiring unit test first, then run the existing BootScene, boyWalk and phaserArrivalEmit tests without editing their assertions. Tests run through vitest with mocked dependencies.",
+      "acceptance_criteria": [
+        "A wiring test asserts BootScene.ts is under 200 lines and imports startBoyWalk from ./boyWalk",
+        "Existing bootScene, boyWalk and phaserArrivalEmit tests pass with unchanged assertions"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "bootSceneBoyWalkWiring.test.ts passes",
+        "Existing tests pass with no assertion edits",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-404.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D8V3X2Y3F6VN0ZPZ3RX7B1",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D8V3X2Y3F6VN0ZPZ3RX7B1",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-404.md"
+      ],
+      "depends_on": [
+        "01M8D8V3X2Y3F6VN0ZPZ3RX7B1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-404.md",
+      "artifact_id": "UNIT-404",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootSceneBoyWalkWiring.test.ts",
+          "symbol": "new: describe bootSceneBoyWalkWiring",
+          "lines": "new",
+          "action": "Add a test that reads game/frontend/src/phaser/BootScene.ts as text and asserts its line count is below 200, and a second test that asserts it contains an import of startBoyWalk from './boyWalk' and does not contain the identifiers walkSeq or WalkThenActDeps.",
+          "code": "expect(source.split('\\n').length).toBeLessThan(200); expect(source).toMatch(/import \\{[^}]*startBoyWalk[^}]*\\} from '\\.\\/boyWalk'/); expect(source).not.toMatch(/walkSeq|WalkThenActDeps/);",
+          "command": "cd game/frontend && npx vitest run bootSceneBoyWalkWiring",
+          "expected": "Both tests pass after the Act and would fail before it."
+        },
+        {
+          "file": "game/frontend/tests/",
+          "symbol": "existing tests bootScene*, boyWalk*, phaserArrivalEmit* and sourceSize guard",
+          "lines": "all",
+          "action": "Run the existing tests without editing any assertion, and confirm the sourceSize and bootSceneTransitionRunning checks pass on BootScene.ts.",
+          "command": "cd game/frontend && npx vitest run bootScene boyWalk phaserArrivalEmit sourceSize",
+          "expected": "All selected test files pass with their original assertions."
+        }
+      ]
+    },
+    {
+      "id": "01M8D8V3X2Z4TH2HFQJW3ARHD8",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.7 boy walk wiring moved into boyWalk.ts",
+      "body": "Devion collects the results of the Verify unit tests as evidence for the SG-3.7 done-when criteria.\n\n## Acceptance criteria\n- Evidence lists the wiring test result and the existing test results for BootScene, boyWalk, phaserArrivalEmit and sourceSize\n- Evidence states the pass or fail outcome of the bootSceneBoyWalkWiring unit test run\n\n\n## Definition of done\n- Evidence records each Verify test result\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Record the test results that show BootScene delegates the boy walk to boyWalk.ts.",
+      "description": "Devion collects the results of the Verify unit tests as evidence for the SG-3.7 done-when criteria.",
+      "acceptance_criteria": [
+        "Evidence lists the wiring test result and the existing test results for BootScene, boyWalk, phaserArrivalEmit and sourceSize",
+        "Evidence states the pass or fail outcome of the bootSceneBoyWalkWiring unit test run"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence records each Verify test result",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-119.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D8V3X2KHW8VPKS4Q45589A",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D8V3X2KHW8VPKS4Q45589A",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-119.md"
+      ],
+      "depends_on": [
+        "01M8D8V3X2KHW8VPKS4Q45589A"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-119.md",
+      "artifact_id": "EVD-119"
+    }
+  ],
+  "created_at": "2026-11-27T01:10:14.786671+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
