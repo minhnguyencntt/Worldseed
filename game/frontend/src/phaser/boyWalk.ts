@@ -98,13 +98,34 @@ export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
   completeWalk(scene, record);
 }
 
+// The scene may carry the character layer. BootScene keeps it as a field; some doubles expose it as a getter.
+function charactersOf(scene: BoyWalkScene): Characters | null {
+  const found = (scene as BoyWalkScene & {
+    characters?: Characters | null | (() => Characters | null | undefined);
+  }).characters;
+  if (typeof found === 'function') return found() ?? null;
+  return found ?? null;
+}
+
+// chooseWalkAnimation returns idle inside ARRIVAL_PX. A walk still plays walk-left when the target is left, otherwise walk-right.
+function walkClipFor(boyX: number, targetX: number, facing: WalkFacing): 'walk-left' | 'walk-right' {
+  const clip = chooseWalkAnimation(boyX, targetX, facing);
+  if (clip.animation === 'walk-left') return 'walk-left';
+  if (clip.animation === 'walk-right') return 'walk-right';
+  return targetX < boyX ? 'walk-left' : 'walk-right';
+}
+
 // Runs onArrive once when the boy reaches the target object's x; a walk replaced by a later start never calls it.
 // Facing is set from the direction of travel before the first step.
+// The walk clip plays before walkTo, so it is on screen before the first x change.
 // The object's action runs once, on arrival, before onArrive; whichever arrival comes first (the tween or the scene update) completes the walk.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive: () => void): void {
   const targetX = walkTargetX(target.spec);
   const boy = scene.boy;
-  boy.facing = resolveFacing(boy.x, targetX, boy.facing);
+  const boyX = boy.x;
+  const facing = boy.facing;
+  charactersOf(scene)?.play('boy', walkClipFor(boyX, targetX, facing));
+  boy.facing = resolveFacing(boyX, targetX, facing);
   const actionId = target.spec.actions?.[0]?.id ?? 'inspect';
   const record: WalkRecord = { objectId: target.spec.id, actionId, targetX, onArrive };
   pendingWalks.set(scene, record);
