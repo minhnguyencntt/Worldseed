@@ -8,6 +8,7 @@ import {
   startBoyWalk,
   createBoyWalkDriver,
   stepTowards,
+  stepWalk,
 } from '../src/phaser/boyWalk';
 
 type Frame = number[][];
@@ -285,5 +286,25 @@ describe('createBoyWalkDriver cancel', () => {
     driver.cancel();
     arrive?.();
     expect(onArrive).not.toHaveBeenCalled();
+  });
+});
+
+describe('stepWalk moves at WALK_SPEED and never overshoots', () => {
+  it('stepWalk moves the boy 60 px in one second toward a target 100 px away', () => {
+    // Given the boy at x 0 and a walk target at x 100, When one 1000 ms step runs,
+    // Then the boy moves at WALK_SPEED = 60 px per second to x 60.
+    expect(stepWalk(0, 100, 1000)).toBe(60);
+  });
+
+  it('stepWalk does not overshoot a target closer than one step', () => {
+    // Given the boy at x 0 and a walk target at x 10, When one 1000 ms step runs,
+    // Then the boy stops exactly at the target x 10 and does not pass it.
+    expect(stepWalk(0, 10, 1000)).toBe(10);
+  });
+
+  it('stepWalk moves 30 px in 500 ms leftward toward a target at x 0', () => {
+    // Given the boy at x 100 and a walk target at x 0, When one 500 ms step runs,
+    // Then the boy moves 30 px toward the target to x 70.
+    expect(stepWalk(100, 0, 500)).toBe(70);
   });
 });
