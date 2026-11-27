@@ -2,6 +2,16 @@ import { describe, it, expect, vi } from 'vitest';
 import { createFakeWalk } from './helpers/fakeWalk';
 
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
+
+// BootScene's walk test replaces startBoyWalk with a spy that still runs the real mover, so the other
+// tests in this file keep exercising the real boyWalk.ts behaviour.
+vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/phaser/boyWalk')>();
+  return { ...actual, startBoyWalk: vi.fn(actual.startBoyWalk) };
+});
+// Phaser is replaced at the module boundary: BootScene only needs Phaser.Scene as a base class.
+vi.mock('phaser', () => ({ default: { Scene: class {} } }));
+import { BootScene } from '../src/phaser/BootScene';
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import {
   ARRIVAL_PX,
@@ -501,5 +511,21 @@ describe('startBoyWalk: a second startBoyWalk drops the earlier onArrive', () =>
 
     expect(onB).toHaveBeenCalledTimes(1);
     expect(onA).not.toHaveBeenCalled();
+  });
+});
+
+describe('BootScene.walkTo starts the walk through startBoyWalk', () => {
+  it('walk_calls_start_boy_walk: walkTo passes the scene, the target object and an onArrive callback to startBoyWalk once', () => {
+    // Given a BootScene (Phaser faked) and an object whose walk target x is 100,
+    // When walkTo is called with that object,
+    // Then startBoyWalk is called once with (scene, object, onArrive function).
+    const scene = new BootScene();
+    const target = { spec: { id: 'bed', position: { x: 100, y: 0 } } } as unknown as Parameters<typeof startBoyWalk>[1];
+    vi.mocked(startBoyWalk).mockClear();
+
+    scene.walkTo(target);
+
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(startBoyWalk).toHaveBeenCalledWith(scene, target, expect.any(Function));
   });
 });
