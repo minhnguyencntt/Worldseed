@@ -41,6 +41,7 @@ describe('stepTowards speed tests', () => {
 
   it('exposes a walk speed of 60 px per second', () => {
     expect(WALK_SPEED).toBe(60);
+    expect(stepBoyWalkX(0, 1000, 1)).toBe(WALK_SPEED);
   });
 });
 
