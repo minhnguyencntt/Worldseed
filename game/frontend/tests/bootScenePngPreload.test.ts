@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { BootScene, FALLBACK_KEY } from '../src/phaser/BootScene';
 import { createCharacters } from '../src/phaser/characters';
+import { BOY_ANIMATION_CLIPS } from '../src/phaser/boyAnimationClips';
 import type { InputLayer } from '../src/phaser/input';
 import { planPreload } from '@game/engine/planPreload';
 import { manifest, scene } from '../src/runtime/content';
@@ -101,8 +102,9 @@ describe('BootScene PNG preload', () => {
     characters.play(boy!.id, 'interact');
 
     expect(sprite.play).toHaveBeenCalledWith('idle');
-    expect(sprite.play).toHaveBeenCalledWith('walk-left');
-    expect(sprite.play).toHaveBeenCalledWith('interact');
+    // Boy keys play with ignoreIfPlaying = true (see characters.ts playCharacterAnimation).
+    expect(sprite.play).toHaveBeenCalledWith('walk-left', true);
+    expect(sprite.play).toHaveBeenCalledWith('interact', true);
 
     // Clips are registered under their manifest names with the four-clip frame counts.
     const configs = create.mock.calls.map((call) => call[0] as { key: string; frames: unknown[]; repeat: number });
@@ -142,10 +144,19 @@ describe('BootScene PNG preload', () => {
     characters.play(boy!.id, 'walk-left');
     characters.play(boy!.id, 'interact');
 
-    expect(sprite.play).toHaveBeenCalledWith('walk-left');
+    expect(sprite.play).toHaveBeenCalledWith('walk-left', true);
     const configs = create.mock.calls.map((call) => call[0] as { key: string; frames: unknown[]; repeat: number });
     const byKey = Object.fromEntries(configs.map((c) => [c.key, c]));
     expect(byKey['walk-left'].frames).toHaveLength(4);
     expect(byKey['interact'].repeat).toBe(0);
+  });
+
+  it('new: every boy clip has distinct frames', () => {
+    // BOY_ANIMATION_CLIPS values are bare frame-index arrays, so each clip is checked directly.
+    const idle = BOY_ANIMATION_CLIPS.idle;
+    const walkLeft = BOY_ANIMATION_CLIPS['walk-left'];
+    const walkRight = BOY_ANIMATION_CLIPS['walk-right'];
+    const interact = BOY_ANIMATION_CLIPS.interact;
+    for (const clip of [idle, walkLeft, walkRight, interact]) expect(new Set(clip).size).toBe(clip.length);
   });
 });
