@@ -9,7 +9,7 @@ vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 
 import { performObjectAction } from '../src/runtime/objectActions';
-import { arrivalActionRan, createBoyWalkController, startBoyWalk } from '../src/phaser/boyWalk';
+import { advanceBoyWalk, arrivalActionRan, startBoyWalk } from '../src/phaser/boyWalk';
 
 // One update every 500 ms: the boy moves 30 px per update at 60 px per second, so the walk from x 40 to x 120
 // goes 40 -> 70 -> 100 -> 120. Arrival (within 4 px) is first reported on the update that lands on x 120.
@@ -19,22 +19,19 @@ beforeEach(() => {
   vi.mocked(performObjectAction).mockClear();
 });
 
-// A fake boy whose walkTo drives the same update helper as the controller tests: createBoyWalkController.update(x, dt).
+// A fake boy: walkTo stores the walk, and the test steps the real scene through advanceBoyWalk (the single mover).
 function makeBoy(startX: number) {
   const state: { arrive: (() => void) | null; tick: ((dtMs: number) => void) | null } = { arrive: null, tick: null };
   const boy: BoyWalkDeps & { x: number } = {
     x: startX,
     facing: 'right',
-    walkTo(toX: number, onArrive: () => void) {
-      const controller = createBoyWalkController(boy.x, onArrive);
-      controller.setTarget(toX);
+    walkTo(_toX: number, onArrive: () => void) {
       state.arrive = onArrive;
-      state.tick = (dtMs) => {
-        boy.x = controller.update(dtMs);
-      };
+      state.tick = (dtMs) => advanceBoyWalk(scene, dtMs / 1000);
     },
   };
-  return { boy, state };
+  const scene = { boy, session: { seq: 0 } } as unknown as BoyWalkScene;
+  return { boy, state, scene };
 }
 
 describe('performObjectAction runs once after the walk arrives at walkTargetX', () => {
@@ -42,8 +39,7 @@ describe('performObjectAction runs once after the walk arrives at walkTargetX', 
     // Scenario: Given the boy at x 40 and a bed whose walkTargetX is 120,
     // When the walk runs, Then performObjectAction has 0 calls before the last update,
     // And 1 call after the boy arrives, and still 1 call after one extra update.
-    const { boy, state } = makeBoy(40);
-    const scene = { boy, session: { seq: 0 } } as unknown as BoyWalkScene;
+    const { boy, state, scene } = makeBoy(40);
     const bed = { spec: { id: 'bed', position: { x: 120 }, actions: [{ id: 'sit' }] } } as unknown as SceneObject;
     const onArrive = vi.fn();
 
@@ -69,8 +65,7 @@ describe('performObjectAction runs once after the walk arrives at walkTargetX', 
   it('does not call performObjectAction again when the same arrival is reported a second time', () => {
     // Scenario: Given a walk that has already arrived at x 120,
     // When the arrival callback is reported again, Then performObjectAction is still called once.
-    const { boy, state } = makeBoy(40);
-    const scene = { boy, session: { seq: 0 } } as unknown as BoyWalkScene;
+    const { boy, state, scene } = makeBoy(40);
     const bed = { spec: { id: 'bed', position: { x: 120 }, actions: [{ id: 'sit' }] } } as unknown as SceneObject;
 
     startBoyWalk(scene, bed, vi.fn());

@@ -1,11 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
+import { createFakeWalk } from './helpers/fakeWalk';
+
+vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import {
   ARRIVAL_PX,
   WALK_SPEED,
   chooseWalkAnimation,
   clearPendingWalk,
-  createBoyWalkController,
   startBoyWalk,
   stepBoyWalkX,
   stepWalk,
@@ -222,13 +224,13 @@ describe('boyWalk module exports', () => {
   });
 });
 
-describe('createBoyWalkController arrival spec (REQ-3)', () => {
+describe('createFakeWalk arrival spec (REQ-3)', () => {
   it('reports arrival once when the boy is 3 px from the target and stepped twice', () => {
     // Given a controller with target x 100 and a spy arrival callback, and the boy at x 97 (3 px away),
     // When the controller is stepped, and then stepped again,
     // Then the spy is called exactly once.
     const spy = vi.fn();
-    const c = createBoyWalkController(97, spy);
+    const c = createFakeWalk(97, spy);
     c.setTarget(100);
     c.update(0);
     c.update(0);
@@ -240,7 +242,7 @@ describe('createBoyWalkController arrival spec (REQ-3)', () => {
     // When the arrival step runs and then three more steps run with the boy at x 100,
     // Then the spy is still called exactly once.
     const spy = vi.fn();
-    const c = createBoyWalkController(100, spy);
+    const c = createFakeWalk(100, spy);
     c.setTarget(100);
     c.update(0);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -256,7 +258,7 @@ describe('createBoyWalkController arrival spec (REQ-3)', () => {
     // When one step runs at x 198,
     // Then the spy is called exactly once, for the replacement target only.
     const spy = vi.fn();
-    const c = createBoyWalkController(198, spy);
+    const c = createFakeWalk(198, spy);
     c.setTarget(100);
     c.setTarget(200);
     c.update(0);
@@ -264,13 +266,13 @@ describe('createBoyWalkController arrival spec (REQ-3)', () => {
   });
 });
 
-describe('createBoyWalkController arrival reporting', () => {
+describe('createFakeWalk arrival reporting', () => {
   it('arrival reported once: onArrive fires exactly once when the boy reaches the target within 4 px', () => {
     // Given a controller starting at x 0 with an onArrive spy,
     // When the target is set to 10 and update(1000) runs repeatedly past arrival,
     // Then onArrive has been called exactly once.
     const spy = vi.fn();
-    const c = createBoyWalkController(0, spy);
+    const c = createFakeWalk(0, spy);
     c.setTarget(10);
     for (let i = 0; i < 5; i++) c.update(1000);
     expect(spy).toHaveBeenCalledTimes(1);
@@ -281,7 +283,7 @@ describe('createBoyWalkController arrival reporting', () => {
     // When update runs after the target changes to 0 and then settles,
     // Then onArrive is called exactly once, and the boy stands at x 0 (not 100).
     const spy = vi.fn();
-    const c = createBoyWalkController(0, spy);
+    const c = createFakeWalk(0, spy);
     c.setTarget(100);
     c.update(100);
     c.setTarget(0);

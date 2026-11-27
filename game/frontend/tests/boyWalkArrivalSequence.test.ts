@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SceneObject } from '@game/entities/SceneObject';
 import {
-  createBoyWalkController,
+  advanceBoyWalk,
   playArrivalInteract,
   startBoyWalk,
   ARRIVAL_PX,
@@ -45,11 +45,11 @@ function makeFakeWalkScene(startX: number) {
     x: startX,
     facing: 'right',
     walkTo(toX: number, onArrive: () => void) {
-      walks.push({ toX, onArrive, controller: createBoyWalkController(boy.x, onArrive) });
-      walks[walks.length - 1].controller.setTarget(toX);
+      // walkTo only records the walk; the test steps the real scene through advanceBoyWalk, so arrival runs from the mover.
+      walks.push({ toX, onArrive, controller: { update: (dtMs: number) => { advanceBoyWalk(scene, dtMs / 1000); return boy.x; } } });
     },
   };
-  const walks: Array<{ toX: number; onArrive: () => void; controller: ReturnType<typeof createBoyWalkController> }> = [];
+  const walks: Array<{ toX: number; onArrive: () => void; controller: { update(dtMs: number): number } }> = [];
   // The real interactThenIdle logs interact at once and starts idle only when the interact animation completes;
   // finishInteract stands in for that completion callback.
   let idleAfterInteract: (() => void) | null = null;

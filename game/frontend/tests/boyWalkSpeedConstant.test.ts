@@ -1,9 +1,18 @@
-import { expect, test } from 'vitest';
-import * as boyWalk from '../src/phaser/boyWalk';
+import { describe, expect, it } from 'vitest';
+import { WALK_SPEED, ARRIVAL_PX } from '../src/phaser/boyWalk';
+import * as walkModule from '../src/phaser/boyWalk';
 
-// The walk speed and arrival tolerance live only in boyWalk.ts; the deleted boyWalkController.ts is covered by boyWalkNoLegacyImports.test.ts.
-test('boyWalk.ts exports one walk speed and arrival constant: WALK_SPEED is 60 and ARRIVAL_PX is 4', () => {
-  expect(boyWalk.WALK_SPEED).toBe(60);
-  expect(boyWalk.ARRIVAL_PX).toBe(4);
-  expect('WALK_SPEED_PX_PER_S' in boyWalk).toBe(false);
+// Unit test for UNIT-500 (REQ-245): boyWalk.ts is the only module that defines the walk speed and arrival tolerance,
+// and the removed controller exports are no longer keys of the module.
+describe('boyWalk.ts walk constants and removed exports', () => {
+  it('WALK_SPEED is 60 px/s and ARRIVAL_PX is 4 px, exported only by boyWalk.ts', () => {
+    // Given the exports of boyWalk.ts, When WALK_SPEED and ARRIVAL_PX are read,
+    // Then the speed is 60 px per second and the arrival tolerance is 4 px.
+    expect(WALK_SPEED).toBe(60);
+    expect(ARRIVAL_PX).toBe(4);
+    // Given the exports of boyWalk.ts, When the removed controller names are looked up,
+    // Then neither createBoyWalkController nor stepTowards is exported.
+    expect('createBoyWalkController' in walkModule).toBe(false);
+    expect('stepTowards' in walkModule).toBe(false);
+  });
 });

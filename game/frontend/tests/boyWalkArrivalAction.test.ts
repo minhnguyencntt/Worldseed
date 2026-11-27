@@ -9,7 +9,7 @@ vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 
 import { performObjectAction } from '../src/runtime/objectActions';
-import { createBoyWalkController, startBoyWalk, WALK_SPEED } from '../src/phaser/boyWalk';
+import { advanceBoyWalk, startBoyWalk, WALK_SPEED } from '../src/phaser/boyWalk';
 
 const STEP_MS = 10;
 
@@ -34,16 +34,12 @@ describe('boyWalk arrival action', () => {
     const setAnimation = vi.fn();
     let walkTick: ((dtMs: number) => void) | null = null;
 
-    // The fake boy walks with createBoyWalkController, driven by the fake clock below.
+    // The fake boy's walkTo only records the walk; the fake clock steps the real scene through advanceBoyWalk.
     const boy: BoyWalkDeps = {
       x: 0,
       facing: 'right',
-      walkTo(toX: number, onArrive: () => void) {
-        const controller = createBoyWalkController(0, onArrive);
-        controller.setTarget(toX);
-        walkTick = (dtMs) => {
-          controller.update(dtMs);
-        };
+      walkTo(_toX: number, _onArrive: () => void) {
+        walkTick = (dtMs) => advanceBoyWalk(scene, dtMs / 1000);
       },
     };
     const scene = { boy, session: { seq: 0 } } as unknown as BoyWalkScene;
