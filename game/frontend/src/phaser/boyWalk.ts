@@ -1,4 +1,6 @@
 import { resolveFacing } from '@game/engine/characterAnimation';
+import { walkTargetX } from '@game/engine/walkTarget';
+import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { BoyWalkSession } from './boyWalkScene';
 import type { ObjectBounds } from './events';
@@ -12,6 +14,10 @@ export interface PendingWalkTarget {
 
 // Keyed by the scene's BoyWalkScene object, so only this module reads or writes a scene's pending target.
 const pendingWalkTarget = new WeakMap<BoyWalkScene, PendingWalkTarget>();
+
+// The pending walk started by startBoyWalk: the target x and the arrival callback, per scene.
+// Written only by startBoyWalk, read and cleared only by its arrival handler in this module.
+const pendingWalks = new WeakMap<object, { targetX: number; onArrive: () => void }>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
   let pending = pendingWalkTarget.get(scene);
@@ -40,6 +46,7 @@ export function getPendingWalk(scene: BoyWalkScene): PendingWalkTarget | undefin
 // Clears the pending target once its walk has arrived or the scene shuts down.
 export function clearPendingWalk(scene: BoyWalkScene): void {
   pendingWalkTarget.delete(scene);
+  pendingWalks.delete(scene);
 }
 
 export { withBoySpritePlayHeld, findBoySprite } from './boySprites';
@@ -55,41 +62,19 @@ export interface BoyWalkDeps {
   walkTo(toX: number, onArrive: () => void): void;
 }
 
-// The boy as walkThenAct needs him: the walk deps plus the interact-then-idle play that follows arrival.
-export interface WalkThenActDeps extends BoyWalkDeps {
-  interactThenIdle(): void;
-}
-
-// Walks the boy to targetX, runs onArrive exactly once on arrival, then plays interact (and idle after it).
-function walkThenAct(targetX: number, onArrive: () => void, boy: WalkThenActDeps): void {
-  startBoyWalk(boy, targetX, () => {
-    onArrive();
-    boy.interactThenIdle();
-  });
-}
-
-// Starts the boy walking to targetX. Facing is set from the direction of travel before the first step,
-// and onArrive runs exactly once when he reaches targetX.
-// With a scene instead, starts the walk to the scene's pending target: the arrival runs the action once,
-// then interact, then idle, and only the newest walk completes.
-export function startBoyWalk(boy: BoyWalkDeps, targetX: number, onArrive: () => void): void;
-export function startBoyWalk(scene: BoyWalkScene): void;
-export function startBoyWalk(
-  boyOrScene: BoyWalkDeps | BoyWalkScene,
-  targetX?: number,
-  onArrive?: () => void,
-): void {
-  if (onArrive === undefined) {
-    startSceneWalk(boyOrScene as BoyWalkScene);
-    return;
-  }
-  const boy = boyOrScene as BoyWalkDeps;
-  boy.facing = resolveFacing(boy.x, targetX as number, boy.facing);
-  let arrived = false;
-  boy.walkTo(targetX as number, () => {
-    if (arrived) return;
-    arrived = true;
-    onArrive();
+// Runs onArrive once when the boy reaches the target object's x; a walk replaced by a later start never calls it.
+// Facing is set from the direction of travel before the first step.
+export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive: () => void): void {
+  const targetX = walkTargetX(target.spec);
+  const boy = scene.boy;
+  boy.facing = resolveFacing(boy.x, targetX, boy.facing);
+  const record = { targetX, onArrive };
+  pendingWalks.set(scene, record);
+  boy.walkTo(targetX, () => {
+    // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
+    if (pendingWalks.get(scene) !== record) return;
+    pendingWalks.delete(scene);
+    record.onArrive();
   });
 }
 
@@ -103,82 +88,10 @@ export function cancelBoyWalk(session: BoyWalkSession): void {
   session.seq++;
 }
 
-// The scene as the boy walk needs it: the boy, the walk session, the characters, the pending target,
-// the walking flag, and the arrival handler that runs the clicked object's action.
+// The scene as the boy walk needs it: the boy and the walk session.
 export interface BoyWalkScene {
   readonly boy: BoyWalkDeps;
   readonly session: BoyWalkSession;
-  characters(): Characters | null;
-  target(): { id: string | null; x: number };
-  setWalking(walking: boolean): void;
-  arrive(id: string): boolean;
-}
-
-function startSceneWalk(scene: BoyWalkScene): void {
-  scene.setWalking(true);
-  const { id, x } = scene.target();
-  const characters = scene.characters();
-  if (id === null || !characters || typeof characters.walkTo !== 'function') return;
-  // Each walk takes a new sequence number: a walk that completes after a later click or a shutdown does nothing.
-  const seq = ++scene.session.seq;
-  // Set by the arrival action: interact plays only when this walk's own arrival ran the action.
-  let performed = false;
-  const boy = scene.boy;
-  const deps: WalkThenActDeps = {
-    get x() { return boy.x; },
-    set x(v: number) { boy.x = v; },
-    get facing() { return boy.facing; },
-    set facing(v: WalkFacing) { boy.facing = v; },
-    walkTo: (toX, onArrive) => boy.walkTo(toX, onArrive),
-    interactThenIdle: () => {
-      if (performed) playArrivalInteract(scene.characters());
-    },
-  };
-  try {
-    // Facing follows the walk direction before the first step. The tween's arrival runs the action once, then interact, then idle.
-    walkThenAct(
-      x,
-      () => {
-        performed = seq === scene.session.seq && scene.arrive(id);
-        // Arrival consumes the pending target, but only for the newest walk: a stale walk must not clear a later target.
-        if (seq === scene.session.seq) clearPendingWalk(scene);
-      },
-      deps,
-    );
-  } catch {
-    // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
-  }
-}
-
-export interface BoyWalkDriver {
-  start(targetX: number, onArrive: () => void): void;
-  cancel(): void;
-}
-
-// Owns the walk token: each start takes a new one, and cancel takes one too, so a walk that completes
-// after a later start or a cancel never calls its onArrive.
-export function createBoyWalkDriver(boy: BoyWalkDeps): BoyWalkDriver {
-  let token = 0;
-  return {
-    start(targetX, onArrive) {
-      const current = ++token;
-      startBoyWalk(boy, targetX, () => {
-        if (current === token) onArrive();
-      });
-    },
-    cancel() {
-      token++;
-    },
-  };
-}
-
-// Arrival plays interact, then idle once interact completes. Doubles that only expose play keep the older chain.
-export function playArrivalInteract(characters: Characters | null): void {
-  if (characters && typeof characters.interactThenIdle === 'function') {
-    characters.interactThenIdle();
-  } else {
-    characters?.play('boy', 'interact', () => characters.play('boy', 'idle'));
-  }
 }
 
 export function stepTowards(x: number, targetX: number, dtMs: number): number {
@@ -223,4 +136,13 @@ export function createBoyWalkController(startX: number, onArrive: () => void) {
       return x;
     },
   };
+}
+
+// Arrival plays interact, then idle once interact completes. Doubles that only expose play keep the older chain.
+export function playArrivalInteract(characters: Characters | null): void {
+  if (characters && typeof characters.interactThenIdle === 'function') {
+    characters.interactThenIdle();
+  } else {
+    characters?.play('boy', 'interact', () => characters.play('boy', 'idle'));
+  }
 }

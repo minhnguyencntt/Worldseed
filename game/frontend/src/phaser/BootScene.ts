@@ -56,10 +56,6 @@ export class BootScene extends Phaser.Scene {
   private readonly walkScene: BoyWalkScene = {
     boy: this.boy,
     session: createBoyWalkSession(),
-    characters: () => this.characters,
-    target: () => ({ id: getPendingWalk(this.walkScene)?.id ?? null, x: getPendingWalk(this.walkScene)?.x ?? 0 }),
-    setWalking: (walking) => { this.walking = walking; },
-    arrive: (id) => this.onBoyArrive(id),
   };
   private readonly walkDriver: WalkDriver = {
     select: (id, bounds) => selectPendingWalk(this.walkScene, id, bounds),
@@ -68,14 +64,7 @@ export class BootScene extends Phaser.Scene {
       setPendingWalkX(this.walkScene, x);
       this.boyWalk.setTarget(getPendingWalk(this.walkScene)?.id ?? '', x);
     },
-    // With a target and an arrival callback, walks the boy directly; with neither (the input layer's call), walks to the scene's pending target.
-    start: (targetX?: number, onArrive?: () => void) => {
-      if (targetX === undefined || onArrive === undefined) {
-        startBoyWalk(this.walkScene);
-        return;
-      }
-      startBoyWalk(this, targetX, onArrive);
-    },
+    start: () => this.startPendingWalk(),
   };
 
   constructor() {
@@ -164,6 +153,23 @@ export class BootScene extends Phaser.Scene {
     if (arrivedId === null) return;
     this.walking = false;
     if (this.onBoyArrive(arrivedId)) playArrivalInteract(this.characters);
+  }
+
+  // Starts the walk to the pending target's object: arrival runs the action once, then interact, then idle.
+  // Only the newest walk completes: startBoyWalk drops the arrival of any walk a later start replaced.
+  private startPendingWalk(): void {
+    this.walking = true;
+    const id = getPendingWalk(this.walkScene)?.id ?? null;
+    const object = id === null ? undefined : this.build?.objects.find((o) => o.spec.id === id);
+    if (id === null || !object || !this.characters || typeof this.characters.walkTo !== 'function') return;
+    try {
+      // The tween's arrival runs the action once, then interact, then idle.
+      startBoyWalk(this.walkScene, object, () => {
+        if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
+      });
+    } catch {
+      // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
+    }
   }
 
   // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.
