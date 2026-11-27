@@ -16,17 +16,10 @@ export interface PendingWalkTarget {
 // Keyed by the scene's BoyWalkScene object, so only this module reads or writes a scene's pending target.
 const pendingWalkTarget = new WeakMap<BoyWalkScene, PendingWalkTarget>();
 
-// Pending targets whose arrival action already ran in startBoyWalk's arrival handler.
-const actionRanFor = new WeakSet<PendingWalkTarget>();
-
 // The pending walk started by startBoyWalk: the object, its action, the target x and the arrival callback, per scene.
-// Written only by startBoyWalk, read and cleared only by its arrival handler in this module.
-const pendingWalks = new WeakMap<object, { objectId: string; actionId: string; targetX: number; onArrive: () => void }>();
-
-// True when the arrival action for this pending target already ran, so the caller must not run it again.
-export function arrivalActionRan(pending: PendingWalkTarget): boolean {
-  return actionRanFor.has(pending);
-}
+// Written only by startBoyWalk, read and cleared only by completeWalk in this module.
+interface WalkRecord { objectId: string; actionId: string; targetX: number; onArrive: () => void }
+const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
   let pending = pendingWalkTarget.get(scene);
@@ -80,27 +73,37 @@ export interface BoyWalkDeps {
   walkTo(toX: number, onArrive: () => void): void;
 }
 
+// Finishes a walk record once: its object's action runs first, then onArrive (which plays interact).
+function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
+  // Drop only the walk record here: the pending target must survive until onArrive, which
+  // takeBoyArrival reads. The target is cleared after onArrive returns.
+  pendingWalks.delete(scene);
+  performObjectAction(record.objectId, record.actionId);
+  record.onArrive();
+  clearPendingWalk(scene);
+}
+
+// Called by the scene's update when the boy reaches the pending object's x: completes that walk, if it is still pending.
+export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
+  const record = pendingWalks.get(scene);
+  if (!record || record.objectId !== id) return;
+  completeWalk(scene, record);
+}
+
 // Runs onArrive once when the boy reaches the target object's x; a walk replaced by a later start never calls it.
 // Facing is set from the direction of travel before the first step.
+// The object's action runs once, on arrival, before onArrive; whichever arrival comes first (the tween or the scene update) completes the walk.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive: () => void): void {
   const targetX = walkTargetX(target.spec);
   const boy = scene.boy;
   boy.facing = resolveFacing(boy.x, targetX, boy.facing);
   const actionId = target.spec.actions?.[0]?.id ?? 'inspect';
-  const record = { objectId: target.spec.id, actionId, targetX, onArrive };
+  const record: WalkRecord = { objectId: target.spec.id, actionId, targetX, onArrive };
   pendingWalks.set(scene, record);
   boy.walkTo(targetX, () => {
     // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
     if (pendingWalks.get(scene) !== record) return;
-    // Drop only the walk record here: the pending target must survive until onArrive, which
-    // takeBoyArrival reads. The target is cleared after onArrive returns.
-    pendingWalks.delete(scene);
-    // The object's action runs once, here, before onArrive plays interact; the pending target is marked so the scene does not run it again.
-    const pending = pendingWalkTarget.get(scene);
-    if (pending) actionRanFor.add(pending);
-    performObjectAction(record.objectId, record.actionId);
-    record.onArrive();
-    clearPendingWalk(scene);
+    completeWalk(scene, record);
   });
 }
 

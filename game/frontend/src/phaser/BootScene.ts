@@ -11,11 +11,10 @@ import { createPreloader, FALLBACK_KEY, type Preloader } from './preload';
 import { createInputLayer, type InputLayer, type WalkDriver } from './input';
 import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
-import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController, type BoyWalkController } from './boyWalkController';
 import {
-  arrivalActionRan, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, playArrivalInteract,
+  arriveWalkAt, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, playArrivalInteract,
   startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps, type WalkFacing,
 } from './boyWalk';
 import {
@@ -137,7 +136,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkHost {
     const { arrivedId } = this.boyWalk.update(this.boy.x, 0);
     if (arrivedId === null) return;
     this.walking = false;
-    this.arriveAt(arrivedId);
+    arriveWalkAt(this, arrivedId);
   }
 
   // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.
@@ -178,13 +177,10 @@ export class BootScene extends Phaser.Scene implements BoyWalkHost {
     if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
   }
 
-  // Arrival: the object's action runs once (skipped if startBoyWalk already ran it) and objectClick is emitted. Returns false when stale.
+  // Arrival: the object's action already ran in boyWalk.ts; this emits objectClick. Returns false when stale.
   private onBoyArrive(id: string): boolean {
     const pending = takeBoyArrival(this, id);
     if (!pending) return false;
-    const object = scene.objects?.find((candidate) => candidate.id === id);
-    const actionId = object?.actions[0]?.id ?? 'inspect';
-    if (!arrivalActionRan(pending)) performObjectAction(id, actionId);
     if (pending.bounds) phaserToReact.emit('objectClick', { id, bounds: pending.bounds });
     return true;
   }
