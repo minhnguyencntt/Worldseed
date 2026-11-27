@@ -10,6 +10,7 @@ import { scene, world } from '../src/runtime/content';
 import { selectPendingWalk, startBoyWalk } from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
 import type { SceneObject } from '@game/entities/SceneObject';
+import { walkTargetX } from '@game/engine/walkTarget';
 
 // startBoyWalk is a spy; the rest of boyWalk stays real because BootScene imports its helpers from that module.
 vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
@@ -101,6 +102,7 @@ vi.mock('../src/runtime/content', (): {
     ],
   };
   const manifest: AssetManifest = {
+    version: 1,
     assets: [{ id: 'desk-img', path: 'desk.png', type: 'image' }],
   };
   const sceneSpec = scene as unknown as SceneSpec;
@@ -188,8 +190,52 @@ describe('bootScene object walk', () => {
 
     boot.walkTo(desk);
 
+    expect(walkTargetX(desk.spec)).toBe(120);
     expect(startBoyWalk).toHaveBeenCalledTimes(1);
     expect(startBoyWalk).toHaveBeenCalledWith(boot, desk, expect.any(Function));
+  });
+
+  it('the object walk never assigns boy.x itself', () => {
+    // Scenario: Given a BootScene at x 0 with a spied boy.x setter,
+    // When walkTo starts the object walk, Then no code in BootScene writes boy.x (startBoyWalk owns the walk).
+    const boot = new BootScene();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+    let boyX = 0;
+    const boyXWrites = vi.fn();
+    Object.defineProperty(boot.boy, 'x', {
+      get: () => boyX,
+      set: (value: number) => { boyXWrites(value); boyX = value; },
+      configurable: true,
+    });
+
+    boot.walkTo(desk);
+
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(boyXWrites).not.toHaveBeenCalled();
+  });
+
+  it('the arrival callback skips the first action when arrivalActionRan is true', async () => {
+    // Scenario: Given the real startBoyWalk whose walk completes at once (completeWalk runs the first action and sets arrivalActionRan),
+    // When the walk arrives, Then the first action runs exactly once and interact plays once.
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementationOnce(actual.startBoyWalk);
+    const boot = new BootScene();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+    const interactThenIdle = vi.fn();
+    // The character layer is a double: its walk arrives synchronously, which is what the walk's arrival path needs.
+    (boot as unknown as { characters: unknown }).characters = {
+      sprites: [],
+      play: vi.fn(),
+      walkTo: (_toX: number, onArrive: () => void) => onArrive(),
+      interactThenIdle,
+    };
+    selectPendingWalk(boot, 'desk', deskBounds);
+
+    boot.walkTo(desk);
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(interactThenIdle).toHaveBeenCalledTimes(1);
   });
 
   it('the arrival callback runs the first action, then interact, then idle when arrivalActionRan is false', () => {
