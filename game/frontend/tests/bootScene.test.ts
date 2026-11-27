@@ -214,6 +214,28 @@ describe('bootScene object walk', () => {
     expect(boyXWrites).not.toHaveBeenCalled();
   });
 
+  it('BootScene.walkTo passes the same target and onArrive to startBoyWalk and never calls the characters walk', () => {
+    // Scenario: Given a BootScene with a character layer whose walk is a spy, and an onArrive callback,
+    // When walkTo is called with the desk and that callback, Then startBoyWalk is called once with the same desk,
+    // the same onArrive function, and the characters walk is never called.
+    const boot = new BootScene();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+    const onArrive = vi.fn();
+    const characterWalk = vi.fn();
+    (boot as unknown as { characters: unknown }).characters = {
+      sprites: [],
+      play: vi.fn(),
+      walkTo: characterWalk,
+      interactThenIdle: vi.fn(),
+    };
+
+    boot.walkTo(desk, onArrive);
+
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(startBoyWalk).toHaveBeenCalledWith(boot, desk, onArrive);
+    expect(characterWalk).not.toHaveBeenCalled();
+  });
+
   it('the arrival callback skips the first action when arrivalActionRan is true', async () => {
     // Scenario: Given the real startBoyWalk whose walk completes at once (completeWalk runs the first action and sets arrivalActionRan),
     // When the walk arrives, Then the first action runs exactly once and interact plays once.
@@ -222,16 +244,17 @@ describe('bootScene object walk', () => {
     const boot = new BootScene();
     const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
     const interactThenIdle = vi.fn();
-    // The character layer is a double: its walk arrives synchronously, which is what the walk's arrival path needs.
+    // The character layer is a double with no walk: the walk is stepped by the scene's update, which moves boy.x.
     (boot as unknown as { characters: unknown }).characters = {
       sprites: [],
       play: vi.fn(),
-      walkTo: (_toX: number, onArrive: () => void) => onArrive(),
       interactThenIdle,
     };
     selectPendingWalk(boot, 'desk', deskBounds);
 
     boot.walkTo(desk);
+    // 3 s at 60 px/s covers the 120 px walk, so advanceBoyWalk reaches the target and completes it.
+    boot.update(0, 3000);
 
     expect(performObjectAction).toHaveBeenCalledTimes(1);
     expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
