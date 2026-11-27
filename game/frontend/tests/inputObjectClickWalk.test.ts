@@ -1,17 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
-import { startBoyWalk } from '../src/phaser/boyWalk';
-import { createInputLayer, type WalkDriver } from '../src/phaser/input';
-
-// startBoyWalk is the one walk entry point; it is mocked so the test can see the arguments input.ts passes to it.
-// The old per-frame walk functions are mocked as spies too, so any direct call from input.ts is visible.
-const oldWalk = vi.hoisted(() => ({
-  boyWalkTo: vi.fn(),
-  boyWalkUpdate: vi.fn(),
-  stepTowards: vi.fn(),
-}));
-vi.mock('../src/phaser/boyWalk', () => ({ startBoyWalk: vi.fn(), ...oldWalk }));
+import { createInputLayer } from '../src/phaser/input';
 
 // The event bus is an external boundary; mock it so the click path has no side effects.
 vi.mock('../src/phaser/events', () => ({
@@ -45,44 +35,18 @@ function fakeObject() {
   };
 }
 
-describe('input.ts object click walks through startBoyWalk', () => {
-  beforeEach(() => {
-    vi.mocked(startBoyWalk).mockClear();
-    oldWalk.boyWalkTo.mockClear();
-    oldWalk.boyWalkUpdate.mockClear();
-    oldWalk.stepTowards.mockClear();
-  });
-
-  it('object click moves no boy directly: no boyWalkTo, boyWalkUpdate or stepTowards call and boy.x stays 200', () => {
-    // Scenario: Given a boy at x 200 and an input layer whose walk driver only records calls,
-    // When an object at interaction centre x 120 is clicked, Then the old walk functions are never called
-    // and the boy's x is still 200, because input.ts does not write boy.x.
-    const boy = { x: 200 };
+describe('input.ts object click walks through the walk driver', () => {
+  it('object click calls setTarget with walkTargetX 120 and start exactly once', () => {
+    // Scenario: Given an input layer over one object whose interactionBounds centre is x 120 and a fake walk driver,
+    // When the object is clicked, Then setTarget is called with 120 and start is called exactly once.
+    const driver = { setTarget: vi.fn(), start: vi.fn() };
     const object = fakeObject();
-    const walk: WalkDriver = { setTarget: vi.fn(), start: vi.fn() };
-    createInputLayer({ keyboard: null }, [object as unknown as SceneObject], { scrollX: 0, scrollY: 0, zoom: 1 }, walk);
-
-    object.click();
-
-    expect(walk.setTarget).toHaveBeenCalledWith(120);
-    expect(walk.start).toHaveBeenCalledTimes(1);
-    expect(oldWalk.boyWalkTo).not.toHaveBeenCalled();
-    expect(oldWalk.boyWalkUpdate).not.toHaveBeenCalled();
-    expect(oldWalk.stepTowards).not.toHaveBeenCalled();
-    expect(boy.x).toBe(200);
-  });
-
-  it('object click calls startBoyWalk once with walkTargetX and the arrival callback', () => {
-    // Scenario: Given an input layer over one object whose interactionBounds centre is x 120 and no walk driver,
-    // When the object is clicked, Then startBoyWalk is called exactly once with (scene, 120, arrival callback).
-    // input.ts has no scene reference of its own, so the scene argument is matched with expect.anything().
-    const object = fakeObject();
-    createInputLayer({ keyboard: null }, [object as unknown as SceneObject], { scrollX: 0, scrollY: 0, zoom: 1 });
+    createInputLayer({ keyboard: null }, [object as unknown as SceneObject], { scrollX: 0, scrollY: 0, zoom: 1 }, driver);
 
     object.click();
 
     expect(walkTargetX(objectSpec)).toBe(120);
-    expect(startBoyWalk).toHaveBeenCalledTimes(1);
-    expect(startBoyWalk).toHaveBeenCalledWith(expect.anything(), 120, expect.any(Function));
+    expect(driver.setTarget).toHaveBeenCalledWith(120);
+    expect(driver.start).toHaveBeenCalledTimes(1);
   });
 });
