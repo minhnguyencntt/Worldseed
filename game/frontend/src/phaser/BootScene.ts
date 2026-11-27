@@ -14,10 +14,11 @@ import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import {
-  advanceBoyWalk, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk, playArrivalInteract,
-  selectPendingWalk, setBoyX, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps, type BoyWalkScene,
-  type BoyWalkSession, type WalkFacing,
+  advanceBoyWalk, arrivalActionRan, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk,
+  playArrivalInteract, selectPendingWalk, setBoyX, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps,
+  type BoyWalkScene, type BoyWalkSession, type WalkFacing,
 } from './boyWalk';
+import { performObjectAction } from '../runtime/objectActions';
 
 export { FALLBACK_KEY };
 export { TRANSITION_FADE_MS };
@@ -53,7 +54,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     select: (id, bounds) => selectPendingWalk(this, id, bounds),
     setTarget: (x) => setPendingWalkX(this, x),
     start: (target, onArrive) => startBoyWalk(this, target, onArrive),
-    arrive: (target) => this.arriveAt(target.spec.id),
+    arrive: (target) => this.arriveAt(target),
   };
 
   constructor() {
@@ -79,7 +80,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
 
   // Object walk entry: startBoyWalk moves the boy to walkTargetX(object). Arrival runs the action once (in completeWalk), then interact, then idle.
   walkTo(object: SceneObject): void {
-    startBoyWalk(this, object, () => this.arriveAt(object.spec.id));
+    startBoyWalk(this, object, () => this.arriveAt(object));
   }
 
   // Frame step. boyWalk.ts writes boy.x; this method does not.
@@ -171,12 +172,17 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     return findBoySprite(this.characters?.sprites ?? [], scene.characters ?? [], this.boySheetBuilt, BOY_SHEET_TEXTURE);
   }
 
-  // A walk's arrival: runs the object's action, then plays interact (idle follows it). A stale arrival does nothing.
-  private arriveAt(id: string): void {
+  // A walk's arrival: runs the object's first action unless completeWalk already ran it, then plays interact (idle follows it).
+  // A stale arrival does nothing.
+  private arriveAt(target: SceneObject): void {
+    const id = target.spec.id;
+    const pending = getPendingWalk(this);
+    if (!pending || pending.id !== id) return;
+    if (!arrivalActionRan(pending)) performObjectAction(id, target.spec.actions?.[0]?.id ?? 'inspect');
     if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
   }
 
-  // Arrival: the object's action already ran in boyWalk.ts; this emits objectClick. Returns false when stale.
+  // Arrival: clears the pending walk and emits objectClick. Returns false when stale.
   private onBoyArrive(id: string): boolean {
     const pending = getPendingWalk(this);
     if (!pending || pending.id !== id) return false;
