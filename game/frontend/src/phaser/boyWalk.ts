@@ -62,8 +62,6 @@ export function clearPendingWalk(scene: BoyWalkScene): void {
 export { withBoySpritePlayHeld, findBoySprite } from './boySprites';
 
 export const WALK_SPEED = 60; // px per second
-// Alias for existing imports: the same constant, not a second speed value.
-export const WALK_SPEED_PX_PER_S = WALK_SPEED;
 export const ARRIVAL_PX = 4;
 
 // Returns x moved toward targetX by WALK_SPEED times elapsedSeconds; returns targetX once the rest of the distance fits in one step.

@@ -1,8 +1,4 @@
-import { stepBoyWalkX, WALK_SPEED } from './boyWalk';
-
-export const WALK_SPEED_PX_PER_S = WALK_SPEED;
-
-export const ARRIVAL_PX = 4;
+import { ARRIVAL_PX, stepBoyWalkX } from './boyWalk';
 
 export function stepTowards(x: number, targetX: number, deltaS: number): number {
   return stepBoyWalkX(x, targetX, Math.max(0, deltaS));
