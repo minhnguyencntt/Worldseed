@@ -1,0 +1,275 @@
+{
+  "intent_id": "01M8DP6YFYM393YZA28F21HCEC",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8DP8N7KFGSHMQ79WAA9REWJ",
+      "kind": "intent",
+      "title": "SG-3.11 Play idle after interact and block idle during interact",
+      "body": "The boy plays interact after walking to a clicked object, but nothing defines his return to idle, and an idle timer could cut interact short. Interact completion must set idle through resolveCharacterAnimation, and idle must be blocked while interact plays.\n\n## Acceptance criteria\n- When the interact animation completion event fires, the boy's animation is set to 'idle' through resolveCharacterAnimation.\n- While the interact animation is playing, no idle timer or completion path sets the boy's animation to 'idle'.\n- A unit test shows resolveCharacterAnimation returns 'interact' while interacting and 'idle' after the interact completion callback.\n\n\n## Definition of done\n- The requirement's Act and Verify units pass their unit tests.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "After interact completes the boy plays idle, and no idle path interrupts interact.",
+      "description": "The boy plays interact after walking to a clicked object, but nothing defines his return to idle, and an idle timer could cut interact short. Interact completion must set idle through resolveCharacterAnimation, and idle must be blocked while interact plays.",
+      "acceptance_criteria": [
+        "When the interact animation completion event fires, the boy's animation is set to 'idle' through resolveCharacterAnimation.",
+        "While the interact animation is playing, no idle timer or completion path sets the boy's animation to 'idle'.",
+        "A unit test shows resolveCharacterAnimation returns 'interact' while interacting and 'idle' after the interact completion callback."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The requirement's Act and Verify units pass their unit tests.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-127.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CBPP0P57K2HQ5GQCARZSDZ",
+      "links": [
+        "trace:01M8CBPP0P57K2HQ5GQCARZSDZ",
+        "artifact:.ai-dlc/intent/INT-127.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-127.md",
+      "artifact_id": "INT-127"
+    },
+    {
+      "id": "01M8DP8N7K1NEZEXNYZMFYPW04",
+      "kind": "requirement",
+      "title": "Boy returns to idle after interact and idle waits for interact",
+      "body": "The boy's sprite can switch to idle while interact is still playing. Idle must start only from the interact completion callback, routed through resolveCharacterAnimation.\n\n## Acceptance criteria\n- When the interact animation completion event fires, the boy's animation is set to 'idle' through resolveCharacterAnimation.\n- While the interact animation is playing, no idle timer or completion path sets the boy's animation to 'idle'.\n- A unit test shows resolveCharacterAnimation returns 'interact' while interacting and 'idle' after the interact completion callback.\n\n\n## Definition of done\n- The Act unit and the Verify unit pass their unit tests.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy plays idle once interact completes, and idle never interrupts interact.",
+      "description": "The boy's sprite can switch to idle while interact is still playing. Idle must start only from the interact completion callback, routed through resolveCharacterAnimation.",
+      "acceptance_criteria": [
+        "When the interact animation completion event fires, the boy's animation is set to 'idle' through resolveCharacterAnimation.",
+        "While the interact animation is playing, no idle timer or completion path sets the boy's animation to 'idle'.",
+        "A unit test shows resolveCharacterAnimation returns 'interact' while interacting and 'idle' after the interact completion callback."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The Act unit and the Verify unit pass their unit tests.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-215.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8DP8N7KFGSHMQ79WAA9REWJ",
+      "matched_feature_id": "01M8CBPP0PEW28KQB3A1Z50WBA",
+      "links": [
+        "parent:01M8DP8N7KFGSHMQ79WAA9REWJ",
+        "trace:01M8CBPP0PEW28KQB3A1Z50WBA",
+        "artifact:.ai-dlc/requirements/REQ-215.md"
+      ],
+      "depends_on": [
+        "01M8DP8N7KFGSHMQ79WAA9REWJ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-215.md",
+      "artifact_id": "REQ-215"
+    },
+    {
+      "id": "01M8DP8N7KFT6CM4EPMJ2TG8NZ",
+      "kind": "unit",
+      "title": "Act: hold idle while interact plays and set idle on completion",
+      "body": "Delivers the requirement, because an idle call can currently reach the sprite during interact. resolveCharacterAnimation already maps interacting to 'interact' and otherwise 'idle' (SG-3.2), so it is called, not rewritten. The change lives in the boy play path and the interact call in the phaser runtime.\n\n## Acceptance criteria\n- While the interact hold is set, a play request for 'idle' does not reach the sprite.\n- When the interact animation completes, the hold is cleared and 'idle' is played once through resolveCharacterAnimation.\n- Play requests for animations other than 'idle' are unchanged.\n\n\n## Technical constraints\n- Unit tests only; do not change game/src rules.\n- Code path: `game/frontend/src/phaser/boySprites.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- The Verify unit's tests pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Block idle during interact and play idle from the interact completion callback.",
+      "description": "Delivers the requirement, because an idle call can currently reach the sprite during interact. resolveCharacterAnimation already maps interacting to 'interact' and otherwise 'idle' (SG-3.2), so it is called, not rewritten. The change lives in the boy play path and the interact call in the phaser runtime.",
+      "acceptance_criteria": [
+        "While the interact hold is set, a play request for 'idle' does not reach the sprite.",
+        "When the interact animation completes, the hold is cleared and 'idle' is played once through resolveCharacterAnimation.",
+        "Play requests for animations other than 'idle' are unchanged."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; do not change game/src rules.",
+        "Code path: `game/frontend/src/phaser/boySprites.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The Verify unit's tests pass.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-433.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8DP8N7K1NEZEXNYZMFYPW04",
+      "matched_feature_id": "01M8CBPP0QVEWKZ5YDZYY4PEJH",
+      "links": [
+        "parent:01M8DP8N7K1NEZEXNYZMFYPW04",
+        "trace:01M8CBPP0QVEWKZ5YDZYY4PEJH",
+        "artifact:.ai-dlc/units/UNIT-433.md"
+      ],
+      "depends_on": [
+        "01M8DP8N7K1NEZEXNYZMFYPW04"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-433.md",
+      "artifact_id": "UNIT-433",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boySprites.ts",
+          "symbol": "the boy play function in boySprites.ts that sends an animation name to the sprite",
+          "lines": "L1-L200",
+          "action": "Add a module-level flag interactHeld (default false) and an exported setter setInteractHold(held: boolean). In the play function, when the name is 'idle' and interactHeld is true, return before calling sprite.play; all other names keep the current path.",
+          "code": "before: sprite.play(name)\nafter: if (name === 'idle' && interactHeld) return; sprite.play(name)",
+          "expected": "While setInteractHold(true) is in effect, a play call with 'idle' does not reach sprite.play, and a play call with 'walk-left' still does."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.interact",
+          "lines": "L1-L200",
+          "action": "Before playing the interact animation, call setInteractHold(true). Register a one-time handler for the interact animation completion that calls setInteractHold(false), then resolves the animation with resolveCharacterAnimation for the not-interacting state and plays the returned name ('idle') through the same play path.",
+          "code": "after: setInteractHold(true); sprite.play('interact'); sprite.once('animationcomplete-interact', () => { setInteractHold(false); playBoyAnimation(resolveCharacterAnimation({ ...state, interacting: false })); })",
+          "expected": "The boy plays interact to its end, and then plays 'idle' exactly once; no idle call happens before the completion handler runs."
+        }
+      ]
+    },
+    {
+      "id": "01M8DP8N7KXZ44NXPGBZCFXN0E",
+      "kind": "unit",
+      "title": "Verify: idle waits for interact and resumes after completion",
+      "body": "Writes TDD-style unit tests from the requirement spec. The Phaser sprite is faked with a plain object, and no game or browser is started.\n\n## Acceptance criteria\n- A unit test shows resolveCharacterAnimation returns 'interact' while interacting and 'idle' after the interact completion callback.\n- A unit test shows an idle play request is blocked while the interact hold is set and allowed after completion.\n\n\n## Definition of done\n- The test command for phaserBoyIdle.test.ts passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove resolveCharacterAnimation and the idle hold behave as the requirement says.",
+      "description": "Writes TDD-style unit tests from the requirement spec. The Phaser sprite is faked with a plain object, and no game or browser is started.",
+      "acceptance_criteria": [
+        "A unit test shows resolveCharacterAnimation returns 'interact' while interacting and 'idle' after the interact completion callback.",
+        "A unit test shows an idle play request is blocked while the interact hold is set and allowed after completion."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The test command for phaserBoyIdle.test.ts passes.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-434.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DP8N7KFT6CM4EPMJ2TG8NZ",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8DP8N7KFT6CM4EPMJ2TG8NZ",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-434.md"
+      ],
+      "depends_on": [
+        "01M8DP8N7KFT6CM4EPMJ2TG8NZ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-434.md",
+      "artifact_id": "UNIT-434",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserBoyIdle.test.ts",
+          "symbol": "new: tests::resolveCharacterAnimation interact then idle",
+          "lines": "new",
+          "action": "Create the test file. Import resolveCharacterAnimation from the module the code already imports it from. Assert that with interacting true the result is 'interact', then run the interact completion callback and assert that with interacting false the result is 'idle'.",
+          "code": "expect(resolveCharacterAnimation({ ...state, interacting: true })).toBe('interact'); completeInteract(); expect(resolveCharacterAnimation({ ...state, interacting: false })).toBe('idle');",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/phaserBoyIdle.test.ts -t \"resolveCharacterAnimation interact then idle\"",
+          "expected": "The test passes, showing 'interact' before completion and 'idle' after it."
+        },
+        {
+          "file": "game/frontend/tests/phaserBoyIdle.test.ts",
+          "symbol": "new: tests::idle blocked during interact",
+          "lines": "new",
+          "action": "Use a fake sprite object whose play is vi.fn() and whose once(event, cb) stores cb, mirroring the sprite calls in boySprites.ts. Call setInteractHold(true) and request 'idle': assert play was not called. Then invoke the stored completion callback and request 'idle' again: assert play was called once with 'idle'.",
+          "code": "const sprite = { play: vi.fn(), once: vi.fn((ev, cb) => { done = cb; }) }; setInteractHold(true); playBoy(sprite, 'idle'); expect(sprite.play).not.toHaveBeenCalled(); done(); playBoy(sprite, 'idle'); expect(sprite.play).toHaveBeenCalledWith('idle'); expect(sprite.play).toHaveBeenCalledTimes(1);",
+          "command": "npm --prefix game/frontend exec -- vitest run tests/phaserBoyIdle.test.ts -t \"idle blocked during interact\"",
+          "expected": "The play call for 'idle' is blocked while the hold is set and happens once after completion."
+        }
+      ]
+    },
+    {
+      "id": "01M8DP8N7K8R8QV51CNW34DPE4",
+      "kind": "evidence",
+      "title": "Evidence: boy idle after interact",
+      "body": "Devion collects this from the Verify unit's test results. No agent runs it.\n\n## Acceptance criteria\n- The Verify unit's tests for the interact completion callback and the idle hold are recorded with their pass or fail results.\n- The evidence lists the test file and test name that produced each recorded pass or fail result.\n\n\n## Definition of done\n- The evidence records both Verify test results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Test results showing the interact-to-idle sequence and the idle hold.",
+      "description": "Devion collects this from the Verify unit's test results. No agent runs it.",
+      "acceptance_criteria": [
+        "The Verify unit's tests for the interact completion callback and the idle hold are recorded with their pass or fail results.",
+        "The evidence lists the test file and test name that produced each recorded pass or fail result."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The evidence records both Verify test results.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-128.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DP8N7KXZ44NXPGBZCFXN0E",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8DP8N7KXZ44NXPGBZCFXN0E",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-128.md"
+      ],
+      "depends_on": [
+        "01M8DP8N7KXZ44NXPGBZCFXN0E"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-128.md",
+      "artifact_id": "EVD-128"
+    }
+  ],
+  "created_at": "2026-11-27T05:04:50.006304+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
