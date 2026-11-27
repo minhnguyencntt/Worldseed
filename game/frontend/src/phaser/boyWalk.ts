@@ -45,11 +45,9 @@ export function selectPendingWalk(scene: BoyWalkScene, id: string, bounds: Objec
 export function setPendingWalkX(scene: BoyWalkScene, x: number): void {
   pendingOf(scene).x = x;
 }
-
 export function getPendingWalk(scene: BoyWalkScene): PendingWalkTarget | undefined {
   return pendingWalkTarget.get(scene);
 }
-
 // Clears the pending target once its walk has arrived or the scene shuts down.
 export function clearPendingWalk(scene: BoyWalkScene): void {
   pendingWalkTarget.delete(scene);
@@ -78,6 +76,8 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   completeWalk(scene, record);
 }
 
+// Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
+export function setBoyX(scene: BoyWalkScene, x: number): void { scene.boy.x = x; }
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
 export interface BoyWalkDeps {
   x: number;
