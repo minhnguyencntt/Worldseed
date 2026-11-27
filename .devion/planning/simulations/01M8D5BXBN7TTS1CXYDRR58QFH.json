@@ -1,0 +1,482 @@
+{
+  "intent_id": "01M8D5BXBN7TTS1CXYDRR58QFH",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D5DY2ZRFN2AK28G3F6HZYC",
+      "kind": "intent",
+      "title": "SG-3.5 Walk the boy to a target x before acting",
+      "body": "Context: SG-3 needs the boy to walk to a clicked object before any action runs. SG-3.1 to SG-3.4 provide facing, animation names, the walk target x and the walk/interact/idle clips. This step adds the walk tween and its arrival callback in the Phaser character layer. Wiring objectClick to it belongs to SG-3.6.\n\n## Acceptance criteria\n- The walk tween runs from the boy's current x to the target x with duration abs(toX - fromX) / 60 seconds.\n- Facing is set from resolveFacing(fromX, toX) before the first walk step, and the walk animation for that facing plays before the tween starts.\n- The tween's onComplete is the only trigger of the arrival callback; the arrival callback is not called before the tween completes.\n\n\n## Scope\n- In scope: walkTo on the Phaser character layer\n- In scope: walk tween duration and facing\n- In scope: arrival callback wiring\n- Out of scope: objectClick wiring (SG-3.6)\n- Out of scope: performObjectAction dispatch\n- Out of scope: walk cycle, idle and interact frame art\n- Preserve: Existing character play and dispose behaviour\n- Preserve: game/src game rules\n\n\n## Definition of done\n- walkTo is available on the Phaser character layer.\n- Unit tests assert the walk tween duration, facing order and arrival-only-on-complete behaviour.\n- The arrival callback runs only from the tween's onComplete.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy walks from his current x to a target x as a tween, and the arrival callback fires only when that tween completes.",
+      "description": "Context: SG-3 needs the boy to walk to a clicked object before any action runs. SG-3.1 to SG-3.4 provide facing, animation names, the walk target x and the walk/interact/idle clips. This step adds the walk tween and its arrival callback in the Phaser character layer. Wiring objectClick to it belongs to SG-3.6.",
+      "acceptance_criteria": [
+        "The walk tween runs from the boy's current x to the target x with duration abs(toX - fromX) / 60 seconds.",
+        "Facing is set from resolveFacing(fromX, toX) before the first walk step, and the walk animation for that facing plays before the tween starts.",
+        "The tween's onComplete is the only trigger of the arrival callback; the arrival callback is not called before the tween completes."
+      ],
+      "scope": {
+        "in_scope": [
+          "walkTo on the Phaser character layer",
+          "walk tween duration and facing",
+          "arrival callback wiring"
+        ],
+        "out_of_scope": [
+          "objectClick wiring (SG-3.6)",
+          "performObjectAction dispatch",
+          "walk cycle, idle and interact frame art"
+        ],
+        "preserve": [
+          "Existing character play and dispose behaviour",
+          "game/src game rules"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "walkTo is available on the Phaser character layer.",
+        "Unit tests assert the walk tween duration, facing order and arrival-only-on-complete behaviour.",
+        "The arrival callback runs only from the tween's onComplete.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-114.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-114.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-114.md",
+      "artifact_id": "INT-114"
+    },
+    {
+      "id": "01M8D5DY2ZA625J1N71K8KW7B7",
+      "kind": "requirement",
+      "title": "Boy walks to the target x at 60 px per second",
+      "body": "Context: the character layer has no walk tween, so the boy cannot move to a target x. Desired behaviour: walkTo(toX, onArrive) tweens the boy sprite x to toX over abs(toX - fromX) / 60 seconds.\n\n## Acceptance criteria\n- Given the boy at x 40, when walkTo(160) is called, then one tween targets the boy sprite with x 160 and duration 2000 ms.\n- Given the boy at x 40, when walkTo(10) is called, then the tween duration is 500 ms.\n- Given the boy already at the target x, when walkTo is called, then the tween duration is 0 ms.\n\n\n## Definition of done\n- Unit tests assert the tween targets x 160 with duration 2000 ms for walkTo(160) from x 40.\n- Unit tests assert duration 500 ms for walkTo(10) from x 40.\n- Unit tests assert duration 0 ms when the boy is already at the target x.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "walkTo moves the boy's sprite from his current x to the target x with duration abs(toX - fromX) / 60 seconds.",
+      "description": "Context: the character layer has no walk tween, so the boy cannot move to a target x. Desired behaviour: walkTo(toX, onArrive) tweens the boy sprite x to toX over abs(toX - fromX) / 60 seconds.",
+      "acceptance_criteria": [
+        "Given the boy at x 40, when walkTo(160) is called, then one tween targets the boy sprite with x 160 and duration 2000 ms.",
+        "Given the boy at x 40, when walkTo(10) is called, then the tween duration is 500 ms.",
+        "Given the boy already at the target x, when walkTo is called, then the tween duration is 0 ms."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests assert the tween targets x 160 with duration 2000 ms for walkTo(160) from x 40.",
+        "Unit tests assert duration 500 ms for walkTo(10) from x 40.",
+        "Unit tests assert duration 0 ms when the boy is already at the target x.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-191.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D5DY2ZRFN2AK28G3F6HZYC",
+      "matched_feature_id": "01M8C8XRAY6ZMHG6PPX86V6WJ3",
+      "links": [
+        "parent:01M8D5DY2ZRFN2AK28G3F6HZYC",
+        "trace:01M8C8XRAY6ZMHG6PPX86V6WJ3",
+        "artifact:.ai-dlc/requirements/REQ-191.md"
+      ],
+      "depends_on": [
+        "01M8D5DY2ZRFN2AK28G3F6HZYC"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-191.md",
+      "artifact_id": "REQ-191"
+    },
+    {
+      "id": "01M8D5DY2ZFFB18F9ESSQKTE1X",
+      "kind": "requirement",
+      "title": "Boy faces his walk direction before the first step and arrives only on tween complete",
+      "body": "Context: the boy must face the way he walks, and the arrival action must run only after he arrives. Desired behaviour: resolveFacing(fromX, toX, previous) picks the facing, the walk clip for that facing plays before the tween starts, and onArrive runs only from onComplete.\n\n## Acceptance criteria\n- Given the boy at x 40 facing left, when walkTo(160) is called, then the walk-right animation plays before the tween is added.\n- Given the boy at x 40, when walkTo(10) is called, then the walk-left animation plays before the tween is added.\n- Given walkTo is called, when the tween has not completed, then onArrive has been called zero times, and after onComplete it has been called exactly once.\n\n\n## Definition of done\n- Unit tests assert walk-right plays before the tween for a rightward walk and walk-left for a leftward walk.\n- Unit tests assert onArrive has zero calls before onComplete and exactly one call after it.\n- The equal-x case keeps the previous facing.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "walkTo sets facing from resolveFacing before the tween starts and calls the arrival callback only from the tween's onComplete.",
+      "description": "Context: the boy must face the way he walks, and the arrival action must run only after he arrives. Desired behaviour: resolveFacing(fromX, toX, previous) picks the facing, the walk clip for that facing plays before the tween starts, and onArrive runs only from onComplete.",
+      "acceptance_criteria": [
+        "Given the boy at x 40 facing left, when walkTo(160) is called, then the walk-right animation plays before the tween is added.",
+        "Given the boy at x 40, when walkTo(10) is called, then the walk-left animation plays before the tween is added.",
+        "Given walkTo is called, when the tween has not completed, then onArrive has been called zero times, and after onComplete it has been called exactly once."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests assert walk-right plays before the tween for a rightward walk and walk-left for a leftward walk.",
+        "Unit tests assert onArrive has zero calls before onComplete and exactly one call after it.",
+        "The equal-x case keeps the previous facing.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-192.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D5DY2ZRFN2AK28G3F6HZYC",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8D5DY2ZRFN2AK28G3F6HZYC",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-192.md"
+      ],
+      "depends_on": [
+        "01M8D5DY2ZRFN2AK28G3F6HZYC"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-192.md",
+      "artifact_id": "REQ-192"
+    },
+    {
+      "id": "01M8D5DY2Z7R8Z9SKP54SFH1HW",
+      "kind": "unit",
+      "title": "Act: add walkTo tween to the Phaser character layer",
+      "body": "Delivers REQ-1. Today createCharacters has no walk tween, so the boy cannot move to a target x. This adds the method and its tween; facing and arrival wiring come in ACT-2.\n\n## Acceptance criteria\n- walkTo(toX, onArrive) exists on the Characters interface.\n- The tween targets the boy sprite with x toX and duration Math.abs(toX - fromX) / 60 * 1000 ms.\n\n\n## Scope\n- In scope: Characters.walkTo\n- In scope: tween duration\n- Out of scope: facing\n- Out of scope: arrival wiring\n- Out of scope: objectClick\n- Preserve: play and dispose\n\n\n## Technical constraints\n- Keep the existing scene layout and the Phaser ~3.90 pin.\n- Do not change game/src rules.\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- walkTo(toX, onArrive) is declared on the Characters interface and implemented in createCharacters.\n- The tween targets the boy sprite with x toX and duration Math.abs(toX - fromX) / 60 * 1000 ms.\n- The file type-checks.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add walkTo(toX, onArrive) to Characters, tweening the boy's x over abs(toX - fromX) / 60 seconds.",
+      "description": "Delivers REQ-1. Today createCharacters has no walk tween, so the boy cannot move to a target x. This adds the method and its tween; facing and arrival wiring come in ACT-2.",
+      "acceptance_criteria": [
+        "walkTo(toX, onArrive) exists on the Characters interface.",
+        "The tween targets the boy sprite with x toX and duration Math.abs(toX - fromX) / 60 * 1000 ms."
+      ],
+      "scope": {
+        "in_scope": [
+          "Characters.walkTo",
+          "tween duration"
+        ],
+        "out_of_scope": [
+          "facing",
+          "arrival wiring",
+          "objectClick"
+        ],
+        "preserve": [
+          "play and dispose"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the existing scene layout and the Phaser ~3.90 pin.",
+        "Do not change game/src rules.",
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "walkTo(toX, onArrive) is declared on the Characters interface and implemented in createCharacters.",
+        "The tween targets the boy sprite with x toX and duration Math.abs(toX - fromX) / 60 * 1000 ms.",
+        "The file type-checks.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-385.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D5DY2ZA625J1N71K8KW7B7",
+      "matched_feature_id": "01M8CZQ3TFMTJ90NP4QHYR3EEQ",
+      "links": [
+        "parent:01M8D5DY2ZA625J1N71K8KW7B7",
+        "trace:01M8CZQ3TFMTJ90NP4QHYR3EEQ",
+        "artifact:.ai-dlc/units/UNIT-385.md"
+      ],
+      "depends_on": [
+        "01M8D5DY2ZA625J1N71K8KW7B7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-385.md",
+      "artifact_id": "UNIT-385",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "Characters",
+          "lines": "L10-L16",
+          "action": "Add the method signature walkTo(toX: number, onArrive: () => void): void; to the Characters interface, beside play and dispose.",
+          "expected": "The Characters type exposes walkTo, and the file type-checks."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "L17",
+          "action": "Inside createCharacters, implement walkTo: read fromX from the boy sprite's current x, set durationMs = Math.abs(toX - fromX) / 60 * 1000, and call scene.tweens.add with targets = the boy sprite, x = toX, duration = durationMs and an onComplete hook. Leave the onComplete body empty in this step.",
+          "code": "walkTo(toX, onArrive) { const fromX = boy.x; const durationMs = Math.abs(toX - fromX) / 60 * 1000; scene.tweens.add({ targets: boy, x: toX, duration: durationMs, onComplete: () => {} }); }",
+          "expected": "walkTo tweens the boy from fromX to toX in abs(toX - fromX) / 60 seconds."
+        }
+      ]
+    },
+    {
+      "id": "01M8D5DY2Z1692EG6ST2QYPSRM",
+      "kind": "unit",
+      "title": "Act: set facing and fire arrival only from tween complete",
+      "body": "Delivers REQ-2. ACT-1 has a tween without facing or arrival wiring, so the boy would slide without turning and the arrival callback would never fire. This adds both.\n\n## Acceptance criteria\n- walkTo calls resolveFacing(fromX, toX, previousFacing) and plays the walk-left or walk-right clip before scene.tweens.add.\n- onArrive is called only inside the tween's onComplete.\n\n\n## Scope\n- In scope: facing before the tween\n- In scope: arrival callback\n- Out of scope: objectClick\n- Out of scope: performObjectAction\n- Preserve: ACT-1 duration and target\n\n\n## Technical constraints\n- resolveFacing is the SG-3.1 function in game/src characterAnimation; do not change its rules.\n- Keep the walk clip names walk-left and walk-right.\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- walkTo sets facing via resolveFacing and plays the walk clip before scene.tweens.add.\n- onArrive is called only from the tween's onComplete.\n- ACT-1 duration and target behaviour is unchanged.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "walkTo sets facing via resolveFacing and plays the walk clip before the tween, and calls onArrive only from onComplete.",
+      "description": "Delivers REQ-2. ACT-1 has a tween without facing or arrival wiring, so the boy would slide without turning and the arrival callback would never fire. This adds both.",
+      "acceptance_criteria": [
+        "walkTo calls resolveFacing(fromX, toX, previousFacing) and plays the walk-left or walk-right clip before scene.tweens.add.",
+        "onArrive is called only inside the tween's onComplete."
+      ],
+      "scope": {
+        "in_scope": [
+          "facing before the tween",
+          "arrival callback"
+        ],
+        "out_of_scope": [
+          "objectClick",
+          "performObjectAction"
+        ],
+        "preserve": [
+          "ACT-1 duration and target"
+        ]
+      },
+      "technical_constraints": [
+        "resolveFacing is the SG-3.1 function in game/src characterAnimation; do not change its rules.",
+        "Keep the walk clip names walk-left and walk-right.",
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "walkTo sets facing via resolveFacing and plays the walk clip before scene.tweens.add.",
+        "onArrive is called only from the tween's onComplete.",
+        "ACT-1 duration and target behaviour is unchanged.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-386.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D5DY2ZFFB18F9ESSQKTE1X",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8D5DY2ZFFB18F9ESSQKTE1X",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-386.md"
+      ],
+      "depends_on": [
+        "01M8D5DY2ZFFB18F9ESSQKTE1X"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-386.md",
+      "artifact_id": "UNIT-386",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "L17",
+          "action": "In walkTo, before scene.tweens.add, compute facing = resolveFacing(fromX, toX, previousFacing), where previousFacing is the boy's facing held by the character layer, store it as the new facing, and play the walk clip for that facing through the existing play method.",
+          "code": "const facing = resolveFacing(fromX, toX, previousFacing); previousFacing = facing; play(facing === 'left' ? 'walk-left' : 'walk-right'); scene.tweens.add({ ... });",
+          "expected": "The walk clip for the facing is played before the tween starts, and the facing is set from resolveFacing."
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "L17",
+          "action": "Make the walkTo onComplete hook the only call of onArrive: set onComplete: () => onArrive() and make sure no other path in walkTo or play calls onArrive.",
+          "code": "onComplete: () => onArrive()",
+          "expected": "onArrive runs exactly once, from the tween's onComplete, and never before it."
+        }
+      ]
+    },
+    {
+      "id": "01M8D5DY2ZGFFP86W0XP2PFBGR",
+      "kind": "unit",
+      "title": "Verify: walk tween duration and target x are asserted",
+      "body": "Proves ACT-1 with unit tests written from REQ-1. The scene and boy sprite are fakes, so no Phaser runtime starts.\n\n## Acceptance criteria\n- A test asserts the tween targets the boy sprite with x 160 and duration 2000 for walkTo(160) from x 40.\n- A test asserts duration 0 when the boy is already at the target x.\n\n\n## Technical constraints\n- New file: `game/frontend/tests/phaserWalkTween.test.ts`\n\n\n## Definition of done\n- The unit test file phaserWalkTween.test.ts exists and its cases pass.\n- Cases assert duration 2000 ms for walkTo(160) from x 40 and 500 ms for walkTo(10).\n- The zero-distance case asserts duration 0 ms.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests check the tween target x and duration for walkTo against a mocked scene.",
+      "description": "Proves ACT-1 with unit tests written from REQ-1. The scene and boy sprite are fakes, so no Phaser runtime starts.",
+      "acceptance_criteria": [
+        "A test asserts the tween targets the boy sprite with x 160 and duration 2000 for walkTo(160) from x 40.",
+        "A test asserts duration 0 when the boy is already at the target x."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/tests/phaserWalkTween.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The unit test file phaserWalkTween.test.ts exists and its cases pass.",
+        "Cases assert duration 2000 ms for walkTo(160) from x 40 and 500 ms for walkTo(10).",
+        "The zero-distance case asserts duration 0 ms.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-387.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D5DY2Z7R8Z9SKP54SFH1HW",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D5DY2Z7R8Z9SKP54SFH1HW",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-387.md"
+      ],
+      "depends_on": [
+        "01M8D5DY2Z7R8Z9SKP54SFH1HW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-387.md",
+      "artifact_id": "UNIT-387",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserWalkTween.test.ts",
+          "symbol": "new: walk tween duration and target x",
+          "lines": "new",
+          "action": "Create a test that builds createCharacters with a fake scene whose tweens.add records its config, and a fake boy sprite with x 40. Call walkTo(160, onArrive) and assert tweens.add was called once with targets = the boy sprite, x 160 and duration 2000. Add a second case with walkTo(10) from x 40 that asserts duration 500.",
+          "command": "cd game/frontend && npx vitest run tests/phaserWalkTween.test.ts -t \"walk tween duration\"",
+          "expected": "Both cases pass with duration 2000 ms and 500 ms."
+        },
+        {
+          "file": "game/frontend/tests/phaserWalkTween.test.ts",
+          "symbol": "new: zero distance walk",
+          "lines": "new",
+          "action": "Add a case where the boy sprite is at x 40 and walkTo(40) is called; assert the recorded tween duration is 0.",
+          "command": "cd game/frontend && npx vitest run tests/phaserWalkTween.test.ts -t \"zero distance\"",
+          "expected": "The tween duration is 0 ms."
+        }
+      ]
+    },
+    {
+      "id": "01M8D5DY2ZCN08NTCH3RX4HAEV",
+      "kind": "unit",
+      "title": "Verify: facing and arrival-only-on-complete are asserted",
+      "body": "Proves ACT-2 with unit tests written from REQ-2, using the same fake scene and boy sprite approach.\n\n## Acceptance criteria\n- A test asserts walk-right plays before the tween is added for walkTo(160) from x 40.\n- A test asserts onArrive is called zero times before onComplete and exactly once after it.\n\n\n## Technical constraints\n- New file: `game/frontend/tests/phaserWalkFacing.test.ts`\n\n\n## Definition of done\n- The unit test file phaserWalkFacing.test.ts exists and its cases pass.\n- Cases assert the walk clip is played before the tween for both walk directions.\n- Cases assert onArrive is called zero times before onComplete and exactly once after it.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests check the walk clip and facing order before the tween, and that onArrive runs only from onComplete.",
+      "description": "Proves ACT-2 with unit tests written from REQ-2, using the same fake scene and boy sprite approach.",
+      "acceptance_criteria": [
+        "A test asserts walk-right plays before the tween is added for walkTo(160) from x 40.",
+        "A test asserts onArrive is called zero times before onComplete and exactly once after it."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/tests/phaserWalkFacing.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The unit test file phaserWalkFacing.test.ts exists and its cases pass.",
+        "Cases assert the walk clip is played before the tween for both walk directions.",
+        "Cases assert onArrive is called zero times before onComplete and exactly once after it.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-388.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D5DY2Z1692EG6ST2QYPSRM",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D5DY2Z1692EG6ST2QYPSRM",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-388.md"
+      ],
+      "depends_on": [
+        "01M8D5DY2Z1692EG6ST2QYPSRM"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-388.md",
+      "artifact_id": "UNIT-388",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserWalkFacing.test.ts",
+          "symbol": "new: facing before first step",
+          "lines": "new",
+          "action": "Create a test that records the order of play and scene.tweens.add calls. Call walkTo(160) from x 40 with previous facing left and assert the first recorded call is play('walk-right') and it comes before tweens.add. Add a case with walkTo(10) that asserts play('walk-left') first.",
+          "command": "cd game/frontend && npx vitest run tests/phaserWalkFacing.test.ts -t \"facing before first step\"",
+          "expected": "Both cases pass: walk-right is played before the tween for a rightward walk, and walk-left for a leftward walk."
+        },
+        {
+          "file": "game/frontend/tests/phaserWalkFacing.test.ts",
+          "symbol": "new: arrival only on tween complete",
+          "lines": "new",
+          "action": "Create a test that calls walkTo(160, onArrive), asserts onArrive has zero calls, then invokes the recorded tween config.onComplete() and asserts onArrive has exactly one call. Add a case where walkTo(40) from x 40 keeps the previous facing right.",
+          "command": "cd game/frontend && npx vitest run tests/phaserWalkFacing.test.ts -t \"arrival only\"",
+          "expected": "onArrive is called zero times before onComplete and exactly once after; the equal-x case keeps facing right."
+        }
+      ]
+    },
+    {
+      "id": "01M8D5DY2ZBVNGTM0X078CWE6J",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.5 walk tween, facing and arrival tests pass",
+      "body": "Devion collects this evidence from the Verify units' test results. No agent runs it.\n\n## Acceptance criteria\n- The VER-1 test results show the walk tween duration and target x cases pass.\n- The VER-2 test results show the facing order and arrival-only-on-complete cases pass.\n\n\n## Definition of done\n- Evidence lists the passing VER-1 and VER-2 test cases with their results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the results of the VER-1 and VER-2 unit tests as evidence for SG-3.5.",
+      "description": "Devion collects this evidence from the Verify units' test results. No agent runs it.",
+      "acceptance_criteria": [
+        "The VER-1 test results show the walk tween duration and target x cases pass.",
+        "The VER-2 test results show the facing order and arrival-only-on-complete cases pass."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence lists the passing VER-1 and VER-2 test cases with their results.",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-115.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D5DY2ZGFFP86W0XP2PFBGR",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D5DY2ZGFFP86W0XP2PFBGR",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-115.md"
+      ],
+      "depends_on": [
+        "01M8D5DY2ZGFFP86W0XP2PFBGR",
+        "01M8D5DY2ZCN08NTCH3RX4HAEV"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-115.md",
+      "artifact_id": "EVD-115"
+    }
+  ],
+  "created_at": "2026-11-27T00:10:37.123055+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
