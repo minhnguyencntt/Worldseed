@@ -1,45 +1,46 @@
 import { describe, it, expect } from 'vitest';
-import { WALK_SPEED_PX_PER_S, stepTowards, createBoyWalkController } from '../src/phaser/boyWalkController';
+import { WALK_SPEED, ARRIVAL_PX, stepBoyWalkX } from '../src/phaser/boyWalk';
+import { createBoyWalkController } from '../src/phaser/boyWalkController';
 
 describe('stepTowards', () => {
   describe('moves 60 px per second of delta', () => {
     it('moves the boy 30 px in 0.5 s toward a target to the right and 30 px toward a target to the left', () => {
-      expect(WALK_SPEED_PX_PER_S).toBe(60);
-      expect(stepTowards(100, 200, 0.5)).toBe(130);
-      expect(stepTowards(100, 0, 0.5)).toBe(70);
+      expect(WALK_SPEED).toBe(60);
+      expect(stepBoyWalkX(100, 200, 0.5)).toBe(130);
+      expect(stepBoyWalkX(100, 0, 0.5)).toBe(70);
     });
   });
 
   describe('never overshoots', () => {
     it('stops exactly at the target when one step would pass it, for targets ahead and behind, and at the current position', () => {
-      expect(stepTowards(100, 110, 1)).toBe(110);
-      expect(stepTowards(100, 90, 1)).toBe(90);
-      expect(stepTowards(100, 100, 1)).toBe(100);
+      expect(stepBoyWalkX(100, 110, 1)).toBe(110);
+      expect(stepBoyWalkX(100, 90, 1)).toBe(90);
+      expect(stepBoyWalkX(100, 100, 1)).toBe(100);
     });
   });
 
   describe('zero delta', () => {
     it('leaves x unchanged when no time has passed', () => {
-      expect(stepTowards(100, 200, 0)).toBe(100);
+      expect(stepBoyWalkX(100, 200, 0)).toBe(100);
     });
   });
 });
 
 describe('stepTowards speed tests', () => {
   it('moves 30 px toward a target 100 px to the right when 0.5 s has passed', () => {
-    expect(stepTowards(0, 100, 0.5)).toBe(30);
+    expect(stepBoyWalkX(0, 100, 0.5)).toBe(30);
   });
 
   it('stops exactly at a target 10 px away instead of overshooting it after 1 s', () => {
-    expect(stepTowards(0, 10, 1)).toBe(10);
+    expect(stepBoyWalkX(0, 10, 1)).toBe(10);
   });
 
   it('moves 6 px toward a target to the left when 0.1 s has passed, landing at x 44', () => {
-    expect(stepTowards(50, 0, 0.1)).toBe(44);
+    expect(stepBoyWalkX(50, 0, 0.1)).toBe(44);
   });
 
   it('exposes a walk speed of 60 px per second', () => {
-    expect(WALK_SPEED_PX_PER_S).toBe(60);
+    expect(WALK_SPEED).toBe(60);
   });
 });
 
