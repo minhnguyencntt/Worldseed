@@ -1,0 +1,499 @@
+{
+  "intent_id": "01M8EQ8D59D7ZKP7YC1E47EKEZ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8EQ9C80J6N5X046BD5A6V48",
+      "kind": "intent",
+      "title": "Intent: SG-1.8 startBoyWalk is the only path that moves the boy for object clicks",
+      "body": "Context: SG-1 makes boyWalk.ts the one walk mover; SG-1.1 to SG-1.6 are done. This cycle removes any remaining boy.x writes outside boyWalk.ts on the object-click path and rewrites the mover tests to the kept API. Desired behaviour: no module other than boyWalk.ts assigns boy.x during a walk, and object clicks in input.ts and BootScene go through startBoyWalk.\n\n## Acceptance criteria\n- No module other than boyWalk.ts assigns boy.x during a walk; any such assignment found is removed and its caller routes through startBoyWalk\n- boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts call only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts, or assert only that deleted names are absent\n- Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts\n- An object click on the boy's target reaches the boy only through startBoyWalk, checked by the input.ts and BootScene unit tests\n\n\n## Scope\n- In scope: game/frontend/src/phaser/boyWalk.ts\n- In scope: game/frontend/src/phaser/input.ts\n- In scope: game/frontend/src/phaser/BootScene.ts\n- In scope: game/frontend/src/phaser/boyWalkScene.ts\n- In scope: game/frontend/tests/boyWalk*.test.ts\n- In scope: game/frontend/tests/input*.test.ts\n- In scope: game/frontend/tests/bootScene*.test.ts\n- Out of scope: SG-1.7 removal of boyWalkController.ts\n- Out of scope: Frames, manifest clips and game/src rules\n- Preserve: WALK_SPEED = 60 px/s\n- Preserve: ARRIVAL_PX = 4 px\n- Preserve: Click-to-walk behaviour and pixel-art style\n\n\n## Technical constraints\n- Exactly one mover writes boy.x, at one walk speed constant\n- Unit tests only\n- Known pre-existing failures to ignore: none named in this intent\n\n\n## Definition of done\n- All acceptance criteria are met and their unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Object clicks reach the boy only through startBoyWalk, and the single-mover tests call only existing walk API.",
+      "description": "Context: SG-1 makes boyWalk.ts the one walk mover; SG-1.1 to SG-1.6 are done. This cycle removes any remaining boy.x writes outside boyWalk.ts on the object-click path and rewrites the mover tests to the kept API. Desired behaviour: no module other than boyWalk.ts assigns boy.x during a walk, and object clicks in input.ts and BootScene go through startBoyWalk.",
+      "acceptance_criteria": [
+        "No module other than boyWalk.ts assigns boy.x during a walk; any such assignment found is removed and its caller routes through startBoyWalk",
+        "boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts call only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts, or assert only that deleted names are absent",
+        "Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts",
+        "An object click on the boy's target reaches the boy only through startBoyWalk, checked by the input.ts and BootScene unit tests"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/phaser/boyWalk.ts",
+          "game/frontend/src/phaser/input.ts",
+          "game/frontend/src/phaser/BootScene.ts",
+          "game/frontend/src/phaser/boyWalkScene.ts",
+          "game/frontend/tests/boyWalk*.test.ts",
+          "game/frontend/tests/input*.test.ts",
+          "game/frontend/tests/bootScene*.test.ts"
+        ],
+        "out_of_scope": [
+          "SG-1.7 removal of boyWalkController.ts",
+          "Frames, manifest clips and game/src rules"
+        ],
+        "preserve": [
+          "WALK_SPEED = 60 px/s",
+          "ARRIVAL_PX = 4 px",
+          "Click-to-walk behaviour and pixel-art style"
+        ]
+      },
+      "technical_constraints": [
+        "Exactly one mover writes boy.x, at one walk speed constant",
+        "Unit tests only",
+        "Known pre-existing failures to ignore: none named in this intent"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All acceptance criteria are met and their unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-147.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-147.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-147.md",
+      "artifact_id": "INT-147"
+    },
+    {
+      "id": "01M8EQ9C80MY108CA3TB565YCP",
+      "kind": "requirement",
+      "title": "Requirement: object clicks move the boy only through startBoyWalk",
+      "body": "Context: input.ts and BootScene route object clicks to the walk; any other module that assigns boy.x during a walk must stop doing so. Desired result: the click path calls startBoyWalk and no other writer moves the boy.\n\n## Acceptance criteria\n- No module other than boyWalk.ts assigns boy.x during a walk; the assignment found outside boyWalk.ts is removed\n- An object click on the boy's target reaches the boy only through startBoyWalk, checked by the input.ts and BootScene unit tests\n\n\n## Scope\n- In scope: boy.x writers outside boyWalk.ts on the object-click path\n- In scope: input.ts and BootScene click routing\n- Preserve: startBoyWalk signature\n\n\n## Dependencies\n- INT-SG18\n\n\n## Definition of done\n- Tests in the input.ts and BootScene unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "An object click on the boy's target moves the boy only through startBoyWalk in boyWalk.ts.",
+      "description": "Context: input.ts and BootScene route object clicks to the walk; any other module that assigns boy.x during a walk must stop doing so. Desired result: the click path calls startBoyWalk and no other writer moves the boy.",
+      "acceptance_criteria": [
+        "No module other than boyWalk.ts assigns boy.x during a walk; the assignment found outside boyWalk.ts is removed",
+        "An object click on the boy's target reaches the boy only through startBoyWalk, checked by the input.ts and BootScene unit tests"
+      ],
+      "scope": {
+        "in_scope": [
+          "boy.x writers outside boyWalk.ts on the object-click path",
+          "input.ts and BootScene click routing"
+        ],
+        "out_of_scope": [],
+        "preserve": [
+          "startBoyWalk signature"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "INT-SG18"
+      ],
+      "definition_of_done": [
+        "Tests in the input.ts and BootScene unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-247.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8EQ9C80J6N5X046BD5A6V48",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8EQ9C80J6N5X046BD5A6V48",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-247.md"
+      ],
+      "depends_on": [
+        "01M8EQ9C80J6N5X046BD5A6V48"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-247.md",
+      "artifact_id": "REQ-247"
+    },
+    {
+      "id": "01M8EQ9C80534F7YPQGC5SHHMR",
+      "kind": "requirement",
+      "title": "Requirement: mover tests call only the kept walk API",
+      "body": "Context: boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts, plus the walk and arrival tests, reference names that the kept mover no longer exposes. Desired result: each test calls only the kept API, or asserts that deleted names are absent.\n\n## Acceptance criteria\n- boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts call only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts, or assert only that deleted names are absent\n- Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts\n\n\n## Scope\n- In scope: game/frontend/tests/boyWalkSingleMover.test.ts\n- In scope: game/frontend/tests/boyWalkNoLegacyImports.test.ts\n- In scope: walk and arrival tests\n- Preserve: Assertions of WALK_SPEED = 60 and ARRIVAL_PX = 4\n\n\n## Dependencies\n- INT-SG18\n\n\n## Definition of done\n- Rewritten test files pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The single-mover and no-legacy-import tests and all walk and arrival tests use only startBoyWalk, cancelBoyWalk or existing boyWalk.ts helpers.",
+      "description": "Context: boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts, plus the walk and arrival tests, reference names that the kept mover no longer exposes. Desired result: each test calls only the kept API, or asserts that deleted names are absent.",
+      "acceptance_criteria": [
+        "boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts call only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts, or assert only that deleted names are absent",
+        "Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/boyWalkSingleMover.test.ts",
+          "game/frontend/tests/boyWalkNoLegacyImports.test.ts",
+          "walk and arrival tests"
+        ],
+        "out_of_scope": [],
+        "preserve": [
+          "Assertions of WALK_SPEED = 60 and ARRIVAL_PX = 4"
+        ]
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "INT-SG18"
+      ],
+      "definition_of_done": [
+        "Rewritten test files pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-248.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8EQ9C80J6N5X046BD5A6V48",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8EQ9C80J6N5X046BD5A6V48",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-248.md"
+      ],
+      "depends_on": [
+        "01M8EQ9C80J6N5X046BD5A6V48"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-248.md",
+      "artifact_id": "REQ-248"
+    },
+    {
+      "id": "01M8EQ9C804C4002F8PG4EYRT1",
+      "kind": "unit",
+      "title": "Act: route the object-click walk through startBoyWalk only",
+      "body": "This Act delivers REQ-SG18-1. The current code still moves the boy outside boyWalk.ts on the click path, so the single-mover criterion is not yet met.\n\n## Acceptance criteria\n- No module other than boyWalk.ts assigns boy.x during a walk\n- An object click reaches the boy only through startBoyWalk\n\n\n## Scope\n- In scope: input.ts\n- In scope: BootScene.ts\n- Preserve: startBoyWalk(scene, target, onArrive) signature\n\n\n## Technical constraints\n- Exactly one mover writes boy.x, at WALK_SPEED\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Dependencies\n- REQ-SG18-1\n\n\n## Definition of done\n- input.ts and BootScene route object clicks through startBoyWalk\n- No boy.x assignment remains outside boyWalk.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove any boy.x assignment outside boyWalk.ts on the object-click path and route the click through startBoyWalk.",
+      "description": "This Act delivers REQ-SG18-1. The current code still moves the boy outside boyWalk.ts on the click path, so the single-mover criterion is not yet met.",
+      "acceptance_criteria": [
+        "No module other than boyWalk.ts assigns boy.x during a walk",
+        "An object click reaches the boy only through startBoyWalk"
+      ],
+      "scope": {
+        "in_scope": [
+          "input.ts",
+          "BootScene.ts"
+        ],
+        "out_of_scope": [],
+        "preserve": [
+          "startBoyWalk(scene, target, onArrive) signature"
+        ]
+      },
+      "technical_constraints": [
+        "Exactly one mover writes boy.x, at WALK_SPEED",
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [
+        "REQ-SG18-1"
+      ],
+      "definition_of_done": [
+        "input.ts and BootScene route object clicks through startBoyWalk",
+        "No boy.x assignment remains outside boyWalk.ts",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-507.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8EQ9C80MY108CA3TB565YCP",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8EQ9C80MY108CA3TB565YCP",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-507.md"
+      ],
+      "depends_on": [
+        "01M8EQ9C80MY108CA3TB565YCP"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-507.md",
+      "artifact_id": "UNIT-507",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "InputPlugin",
+          "lines": "L13-L40",
+          "action": "Replace any direct boy.x assignment on the object-click path with a call to startBoyWalk(scene, target, onArrive) imported from boyWalk.ts.",
+          "code": "before: boy.x = target.x  ->  after: startBoyWalk(scene, target, onArrive)",
+          "expected": "Object click calls startBoyWalk and does not write boy.x."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.walkTo",
+          "lines": "L76-L80",
+          "action": "Make walkTo call startBoyWalk(this, target, onArrive) and remove any direct boy.x write in this method.",
+          "code": "walkTo(target, onArrive) { startBoyWalk(this, target, onArrive); }",
+          "expected": "BootScene object walk moves the boy only through startBoyWalk."
+        }
+      ]
+    },
+    {
+      "id": "01M8EQ9C80MJWNXBGGNEHQ6NN3",
+      "kind": "unit",
+      "title": "Act: keep the walk tests on the kept boyWalk.ts API",
+      "body": "This Act delivers REQ-SG18-2. The mover tests reference names that the kept boyWalk.ts no longer exposes, so the test-facing surface must match the real module.\n\n## Acceptance criteria\n- Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts\n- WALK_SPEED = 60 and ARRIVAL_PX = 4 remain exported from boyWalk.ts after unused exports are removed\n\n\n## Scope\n- In scope: boyWalk.ts exports used by tests\n- Preserve: WALK_SPEED = 60, ARRIVAL_PX = 4\n\n\n## Technical constraints\n- Exactly one mover writes boy.x, at WALK_SPEED\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Dependencies\n- REQ-SG18-2\n\n\n## Definition of done\n- boyWalk.ts exports the API the tests call\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Trim boyWalk.ts to the kept mover API the tests need and remove any export the rewritten tests cannot use.",
+      "description": "This Act delivers REQ-SG18-2. The mover tests reference names that the kept boyWalk.ts no longer exposes, so the test-facing surface must match the real module.",
+      "acceptance_criteria": [
+        "Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts",
+        "WALK_SPEED = 60 and ARRIVAL_PX = 4 remain exported from boyWalk.ts after unused exports are removed"
+      ],
+      "scope": {
+        "in_scope": [
+          "boyWalk.ts exports used by tests"
+        ],
+        "out_of_scope": [],
+        "preserve": [
+          "WALK_SPEED = 60, ARRIVAL_PX = 4"
+        ]
+      },
+      "technical_constraints": [
+        "Exactly one mover writes boy.x, at WALK_SPEED",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [
+        "REQ-SG18-2"
+      ],
+      "definition_of_done": [
+        "boyWalk.ts exports the API the tests call",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-508.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8EQ9C80534F7YPQGC5SHHMR",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8EQ9C80534F7YPQGC5SHHMR",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-508.md"
+      ],
+      "depends_on": [
+        "01M8EQ9C80534F7YPQGC5SHHMR"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-508.md",
+      "artifact_id": "UNIT-508",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "L1-L60",
+          "action": "Confirm startBoyWalk(scene, target, onArrive) and cancelBoyWalk are exported and that the pending-target helpers are exported only if a test uses them; remove any export that no test and no caller uses.",
+          "code": "export { startBoyWalk, cancelBoyWalk };",
+          "expected": "boyWalk.ts exports exactly the API the tests call."
+        }
+      ]
+    },
+    {
+      "id": "01M8EQ9C80FVTW4ZR0DY1VJQ6M",
+      "kind": "unit",
+      "title": "Verify: object click reaches the boy only through startBoyWalk",
+      "body": "This Verify proves ACT-SG18-1 with unit tests in game/frontend/tests, mocking the Phaser scene and the boy sprite.\n\n## Acceptance criteria\n- An object click on the boy's target reaches the boy only through startBoyWalk, checked by the input.ts and BootScene unit tests\n- No module other than boyWalk.ts assigns boy.x during a walk\n\n\n## Scope\n- In scope: game/frontend/tests/input*.test.ts\n- In scope: game/frontend/tests/bootScene*.test.ts\n\n\n## Technical constraints\n- Mock the Phaser scene and boy sprite; no live app\n\n\n## Dependencies\n- ACT-SG18-1\n\n\n## Definition of done\n- Input and BootScene unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove input.ts and BootScene route object clicks through startBoyWalk and never write boy.x directly.",
+      "description": "This Verify proves ACT-SG18-1 with unit tests in game/frontend/tests, mocking the Phaser scene and the boy sprite.",
+      "acceptance_criteria": [
+        "An object click on the boy's target reaches the boy only through startBoyWalk, checked by the input.ts and BootScene unit tests",
+        "No module other than boyWalk.ts assigns boy.x during a walk"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/input*.test.ts",
+          "game/frontend/tests/bootScene*.test.ts"
+        ],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mock the Phaser scene and boy sprite; no live app"
+      ],
+      "dependencies": [
+        "ACT-SG18-1"
+      ],
+      "definition_of_done": [
+        "Input and BootScene unit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-509.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8EQ9C804C4002F8PG4EYRT1",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8EQ9C804C4002F8PG4EYRT1",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-509.md"
+      ],
+      "depends_on": [
+        "01M8EQ9C804C4002F8PG4EYRT1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-509.md",
+      "artifact_id": "UNIT-509",
+      "steps": [
+        {
+          "file": "game/frontend/tests/inputObjectClickStartBoyWalk.test.ts",
+          "symbol": "new: inputObjectClickStartBoyWalk",
+          "lines": "new",
+          "action": "Add a test that mocks startBoyWalk via vi.mock('../src/phaser/boyWalk'), simulates an object pointer click through the input.ts handler with a target at x=120, and asserts startBoyWalk was called once with that target.",
+          "code": "vi.mock('../src/phaser/boyWalk', () => ({ startBoyWalk: vi.fn() }));",
+          "command": "npx vitest run tests/inputObjectClickStartBoyWalk.test.ts",
+          "expected": "Test passes: startBoyWalk called once with target x=120."
+        },
+        {
+          "file": "game/frontend/tests/bootSceneWalkToStartBoyWalk.test.ts",
+          "symbol": "new: bootSceneWalkToStartBoyWalk",
+          "lines": "new",
+          "action": "Add a test that calls BootScene.walkTo with a mocked scene and a target, and asserts startBoyWalk was called with the same scene, target and onArrive arguments.",
+          "code": "expect(startBoyWalk).toHaveBeenCalledWith(scene, target, onArrive)",
+          "command": "npx vitest run tests/bootSceneWalkToStartBoyWalk.test.ts",
+          "expected": "Test passes: BootScene.walkTo forwards its arguments to startBoyWalk unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8EQ9C80JV954GVRMN7VM2DN",
+      "kind": "unit",
+      "title": "Verify: walk and mover tests call only the kept API",
+      "body": "This Verify proves ACT-SG18-2 with unit tests under game/frontend/tests, rewriting the mover tests to the kept API.\n\n## Acceptance criteria\n- boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts call only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts, or assert only that deleted names are absent\n- Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts\n\n\n## Scope\n- In scope: game/frontend/tests/boyWalkSingleMover.test.ts\n- In scope: game/frontend/tests/boyWalkNoLegacyImports.test.ts\n- In scope: game/frontend/tests/boyWalk*.test.ts\n- Preserve: WALK_SPEED = 60 and ARRIVAL_PX = 4 assertions\n\n\n## Technical constraints\n- Unit tests only; mock the Phaser scene\n\n\n## Dependencies\n- ACT-SG18-2\n\n\n## Definition of done\n- Rewritten mover and walk tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Rewritten single-mover, no-legacy-import, walk and arrival tests pass using only startBoyWalk and cancelBoyWalk.",
+      "description": "This Verify proves ACT-SG18-2 with unit tests under game/frontend/tests, rewriting the mover tests to the kept API.",
+      "acceptance_criteria": [
+        "boyWalkSingleMover.test.ts and boyWalkNoLegacyImports.test.ts call only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts, or assert only that deleted names are absent",
+        "Every walk and arrival test calls only startBoyWalk, cancelBoyWalk or helpers that exist in boyWalk.ts"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/tests/boyWalkSingleMover.test.ts",
+          "game/frontend/tests/boyWalkNoLegacyImports.test.ts",
+          "game/frontend/tests/boyWalk*.test.ts"
+        ],
+        "out_of_scope": [],
+        "preserve": [
+          "WALK_SPEED = 60 and ARRIVAL_PX = 4 assertions"
+        ]
+      },
+      "technical_constraints": [
+        "Unit tests only; mock the Phaser scene"
+      ],
+      "dependencies": [
+        "ACT-SG18-2"
+      ],
+      "definition_of_done": [
+        "Rewritten mover and walk tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-510.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8EQ9C80MJWNXBGGNEHQ6NN3",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8EQ9C80MJWNXBGGNEHQ6NN3",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-510.md"
+      ],
+      "depends_on": [
+        "01M8EQ9C80MJWNXBGGNEHQ6NN3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-510.md",
+      "artifact_id": "UNIT-510",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkSingleMover.test.ts",
+          "symbol": "mod tests::single_mover",
+          "lines": "L1-L80",
+          "action": "Rewrite the test so it imports only startBoyWalk and cancelBoyWalk from ../src/phaser/boyWalk and asserts that a second startBoyWalk replaces the pending target and that the earlier onArrive is never called.",
+          "code": "import { startBoyWalk, cancelBoyWalk } from '../src/phaser/boyWalk';",
+          "command": "npx vitest run tests/boyWalkSingleMover.test.ts",
+          "expected": "Test passes: earlier onArrive never called after retarget."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkNoLegacyImports.test.ts",
+          "symbol": "mod tests::no_legacy_imports",
+          "lines": "L1-L40",
+          "action": "Rewrite the test to assert only that the deleted names boyWalkController and createBoyWalkController are absent from the product source, and remove any import of a removed helper.",
+          "code": "expect(fs.existsSync('src/phaser/boyWalkController.ts')).toBe(false);",
+          "command": "npx vitest run tests/boyWalkNoLegacyImports.test.ts",
+          "expected": "Test passes: deleted names are absent."
+        }
+      ]
+    },
+    {
+      "id": "01M8EQ9C80TCWQ3122Y745SRQH",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.8 startBoyWalk is the only object-click mover",
+      "body": "Devion collects test results from the Verify units. No agent runs this ticket.\n\n## Acceptance criteria\n- The input.ts and BootScene unit tests pass\n- The rewritten single-mover, no-legacy-import and walk tests pass\n\n\n## Dependencies\n- VER-SG18-1\n- VER-SG18-2\n\n\n## Definition of done\n- Verify results are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the test results of the input, BootScene and boyWalk mover unit tests.",
+      "description": "Devion collects test results from the Verify units. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "The input.ts and BootScene unit tests pass",
+        "The rewritten single-mover, no-legacy-import and walk tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [
+        "VER-SG18-1",
+        "VER-SG18-2"
+      ],
+      "definition_of_done": [
+        "Verify results are attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-153.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8EQ9C80FVTW4ZR0DY1VJQ6M",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8EQ9C80FVTW4ZR0DY1VJQ6M",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-153.md"
+      ],
+      "depends_on": [
+        "01M8EQ9C80FVTW4ZR0DY1VJQ6M",
+        "01M8EQ9C80JV954GVRMN7VM2DN"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-153.md",
+      "artifact_id": "EVD-153"
+    }
+  ],
+  "created_at": "2026-11-27T14:41:56.586262+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
