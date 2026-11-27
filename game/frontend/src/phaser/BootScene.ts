@@ -78,8 +78,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.boy.facing = value;
   }
 
-  // Object walk entry: startBoyWalk moves the boy to walkTargetX(object). Arrival runs the action once (in completeWalk), then interact, then idle.
-  // The input layer passes its own onArrive; without one, arrival goes to arriveAt for this object.
+  // Object walk entry: startBoyWalk moves the boy to walkTargetX(object). Arrival runs the action once (in completeWalk), then interact, then idle. Without an onArrive, arrival goes to arriveAt.
   walkTo(object: SceneObject, onArrive?: () => void): void {
     startBoyWalk(this, object, onArrive ?? (() => this.arriveAt(object)));
   }
@@ -173,8 +172,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     return findBoySprite(this.characters?.sprites ?? [], scene.characters ?? [], this.boySheetBuilt, BOY_SHEET_TEXTURE);
   }
 
-  // A walk's arrival: runs the object's first action unless completeWalk already ran it, then plays interact (idle follows it).
-  // A stale arrival does nothing.
+  // A walk's arrival: runs the object's first action unless completeWalk already ran it, then plays interact (idle follows it). A stale arrival does nothing.
   private arriveAt(target: SceneObject): void {
     const id = target.spec.id;
     const pending = getPendingWalk(this);
