@@ -29,6 +29,9 @@ export class BootScene extends Phaser.Scene {
   // Walk state for the boy: the clicked object id waiting for arrival, and the walk controller.
   private pendingTargetId: string | null = null;
   private pendingTargetBounds: ObjectBounds | null = null;
+  private pendingTargetX = 0;
+  // Each click-to-walk takes a new token; a tween from an earlier walk that completes later does nothing.
+  private walkToken = 0;
   private walking = false;
   private boyX = 0;
   private readonly boyWalk = createBoyWalkController();
@@ -41,10 +44,24 @@ export class BootScene extends Phaser.Scene {
     },
     setTarget: (x) => {
       // A replaced target overwrites pendingTargetId through select, so the abandoned id never reports.
+      this.pendingTargetX = x;
       this.boyWalk.setTarget(this.pendingTargetId ?? '', x);
     },
     start: () => {
       this.walking = true;
+      const token = ++this.walkToken;
+      // The tween walks the boy to the target; its completion runs the same guarded arrival as update().
+      const id = this.pendingTargetId;
+      const characters = this.characters;
+      if (id !== null && characters && typeof characters.walkTo === 'function') {
+        try {
+          characters.walkTo(this.pendingTargetX, () => {
+            if (token === this.walkToken) this.onBoyArrive(id);
+          });
+        } catch {
+          // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
+        }
+      }
     },
   };
 
@@ -182,7 +199,9 @@ export class BootScene extends Phaser.Scene {
 
   // Arrival: the object's action runs first, then interact, and idle waits for interact to finish.
   private onBoyArrive(id: string): void {
+    // Runs once per walk: a stale or repeated arrival for an id that is no longer pending does nothing.
     if (this.pendingTargetId !== id) return;
+    this.walking = false;
     const bounds = this.pendingTargetBounds;
     this.pendingTargetId = null;
     this.pendingTargetBounds = null;

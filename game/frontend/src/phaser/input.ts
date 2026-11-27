@@ -1,4 +1,5 @@
 import { moveFocus } from '@game/engine/buildScene';
+import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { useGameStore } from '../store/gameStore';
 import { phaserToReact, type ObjectBounds } from './events';
@@ -90,7 +91,7 @@ export function createInputLayer(
       if (!active) return;
       // Walk to the object's x and start walking; objectClick is emitted on arrival (SG-3.3).
       walk?.select?.(o.spec.id, boundsOf(o, camera));
-      walk?.setTarget(o.spec.position.x);
+      walk?.setTarget(walkTargetX(o.spec));
       walk?.start();
     });
     o.onHoverChange((e) => {
