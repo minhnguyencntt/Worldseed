@@ -140,6 +140,8 @@ function startSceneWalk(scene: BoyWalkScene): void {
       x,
       () => {
         performed = seq === scene.session.seq && scene.arrive(id);
+        // Arrival consumes the pending target, but only for the newest walk: a stale walk must not clear a later target.
+        if (seq === scene.session.seq) clearPendingWalk(scene);
       },
       deps,
     );
