@@ -42,7 +42,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
         if (sprite) sprite.x = value;
       },
       facing: 'right' as WalkFacing,
-      walkTo: (toX: number, onArrive: () => void) => scene.characters?.walkTo(toX, onArrive),
+      // No character-layer walk: boy.x moves only in advanceBoyWalk, and arrival runs from there.
+      walkTo: (_toX: number, _onArrive: () => void): void => {},
     };
   })();
   readonly session: BoyWalkSession = createBoyWalkSession();

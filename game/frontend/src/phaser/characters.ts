@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AnimationDef, AssetManifest } from '@game/assets/manifest';
-import { resolveCharacterAnimation, resolveFacing } from '@game/engine/characterAnimation';
-import type { CharacterAnimationName, Facing } from '@game/engine/characterAnimation';
+import { resolveCharacterAnimation } from '@game/engine/characterAnimation';
+import type { CharacterAnimationName } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
@@ -17,7 +17,6 @@ export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
   play(target: string, name: BoyAnimation, onComplete?: () => void): void;
   interactThenIdle(): void;
-  walkTo(toX: number, onArrive: () => void): void;
   dispose(): void;
 }
 
@@ -33,8 +32,6 @@ export function createCharacters(
   const map = new Map<string, { sprite: Phaser.GameObjects.Sprite; spec: CharacterSpec }>();
   const createdAnims: string[] = [];
   const boySheet = bindBoySheetAnimations(scene, manifest, createdAnims);
-  // Facing is held by the character layer so a later walk keeps it when x does not change.
-  let previousFacing: Facing = 'right';
 
   // Registers the manifest animation as a Phaser animation once, keyed `${asset}:${animation}`.
   const ensureAnim = (assetId: string, animation: string): string | null => {
@@ -118,16 +115,6 @@ export function createCharacters(
     }
   };
 
-  // Plays the walk clip for the direction of travel. Does not write boy.x; boyWalk.ts steps that.
-  const walkTo = (toX: number, _onArrive: () => void): void => {
-    const boyEntry = map.get('boy');
-    if (!boyEntry) return;
-    const boy = boyEntry.sprite;
-    const facing = resolveFacing(boy.x, toX, previousFacing);
-    previousFacing = facing;
-    playCharacterAnimation('boy', facing === 'left' ? 'walk-left' : 'walk-right');
-  };
-
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.
   const interactAnimationKey = (): string => {
     const entry = map.get('boy');
@@ -144,7 +131,6 @@ export function createCharacters(
   const characters: Characters = {
     sprites,
     play: playCharacterAnimation,
-    walkTo,
     // Interact starts immediately. Idle is requested only from that clip's complete event.
     interactThenIdle(): void {
       setInteractHold(true);
