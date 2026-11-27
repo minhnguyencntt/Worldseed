@@ -1,0 +1,287 @@
+{
+  "intent_id": "01M8DCD2E13N4RC3QP9MXSRSYB",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8DCEJ4F5NT1P168H74Z5WHH",
+      "kind": "intent",
+      "title": "SG-3.10 · Run performObjectAction once on arrival before interact starts",
+      "body": "The boy walk arrival callback in boyWalk.ts must dispatch the clicked object's action once on arrival, before interact starts. This is the only work for SG-3.10 in this cycle. It also restores the pending-target clear on the arrival path so the regression test passes again.\n\n## Acceptance criteria\n- The arrival callback in boyWalk.ts calls performObjectAction exactly once per completed walk\n- The arrival callback calls performObjectAction before it sets the animation to 'interact'\n- A unit test with a mocked performObjectAction shows zero calls before the mover reaches the target x and exactly one call after\n- tests/boyWalkPendingTarget.test.ts 'pending_target_set_then_cleared_on_arrival' passes again\n\n\n## Technical constraints\n- Unit tests only\n- Known pre-existing failures: none named in this cycle\n\n\n## Definition of done\n- performObjectAction runs exactly once per completed boy walk, on arrival\n- performObjectAction runs before the animation is set to 'interact'\n- Unit test with a mocked performObjectAction asserts zero calls before arrival and one call after\n- tests/boyWalkPendingTarget.test.ts 'pending_target_set_then_cleared_on_arrival' passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Run performObjectAction exactly once per completed boy walk, before the animation switches to interact.",
+      "description": "The boy walk arrival callback in boyWalk.ts must dispatch the clicked object's action once on arrival, before interact starts. This is the only work for SG-3.10 in this cycle. It also restores the pending-target clear on the arrival path so the regression test passes again.",
+      "acceptance_criteria": [
+        "The arrival callback in boyWalk.ts calls performObjectAction exactly once per completed walk",
+        "The arrival callback calls performObjectAction before it sets the animation to 'interact'",
+        "A unit test with a mocked performObjectAction shows zero calls before the mover reaches the target x and exactly one call after",
+        "tests/boyWalkPendingTarget.test.ts 'pending_target_set_then_cleared_on_arrival' passes again"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Known pre-existing failures: none named in this cycle"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "performObjectAction runs exactly once per completed boy walk, on arrival",
+        "performObjectAction runs before the animation is set to 'interact'",
+        "Unit test with a mocked performObjectAction asserts zero calls before arrival and one call after",
+        "tests/boyWalkPendingTarget.test.ts 'pending_target_set_then_cleared_on_arrival' passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-126.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8DC58NFMRJ727RFA3RDPHQ4",
+        "artifact:.ai-dlc/intent/INT-126.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-126.md",
+      "artifact_id": "INT-126"
+    },
+    {
+      "id": "01M8DCEJ4FKEAENHWK6ASSM49A",
+      "kind": "requirement",
+      "title": "Arrival runs performObjectAction once and clears the pending target",
+      "body": "Today the arrival callback in boyWalk.ts only deletes the walk record and leaves the pending target set, so the action does not run on arrival. The arrival path must call performObjectAction once with the clicked object id, clear the pending target, and then set the animation to interact.\n\n## Acceptance criteria\n- Given a walk to a target x, when the mover reaches it, then performObjectAction is called once with the clicked object id\n- Given the walk has not reached the target x, when the mover updates, then performObjectAction is not called\n- Given the arrival callback runs, when it finishes, then the pending target is cleared and the animation is 'interact'\n- A second arrival callback for the same walk does not call performObjectAction again\n\n\n## Technical constraints\n- performObjectAction is imported from game/frontend/src/runtime/objectActions.ts\n- Walk target and WALK_SPEED = 60 px per second are unchanged\n\n\n## Definition of done\n- On arrival, performObjectAction is called once with the clicked object id\n- Before arrival, performObjectAction is not called on mover updates\n- After the arrival callback, the pending target is cleared and the animation is 'interact'\n- A second arrival callback for the same walk does not call performObjectAction again\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "On arrival the boy's clicked object action runs once, then the pending target is cleared, then interact plays.",
+      "description": "Today the arrival callback in boyWalk.ts only deletes the walk record and leaves the pending target set, so the action does not run on arrival. The arrival path must call performObjectAction once with the clicked object id, clear the pending target, and then set the animation to interact.",
+      "acceptance_criteria": [
+        "Given a walk to a target x, when the mover reaches it, then performObjectAction is called once with the clicked object id",
+        "Given the walk has not reached the target x, when the mover updates, then performObjectAction is not called",
+        "Given the arrival callback runs, when it finishes, then the pending target is cleared and the animation is 'interact'",
+        "A second arrival callback for the same walk does not call performObjectAction again"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "performObjectAction is imported from game/frontend/src/runtime/objectActions.ts",
+        "Walk target and WALK_SPEED = 60 px per second are unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "On arrival, performObjectAction is called once with the clicked object id",
+        "Before arrival, performObjectAction is not called on mover updates",
+        "After the arrival callback, the pending target is cleared and the animation is 'interact'",
+        "A second arrival callback for the same walk does not call performObjectAction again",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-214.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8DCEJ4F5NT1P168H74Z5WHH",
+      "matched_feature_id": "01M8CBPP0P0A5CTBSSNE853N58",
+      "links": [
+        "parent:01M8DCEJ4F5NT1P168H74Z5WHH",
+        "trace:01M8CBPP0P0A5CTBSSNE853N58",
+        "artifact:.ai-dlc/requirements/REQ-214.md"
+      ],
+      "depends_on": [
+        "01M8DCEJ4F5NT1P168H74Z5WHH"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-214.md",
+      "artifact_id": "REQ-214"
+    },
+    {
+      "id": "01M8DCEJ4F4RB7ECE508W9VK1J",
+      "kind": "unit",
+      "title": "Act: Run performObjectAction once in the boy walk arrival callback",
+      "body": "Requirement req-1 needs the arrival callback to run the action before interact, which it does not do yet, and the pending target is left set. Change only the arrival handler in boyWalk.ts and the walk record field it reads.\n\n## Acceptance criteria\n- The arrival handler calls performObjectAction(objectId) once, before the animation is set to 'interact'\n- The arrival handler returns without dispatch when the walk record is already gone\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- The arrival handler in boyWalk.ts matches the steps\n- No other file changes except boyWalk.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Change the arrival callback in boyWalk.ts to dispatch the object action once, clear the pending target and then set interact.",
+      "description": "Requirement req-1 needs the arrival callback to run the action before interact, which it does not do yet, and the pending target is left set. Change only the arrival handler in boyWalk.ts and the walk record field it reads.",
+      "acceptance_criteria": [
+        "The arrival handler calls performObjectAction(objectId) once, before the animation is set to 'interact'",
+        "The arrival handler returns without dispatch when the walk record is already gone"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The arrival handler in boyWalk.ts matches the steps",
+        "No other file changes except boyWalk.ts",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-431.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8DCEJ4FKEAENHWK6ASSM49A",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8DCEJ4FKEAENHWK6ASSM49A",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-431.md"
+      ],
+      "depends_on": [
+        "01M8DCEJ4FKEAENHWK6ASSM49A"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-431.md",
+      "artifact_id": "UNIT-431",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "new",
+          "action": "Add an objectId field to the walk record, set from the clicked object id when startBoyWalk creates the record.",
+          "code": "before: { targetX, pendingTarget } -> after: { targetX, objectId, pendingTarget }",
+          "expected": "The walk record holds the clicked object id for the arrival callback to read."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk arrival handler",
+          "lines": "L85-L87",
+          "action": "Replace the body so it guards on the walk record, deletes the walk record, calls performObjectAction once with the record's objectId, clears the pending target, and then sets the animation to 'interact'. Import performObjectAction from runtime/objectActions.ts.",
+          "code": "before: onArrive: () => { deleteWalkRecord(); } -> after: onArrive: () => { if (!walk) return; const id = walk.objectId; deleteWalkRecord(); performObjectAction(id); clearPendingTarget(); setAnimation('interact'); }",
+          "expected": "On arrival performObjectAction runs once with the object id, the pending target is cleared, and interact plays."
+        }
+      ]
+    },
+    {
+      "id": "01M8DCEJ4FCNW73GNXV0S6DVWF",
+      "kind": "unit",
+      "title": "Verify: performObjectAction runs once on arrival before interact",
+      "body": "Write the unit test TDD-style from req-1 and the act-1 arrival behaviour, with performObjectAction mocked and a fake clock. Also run the existing pending-target regression test without weakening its assertions.\n\n## Acceptance criteria\n- Given a walk to a target x, when it has not arrived, then the mocked performObjectAction has zero calls\n- Given the mover reaches the target x, when the arrival callback runs, then the mocked performObjectAction has exactly one call with the object id\n- The mocked performObjectAction is called before the animation is set to 'interact'\n\n\n## Definition of done\n- tests/boyWalkArrivalAction.test.ts passes\n- tests/boyWalkPendingTarget.test.ts passes unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that the arrival callback dispatches the action once, after the target x is reached and before interact.",
+      "description": "Write the unit test TDD-style from req-1 and the act-1 arrival behaviour, with performObjectAction mocked and a fake clock. Also run the existing pending-target regression test without weakening its assertions.",
+      "acceptance_criteria": [
+        "Given a walk to a target x, when it has not arrived, then the mocked performObjectAction has zero calls",
+        "Given the mover reaches the target x, when the arrival callback runs, then the mocked performObjectAction has exactly one call with the object id",
+        "The mocked performObjectAction is called before the animation is set to 'interact'"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkArrivalAction.test.ts passes",
+        "tests/boyWalkPendingTarget.test.ts passes unchanged",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-432.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DCEJ4F4RB7ECE508W9VK1J",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8DCEJ4F4RB7ECE508W9VK1J",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-432.md"
+      ],
+      "depends_on": [
+        "01M8DCEJ4F4RB7ECE508W9VK1J"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-432.md",
+      "artifact_id": "UNIT-432",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkArrivalAction.test.ts",
+          "symbol": "new: boyWalkArrivalAction",
+          "lines": "new",
+          "action": "Create a vitest file. Mock runtime/objectActions performObjectAction with vi.fn. Start a walk from x 0 to target x 60 at WALK_SPEED 60 px per second, with a fake clock. Advance the clock to 0.5 s and assert zero calls. Advance to 1 s and assert the call count is 1 with the object id. Record the order of the animation set and assert performObjectAction runs before 'interact'.",
+          "code": "vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() })); it('runs the action once on arrival before interact', () => { ... });",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkArrivalAction.test.ts",
+          "expected": "The test passes: zero calls before arrival, one call after arrival, and the call comes before interact."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkPendingTarget.test.ts",
+          "symbol": "pending_target_set_then_cleared_on_arrival",
+          "lines": "new",
+          "action": "Run the existing test unchanged. Its assertions must stay as they are; it must pass against the arrival handler changed in act-1.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkPendingTarget.test.ts",
+          "expected": "The test passes, and the pending target is cleared on the arrival path."
+        }
+      ]
+    },
+    {
+      "id": "01M8DCEJ4FV2AK5T5W4BCB3DV6",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.10 arrival action unit tests",
+      "body": "Devion collects the results of verify-1 for the SG-3.10 done-when criteria. No agent runs this ticket.\n\n## Acceptance criteria\n- The results of tests/boyWalkArrivalAction.test.ts are attached\n- The results of tests/boyWalkPendingTarget.test.ts are attached\n\n\n## Definition of done\n- Both Verify test results are recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify results for the arrival action and the pending-target regression.",
+      "description": "Devion collects the results of verify-1 for the SG-3.10 done-when criteria. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "The results of tests/boyWalkArrivalAction.test.ts are attached",
+        "The results of tests/boyWalkPendingTarget.test.ts are attached"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both Verify test results are recorded",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-127.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8DCEJ4FCNW73GNXV0S6DVWF",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8DCEJ4FCNW73GNXV0S6DVWF",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-127.md"
+      ],
+      "depends_on": [
+        "01M8DCEJ4FCNW73GNXV0S6DVWF"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-127.md",
+      "artifact_id": "EVD-127"
+    }
+  ],
+  "created_at": "2026-11-27T02:13:17.662880+00:00",
+  "summary": "AI · 1 NEW · 4 UPDATE · 0 UNCHANGED · 5/5 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
