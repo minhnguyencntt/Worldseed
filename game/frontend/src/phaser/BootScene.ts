@@ -14,7 +14,14 @@ import { createCharacters, type Characters } from './characters';
 import { performObjectAction } from '../runtime/objectActions';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import { createBoyWalkController } from './boyWalkController';
-import { startBoyWalk } from './boyWalk';
+import {
+  createBoyWalkDriver,
+  findBoySprite,
+  playArrivalInteract,
+  withBoySpritePlayHeld,
+  type BoyWalkDeps,
+  type BoyWalkDriver,
+} from './boyWalk';
 
 export { FALLBACK_KEY };
 export { TRANSITION_FADE_MS };
@@ -31,11 +38,16 @@ export class BootScene extends Phaser.Scene {
   private pendingTargetId: string | null = null;
   private pendingTargetBounds: ObjectBounds | null = null;
   private pendingTargetX = 0;
-  // Each click-to-walk takes a new token; a tween from an earlier walk that completes later does nothing.
-  private walkToken = 0;
   private walking = false;
-  private boyX = 0;
+  // The boy's x lives on this deps object, which the walk driver also reads.
+  private readonly boy: BoyWalkDeps = {
+    x: 0,
+    facing: 'right',
+    walkTo: (toX, onArrive) => this.characters?.walkTo(toX, onArrive),
+  };
   private readonly boyWalk = createBoyWalkController();
+  // Each click-to-walk takes a new token inside the driver; a tween from an earlier walk that completes later does nothing.
+  private readonly boyWalkDriver: BoyWalkDriver = createBoyWalkDriver(this.boy);
   private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
   private readonly walkDriver: WalkDriver = {
@@ -50,19 +62,11 @@ export class BootScene extends Phaser.Scene {
     },
     start: () => {
       this.walking = true;
-      const token = ++this.walkToken;
       // The tween walks the boy to the target; its completion runs the same guarded arrival as update().
       const id = this.pendingTargetId;
-      const characters = this.characters;
-      if (id !== null && characters && typeof characters.walkTo === 'function') {
+      if (id !== null && this.characters && typeof this.characters.walkTo === 'function') {
         try {
-          startBoyWalk(
-            { x: this.boyX, facing: 'right', walkTo: (toX, onArrive) => characters.walkTo(toX, onArrive) },
-            this.pendingTargetX,
-            () => {
-              if (token === this.walkToken) this.onBoyArrive(id);
-            },
-          );
+          this.boyWalkDriver.start(this.pendingTargetX, () => this.onBoyArrive(id));
         } catch {
           // The tween could not start (a scene without tween support): update() still reports arrival from the walk controller.
         }
@@ -91,7 +95,7 @@ export class BootScene extends Phaser.Scene {
     this.unsubscribe = useGameStore.subscribe(() => this.onStateChange());
     const resolve = (id: string): string => this.resolveKey(id);
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
-    this.boyX = scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0;
+    this.boy.x = scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0;
     this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver);
     this.characters = this.spawnCharacters(resolve);
     this.startBoyIdleAfterPreload();
@@ -106,6 +110,7 @@ export class BootScene extends Phaser.Scene {
       }
       this.boySheetBuilt = null;
       this.tweens.killAll();
+      this.boyWalkDriver.cancel();
       this.walking = false;
       this.pendingTargetId = null;
       this.pendingTargetBounds = null;
@@ -129,8 +134,8 @@ export class BootScene extends Phaser.Scene {
   // Phaser calls update every frame; advances the boy's walk and runs the arrival handler once.
   update(_time: number, deltaMs: number): void {
     if (!this.walking) return;
-    const { x, arrivedId } = this.boyWalk.update(this.boyX, deltaMs);
-    this.boyX = x;
+    const { x, arrivedId } = this.boyWalk.update(this.boy.x, deltaMs);
+    this.boy.x = x;
     if (arrivedId === null) return;
     this.walking = false;
     this.onBoyArrive(arrivedId);
@@ -138,30 +143,11 @@ export class BootScene extends Phaser.Scene {
 
   // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.
   private spawnCharacters(resolve: (id: string) => string): Characters {
-    this.boySheetBuilt = null;
-    const factory = this.add;
-    const original = factory?.sprite;
-    if (!factory || typeof original !== 'function') {
-      return createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer!);
-    }
-    const bound = original.bind(factory);
-    const restore: Array<{ sprite: Phaser.GameObjects.Sprite; play: Phaser.GameObjects.Sprite['play'] }> = [];
-    factory.sprite = (x: number, y: number, key: string | Phaser.Textures.Texture, frame?: string | number) => {
-      const sprite = bound(x, y, key, frame);
-      const textureKey = typeof key === 'string' ? key : key.key;
-      if (textureKey !== BOY_SHEET_TEXTURE || typeof sprite?.play !== 'function') return sprite;
-      const play = sprite.play.bind(sprite);
-      sprite.play = (() => sprite) as Phaser.GameObjects.Sprite['play'];
-      restore.push({ sprite, play });
-      this.boySheetBuilt = sprite;
-      return sprite;
-    };
-    try {
-      return createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer!);
-    } finally {
-      factory.sprite = original;
-      for (let i = 0; i < restore.length; i++) restore[i].sprite.play = restore[i].play;
-    }
+    const { built, boySprite } = withBoySpritePlayHeld(this, BOY_SHEET_TEXTURE, () =>
+      createCharacters(this, scene.characters ?? [], manifest, resolve, this.inputLayer!),
+    );
+    this.boySheetBuilt = boySprite;
+    return built;
   }
 
   private startBoyIdleAfterPreload(): void {
@@ -185,21 +171,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private boySheetSprite(): Phaser.GameObjects.Sprite | undefined {
-    const sprites = this.characters?.sprites ?? [];
-    if (this.boySheetBuilt && sprites.includes(this.boySheetBuilt)) return this.boySheetBuilt;
-    for (let i = 0; i < sprites.length; i++) {
-      const boySprite = sprites[i];
-      if (boySprite?.texture?.key === BOY_SHEET_TEXTURE) return boySprite;
-    }
-    const specs = scene.characters ?? [];
-    for (let i = 0; i < specs.length && i < sprites.length; i++) {
-      if (specs[i]?.animations?.idle?.asset !== BOY_SHEET_TEXTURE) continue;
-      const boySprite = sprites[i];
-      const textureKey = boySprite?.texture?.key;
-      if (textureKey != null && textureKey !== BOY_SHEET_TEXTURE) continue;
-      return boySprite;
-    }
-    return undefined;
+    return findBoySprite(this.characters?.sprites ?? [], scene.characters ?? [], this.boySheetBuilt, BOY_SHEET_TEXTURE);
   }
 
   // Arrival: the object's action runs once, objectClick is emitted, then interact plays and idle waits for interact to finish.
@@ -214,13 +186,7 @@ export class BootScene extends Phaser.Scene {
     const actionId = object?.actions[0]?.id ?? 'inspect';
     performObjectAction(id, actionId);
     if (bounds) phaserToReact.emit('objectClick', { id, bounds });
-    const characters = this.characters;
-    // Arrival used to live in create(); it is onBoyArrive. Doubles that only expose play keep the previous callback.
-    if (characters && typeof characters.interactThenIdle === 'function') {
-      characters.interactThenIdle();
-    } else {
-      characters?.play('boy', 'interact', () => characters.play('boy', 'idle'));
-    }
+    playArrivalInteract(this.characters);
   }
 
   onStateChange(): void {
