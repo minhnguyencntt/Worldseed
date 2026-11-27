@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AnimationDef, AssetManifest } from '@game/assets/manifest';
-import { resolveCharacterAnimation } from '@game/engine/characterAnimation';
-import type { CharacterAnimationName } from '@game/engine/characterAnimation';
+import { resolveCharacterAnimation, resolveFacing } from '@game/engine/characterAnimation';
+import type { CharacterAnimationName, Facing } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
@@ -31,6 +31,8 @@ export function createCharacters(
   const map = new Map<string, { sprite: Phaser.GameObjects.Sprite; spec: CharacterSpec }>();
   const createdAnims: string[] = [];
   const boySheet = bindBoySheetAnimations(scene, manifest, createdAnims);
+  // Facing is held by the character layer so a later walk keeps it when x does not change.
+  let previousFacing: Facing = 'right';
 
   // Registers the manifest animation as a Phaser animation once, keyed `${asset}:${animation}`.
   const ensureAnim = (assetId: string, animation: string): string | null => {
@@ -112,14 +114,23 @@ export function createCharacters(
     }
   };
 
-  // Tweens the boy sprite from his current x to toX at 60 px per second. The arrival callback is wired in a later step.
+  // Tweens the boy sprite from his current x to toX at 60 px per second.
+  // Facing and the walk clip are set before the tween; arrival runs only from onComplete.
   const walkTo = (toX: number, onArrive: () => void): void => {
     const boyEntry = map.get('boy');
     if (!boyEntry) return;
     const boy = boyEntry.sprite;
     const fromX = boy.x;
     const durationMs = (Math.abs(toX - fromX) / 60) * 1000;
-    scene.tweens.add({ targets: boy, x: toX, duration: durationMs, onComplete: () => {} });
+    const facing = resolveFacing(fromX, toX, previousFacing);
+    previousFacing = facing;
+    playCharacterAnimation('boy', facing === 'left' ? 'walk-left' : 'walk-right');
+    scene.tweens.add({
+      targets: boy,
+      x: toX,
+      duration: durationMs,
+      onComplete: () => onArrive(),
+    });
   };
 
   for (const spec of specs) sprites.push(createCharacter(spec));
