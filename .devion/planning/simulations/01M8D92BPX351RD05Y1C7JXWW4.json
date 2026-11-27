@@ -1,0 +1,452 @@
+{
+  "intent_id": "01M8D92BPX351RD05Y1C7JXWW4",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8D93SYEH2P4Q93TZ4PCET4N",
+      "kind": "intent",
+      "title": "SG-3.7 · Move boy walk wiring out of BootScene into boyWalk.ts",
+      "body": "BootScene.ts still builds the walk driver and WalkThenActDeps and handles walkSeq. The last check also found boyWalk.ts over 200 lines, which fails the repository size check. This cycle moves the wiring into boyWalk.ts and splits that module so each file stays under the limit.\n\n## Acceptance criteria\n- BootScene.ts is under 200 lines and tests/sourceSize.test.ts 'no source file exceeds 200 lines' passes\n- The walkDriver start body, WalkThenActDeps construction and walkSeq handling live in phaser/boyWalk.ts, and BootScene calls into that module\n- BootScene.ts imports the boy walk entry point from phaser/boyWalk.ts and does not define the walk logic itself\n- Existing bootScene, boyWalk and phaserArrivalEmit unit tests pass with their assertions unchanged\n\n\n## Definition of done\n- tests/sourceSize.test.ts passes with no source file over 200 lines\n- The walk driver start body, WalkThenActDeps construction and walkSeq handling are defined in phaser/boyWalk.ts\n- BootScene.ts imports the boy walk entry point from phaser/boyWalk.ts and contains no walk logic\n- bootScene, boyWalk and phaserArrivalEmit unit tests pass with their assertions unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Move the boy walk wiring out of BootScene and keep every phaser source file under 200 lines.",
+      "description": "BootScene.ts still builds the walk driver and WalkThenActDeps and handles walkSeq. The last check also found boyWalk.ts over 200 lines, which fails the repository size check. This cycle moves the wiring into boyWalk.ts and splits that module so each file stays under the limit.",
+      "acceptance_criteria": [
+        "BootScene.ts is under 200 lines and tests/sourceSize.test.ts 'no source file exceeds 200 lines' passes",
+        "The walkDriver start body, WalkThenActDeps construction and walkSeq handling live in phaser/boyWalk.ts, and BootScene calls into that module",
+        "BootScene.ts imports the boy walk entry point from phaser/boyWalk.ts and does not define the walk logic itself",
+        "Existing bootScene, boyWalk and phaserArrivalEmit unit tests pass with their assertions unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/sourceSize.test.ts passes with no source file over 200 lines",
+        "The walk driver start body, WalkThenActDeps construction and walkSeq handling are defined in phaser/boyWalk.ts",
+        "BootScene.ts imports the boy walk entry point from phaser/boyWalk.ts and contains no walk logic",
+        "bootScene, boyWalk and phaserArrivalEmit unit tests pass with their assertions unchanged",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-119.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8D8V4160FADVBNZBS2HPKMK",
+        "artifact:.ai-dlc/intent/INT-119.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-119.md",
+      "artifact_id": "INT-119"
+    },
+    {
+      "id": "01M8D93SYERES5V8JZYNP81DEB",
+      "kind": "requirement",
+      "title": "BootScene hands the boy walk to boyWalk.ts",
+      "body": "BootScene currently owns the walk driver start body, the WalkThenActDeps construction and the walkSeq handling. Moving them behind one entry point in boyWalk.ts brings BootScene under 200 lines and keeps the walk logic in one module.\n\n## Acceptance criteria\n- BootScene.create() calls startBoyWalk imported from phaser/boyWalk.ts and builds no WalkThenActDeps\n- walkSeq handling and the walkDriver start body are defined in phaser/boyWalk.ts\n- BootScene.ts is under 200 lines\n- Existing bootScene, boyWalk and phaserArrivalEmit tests pass unchanged\n\n\n## Definition of done\n- BootScene.create() calls startBoyWalk imported from phaser/boyWalk.ts and constructs no WalkThenActDeps\n- walkSeq handling and the walkDriver start body are defined in phaser/boyWalk.ts\n- BootScene.ts is under 200 lines\n- bootScene, boyWalk and phaserArrivalEmit tests pass with unchanged assertions\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "BootScene calls one boy walk entry point and no longer builds the walk driver itself.",
+      "description": "BootScene currently owns the walk driver start body, the WalkThenActDeps construction and the walkSeq handling. Moving them behind one entry point in boyWalk.ts brings BootScene under 200 lines and keeps the walk logic in one module.",
+      "acceptance_criteria": [
+        "BootScene.create() calls startBoyWalk imported from phaser/boyWalk.ts and builds no WalkThenActDeps",
+        "walkSeq handling and the walkDriver start body are defined in phaser/boyWalk.ts",
+        "BootScene.ts is under 200 lines",
+        "Existing bootScene, boyWalk and phaserArrivalEmit tests pass unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene.create() calls startBoyWalk imported from phaser/boyWalk.ts and constructs no WalkThenActDeps",
+        "walkSeq handling and the walkDriver start body are defined in phaser/boyWalk.ts",
+        "BootScene.ts is under 200 lines",
+        "bootScene, boyWalk and phaserArrivalEmit tests pass with unchanged assertions",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-201.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D93SYEH2P4Q93TZ4PCET4N",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8D93SYEH2P4Q93TZ4PCET4N",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-201.md"
+      ],
+      "depends_on": [
+        "01M8D93SYEH2P4Q93TZ4PCET4N"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-201.md",
+      "artifact_id": "REQ-201"
+    },
+    {
+      "id": "01M8D93SYE0N7AK7S1CZH8G0CF",
+      "kind": "requirement",
+      "title": "boyWalk.ts is split so every source file is under 200 lines",
+      "body": "boyWalk.ts grew over 200 lines after the walk wiring moved in. Moving startSceneWalk, BoyWalkScene and the session helpers into phaser/boyWalkScene.ts keeps boyWalk.ts under the limit without changing behaviour.\n\n## Acceptance criteria\n- Every file under game/frontend/src is under 200 lines, so tests/sourceSize.test.ts passes\n- startSceneWalk, BoyWalkScene and the session helpers are exported from phaser/boyWalkScene.ts and no longer defined in phaser/boyWalk.ts\n- Imports in BootScene.ts and the tests resolve to the new module and existing assertions are unchanged\n\n\n## Definition of done\n- tests/sourceSize.test.ts passes with every file under game/frontend/src under 200 lines\n- startSceneWalk, BoyWalkScene and the session helpers are exported from phaser/boyWalkScene.ts and no longer defined in phaser/boyWalk.ts\n- Imports in BootScene.ts and the tests resolve to phaser/boyWalkScene.ts with existing assertions unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The scene-walk code moves out of boyWalk.ts into its own module so the size check passes.",
+      "description": "boyWalk.ts grew over 200 lines after the walk wiring moved in. Moving startSceneWalk, BoyWalkScene and the session helpers into phaser/boyWalkScene.ts keeps boyWalk.ts under the limit without changing behaviour.",
+      "acceptance_criteria": [
+        "Every file under game/frontend/src is under 200 lines, so tests/sourceSize.test.ts passes",
+        "startSceneWalk, BoyWalkScene and the session helpers are exported from phaser/boyWalkScene.ts and no longer defined in phaser/boyWalk.ts",
+        "Imports in BootScene.ts and the tests resolve to the new module and existing assertions are unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/sourceSize.test.ts passes with every file under game/frontend/src under 200 lines",
+        "startSceneWalk, BoyWalkScene and the session helpers are exported from phaser/boyWalkScene.ts and no longer defined in phaser/boyWalk.ts",
+        "Imports in BootScene.ts and the tests resolve to phaser/boyWalkScene.ts with existing assertions unchanged",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-202.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8D93SYEH2P4Q93TZ4PCET4N",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8D93SYEH2P4Q93TZ4PCET4N",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-202.md"
+      ],
+      "depends_on": [
+        "01M8D93SYEH2P4Q93TZ4PCET4N"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-202.md",
+      "artifact_id": "REQ-202"
+    },
+    {
+      "id": "01M8D93SYEQ3GGJBFH0N57VSAS",
+      "kind": "unit",
+      "title": "Act: BootScene calls startBoyWalk from boyWalk.ts",
+      "body": "Requirement req-wiring needs BootScene to stop building the walk driver itself. BootScene.create() still contains the walk wiring, so it fails the arrival-to-walk ownership rule. Move the body into boyWalk.ts and call it from create().\n\n## Acceptance criteria\n- BootScene.create() calls startBoyWalk(this, ...) imported from phaser/boyWalk.ts\n- WalkThenActDeps and the walkSeq handling are no longer in BootScene.ts\n\n\n## Technical constraints\n- Unit tests only\n- Keep the existing scene layout and do not change game rules in game/src\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- BootScene.ts imports startBoyWalk from ./boyWalk\n- boyWalk.ts exports startBoyWalk and holds the walkDriver start body, WalkThenActDeps construction and walkSeq handling\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace the inline walk wiring in BootScene with one call into boyWalk.ts.",
+      "description": "Requirement req-wiring needs BootScene to stop building the walk driver itself. BootScene.create() still contains the walk wiring, so it fails the arrival-to-walk ownership rule. Move the body into boyWalk.ts and call it from create().",
+      "acceptance_criteria": [
+        "BootScene.create() calls startBoyWalk(this, ...) imported from phaser/boyWalk.ts",
+        "WalkThenActDeps and the walkSeq handling are no longer in BootScene.ts"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Keep the existing scene layout and do not change game rules in game/src",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene.ts imports startBoyWalk from ./boyWalk",
+        "boyWalk.ts exports startBoyWalk and holds the walkDriver start body, WalkThenActDeps construction and walkSeq handling",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-405.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D93SYERES5V8JZYNP81DEB",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8D93SYERES5V8JZYNP81DEB",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-405.md"
+      ],
+      "depends_on": [
+        "01M8D93SYERES5V8JZYNP81DEB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-405.md",
+      "artifact_id": "UNIT-405",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "new: startBoyWalk",
+          "lines": "new",
+          "action": "Export startBoyWalk(scene, deps) that moves the walkDriver start body and the WalkThenActDeps construction out of BootScene, and handles walkSeq exactly as BootScene did before.",
+          "code": "export function startBoyWalk(scene: Phaser.Scene, deps: BoyWalkDeps): WalkDriver",
+          "expected": "boyWalk.ts exports startBoyWalk and it starts the walk driver with the same arguments as before"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create():44",
+          "lines": "L44-L72",
+          "action": "Remove the walkDriver start body, the WalkThenActDeps object literal and the walkSeq handling from create(), and import startBoyWalk from './boyWalk' to call it with this scene and the existing boy deps.",
+          "code": "before: inline walkDriver start + WalkThenActDeps literal + walkSeq -> after: const driver = startBoyWalk(this, boyWalkDeps)",
+          "expected": "create() contains one startBoyWalk call and no WalkThenActDeps construction"
+        }
+      ]
+    },
+    {
+      "id": "01M8D93SYEM7YM4SD7SEEKCZ1Z",
+      "kind": "unit",
+      "title": "Act: move scene-walk code from boyWalk.ts to boyWalkScene.ts",
+      "body": "Requirement req-split needs boyWalk.ts under 200 lines. The last check found it over the limit after the walk wiring moved in. Move the scene-walk code and session helpers into phaser/boyWalkScene.ts and update imports.\n\n## Acceptance criteria\n- phaser/boyWalkScene.ts exports startSceneWalk and BoyWalkScene\n- phaser/boyWalk.ts no longer defines them and is under 200 lines\n\n\n## Technical constraints\n- Unit tests only\n- Known pre-existing failures are ignored by this cycle\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- New file: `game/frontend/src/phaser/boyWalkScene.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- phaser/boyWalkScene.ts exists and holds startSceneWalk, BoyWalkScene and the session helpers\n- BootScene.ts and boyWalk.ts import from ./boyWalkScene where needed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Move startSceneWalk, BoyWalkScene and the session helpers into a new module.",
+      "description": "Requirement req-split needs boyWalk.ts under 200 lines. The last check found it over the limit after the walk wiring moved in. Move the scene-walk code and session helpers into phaser/boyWalkScene.ts and update imports.",
+      "acceptance_criteria": [
+        "phaser/boyWalkScene.ts exports startSceneWalk and BoyWalkScene",
+        "phaser/boyWalk.ts no longer defines them and is under 200 lines"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only",
+        "Known pre-existing failures are ignored by this cycle",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "New file: `game/frontend/src/phaser/boyWalkScene.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "phaser/boyWalkScene.ts exists and holds startSceneWalk, BoyWalkScene and the session helpers",
+        "BootScene.ts and boyWalk.ts import from ./boyWalkScene where needed",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-406.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8D93SYE0N7AK7S1CZH8G0CF",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8D93SYE0N7AK7S1CZH8G0CF",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-406.md"
+      ],
+      "depends_on": [
+        "01M8D93SYE0N7AK7S1CZH8G0CF"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-406.md",
+      "artifact_id": "UNIT-406",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "new: boyWalkScene",
+          "lines": "new",
+          "action": "Create the module and move into it startSceneWalk, BoyWalkScene and the session helpers from boyWalk.ts, exporting each. Keep withBoySpritePlayHeld and findBoySprite in boyWalk.ts.",
+          "code": "export { startSceneWalk, BoyWalkScene }",
+          "expected": "boyWalkScene.ts exports startSceneWalk and BoyWalkScene"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startSceneWalk, BoyWalkScene",
+          "lines": "L1-L400",
+          "action": "Delete the moved definitions and import startSceneWalk and BoyWalkScene from './boyWalkScene' where startBoyWalk uses them.",
+          "code": "before: local definitions -> after: import { startSceneWalk, BoyWalkScene } from './boyWalkScene'",
+          "expected": "boyWalk.ts is under 200 lines and still starts the walk through startSceneWalk"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene imports",
+          "lines": "L1-L18",
+          "action": "Update any import of startSceneWalk or BoyWalkScene to './boyWalkScene' so the names still resolve.",
+          "code": "before: import { startSceneWalk } from './boyWalk' -> after: import { startSceneWalk } from './boyWalkScene'",
+          "expected": "BootScene.ts imports resolve and BootScene.ts stays under 200 lines"
+        }
+      ]
+    },
+    {
+      "id": "01M8D93SYEN5MX4TQFFE595QH1",
+      "kind": "unit",
+      "title": "Verify: BootScene delegates the boy walk to boyWalk.ts",
+      "body": "Act act-wiring moves the walk wiring behind startBoyWalk. A unit test asserts the import and call, and the existing bootScene, boyWalk and phaserArrivalEmit tests run unchanged.\n\n## Acceptance criteria\n- A new unit test asserts BootScene.ts imports startBoyWalk from ./boyWalk and does not construct WalkThenActDeps\n- Existing bootScene, boyWalk and phaserArrivalEmit tests pass with assertions unchanged\n\n\n## Technical constraints\n- New file: `game/frontend/tests/bootSceneBoyWalk.test.ts`\n\n\n## Definition of done\n- tests/bootSceneBoyWalk.test.ts passes\n- bootScene, boyWalk and phaserArrivalEmit test files pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove BootScene calls startBoyWalk and keeps the existing assertions.",
+      "description": "Act act-wiring moves the walk wiring behind startBoyWalk. A unit test asserts the import and call, and the existing bootScene, boyWalk and phaserArrivalEmit tests run unchanged.",
+      "acceptance_criteria": [
+        "A new unit test asserts BootScene.ts imports startBoyWalk from ./boyWalk and does not construct WalkThenActDeps",
+        "Existing bootScene, boyWalk and phaserArrivalEmit tests pass with assertions unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/tests/bootSceneBoyWalk.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/bootSceneBoyWalk.test.ts passes",
+        "bootScene, boyWalk and phaserArrivalEmit test files pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-407.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D93SYEQ3GGJBFH0N57VSAS",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D93SYEQ3GGJBFH0N57VSAS",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-407.md"
+      ],
+      "depends_on": [
+        "01M8D93SYEQ3GGJBFH0N57VSAS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-407.md",
+      "artifact_id": "UNIT-407",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootSceneBoyWalk.test.ts",
+          "symbol": "new: tests bootSceneBoyWalk",
+          "lines": "new",
+          "action": "Read phaser/BootScene.ts as text with fs, and assert it contains an import of startBoyWalk from './boyWalk' and does not contain 'new WalkThenActDeps' or 'WalkThenActDeps = {'.",
+          "code": "expect(src).toMatch(/import \\{[^}]*startBoyWalk[^}]*\\} from '\\.\\/boyWalk'/); expect(src).not.toMatch(/WalkThenActDeps\\s*=\\s*\\{/);",
+          "command": "cd game/frontend && npx vitest run tests/bootSceneBoyWalk.test.ts tests/bootScene tests/boyWalk tests/phaserArrivalEmit",
+          "expected": "The new test and the existing bootScene, boyWalk and phaserArrivalEmit tests all pass with unchanged assertions"
+        }
+      ]
+    },
+    {
+      "id": "01M8D93SYE0EF90PVKQ83AN90Q",
+      "kind": "unit",
+      "title": "Verify: boyWalk.ts is under 200 lines and the size check passes",
+      "body": "Act act-split moves the scene-walk code out of boyWalk.ts. Unit tests assert the new module exports and run the repository size check, and the existing walk tests run unchanged.\n\n## Acceptance criteria\n- A unit test asserts phaser/boyWalkScene.ts exports startSceneWalk and BoyWalkScene and boyWalk.ts does not define them\n- tests/sourceSize.test.ts 'no source file exceeds 200 lines' passes\n\n\n## Technical constraints\n- New file: `game/frontend/tests/boyWalkScene.test.ts`\n\n\n## Definition of done\n- tests/boyWalkScene.test.ts passes\n- sourceSize test passes\n- existing boyWalk and phaserArrivalEmit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests prove the scene-walk code moved and the size guard passes.",
+      "description": "Act act-split moves the scene-walk code out of boyWalk.ts. Unit tests assert the new module exports and run the repository size check, and the existing walk tests run unchanged.",
+      "acceptance_criteria": [
+        "A unit test asserts phaser/boyWalkScene.ts exports startSceneWalk and BoyWalkScene and boyWalk.ts does not define them",
+        "tests/sourceSize.test.ts 'no source file exceeds 200 lines' passes"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/tests/boyWalkScene.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "tests/boyWalkScene.test.ts passes",
+        "sourceSize test passes",
+        "existing boyWalk and phaserArrivalEmit tests pass",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-408.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D93SYEM7YM4SD7SEEKCZ1Z",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8D93SYEM7YM4SD7SEEKCZ1Z",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-408.md"
+      ],
+      "depends_on": [
+        "01M8D93SYEM7YM4SD7SEEKCZ1Z"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-408.md",
+      "artifact_id": "UNIT-408",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkScene.test.ts",
+          "symbol": "new: tests boyWalkScene",
+          "lines": "new",
+          "action": "Import startSceneWalk and BoyWalkScene from phaser/boyWalkScene and assert both are functions or classes; read phaser/boyWalk.ts as text with fs and assert it does not contain 'export function startSceneWalk' or 'class BoyWalkScene'.",
+          "code": "import { startSceneWalk, BoyWalkScene } from '../src/phaser/boyWalkScene'; expect(typeof startSceneWalk).toBe('function'); expect(typeof BoyWalkScene).toBe('function');",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkScene.test.ts tests/sourceSize.test.ts tests/boyWalk tests/phaserArrivalEmit",
+          "expected": "The new test, the sourceSize test and the existing boyWalk and phaserArrivalEmit tests all pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8D93SYEFXZRK94V1JWEN7T8",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.7 boy walk wiring and size check",
+      "body": "Devion collects the results of the two Verify units. No agent runs this ticket.\n\n## Acceptance criteria\n- verify-wiring and verify-split results are recorded as passing\n- sourceSize result is recorded as passing\n\n\n## Definition of done\n- Both Verify unit results are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify results proving BootScene delegates to boyWalk.ts and every file is under 200 lines.",
+      "description": "Devion collects the results of the two Verify units. No agent runs this ticket.",
+      "acceptance_criteria": [
+        "verify-wiring and verify-split results are recorded as passing",
+        "sourceSize result is recorded as passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both Verify unit results are attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-120.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8D93SYEN5MX4TQFFE595QH1",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8D93SYEN5MX4TQFFE595QH1",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-120.md"
+      ],
+      "depends_on": [
+        "01M8D93SYEN5MX4TQFFE595QH1",
+        "01M8D93SYE0EF90PVKQ83AN90Q"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-120.md",
+      "artifact_id": "EVD-120"
+    }
+  ],
+  "created_at": "2026-11-27T01:14:59.504271+00:00",
+  "summary": "AI · 1 NEW · 7 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
