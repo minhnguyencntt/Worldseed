@@ -1,30 +1,19 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createBoyWalkController } from '../src/phaser/boyWalkController';
-import { ARRIVAL_PX } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, createBoyWalkController } from '../src/phaser/boyWalk';
 
-// The controller reports arrival through the `arrivedId` field of update()'s result
-// and takes deltaMs. This helper forwards a reported arrival to the onArrive mock so
-// the spec's "onArrive is called once with the target id" can be asserted directly.
-function makeDriver() {
-  const onArrive = vi.fn<(id: string) => void>();
-  const controller = createBoyWalkController();
-  const step = (x: number, deltaMs: number): number => {
-    const r = controller.update(x, deltaMs);
-    if (r.arrivedId !== null) onArrive(r.arrivedId);
-    return r.x;
-  };
-  return { controller, onArrive, step };
-}
-
+// The controller in boyWalk.ts reports arrival through the onArrive callback given at construction.
+// Each walk has one target, so the test names the target through a variable the callback reads.
 describe('boy walk arrival', () => {
   describe('arrival is reported once', () => {
     it('Given a target 3 px away, When updated twice, Then onArrive is called once with the target id and not again', () => {
-      const { controller, onArrive, step } = makeDriver();
-      controller.setTarget('chair', 3);
-      let x = step(0, 100);
+      const onArrive = vi.fn<(id: string) => void>();
+      let currentId = 'chair';
+      const controller = createBoyWalkController(0, () => onArrive(currentId));
+      controller.setTarget(3);
+      controller.update(100);
       expect(onArrive).toHaveBeenCalledTimes(1);
       expect(onArrive).toHaveBeenCalledWith('chair');
-      x = step(x, 100);
+      controller.update(100);
       expect(onArrive).toHaveBeenCalledTimes(1);
       expect(onArrive).not.toHaveBeenCalledWith('a');
     });
@@ -32,21 +21,25 @@ describe('boy walk arrival', () => {
 
   describe('no arrival while far away', () => {
     it('Given a target 10 px away, When updated for 50 ms, Then onArrive is not called', () => {
-      const { controller, onArrive, step } = makeDriver();
-      controller.setTarget('bed', 10);
-      step(0, 50);
+      const onArrive = vi.fn<(id: string) => void>();
+      const controller = createBoyWalkController(0, () => onArrive('bed'));
+      controller.setTarget(10);
+      controller.update(50);
       expect(onArrive).not.toHaveBeenCalled();
     });
   });
 
   describe('replaced targets never report', () => {
     it('Given target a at 100 px walked 30 px, When target b at 32 is set and updated, Then onArrive is only called with b', () => {
-      const { controller, onArrive, step } = makeDriver();
-      controller.setTarget('a', 100);
-      let x = step(0, 500);
+      const onArrive = vi.fn<(id: string) => void>();
+      let currentId = 'a';
+      const controller = createBoyWalkController(0, () => onArrive(currentId));
+      controller.setTarget(100);
+      let x = controller.update(500);
       expect(x).toBe(30);
-      controller.setTarget('b', 32);
-      x = step(x, 100);
+      currentId = 'b';
+      controller.setTarget(32);
+      x = controller.update(100);
       expect(x).toBe(32);
       expect(onArrive).toHaveBeenCalledTimes(1);
       expect(onArrive.mock.calls.every(([id]) => id === 'b')).toBe(true);

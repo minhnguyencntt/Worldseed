@@ -6,24 +6,25 @@ import {
   type BoyWalkScene,
   type WalkFacing,
 } from '../src/phaser/boyWalk';
-import { boyWalkUpdate } from '../src/phaser/boyWalkScene';
 import type { Characters } from '../src/phaser/characters';
 
 // Phaser is mocked: boyWalk.ts only type-imports it at this level, so the mock keeps any runtime import inert.
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 
-const TICK_MS = 16;
-
 // One recorded event: a clip request, or the boy's x at the moment he is moved.
 interface ClipCall { clip: string; x: number }
 
-// A fake boy scene: walkTo is a spy that does nothing, x is read and written locally, and the events log records every play() and x write in order.
+// A fake boy scene: walkTo is a spy that records the first x change (the tween's move) and does not call back,
+// x is read and written locally, and the events log records every play() and x change in order.
 // The fake Characters is attached as the scene's character layer, the way BootScene keeps it; its play() records the clip and the boy's x at that moment.
 function makeFakeScene(startX: number, facing: WalkFacing = 'right') {
   let x = startX;
   let currentFacing: WalkFacing = facing;
   const events: Array<ClipCall | { move: number }> = [];
-  const walkTo = vi.fn((_toX: number, _onArrive: () => void) => undefined);
+  const walkTo = vi.fn((toX: number, _onArrive: () => void) => {
+    events.push({ move: toX });
+    x = toX;
+  });
   const boy: BoyWalkDeps = {
     get x() {
       return x;
@@ -66,12 +67,11 @@ describe('boyWalkClipBeforeStep: the walk clip is played before the first x chan
 
   it('plays walk-left before the first step when the target is left of the boy', () => {
     // Given the boy at x 100 and a target at x 40 to his left,
-    // When the walk starts and one update runs,
-    // Then walk-left is the first recorded event, played while the boy is still at x 100.
+    // When the walk starts,
+    // Then walk-left is the first recorded event, played while the boy is still at x 100, and the move follows it.
     const fake = makeFakeScene(100);
 
     startBoyWalk(fake.scene, targetAt(40), () => undefined);
-    boyWalkUpdate(fake.scene, TICK_MS);
 
     expect(fake.events[0]).toEqual({ clip: 'walk-left', x: 100 });
     expect(fake.clips()[0]).toEqual({ clip: 'walk-left', x: 100 });
@@ -80,12 +80,11 @@ describe('boyWalkClipBeforeStep: the walk clip is played before the first x chan
 
   it('plays walk-right before the first step when the target is right of the boy', () => {
     // Given the boy at x 100 and a target at x 300 to his right,
-    // When the walk starts and one update runs,
-    // Then walk-right is the first recorded event, played while the boy is still at x 100.
+    // When the walk starts,
+    // Then walk-right is the first recorded event, played while the boy is still at x 100, and the move follows it.
     const fake = makeFakeScene(100);
 
     startBoyWalk(fake.scene, targetAt(300), () => undefined);
-    boyWalkUpdate(fake.scene, TICK_MS);
 
     expect(fake.events[0]).toEqual({ clip: 'walk-right', x: 100 });
     expect(fake.clips()[0]).toEqual({ clip: 'walk-right', x: 100 });
@@ -105,16 +104,16 @@ describe('boyWalkClipBeforeStep: the walk clip is played before the first x chan
 
   it('does not move the boy before the walk clip is played', () => {
     // Given the boy at x 100 and a target at x 40,
-    // When the walk starts and the boy is stepped,
-    // Then no x write is recorded ahead of the clip request.
+    // When the walk starts,
+    // Then the walk clip is requested before the first x change.
     const fake = makeFakeScene(100);
 
     startBoyWalk(fake.scene, targetAt(40), () => undefined);
-    boyWalkUpdate(fake.scene, TICK_MS);
 
     const firstMove = fake.events.findIndex((e) => 'move' in e);
     const firstClip = fake.events.findIndex((e) => 'clip' in e);
     expect(firstClip).toBeGreaterThanOrEqual(0);
+    expect(firstMove).toBeGreaterThanOrEqual(0);
     expect(firstClip).toBeLessThan(firstMove);
   });
 });

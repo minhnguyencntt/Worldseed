@@ -8,16 +8,6 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import { phaserToReact } from '../src/phaser/events';
 import boyEntryFixture from './fixtures/boy-sheet-entry.json';
 
-// The walk controller is replaced so the test decides when the boy has arrived.
-const walk = vi.hoisted(() => ({
-  setTarget: vi.fn(),
-  update: vi.fn(),
-}));
-
-vi.mock('../src/phaser/boyWalkController', () => ({
-  createBoyWalkController: () => walk,
-}));
-
 // Phaser is a browser canvas runtime, so it is replaced with a minimal fake: scene, scenes and animation constants.
 vi.mock('phaser', () => ({
   default: {
@@ -91,8 +81,12 @@ function makeSprite(): FakeSprite {
   return sprite;
 }
 
+// The tween spy of the most recent characters: the boy's walk is a tween whose onComplete is the arrival.
+let tweenAdd = vi.fn();
+
 // Builds the real characters module on the fake scene, with the boy sheet manifest entry.
 function makeCharacters(sprite: FakeSprite): Characters {
+  tweenAdd = vi.fn();
   const scene = {
     add: { sprite: vi.fn(() => sprite) },
     anims: {
@@ -102,7 +96,7 @@ function makeCharacters(sprite: FakeSprite): Characters {
       remove: vi.fn(),
     },
     textures: { exists: vi.fn(() => true) },
-    tweens: { add: vi.fn() },
+    tweens: { add: tweenAdd },
   };
   const manifest = { version: 1, assets: [JSON.parse(JSON.stringify(boyEntryFixture))] } as unknown as AssetManifest;
   const input = { bindCharacter: vi.fn() };
@@ -136,19 +130,23 @@ function completeAnimation(sprite: FakeSprite, key: string): void {
   }
 }
 
+// The boy arrives when the walk tween completes: this fires the tween's onComplete, the arrival callback.
+function arriveAtBed(): void {
+  const config = tweenAdd.mock.calls.at(-1)![0] as { onComplete: () => void };
+  config.onComplete();
+}
+
 describe('boy arrival order and return to idle', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    walk.update.mockReturnValue({ x: 0, arrivedId: null });
   });
 
   it('objectClick is emitted after interact starts', () => {
     // Given a boy walk to the clicked object 'bed' has started
-    const { boot, sprite } = startBoyWalkToBed();
+    const { sprite } = startBoyWalkToBed();
     const emit = vi.spyOn(phaserToReact, 'emit');
     // When the boy arrives at the object
-    walk.update.mockReturnValue({ x: 150, arrivedId: 'bed' });
-    boot.update(0, 16);
+    arriveAtBed();
     // Then the interact play call on the boy sprite happens before the objectClick emit
     const interactPlay = sprite.play.mock.calls.find((c) => c[0] === 'interact');
     expect(interactPlay, 'play call for interact').toBeDefined();
@@ -164,9 +162,8 @@ describe('boy arrival order and return to idle', () => {
 
   it('interact returns the boy to idle', () => {
     // Given the boy has arrived and interact has started on the boy sprite
-    const { boot, sprite } = startBoyWalkToBed();
-    walk.update.mockReturnValue({ x: 150, arrivedId: 'bed' });
-    boot.update(0, 16);
+    const { sprite } = startBoyWalkToBed();
+    arriveAtBed();
     sprite.play.mockClear();
     // When the interact clip completes
     completeAnimation(sprite, 'interact');

@@ -8,16 +8,6 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import { performObjectAction } from '../src/runtime/objectActions';
 import boyEntryFixture from './fixtures/boy-sheet-entry.json';
 
-// The walk controller is replaced so the test decides when the boy has arrived.
-const walk = vi.hoisted(() => ({
-  setTarget: vi.fn(),
-  update: vi.fn(),
-}));
-
-vi.mock('../src/phaser/boyWalkController', () => ({
-  createBoyWalkController: () => walk,
-}));
-
 // performObjectAction is an external runtime dependency: it is replaced so only the call order is observed.
 vi.mock('../src/runtime/objectActions', () => ({
   performObjectAction: vi.fn(() => []),
@@ -96,8 +86,12 @@ function makeSprite(): FakeSprite {
   return sprite;
 }
 
+// The tween spy of the most recent characters: the boy's walk is a tween whose onComplete is the arrival.
+let tweenAdd = vi.fn();
+
 // Builds the real characters module on the fake scene, with the boy sheet manifest entry.
 function makeCharacters(sprite: FakeSprite): Characters {
+  tweenAdd = vi.fn();
   const scene = {
     add: { sprite: vi.fn(() => sprite) },
     anims: {
@@ -107,7 +101,7 @@ function makeCharacters(sprite: FakeSprite): Characters {
       remove: vi.fn(),
     },
     textures: { exists: vi.fn(() => true) },
-    tweens: { add: vi.fn() },
+    tweens: { add: tweenAdd },
   };
   const manifest = { version: 1, assets: [JSON.parse(JSON.stringify(boyEntryFixture))] } as unknown as AssetManifest;
   const input = { bindCharacter: vi.fn() };
@@ -141,18 +135,22 @@ function interactCompleteListener(sprite: FakeSprite): (() => void) | undefined 
   return entry?.[1] as (() => void) | undefined;
 }
 
+// The boy arrives when the walk tween completes: this fires the tween's onComplete, the arrival callback.
+function arriveAtBed(): void {
+  const config = tweenAdd.mock.calls.at(-1)![0] as { onComplete: () => void };
+  config.onComplete();
+}
+
 describe('boy interact then idle', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    walk.update.mockReturnValue({ x: 0, arrivedId: null });
   });
 
   it('action runs before interact', () => {
     // Given a boy walk to the clicked object 'bed' has started
-    const { boot, sprite } = startBoyWalkToBed();
+    const { sprite } = startBoyWalkToBed();
     // When the boy arrives and the arrival callback runs
-    walk.update.mockReturnValue({ x: 150, arrivedId: 'bed' });
-    boot.update(0, 16);
+    arriveAtBed();
     // Then performObjectAction is invoked before play('interact') on the boy
     const actionOrder = vi.mocked(performObjectAction).mock.invocationCallOrder[0];
     const interactIndex = sprite.play.mock.calls.findIndex((c) => c[0] === 'interact');

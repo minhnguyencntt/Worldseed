@@ -36,47 +36,13 @@ vi.mock('@game/engine/playSceneTransition', () => ({ playSceneTransition: vi.fn(
 vi.mock('../src/phaser/renderContext', () => ({ createPhaserRenderContext: vi.fn(() => ({})) }));
 vi.mock('../src/phaser/effectContext', () => ({ createPhaserEffectContext: vi.fn(() => ({})) }));
 
-// Mocked walk controller: one target at a time; setTarget replaces the previous target, as the
-// real controller does. forceArrival lets a test report an abandoned id as arrived (a stale report).
-const walk = vi.hoisted(() => {
-  let targetId: string | null = null;
-  let targetX = 0;
-  let forced: string | null = null;
-  return {
-    setTarget(id: string, x: number) {
-      targetId = id;
-      targetX = x;
-    },
-    update(boyX: number, _deltaMs: number) {
-      if (forced !== null) {
-        const id = forced;
-        forced = null;
-        return { x: targetX, arrivedId: id };
-      }
-      if (targetId === null) return { x: boyX, arrivedId: null };
-      const arrived = targetId;
-      targetId = null;
-      return { x: targetX, arrivedId: arrived };
-    },
-    forceArrival(id: string) {
-      forced = id;
-    },
-    reset() {
-      targetId = null;
-      targetX = 0;
-      forced = null;
-    },
-  };
-});
-
-vi.mock('../src/phaser/boyWalkController', () => ({
-  createBoyWalkController: () => ({
-    setTarget: walk.setTarget,
-    update: walk.update,
-  }),
-}));
-
 type FakeScene = { events: { once: Mock } };
+
+// The walks' arrival callbacks, in the order the boy was sent to walk. Each click starts a walk whose tween would call back on arrival.
+let arrivals: Array<() => void> = [];
+
+// Fires the arrival callback of one walk, as the boy's walk tween does when it completes.
+const arriveWalk = (index: number) => arrivals[index]!();
 
 // Fake scene object: records its interact handler so the test can click it like a pointer would.
 const makeFakeObject = (id: string, x: number) => {
@@ -109,13 +75,23 @@ describe('BootScene objectClick on arrival', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    walk.reset();
+    arrivals = [];
     door = makeFakeObject('boy-door', 120);
     lamp = makeFakeObject('lamp', 300);
     vi.mocked(buildScene).mockReturnValue([door, lamp] as unknown as ReturnType<typeof buildScene>);
     useGameStore.setState({ state: createInitialState(worldFixture, sceneSpecFixture), focusedObjectId: null });
     boot = new BootScene();
     boot.create();
+    // The boy's character layer is a double whose walkTo keeps each arrival callback, so the test decides when each walk arrives.
+    (boot as unknown as { characters: unknown }).characters = {
+      sprites: [],
+      play: vi.fn(),
+      walkTo: vi.fn((_toX: number, onArrive: () => void) => {
+        arrivals.push(onArrive);
+      }),
+      interactThenIdle: vi.fn(),
+      dispose: vi.fn(),
+    };
     // Spy after create() so only emits from the click and the arrival are counted.
     emit = vi.spyOn(phaserToReact, 'emit') as unknown as Mock;
   });
@@ -130,7 +106,7 @@ describe('BootScene objectClick on arrival', () => {
   it('emits objectClick once with the clicked id when the boy arrives', () => {
     // Given the boy is idle, when the player clicks boy-door at x 120 and the walk arrives
     door.click();
-    boot.update(0, 16);
+    arriveWalk(0);
 
     // Then objectClick is emitted exactly once, with the clicked id
     expect(emit).toHaveBeenCalledTimes(1);
@@ -142,8 +118,9 @@ describe('BootScene objectClick on arrival', () => {
     door.click();
     lamp.click();
 
-    // When the walk arrives at the new target
-    boot.update(0, 16);
+    // When both walks report arrival, the replaced walk first
+    arriveWalk(0);
+    arriveWalk(1);
 
     // Then objectClick is reported once for lamp and never for the replaced boy-door
     expect(objectClicks()).toHaveLength(1);
@@ -156,9 +133,8 @@ describe('BootScene objectClick on arrival', () => {
     door.click();
     lamp.click();
 
-    // When the controller reports the abandoned boy-door as arrived
-    walk.forceArrival('boy-door');
-    boot.update(0, 16);
+    // When only the abandoned boy-door walk reports arrival
+    arriveWalk(0);
 
     // Then no objectClick is emitted for boy-door
     expect(emit).not.toHaveBeenCalledWith('objectClick', expect.objectContaining({ id: 'boy-door' }));
