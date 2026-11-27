@@ -57,6 +57,8 @@ export function clearPendingWalk(scene: BoyWalkScene): void {
 export { withBoySpritePlayHeld, findBoySprite } from './boySprites';
 
 export const WALK_SPEED_PX_PER_S = 60; // px per second
+// Kept name for the walk speed; same value and same source as WALK_SPEED_PX_PER_S.
+export const WALK_SPEED = WALK_SPEED_PX_PER_S;
 export const ARRIVAL_PX = 4;
 
 // Returns x moved toward targetX by WALK_SPEED_PX_PER_S times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
@@ -92,13 +94,6 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
-}
-
-// Called by the scene's update when the boy reaches the pending object's x: completes that walk, if it is still pending.
-export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
-  const record = pendingWalks.get(scene);
-  if (!record || record.objectId !== id) return;
-  completeWalk(scene, record);
 }
 
 // The scene may carry the character layer. BootScene keeps it as a field; some doubles expose it as a getter.
@@ -163,7 +158,6 @@ export function stepWalk(current: number, target: number, deltaMs: number): numb
 
 export type WalkFacing = 'left' | 'right'
 export interface WalkChoice { animation: 'walk-left' | 'walk-right' | 'idle'; facing: WalkFacing }
-export type WalkAnimation = WalkChoice['animation'];
 
 export function chooseWalkAnimation(boyX: number, targetX: number, facing: WalkFacing): WalkChoice {
   const dx = targetX - boyX
