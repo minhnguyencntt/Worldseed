@@ -82,7 +82,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive:
   boy.walkTo(targetX, () => {
     // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
     if (pendingWalks.get(scene) !== record) return;
-    pendingWalks.delete(scene);
+    clearPendingWalk(scene);
     record.onArrive();
   });
 }
