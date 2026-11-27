@@ -2,12 +2,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { walkLeftFrame, BOY_WALK_FRAMES, BOY_LEG_ROWS, BOY_ARM_ROWS } from '../src/art/boyWalk';
 import {
   ARRIVAL_PX,
-  WALK_SPEED_PX_PER_S,
+  WALK_SPEED,
   chooseWalkAnimation,
   clearPendingWalk,
   createBoyWalkController,
   startBoyWalk,
-  stepTowards,
+  stepBoyWalkX,
   stepWalk,
   playArrivalInteract,
   type BoyWalkScene,
@@ -152,21 +152,21 @@ describe('chooseWalkAnimation boundary distances', () => {
   });
 });
 
-describe('stepTowards walk speed and overshoot', () => {
+describe('stepBoyWalkX walk speed and overshoot', () => {
   it('moves 60 px per second: one second of stepping advances the boy 60 px', () => {
-    // Given the boy at x 0 walking toward x 1000 for 1000 ms,
-    // When stepTowards is called, Then the boy advances exactly 60 px,
+    // Given the boy at x 0 walking toward x 1000 for 1000 ms (1 s),
+    // When stepBoyWalkX is called, Then the boy advances exactly 60 px,
     // and the walk speed constant is 60 px per second with a 4 px arrival distance.
-    expect(stepTowards(0, 1000, 1000)).toBe(60);
-    expect(WALK_SPEED_PX_PER_S).toBe(60);
+    expect(stepBoyWalkX(0, 1000, 1)).toBe(60);
+    expect(WALK_SPEED).toBe(60);
     expect(ARRIVAL_PX).toBe(4);
   });
 
   it('never overshoots: a step that would pass the target lands exactly on it', () => {
-    // Given the boy 1 px short of x 60, or 10 px short of x 10 with a 1000 ms step,
-    // When stepTowards is called, Then the result is the target itself, not past it.
-    expect(stepTowards(59, 60, 1000)).toBe(60);
-    expect(stepTowards(0, 10, 1000)).toBe(10);
+    // Given the boy 1 px short of x 60, or 10 px short of x 10 with a 1000 ms (1 s) step,
+    // When stepBoyWalkX is called, Then the result is the target itself, not past it.
+    expect(stepBoyWalkX(59, 60, 1)).toBe(60);
+    expect(stepBoyWalkX(0, 10, 1)).toBe(10);
   });
 });
 
@@ -175,19 +175,19 @@ import * as boyWalkModule from '../src/phaser/boyWalk';
 // The clock is mocked: every step in these tests uses one fixed 1000 ms interval.
 const MOCKED_STEP_MS = 1000;
 
-describe('REQ-2 stepTowards with a mocked 1000 ms step', () => {
-  it('stepTowards moves 60 px per second', () => {
-    // Given the boy at x 0 walking toward x 300 with a mocked 1000 ms step,
-    // When stepTowards is called once, Then the returned x is exactly 60.
-    expect(stepTowards(0, 300, MOCKED_STEP_MS)).toBe(60);
+describe('REQ-2 stepBoyWalkX with a mocked 1000 ms step', () => {
+  it('stepBoyWalkX moves 60 px per second', () => {
+    // Given the boy at x 0 walking toward x 300 with a mocked 1000 ms (1 s) step,
+    // When stepBoyWalkX is called once, Then the returned x is exactly 60.
+    expect(stepBoyWalkX(0, 300, MOCKED_STEP_MS / 1000)).toBe(60);
   });
 
-  it('stepTowards never overshoots a 10 px target', () => {
-    // Given the boy at x 0 walking toward x 10 with a mocked 1000 ms step,
-    // When stepTowards is called, Then x is 10, and repeated steps keep x at 10.
-    let x = stepTowards(0, 10, MOCKED_STEP_MS);
+  it('stepBoyWalkX never overshoots a 10 px target', () => {
+    // Given the boy at x 0 walking toward x 10 with a mocked 1000 ms (1 s) step,
+    // When stepBoyWalkX is called, Then x is 10, and repeated steps keep x at 10.
+    let x = stepBoyWalkX(0, 10, MOCKED_STEP_MS / 1000);
     expect(x).toBe(10);
-    x = stepTowards(x, 10, MOCKED_STEP_MS);
+    x = stepBoyWalkX(x, 10, MOCKED_STEP_MS / 1000);
     expect(x).toBe(10);
   });
 });
@@ -205,7 +205,7 @@ describe('startBoyWalk facing and walk', () => {
     expect(fake.boy.walkTo).toHaveBeenCalledWith(40, expect.any(Function));
     expect(fake.walk.toX).toBe(40);
     expect(onArrive).not.toHaveBeenCalled();
-    fake.boy.x = stepTowards(fake.boy.x, fake.walk.toX!, 100);
+    fake.boy.x = stepBoyWalkX(fake.boy.x, fake.walk.toX!, 100 / 1000);
     expect(fake.boy.x).toBeGreaterThan(10);
     expect(fake.boy.x).toBeLessThan(40);
   });
@@ -213,10 +213,10 @@ describe('startBoyWalk facing and walk', () => {
 
 describe('boyWalk module exports', () => {
   it('exports 60 px per second and 4 px arrival', () => {
-    // Given the boyWalk module, When WALK_SPEED_PX_PER_S and ARRIVAL_PX are read,
+    // Given the boyWalk module, When WALK_SPEED and ARRIVAL_PX are read,
     // Then the walk speed is 60 px per second and the arrival radius is 4 px,
     // and the module has no ARRIVE_DISTANCE_PX export.
-    expect(WALK_SPEED_PX_PER_S).toBe(60);
+    expect(WALK_SPEED).toBe(60);
     expect(ARRIVAL_PX).toBe(4);
     expect('ARRIVE_DISTANCE_PX' in boyWalkModule).toBe(false);
   });
