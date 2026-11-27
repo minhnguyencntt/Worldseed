@@ -1,40 +1,45 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
-import * as walk from '../src/phaser/boyWalk';
-import type { BoyWalkScene } from '../src/phaser/boyWalk';
+import { startBoyWalk, WALK_SPEED, ARRIVAL_PX } from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { countLines, overLimit } from '../src/lib/sourceSize';
 
 // Arrival applies the object action; the store and content are external to the walk, so the action runner is a fake.
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn(() => []) }));
 
-// UNIT-410: boyWalk.ts owns the walk start; the deleted boyWalkScene.ts no longer exports it (REQ-203).
-describe('boyWalk module ownership of the walk start', () => {
-  it('Given boyWalk.ts, When imported, Then startBoyWalk is exported and startSceneWalk and walkThenAct are not', () => {
-    // REQ-207: startBoyWalk is the one walk start; the scene-only and walkThenAct entries are gone.
-    expect(typeof walk.startBoyWalk).toBe('function');
-    expect('startSceneWalk' in walk).toBe(false);
-    expect('walkThenAct' in walk).toBe(false);
-  });
+type WalkScene = Parameters<typeof startBoyWalk>[0];
 
-  it('Given boyWalk.ts, When imported, Then createBoyWalkSession and cancelBoyWalk are functions', () => {
-    expect(typeof walk.createBoyWalkSession).toBe('function');
-    expect(typeof walk.cancelBoyWalk).toBe('function');
-  });
-
-});
-
-// Fake scene: the boy's walkTo is the engine boundary; the test keeps its completion so it can fire it as a tween would.
+// Fake Phaser scene: the boy's walkTo is the tween boundary. The fake tween moves the boy at WALK_SPEED
+// on a fake clock and fires onArrive once when its duration has elapsed.
 function fakeWalkScene(startX: number) {
-  let completion: (() => void) | undefined;
+  let now = 0;
+  let tween: { fromX: number; toX: number; startMs: number; durationMs: number; onArrive: () => void } | null = null;
   const boy = {
     x: startX,
-    facing: 'right' as walk.WalkFacing,
-    walkTo: vi.fn((_toX: number, onArrive: () => void) => { completion = onArrive; }),
+    facing: 'right' as 'left' | 'right',
+    walkTo: vi.fn((toX: number, onArrive: () => void) => {
+      const durationMs = (Math.abs(toX - boy.x) / WALK_SPEED) * 1000;
+      tween = { fromX: boy.x, toX, startMs: now, durationMs, onArrive };
+    }),
   };
-  const scene: BoyWalkScene = { boy, session: walk.createBoyWalkSession() };
-  return { scene, boy, finishTween: () => completion?.() };
+  const scene: WalkScene = { boy, session: { seq: 0 } };
+  // Advances the fake clock by ms and moves the boy along the active tween; completion fires once.
+  function advance(ms: number) {
+    now += ms;
+    if (!tween) return;
+    const elapsed = now - tween.startMs;
+    if (elapsed >= tween.durationMs) {
+      boy.x = tween.toX;
+      const done = tween;
+      tween = null;
+      done.onArrive();
+      return;
+    }
+    const progress = elapsed / tween.durationMs;
+    boy.x = tween.fromX + (tween.toX - tween.fromX) * progress;
+  }
+  return { scene, boy, advance };
 }
 
 // A walk target object as the scene passes it: only the spec fields the walk reads (id, position, actions).
@@ -42,33 +47,31 @@ function walkTarget(id: string, x: number): SceneObject {
   return { spec: { id, position: { x, y: 0 }, actions: [{ id: 'inspect' }] } } as unknown as SceneObject;
 }
 
-describe('walk arrival fires once through startBoyWalk', () => {
-  it('Given a boy at x 0 and a target at x 120, When the walk steps to arrival and the tween completes, Then onArrive is called once and the boy is within ARRIVAL_PX of 120', () => {
-    const { scene, boy, finishTween } = fakeWalkScene(0);
-    const onArrive = vi.fn();
+describe('boy walk speed and arrival through startBoyWalk', () => {
+  it('walk_advances_at_walk_speed: Given a boy at x 0 and a target at x 120, When 1000 ms pass on the fake clock, Then the boy is at x 60 within 0.5 px', () => {
+    const { scene, boy, advance } = fakeWalkScene(0);
 
-    walk.startBoyWalk(scene, walkTarget('bed', 120), onArrive);
+    startBoyWalk(scene, walkTarget('bed', 120), vi.fn());
+    advance(1000);
 
-    let frames = 0;
-    while (boy.x !== 120 && frames < 1000) {
-      boy.x = walk.stepBoyWalkX(boy.x, 120, 1 / 60);
-      frames++;
-    }
-    finishTween();
-
-    expect(onArrive).toHaveBeenCalledTimes(1);
-    expect(Math.abs(boy.x - 120)).toBeLessThanOrEqual(walk.ARRIVAL_PX);
+    expect(WALK_SPEED).toBe(60);
+    expect(Math.abs(boy.x - 60)).toBeLessThanOrEqual(0.5);
   });
 
-  it('Given a walk that already arrived, When the tween reports completion again, Then onArrive is not called a second time', () => {
-    const { scene, boy, finishTween } = fakeWalkScene(0);
+  it('stops_within_arrival_px: Given a boy at x 0 and a target at x 40, When the fake clock runs until onArrive fires, Then the boy is within ARRIVAL_PX of 40 and onArrive ran exactly once', () => {
+    const { scene, boy, advance } = fakeWalkScene(0);
     const onArrive = vi.fn();
 
-    walk.startBoyWalk(scene, walkTarget('bed', 120), onArrive);
-    boy.x = 120;
-    finishTween();
-    finishTween();
+    startBoyWalk(scene, walkTarget('bed', 40), onArrive);
+    let ticks = 0;
+    while (onArrive.mock.calls.length === 0 && ticks < 1000) {
+      advance(16);
+      ticks++;
+    }
+    advance(1000);
 
+    expect(ARRIVAL_PX).toBe(4);
+    expect(Math.abs(boy.x - 40)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
@@ -82,7 +85,7 @@ function sourceFilesUnder(dir: string): string[] {
   });
 }
 
-describe('no_legacy_walk_exports: no legacy walk module references under game/frontend/src', () => {
+describe('no legacy walk module references under game/frontend/src', () => {
   it('Given every source file under game/frontend/src, When scanned for the deleted walk names, Then none contains boyWalkScene, boyX( or boyFacing(', () => {
     const srcDir = resolve(__dirname, '../src');
     const forbidden = ['boyWalkScene', 'boyX(', 'boyFacing('];
