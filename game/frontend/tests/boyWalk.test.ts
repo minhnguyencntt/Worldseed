@@ -9,6 +9,8 @@ import {
   createBoyWalkDriver,
   stepTowards,
   stepWalk,
+  walkThenAct,
+  playArrivalInteract,
 } from '../src/phaser/boyWalk';
 
 type Frame = number[][];
@@ -306,5 +308,83 @@ describe('stepWalk moves at WALK_SPEED and never overshoots', () => {
     // Given the boy at x 100 and a walk target at x 0, When one 500 ms step runs,
     // Then the boy moves 30 px toward the target to x 70.
     expect(stepWalk(100, 0, 500)).toBe(70);
+  });
+});
+
+describe('walkThenAct arrival dispatch and interact-then-idle sequencing', () => {
+  function mockBoy() {
+    let arrive: (() => void) | null = null;
+    const boy = {
+      x: 0,
+      facing: 'right' as 'left' | 'right',
+      walkTo: vi.fn((_toX: number, onArrive: () => void) => {
+        arrive = onArrive;
+      }),
+      interactThenIdle: vi.fn(),
+    };
+    return { boy, arrive: () => arrive };
+  }
+
+  it('walkThenAct calls onArrive exactly once on arrival', () => {
+    // Given a mocked boy at x 0 and an onArrive spy, When walkThenAct walks to x 100 and the boy arrives,
+    // Then onArrive has been called exactly once.
+    const { boy, arrive } = mockBoy();
+    const onArrive = vi.fn();
+    walkThenAct(100, onArrive, boy);
+    arrive()?.();
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('walkThenAct does not call onArrive a second time when the walk reports arrival again', () => {
+    // Given a walkThenAct to x 100 whose walk callback fires twice,
+    // When both arrivals are reported, Then onArrive is still called exactly once.
+    const { boy, arrive } = mockBoy();
+    const onArrive = vi.fn();
+    walkThenAct(100, onArrive, boy);
+    arrive()?.();
+    arrive()?.();
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('walkThenAct runs onArrive before the interact play call', () => {
+    // Given a mocked boy and walkThenAct to x 100, When the boy arrives,
+    // Then onArrive is invoked before interactThenIdle, which starts interact.
+    const { boy, arrive } = mockBoy();
+    const onArrive = vi.fn();
+    walkThenAct(100, onArrive, boy);
+    arrive()?.();
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(boy.interactThenIdle).toHaveBeenCalledTimes(1);
+    expect(onArrive.mock.invocationCallOrder[0]).toBeLessThan(boy.interactThenIdle.mock.invocationCallOrder[0]);
+  });
+
+  it('walkThenAct starts no interact or action before the boy arrives', () => {
+    // Given a mocked boy walking to x 100 that has not yet arrived,
+    // When walkThenAct has only started the walk, Then onArrive and interactThenIdle have not been called.
+    const { boy } = mockBoy();
+    const onArrive = vi.fn();
+    walkThenAct(100, onArrive, boy);
+    expect(onArrive).not.toHaveBeenCalled();
+    expect(boy.interactThenIdle).not.toHaveBeenCalled();
+  });
+});
+
+describe('playArrivalInteract idle gate', () => {
+  it('idle does not start while interact plays and starts once interact completes', () => {
+    // Given a characters double that records play calls and holds the interact complete callback,
+    // When playArrivalInteract runs, Then interact plays and idle is not played until the complete callback runs,
+    // and idle is played exactly once after it.
+    let onInteractComplete: (() => void) | undefined;
+    const play = vi.fn((_target: string, name: string, cb?: () => void) => {
+      if (name === 'interact') onInteractComplete = cb;
+    });
+    const characters = { play } as unknown as Parameters<typeof playArrivalInteract>[0];
+    playArrivalInteract(characters);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenNthCalledWith(1, 'boy', 'interact', expect.any(Function));
+    expect(play.mock.calls.some(([, name]) => name === 'idle')).toBe(false);
+    onInteractComplete?.();
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(play).toHaveBeenNthCalledWith(2, 'boy', 'idle');
   });
 });
