@@ -4,6 +4,7 @@ import { useGameStore } from '../store/gameStore';
 import { phaserToReact, type ObjectBounds, type Unsubscribe } from './events';
 import { createTransitions, TRANSITION_FADE_MS, type Transitions } from './transitions';
 import { createPhaserEffectContext } from './effectContext';
+import { resolveFacing } from '@game/engine/characterAnimation';
 import { playSceneTransition } from '@game/engine/playSceneTransition';
 import { scene, sceneSpec, manifest } from '../runtime/content';
 import { resolveTextureKey } from '@game/engine/planPreload';
@@ -18,6 +19,7 @@ import {
   createBoyWalkDriver,
   findBoySprite,
   playArrivalInteract,
+  stepWalk,
   withBoySpritePlayHeld,
   type BoyWalkDeps,
   type BoyWalkDriver,
@@ -61,6 +63,8 @@ export class BootScene extends Phaser.Scene {
       this.boyWalk.setTarget(this.pendingTargetId ?? '', x);
     },
     start: () => {
+      // Facing follows the walk direction before the first step.
+      this.boy.facing = resolveFacing(this.boy.x, this.pendingTargetX, this.boy.facing);
       this.walking = true;
       // The tween walks the boy to the target; its completion runs the same guarded arrival as update().
       const id = this.pendingTargetId;
@@ -134,8 +138,9 @@ export class BootScene extends Phaser.Scene {
   // Phaser calls update every frame; advances the boy's walk and runs the arrival handler once.
   update(_time: number, deltaMs: number): void {
     if (!this.walking) return;
-    const { x, arrivedId } = this.boyWalk.update(this.boy.x, deltaMs);
-    this.boy.x = x;
+    // Step toward the clicked object's walk target at WALK_SPEED. Arrival stays with the controller.
+    this.boy.x = stepWalk(this.boy.x, this.pendingTargetX, deltaMs);
+    const { arrivedId } = this.boyWalk.update(this.boy.x, 0);
     if (arrivedId === null) return;
     this.walking = false;
     this.onBoyArrive(arrivedId);

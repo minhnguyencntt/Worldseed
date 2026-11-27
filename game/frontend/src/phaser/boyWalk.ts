@@ -4,6 +4,7 @@ import type { CharacterSpec } from '@game/content/schema';
 import type { Characters } from './characters';
 
 export const WALK_SPEED_PX_PER_S = 60;
+export const WALK_SPEED = 60;
 export const ARRIVAL_PX = 4;
 
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
@@ -116,6 +117,14 @@ export function stepTowards(x: number, targetX: number, dtMs: number): number {
   const delta = targetX - x;
   if (Math.abs(delta) <= step) return targetX;
   return x + Math.sign(delta) * step;
+}
+
+// Moves current toward target by at most WALK_SPEED px per second, never past target.
+export function stepWalk(current: number, target: number, deltaMs: number): number {
+  const max = (WALK_SPEED * deltaMs) / 1000;
+  const d = target - current;
+  if (Math.abs(d) <= max) return target;
+  return current + Math.sign(d) * max;
 }
 
 export type WalkFacing = 'left' | 'right'
