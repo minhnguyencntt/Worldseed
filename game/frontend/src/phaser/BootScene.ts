@@ -13,7 +13,7 @@ import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import {
-  cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk, playArrivalInteract,
+  advanceBoyWalk, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk, playArrivalInteract,
   selectPendingWalk, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps, type BoyWalkScene,
   type BoyWalkSession, type WalkFacing,
 } from './boyWalk';
@@ -29,12 +29,21 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   private characters: Characters | null = null;
   private transitions: Transitions | null = null;
   private inputLayer: InputLayer | null = null;
-  // The boy's x and facing live on this deps object; the walk functions in boyWalk.ts read them through the scene.
-  readonly boy: BoyWalkDeps = {
-    x: 0,
-    facing: 'right',
-    walkTo: (toX, onArrive) => this.characters?.walkTo(toX, onArrive),
-  };
+  // boy.x is stored here and copied onto the sprite. Walk steps assign it only from boyWalk.ts.
+  readonly boy: BoyWalkDeps = (() => {
+    const scene = this;
+    let x = 0;
+    return {
+      get x() { return x; },
+      set x(value: number) {
+        x = value;
+        const sprite = scene.boySheetSprite();
+        if (sprite) sprite.x = value;
+      },
+      facing: 'right' as WalkFacing,
+      walkTo: (toX: number, onArrive: () => void) => scene.characters?.walkTo(toX, onArrive),
+    };
+  })();
   readonly session: BoyWalkSession = createBoyWalkSession();
   private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
@@ -69,6 +78,11 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
 
   walkTo(toX: number, onArrive: () => void): void {
     this.boy.walkTo(toX, onArrive);
+  }
+
+  // Frame step. boyWalk.ts writes boy.x; this method does not.
+  update(_time: number, delta: number): void {
+    advanceBoyWalk(this, delta / 1000);
   }
 
   readState(): GameState | null {

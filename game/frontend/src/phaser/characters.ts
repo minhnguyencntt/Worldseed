@@ -7,7 +7,6 @@ import { layerDepth } from '@game/engine/layers';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 import { BOY_CLIP_NAMES, BOY_SHEET_TEXTURE, bindBoySheetAnimations, type BoyClipName } from './boyAnimations';
-import { WALK_SPEED } from './boyWalk';
 import { isInteractHeld, setInteractHold } from './boySprites';
 
 export type BoyAnimation = BoyClipName;
@@ -119,23 +118,14 @@ export function createCharacters(
     }
   };
 
-  // Tweens the boy sprite from his current x to toX at WALK_SPEED px per second (the same constant the mover uses).
-  // Facing and the walk clip are set before the tween; arrival runs only from onComplete.
-  const walkTo = (toX: number, onArrive: () => void): void => {
+  // Plays the walk clip for the direction of travel. Does not write boy.x; boyWalk.ts steps that.
+  const walkTo = (toX: number, _onArrive: () => void): void => {
     const boyEntry = map.get('boy');
     if (!boyEntry) return;
     const boy = boyEntry.sprite;
-    const fromX = boy.x;
-    const durationMs = (Math.abs(toX - fromX) / WALK_SPEED) * 1000;
-    const facing = resolveFacing(fromX, toX, previousFacing);
+    const facing = resolveFacing(boy.x, toX, previousFacing);
     previousFacing = facing;
     playCharacterAnimation('boy', facing === 'left' ? 'walk-left' : 'walk-right');
-    scene.tweens.add({
-      targets: boy,
-      x: toX,
-      duration: durationMs,
-      onComplete: () => onArrive(),
-    });
   };
 
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.

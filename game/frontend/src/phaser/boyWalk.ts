@@ -23,8 +23,6 @@ export function arrivalActionRan(pending: PendingWalkTarget): boolean {
   return actionRanFor.has(pending);
 }
 
-// The pending walk started by startBoyWalk: the object, its action, the target x and the arrival callback, per scene.
-// Written only by startBoyWalk, read and cleared only by completeWalk in this module.
 interface WalkRecord { objectId: string; actionId: string; targetX: number; onArrive: () => void }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
@@ -70,6 +68,16 @@ export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number)
   return Math.abs(remaining) <= delta ? targetX : x + Math.sign(remaining) * delta;
 }
 
+// The only boy.x write during a walk. stepBoyWalkX applies WALK_SPEED to elapsed seconds.
+export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
+  const record = pendingWalks.get(scene);
+  if (!record) return;
+  const boy = scene.boy;
+  boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
+  if (pendingWalks.get(scene) !== record || Math.abs(record.targetX - boy.x) > ARRIVAL_PX) return;
+  completeWalk(scene, record);
+}
+
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
 export interface BoyWalkDeps {
   x: number;
@@ -77,12 +85,8 @@ export interface BoyWalkDeps {
   walkTo(toX: number, onArrive: () => void): void;
 }
 
-// Finishes a walk record once: its object's action runs first, then onArrive (which plays interact).
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
-  // Drop only the walk record here: the pending target must survive until onArrive, which
-  // BootScene's arrival handler reads. The target is cleared after onArrive returns.
   pendingWalks.delete(scene);
-  // Mark the pending target before the action runs, so the scene does not run the action again.
   const pending = pendingWalkTarget.get(scene);
   if (pending) actionRanFor.add(pending);
   performObjectAction(record.objectId, record.actionId);
@@ -114,10 +118,7 @@ function walkClipFor(boyX: number, targetX: number, facing: WalkFacing): 'walk-l
   return targetX < boyX ? 'walk-left' : 'walk-right';
 }
 
-// Runs onArrive once when the boy reaches the target object's x; a walk replaced by a later start never calls it.
-// Facing is set from the direction of travel before the first step.
-// The walk clip plays before walkTo, so it is on screen before the first x change.
-// The object's action runs once, on arrival, before onArrive; whichever arrival comes first (the tween or the scene update) completes the walk.
+// Facing and the walk clip are set before walkTo. Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive: () => void): void {
   const targetX = walkTargetX(target.spec);
   const boy = scene.boy;
