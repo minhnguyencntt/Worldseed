@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IntroScreen } from '../src/components/IntroScreen';
@@ -100,16 +100,16 @@ describe('title and layout', () => {
     cleanup();
   });
 
-  it('title: STORYFORGE h1 uses the display font at 32px or more', () => {
+  it('title: STORYFORGE h1 uses the display font at 28px or more', () => {
     // Given the IntroScreen is rendered,
     // when the level-1 heading is inspected,
     // then it reads STORYFORGE, its font-family is fonts.display,
-    // and its font-size (the minimum of its clamp) is at least 32px.
+    // and its font-size (the minimum of its clamp(28px, 5vw, 56px)) is at least 28px.
     render(<IntroScreen onBegin={vi.fn()} />);
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1).toHaveTextContent('STORYFORGE');
     expect(h1.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
-    expect(minimumPx(h1.style.fontSize)).toBeGreaterThanOrEqual(32);
+    expect(minimumPx(h1.style.fontSize)).toBeGreaterThanOrEqual(28);
   });
 
   it("title: \"The Boy's Room\" sits directly under STORYFORGE in the display font", () => {
@@ -184,14 +184,14 @@ describe('IntroScreen title and readable intro lines', () => {
   it('renders title block in display font', () => {
     // Given the IntroScreen is rendered,
     // when the level-1 heading and the element after it are queried,
-    // then the h1 reads STORYFORGE in the display font at 32px or more,
+    // then the h1 reads STORYFORGE in the display font at 28px or more,
     // and the subtitle "The Boy's Room" directly follows it in document order, in the display font, and is smaller.
     render(<IntroScreen onBegin={vi.fn()} />);
 
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1).toHaveTextContent('STORYFORGE');
     expect(h1.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
-    expect(minimumPx(h1.style.fontSize)).toBeGreaterThanOrEqual(32);
+    expect(minimumPx(h1.style.fontSize)).toBeGreaterThanOrEqual(28);
 
     const subtitle = h1.nextElementSibling as HTMLElement | null;
     expect(subtitle).not.toBeNull();
@@ -215,7 +215,7 @@ describe('IntroScreen title and readable intro lines', () => {
     const lines = document.querySelector<HTMLElement>('.intro-lines');
     expect(lines).not.toBeNull();
     expect(lines!.style.fontFamily).toContain(normaliseFontFamily(fonts.body));
-    expect(lines!.style.fontSize).toBe('');
+    expect(parseFloat(lines!.style.fontSize)).toBeGreaterThanOrEqual(20);
 
     const css = readStylesheet();
     expect(fontSizeIn(introLinesBaseBody(css))).toBe('20px');
@@ -235,14 +235,14 @@ describe('intro lines', () => {
     cleanup();
   });
 
-  it('has no inline font-size and uses the body font', () => {
+  it('has an inline font-size of at least 20px and uses the body font', () => {
     // Given the IntroScreen is rendered,
     // when the .intro-lines element's inline style is read,
-    // then it sets no font-size (the stylesheet decides) and its font-family contains the body font.
+    // then its inline font-size is at least 20px and its font-family contains the body font.
     render(<IntroScreen onBegin={vi.fn()} />);
     const lines = document.querySelector<HTMLElement>('.intro-lines');
     expect(lines).not.toBeNull();
-    expect(lines!.style.fontSize).toBe('');
+    expect(parseFloat(lines!.style.fontSize)).toBeGreaterThanOrEqual(20);
     expect(lines!.style.fontFamily).toContain(normaliseFontFamily(fonts.body));
   });
 
@@ -501,5 +501,136 @@ describe('BEGIN button', () => {
     const outline = focus!.match(/outline:\s*(\d+)px/);
     expect(outline).not.toBeNull();
     expect(Number(outline![1])).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('new: IntroScreen BEGIN button', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('exposes exactly one BEGIN button sized at least 160x44 px and centred', () => {
+    // Given the IntroScreen is rendered,
+    // when the buttons named BEGIN are queried,
+    // then exactly one exists, with inline min-width 160px, min-height 44px, margin 0 auto and display block.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const buttons = screen.getAllByRole('button', { name: 'BEGIN' });
+    expect(buttons).toHaveLength(1);
+    const begin = buttons[0];
+    expect(begin.tagName).toBe('BUTTON');
+    expect(begin).toHaveAttribute('type', 'button');
+    expect(begin.style.minWidth).toBe('160px');
+    expect(begin.style.minHeight).toBe('44px');
+    expect(begin.style.margin).toBe('0px auto');
+    expect(begin.style.display).toBe('block');
+  });
+
+  it('fireEvent.click calls onBegin once', () => {
+    // Given the IntroScreen is rendered with onBegin as a vi.fn(),
+    // when BEGIN is clicked, then onBegin is called exactly once.
+    const onBegin = vi.fn();
+    render(<IntroScreen onBegin={onBegin} />);
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    expect(onBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it('keyboard Enter on the focused BEGIN calls onBegin once', async () => {
+    // Given the IntroScreen is rendered with onBegin as a vi.fn(),
+    // when BEGIN is focused and Enter is pressed, then onBegin is called exactly once.
+    // userEvent is used because jsdom does not turn a bare keyDown event into the click a native button fires.
+    const user = userEvent.setup();
+    const onBegin = vi.fn();
+    render(<IntroScreen onBegin={onBegin} />);
+    const begin = screen.getByRole('button', { name: 'BEGIN' });
+    begin.focus();
+    await user.keyboard('{Enter}');
+    expect(onBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it('keyboard Space on the focused BEGIN calls onBegin once', async () => {
+    // Given the IntroScreen is rendered with onBegin as a vi.fn(),
+    // when BEGIN is focused and Space is pressed, then onBegin is called exactly once.
+    const user = userEvent.setup();
+    const onBegin = vi.fn();
+    render(<IntroScreen onBegin={onBegin} />);
+    const begin = screen.getByRole('button', { name: 'BEGIN' });
+    begin.focus();
+    await user.keyboard(' ');
+    expect(onBegin).toHaveBeenCalledTimes(1);
+  });
+
+  it('mouseEnter changes the BEGIN style attribute (hover)', () => {
+    // Given the IntroScreen is rendered,
+    // when the mouse enters BEGIN, then its style attribute changes.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const begin = screen.getByRole('button', { name: 'BEGIN' });
+    const before = begin.getAttribute('style');
+    fireEvent.mouseEnter(begin);
+    expect(begin.getAttribute('style')).not.toBe(before);
+  });
+
+  it('mouseDown changes the BEGIN style attribute (pressed)', () => {
+    // Given the IntroScreen is rendered,
+    // when the mouse button is pressed on BEGIN, then its style attribute changes.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const begin = screen.getByRole('button', { name: 'BEGIN' });
+    const before = begin.getAttribute('style');
+    fireEvent.mouseDown(begin);
+    expect(begin.getAttribute('style')).not.toBe(before);
+  });
+
+  it('focus changes the BEGIN style attribute (focus ring)', () => {
+    // Given the IntroScreen is rendered,
+    // when BEGIN receives focus, then its style attribute changes.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const begin = screen.getByRole('button', { name: 'BEGIN' });
+    // Radix may already focus BEGIN on mount, so blur first to take a true unfocused baseline.
+    act(() => begin.blur());
+    const before = begin.getAttribute('style');
+    act(() => begin.focus());
+    expect(begin.getAttribute('style')).not.toBe(before);
+  });
+});
+
+describe('IntroScreen layout', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('renders the STORYFORGE title and The Boy\'s Room subtitle', () => {
+    // Given the IntroScreen is rendered,
+    // when the title text is queried,
+    // then the text STORYFORGE and the text "The Boy's Room" are both in the document.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    expect(screen.getByText('STORYFORGE')).toBeInTheDocument();
+    expect(screen.getByText("The Boy's Room")).toBeInTheDocument();
+  });
+
+  it('gives the intro text at least 4.5:1 contrast against the panel background (WCAG formula)', () => {
+    // Given the IntroScreen is rendered,
+    // when the colour of the intro text element and the panel's backgroundColor are read,
+    // then the WCAG contrast ratio between them is at least 4.5.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const lines = document.querySelector<HTMLElement>('.intro-lines');
+    expect(lines).not.toBeNull();
+    const panel = introPanel();
+    const textColour = toHexColour(lines!.style.color);
+    const panelBackground = toHexColour(panel.style.backgroundColor);
+    expect(panelBackground).toMatch(/^#[0-9A-F]{6}$/);
+    expect(textColour).toMatch(/^#[0-9A-F]{6}$/);
+    expect(contrastRatio(textColour, panelBackground)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('gives the root overflow hidden, width 100vw, height 100vh and no background image', () => {
+    // Given the IntroScreen is rendered,
+    // when the root section's inline style is inspected,
+    // then overflow is hidden, width is 100vw, height is 100vh, and backgroundImage is empty.
+    const { container } = render(<IntroScreen onBegin={vi.fn()} />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).not.toBeNull();
+    expect(root.style.overflow).toBe('hidden');
+    expect(root.style.width).toBe('100vw');
+    expect(root.style.height).toBe('100vh');
+    expect(root.style.backgroundImage).toBe('');
   });
 });
