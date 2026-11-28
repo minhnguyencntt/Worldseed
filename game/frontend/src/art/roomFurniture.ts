@@ -117,23 +117,24 @@ function bookshelfGrid(): Grid {
 function bedGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.bed;
   const g = createGrid(w, h, 0);
-  // Wooden frame, parchment mattress and a checkered hoodie blanket with a lamp trim row.
+  // Wooden frame, parchment mattress, pillow and hoodie blanket — distinct ramps, then lit.
   fillRect(g, 0, 0, w, h, rampIndex('wood', 3));
-  shadeLit(g, 0, 0, w, h);
-  fillRect(g, 3, 3, w - 6, 34, rampIndex('parchment', 4));
-  const blanketTop = 14;
-  const blanketBottom = 36;
-  for (let by = blanketTop; by < blanketBottom; by += 6) {
-    for (let bx = 3; bx < w - 3; bx += 6) {
-      const colour = ((bx - 3) / 6 + (by - blanketTop) / 6) % 2 === 0 ? rampIndex('hoodie', 3) : rampIndex('hoodie', 2);
-      fillRect(g, bx, by, Math.min(6, w - 3 - bx), Math.min(6, blanketBottom - by), colour);
-    }
-  }
-  fillRect(g, 3, blanketTop, w - 6, 1, rampIndex('lamp', 4));
-  fillRect(g, 8, 5, 22, 8, rampIndex('parchment', 5)); // pillow
+  fillRect(g, 4, 3, w - 8, h - 6, rampIndex('parchment', 3));
+  const pillowX = 8;
+  const pillowY = 4;
+  const pillowW = 28;
+  const pillowH = 10;
+  fillRect(g, pillowX, pillowY, pillowW, pillowH, rampIndex('parchment', 5));
+  const blanketX = 4;
+  const blanketY = 16;
+  const blanketW = w - 8;
+  const blanketH = h - 20;
+  fillRect(g, blanketX, blanketY, blanketW, blanketH, rampIndex('hoodie', 3));
   outlineRect(g, 0, 0, w, h, OUTLINE);
-  // Re-shade the opaque frame inset so left/top stay lighter after the transparent outline.
+  // 1 px inset body, then pillow and blanket — left/top stay lighter after the transparent outline.
   shadeLit(g, 1, 1, w - 2, h - 2);
+  shadeLit(g, pillowX, pillowY, pillowW, pillowH);
+  shadeLit(g, blanketX, blanketY, blanketW, blanketH);
   return g;
 }
 
