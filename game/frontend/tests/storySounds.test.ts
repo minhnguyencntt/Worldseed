@@ -1,9 +1,16 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createTypewriterTick, playChoiceSelect } from '../src/components/storySounds';
+import { StartOverDialog } from '../src/components/StartOverDialog';
 import { chooseOption } from '../src/runtime/chooseOption';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
 import { play as sfxPlay } from '../src/runtime/sfx';
+import { buildSnapshot, readSession, writeSession } from '../src/runtime/sessionSnapshot';
+import { createInitialState } from '@game/state/gameState';
+import { scene, world } from '../src/runtime/content';
 
 // The runtime sfx module drives Web Audio, which is an external dependency: it is mocked here.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
@@ -205,5 +212,126 @@ describe('chooseOption plays the choice sound once (mocked sfx module)', () => {
     chooseOption(0);
 
     expect(sfxPlay).not.toHaveBeenCalled();
+  });
+});
+
+// In-memory stand-in for window.localStorage (the external browser store is mocked).
+function createMemoryStorage(): Storage {
+  const items = new Map<string, string>();
+  return {
+    get length() {
+      return items.size;
+    },
+    clear: () => items.clear(),
+    getItem: (key: string) => items.get(key) ?? null,
+    key: (index: number) => Array.from(items.keys())[index] ?? null,
+    removeItem: (key: string) => {
+      items.delete(key);
+    },
+    setItem: (key: string, value: string) => {
+      items.set(key, String(value));
+    },
+  } as Storage;
+}
+
+// storySounds keeps its throttle state at module level, so each test loads a fresh module instance.
+async function loadStorySounds() {
+  vi.resetModules();
+  return import('../src/runtime/storySounds');
+}
+
+describe('story sounds', () => {
+  beforeEach(() => {
+    vi.mocked(sfxPlay).mockClear();
+    vi.stubGlobal('localStorage', createMemoryStorage());
+    useUiStore.setState({ soundEnabled: true });
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setState((prev) => ({ ...prev, activeDialogue: 'n1' }));
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('plays the typewriter sound at most 12 times when ticks arrive every 10 ms for 1 s of fake time', async () => {
+    const { playTypewriterThrottled } = await loadStorySounds();
+    const play = vi.fn();
+    let fakeNow = 0;
+
+    for (let i = 0; i < 100; i += 1) {
+      playTypewriterThrottled(play, () => fakeNow, true);
+      fakeNow += 10;
+    }
+
+    expect(play.mock.calls.length).toBeGreaterThan(0);
+    expect(play.mock.calls.length).toBeLessThanOrEqual(12);
+    expect(play.mock.calls.every(([id]) => id === 'typewriter')).toBe(true);
+  });
+
+  it('plays no typewriter sound for any tick while soundEnabled is false', async () => {
+    const { playTypewriterThrottled } = await loadStorySounds();
+    const play = vi.fn();
+    let fakeNow = 0;
+
+    for (let i = 0; i < 100; i += 1) {
+      playTypewriterThrottled(play, () => fakeNow, false);
+      fakeNow += 10;
+    }
+
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('plays the choice sound exactly once when a choice is picked', () => {
+    chooseOption(0);
+
+    expect(sfxPlay).toHaveBeenCalledTimes(1);
+    expect(sfxPlay).toHaveBeenCalledWith('choice');
+  });
+
+  it('plays the start-over sound exactly once when Start over is confirmed', () => {
+    const onConfirm = vi.fn();
+    render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+
+    expect(sfxPlay).toHaveBeenCalledTimes(1);
+    expect(sfxPlay).toHaveBeenCalledWith('start-over');
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps soundEnabled false unchanged after a session save and restore', () => {
+    useUiStore.setState({ soundEnabled: false });
+    writeSession(
+      buildSnapshot({
+        started: true,
+        boy: null,
+        storyLog: [],
+        story: { speaker: '', line: '', choices: [] },
+        openTab: 'inventory',
+        panelCollapsed: false,
+        soundEnabled: useUiStore.getState().soundEnabled,
+        state: createInitialState(world, scene),
+      }),
+    );
+
+    expect(readSession()?.soundEnabled).toBe(false);
+  });
+
+  it('keeps soundEnabled true unchanged after a session save and restore', () => {
+    writeSession(
+      buildSnapshot({
+        started: true,
+        boy: null,
+        storyLog: [],
+        story: { speaker: '', line: '', choices: [] },
+        openTab: 'inventory',
+        panelCollapsed: false,
+        soundEnabled: useUiStore.getState().soundEnabled,
+        state: createInitialState(world, scene),
+      }),
+    );
+
+    expect(readSession()?.soundEnabled).toBe(true);
   });
 });
