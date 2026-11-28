@@ -1,8 +1,9 @@
 import type { SoundId } from '../art/audio/soundSet';
+import { play } from './sfx';
 
-// Start-over sound: plays once when the player confirms Start over. Silent while sound is muted.
+// Start-over sound: plays once when the player confirms Start over. Silent while sound is muted (checked inside sfx play).
 const START_OVER: SoundId = 'start-over';
 
-export function playStartOver(play: (id: SoundId) => void, soundEnabled: boolean): void {
-  if (soundEnabled) play(START_OVER);
+export function playStartOver(): void {
+  play(START_OVER);
 }

@@ -1,8 +1,6 @@
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
-import { play } from '../runtime/sfx';
 import { playStartOver } from '../runtime/startOverSound';
-import { useUiStore } from '../store/uiStore';
 
 export function StartOverDialog({
   open,
@@ -23,7 +21,7 @@ export function StartOverDialog({
             type="button"
             variant="gold"
             onClick={() => {
-              playStartOver(play, useUiStore.getState().soundEnabled);
+              playStartOver();
               onConfirm();
             }}
           >
