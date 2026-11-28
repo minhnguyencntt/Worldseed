@@ -19,7 +19,23 @@ function hexToRgb(hex: string): Rgb {
   ];
 }
 
-const PALETTE_RGB: readonly Rgb[] = PALETTE.map(hexToRgb);
+/** Logo + cap colours the boy fit must keep; add only those missing from PALETTE. */
+const BOY_FIT_REQUIRED = ['#4f46e5', '#7c5cf6', '#f0814a', '#090A0F'] as const;
+
+/** Boy fit palette: shared PALETTE plus any missing logo/cap colours. */
+export const BOY_FIT_PALETTE: readonly string[] = (() => {
+  const seen = new Set(PALETTE.map((h) => h.toLowerCase()));
+  const out = [...PALETTE];
+  for (const hex of BOY_FIT_REQUIRED) {
+    if (!seen.has(hex.toLowerCase())) {
+      out.push(hex);
+      seen.add(hex.toLowerCase());
+    }
+  }
+  return out;
+})();
+
+const PALETTE_RGB: readonly Rgb[] = BOY_FIT_PALETTE.map(hexToRgb);
 
 function squaredDistance(a: Rgb, b: Rgb): number {
   const dr = a[0] - b[0];
@@ -43,7 +59,7 @@ function snapToPalette(r: number, g: number, b: number): Rgb {
   return best;
 }
 
-/** Nearest-neighbour resize, background (top-left) → alpha 0, others snap to PALETTE. */
+/** Nearest-neighbour resize, background (top-left) → alpha 0, others snap to BOY_FIT_PALETTE. */
 export function fitToSize(image: RgbaImage, w: number, h: number): RgbaImage {
   const bgR = image.data[0];
   const bgG = image.data[1];
