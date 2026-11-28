@@ -1,10 +1,12 @@
 import { renderSound, type SoundId } from '../art/audio/soundSet';
 import { SAMPLE_RATE } from '../art/audio/synth';
+import { useUiStore } from '../store/uiStore';
 
-// Plays one synthesized effect from the sound set. Does nothing where Web Audio is unavailable (tests, SSR).
+// Plays one synthesized effect from the sound set. Does nothing where Web Audio is unavailable (tests, SSR) or when sound is off.
 let context: AudioContext | null = null;
 
 export function play(id: SoundId): void {
+  if (!useUiStore.getState().soundEnabled) return;
   if (typeof AudioContext === 'undefined') return;
   context ??= new AudioContext();
   const samples = renderSound(id);

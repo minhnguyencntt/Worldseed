@@ -21,7 +21,7 @@ import {
 import { performObjectAction } from '../runtime/objectActions';
 import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
-import { setTuneEnabled, startTuneOnce, TUNE_KEY } from './tuneGuard';
+import { startTuneOnce, TUNE_KEY } from './tuneGuard';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
 
@@ -248,13 +248,9 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     startTuneOnce(manager);
   }
 
-  // Mute pauses the guard's tune; unmute resumes it (or adds and plays it once if none exists yet). Never stops or re-adds it.
+  // Mute pauses the guard's tune through setTuneEnabled in uiStore; unmute starts it once if none is stored yet (startTuneOnce resumes it otherwise).
   private setTune(enabled: boolean): void {
-    const manager = this.sound;
-    if (!manager) return;
-    // A key that is not in the audio cache is skipped silently.
-    if (enabled && this.cache?.audio?.exists(TUNE_KEY) === false) return;
-    setTuneEnabled(manager, enabled);
+    if (enabled) this.startTune();
   }
 
   // Store subscriptions that start the tune once BEGIN flips started, and stop or replay it with the sound toggle.

@@ -4,6 +4,7 @@ import { describeRoundError } from '../lib/roundError';
 import type { CanvasLayout } from '../lib/anchor';
 import { flushSessionNow, notifySession } from '../runtime/sessionAutosave';
 import { readSession } from '../runtime/sessionSnapshot';
+import { setTuneEnabled } from '../phaser/tuneGuard';
 
 export type ModalId = 'contribution';
 
@@ -59,3 +60,9 @@ export const useUiStore = create<UiState>()((set) => ({
     }
   },
 }));
+
+// The tune follows soundEnabled at creation (hydrate from the session) and on every change, including setState.
+setTuneEnabled(useUiStore.getState().soundEnabled);
+useUiStore.subscribe((state, prev) => {
+  if (state.soundEnabled !== prev.soundEnabled) setTuneEnabled(state.soundEnabled);
+});
