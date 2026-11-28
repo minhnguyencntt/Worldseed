@@ -120,6 +120,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   }
 
   create(): void {
+    // A repeat create registers the store handler once: the previous one is released first.
+    this.unsubscribe?.();
     this.unsubscribe = useGameStore.subscribe(() => this.onStateChange());
     const resolve = (id: string): string => this.resolveKey(id);
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
