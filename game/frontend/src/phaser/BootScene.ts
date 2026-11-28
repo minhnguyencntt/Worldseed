@@ -21,12 +21,9 @@ import {
 import { performObjectAction } from '../runtime/objectActions';
 import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
+import { startTuneOnce, TUNE_KEY } from './tuneGuard';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
-
-const TUNE_KEY = 'audio:tune-bedroom';
-// Tune loudness (linear gain). No tune volume was defined elsewhere, so this is the value used for the room tune.
-const TUNE_VOLUME = 0.5;
 
 // Reads game state from the shared Zustand store; never keeps its own copy of GameState.
 export class BootScene extends Phaser.Scene implements BoyWalkScene {
@@ -232,17 +229,13 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.build?.sync(state, useGameStore.getState().focusedObjectId);
   }
 
-  // Starts the room tune looping unless it already plays. The sound manager is shared across scene
-  // restarts, so re-entering the scene reuses the same sound object and never starts a second instance.
+  // Every tune start goes through startTuneOnce, so the sound manager (shared across scene restarts) keeps one tune handle.
   private startTune(): void {
     const manager = this.sound;
     if (!manager) return;
     // A key that is not in the audio cache is skipped silently.
     if (this.cache?.audio?.exists(TUNE_KEY) === false) return;
-    const existing = manager.get(TUNE_KEY);
-    if (existing?.isPlaying) return;
-    const tune = existing ?? manager.add(TUNE_KEY, { loop: true, volume: TUNE_VOLUME });
-    tune.play({ loop: true, volume: TUNE_VOLUME });
+    startTuneOnce(manager);
   }
 
   private stopTune(): void {
