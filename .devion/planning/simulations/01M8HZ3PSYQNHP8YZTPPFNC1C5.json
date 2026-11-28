@@ -1,0 +1,627 @@
+{
+  "intent_id": "01M8HZ3PSYQNHP8YZTPPFNC1C5",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8HZ5RHE3SW1M7EPJ15RZAKA",
+      "kind": "intent",
+      "title": "SG-1.2 · Mute, unmute, Start over and re-entry resume the same single tune",
+      "body": "The last check saw two tune sources start within 1 ms after a reload, mute stop both, and unmute create two new ones. It also read soundEnabled still true in worldseed:session:v2 after the mute click. This intent finds the remaining second start, makes mute/unmute pause and resume one instance, and persists the mute setting without changing the session format.\n\n## Acceptance criteria\n- Muting pauses the single tune-bedroom instance and adds no sound; unmuting resumes that same instance with no new add, so one source plays\n- A second startTuneOnce call (Start over then BEGIN, re-entry, scene restart, second scene or game) creates no new sound and leaves one instance\n- With soundEnabled false at BEGIN no sound is playing, and a later unmute plays exactly one instance with loop true (TUNE_KEY, TUNE_VOLUME from tuneGuard.ts)\n- After the mute click the saved worldseed:session:v2 holds soundEnabled false, with the format unchanged\n- Existing tests that assert two instances or a new instance on unmute are updated to the single-instance behaviour\n\n\n## Technical constraints\n- Keep the sound files and manifest ids under game/public/assets/worlds/the-boys-room/audio unchanged\n- Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged\n- Keep the layout, art and game flow unchanged\n- No changes to game/src (comp-game-core) or the backend\n- Verification uses unit tests with audio mocked\n\n\n## Definition of done\n- All requirements delivered with their Act and Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Exactly one tune-bedroom instance exists per sound manager; mute pauses it, unmute resumes it, and the muted state is persisted at once.",
+      "description": "The last check saw two tune sources start within 1 ms after a reload, mute stop both, and unmute create two new ones. It also read soundEnabled still true in worldseed:session:v2 after the mute click. This intent finds the remaining second start, makes mute/unmute pause and resume one instance, and persists the mute setting without changing the session format.",
+      "acceptance_criteria": [
+        "Muting pauses the single tune-bedroom instance and adds no sound; unmuting resumes that same instance with no new add, so one source plays",
+        "A second startTuneOnce call (Start over then BEGIN, re-entry, scene restart, second scene or game) creates no new sound and leaves one instance",
+        "With soundEnabled false at BEGIN no sound is playing, and a later unmute plays exactly one instance with loop true (TUNE_KEY, TUNE_VOLUME from tuneGuard.ts)",
+        "After the mute click the saved worldseed:session:v2 holds soundEnabled false, with the format unchanged",
+        "Existing tests that assert two instances or a new instance on unmute are updated to the single-instance behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound files and manifest ids under game/public/assets/worlds/the-boys-room/audio unchanged",
+        "Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged",
+        "Keep the layout, art and game flow unchanged",
+        "No changes to game/src (comp-game-core) or the backend",
+        "Verification uses unit tests with audio mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All requirements delivered with their Act and Verify units"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-207.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-207.md",
+      "artifact_id": "INT-207"
+    },
+    {
+      "id": "01M8HZ5RHESF3TYTJYJ8P0XC4C",
+      "kind": "requirement",
+      "title": "One tune instance per sound manager that mute pauses and unmute resumes",
+      "body": "Today mute stops the sources and unmute adds new ones, so the count grows. The guard must keep one sound object and reuse it for every later call.\n\n## Acceptance criteria\n- A second startTuneOnce on the same sound manager calls add and play zero further times\n- Mute calls pause on the existing instance and creates no sound; unmute calls resume on that same object\n- soundEnabled false at BEGIN: add and play are not called; a later unmute makes one add with loop true and one play\n\n\n## Technical constraints\n- Keep the sound files and manifest ids unchanged\n- Keep the sound button and session format unchanged\n- No changes to game/src or the backend\n\n\n## Definition of done\n- Guard behaviour matches the criteria\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "tuneGuard holds one tune-bedroom sound per sound manager; mute pauses it and unmute resumes it.",
+      "description": "Today mute stops the sources and unmute adds new ones, so the count grows. The guard must keep one sound object and reuse it for every later call.",
+      "acceptance_criteria": [
+        "A second startTuneOnce on the same sound manager calls add and play zero further times",
+        "Mute calls pause on the existing instance and creates no sound; unmute calls resume on that same object",
+        "soundEnabled false at BEGIN: add and play are not called; a later unmute makes one add with loop true and one play"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound files and manifest ids unchanged",
+        "Keep the sound button and session format unchanged",
+        "No changes to game/src or the backend"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Guard behaviour matches the criteria"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HZ5RHE3SW1M7EPJ15RZAKA",
+      "matched_feature_id": "01M8HXHAJ6CFE13BXMSTWKCQXJ",
+      "links": [
+        "parent:01M8HZ5RHE3SW1M7EPJ15RZAKA",
+        "trace:01M8HXHAJ6CFE13BXMSTWKCQXJ",
+        "artifact:.ai-dlc/requirements/REQ-374.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHE3SW1M7EPJ15RZAKA"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-374.md",
+      "artifact_id": "REQ-374"
+    },
+    {
+      "id": "01M8HZ5RHEPP6R2XW38CQ8HQY5",
+      "kind": "requirement",
+      "title": "Remove the remaining second tune start after reload and re-entry",
+      "body": "The live check still showed two sources after a reload, so another path starts the tune. Candidates are a duplicate scene store subscription, a leftover tune start in preload, or a second game left alive by the host remount.\n\n## Acceptance criteria\n- Two scenes that each run create against one fake sound manager and the shared stores produce one add and one play of tune-bedroom\n- After scene shutdown its store subscriptions are removed, so a later state change starts nothing\n- A host unmount followed by a remount destroys the first game before the second starts the tune\n- Tests that assert the old double start are updated to the single-start behaviour\n\n\n## Technical constraints\n- Keep the layout, art and game flow unchanged\n\n\n## Definition of done\n- No path other than the guard adds or plays tune-bedroom\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Only one scene subscription and one game own the tune, so a reload or Start over never starts a second source.",
+      "description": "The live check still showed two sources after a reload, so another path starts the tune. Candidates are a duplicate scene store subscription, a leftover tune start in preload, or a second game left alive by the host remount.",
+      "acceptance_criteria": [
+        "Two scenes that each run create against one fake sound manager and the shared stores produce one add and one play of tune-bedroom",
+        "After scene shutdown its store subscriptions are removed, so a later state change starts nothing",
+        "A host unmount followed by a remount destroys the first game before the second starts the tune",
+        "Tests that assert the old double start are updated to the single-start behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the layout, art and game flow unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "No path other than the guard adds or plays tune-bedroom"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HZ5RHE3SW1M7EPJ15RZAKA",
+      "matched_feature_id": "01M8HNPFE7S21KZ8JRPB48AQ01",
+      "links": [
+        "parent:01M8HZ5RHE3SW1M7EPJ15RZAKA",
+        "trace:01M8HNPFE7S21KZ8JRPB48AQ01",
+        "artifact:.ai-dlc/requirements/REQ-375.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHE3SW1M7EPJ15RZAKA"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-375.md",
+      "artifact_id": "REQ-375"
+    },
+    {
+      "id": "01M8HZ5RHEAVZC2GCFMT1BTGFX",
+      "kind": "requirement",
+      "title": "Mute is saved to the session immediately",
+      "body": "The check read soundEnabled true after the mute click. Saves are debounced by 5 s and flushed on page hide, so the value may lag. The mute change must be flushed, with the format unchanged.\n\n## Acceptance criteria\n- After the sound toggle sets soundEnabled false, the saved worldseed:session:v2 JSON reads soundEnabled false with version 2 and the same keys\n- Unmuting writes soundEnabled true the same way\n- Other session fields keep their format and debounce behaviour\n\n\n## Technical constraints\n- Keep the saved session format unchanged\n\n\n## Definition of done\n- Mute value is persisted at once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Clicking the sound button writes soundEnabled false to worldseed:session:v2 without waiting for the debounce.",
+      "description": "The check read soundEnabled true after the mute click. Saves are debounced by 5 s and flushed on page hide, so the value may lag. The mute change must be flushed, with the format unchanged.",
+      "acceptance_criteria": [
+        "After the sound toggle sets soundEnabled false, the saved worldseed:session:v2 JSON reads soundEnabled false with version 2 and the same keys",
+        "Unmuting writes soundEnabled true the same way",
+        "Other session fields keep their format and debounce behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the saved session format unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Mute value is persisted at once"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HZ5RHE3SW1M7EPJ15RZAKA",
+      "matched_feature_id": "01M8HXHAJ6RV8JM5NDGSTN6BWY",
+      "links": [
+        "parent:01M8HZ5RHE3SW1M7EPJ15RZAKA",
+        "trace:01M8HXHAJ6RV8JM5NDGSTN6BWY",
+        "artifact:.ai-dlc/requirements/REQ-376.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHE3SW1M7EPJ15RZAKA"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-376.md",
+      "artifact_id": "REQ-376"
+    },
+    {
+      "id": "01M8HZ5RHEYXDJPFHFN1CKH2SY",
+      "kind": "unit",
+      "title": "Act: tuneGuard keeps one instance, pause and resume on mute",
+      "body": "Delivers R1: startTuneOnce and the mute path currently stop and re-add the tune, so a new instance appears on unmute. The guard now stores one sound per manager and pauses/resumes it.\n\n## Acceptance criteria\n- startTuneOnce called twice on one manager adds once and plays once\n- setTuneEnabled(false) pauses; setTuneEnabled(true) resumes the same object\n- Muted at BEGIN: no add; first unmute adds with loop true and volume TUNE_VOLUME, plays once\n\n\n## Technical constraints\n- No changes to game/src or the backend\n- Code path: `game/frontend/src/phaser/tuneGuard.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/preload.ts`\n\n\n## Definition of done\n- Single instance per sound manager; mute pauses and unmute resumes it\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "One tune sound per sound manager, reused by every call.",
+      "description": "Delivers R1: startTuneOnce and the mute path currently stop and re-add the tune, so a new instance appears on unmute. The guard now stores one sound per manager and pauses/resumes it.",
+      "acceptance_criteria": [
+        "startTuneOnce called twice on one manager adds once and plays once",
+        "setTuneEnabled(false) pauses; setTuneEnabled(true) resumes the same object",
+        "Muted at BEGIN: no add; first unmute adds with loop true and volume TUNE_VOLUME, plays once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "No changes to game/src or the backend",
+        "Code path: `game/frontend/src/phaser/tuneGuard.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/preload.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Single instance per sound manager; mute pauses and unmute resumes it"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HZ5RHESF3TYTJYJ8P0XC4C",
+      "matched_feature_id": "01M8HXHAJ6SWRX98FKWCN07DX9",
+      "links": [
+        "parent:01M8HZ5RHESF3TYTJYJ8P0XC4C",
+        "trace:01M8HXHAJ6SWRX98FKWCN07DX9",
+        "artifact:.ai-dlc/units/UNIT-765.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHESF3TYTJYJ8P0XC4C"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-765.md",
+      "artifact_id": "UNIT-765",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/tuneGuard.ts",
+          "symbol": "startTuneOnce",
+          "lines": "new",
+          "action": "Keep a module WeakMap from the sound manager to its single tune sound. When an entry exists return it without add or play, and call resume only if it is paused and sound is enabled. When soundEnabled is false and no entry exists, return without add or play.",
+          "code": "const tunes = new WeakMap<object, TuneSound>()",
+          "expected": "A second call on the same manager makes no add or play call"
+        },
+        {
+          "file": "game/frontend/src/phaser/tuneGuard.ts",
+          "symbol": "new: setTuneEnabled",
+          "lines": "new",
+          "action": "Export setTuneEnabled(manager, enabled). With enabled false, call pause on the stored sound if it is playing and never stop, destroy or add. With enabled true, call resume on the stored sound if it is paused; if none is stored, add TUNE_KEY with loop true and volume TUNE_VOLUME, store it and play once.",
+          "expected": "Mute then unmute ends with one resume or play on the same object and no second add"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.onStateChange",
+          "lines": "new",
+          "action": "Replace any stop, add or play of the tune on soundEnabled changes with setTuneEnabled(this.sound, soundEnabled). Remove any other direct tune-bedroom add or play in this file.",
+          "expected": "Muting in the scene pauses and unmuting resumes the guard's instance"
+        },
+        {
+          "file": "game/frontend/src/phaser/preload.ts",
+          "symbol": "createPreloader",
+          "lines": "new",
+          "action": "Remove any remaining tune-bedroom start so only the guard starts the tune.",
+          "expected": "The preloader adds and plays no sound"
+        }
+      ]
+    },
+    {
+      "id": "01M8HZ5RHEZ8YY4V7M5AZW80P1",
+      "kind": "unit",
+      "title": "Act: one scene subscription and one game own the tune",
+      "body": "Delivers R2: the live app still starts two sources, so a second scene subscription or a surviving second game calls the start path. The scene unsubscribes on shutdown and the host destroys its game on unmount.\n\n## Acceptance criteria\n- Scene subscriptions are removed on shutdown\n- Remount of the host leaves one live game\n\n\n## Technical constraints\n- Keep the layout, art and game flow unchanged\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/components/PhaserHost.tsx`\n\n\n## Definition of done\n- No second subscription or game remains\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove the duplicate start path that still plays two sources after a reload.",
+      "description": "Delivers R2: the live app still starts two sources, so a second scene subscription or a surviving second game calls the start path. The scene unsubscribes on shutdown and the host destroys its game on unmount.",
+      "acceptance_criteria": [
+        "Scene subscriptions are removed on shutdown",
+        "Remount of the host leaves one live game"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the layout, art and game flow unchanged",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/components/PhaserHost.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "No second subscription or game remains"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HZ5RHEPP6R2XW38CQ8HQY5",
+      "matched_feature_id": "01M8HXHAJ7A83RW7R9QZNKVC0Q",
+      "links": [
+        "parent:01M8HZ5RHEPP6R2XW38CQ8HQY5",
+        "trace:01M8HXHAJ7A83RW7R9QZNKVC0Q",
+        "artifact:.ai-dlc/units/UNIT-766.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHEPP6R2XW38CQ8HQY5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-766.md",
+      "artifact_id": "UNIT-766",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "new",
+          "action": "Subscribe to gameStore and sessionStore once per create, keep the unsubscribe functions, and call them on the scene SHUTDOWN and DESTROY events. Start the tune only through startTuneOnce(this.sound, soundEnabled).",
+          "expected": "A shut-down scene reacts to no later store change; a restarted scene starts no second tune"
+        },
+        {
+          "file": "game/frontend/src/components/PhaserHost.tsx",
+          "symbol": "PhaserHost",
+          "lines": "new",
+          "action": "In the effect cleanup call destroy on the game created by createGame before the effect can create another, and clear the stored game reference, so a StrictMode remount or a re-render never leaves two games alive.",
+          "expected": "After unmount and remount only one game with one sound manager is alive"
+        }
+      ]
+    },
+    {
+      "id": "01M8HZ5RHED8R27ED81BD8RHJB",
+      "kind": "unit",
+      "title": "Act: flush the mute setting to the saved session",
+      "body": "Delivers R3: the sound toggle changes the store, but the save is debounced, so storage still reads the old value after the click. Flush right after the change, with the format unchanged.\n\n## Acceptance criteria\n- Toggling sound writes the new soundEnabled to worldseed:session:v2 before the debounce elapses\n\n\n## Technical constraints\n- Keep the saved session format unchanged\n- Code path: `game/frontend/src/store/gameStore.ts`\n- Code path: `game/frontend/src/runtime/sessionAutosave.ts`\n\n\n## Definition of done\n- Mute value is persisted at once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Writing soundEnabled saves at once instead of waiting for the 5 s debounce.",
+      "description": "Delivers R3: the sound toggle changes the store, but the save is debounced, so storage still reads the old value after the click. Flush right after the change, with the format unchanged.",
+      "acceptance_criteria": [
+        "Toggling sound writes the new soundEnabled to worldseed:session:v2 before the debounce elapses"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the saved session format unchanged",
+        "Code path: `game/frontend/src/store/gameStore.ts`",
+        "Code path: `game/frontend/src/runtime/sessionAutosave.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Mute value is persisted at once"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HZ5RHEAVZC2GCFMT1BTGFX",
+      "matched_feature_id": "01M8HXHAJ6SWRX98FKWCN07DX9",
+      "links": [
+        "parent:01M8HZ5RHEAVZC2GCFMT1BTGFX",
+        "trace:01M8HXHAJ6SWRX98FKWCN07DX9",
+        "artifact:.ai-dlc/units/UNIT-767.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHEAVZC2GCFMT1BTGFX"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-767.md",
+      "artifact_id": "UNIT-767",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/sessionAutosave.ts",
+          "symbol": "notifySession",
+          "lines": "new",
+          "action": "Expose the existing save-now path used on page hide (read the file for its name) so it can be called after a sound change, writing the same snapshot shape.",
+          "expected": "Calling it writes the current snapshot to localStorage at once"
+        },
+        {
+          "file": "game/frontend/src/store/gameStore.ts",
+          "symbol": "the soundEnabled setter the sound button calls",
+          "lines": "new",
+          "action": "After setting soundEnabled, call notifySession and then the save-now path, so the new value is stored immediately.",
+          "expected": "After a toggle the stored soundEnabled equals the store value"
+        }
+      ]
+    },
+    {
+      "id": "01M8HZ5RHEKJBBBEJ0MQMQB7HD",
+      "kind": "unit",
+      "title": "Verify: tuneGuard single instance, pause and resume",
+      "body": "Covers the R1 criteria and the intent criteria on startTuneOnce, mute, unmute and muted-at-BEGIN.\n\n## Acceptance criteria\n- Tests assert add count 1 and play count 1 after two startTuneOnce calls\n- Tests assert mute then unmute gives one resume on the same object and add count 1\n- Tests assert the muted-at-BEGIN case ends with one add (loop true) and one play after unmute\n\n\n## Definition of done\n- Tests pass and assert single-instance behaviour\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with a fake sound manager that counts add, play, pause and resume calls.",
+      "description": "Covers the R1 criteria and the intent criteria on startTuneOnce, mute, unmute and muted-at-BEGIN.",
+      "acceptance_criteria": [
+        "Tests assert add count 1 and play count 1 after two startTuneOnce calls",
+        "Tests assert mute then unmute gives one resume on the same object and add count 1",
+        "Tests assert the muted-at-BEGIN case ends with one add (loop true) and one play after unmute"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass and assert single-instance behaviour"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HZ5RHEYXDJPFHFN1CKH2SY",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HZ5RHEYXDJPFHFN1CKH2SY",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-768.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHEYXDJPFHFN1CKH2SY"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-768.md",
+      "artifact_id": "UNIT-768",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: startTuneOnce twice adds once",
+          "lines": "new",
+          "action": "Build an inline fake manager counting add, play, pause, resume. Call startTuneOnce twice with soundEnabled true and assert add and play are each called once with loop true and volume TUNE_VOLUME.",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: mute then unmute resumes same instance",
+          "lines": "new",
+          "action": "After the first start call setTuneEnabled(false) then setTuneEnabled(true). Assert pause is called once, resume once, add stays at 1 and the instance is the same object.",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: muted at BEGIN then unmute",
+          "lines": "new",
+          "action": "Call startTuneOnce with soundEnabled false and assert add and play are not called. Then call setTuneEnabled(true) and assert add is called once with loop true and play once. Update any existing assertion in this file that expects two instances or a new instance on unmute.",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8HZ5RHE8EAGKC6NRQ1CZXJK",
+      "kind": "unit",
+      "title": "Verify: two scenes and a remount start one tune",
+      "body": "Covers R2 and the update of tests that assert the old double start.\n\n## Acceptance criteria\n- Two scenes yield one add and one play\n- Shutdown removes subscriptions\n- Existing double-start assertions are updated to single start\n\n\n## Definition of done\n- Tests pass and would fail on a duplicate subscription\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with two scenes sharing one fake sound manager and the real stores.",
+      "description": "Covers R2 and the update of tests that assert the old double start.",
+      "acceptance_criteria": [
+        "Two scenes yield one add and one play",
+        "Shutdown removes subscriptions",
+        "Existing double-start assertions are updated to single start"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass and would fail on a duplicate subscription"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HZ5RHEZ8YY4V7M5AZW80P1",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HZ5RHEZ8YY4V7M5AZW80P1",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-769.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHEZ8YY4V7M5AZW80P1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-769.md",
+      "artifact_id": "UNIT-769",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "new: two scenes subscribing to the stores start one tune",
+          "lines": "new",
+          "action": "Create two BootScene instances that share one fake sound manager, run create on both with soundEnabled true and assert add and play of tune-bedroom are each called once. Then call shutdown on both, flip soundEnabled and assert no further add, play, pause or resume.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/preload.test.ts",
+          "symbol": "existing tests asserting a tune start",
+          "lines": "new",
+          "action": "Change any assertion that expects two tune starts or a start from the preloader to expect zero adds from createPreloader.",
+          "command": "cd game/frontend && npx vitest run tests/preload.test.ts",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/sceneSounds.test.ts",
+          "symbol": "existing tests asserting double start or new instance on unmute",
+          "lines": "new",
+          "action": "Change them to expect add count 1 and, after mute then unmute, a resume on the same instance.",
+          "command": "cd game/frontend && npx vitest run tests/sceneSounds.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8HZ5RHEQ08K9MTTKJEBMECX",
+      "kind": "unit",
+      "title": "Verify: mute is saved to worldseed:session:v2",
+      "body": "Covers R3: mute then read the saved value without advancing the clock.\n\n## Acceptance criteria\n- Saved soundEnabled is false right after mute with the version and keys unchanged\n- Unmute saves true\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test with fake timers and a fake localStorage.",
+      "description": "Covers R3: mute then read the saved value without advancing the clock.",
+      "acceptance_criteria": [
+        "Saved soundEnabled is false right after mute with the version and keys unchanged",
+        "Unmute saves true"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HZ5RHED8R27ED81BD8RHJB",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HZ5RHED8R27ED81BD8RHJB",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-770.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHED8R27ED81BD8RHJB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-770.md",
+      "artifact_id": "UNIT-770",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sessionAutosave.test.ts",
+          "symbol": "new: mute is saved at once",
+          "lines": "new",
+          "action": "Extend this file if it exists, else create it. Use fake timers and a fake localStorage, start with soundEnabled true, call the store's sound setter with false without advancing timers, parse worldseed:session:v2 and assert soundEnabled is false and version is 2. Then set true and assert true.",
+          "command": "cd game/frontend && npx vitest run tests/sessionAutosave.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8HZ5RHED4FPYSXTY624YVPQ",
+      "kind": "evidence",
+      "title": "Evidence: single tune and saved mute unit results",
+      "body": "Devion collects the results of V1, V2 and V3 as evidence for the intent.\n\n## Acceptance criteria\n- V1, V2 and V3 test runs pass\n\n\n## Definition of done\n- Results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected from the Verify unit test results.",
+      "description": "Devion collects the results of V1, V2 and V3 as evidence for the intent.",
+      "acceptance_criteria": [
+        "V1, V2 and V3 test runs pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HZ5RHEKJBBBEJ0MQMQB7HD",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8HZ5RHEKJBBBEJ0MQMQB7HD",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-213.md"
+      ],
+      "depends_on": [
+        "01M8HZ5RHEKJBBBEJ0MQMQB7HD",
+        "01M8HZ5RHE8EAGKC6NRQ1CZXJK",
+        "01M8HZ5RHEQ08K9MTTKJEBMECX"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-213.md",
+      "artifact_id": "EVD-213"
+    }
+  ],
+  "created_at": "2026-11-28T20:57:30.051852+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 9/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
