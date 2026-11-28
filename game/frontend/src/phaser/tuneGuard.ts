@@ -12,7 +12,8 @@ const tunes = new WeakMap<Phaser.Sound.BaseSoundManager, Phaser.Sound.BaseSound>
 // An existing handle is reused and never re-added: a paused handle (after mute) is resumed in place,
 // a playing handle is left as is. While sound is muted the handle is paused instead of played.
 // A manager lookup that throws or returns nothing counts as no existing sound.
-export function startTuneOnce(sound: Phaser.Sound.BaseSoundManager): Phaser.Sound.BaseSound {
+export function startTuneOnce(sound: Phaser.Sound.BaseSoundManager): Phaser.Sound.BaseSound | null {
+  const soundEnabled = useUiStore.getState().soundEnabled;
   let tune: Phaser.Sound.BaseSound | null | undefined = tunes.get(sound);
   if (!tune) {
     try {
@@ -33,12 +34,16 @@ export function startTuneOnce(sound: Phaser.Sound.BaseSoundManager): Phaser.Soun
     tunes.delete(sound);
     tune = null;
   }
+  // Muted: pause the existing handle if it plays; with no handle yet, add nothing.
+  if (!soundEnabled) {
+    if (tune) {
+      tunes.set(sound, tune);
+      if (tune.isPlaying) tune.pause();
+    }
+    return tune ?? null;
+  }
   if (!tune) tune = sound.add(TUNE_KEY, { loop: true, volume: TUNE_VOLUME });
   tunes.set(sound, tune);
-  if (!useUiStore.getState().soundEnabled) {
-    if (tune.isPlaying) tune.pause();
-    return tune;
-  }
   if (tune.isPaused) tune.resume();
   else if (!tune.isPlaying) tune.play({ loop: true, volume: TUNE_VOLUME });
   return tune;
