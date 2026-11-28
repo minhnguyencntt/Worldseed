@@ -249,7 +249,7 @@ describe('cutSheet', () => {
 });
 
 describe('buildBoySheet', () => {
-  it('round-trips cutSheet output into a 416x48 sheet with 32x48 frames and identical data', () => {
+  it('repacks cutSheet output into a 416x48 sheet with 32x48 frames, walk-left cells 6-9 taking walk-right cells 2-5', () => {
     // Given a 416x48 sheet, cut into 13 frames
     const sheet = cellIndexSheet();
     const frames = cutSheet(sheet, 32, 48);
@@ -262,8 +262,17 @@ describe('buildBoySheet', () => {
     expect(out.sheet.height).toBe(48);
     expect(out.frameWidth).toBe(32);
     expect(out.frameHeight).toBe(48);
-    // and its data equals the input sheet
-    expect(out.sheet.data).toEqual(sheet.data);
+    // and its data equals the input sheet except cells 6-9, which now hold the mirror of cells 2-5
+    // (each cell is a uniform colour, so the mirror keeps its colour): cell c (6-9) has red = (c - 4) + 1
+    const expected = new Uint8Array(sheet.data);
+    for (let c = 6; c <= 9; c++) {
+      for (let y = 0; y < 48; y++) {
+        for (let x = c * 32; x < (c + 1) * 32; x++) {
+          expected[(y * 416 + x) * 4] = c - 3;
+        }
+      }
+    }
+    expect(out.sheet.data).toEqual(expected);
   });
 
   it('throws when given 12 frames instead of 13', () => {
@@ -277,6 +286,42 @@ describe('buildBoySheet', () => {
     // When buildBoySheet is called
     // Then it throws
     expect(() => buildBoySheet(frames)).toThrow();
+  });
+
+  it('builds 13 frames of 32x48 where walk-left frame 6+i is the horizontal mirror of walk-right frame 2+i for i 0-3', () => {
+    // Given a 416x48 sheet where each cell has one opaque pixel at x=3, y=10,
+    // coloured from the cell index (red = i + 1), and every other pixel transparent
+    const width = 416;
+    const height = 48;
+    const sheet: RgbaImage = { width, height, data: new Uint8Array(width * height * 4) };
+    for (let i = 0; i < 13; i++) {
+      const o = (10 * width + i * 32 + 3) * 4;
+      sheet.data[o] = i + 1;
+      sheet.data[o + 1] = 0;
+      sheet.data[o + 2] = 0;
+      sheet.data[o + 3] = 255;
+    }
+    const frames = cutSheet(sheet, 32, 48);
+
+    // When buildBoySheet repacks the frames and the output sheet is cut back into frames
+    const out = buildBoySheet(frames);
+    const result = cutSheet(out.sheet, 32, 48);
+
+    // Then the result has 13 frames of 32x48
+    expect(result.length).toBe(13);
+    result.forEach((f, i) => {
+      expect(f.width, `frame ${i} width`).toBe(32);
+      expect(f.height, `frame ${i} height`).toBe(48);
+    });
+
+    // and for i 0-3, walk-left frame 6+i has the walk-right frame 2+i pixel (3,10) mirrored to (28,10)
+    for (let i = 0; i < 4; i++) {
+      expect(pixelAt(result[6 + i], 28, 10), `walk-left frame ${6 + i} at (28,10)`).toEqual(
+        pixelAt(result[2 + i], 3, 10),
+      );
+      // and walk-left frame 6+i has no pixel left at (3,10)
+      expect(pixelAt(result[6 + i], 3, 10)[3], `walk-left frame ${6 + i} alpha at (3,10)`).toBe(0);
+    }
   });
 });
 
