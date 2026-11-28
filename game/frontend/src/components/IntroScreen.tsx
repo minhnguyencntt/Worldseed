@@ -71,6 +71,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
             className="fixed inset-0 z-50 flex items-center justify-center border-0 bg-transparent p-0 shadow-none outline-none"
             style={{
               color: intro.color,
+              background: PANEL_BG,
               ...BEGIN_VARIABLES,
               maxWidth: 'none',
               maxHeight: 'none',
