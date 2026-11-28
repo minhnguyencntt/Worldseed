@@ -710,4 +710,25 @@ describe('tune', () => {
     expect(soundManager.add).toHaveBeenCalledTimes(1);
     expect(tune?.play).toHaveBeenCalledTimes(1);
   });
+
+  it('startTune adds exactly one TUNE_KEY sound, and a restart (create then startTune again) still adds one', () => {
+    // Scenario: Given sound is enabled and the scene has not created a tune yet,
+    // When startTune runs, Then one TUNE_KEY sound is added;
+    // When the scene restarts (create then startTune again), Then still exactly one TUNE_KEY sound exists.
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+    const startTune = (boot as unknown as { startTune: () => void }).startTune.bind(boot);
+
+    startTune();
+
+    const addsAfterStart = soundManager.add.mock.calls.filter(([key]) => key === TUNE_KEY);
+    expect(addsAfterStart).toHaveLength(1);
+
+    boot.create();
+    startTune();
+
+    const addsAfterRestart = soundManager.add.mock.calls.filter(([key]) => key === TUNE_KEY);
+    expect(addsAfterRestart).toHaveLength(1);
+    expect(soundManager.tunes.get(TUNE_KEY)?.play).toHaveBeenCalledTimes(1);
+  });
 });
