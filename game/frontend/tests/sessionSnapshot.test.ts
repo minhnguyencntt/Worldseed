@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { serializeState } from '@game/state/persistence';
 import {
@@ -214,6 +214,34 @@ describe('sessionSnapshot', () => {
 
       expect(() => writeSession(snap, storage)).not.toThrow();
       expect(writeSession(snap, storage)).toBe(false);
+    });
+  });
+
+  describe('readSession partial and corrupt', () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('readSession returns the partial result for a stored partial snapshot (started true, openTab log)', () => {
+      // Given a stored session holding only started and openTab, read through the browser localStorage
+      vi.stubGlobal('localStorage', makeFakeStorage({ [SESSION_KEY]: JSON.stringify({ started: true, openTab: 'log' }) }));
+
+      // When the session is read with the default storage
+      const session = readSession();
+
+      // Then the partial result is returned with started true and openTab 'log'
+      expect(session).not.toBeNull();
+      expect(session?.started).toBe(true);
+      expect(session?.openTab).toBe('log');
+    });
+
+    it('readSession returns null for corrupt stored JSON ("{not json")', () => {
+      // Given a stored session value that is not valid JSON
+      vi.stubGlobal('localStorage', makeFakeStorage({ [SESSION_KEY]: '{not json' }));
+
+      // When the session is read with the default storage
+      // Then the result is null
+      expect(readSession()).toBeNull();
     });
   });
 });
