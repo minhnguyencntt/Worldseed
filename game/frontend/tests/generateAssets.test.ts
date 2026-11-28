@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { inflateSync } from 'node:zlib';
 import { assetSchema, type AssetEntry } from '@game/assets/manifest';
 import { ART_SOURCES, type ArtSource } from '../src/art/sources';
-import { BOY_SHEET_SOURCE } from '../src/art/boy';
 import { EFFECT_SIZES } from '../src/art/lightEffects';
 import { generateAssets, mergeManifest } from '../src/lib/generateAssets';
 import { alphaGridToRgba, gridToRgba } from '../src/lib/gridToRgba';
@@ -166,24 +165,19 @@ describe('generateAssets', () => {
   });
 });
 
-describe('boy sheet PNG size', () => {
-  // Given the shipped art sources and palette, When generateAssets emits the boy sheet file,
-  // Then its PNG header is 13 frames wide and one frame tall.
-  it('emits a boy sheet PNG whose width is 13 frame widths and whose height is one frame height', () => {
+describe('ART_SOURCES has no boy', () => {
+  // Given the shipped art sources and palette, When generateAssets runs,
+  // Then no entry has the boy sheet or portrait id, and no file lies under worlds/the-boys-room/characters/.
+  it('emits no character:boy-sheet or character:boy-portrait entry and no file under worlds/the-boys-room/characters/', () => {
     const result = generateAssets(ART_SOURCES, PALETTE);
-    const sheetFile = result.files.find((file) => file.path === BOY_SHEET_SOURCE.path);
+    const entryIds = result.entries.map((entry) => entry.id);
 
-    expect(sheetFile, 'boy sheet file in result.files').toBeDefined();
-
-    // frames is optional on ArtSource (alpha-texture sources omit it); the boy sheet always carries frames.
-    expect(BOY_SHEET_SOURCE.frames, 'boy sheet frames').toBeDefined();
-    const frame = BOY_SHEET_SOURCE.frames![0];
-    const frameWidth = frame[0].length;
-    const frameHeight = frame.length;
-    const size = readPngSize(sheetFile!.bytes);
-
-    expect(size.width, 'boy sheet PNG width').toBe(13 * frameWidth);
-    expect(size.height, 'boy sheet PNG height').toBe(frameHeight);
+    expect(entryIds, 'entry ids').not.toContain('character:boy-sheet');
+    expect(entryIds, 'entry ids').not.toContain('character:boy-portrait');
+    expect(
+      result.files.filter((file) => file.path.startsWith('worlds/the-boys-room/characters/')).map((file) => file.path),
+      'character files',
+    ).toEqual([]);
   });
 });
 

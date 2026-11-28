@@ -15,10 +15,7 @@ export default defineConfig({
     include: [
       'tests/**/*.test.{ts,tsx}',
       'src/theme/**/*.test.{ts,tsx}',
-      'src/art/boy.test.ts',
       'src/art/boyManifest.test.ts',
-      'src/art/boySheetManifest.test.ts',
-      'src/art/boyBreath.test.ts',
     ],
   },
 });
