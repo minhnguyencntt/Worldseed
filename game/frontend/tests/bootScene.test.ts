@@ -12,6 +12,7 @@ import { performObjectAction } from '../src/runtime/objectActions';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { walkTargetX } from '@game/engine/walkTarget';
 import { useSessionStore } from '../src/store/sessionStore';
+import { useUiStore } from '../src/store/uiStore';
 import { createAutosaver, notifySession, SAVE_DELAY_MS, setActiveAutosaver } from '../src/runtime/sessionAutosave';
 import { writeSession, type SessionSnapshot } from '../src/runtime/sessionSnapshot';
 import { existsSync, readFileSync } from 'node:fs';
