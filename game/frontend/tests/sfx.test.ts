@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildSnapshot } from '../src/runtime/sessionSnapshot';
+import { scene, world } from '../src/runtime/content';
 import { createInitialState } from '@game/state/gameState';
 
 // The tune guard is the only path to the room tune; it is replaced by a spy so no Phaser sound is touched.
@@ -87,7 +88,7 @@ describe('sfx play respects soundEnabled', () => {
         openTab: 'inventory',
         panelCollapsed: false,
         soundEnabled: false,
-        state: createInitialState(),
+        state: createInitialState(world, scene),
       });
       localStorage.setItem('worldseed:session:v2', JSON.stringify(snapshot));
 
