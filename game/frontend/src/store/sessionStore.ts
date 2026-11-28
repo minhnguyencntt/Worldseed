@@ -13,6 +13,10 @@ export interface SessionFields {
 
 export interface SessionStoreState extends SessionFields {
   setSession: (partial: Partial<SessionFields>) => void;
+  /** Appends one entry to the end of the story log. */
+  appendStory: (entry: StoryLogEntry) => void;
+  /** Replaces the story panel line; an empty story means no line is active. */
+  setStory: (story: SessionFields['story']) => void;
   reset: () => void;
 }
 
@@ -31,5 +35,7 @@ function defaultFields(): SessionFields {
 export const useSessionStore = create<SessionStoreState>()((set) => ({
   ...defaultFields(),
   setSession: (partial) => set(partial),
+  appendStory: (entry) => set((s) => ({ storyLog: [...s.storyLog, entry] })),
+  setStory: (story) => set({ story }),
   reset: () => set(defaultFields()),
 }));

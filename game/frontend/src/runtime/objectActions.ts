@@ -2,6 +2,8 @@ import { runStep } from '@game/systems/runner';
 import type { GameEvent } from '@game/state/types';
 import { reactToPhaser } from '../phaser/events';
 import { useGameStore } from '../store/gameStore';
+import { useSessionStore } from '../store/sessionStore';
+import { activeStory } from './activeStory';
 import { scene } from './content';
 import { notifySession } from './sessionAutosave';
 
@@ -17,6 +19,16 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
     events = r.events;
     return r.state;
   });
+  const after = useGameStore.getState().state;
+  if (after !== null) {
+    // Each say or show_text event appends one log entry, in event order; the story line follows the core dialogue.
+    const session = useSessionStore.getState();
+    for (const e of events) {
+      if (e.type === 'say') session.appendStory({ speaker: e.character, text: e.text });
+      else if (e.type === 'show_text') session.appendStory({ speaker: '', text: e.text });
+    }
+    session.setStory(activeStory(after, scene));
+  }
   notifySession();
   reactToPhaser.emit('playAnimation', { target: 'boy', name: 'interact' });
   const go = events.find((e) => e.type === 'goto_scene');
