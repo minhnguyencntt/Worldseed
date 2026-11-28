@@ -100,3 +100,49 @@ describe('API client env (UNIT-694, REQ-338 criterion 2)', () => {
     );
   });
 });
+
+describe('API client reads typed env values and defaults (UNIT-696, REQ-339)', () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn(async () => new Response(JSON.stringify([]), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('env value: uses the VITE_API_BASE_URL value stubbed with vi.stubEnv as the request URL base', async () => {
+    // Given VITE_API_BASE_URL is stubbed with a custom value
+    vi.stubEnv('VITE_API_BASE_URL', 'https://env-value.example.test');
+
+    // When the client is imported fresh and a player request is sent
+    const client = await loadClient();
+    await client.listMine('round-1');
+
+    // Then fetch is called with a URL starting with the stubbed value
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url.startsWith('https://env-value.example.test')).toBe(true);
+  });
+
+  it('default: falls back to the client default base (relative API path) when VITE_API_BASE_URL is unstubbed', async () => {
+    // Given VITE_API_BASE_URL is unset (all env stubs removed)
+    vi.unstubAllEnvs();
+
+    // When the client is imported fresh and a player request is sent
+    const client = await loadClient();
+    await client.listMine('round-1');
+
+    // Then fetch is called with a URL starting with the client's default base
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url.startsWith('/api/v1/player/me/contributions')).toBe(true);
+  });
+});
