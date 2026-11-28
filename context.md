@@ -67,7 +67,7 @@
 Entry points per feature: `.context/features.md`.
 
 ## Scan meta
-- Head: `5b0f7dff9d3746ecde432442f1d796c4618d86ea`
+- Head: `e95653dd9f5ff5e9f859448717bb6d294f43fde8`
 - Mode: delta
 
 ## Unknowns
@@ -85,4 +85,4 @@ Entry points per feature: `.context/features.md`.
 - Orphans: `game/frontend/ContributionSheet.tsx` (imported by nothing, outside `tsconfig` include); `game/public/assets/characters/boy-sheet.png` (not in the manifest, which uses `worlds/the-boys-room/characters/boy-sheet.png`).
 
 ## Scan meta
-- Tip: `5b0f7dff9d3746ecde432442f1d796c4618d86ea`
+- Tip: `e95653dd9f5ff5e9f859448717bb6d294f43fde8`
