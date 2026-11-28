@@ -1,0 +1,570 @@
+{
+  "intent_id": "01M8J3EMV7V0SPWBA777CZTWDZ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8J3G15JTPA2RH3D54KREV5J",
+      "kind": "intent",
+      "title": "SG-5 One tune, step sounds, action sounds, mute",
+      "body": "In the running game tune-bedroom starts twice after BEGIN and reload and restarts after each action's scene restart. Push, Search and Inspect play wrong or doubled sounds, and the sound button does not toggle soundEnabled. Deliver one tune, correct action sounds and a working mute, with no change to game/src rules, the backend, sound files or manifest ids.\n\n## Acceptance criteria\n- Exactly one tune-bedroom loops across BEGIN, reload, Start over, scene restart and re-entry\n- Each action plays its own sound id once, and the sound button toggles mute saved in worldseed:session:v2\n\n\n## Technical constraints\n- Keep sound files, manifest ids, the sound button, the session format, layout, art and game flow\n- No changes to game/src or backend\n- Verification uses unit tests with audio mocked\n\n\n## Definition of done\n- All three requirements have Act and Verify units whose unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One looping tune, alternating step sounds, one sound per action, throttled typewriter, working mute",
+      "description": "In the running game tune-bedroom starts twice after BEGIN and reload and restarts after each action's scene restart. Push, Search and Inspect play wrong or doubled sounds, and the sound button does not toggle soundEnabled. Deliver one tune, correct action sounds and a working mute, with no change to game/src rules, the backend, sound files or manifest ids.",
+      "acceptance_criteria": [
+        "Exactly one tune-bedroom loops across BEGIN, reload, Start over, scene restart and re-entry",
+        "Each action plays its own sound id once, and the sound button toggles mute saved in worldseed:session:v2"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep sound files, manifest ids, the sound button, the session format, layout, art and game flow",
+        "No changes to game/src or backend",
+        "Verification uses unit tests with audio mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three requirements have Act and Verify units whose unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8HXHAJ6TH8MM6ENMSQ76AA4",
+      "links": [
+        "trace:01M8HXHAJ6TH8MM6ENMSQ76AA4",
+        "artifact:.ai-dlc/intent/INT-213.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-213.md",
+      "artifact_id": "INT-213"
+    },
+    {
+      "id": "01M8J3G15JM3P4W6BZ6F28AGJC",
+      "kind": "requirement",
+      "title": "Single tune and step sounds survive restarts",
+      "body": "The start path used in the running app goes through the one-copy guard, and neither PhaserHost nor BootScene starts a second copy. A scene restart after an action does not restart the tune or disturb step sounds.\n\n## Acceptance criteria\n- Starting tune-bedroom through BEGIN, reload, Start over or scene restart leaves exactly one active copy\n- Mute pauses that copy and unmute resumes the same one\n- Steps alternate sfx-step-a and sfx-step-b while walking and stop on arrival or restart\n\n\n## Definition of done\n- Only the guarded start path plays the tune\n- Scene restart leaves the tune and steps correct\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One tune copy through every start path; steps alternate and stop on arrival",
+      "description": "The start path used in the running app goes through the one-copy guard, and neither PhaserHost nor BootScene starts a second copy. A scene restart after an action does not restart the tune or disturb step sounds.",
+      "acceptance_criteria": [
+        "Starting tune-bedroom through BEGIN, reload, Start over or scene restart leaves exactly one active copy",
+        "Mute pauses that copy and unmute resumes the same one",
+        "Steps alternate sfx-step-a and sfx-step-b while walking and stop on arrival or restart"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Only the guarded start path plays the tune",
+        "Scene restart leaves the tune and steps correct"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J3G15JTPA2RH3D54KREV5J",
+      "matched_feature_id": "01M8HXHAJ6CFE13BXMSTWKCQXJ",
+      "links": [
+        "parent:01M8J3G15JTPA2RH3D54KREV5J",
+        "trace:01M8HXHAJ6CFE13BXMSTWKCQXJ",
+        "artifact:.ai-dlc/requirements/REQ-393.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JTPA2RH3D54KREV5J"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-393.md",
+      "artifact_id": "REQ-393"
+    },
+    {
+      "id": "01M8J3G15JCH3R11YWG2Q1E35X",
+      "kind": "requirement",
+      "title": "Each action and outcome plays its own sound once",
+      "body": "Push plays no sfx-push, Search no sfx-search, Inspect plays twice and again on arrival, and sfx-inspect and sfx-leave are identical audio. Fix each so every action plays its own id once, with outcome sounds when they occur.\n\n## Acceptance criteria\n- Each action plays its own id exactly once, and arrival adds no sound\n- Outcomes play sfx-pickup, sfx-nothing-found, sfx-door-open, sfx-door-close or sfx-secret-reveal when they occur\n- sfx-inspect and sfx-leave render as different audio\n\n\n## Definition of done\n- Action and outcome ids play once each\n- Inspect and leave audio differ\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Inspect, push, search, leave and outcome sounds play once each in the click-walk-arrive flow",
+      "description": "Push plays no sfx-push, Search no sfx-search, Inspect plays twice and again on arrival, and sfx-inspect and sfx-leave are identical audio. Fix each so every action plays its own id once, with outcome sounds when they occur.",
+      "acceptance_criteria": [
+        "Each action plays its own id exactly once, and arrival adds no sound",
+        "Outcomes play sfx-pickup, sfx-nothing-found, sfx-door-open, sfx-door-close or sfx-secret-reveal when they occur",
+        "sfx-inspect and sfx-leave render as different audio"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Action and outcome ids play once each",
+        "Inspect and leave audio differ"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8J3G15JTPA2RH3D54KREV5J",
+      "links": [
+        "parent:01M8J3G15JTPA2RH3D54KREV5J",
+        "trace:01M8J2XYTNHBTPK5015RW413MV",
+        "artifact:.ai-dlc/requirements/REQ-394.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JTPA2RH3D54KREV5J"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-394.md",
+      "artifact_id": "REQ-394"
+    },
+    {
+      "id": "01M8J3G15JHBZR7VYPC890HT2P",
+      "kind": "requirement",
+      "title": "Story, choice, start-over sounds and global mute",
+      "body": "Typewriter plays while story text appears, throttled to about 12 per second. Choice and confirmed Start over each play once. The sound button toggles mute, sets aria-pressed and saves soundEnabled in worldseed:session:v2.\n\n## Acceptance criteria\n- Typewriter plays at most about 12 times a second while text appears\n- sfx-choice and sfx-start-over each play once\n- With sound off nothing plays, aria-pressed matches soundEnabled and soundEnabled is saved\n\n\n## Definition of done\n- Throttle, choice, start-over and mute behave as described\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Throttled typewriter, choice and start-over sounds, and a sound button that toggles mute",
+      "description": "Typewriter plays while story text appears, throttled to about 12 per second. Choice and confirmed Start over each play once. The sound button toggles mute, sets aria-pressed and saves soundEnabled in worldseed:session:v2.",
+      "acceptance_criteria": [
+        "Typewriter plays at most about 12 times a second while text appears",
+        "sfx-choice and sfx-start-over each play once",
+        "With sound off nothing plays, aria-pressed matches soundEnabled and soundEnabled is saved"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Throttle, choice, start-over and mute behave as described"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J3G15JTPA2RH3D54KREV5J",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8J3G15JTPA2RH3D54KREV5J",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-395.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JTPA2RH3D54KREV5J"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-395.md",
+      "artifact_id": "REQ-395"
+    },
+    {
+      "id": "01M8J3G15JHQZZ27ZGZTGHX793",
+      "kind": "unit",
+      "title": "Act: one guarded tune and clean steps",
+      "body": "Delivers R1. Today two copies start at BEGIN and reload and the tune restarts with each scene restart.\n\n## Acceptance criteria\n- One tune copy across all start paths\n- Steps stop on arrival and are not disturbed by a restart\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/components/PhaserHost.tsx`\n- New file: `game/frontend/src/runtime/audio.ts`\n\n\n## Definition of done\n- Only the guarded start path plays the tune\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Route every tune start through the one-copy guard and keep steps independent of restarts",
+      "description": "Delivers R1. Today two copies start at BEGIN and reload and the tune restarts with each scene restart.",
+      "acceptance_criteria": [
+        "One tune copy across all start paths",
+        "Steps stop on arrival and are not disturbed by a restart"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/components/PhaserHost.tsx`",
+        "New file: `game/frontend/src/runtime/audio.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Only the guarded start path plays the tune"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J3G15JM3P4W6BZ6F28AGJC",
+      "matched_feature_id": "01M8HXHAJ7A83RW7R9QZNKVC0Q",
+      "links": [
+        "parent:01M8J3G15JM3P4W6BZ6F28AGJC",
+        "trace:01M8HXHAJ7A83RW7R9QZNKVC0Q",
+        "artifact:.ai-dlc/units/UNIT-803.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JM3P4W6BZ6F28AGJC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-803.md",
+      "artifact_id": "UNIT-803",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/audio.ts",
+          "symbol": "the tune start function",
+          "lines": "locate in file",
+          "action": "Locate the audio module that plays tune-bedroom (search for 'tune-bedroom') and make the start function a no-op when the tune is already playing, keeping one tune handle; pause and resume that same handle on mute and unmute",
+          "expected": "Two start calls leave one active tune"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene create",
+          "lines": "locate in file",
+          "action": "Remove any direct tune start and any restart-triggered tune start, and call only the guarded start; stop step sounds when the scene restarts or shuts down",
+          "expected": "Scene restart neither adds nor restarts the tune"
+        },
+        {
+          "file": "game/frontend/src/components/PhaserHost.tsx",
+          "symbol": "PhaserHost",
+          "lines": "locate in file",
+          "action": "Remove the second tune start so the BEGIN and reload path calls the guarded start only",
+          "expected": "BEGIN and reload start one tune copy"
+        }
+      ]
+    },
+    {
+      "id": "01M8J3G15J41MCSK558B7M6R48",
+      "kind": "unit",
+      "title": "Act: each action plays its own sound once",
+      "body": "Delivers R2. Today push and search play no sound and inspect plays twice and again on arrival.\n\n## Acceptance criteria\n- Each action id plays once and arrival adds nothing\n- Inspect and leave audio differ\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- New file: `game/frontend/src/runtime/audio.ts`\n- New file: `game/frontend/src/art/generateSounds.ts`\n\n\n## Definition of done\n- Action and outcome ids play once each\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Wire action and outcome sound ids and distinct inspect and leave audio",
+      "description": "Delivers R2. Today push and search play no sound and inspect plays twice and again on arrival.",
+      "acceptance_criteria": [
+        "Each action id plays once and arrival adds nothing",
+        "Inspect and leave audio differ"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "New file: `game/frontend/src/runtime/audio.ts`",
+        "New file: `game/frontend/src/art/generateSounds.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Action and outcome ids play once each"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J3G15JCH3R11YWG2Q1E35X",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8J3G15JCH3R11YWG2Q1E35X",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-804.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JCH3R11YWG2Q1E35X"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-804.md",
+      "artifact_id": "UNIT-804",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "action and arrival handlers",
+          "lines": "locate in file",
+          "action": "Locate where actions run and the boy arrives. Play sfx-inspect, sfx-push, sfx-search or sfx-leave once when the action runs, play the outcome id when it occurs, and remove the sound played on arrival and any duplicate call",
+          "expected": "Each action plays its id once"
+        },
+        {
+          "file": "game/frontend/src/art/generateSounds.ts",
+          "symbol": "new: leave sound",
+          "lines": "new",
+          "action": "Locate the generator of sfx-inspect and sfx-leave (the audio files under game/public/assets/worlds/the-boys-room/audio) and give sfx-leave a different waveform from sfx-inspect, keeping file names and manifest ids",
+          "expected": "The two files differ in content"
+        }
+      ]
+    },
+    {
+      "id": "01M8J3G15JSDD6KZGXYS0B70RM",
+      "kind": "unit",
+      "title": "Act: typewriter throttle, choice, start-over, mute button",
+      "body": "Delivers R3. Today typewriter is not throttled and the sound button leaves aria-pressed and soundEnabled true.\n\n## Acceptance criteria\n- Typewriter at most about 12 per second\n- Choice and start-over play once\n- Mute toggles aria-pressed and the saved soundEnabled\n\n\n## Technical constraints\n- New file: `game/frontend/src/runtime/audio.ts`\n- New file: `game/frontend/src/components/SoundButton.tsx`\n\n\n## Definition of done\n- Behaviour as described\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add story sounds and a working sound toggle",
+      "description": "Delivers R3. Today typewriter is not throttled and the sound button leaves aria-pressed and soundEnabled true.",
+      "acceptance_criteria": [
+        "Typewriter at most about 12 per second",
+        "Choice and start-over play once",
+        "Mute toggles aria-pressed and the saved soundEnabled"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/src/runtime/audio.ts`",
+        "New file: `game/frontend/src/components/SoundButton.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Behaviour as described"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J3G15JHBZR7VYPC890HT2P",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8J3G15JHBZR7VYPC890HT2P",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-805.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JHBZR7VYPC890HT2P"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-805.md",
+      "artifact_id": "UNIT-805",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/audio.ts",
+          "symbol": "play",
+          "lines": "locate in file",
+          "action": "Throttle sfx-typewriter to one play per 83 ms, play sfx-choice on a choice and sfx-start-over on confirmed Start over once each, and make play a no-op when soundEnabled is false",
+          "expected": "Muted play does nothing and typewriter is limited to about 12 per second"
+        },
+        {
+          "file": "game/frontend/src/components/SoundButton.tsx",
+          "symbol": "SoundButton",
+          "lines": "locate in file",
+          "action": "Locate the sound button component and make its click toggle soundEnabled in the store, set aria-pressed from it and save it through the existing session save",
+          "expected": "Click flips aria-pressed and the saved soundEnabled"
+        }
+      ]
+    },
+    {
+      "id": "01M8J3G15JHFAV4X3BJM6RT167",
+      "kind": "unit",
+      "title": "Verify: one tune and step alternation",
+      "body": "Proves A1 with audio mocked.\n\n## Acceptance criteria\n- Repeated tune starts give one active copy and unmute resumes it\n- Steps alternate sfx-step-a and sfx-step-b and stop on arrival\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the one-copy guard and step sounds",
+      "description": "Proves A1 with audio mocked.",
+      "acceptance_criteria": [
+        "Repeated tune starts give one active copy and unmute resumes it",
+        "Steps alternate sfx-step-a and sfx-step-b and stop on arrival"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J3G15JHQZZ27ZGZTGHX793",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J3G15JHQZZ27ZGZTGHX793",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-806.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JHQZZ27ZGZTGHX793"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-806.md",
+      "artifact_id": "UNIT-806",
+      "steps": [
+        {
+          "file": "game/frontend/tests/audio.test.ts",
+          "symbol": "new: one tune and steps tests",
+          "lines": "new",
+          "action": "Add tests with a mocked audio element: start the tune three times and assert one play; mute then unmute and assert the same instance resumes; simulate five steps and assert a,b,a,b,a, then arrival and assert no more plays. Extend the existing audio test file if one exists",
+          "command": "cd game/frontend && npx vitest run tests/audio.test.ts",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8J3G15JW6GQNWVJE0VVYC4D",
+      "kind": "unit",
+      "title": "Verify: action and outcome sounds once",
+      "body": "Proves A2 with audio mocked.\n\n## Acceptance criteria\n- Each action plays its own id once including on arrival\n- Outcome ids play when they occur\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for action sound ids",
+      "description": "Proves A2 with audio mocked.",
+      "acceptance_criteria": [
+        "Each action plays its own id once including on arrival",
+        "Outcome ids play when they occur"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J3G15J41MCSK558B7M6R48",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J3G15J41MCSK558B7M6R48",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-807.md"
+      ],
+      "depends_on": [
+        "01M8J3G15J41MCSK558B7M6R48"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-807.md",
+      "artifact_id": "UNIT-807",
+      "steps": [
+        {
+          "file": "game/frontend/tests/audio.test.ts",
+          "symbol": "new: action sound tests",
+          "lines": "new",
+          "action": "With the mocked player, run each action then arrival and assert one play of its id and no extra play, assert each outcome id plays, and assert the sfx-inspect and sfx-leave files have different bytes",
+          "command": "cd game/frontend && npx vitest run tests/audio.test.ts",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8J3G15J7X3K7J9SS71BAWRW",
+      "kind": "unit",
+      "title": "Verify: story sounds and mute",
+      "body": "Proves A3 with a mocked audio player and clock.\n\n## Acceptance criteria\n- Throttle, choice, start-over and mute behave as described\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for throttle, choice, start-over and mute",
+      "description": "Proves A3 with a mocked audio player and clock.",
+      "acceptance_criteria": [
+        "Throttle, choice, start-over and mute behave as described"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J3G15JSDD6KZGXYS0B70RM",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J3G15JSDD6KZGXYS0B70RM",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-808.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JSDD6KZGXYS0B70RM"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-808.md",
+      "artifact_id": "UNIT-808",
+      "steps": [
+        {
+          "file": "game/frontend/tests/audio.test.ts",
+          "symbol": "new: typewriter, choice and mute tests",
+          "lines": "new",
+          "action": "With a fake clock, call typewriter 30 times in 1 s and assert at most 13 plays; assert choice and start-over play once; with soundEnabled false assert no plays; click the button and assert aria-pressed and saved soundEnabled in worldseed:session:v2",
+          "command": "cd game/frontend && npx vitest run tests/audio.test.ts",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8J3G15JXARFEDZFE4SHVCJQ",
+      "kind": "evidence",
+      "title": "Evidence: sound unit test results",
+      "body": "Evidence from V1, V2 and V3 results.\n\n## Acceptance criteria\n- All Verify units pass\n\n\n## Definition of done\n- Results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected unit test results",
+      "description": "Evidence from V1, V2 and V3 results.",
+      "acceptance_criteria": [
+        "All Verify units pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J3G15JHFAV4X3BJM6RT167",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8J3G15JHFAV4X3BJM6RT167",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-219.md"
+      ],
+      "depends_on": [
+        "01M8J3G15JHFAV4X3BJM6RT167",
+        "01M8J3G15JW6GQNWVJE0VVYC4D",
+        "01M8J3G15J7X3K7J9SS71BAWRW"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-219.md",
+      "artifact_id": "EVD-219"
+    }
+  ],
+  "created_at": "2026-11-28T22:13:00.886194+00:00",
+  "summary": "AI · 1 NEW · 10 UPDATE · 0 UNCHANGED · 9/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
