@@ -30,8 +30,15 @@ function makeBoy(startX: number) {
       state.tick = (dtMs) => advanceBoyWalk(scene, dtMs / 1000);
     },
   };
-  const scene = { boy, session: { seq: 0 } } as unknown as BoyWalkScene;
-  return { boy, state, scene };
+  // The character layer records each clip request together with the boy's x at that moment.
+  const clips: Array<{ clip: string; xAtPlay: number }> = [];
+  const characters = {
+    play: vi.fn((_target: string, name: string) => {
+      clips.push({ clip: name, xAtPlay: boy.x });
+    }),
+  };
+  const scene = { boy, session: { seq: 0 }, characters } as unknown as BoyWalkScene;
+  return { boy, state, scene, clips };
 }
 
 describe('performObjectAction runs once after the walk arrives at walkTargetX', () => {
@@ -39,11 +46,14 @@ describe('performObjectAction runs once after the walk arrives at walkTargetX', 
     // Scenario: Given the boy at x 40 and a bed whose walkTargetX is 120,
     // When the walk runs, Then performObjectAction has 0 calls before the last update,
     // And 1 call after the boy arrives, and still 1 call after one extra update.
-    const { boy, state, scene } = makeBoy(40);
+    const { boy, state, scene, clips } = makeBoy(40);
     const bed = { spec: { id: 'bed', position: { x: 120 }, actions: [{ id: 'sit' }] } } as unknown as SceneObject;
     const onArrive = vi.fn();
 
     startBoyWalk(scene, bed, onArrive);
+    // The walk clip is requested before the first boy.x write: the boy is still at x 40 when it plays.
+    expect(clips[0]).toEqual({ clip: 'walk-right', xAtPlay: 40 });
+    expect(boy.x).toBe(40);
     expect(state.tick).not.toBeNull();
     const tick = state.tick as (dtMs: number) => void;
 
