@@ -1,21 +1,37 @@
 import type { SoundId } from '../art/audio/soundSet';
+import { play as sfxPlay } from './sfx';
+import { useUiStore } from '../store/uiStore';
 
-// Story typewriter: plays at most once every 83 ms (~12/s). Silent while muted.
+// Mute-aware gate for story sounds: typewriter (≤12/s), choice, and Start over.
 // Clock is injected so tests can drive fake time.
 
-const TYPEWRITER: SoundId = 'typewriter';
 const MIN_INTERVAL_MS = 83;
 
-let lastPlayedAt = -Infinity;
-
-export function playTypewriterThrottled(
+export function createSoundGate(
   play: (id: SoundId) => void,
+  isEnabled: () => boolean,
   now: () => number,
-  soundEnabled: boolean,
-): void {
-  if (!soundEnabled) return;
-  const at = now();
-  if (at - lastPlayedAt < MIN_INTERVAL_MS) return;
-  lastPlayedAt = at;
-  play(TYPEWRITER);
+) {
+  let lastPlayedAt = -Infinity;
+
+  return {
+    play(id: SoundId): void {
+      if (!isEnabled()) return;
+      play(id);
+    },
+    typewriter(id: SoundId): void {
+      if (!isEnabled()) return;
+      const at = now();
+      if (at - lastPlayedAt < MIN_INTERVAL_MS) return;
+      lastPlayedAt = at;
+      play(id);
+    },
+  };
 }
+
+/** App gate: reads soundEnabled live; silent while muted; no persistence changes. */
+export const storySoundGate = createSoundGate(
+  sfxPlay,
+  () => useUiStore.getState().soundEnabled,
+  () => performance.now(),
+);

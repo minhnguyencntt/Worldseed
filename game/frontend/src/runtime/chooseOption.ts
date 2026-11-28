@@ -2,12 +2,10 @@ import { getActiveNode } from '@game/systems/dialogue';
 import { runStep } from '@game/systems/runner';
 import { useGameStore } from '../store/gameStore';
 import { useSessionStore } from '../store/sessionStore';
-import { useUiStore } from '../store/uiStore';
-import { playChoiceSelect } from '../components/storySounds';
 import { activeStory } from './activeStory';
 import { scene } from './content';
 import { notifySession } from './sessionAutosave';
-import { play } from './sfx';
+import { storySoundGate } from './storySounds';
 
 export function chooseOption(index: number): void {
   // The picked choice is read from the node that was active before the choice was applied.
@@ -15,7 +13,7 @@ export function chooseOption(index: number): void {
   const node = before === null ? undefined : getActiveNode(before, scene);
   const choice = node?.choices[index];
   // An unknown index is not a pick: it plays no sound.
-  if (choice) playChoiceSelect(play, useUiStore.getState().soundEnabled);
+  if (choice) storySoundGate.play('choice');
   useGameStore.getState().setState((prev) => runStep({ scene }, prev, { type: 'choose', index }).state);
   const after = useGameStore.getState().state;
   if (node && choice && after !== null) {

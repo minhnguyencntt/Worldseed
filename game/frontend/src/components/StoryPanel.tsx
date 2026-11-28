@@ -2,15 +2,13 @@ import { useEffect, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
 import { useSessionStore } from '../store/sessionStore';
-import { useUiStore } from '../store/uiStore';
 import { buildInventorySlots, portraitPath } from '../lib/storyPanelData';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
-import { play } from '../runtime/sfx';
-import { playTypewriterThrottled } from '../runtime/storySounds';
+import { storySoundGate } from '../runtime/storySounds';
 import { surfaceColors } from '../theme';
 import { Button } from './ui/button';
 
@@ -47,12 +45,11 @@ function storyPanelThemeStyles() {
   } as const;
 }
 
-// Ticks once each time a new story text appears, rate-limited by playTypewriterThrottled (~12/s).
+// Ticks once each time a new story text appears, rate-limited by the story sound gate (~12/s).
 function StoryTextTick({ text }: { text: string }) {
-  const soundEnabled = useUiStore((s) => s.soundEnabled);
   useEffect(() => {
-    playTypewriterThrottled(play, () => performance.now(), soundEnabled);
-  }, [text, soundEnabled]);
+    storySoundGate.typewriter('typewriter');
+  }, [text]);
   return null;
 }
 

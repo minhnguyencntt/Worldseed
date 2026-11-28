@@ -1,9 +1,6 @@
-import type { SoundId } from '../art/audio/soundSet';
-import { play } from './sfx';
+import { storySoundGate } from './storySounds';
 
-// Start-over sound: plays once when the player confirms Start over. Silent while sound is muted (checked inside sfx play).
-const START_OVER: SoundId = 'start-over';
-
+// Start-over sound: plays once when the player confirms Start over. Silent while muted (gate).
 export function playStartOver(): void {
-  play(START_OVER);
+  storySoundGate.play('start-over');
 }
