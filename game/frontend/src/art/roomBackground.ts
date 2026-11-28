@@ -1,5 +1,6 @@
-// Room background art for worlds/the-boys-room: wall, wainscot, floor, rug and window grids.
+// Room background art for worlds/the-boys-room: wall, wainscot, floor and rug grids.
 // Each grid is row-major palette indices (see src/lib/palette.ts) built with the helpers in ./draw.
+// Window sprite lives in roomFurniture.ts (FURNITURE_SOURCES).
 
 import type { ArtSource } from './sources';
 import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
@@ -102,33 +103,6 @@ function rugGrid(): Grid {
   return g;
 }
 
-function windowGrid(): Grid {
-  const { width, height } = ROOM_ART_SIZES.window;
-  const grid = createGrid(width, height, rampIndex('indigo', 1));
-  const halfHeight = Math.floor(height / 2);
-  dither(grid, 0, halfHeight, width, height - halfHeight, rampIndex('indigo', 2), rampIndex('indigo', 1));
-
-  for (const [x, y] of [[10, 8], [40, 14], [24, 30]]) {
-    fillRect(grid, x, y, 3, 3, rampIndex('moon', 5));
-  }
-
-  // Crescent moon: a full disc, then an offset sky-coloured disc overpaints part of it.
-  fillRect(grid, 36, 6, 14, 14, rampIndex('moon', 5));
-  fillRect(grid, 40, 4, 12, 12, rampIndex('indigo', 1));
-
-  outlineRect(grid, 0, 0, width, height, rampIndex('brass', 1));
-  outlineRect(grid, 1, 1, width - 2, height - 2, rampIndex('brass', 4));
-  fillRect(grid, Math.floor(width / 2) - 1, 1, 2, height - 2, rampIndex('brass', 3));
-  fillRect(grid, 1, Math.floor(height / 2) - 1, width - 2, 2, rampIndex('brass', 3));
-
-  const curtainWidth = 6;
-  for (const x of [0, width - curtainWidth]) {
-    fillRect(grid, x, 0, curtainWidth, height, rampIndex('plum', 3));
-    fillRect(grid, x + 2, 0, 1, height, rampIndex('plum', 1));
-  }
-  return grid;
-}
-
 export const BACKGROUND_SOURCES: ArtSource[] = [
   {
     id: 'room/wall',
@@ -149,10 +123,5 @@ export const BACKGROUND_SOURCES: ArtSource[] = [
     id: 'room/rug',
     path: 'worlds/the-boys-room/room/rug.png',
     frames: [rugGrid()],
-  },
-  {
-    id: 'room/window',
-    path: 'worlds/the-boys-room/room/window.png',
-    frames: [windowGrid()],
   },
 ];

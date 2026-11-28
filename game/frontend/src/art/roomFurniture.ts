@@ -248,6 +248,62 @@ function doorGrid(): Grid {
   return g;
 }
 
+function windowGrid(): Grid {
+  const { width: w, height: h } = ROOM_ART_SIZES.window;
+  const g = createGrid(w, h, 0);
+  // Frame, four glass panes with a 1 px mullion, and a sill — shadeLit then clearCorners (REQ-286).
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  fillRect(g, 1, 1, w - 2, h - 2, rampIndex('wood', 3));
+
+  const frame = 4;
+  const sillH = 2;
+  const sillY = h - 1 - sillH;
+  const glassX = 1 + frame;
+  const glassY = 1 + frame;
+  const glassW = w - 2 - 2 * frame;
+  const glassH = sillY - glassY;
+  const mullionX = glassX + Math.floor((glassW - 1) / 2);
+  const mullionY = glassY + Math.floor((glassH - 1) / 2);
+  const paneTL = { x: glassX, y: glassY, w: mullionX - glassX, h: mullionY - glassY };
+  const paneTR = {
+    x: mullionX + 1,
+    y: glassY,
+    w: glassX + glassW - (mullionX + 1),
+    h: mullionY - glassY,
+  };
+  const paneBL = {
+    x: glassX,
+    y: mullionY + 1,
+    w: mullionX - glassX,
+    h: glassY + glassH - (mullionY + 1),
+  };
+  const paneBR = {
+    x: mullionX + 1,
+    y: mullionY + 1,
+    w: glassX + glassW - (mullionX + 1),
+    h: glassY + glassH - (mullionY + 1),
+  };
+  // Same cool moon ramp on all panes; TL starts one step lighter so shadeLit's
+  // highlight (lightest glass) lands only in the top-left quadrant (REQ-286).
+  const glassTL = rampIndex('moon', 3);
+  const glass = rampIndex('moon', 2);
+  fillRect(g, paneTL.x, paneTL.y, paneTL.w, paneTL.h, glassTL);
+  fillRect(g, paneTR.x, paneTR.y, paneTR.w, paneTR.h, glass);
+  fillRect(g, paneBL.x, paneBL.y, paneBL.w, paneBL.h, glass);
+  fillRect(g, paneBR.x, paneBR.y, paneBR.w, paneBR.h, glass);
+
+  fillRect(g, 1, sillY, w - 2, sillH, rampIndex('wood', 1));
+
+  shadeLit(g, 1, 1, w - 2, h - 2);
+  shadeLit(g, paneTL.x, paneTL.y, paneTL.w, paneTL.h);
+  shadeLit(g, paneTR.x, paneTR.y, paneTR.w, paneTR.h);
+  shadeLit(g, paneBL.x, paneBL.y, paneBL.w, paneBL.h);
+  shadeLit(g, paneBR.x, paneBR.y, paneBR.w, paneBR.h);
+  shadeLit(g, 1, sillY, w - 2, sillH);
+  clearCorners(g);
+  return g;
+}
+
 export const FURNITURE_SOURCES: ArtSource[] = [
   { id: 'room/desk', path: 'worlds/the-boys-room/room/desk.png', frames: [deskGrid()] },
   { id: 'room/computer', path: 'worlds/the-boys-room/room/computer.png', frames: [computerGrid()] },
@@ -257,4 +313,5 @@ export const FURNITURE_SOURCES: ArtSource[] = [
   { id: 'room/bookshelf', path: 'worlds/the-boys-room/room/bookshelf.png', frames: [bookshelfGrid()] },
   { id: 'room/bed', path: 'worlds/the-boys-room/room/bed.png', frames: [bedGrid()] },
   { id: 'room/door', path: 'worlds/the-boys-room/room/door.png', frames: [doorGrid()] },
+  { id: 'room/window', path: 'worlds/the-boys-room/room/window.png', frames: [windowGrid()] },
 ];
