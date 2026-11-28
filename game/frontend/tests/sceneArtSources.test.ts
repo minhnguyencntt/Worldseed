@@ -59,17 +59,24 @@ describe('scene art sources', () => {
       expect(Object.keys(ROOM_ART_SIZES)).toHaveLength(13);
     });
 
-    it('includes the boy sheet, boy portrait, secret door, dust effect and hand cursor', () => {
+    it('includes the secret door, dust effect and hand cursor', () => {
       const ids = generated.entries.map((e) => e.id);
       expect(ids).toEqual(
         expect.arrayContaining([
-          'character:boy-sheet',
-          'character:boy-portrait',
           'objects/secret-door-open',
           'effect:dust',
           'ui/cursor-hand',
         ]),
       );
+    });
+
+    // The boy sheet and portrait are no longer drawn by the generator; they are fitted from scripts/boy-fit-jobs.json.
+    it('lists the boy sheet and boy portrait in the committed manifest, not in the generator', () => {
+      const committedIds = committed.map((a) => a.id);
+      expect(committedIds).toEqual(expect.arrayContaining(['character:boy-sheet', 'character:boy-portrait']));
+      const generatedIds = generated.entries.map((e) => e.id);
+      expect(generatedIds).not.toContain('character:boy-sheet');
+      expect(generatedIds).not.toContain('character:boy-portrait');
     });
   });
 
