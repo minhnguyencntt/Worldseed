@@ -220,3 +220,49 @@ describe('boy logo colours and palette (committed PNGs, filesystem reads only)',
     expect(manifest.assets.map((a) => a.id)).toEqual(expect.arrayContaining(jobIds));
   });
 });
+
+// Head proportion from REQ-345 / UNIT-708. Measured on the committed idle frame (frame 0) only.
+// Boy top/bottom = first/last row with any opaque pixel. Head = widest row (the skull), then the
+// neck is the first row where the opaque width stops shrinking and starts growing again (the
+// narrowest row before the body). The head is every row above the neck row.
+function opaqueWidthPerRow(frame: RgbaImage): number[] {
+  const widths: number[] = [];
+  for (let y = 0; y < FRAME_H; y++) {
+    let w = 0;
+    for (let x = 0; x < FRAME_W; x++) if (pixel(frame, x, y)[3] > 0) w++;
+    widths.push(w);
+  }
+  return widths;
+}
+
+describe('boy head proportion (committed idle frame, filesystem reads only)', () => {
+  it('idle head is about half of the boy height', () => {
+    const sheet = readCommittedPng(SHEET_OUT);
+    const idle = frameOf(sheet, 0);
+    const widths = opaqueWidthPerRow(idle);
+
+    const opaqueRows = widths.map((w, y) => (w > 0 ? y : -1)).filter((y) => y >= 0);
+    expect(opaqueRows.length, 'idle frame has opaque rows').toBeGreaterThan(0);
+    const top = opaqueRows[0];
+    const bottom = opaqueRows[opaqueRows.length - 1];
+    const boyHeight = bottom - top + 1;
+
+    let skull = top;
+    for (let y = top; y <= bottom; y++) if (widths[y] > widths[skull]) skull = y;
+
+    // Neck/body: first row below the skull whose opaque width has narrowed to half the skull width.
+    let neck = skull + 1;
+    while (neck <= bottom && widths[neck] * 2 > widths[skull]) neck++;
+    const headBottom = neck - 1;
+    const headHeight = headBottom - top + 1;
+
+    const ratio = headHeight / boyHeight;
+    expect(ratio, `head height ${headHeight} / boy height ${boyHeight}`).toBeGreaterThanOrEqual(0.45);
+    expect(ratio, `head height ${headHeight} / boy height ${boyHeight}`).toBeLessThanOrEqual(0.55);
+
+    const capColours = opaqueColoursInTopRows(idle, CAP_ROWS);
+    for (const colour of LOGO_COLOURS) {
+      expect(capColours.has(colour), `idle cap rows contain ${colour}`).toBe(true);
+    }
+  });
+});
