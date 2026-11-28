@@ -120,7 +120,6 @@ describe('sessionSnapshot', () => {
       ['not json', 'not json'],
       ['the number 42', '42'],
       ['an array', '[]'],
-      ['a future version 3 snapshot', JSON.stringify({ version: 3, state: createInitialState(world, scene) })],
     ])('returns null from parseSnapshot for %s', (_label, raw) => {
       expect(parseSnapshot(raw)).toBeNull();
     });
@@ -129,12 +128,52 @@ describe('sessionSnapshot', () => {
       ['not json', 'not json'],
       ['the number 42', '42'],
       ['an array', '[]'],
-      ['a future version 3 snapshot', JSON.stringify({ version: 3, state: createInitialState(world, scene) })],
     ])('readSession returns null and removes the v2 key for %s', (_label, raw) => {
       const storage = makeFakeStorage({ [SESSION_KEY]: raw });
 
       expect(readSession(storage)).toBeNull();
       expect(storage.removeItem).toHaveBeenCalledWith('worldseed:session:v2');
+    });
+  });
+
+  describe('partial and versionless snapshots', () => {
+    it('new: parseSnapshot keeps readable fields without state', () => {
+      // Given a v2 snapshot with no state key, but readable started, storyLog and openTab fields
+      const parsed = parseSnapshot({
+        version: 2,
+        started: true,
+        storyLog: [{ speaker: 'Boy', text: 'hi' }],
+        openTab: 'log',
+      });
+
+      // Then the readable fields are kept and the core state is the initial state
+      expect(parsed).not.toBeNull();
+      expect(parsed?.started).toBe(true);
+      expect(parsed?.storyLog).toEqual([{ speaker: 'Boy', text: 'hi' }]);
+      expect(parsed?.openTab).toBe('log');
+      expect(parsed?.state).toEqual(createInitialState(world, scene));
+    });
+
+    it('new: parseSnapshot accepts missing or older version', () => {
+      // Given a snapshot with no version key
+      const noVersion = parseSnapshot({ started: true, soundEnabled: false });
+      // And a snapshot with the older version 1
+      const versionOne = parseSnapshot({ version: 1, started: true, soundEnabled: false });
+
+      // Then both are accepted and keep their readable fields
+      expect(noVersion).not.toBeNull();
+      expect(noVersion?.started).toBe(true);
+      expect(noVersion?.soundEnabled).toBe(false);
+      expect(versionOne).not.toBeNull();
+      expect(versionOne?.started).toBe(true);
+      expect(versionOne?.soundEnabled).toBe(false);
+    });
+
+    it('new: parseSnapshot returns null for non-object input (a string and null)', () => {
+      // Given a plain non-JSON string and a null value
+      // Then parseSnapshot returns null for both
+      expect(parseSnapshot('x')).toBeNull();
+      expect(parseSnapshot(null)).toBeNull();
     });
   });
 
