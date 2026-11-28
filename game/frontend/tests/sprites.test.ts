@@ -1,6 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { fitToSize, cutSheet, buildBoySheet, type RgbaImage } from '../scripts/fitSprites';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  fitToSize,
+  cutSheet,
+  buildBoySheet,
+  runFitSprites,
+  mergeManifest,
+  readPngSize,
+  type FitManifest,
+  type FitSpritesIo,
+  type RgbaImage,
+} from '../scripts/fitSprites';
 import { PALETTE } from '../src/lib/palette';
+import { parseManifest } from '@game/assets/manifest';
 
 // In-memory fixtures only: no files, no network.
 
@@ -264,5 +277,237 @@ describe('buildBoySheet', () => {
     // When buildBoySheet is called
     // Then it throws
     expect(() => buildBoySheet(frames)).toThrow();
+  });
+});
+
+const MANIFEST_PATH = 'game/public/assets/worlds/the-boys-room/manifest.json';
+const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
+
+/** Seed manifest built through the manifest schema's parser (src/assets/manifest), not a hand-typed object. */
+function seedManifest(): FitManifest {
+  const parsed = parseManifest({
+    version: 1,
+    assets: [
+      {
+        id: 'ui/cursor-hand',
+        path: 'ui/cursors/hand.png',
+        type: 'image',
+        dimensions: { width: 16, height: 16 },
+      },
+    ],
+  });
+  if (!parsed.ok) throw new Error(`seed manifest invalid: ${JSON.stringify(parsed.errors)}`);
+  return parsed.data as unknown as FitManifest;
+}
+
+/** In-memory fake io: files live in a Map; nothing touches the real filesystem. */
+function fakeIo(images: Record<string, RgbaImage>, manifestText: string) {
+  const files = new Map<string, Uint8Array>();
+  const texts = new Map<string, string>([[MANIFEST_PATH, manifestText]]);
+  const writtenTextPaths: string[] = [];
+  const io: FitSpritesIo = {
+    async readImage(p) {
+      const image = images[p];
+      if (!image) throw new Error(`no in-memory image at ${p}`);
+      return image;
+    },
+    async writeFile(p, bytes) {
+      files.set(p, bytes);
+    },
+    async readText(p) {
+      const text = texts.get(p);
+      if (text === undefined) throw new Error(`no in-memory text at ${p}`);
+      return text;
+    },
+    async writeText(p, s) {
+      writtenTextPaths.push(p);
+      texts.set(p, s);
+    },
+  };
+  return { io, files, texts, writtenTextPaths };
+}
+
+describe('runFitSprites', () => {
+  it('writes an object PNG and the boy sheet PNG under game/public/assets with the PNG signature and the expected sizes', async () => {
+    // Given an in-memory 40x24 object image, an in-memory 416x48 boy sheet,
+    // and a manifest seeded through the schema parser
+    const objectImage = imageFromRgb(
+      40,
+      24,
+      Array.from({ length: 40 * 24 }, () => hexToRgb(PALETTE[0])),
+    );
+    const sheetImage = cellIndexSheet();
+    const { io, files } = fakeIo(
+      { 'in/object.png': objectImage, 'in/boy.png': sheetImage },
+      JSON.stringify(seedManifest()),
+    );
+
+    // When runFitSprites runs an object job (16x16) and a character:boy-sheet job (416x48)
+    await runFitSprites(
+      [
+        {
+          inputPath: 'in/object.png',
+          outputPath: 'objects/fitted-object.png',
+          id: 'object:fitted',
+          size: { width: 16, height: 16 },
+        },
+        {
+          inputPath: 'in/boy.png',
+          outputPath: 'worlds/the-boys-room/characters/boy-sheet.png',
+          id: 'character:boy-sheet',
+          size: { width: 416, height: 48 },
+        },
+      ],
+      io,
+    );
+
+    // Then exactly two PNGs were written, both under game/public/assets
+    const writtenPaths = [...files.keys()];
+    expect(writtenPaths).toHaveLength(2);
+    for (const p of writtenPaths) {
+      expect(p.startsWith('game/public/assets'), `path ${p} under game/public/assets`).toBe(true);
+    }
+
+    // and each written file starts with the PNG signature
+    for (const p of writtenPaths) {
+      const bytes = files.get(p)!;
+      PNG_SIGNATURE.forEach((b, i) => {
+        expect(bytes[i], `byte ${i} of ${p}`).toBe(b);
+      });
+    }
+
+    // and the PNG sizes are 16x16 for the object and 416x48 for the boy sheet
+    const objectBytes = files.get('game/public/assets/objects/fitted-object.png')!;
+    const sheetBytes = files.get(
+      'game/public/assets/worlds/the-boys-room/characters/boy-sheet.png',
+    )!;
+    expect(readPngSize(objectBytes)).toEqual({ width: 16, height: 16 });
+    expect(readPngSize(sheetBytes)).toEqual({ width: 416, height: 48 });
+  });
+
+  it('writes the manifest back once, after both jobs, with the new entries appended', async () => {
+    // Given the same seed and two in-memory jobs
+    const { io, writtenTextPaths, texts } = fakeIo(
+      {
+        'in/object.png': imageFromRgb(
+          40,
+          24,
+          Array.from({ length: 40 * 24 }, () => hexToRgb(PALETTE[0])),
+        ),
+        'in/boy.png': cellIndexSheet(),
+      },
+      JSON.stringify(seedManifest()),
+    );
+
+    // When runFitSprites runs both jobs
+    await runFitSprites(
+      [
+        {
+          inputPath: 'in/object.png',
+          outputPath: 'objects/fitted-object.png',
+          id: 'object:fitted',
+          size: { width: 16, height: 16 },
+        },
+        {
+          inputPath: 'in/boy.png',
+          outputPath: 'worlds/the-boys-room/characters/boy-sheet.png',
+          id: 'character:boy-sheet',
+          size: { width: 416, height: 48 },
+        },
+      ],
+      io,
+    );
+
+    // Then the manifest path is written exactly once
+    expect(writtenTextPaths).toEqual([MANIFEST_PATH]);
+
+    // and the written manifest keeps the seed entry and gains both new entries
+    const written = JSON.parse(texts.get(MANIFEST_PATH)!) as FitManifest;
+    const ids = written.assets.map((a) => a.id);
+    expect(ids).toEqual(['ui/cursor-hand', 'object:fitted', 'character:boy-sheet']);
+  });
+});
+
+describe('mergeManifest', () => {
+  const objectEntry = {
+    id: 'object:fitted',
+    path: 'objects/fitted-object.png',
+    type: 'image' as const,
+    dimensions: { width: 16, height: 16 },
+  };
+  const boyEntry = {
+    id: 'character:boy-sheet',
+    path: 'worlds/the-boys-room/characters/boy-sheet.png',
+    type: 'spritesheet' as const,
+    dimensions: { width: 416, height: 48 },
+  };
+
+  it('returns a manifest that parses against the asset manifest schema', () => {
+    // Given a seed manifest and an object entry plus a boy sheet entry
+    // When both are merged in
+    const merged = mergeManifest(mergeManifest(seedManifest(), objectEntry), boyEntry);
+
+    // Then the result parses with the schema in src/assets/manifest
+    const parsed = parseManifest(merged);
+    expect(parsed.ok, JSON.stringify(parsed.ok ? [] : parsed.errors)).toBe(true);
+  });
+
+  it('gives the object entry id, path, type image and 16x16 dimensions', () => {
+    // Given a seed manifest
+    // When the object entry is merged in
+    const merged = mergeManifest(seedManifest(), objectEntry);
+
+    // Then the entry carries its id, path, type 'image' and dimensions 16x16
+    const entry = merged.assets.find((a) => a.id === 'object:fitted');
+    expect(entry).toBeDefined();
+    expect(entry!.path).toBe('objects/fitted-object.png');
+    expect(entry!.type).toBe('image');
+    expect(entry!.dimensions).toEqual({ width: 16, height: 16 });
+  });
+
+  it('gives character:boy-sheet 13 frames of 32x48 and the four clips idle, walk-left, walk-right and interact', () => {
+    // Given a seed manifest
+    // When the boy sheet entry is merged in
+    const merged = mergeManifest(seedManifest(), boyEntry);
+
+    // Then the entry has frameCount 13, frames of 32x48 and the four clips
+    const entry = merged.assets.find((a) => a.id === 'character:boy-sheet');
+    expect(entry).toBeDefined();
+    expect(entry!.type).toBe('spritesheet');
+    expect(entry!.frames).toMatchObject({ frameWidth: 32, frameHeight: 48, frameCount: 13 });
+    expect(Object.keys(entry!.animations ?? {}).sort()).toEqual(
+      ['idle', 'interact', 'walk-left', 'walk-right'].sort(),
+    );
+    const animations = entry!.animations as Record<string, unknown>;
+    expect(animations.idle).toEqual([0, 1]);
+    expect(animations['walk-right']).toEqual([2, 3, 4, 5]);
+    expect(animations['walk-left']).toEqual([6, 7, 8, 9]);
+    expect(animations.interact).toEqual([10, 11, 12]);
+  });
+
+  it('keeps the boy sheet clips when the entry is merged again without animations', () => {
+    // Given the boy sheet already merged once with its clips
+    const once = mergeManifest(seedManifest(), boyEntry);
+    const before = once.assets.find((a) => a.id === 'character:boy-sheet')!.animations;
+
+    // When the same boy sheet entry is merged again with no animations
+    const twice = mergeManifest(once, boyEntry);
+
+    // Then the clips are still present and unchanged
+    const after = twice.assets.find((a) => a.id === 'character:boy-sheet')!.animations;
+    expect(after).toBeDefined();
+    expect(Object.keys(after!).sort()).toEqual(['idle', 'interact', 'walk-left', 'walk-right'].sort());
+    expect(after).toEqual(before);
+  });
+
+  it('defines art:fit in game/frontend/package.json as a script that runs fitSprites', () => {
+    // Given the frontend package.json on disk (read as text, not executed)
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+
+    // When the scripts table is read
+    // Then the art:fit script contains 'fitSprites'
+    expect(pkg.scripts['art:fit']).toContain('fitSprites');
   });
 });
