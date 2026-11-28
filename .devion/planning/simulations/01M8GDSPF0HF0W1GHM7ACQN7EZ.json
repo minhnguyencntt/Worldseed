@@ -1,0 +1,438 @@
+{
+  "intent_id": "01M8GDSPF0HF0W1GHM7ACQN7EZ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GDVN7R2P6R4Y20Q1QF68S2",
+      "kind": "intent",
+      "title": "SG-1.5 Assemble the transparent sheet and the portrait",
+      "body": "BOY_SHEET_SOURCE yields 13 frames of 32x48 with alpha 0 outside the boy, and BOY_PORTRAIT_SOURCE yields a 32x32 portrait of the same boy and cap. The character:boy-sheet manifest entry keeps its path, frame size, frame count and 4 animations. Tests asserting the opaque black sheet background are updated to assert transparency.\n\n## Acceptance criteria\n- The encoded sheet PNG has alpha 0 at the 4 corners of each of its 13 frames, where transparency comes from TRANSPARENT_INDEX in lib/gridToRgba.\n- BOY_PORTRAIT_SOURCE is 32x32 with alpha 0 corners and contains CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE from art/boyCap.\n- The character:boy-sheet entry keeps path worlds/the-boys-room/characters/boy-sheet.png, frame 32x48, 13 frames and the clips from BOY_CLIPS in scripts/boyClips.ts.\n- Existing tests boyManifest, boySheetManifest and sceneContentPng assert transparency instead of the opaque black background.\n\n\n## Technical constraints\n- Keep the boy's 32x48 frame size, frame order and clip names (idle 2, walk-right 4, walk-left 4, interact 3).\n- Keep the boy portrait at 32x32.\n- All sprites have transparent backgrounds; the boy has a 1 px dark outline and at least three shades per material.\n- Logo on cap is indigo #4f46e5, violet #7c5cf6, orange #f0814a on #090A0F cap, on every frame.\n- The art pipeline produces all images; npm run art:generate is deterministic.\n- Change nothing in game/src or the backend.\n- Known pre-existing failures unrelated to the boy sheet or portrait are ignored by Act and Verify.\n\n\n## Definition of done\n- Sheet PNG frames have alpha 0 at all frame corners.\n- Portrait is 32x32 with transparent corners and shows the cap and logo colours.\n- Manifest entry for character:boy-sheet is unchanged.\n- Updated unit tests pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Boy sheet and portrait are transparent and show the same boy with the owl cap",
+      "description": "BOY_SHEET_SOURCE yields 13 frames of 32x48 with alpha 0 outside the boy, and BOY_PORTRAIT_SOURCE yields a 32x32 portrait of the same boy and cap. The character:boy-sheet manifest entry keeps its path, frame size, frame count and 4 animations. Tests asserting the opaque black sheet background are updated to assert transparency.",
+      "acceptance_criteria": [
+        "The encoded sheet PNG has alpha 0 at the 4 corners of each of its 13 frames, where transparency comes from TRANSPARENT_INDEX in lib/gridToRgba.",
+        "BOY_PORTRAIT_SOURCE is 32x32 with alpha 0 corners and contains CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE from art/boyCap.",
+        "The character:boy-sheet entry keeps path worlds/the-boys-room/characters/boy-sheet.png, frame 32x48, 13 frames and the clips from BOY_CLIPS in scripts/boyClips.ts.",
+        "Existing tests boyManifest, boySheetManifest and sceneContentPng assert transparency instead of the opaque black background."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the boy's 32x48 frame size, frame order and clip names (idle 2, walk-right 4, walk-left 4, interact 3).",
+        "Keep the boy portrait at 32x32.",
+        "All sprites have transparent backgrounds; the boy has a 1 px dark outline and at least three shades per material.",
+        "Logo on cap is indigo #4f46e5, violet #7c5cf6, orange #f0814a on #090A0F cap, on every frame.",
+        "The art pipeline produces all images; npm run art:generate is deterministic.",
+        "Change nothing in game/src or the backend.",
+        "Known pre-existing failures unrelated to the boy sheet or portrait are ignored by Act and Verify."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Sheet PNG frames have alpha 0 at all frame corners.",
+        "Portrait is 32x32 with transparent corners and shows the cap and logo colours.",
+        "Manifest entry for character:boy-sheet is unchanged.",
+        "Updated unit tests pass."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-165.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-165.md",
+      "artifact_id": "INT-165"
+    },
+    {
+      "id": "01M8GDVN7RM9KEWTSJZCHX2QE7",
+      "kind": "requirement",
+      "title": "Requirement: Boy sheet has a transparent background in all 13 frames",
+      "body": "The generated sheet PNG must be transparent around the boy and keep its manifest entry. This replaces the opaque black background the old tests assert.\n\n## Acceptance criteria\n- Each frame's 4 corner pixels of the encoded sheet have alpha 0.\n- The manifest entry keeps path, frame 32x48, 13 frames and 4 animations from BOY_CLIPS.\n- Existing tests that assert the old opaque background are updated to the new behaviour.\n\n\n## Definition of done\n- All 13 frames have alpha 0 at their 4 corners in the encoded PNG.\n- Manifest entry keeps path, frame size, frame count and animations.\n- No test asserts the opaque black background any more.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Every pixel outside the boy in the 13-frame sheet has alpha 0",
+      "description": "The generated sheet PNG must be transparent around the boy and keep its manifest entry. This replaces the opaque black background the old tests assert.",
+      "acceptance_criteria": [
+        "Each frame's 4 corner pixels of the encoded sheet have alpha 0.",
+        "The manifest entry keeps path, frame 32x48, 13 frames and 4 animations from BOY_CLIPS.",
+        "Existing tests that assert the old opaque background are updated to the new behaviour."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All 13 frames have alpha 0 at their 4 corners in the encoded PNG.",
+        "Manifest entry keeps path, frame size, frame count and animations.",
+        "No test asserts the opaque black background any more."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GDVN7R2P6R4Y20Q1QF68S2",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8GDVN7R2P6R4Y20Q1QF68S2",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-274.md"
+      ],
+      "depends_on": [
+        "01M8GDVN7R2P6R4Y20Q1QF68S2"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-274.md",
+      "artifact_id": "REQ-274"
+    },
+    {
+      "id": "01M8GDVN7R9Q9HEAC182QPJSR9",
+      "kind": "requirement",
+      "title": "Requirement: 32x32 portrait shows the same boy and cap",
+      "body": "The portrait must show the boy and the owl-logo cap used in the sheet, in 32x32 with transparent corners.\n\n## Acceptance criteria\n- boyPortraitGrid is 32x32 with alpha 0 at the 4 corners after gridToRgba.\n- The portrait contains CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE, from boyCapPixels('front').\n\n\n## Definition of done\n- Portrait is 32x32 with alpha 0 at the 4 corners.\n- Portrait contains the cap colour and the three logo colours.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "BOY_PORTRAIT_SOURCE is built from the shared body and cap",
+      "description": "The portrait must show the boy and the owl-logo cap used in the sheet, in 32x32 with transparent corners.",
+      "acceptance_criteria": [
+        "boyPortraitGrid is 32x32 with alpha 0 at the 4 corners after gridToRgba.",
+        "The portrait contains CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE, from boyCapPixels('front')."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Portrait is 32x32 with alpha 0 at the 4 corners.",
+        "Portrait contains the cap colour and the three logo colours."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GDVN7R2P6R4Y20Q1QF68S2",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8GDVN7R2P6R4Y20Q1QF68S2",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-275.md"
+      ],
+      "depends_on": [
+        "01M8GDVN7R2P6R4Y20Q1QF68S2"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-275.md",
+      "artifact_id": "REQ-275"
+    },
+    {
+      "id": "01M8GDVN7RENWVW802FSXN3BWM",
+      "kind": "unit",
+      "title": "Act: Render the boy sheet with a transparent background",
+      "body": "Delivers the transparent-sheet criterion: the current sheet PNG has an opaque black background, so frame corners are not alpha 0. Frames from boyIdleFrames, walk and interact already use transparent pixels, so the opaque fill must come from the sheet assembly.\n\n## Acceptance criteria\n- Pixels not drawn by a boy frame render with alpha 0 in the sheet PNG, using TRANSPARENT_INDEX.\n- Frame size, frame order and BOY_CLIPS are unchanged.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/lib/generateAssets.ts`\n- Code path: `game/frontend/src/art/boy.ts`\n\n\n## Definition of done\n- padGrid and the sheet background use TRANSPARENT_INDEX.\n- BOY_SHEET_SOURCE has no opaque base fill.\n- Decoded sheet frames have alpha 0 at their corners.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Sheet padding and background use TRANSPARENT_INDEX",
+      "description": "Delivers the transparent-sheet criterion: the current sheet PNG has an opaque black background, so frame corners are not alpha 0. Frames from boyIdleFrames, walk and interact already use transparent pixels, so the opaque fill must come from the sheet assembly.",
+      "acceptance_criteria": [
+        "Pixels not drawn by a boy frame render with alpha 0 in the sheet PNG, using TRANSPARENT_INDEX.",
+        "Frame size, frame order and BOY_CLIPS are unchanged."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/lib/generateAssets.ts`",
+        "Code path: `game/frontend/src/art/boy.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "padGrid and the sheet background use TRANSPARENT_INDEX.",
+        "BOY_SHEET_SOURCE has no opaque base fill.",
+        "Decoded sheet frames have alpha 0 at their corners."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GDVN7RM9KEWTSJZCHX2QE7",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8GDVN7RM9KEWTSJZCHX2QE7",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-563.md"
+      ],
+      "depends_on": [
+        "01M8GDVN7RM9KEWTSJZCHX2QE7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-563.md",
+      "artifact_id": "UNIT-563",
+      "steps": [
+        {
+          "file": "game/frontend/src/lib/generateAssets.ts",
+          "symbol": "padGrid",
+          "lines": "L14",
+          "action": "Make the fill value used to pad grids and any sheet background TRANSPARENT_INDEX (imported from ./gridToRgba) instead of the opaque black palette index.",
+          "code": "fill index: <opaque black> -> TRANSPARENT_INDEX",
+          "expected": "Padded and background cells of a generated sheet render with alpha 0."
+        },
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "BOY_SHEET_SOURCE",
+          "lines": "L1-L80",
+          "action": "Make BOY_SHEET_SOURCE build its 13 frames only from boyIdleFrames, BOY_WALK_FRAMES and boyInteractFrames with no black base fill, so cells outside the boy stay TRANSPARENT_INDEX.",
+          "expected": "The decoded sheet has alpha 0 at all 4 corners of each 32x48 frame."
+        }
+      ]
+    },
+    {
+      "id": "01M8GDVN7RRW1SMP6AEF92C3TB",
+      "kind": "unit",
+      "title": "Act: Build the portrait from the shared body and cap",
+      "body": "Delivers the portrait criterion: the current boyPortraitGrid is not built from boyBodyFront and boyCapPixels, so it does not show the same boy and cap. The portrait is rebuilt from them in 32x32.\n\n## Acceptance criteria\n- boyPortraitGrid is 32x32 and its corners are TRANSPARENT_INDEX.\n- It contains the cap colour and the three logo colours of boyCapPixels('front').\n\n\n## Technical constraints\n- Code path: `game/frontend/src/art/boy.ts`\n\n\n## Definition of done\n- boyPortraitGrid returns a 32x32 grid built from boyBodyFront and boyCapPixels('front').\n- Portrait corners are TRANSPARENT_INDEX.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "boyPortraitGrid crops boyBodyFront and overlays the front cap",
+      "description": "Delivers the portrait criterion: the current boyPortraitGrid is not built from boyBodyFront and boyCapPixels, so it does not show the same boy and cap. The portrait is rebuilt from them in 32x32.",
+      "acceptance_criteria": [
+        "boyPortraitGrid is 32x32 and its corners are TRANSPARENT_INDEX.",
+        "It contains the cap colour and the three logo colours of boyCapPixels('front')."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/art/boy.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyPortraitGrid returns a 32x32 grid built from boyBodyFront and boyCapPixels('front').",
+        "Portrait corners are TRANSPARENT_INDEX."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GDVN7R9Q9HEAC182QPJSR9",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8GDVN7R9Q9HEAC182QPJSR9",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-564.md"
+      ],
+      "depends_on": [
+        "01M8GDVN7R9Q9HEAC182QPJSR9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-564.md",
+      "artifact_id": "UNIT-564",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/boy.ts",
+          "symbol": "boyPortraitGrid",
+          "lines": "L24-L45",
+          "action": "Replace the body of boyPortraitGrid: take rows 0-31 of boyBodyFront() as the 32x32 grid, then write every pixel of boyCapPixels('front') into it as palette index via indexOfHex(color), skipping pixels outside 0-31.",
+          "code": "const g = boyBodyFront().slice(0, 32).map(r => [...r]); for (const {x,y,color} of boyCapPixels('front')) if (y < 32) g[y][x] = indexOfHex(color); return g;",
+          "expected": "BOY_PORTRAIT_SOURCE renders the same boy and cap, 32x32, with transparent corners."
+        }
+      ]
+    },
+    {
+      "id": "01M8GDVN7RXBMQYCD0M948C9A4",
+      "kind": "unit",
+      "title": "Verify: Sheet frames are transparent and the manifest entry is kept",
+      "body": "Extends the existing tests so they assert transparency of the sheet from the encoded PNG and the unchanged manifest entry.\n\n## Acceptance criteria\n- Every frame corner of the decoded sheet has alpha 0.\n- The character:boy-sheet entry has the expected path, frame 32x48, 13 frames and the 4 clips of BOY_CLIPS.\n- boyManifest, boySheetManifest and sceneContentPng no longer assert an opaque black background.\n\n\n## Definition of done\n- boySheetManifest, boyManifest and sceneContentPng tests assert alpha 0 at frame corners.\n- Manifest entry assertions pass.\n- The three test files pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for sheet corner alpha and manifest entry",
+      "description": "Extends the existing tests so they assert transparency of the sheet from the encoded PNG and the unchanged manifest entry.",
+      "acceptance_criteria": [
+        "Every frame corner of the decoded sheet has alpha 0.",
+        "The character:boy-sheet entry has the expected path, frame 32x48, 13 frames and the 4 clips of BOY_CLIPS.",
+        "boyManifest, boySheetManifest and sceneContentPng no longer assert an opaque black background."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "boySheetManifest, boyManifest and sceneContentPng tests assert alpha 0 at frame corners.",
+        "Manifest entry assertions pass.",
+        "The three test files pass."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GDVN7RENWVW802FSXN3BWM",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GDVN7RENWVW802FSXN3BWM",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-565.md"
+      ],
+      "depends_on": [
+        "01M8GDVN7RENWVW802FSXN3BWM"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-565.md",
+      "artifact_id": "UNIT-565",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boySheetManifest.test.ts",
+          "symbol": "mod: boySheetManifest transparency",
+          "lines": "new",
+          "action": "Replace the opaque-black assertion with a test that builds generateAssets([BOY_SHEET_SOURCE], PALETTE), converts the sheet via gridToRgba and asserts alpha 0 at (0,0), (31,0), (0,47), (31,47) of each of the 13 frames. Assert the entry path, frame 32x48, frameCount 13 and animations equal BOY_CLIPS; mock no I/O.",
+          "command": "cd game/frontend && npx vitest run tests/boySheetManifest.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/boyManifest.test.ts",
+          "symbol": "boyManifest background test",
+          "lines": "new",
+          "action": "Update the existing assertion of an opaque black background to assert alpha 0 at the frame corners of the same sheet.",
+          "command": "cd game/frontend && npx vitest run tests/boyManifest.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/sceneContentPng.test.ts",
+          "symbol": "boy sheet PNG background test",
+          "lines": "new",
+          "action": "Update the existing boy sheet assertion from opaque black to alpha 0 at the frame corners of the encoded PNG decoded from the generated bytes.",
+          "command": "cd game/frontend && npx vitest run tests/sceneContentPng.test.ts",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8GDVN7R4DYGEF6M607HQGCY",
+      "kind": "unit",
+      "title": "Verify: Portrait is 32x32, transparent at corners and shows the cap",
+      "body": "Tests BOY_PORTRAIT_SOURCE size, corner alpha and the presence of cap and logo colours.\n\n## Acceptance criteria\n- The portrait is 32x32 with alpha 0 corners.\n- It contains CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE.\n\n\n## Definition of done\n- Portrait test asserts 32x32 size and alpha 0 corners.\n- Portrait test asserts the cap and three logo colours are present.\n- The portrait test passes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for the portrait pixels",
+      "description": "Tests BOY_PORTRAIT_SOURCE size, corner alpha and the presence of cap and logo colours.",
+      "acceptance_criteria": [
+        "The portrait is 32x32 with alpha 0 corners.",
+        "It contains CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Portrait test asserts 32x32 size and alpha 0 corners.",
+        "Portrait test asserts the cap and three logo colours are present.",
+        "The portrait test passes."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GDVN7RRW1SMP6AEF92C3TB",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GDVN7RRW1SMP6AEF92C3TB",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-566.md"
+      ],
+      "depends_on": [
+        "01M8GDVN7RRW1SMP6AEF92C3TB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-566.md",
+      "artifact_id": "UNIT-566",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyManifest.test.ts",
+          "symbol": "test: portrait is the capped boy",
+          "lines": "new",
+          "action": "Add a test that renders BOY_PORTRAIT_SOURCE grid with gridToRgba, asserts width 32 and height 32, alpha 0 at the 4 corners, and that pixels of CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE (from art/boyCap) each occur at least once. Mock nothing; pure functions.",
+          "command": "cd game/frontend && npx vitest run tests/boyManifest.test.ts -t portrait",
+          "expected": "The portrait test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8GDVN7RHQK5V78F3E7M2B3D",
+      "kind": "evidence",
+      "title": "Evidence: Transparent sheet and portrait unit test results",
+      "body": "Devion collects the results of the Verify units for the sheet and portrait.\n\n## Acceptance criteria\n- Sheet and portrait Verify tests pass.\n\n\n## Definition of done\n- Verify results are collected.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected unit test results for SG-1.5",
+      "description": "Devion collects the results of the Verify units for the sheet and portrait.",
+      "acceptance_criteria": [
+        "Sheet and portrait Verify tests pass."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify results are collected."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GDVN7RXBMQYCD0M948C9A4",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GDVN7RXBMQYCD0M948C9A4",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-171.md"
+      ],
+      "depends_on": [
+        "01M8GDVN7RXBMQYCD0M948C9A4",
+        "01M8GDVN7R4DYGEF6M607HQGCY"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-171.md",
+      "artifact_id": "EVD-171"
+    }
+  ],
+  "created_at": "2026-11-28T06:35:38.734572+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
