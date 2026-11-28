@@ -1,9 +1,11 @@
 // Boy character art for worlds/the-boys-room: portrait grid built with the helpers in ./draw.
 // Each grid is row-major palette indices (see src/lib/palette.ts).
 
-import type { ArtSource } from './types';
+import type { ArtSource, Grid } from './types';
 import { BOY_CLIPS } from '../../scripts/boyClips';
-import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
+import { PALETTE } from '../lib/palette';
+import { boyBodyFront } from './boyBody';
+import { boyCapPixels } from './boyCap';
 import {
   walkLeftFrame,
   walkRightFrame,
@@ -28,28 +30,21 @@ export {
   BOY_ARM_ROWS,
 };
 
-const PORTRAIT_SIZE = 32;
+/** Palette index for a hex colour; grids store indices into PALETTE. Case-insensitive. */
+function indexOfHex(hex: string): number {
+  const want = hex.toLowerCase();
+  const i = PALETTE.findIndex((h) => h.toLowerCase() === want);
+  if (i < 0) throw new Error(`hex not in PALETTE: ${hex}`);
+  return i;
+}
 
+// 32x32 crop of boyBodyFront with the front cap overlaid (same boy and cap as the sheet).
 export function boyPortraitGrid(): Grid {
-  const grid = createGrid(PORTRAIT_SIZE, PORTRAIT_SIZE, 0);
-
-  // Face: a parchment block in the middle of the portrait.
-  shadeRect(grid, 9, 6, 14, 18, 'parchment', 3, 4);
-
-  // Hair: wood across the top rows, drawn over the top of the face as a fringe.
-  shadeRect(grid, 7, 0, 18, 8, 'wood', 1, 2);
-
-  // Eyes: two indigo 2x2 blocks.
-  fillRect(grid, 12, 13, 2, 2, rampIndex('indigo', 1));
-  fillRect(grid, 18, 13, 2, 2, rampIndex('indigo', 1));
-
-  // Hoodie collar: the bottom eight rows.
-  shadeRect(grid, 4, 24, 24, 8, 'hoodie', 3, 2);
-
-  // Outline around the face.
-  outlineRect(grid, 9, 6, 14, 18, rampIndex('indigo', 1));
-
-  return grid;
+  const g = boyBodyFront().slice(0, 32).map((r) => [...r]);
+  for (const { x, y, color } of boyCapPixels('front')) {
+    if (y < 32) g[y][x] = indexOfHex(color);
+  }
+  return g;
 }
 
 export const BOY_PORTRAIT_SOURCE: ArtSource = {
