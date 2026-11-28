@@ -103,6 +103,22 @@ describe('room background regions shade', () => {
   );
 });
 
+describe('room background wall light direction', () => {
+  it('wall is lighter on the window side: mean ramp index of the left quarter is greater than the right quarter', () => {
+    const grid = sourceGrid('room/wall');
+    const width = grid[0].length;
+    const quarter = Math.floor(width / 4);
+    const left: number[] = [];
+    const right: number[] = [];
+    for (const row of grid) {
+      for (let x = 0; x < quarter; x++) left.push(row[x]);
+      for (let x = width - quarter; x < width; x++) right.push(row[x]);
+    }
+    const mean = (values: number[]) => values.reduce((sum, v) => sum + v, 0) / values.length;
+    expect(mean(left), 'left wall mean ramp index').toBeGreaterThan(mean(right));
+  });
+});
+
 describe('room background ids and sizes', () => {
   it('keeps each BACKGROUND_SOURCES id and grid size equal to its ROOM_ART_SIZES entry', () => {
     for (const source of BACKGROUND_SOURCES) {
