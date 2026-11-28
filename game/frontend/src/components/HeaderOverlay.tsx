@@ -14,7 +14,7 @@ export interface HeaderOverlayProps {
   onSuggest?: () => void;
   suggestRef?: Ref<HTMLButtonElement>;
   worldTitle?: string;
-  onStartOver: () => void;
+  onStartOver?: () => void;
 }
 
 function Countdown({ endsAt }: { endsAt: string }) {
@@ -23,7 +23,7 @@ function Countdown({ endsAt }: { endsAt: string }) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  return <span role="timer">{formatCountdown(endsAt, now)}</span>;
+  return <span role="timer" style={{ fontSize: HEADER_TEXT_MIN_PX }}>{formatCountdown(endsAt, now)}</span>;
 }
 
 function roundStatusLabel(status: string): string {
@@ -121,11 +121,11 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
         <p id="suggest-reason" className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{suggest.reason}</p>
       )}
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
-        <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setConfirmOpen(true)} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Start over</span></Button>
+        <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setConfirmOpen(true)} style={{ color: suggestButton.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Start over</span></Button>
         <StartOverDialog
           open={confirmOpen}
           onCancel={() => setConfirmOpen(false)}
-          onConfirm={() => { setConfirmOpen(false); onStartOver(); }}
+          onConfirm={() => { setConfirmOpen(false); onStartOver?.(); }}
         />
         <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound}>
           {soundEnabled ? <Volume2 aria-hidden="true" className="h-4 w-4" /> : <VolumeX aria-hidden="true" className="h-4 w-4" />}
