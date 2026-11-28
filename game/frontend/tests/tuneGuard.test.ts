@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createInitialState } from '@game/state/gameState';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
 import { performObjectAction } from '../src/runtime/objectActions';
+import { scene, world } from '../src/runtime/content';
+import { buildSnapshot, readSession, writeSession } from '../src/runtime/sessionSnapshot';
 import { useUiStore } from '../src/store/uiStore';
 
 // Fake Phaser sound manager: every add() creates a new audio source. A source is active while it is playing.
@@ -66,11 +69,11 @@ describe('room tune: one tune source', () => {
     expect(activeTuneSources()).toBe(1);
 
     // When the player mutes sound, the scene pauses the guard's tune (same call BootScene.setTune makes)
-    setTuneEnabled(manager as never, false);
+    setTuneEnabled(false);
     expect(activeTuneSources()).toBe(0);
 
     // When the player unmutes, the same tune resumes through the guard
-    setTuneEnabled(manager as never, true);
+    setTuneEnabled(true);
     // Then the count is still 1
     expect(activeTuneSources()).toBe(1);
 
@@ -172,13 +175,13 @@ describe('startTuneOnce with a recording sound manager', () => {
 
     // When sound is muted and setTuneEnabled(false) runs, Then the instance is paused and no longer playing
     useUiStore.setState({ soundEnabled: false });
-    setTuneEnabled(manager as never, false);
+    setTuneEnabled(false);
     expect(sounds[0].pause).toHaveBeenCalledTimes(1);
     expect(sounds[0].isPlaying).toBe(false);
 
     // When sound is unmuted and setTuneEnabled(true) runs, Then the same instance object is resumed
     useUiStore.setState({ soundEnabled: true });
-    setTuneEnabled(manager as never, true);
+    setTuneEnabled(true);
     expect(sounds[0].resume).toHaveBeenCalledTimes(1);
     expect(sounds[0].isPlaying).toBe(true);
     expect(manager.get(TUNE_KEY)).toBe(tune);
@@ -196,9 +199,9 @@ describe('startTuneOnce with a recording sound manager', () => {
     const first = startTuneOnce(manager as never);
 
     useUiStore.setState({ soundEnabled: false });
-    setTuneEnabled(manager as never, false);
+    setTuneEnabled(false);
     useUiStore.setState({ soundEnabled: true });
-    setTuneEnabled(manager as never, true);
+    setTuneEnabled(true);
     const second = startTuneOnce(manager as never);
 
     expect(second).toBe(first);
@@ -209,9 +212,10 @@ describe('startTuneOnce with a recording sound manager', () => {
     expect(sounds[0].play).toHaveBeenCalledTimes(1);
   });
 
-  it('muted BEGIN creates nothing, unmute adds one looping', () => {
+  it('muted BEGIN creates nothing, unmute adds nothing, and the next startTuneOnce adds one looping', () => {
     // Scenario: Given sound is off at BEGIN, When startTuneOnce runs, Then no sound is added;
-    // When sound is turned on and setTuneEnabled(true) runs, Then exactly one looping TUNE_KEY sound is added and played once.
+    // When sound is turned on and setTuneEnabled(true) runs, Then it only resumes and adds no sound;
+    // When startTuneOnce runs again with sound on, Then exactly one looping TUNE_KEY sound is added and played once.
     const { manager, sounds } = createRecordingSoundManager();
     useUiStore.setState({ soundEnabled: false });
 
@@ -220,7 +224,11 @@ describe('startTuneOnce with a recording sound manager', () => {
     expect(sounds).toHaveLength(0);
 
     useUiStore.setState({ soundEnabled: true });
-    setTuneEnabled(manager as never, true);
+    setTuneEnabled(true);
+    expect(manager.add).toHaveBeenCalledTimes(0);
+    expect(sounds).toHaveLength(0);
+
+    startTuneOnce(manager as never);
     expect(manager.add).toHaveBeenCalledTimes(1);
     expect(manager.add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
     expect(sounds[0].play).toHaveBeenCalledTimes(1);
@@ -293,5 +301,62 @@ describe('startTuneOnce across two scenes sharing one sound manager', () => {
     expect(sounds.filter((s) => s.key === TUNE_KEY)).toHaveLength(1);
     expect(sounds[0].play).toHaveBeenCalledTimes(1);
     expect(sounds[0].isPlaying).toBe(true);
+  });
+});
+
+describe('toggle and reload mute the tune', () => {
+  beforeEach(() => {
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  it('setTuneEnabled(false) stops the tune, a muted start adds no sound, and setTuneEnabled(true) resumes one instance', () => {
+    // Given sound is on and the room tune is playing from a fake sound manager
+    const { manager, activeTuneSources, createdTuneSources } = createFakeSoundManager();
+    startTuneOnce(manager as never);
+    expect(activeTuneSources()).toBe(1);
+
+    // When the sound flag is set to false through setTuneEnabled
+    setTuneEnabled(false);
+    // Then the tune is no longer playing
+    expect(activeTuneSources()).toBe(0);
+
+    // When startTuneOnce runs on a fresh manager while sound is muted
+    const second = createFakeSoundManager();
+    startTuneOnce(second.manager as never);
+    // Then no tune source is created or played
+    expect(second.createdTuneSources()).toBe(0);
+    expect(second.activeTuneSources()).toBe(0);
+
+    // When the sound flag is set back to true
+    setTuneEnabled(true);
+    // Then the same single tune resumes and no second tune source is created
+    expect(activeTuneSources()).toBe(1);
+    expect(createdTuneSources()).toBe(1);
+    setTuneEnabled(false);
+    setTuneEnabled(true);
+    expect(createdTuneSources()).toBe(1);
+    expect(activeTuneSources()).toBe(1);
+  });
+
+  it('a session saved with soundEnabled false keeps that flag after a write and read', () => {
+    // Given a session snapshot with sound off, written through writeSession
+    const snapshot = buildSnapshot({
+      started: true,
+      state: createInitialState(world, scene),
+      boy: { x: 120, facing: 'right' },
+      storyLog: [],
+      story: { speaker: '', line: '', choices: [] },
+      openTab: 'inventory',
+      panelCollapsed: false,
+      soundEnabled: false,
+    });
+    expect(writeSession(snapshot, localStorage)).toBe(true);
+
+    // When the session is read back with readSession
+    const restored = readSession(localStorage);
+
+    // Then the stored soundEnabled flag is false
+    expect(restored).not.toBeNull();
+    expect(restored?.soundEnabled).toBe(false);
   });
 });

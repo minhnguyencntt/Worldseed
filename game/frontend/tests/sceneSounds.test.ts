@@ -455,13 +455,13 @@ describe('mute and steps tests', () => {
 
     // When sound is muted, the stored tune handle is paused
     useUi.setState({ soundEnabled: false });
-    setTuneEnabled(manager as never, false);
+    setTuneEnabled(false);
     expect(tunes.get(TUNE_KEY)?.pause).toHaveBeenCalledTimes(1);
     expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(false);
 
     // And when sound is unmuted, the same handle is resumed
     useUi.setState({ soundEnabled: true });
-    setTuneEnabled(manager as never, true);
+    setTuneEnabled(true);
 
     // Then the same handle resumes, no second instance is added and it plays again
     expect(tunes.get(TUNE_KEY)).toBe(tune);
