@@ -4,6 +4,7 @@
 import type { ArtSource, Grid } from './types';
 import { BOY_SOURCES } from './boy';
 import { ROOM_SOURCES } from './roomSources';
+import { LIGHT_EFFECT_SOURCES } from './lightEffects';
 import { SCENE_EXTRA_SOURCES } from './sceneExtras';
 import { ITEM_SOURCES } from './itemIcons';
 import { UI_FRAME_SOURCES } from './uiFrames';
@@ -56,6 +57,7 @@ export const ART_SOURCES: ArtSource[] = [
   ...UI_FRAME_SOURCES,
   ...BOY_SOURCES,
   ...ROOM_SOURCES,
+  ...LIGHT_EFFECT_SOURCES,
   ...SCENE_EXTRA_SOURCES,
   ...ITEM_SOURCES,
 ];
