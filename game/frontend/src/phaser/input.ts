@@ -2,6 +2,7 @@ import { moveFocus } from '@game/engine/buildScene';
 import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { useGameStore } from '../store/gameStore';
+import { play } from '../runtime/sfx';
 import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
 
@@ -10,8 +11,14 @@ export interface InputKeyboard {
   off(event: 'keydown', fn: (e: KeyboardEvent) => void): unknown;
 }
 
+// Scene pointer event: the pointer's world x and the interactive objects under it (empty on the floor).
+export type ScenePointerDown = (pointer: { worldX: number }, currentlyOver: unknown[]) => void;
+
 export interface InputPlugin {
   keyboard?: InputKeyboard | null;
+  // Optional: the scene input plugin, used for floor clicks.
+  on?(event: 'pointerdown', fn: ScenePointerDown): unknown;
+  off?(event: 'pointerdown', fn: ScenePointerDown): unknown;
 }
 
 export interface PointerTarget {
@@ -24,6 +31,8 @@ export interface WalkDriver {
   // Optional: told the clicked object id and its canvas bounds before the target is set, so arrival can report both.
   select?(id: string, bounds: ObjectBounds): void;
   setTarget(x: number): void;
+  // Optional: walks the boy to a floor x (a floor click has no object to arrive at).
+  walkToX?(x: number): void;
   // Starts the walk to the clicked object; onArrive runs once when the boy arrives.
   start(target: SceneObject, onArrive: () => void): void;
   // Runs the arrival for a clicked object: its action, then interact.
@@ -89,9 +98,19 @@ export function createInputLayer(
 
   let active = true;
   const releasers: Array<() => void> = [];
+  // Floor click: a pointerdown that hits no object plays click once, then walks the boy to the pointer's x.
+  // A pointerdown on an object is left to that object's own interact handler.
+  const onFloorDown: ScenePointerDown = (pointer, currentlyOver) => {
+    if (!active || !walk?.walkToX) return;
+    if (currentlyOver.length > 0) return;
+    play('click');
+    walk.walkToX(pointer.worldX);
+  };
+  input.on?.('pointerdown', onFloorDown);
   for (const o of objects) {
     o.onInteract(() => {
       if (!active) return;
+      play('click');
       // Walk to the object's x and start walking; objectClick is emitted on arrival (SG-3.3).
       walk?.select?.(o.spec.id, boundsOf(o, camera));
       walk?.setTarget(walkTargetX(o.spec));
@@ -164,6 +183,7 @@ export function createInputLayer(
       if (!active) return;
       active = false;
       keyboard?.off('keydown', onKeyDown);
+      input.off?.('pointerdown', onFloorDown);
       releasers.splice(0).forEach((release) => release());
     },
   };

@@ -61,6 +61,10 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   private readonly walkDriver: WalkDriver = {
     select: (id, bounds) => selectPendingWalk(this, id, bounds),
     setTarget: (x) => setPendingWalkX(this, x),
+    // Floor click: a numeric walk has no object to arrive at.
+    walkToX: (x) => {
+      this.walkTo(x);
+    },
     start: (target, onArrive) => {
       this.walkTo(target, onArrive);
     },
