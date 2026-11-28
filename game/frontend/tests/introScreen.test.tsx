@@ -53,6 +53,25 @@ function fontSizeIn(body: string | undefined): string | null {
   return size ? size[1].trim() : null;
 }
 
+// The smallest px a font-size can take: the minimum of a clamp(min, preferred, max), or the plain px value.
+function minimumPx(value: string): number {
+  const clamp = value.match(/^clamp\(\s*([\d.]+)px/);
+  return clamp ? Number(clamp[1]) : parseFloat(value);
+}
+
+// The top-level rule body for an exact selector in styles.css (not a nested or pseudo-class rule).
+function ruleBody(css: string, selector: string): string | undefined {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return css.match(new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`))?.[1];
+}
+
+// The panel is the .intro-panel element inside the Radix dialog; the dialog element itself is the full-screen wrapper.
+function introPanel(): HTMLElement {
+  const panel = screen.getByRole('dialog').querySelector<HTMLElement>('.intro-panel');
+  if (!panel) throw new Error('intro panel is not rendered inside the dialog');
+  return panel;
+}
+
 describe('IntroScreen root and panel layout', () => {
   afterEach(() => {
     cleanup();
@@ -60,23 +79,100 @@ describe('IntroScreen root and panel layout', () => {
 
   it('root and panel layout styles', () => {
     // Given the IntroScreen is rendered,
-    // when the root section and the dialog panel inline styles are inspected,
-    // then the root is 100vh tall, overflow hidden, a flex layout with no background image,
-    // and its background differs from the panel's;
-    // the panel has a non-empty border and box-shadow, and its max-height is bound to the viewport.
+    // when the root section and the .intro-panel element are inspected,
+    // then the root carries the intro-root class and no background image,
+    // and the panel carries the intro-panel class with the intro surface fill.
+    // Sizing, overflow and border/shadow rules live in src/styles.css and are checked in the "title and layout" block.
     const { container } = render(<IntroScreen onBegin={vi.fn()} />);
     const root = container.firstElementChild as HTMLElement;
     expect(root).not.toBeNull();
-    expect(root.style.height).toBe('100vh');
-    expect(root.style.overflow).toBe('hidden');
-    expect(root.style.display).toBe('flex');
+    expect(root).toHaveClass('intro-root');
     expect(root.style.backgroundImage).toBe('');
 
-    const panel = screen.getByRole('dialog');
-    expect(root.style.background).not.toBe(panel.style.background);
-    expect(panel.style.border).not.toBe('');
-    expect(panel.style.boxShadow).not.toBe('');
-    expect(panel.style.maxHeight).toContain('100vh');
+    const panel = introPanel();
+    expect(panel).toHaveClass('intro-panel');
+    expect(toHexColour(panel.style.background)).toBe(toHexColour(surfaceColors.intro.background));
+  });
+});
+
+describe('title and layout', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('title: STORYFORGE h1 uses the display font at 32px or more', () => {
+    // Given the IntroScreen is rendered,
+    // when the level-1 heading is inspected,
+    // then it reads STORYFORGE, its font-family is fonts.display,
+    // and its font-size (the minimum of its clamp) is at least 32px.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1).toHaveTextContent('STORYFORGE');
+    expect(h1.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
+    expect(minimumPx(h1.style.fontSize)).toBeGreaterThanOrEqual(32);
+  });
+
+  it("title: \"The Boy's Room\" sits directly under STORYFORGE in the display font", () => {
+    // Given the IntroScreen is rendered,
+    // when the element that directly follows the h1 is inspected,
+    // then it reads "The Boy's Room", uses fonts.display, and is smaller than the h1.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    const subtitle = h1.nextElementSibling as HTMLElement | null;
+    expect(subtitle).not.toBeNull();
+    expect(subtitle!).toHaveTextContent("The Boy's Room");
+    expect(subtitle!.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
+    expect(minimumPx(subtitle!.style.fontSize)).toBeLessThan(minimumPx(h1.style.fontSize));
+  });
+
+  it('title: the header is anchored near the top by a viewport-height clamp and centred', () => {
+    // Given the IntroScreen is rendered,
+    // when the title header that wraps the h1 is inspected,
+    // then its top is a clamp() with a vh term whose largest px value lies in the upper third of a 600px-high viewport,
+    // and it spans the full width with its text centred.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const header = screen.getByRole('heading', { level: 1 }).parentElement as HTMLElement;
+    expect(header.style.top).toMatch(/^clamp\(\s*[\d.]+px\s*,\s*[\d.]+vh\s*,\s*[\d.]+px\s*\)$/);
+    const largestTop = Number(header.style.top.match(/,\s*([\d.]+)px\s*\)$/)?.[1]);
+    expect(largestTop).toBeLessThanOrEqual(600 / 3);
+    expect(header.style.left).toBe('0px');
+    expect(header.style.right).toBe('0px');
+    expect(header.style.textAlign).toBe('center');
+  });
+
+  it('title: .intro-root is 100dvh, overflow hidden, and centres its content with flex', () => {
+    // Given src/styles.css is read,
+    // when the top-level .intro-root rule is parsed,
+    // then it sets height 100dvh, overflow hidden, display flex, and centres its children on both axes.
+    const body = ruleBody(readStylesheet(), '.intro-root') ?? '';
+    expect(body).toMatch(/height:\s*100dvh/);
+    expect(body).toMatch(/overflow:\s*hidden/);
+    expect(body).toMatch(/display:\s*flex/);
+    expect(body).toMatch(/align-items:\s*center/);
+    expect(body).toMatch(/justify-content:\s*center/);
+  });
+
+  it('title: .intro-panel has a border or box-shadow, a background, and a max-height bounded by the viewport', () => {
+    // Given src/styles.css is read,
+    // when the top-level .intro-panel rule is parsed,
+    // then it sets a background, a 3px solid border or a box-shadow,
+    // and a max-height of calc(100dvh - <n>px).
+    const body = ruleBody(readStylesheet(), '.intro-panel') ?? '';
+    expect(body).toMatch(/background:/);
+    expect(body).toMatch(/border:\s*\d+px\s+solid|box-shadow:/);
+    expect(body).toMatch(/max-height:\s*calc\(100dvh\s*-\s*\d+px\)/);
+  });
+
+  it('title: the root backdrop is not the wall texture', () => {
+    // Given the IntroScreen is rendered,
+    // when the root section's inline background and the .intro-root stylesheet rule are inspected,
+    // then neither references the wall texture asset or any url(), and the root has no background image.
+    const { container } = render(<IntroScreen onBegin={vi.fn()} />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).toHaveClass('intro-root');
+    expect(root.style.backgroundImage).toBe('');
+    expect(root.style.background).not.toMatch(/url\(|wall/);
+    expect(ruleBody(readStylesheet(), '.intro-root') ?? '').not.toMatch(/url\(|wall/);
   });
 });
 
@@ -87,23 +183,21 @@ describe('IntroScreen title and readable intro lines', () => {
 
   it('renders title block in display font', () => {
     // Given the IntroScreen is rendered,
-    // when the level-1 and level-2 headings are queried,
+    // when the level-1 heading and the element after it are queried,
     // then the h1 reads STORYFORGE in the display font at 32px or more,
-    // and the h2 "The Boy's Room" follows it in document order at a smaller size in the display font.
+    // and the subtitle "The Boy's Room" directly follows it in document order, in the display font, and is smaller.
     render(<IntroScreen onBegin={vi.fn()} />);
 
     const h1 = screen.getByRole('heading', { level: 1 });
-    const h2 = screen.getByRole('heading', { level: 2 });
     expect(h1).toHaveTextContent('STORYFORGE');
     expect(h1.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
-    expect(parseFloat(h1.style.fontSize)).toBeGreaterThanOrEqual(32);
+    expect(minimumPx(h1.style.fontSize)).toBeGreaterThanOrEqual(32);
 
-    expect(h2).toHaveTextContent("The Boy's Room");
-    expect(h2.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
-    expect(parseFloat(h2.style.fontSize)).toBeLessThan(parseFloat(h1.style.fontSize));
-
-    const position = h1.compareDocumentPosition(h2);
-    expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const subtitle = h1.nextElementSibling as HTMLElement | null;
+    expect(subtitle).not.toBeNull();
+    expect(subtitle!).toHaveTextContent("The Boy's Room");
+    expect(subtitle!.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
+    expect(minimumPx(subtitle!.style.fontSize)).toBeLessThan(minimumPx(h1.style.fontSize));
   });
 
   it('intro lines are readable', () => {
@@ -127,7 +221,7 @@ describe('IntroScreen title and readable intro lines', () => {
     expect(fontSizeIn(introLinesBaseBody(css))).toBe('20px');
     expect(fontSizeIn(introLinesWideRule(css)?.body)).toBe('22px');
 
-    const panel = screen.getByRole('dialog');
+    const panel = introPanel();
     const panelBackground = toHexColour(panel.style.background);
     const text = toHexColour(surfaceColors.intro.text);
     const muted = toHexColour(surfaceColors.intro.textMuted);
@@ -189,7 +283,7 @@ describe('intro lines', () => {
     // when contrastRatio is computed for intro text and textMuted against the panel background,
     // then both ratios are at least 4.5.
     render(<IntroScreen onBegin={vi.fn()} />);
-    const panel = screen.getByRole('dialog');
+    const panel = introPanel();
     const panelBackground = toHexColour(panel.style.background);
     expect(contrastRatio(toHexColour(surfaceColors.intro.text), panelBackground)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(toHexColour(surfaceColors.intro.textMuted), panelBackground)).toBeGreaterThanOrEqual(4.5);
@@ -204,12 +298,12 @@ describe('IntroScreen styled', () => {
   it('renders a full-screen backdrop section', () => {
     // Given the IntroScreen is rendered,
     // when its container is inspected,
-    // then the root section carries the intro-screen class and no longer uses the tiled wall class.
+    // then the root section carries the intro-root class and no longer uses the tiled wall class.
     const onBegin = vi.fn();
     const { container } = render(<IntroScreen onBegin={onBegin} />);
     const section = container.querySelector('section');
     expect(section).not.toBeNull();
-    expect(section).toHaveClass('intro-screen');
+    expect(section).toHaveClass('intro-root');
     expect(section).not.toHaveClass('sf-fullscreen-bg');
   });
 
