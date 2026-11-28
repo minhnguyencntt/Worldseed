@@ -177,3 +177,40 @@ describe('startTuneOnce with a recording sound manager', () => {
     expect(sounds).toHaveLength(1);
   });
 });
+
+describe('startTuneOnce survives a failing manager lookup', () => {
+  beforeEach(() => {
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  it('does not throw when the manager get throws, and adds one looping TUNE_KEY sound at TUNE_VOLUME on two calls', async () => {
+    // Given a fresh tune module (no handle from earlier tests)
+    vi.resetModules();
+    const fresh = await import('../src/phaser/tuneGuard');
+
+    // And a sound manager whose get throws a TypeError and whose add returns a fake sound
+    const fakeSound = {
+      isPlaying: false,
+      play: vi.fn(() => {
+        fakeSound.isPlaying = true;
+        return fakeSound;
+      }),
+      stop: vi.fn(),
+      pause: vi.fn(),
+    };
+    const manager = {
+      get: vi.fn(() => {
+        throw new TypeError("Cannot read properties of null (reading 'length')");
+      }),
+      add: vi.fn((_key: string, _config?: unknown) => fakeSound),
+    };
+
+    // When startTuneOnce is called twice after BEGIN
+    expect(() => fresh.startTuneOnce(manager as never)).not.toThrow();
+    expect(() => fresh.startTuneOnce(manager as never)).not.toThrow();
+
+    // Then add ran once with the tune key, loop true and TUNE_VOLUME
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(manager.add).toHaveBeenCalledWith(fresh.TUNE_KEY, { loop: true, volume: fresh.TUNE_VOLUME });
+  });
+});
