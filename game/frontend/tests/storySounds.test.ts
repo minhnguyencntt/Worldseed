@@ -115,10 +115,10 @@ describe('typewriter tick throttle (mocked sfx module, injected clock)', () => {
 
   it('plays the typewriter sound again for a tick arriving 1000 ms after the burst', async () => {
     // The sfx path is gated by the app gate, which reads performance.now, so that is the fake clock here.
-    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
-    let fakeNow = 0;
+    const play = vi.mocked(sfxPlay);
+    let fakeNow = freshClockBase();
     const clock = vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
-    const tick = createTick(play, undefined, true);
+    const tick = createTypewriterTick(sfxPlay, undefined,true);
 
     for (let i = 0; i < 40; i += 1) {
       tick();
@@ -150,11 +150,11 @@ describe('typewriter caps at 12 per second (fake clock, mocked sfx module)', () 
   });
 
   it('typewriter caps at 12 per second: given 40 ticks 10 ms apart, then at most 12 and at least 1 typewriter sounds play', async () => {
-    // Given the performance clock is the fake clock, advanced by the test, and a fresh app gate
-    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
-    let fakeNow = 0;
+    // Given the performance clock is the fake clock, advanced by the test
+    const play = vi.mocked(sfxPlay);
+    let fakeNow = freshClockBase();
     performanceNowSpy = vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
-    const tick = createTick(play, undefined, true);
+    const tick = createTypewriterTick(sfxPlay, undefined,true);
 
     // When 40 ticks arrive 10 ms apart
     for (let i = 0; i < 40; i += 1) {
@@ -434,10 +434,10 @@ describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
   });
 
   it('plays at most 12 typewriter sounds when ticks arrive every 10 ms for 1 s of fake time', async () => {
-    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
-    let fakeNow = 0;
+    const play = vi.mocked(sfxPlay);
+    let fakeNow = freshClockBase();
     vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
-    const tick = createTick(play, undefined, true);
+    const tick = createTypewriterTick(sfxPlay, undefined,true);
 
     for (let i = 0; i < 100; i += 1) {
       tick();
@@ -451,10 +451,10 @@ describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
   });
 
   it('plays a tick exactly 83 ms after the last played tick and drops a tick 82 ms after it', async () => {
-    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
-    let fakeNow = 0;
+    const play = vi.mocked(sfxPlay);
+    let fakeNow = freshClockBase();
     vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
-    const tick = createTick(play, undefined, true);
+    const tick = createTypewriterTick(sfxPlay, undefined,true);
 
     tick();
     fakeNow += 82;
@@ -468,10 +468,10 @@ describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
   });
 
   it('plays no typewriter sound through the sfx path for any tick while soundEnabled is false', async () => {
-    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
-    let fakeNow = 0;
+    const play = vi.mocked(sfxPlay);
+    let fakeNow = freshClockBase();
     vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
-    const tick = createTick(play, undefined, false);
+    const tick = createTypewriterTick(sfxPlay, undefined,false);
 
     for (let i = 0; i < 100; i += 1) {
       tick();
