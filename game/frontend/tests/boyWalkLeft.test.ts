@@ -1,7 +1,7 @@
 // Scenario: walk-right frames use the side body and side cap, with alternating legs (REQ-272, UNIT-561).
 import { describe, expect, it } from 'vitest';
 import { BOY_LEG_ROWS } from '../src/art/boy';
-import { walkLeftFrame, walkRightFrame } from '../src/art/boyWalk';
+import { mirrorGrid, walkLeftFrame, walkRightFrame } from '../src/art/boyWalk';
 import { CAP_COLOR, LOGO_INDIGO, LOGO_ORANGE, LOGO_VIOLET } from '../src/art/boyCap';
 import { PALETTE } from '../src/lib/palette';
 import { TRANSPARENT_INDEX } from '../src/lib/gridToRgba';
@@ -72,5 +72,73 @@ describe('walk legs alternate (REQ-272, UNIT-561)', () => {
     expect(left[0], 'walk-left leg rows: frame 0 vs frame 2').not.toBe(left[2]);
     expect(left[1], 'walk-left leg rows: frame 1 vs frame 3').not.toBe(left[3]);
     expect(left[0], 'walk-left leg rows: frame 0 vs frame 1').not.toBe(left[1]);
+  });
+});
+
+// UNIT-562 (REQ-273): walk-left is the mirror of walk-right, keeps the cap logo and faces left.
+describe('walk-left mirrors walk-right (REQ-273, UNIT-562)', () => {
+  it('walkLeftFrame(i) equals mirrorGrid(walkRightFrame(i)) pixel for pixel for i in 0..3', () => {
+    // Given walk-right frames 0 to 3 and their horizontal mirror,
+    for (const phase of [0, 1, 2, 3] as Phase[]) {
+      // When I compare walkLeftFrame(i) with mirrorGrid(walkRightFrame(i)),
+      const expected = mirrorGrid(walkRightFrame(phase) as Grid);
+      // Then the grids are equal.
+      expect(walkLeftFrame(phase) as Grid, `walk-left frame ${phase} must mirror walk-right frame ${phase}`).toEqual(expected);
+    }
+  });
+});
+
+describe('walk-left keeps logo and faces left (REQ-273, UNIT-562)', () => {
+  it('walk-left keeps logo and faces left: cap logo colours in rows 2..8, logo box at least 6x3, head centroid left of walk-right', () => {
+    const logoHexes = [LOGO_INDIGO, LOGO_VIOLET, LOGO_ORANGE].map((c) => c.toLowerCase());
+    const headRows = Array.from({ length: 19 }, (_, i) => i); // rows 0..18
+
+    // Given walk-left frames 0 to 3 and the walk-right frame with the same index,
+    for (const phase of [0, 1, 2, 3] as Phase[]) {
+      const left = walkLeftFrame(phase) as Grid;
+      const right = walkRightFrame(phase) as Grid;
+
+      // When I read rows 2..8 and collect the cells of each logo colour,
+      const seen = new Set<string>();
+      const logo: { x: number; y: number }[] = [];
+      for (let y = 2; y <= 8; y++) {
+        for (let x = 0; x < left[y].length; x++) {
+          const hex = hexAt(left, x, y);
+          if (hex === null) continue;
+          seen.add(hex);
+          if (logoHexes.includes(hex)) logo.push({ x, y });
+        }
+      }
+
+      // Then #4f46e5, #7c5cf6, #f0814a and #090A0F all appear in the cap rows,
+      for (const hex of [...logoHexes, CAP_COLOR.toLowerCase()]) {
+        expect(seen.has(hex), `walk-left frame ${phase} rows 2..8 must contain ${hex}`).toBe(true);
+      }
+
+      // and the logo box is at least 6 px wide and 3 px tall.
+      expect(logo.length, `walk-left frame ${phase} must have logo pixels`).toBeGreaterThan(0);
+      const width = Math.max(...logo.map((p) => p.x)) - Math.min(...logo.map((p) => p.x)) + 1;
+      const height = Math.max(...logo.map((p) => p.y)) - Math.min(...logo.map((p) => p.y)) + 1;
+      expect(width, `walk-left frame ${phase} logo width`).toBeGreaterThanOrEqual(6);
+      expect(height, `walk-left frame ${phase} logo height`).toBeGreaterThanOrEqual(3);
+
+      // And the opaque x centroid of the head rows (0..18) is lower than walk-right's, so the nose is on the left.
+      const centroid = (grid: Grid): number => {
+        let sum = 0;
+        let count = 0;
+        for (const y of headRows) {
+          for (let x = 0; x < grid[y].length; x++) {
+            if (grid[y][x] === TRANSPARENT_INDEX) continue;
+            sum += x;
+            count++;
+          }
+        }
+        return sum / count;
+      };
+      expect(
+        centroid(left),
+        `walk-left frame ${phase} head-row centroid must be left of walk-right frame ${phase}`,
+      ).toBeLessThan(centroid(right));
+    }
   });
 });
