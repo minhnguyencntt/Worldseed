@@ -1,9 +1,31 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTypewriterTick, playChoiceSelect } from '../src/components/storySounds';
+import { chooseOption } from '../src/runtime/chooseOption';
+import { useGameStore } from '../src/store/gameStore';
+import { useUiStore } from '../src/store/uiStore';
 import { play as sfxPlay } from '../src/runtime/sfx';
 
 // The runtime sfx module drives Web Audio, which is an external dependency: it is mocked here.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
+
+// The scene is replaced with one DialogueNode so the store's activeDialogue pointer selects it.
+vi.mock('../src/runtime/content', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/content')>();
+  return {
+    ...actual,
+    scene: {
+      ...actual.scene,
+      dialogue: [
+        {
+          id: 'n1',
+          speaker: 'Mum',
+          text: 'What will you do?',
+          choices: [{ text: 'Open the box' }, { text: 'Ignore it' }],
+        },
+      ],
+    },
+  };
+});
 
 // The play function stands in for the Web Audio effect player (external dependency), so the tests only
 // observe which manifest sound ids are requested. The rate limiter and choice helper are real code.
@@ -115,5 +137,32 @@ describe('dialogue choice pick blip', () => {
     playChoiceSelect(play, false);
 
     expect(play).not.toHaveBeenCalled();
+  });
+});
+
+describe('chooseOption plays the choice sound once (mocked sfx module)', () => {
+  beforeEach(() => {
+    vi.mocked(sfxPlay).mockClear();
+    useUiStore.setState({ soundEnabled: true });
+    // Given the dialogue node 'n1' is the active node in the game store
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setState((prev) => ({ ...prev, activeDialogue: 'n1' }));
+  });
+
+  it('chooseOption(0) plays the choice sound exactly once, with the choice manifest id', () => {
+    // When the player picks the first choice
+    chooseOption(0);
+
+    // Then the choice sound is played exactly once
+    expect(sfxPlay).toHaveBeenCalledTimes(1);
+    expect(sfxPlay).toHaveBeenCalledWith('choice');
+  });
+
+  it('chooseOption(0) plays nothing while sound is off', () => {
+    useUiStore.setState({ soundEnabled: false });
+
+    chooseOption(0);
+
+    expect(sfxPlay).not.toHaveBeenCalled();
   });
 });

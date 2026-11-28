@@ -1,10 +1,14 @@
+import '@testing-library/jest-dom/vitest';
+import { createElement } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StartOverDialog } from '../src/components/StartOverDialog';
 import { useUiStore } from '../src/store/uiStore';
 import { play } from '../src/runtime/sfx';
 import { startOver } from '../src/runtime/startOver';
 
 // The only external dependency is the audio output: `play` from sfx.ts is replaced by a spy.
-// The real startOver, the real startOverSound and the real uiStore run unmodified.
+// The real StartOverDialog, the real startOverSound and the real uiStore run unmodified.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
 
 const playMock = vi.mocked(play);
@@ -15,48 +19,74 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-describe('start over sound', () => {
-  describe('plays on confirm', () => {
-    it('plays start-over once: Given sound is enabled, when the player confirms Start over, then play is called exactly once with start-over', () => {
-      // Given sound is enabled
+describe('start over sound (StartOverDialog)', () => {
+  describe('silent on cancel', () => {
+    it('plays nothing on cancel: Given the Start over dialog is open, when the player clicks Cancel, then play is never called', () => {
+      // Given the Start over dialog is open and sound is enabled
       useUiStore.setState({ soundEnabled: true });
+      const onCancel = vi.fn();
+      const onConfirm = vi.fn();
+      render(createElement(StartOverDialog, { open: true, onCancel, onConfirm }));
 
-      // When the player confirms Start over (the real startOver runs)
-      startOver();
+      // When the player clicks Cancel
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-      // Then the start-over sound plays exactly once
-      expect(playMock).toHaveBeenCalledTimes(1);
-      expect(playMock).toHaveBeenCalledWith('start-over');
+      // Then no start-over sound plays and the dialog only reports the cancel
+      expect(playMock).not.toHaveBeenCalled();
+      expect(onCancel).toHaveBeenCalledTimes(1);
+      expect(onConfirm).not.toHaveBeenCalled();
     });
   });
 
-  describe('silent on cancel', () => {
-    it('plays nothing on cancel: Given the Start over dialog is cancelled, when no startOver call is made, then play is never called', () => {
-      // Given sound is enabled and the dialog is open
+  describe('plays on confirm', () => {
+    it('plays start-over once: Given the Start over dialog is open and sound is enabled, when the player clicks Start over, then play is called exactly once with start-over', () => {
+      // Given the Start over dialog is open and sound is enabled
       useUiStore.setState({ soundEnabled: true });
+      const onCancel = vi.fn();
+      const onConfirm = vi.fn();
+      render(createElement(StartOverDialog, { open: true, onCancel, onConfirm }));
 
-      // When the player cancels the dialog: HeaderOverlay closes it and never calls startOver,
-      // so the only observable effect of cancel is that no start-over sound is requested
-      // (the dialog path is outside this unit's mocks).
+      // When the player clicks the Start over confirm button
+      fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
-      // Then play was never called
-      expect(playMock).not.toHaveBeenCalled();
+      // Then the start-over sound plays exactly once and the reset is requested once
+      expect(playMock).toHaveBeenCalledTimes(1);
+      expect(playMock).toHaveBeenCalledWith('start-over');
+      expect(onConfirm).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('silent while muted', () => {
-    it('plays nothing when muted: Given soundEnabled is false, when the player confirms Start over, then play is never called', () => {
-      // Given sound is muted
+    it('plays nothing when muted: Given soundEnabled is false, when the player clicks Start over, then play is never called', () => {
+      // Given sound is muted and the dialog is open
       useUiStore.setState({ soundEnabled: false });
+      const onCancel = vi.fn();
+      const onConfirm = vi.fn();
+      render(createElement(StartOverDialog, { open: true, onCancel, onConfirm }));
 
-      // When the player confirms Start over
+      // When the player clicks the Start over confirm button
+      fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+
+      // Then no sound plays, and the reset is still requested
+      expect(playMock).not.toHaveBeenCalled();
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('startOver itself does not play the sound', () => {
+    it('plays nothing from startOver: Given sound is enabled, when startOver runs, then play is never called so the confirm sound is not doubled', () => {
+      // Given sound is enabled
+      useUiStore.setState({ soundEnabled: true });
+
+      // When the real startOver runs
       startOver();
 
-      // Then no sound plays
+      // Then no sound is played from startOver; the dialog confirm is the single entry point
       expect(playMock).not.toHaveBeenCalled();
     });
   });
