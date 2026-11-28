@@ -360,3 +360,39 @@ describe('toggle and reload mute the tune', () => {
     expect(restored?.soundEnabled).toBe(false);
   });
 });
+
+describe('one looping tune across BEGIN, Start over, re-entry and mute', () => {
+  beforeEach(() => {
+    useUiStore.setState({ soundEnabled: true });
+    setTuneEnabled(true);
+  });
+
+  it('Given sound is on, when BEGIN, Start over and room re-entry each start the tune, then exactly one looping tune-bedroom source is created and mute then unmute keeps it at one', () => {
+    // Given a recording sound manager with no tune yet and sound on
+    const { manager, sounds } = createRecordingSoundManager();
+
+    // When the start path runs three times: BEGIN, Start over and room re-entry
+    startTuneOnce(manager as never);
+    startTuneOnce(manager as never);
+    startTuneOnce(manager as never);
+
+    // Then exactly one tune-bedroom source is created, with loop set to true
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(manager.add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+    expect(sounds.filter((s) => s.key === TUNE_KEY)).toHaveLength(1);
+    expect(sounds[0].play).toHaveBeenCalledTimes(1);
+
+    // When the player mutes sound and then unmutes it
+    useUiStore.setState({ soundEnabled: false });
+    setTuneEnabled(false);
+    useUiStore.setState({ soundEnabled: true });
+    setTuneEnabled(true);
+
+    // Then the count of tune-bedroom sources is still one and it resumed the same source
+    expect(sounds.filter((s) => s.key === TUNE_KEY)).toHaveLength(1);
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(sounds[0].pause).toHaveBeenCalledTimes(1);
+    expect(sounds[0].resume).toHaveBeenCalledTimes(1);
+    expect(sounds[0].isPlaying).toBe(true);
+  });
+});
