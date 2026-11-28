@@ -2,8 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { useGameStore } from '../src/store/gameStore';
+import { SAVE_DELAY_MS, type Autosaver } from '../src/runtime/sessionAutosave';
+import { SESSION_KEY } from '../src/runtime/sessionSnapshot';
 import { STORAGE_KEY, writeSaved } from '../src/runtime/storage';
 import { scene, world } from '../src/runtime/content';
+import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
 
 // The browser localStorage is the only external dependency: a Map-backed fake stands in for it.
 function createFakeLocalStorage() {
@@ -26,15 +29,20 @@ function createFakeLocalStorage() {
 
 describe('gameStore persistence', () => {
   let fake: ReturnType<typeof createFakeLocalStorage>;
+  let autosaver: Autosaver;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     fake = createFakeLocalStorage();
     vi.stubGlobal('localStorage', fake);
     localStorage.clear();
     useGameStore.setState({ state: null });
+    autosaver = registerTestAutosaver();
   });
 
   afterEach(() => {
+    disposeTestAutosaver(autosaver);
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -60,7 +68,7 @@ describe('gameStore persistence', () => {
     expect(useGameStore.getState().state).toEqual(initial);
   });
 
-  it('setState saves and survives a failing storage', () => {
+  it('setState saves after the quiet period and survives a failing storage', () => {
     useGameStore.getState().hydrate();
 
     useGameStore.getState().setState((prev) => ({
@@ -68,9 +76,15 @@ describe('gameStore persistence', () => {
       inventory: [...prev.inventory, 'rope'],
     }));
 
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) as string);
+    // Debounced: nothing is written before SAVE_DELAY_MS has passed.
+    expect(localStorage.getItem(SESSION_KEY)).toBeNull();
+
+    vi.advanceTimersByTime(SAVE_DELAY_MS);
+
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) as string);
     expect(saved.state.inventory).toContain('rope');
-    expect(saved.version).toBe(1);
+    expect(saved.version).toBe(2);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
 
     // Adapted from the step's Storage.prototype spy: localStorage is the Map-backed fake here,
     // so the failing write is injected on the fake's setItem.
@@ -78,12 +92,13 @@ describe('gameStore persistence', () => {
       throw new Error('quota');
     });
 
-    expect(() =>
+    expect(() => {
       useGameStore.getState().setState((prev) => ({
         ...prev,
         inventory: [...prev.inventory, 'lamp'],
-      })),
-    ).not.toThrow();
+      }));
+      vi.advanceTimersByTime(SAVE_DELAY_MS);
+    }).not.toThrow();
     expect(useGameStore.getState().state?.inventory).toEqual(['rope', 'lamp']);
   });
 });
