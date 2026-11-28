@@ -93,6 +93,11 @@ export function notifySession(): void {
   activeAutosaver?.notify();
 }
 
+/** Writes the pending session change on the registered autosaver now. No-op when none is registered. */
+export function flushSessionNow(): void {
+  activeAutosaver?.flush();
+}
+
 /** Stops a scheduled write on the registered autosaver without writing. No-op when none is registered. */
 export function cancelPendingAutosave(): void {
   activeAutosaver?.cancel();
