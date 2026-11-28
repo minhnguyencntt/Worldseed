@@ -33,7 +33,7 @@ vi.mock('phaser', () => {
   // Every fake game object returns itself from its chainable setters so Phaser call chains resolve.
   const fakeGameObject = (): Record<string, unknown> => {
     const obj: Record<string, unknown> = {};
-    for (const method of ['setOrigin', 'setDepth', 'setScale', 'setInteractive', 'setVisible', 'setTint', 'clearTint', 'on', 'removeAllListeners']) {
+    for (const method of ['setOrigin', 'setDepth', 'setScale', 'setDisplaySize', 'setAlpha', 'setInteractive', 'setVisible', 'setTint', 'clearTint', 'on', 'removeAllListeners']) {
       obj[method] = vi.fn(() => obj);
     }
     obj.destroy = vi.fn();
