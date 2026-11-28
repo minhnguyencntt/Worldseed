@@ -113,7 +113,7 @@ describe('typewriter tick throttle (mocked sfx module, injected clock)', () => {
     expect(typewriterCalls.length).toBeLessThanOrEqual(12);
   });
 
-  it('plays the typewriter sound again for a tick arriving 1000 ms after the burst', async () => {
+  it('plays the typewriter sound again for a tick arriving 1000 ms after the burst', () => {
     // The sfx path is gated by the app gate, which reads performance.now, so that is the fake clock here.
     const play = vi.mocked(sfxPlay);
     let fakeNow = freshClockBase();
@@ -149,7 +149,7 @@ describe('typewriter caps at 12 per second (fake clock, mocked sfx module)', () 
     vi.useRealTimers();
   });
 
-  it('typewriter caps at 12 per second: given 40 ticks 10 ms apart, then at most 12 and at least 1 typewriter sounds play', async () => {
+  it('typewriter caps at 12 per second: given 40 ticks 10 ms apart, then at most 12 and at least 1 typewriter sounds play', () => {
     // Given the performance clock is the fake clock, advanced by the test
     const play = vi.mocked(sfxPlay);
     let fakeNow = freshClockBase();
@@ -409,13 +409,12 @@ describe('sound gate (fake clock, vi.fn play, mute-aware)', () => {
   });
 });
 
-// The app gate keeps its throttle state at module level, so these tests load a fresh sfx mock and
-// story sounds module each time, and drive performance.now (the gate's clock) with a fake clock.
-async function loadFreshTypewriter() {
-  vi.resetModules();
-  const sfx = await import('../src/runtime/sfx');
-  const components = await import('../src/components/storySounds');
-  return { play: vi.mocked(sfx.play), createTypewriterTick: components.createTypewriterTick };
+// The app gate keeps its throttle state at module level and reads performance.now. Each sfx-path test
+// starts its fake clock far past the last tick any earlier test played, so earlier state cannot drop a tick.
+let clockBase = 100_000_000;
+function freshClockBase(): number {
+  clockBase += 10_000_000;
+  return clockBase;
 }
 
 describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
@@ -450,7 +449,7 @@ describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
     expect(play.mock.calls.length).toBe(typewriterCalls.length);
   });
 
-  it('plays a tick exactly 83 ms after the last played tick and drops a tick 82 ms after it', async () => {
+  it('plays a tick exactly 83 ms after the last played tick and drops a tick 82 ms after it', () => {
     const play = vi.mocked(sfxPlay);
     let fakeNow = freshClockBase();
     vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
@@ -483,7 +482,7 @@ describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
 
   it('ticks while the story line is revealed and stops once the full line is shown', () => {
     const text = 'What will you do?';
-    let fakeNow = 1_000_000;
+    let fakeNow = freshClockBase();
     vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
     render(createElement(StoryPanel));
     const body = screen.getByRole('region', { name: 'Dialogue' }).querySelector('p');
@@ -511,7 +510,7 @@ describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
 
   it('plays no typewriter sound while the story panel reveals text with sound off', () => {
     useUiStore.setState({ soundEnabled: false });
-    let fakeNow = 2_000_000;
+    let fakeNow = freshClockBase();
     vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
     render(createElement(StoryPanel));
 
