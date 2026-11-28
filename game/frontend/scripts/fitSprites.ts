@@ -73,3 +73,65 @@ export function fitToSize(image: RgbaImage, w: number, h: number): RgbaImage {
 
   return { width: w, height: h, data: out };
 }
+
+const BOY_CELL_COUNT = 13;
+const BOY_FRAME_WIDTH = 32;
+const BOY_FRAME_HEIGHT = 48;
+
+/** Slices a sheet of 13 equal cells laid out left to right into individual frames. */
+export function cutSheet(sheet: RgbaImage, fw: number, fh: number): RgbaImage[] {
+  if (sheet.height !== fh || sheet.width % fw !== 0 || sheet.width / fw !== BOY_CELL_COUNT) {
+    throw new Error(
+      `sheet ${sheet.width}x${sheet.height} is not a ${fw}x${fh} grid with ${BOY_CELL_COUNT} cells`,
+    );
+  }
+
+  const frames: RgbaImage[] = [];
+  for (let i = 0; i < BOY_CELL_COUNT; i++) {
+    const data = new Uint8Array(fw * fh * 4);
+    for (let y = 0; y < fh; y++) {
+      const srcStart = (y * sheet.width + i * fw) * 4;
+      data.set(sheet.data.subarray(srcStart, srcStart + fw * 4), y * fw * 4);
+    }
+    frames.push({ width: fw, height: fh, data });
+  }
+  return frames;
+}
+
+/** Repacks 13 boy frames (32x48) into one transparent 416x48 sheet, frame i at x = i * 32. */
+export function buildBoySheet(frames: RgbaImage[]): {
+  sheet: RgbaImage;
+  frameWidth: 32;
+  frameHeight: 48;
+} {
+  if (frames.length !== BOY_CELL_COUNT) {
+    throw new Error(`expected ${BOY_CELL_COUNT} frames, got ${frames.length}`);
+  }
+  for (let i = 0; i < frames.length; i++) {
+    const f = frames[i];
+    if (f.width !== BOY_FRAME_WIDTH || f.height !== BOY_FRAME_HEIGHT) {
+      throw new Error(
+        `frame ${i} is ${f.width}x${f.height}, expected ${BOY_FRAME_WIDTH}x${BOY_FRAME_HEIGHT}`,
+      );
+    }
+  }
+
+  const width = BOY_CELL_COUNT * BOY_FRAME_WIDTH;
+  const data = new Uint8Array(width * BOY_FRAME_HEIGHT * 4);
+  for (let i = 0; i < frames.length; i++) {
+    const f = frames[i];
+    for (let y = 0; y < BOY_FRAME_HEIGHT; y++) {
+      const dstStart = (y * width + i * BOY_FRAME_WIDTH) * 4;
+      data.set(
+        f.data.subarray(y * BOY_FRAME_WIDTH * 4, (y + 1) * BOY_FRAME_WIDTH * 4),
+        dstStart,
+      );
+    }
+  }
+
+  return {
+    sheet: { width, height: BOY_FRAME_HEIGHT, data },
+    frameWidth: BOY_FRAME_WIDTH,
+    frameHeight: BOY_FRAME_HEIGHT,
+  };
+}
