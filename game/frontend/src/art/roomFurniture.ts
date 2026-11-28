@@ -4,10 +4,21 @@
 
 import type { ArtSource } from './sources';
 import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
+import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 import { ROOM_ART_SIZES } from './roomSizes';
 
 const OUTLINE = rampIndex('indigo', 0);
 const FURNITURE_OUTLINE = rampIndex('hoodie', 0);
+
+/** Keep the 4 sprite corners transparent so the opaque outline ring does not fill them (REQ-284). */
+function clearCorners(g: Grid): void {
+  const h = g.length;
+  const w = g[0].length;
+  g[0][0] = TRANSPARENT_INDEX;
+  g[0][w - 1] = TRANSPARENT_INDEX;
+  g[h - 1][0] = TRANSPARENT_INDEX;
+  g[h - 1][w - 1] = TRANSPARENT_INDEX;
+}
 
 function deskGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.desk;
@@ -40,8 +51,9 @@ function deskGrid(): Grid {
   fillRect(g, rightLegX, legY, legW, legH, rampIndex('wood', 1));
 
   outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
-  // shadeLit after the outline so left/top edges stay lighter.
-  shadeLit(g, topX, topY, topW, topH);
+  clearCorners(g);
+  // Inset top surface so shadeLit does not lighten the outline ring (REQ-284).
+  shadeLit(g, topX + 1, topY + 1, topW - 2, topH - 1);
   shadeLit(g, drawerX, drawerY, drawerW, drawerH);
   shadeLit(g, leftLegX, legY, legW, legH);
   shadeLit(g, rightLegX, legY, legW, legH);
@@ -131,6 +143,7 @@ function bookshelfGrid(): Grid {
     });
   }
   outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  clearCorners(g);
   // 1 px inset body, then each plank — left/top stay lighter after the outline.
   shadeLit(g, 1, 1, w - 2, h - 2);
   for (const plankY of planks) {
@@ -156,6 +169,7 @@ function bedGrid(): Grid {
   const blanketH = h - 20;
   fillRect(g, blanketX, blanketY, blanketW, blanketH, rampIndex('hoodie', 3));
   outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  clearCorners(g);
   // 1 px inset body, then pillow and blanket — left/top stay lighter after the outline.
   shadeLit(g, 1, 1, w - 2, h - 2);
   shadeLit(g, pillowX, pillowY, pillowW, pillowH);
