@@ -37,7 +37,7 @@ function fakeGameAt(index: number): FakeGame {
 }
 
 function begin(view: ReturnType<typeof render>) {
-  fireEvent.click(view.getByRole('button', { name: 'Begin' }));
+  fireEvent.click(view.getByRole('button', { name: 'BEGIN' }));
 }
 
 beforeAll(() => {

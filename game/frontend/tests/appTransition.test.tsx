@@ -69,7 +69,7 @@ describe('App transitionTo emission', () => {
 
   function begin() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
   function clickInspectBookshelf() {

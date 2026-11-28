@@ -39,7 +39,7 @@ describe('App objectClick bridge', () => {
 
   function begin() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
   it('Given the playing view, when objectClick is emitted for bookshelf, then the Inspect, Push, Search and Leave buttons appear', () => {
@@ -69,7 +69,7 @@ describe('App objectClick bridge', () => {
     });
 
     const { unmount } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
     expect(unsubscribes).toHaveLength(1);
     expect(unsubscribes[0]).not.toHaveBeenCalled();
 

@@ -53,7 +53,7 @@ describe('App menuClose', () => {
 
   function begin() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
   it('Given an object is selected, when menuClose is emitted, then the ActionMenu closes and its buttons disappear', () => {
@@ -87,7 +87,7 @@ describe('App menuClose', () => {
     });
 
     const { unmount } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
     expect(menuCloseUnsubscribes).toHaveLength(1);
     expect(menuCloseUnsubscribes[0]).not.toHaveBeenCalled();
 

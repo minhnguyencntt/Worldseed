@@ -55,7 +55,7 @@ describe('App interact animation emission', () => {
     const emitSpy = vi.spyOn(reactToPhaser, 'emit');
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     act(() => {
       phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });

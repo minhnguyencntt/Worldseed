@@ -39,7 +39,7 @@ vi.stubGlobal(
 
 async function renderBegunApp() {
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+  fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   await waitFor(() => expect(mockedGetCurrentRound).toHaveBeenCalled());
   return screen.getByRole('button', { name: 'Suggest What Happens Next' });
 }
@@ -56,7 +56,7 @@ describe('App header suggest button', () => {
 
   it('Given the game is begun, when the header renders, then exactly one Suggest button sits inside the banner', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
     await waitFor(() => expect(mockedGetCurrentRound).toHaveBeenCalled());
 
     const buttons = await screen.findAllByRole('button', { name: 'Suggest What Happens Next' });

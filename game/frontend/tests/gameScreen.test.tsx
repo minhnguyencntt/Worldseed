@@ -56,10 +56,10 @@ describe('App to GameScreen composition', () => {
   it('shows the intro then GameScreen after Begin', async () => {
     render(<App />);
 
-    expect(screen.getByRole('button', { name: 'Begin' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'BEGIN' })).toBeInTheDocument();
     expect(mockedGetCurrentRound).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(createGameMock).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Suggest What Happens Next' })).toBeInTheDocument();

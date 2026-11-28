@@ -74,7 +74,7 @@ describe('App flow: action menu', () => {
 
   function begin() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
   it('Given the playing view, when the Bookshelf hotspot is clicked, then the Bookshelf action menu opens with Inspect, Push, Search and Leave', () => {
@@ -116,7 +116,7 @@ describe('App flow: story actions and choices', () => {
 
   function begin() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
   it('Search adds the hidden door text to the story history', () => {

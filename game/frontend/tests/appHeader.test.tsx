@@ -48,7 +48,7 @@ describe('App header round states', () => {
     mockedGetCurrentRound.mockReturnValue(new Promise(() => {}));
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(screen.getByText('Loading round…')).toBeInTheDocument();
   });
@@ -57,7 +57,7 @@ describe('App header round states', () => {
     mockedGetCurrentRound.mockResolvedValue(roundFixture);
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByText(roundFixture.id)).toBeInTheDocument();
     expect(screen.getByText(roundFixture.status)).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('App header round states', () => {
     mockedGetCurrentRound.mockRejectedValue(new Error('boom'));
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('boom');
   });

@@ -39,7 +39,7 @@ describe('App legacy header removal', () => {
 
   it('Given the round is loaded, then exactly one timer renders inside the header banner', async () => {
     const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     await screen.findByText(roundFixture.id);
 

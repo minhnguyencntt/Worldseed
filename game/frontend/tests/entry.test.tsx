@@ -64,6 +64,6 @@ describe('entry point', () => {
   it('Given the App component, when rendered, then the Begin button is shown', () => {
     render(<App />);
 
-    expect(screen.getByRole('button', { name: 'Begin' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'BEGIN' })).toBeInTheDocument();
   });
 });

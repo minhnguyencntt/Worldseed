@@ -48,7 +48,7 @@ describe('App round states', () => {
     mockedGetCurrentRound.mockReturnValue(new Promise(() => {}));
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(screen.getByText('Loading round…')).toBeInTheDocument();
   });
@@ -57,7 +57,7 @@ describe('App round states', () => {
     mockedGetCurrentRound.mockResolvedValue(roundFixture);
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByText('round-1')).toBeInTheDocument();
     expect(screen.getByText('OPEN')).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('App round states', () => {
     mockedGetCurrentRound.mockRejectedValue(new ApiError(404, '404 Not Found'));
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByText('No active round')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
@@ -77,7 +77,7 @@ describe('App round states', () => {
     mockedGetCurrentRound.mockRejectedValue(new ApiError(500, '500 x'));
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Round service returned 500');
   });
@@ -86,7 +86,7 @@ describe('App round states', () => {
     mockedGetCurrentRound.mockRejectedValue(new TypeError('Failed to fetch'));
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');
   });
@@ -95,7 +95,7 @@ describe('App round states', () => {
     mockedGetCurrentRound.mockRejectedValue(new SyntaxError('Unexpected token <'));
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Round service returned an unexpected response (not JSON)',
@@ -109,7 +109,7 @@ describe('App round states', () => {
       .mockResolvedValueOnce(roundFixture);
 
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     await screen.findByRole('alert');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));

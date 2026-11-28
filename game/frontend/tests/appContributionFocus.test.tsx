@@ -49,7 +49,7 @@ describe('App contribution focus', () => {
 
   it('Given the contribution sheet is open, when the player presses Escape, then focus returns to the Suggest trigger', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     const trigger = screen.getByRole('button', { name: 'Suggest What Happens Next' });
     trigger.focus();
@@ -62,7 +62,7 @@ describe('App contribution focus', () => {
 
   it('Given the contribution sheet is open, when the player clicks Close, then focus returns to the Suggest trigger', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     const trigger = screen.getByRole('button', { name: 'Suggest What Happens Next' });
     trigger.focus();
