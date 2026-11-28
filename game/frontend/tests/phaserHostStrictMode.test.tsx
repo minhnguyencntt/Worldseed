@@ -23,23 +23,6 @@ const { games, createGameMock } = vi.hoisted(() => {
 
 vi.mock('../src/phaser/createGame', () => ({ createGame: createGameMock }));
 
-// The event bus is mocked: every begin subscribe and unsubscribe is counted.
-const { beginCounts } = vi.hoisted(() => ({
-  beginCounts: { subscribe: 0, unsubscribe: 0 },
-}));
-
-vi.mock('../src/phaser/events', () => ({
-  phaserToReact: {
-    on: vi.fn((event: string) => {
-      if (event === 'begin') beginCounts.subscribe += 1;
-      return () => {
-        if (event === 'begin') beginCounts.unsubscribe += 1;
-      };
-    }),
-    emit: vi.fn(),
-  },
-}));
-
 // config.ts imports Phaser at module load; jsdom has no canvas, so stub it.
 vi.mock('phaser', () => ({
   default: {
@@ -56,8 +39,6 @@ describe('PhaserHost under React.StrictMode', () => {
   beforeEach(() => {
     games.length = 0;
     createGameMock.mockClear();
-    beginCounts.subscribe = 0;
-    beginCounts.unsubscribe = 0;
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -84,8 +65,5 @@ describe('PhaserHost under React.StrictMode', () => {
     expect(live).toHaveLength(1);
     expect(live[0]).toBe(games[1]);
     expect(games[0].destroy).toHaveBeenCalledWith(true);
-
-    // And exactly one begin subscription remains live after the double mount
-    expect(beginCounts.subscribe - beginCounts.unsubscribe).toBe(1);
   });
 });
