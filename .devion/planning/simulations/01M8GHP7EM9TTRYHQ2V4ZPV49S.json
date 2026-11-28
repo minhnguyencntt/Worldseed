@@ -1,0 +1,410 @@
+{
+  "intent_id": "01M8GHP7EM9TTRYHQ2V4ZPV49S",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GHQPGTQ1FQ4SF275T3AJFB",
+      "kind": "intent",
+      "title": "SG-2.2 Redraw the room background",
+      "body": "Redraw BACKGROUND_SOURCES in the art pipeline so wall, wainscot, floor and rug each use at least 3 palette shades and the wall is lighter on the window side (top left). Ids and sizes stay as in ROOM_ART_SIZES. Existing room* tests that assert the old pixels are updated.\n\n## Acceptance criteria\n- BACKGROUND_SOURCES keep the existing ids and the sizes from ROOM_ART_SIZES.\n- Wall, wainscot, floor and rug each show at least 3 distinct PALETTE shades.\n- Wall pixels in the left columns are lighter (higher ramp index) than in the right columns.\n- Existing room* tests that assert the old background pixels are updated to the new behaviour.\n\n\n## Technical constraints\n- Keep the 480x270 game resolution and the room layout, object ids, positions and click areas.\n- One palette (PALETTE) and one light direction (top left, ROOM_LIGHT).\n- Images come only from the art pipeline (npm run art:generate), and running it twice gives identical files.\n- Change nothing in game/src game rules or the backend.\n- Known pre-existing failures outside this focus are ignored by Act and Verify.\n\n\n## Definition of done\n- Both requirements are delivered with their Act and Verify units green.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Room background sources get shaded wall, wainscot, floor and rug, lit from the top left",
+      "description": "Redraw BACKGROUND_SOURCES in the art pipeline so wall, wainscot, floor and rug each use at least 3 palette shades and the wall is lighter on the window side (top left). Ids and sizes stay as in ROOM_ART_SIZES. Existing room* tests that assert the old pixels are updated.",
+      "acceptance_criteria": [
+        "BACKGROUND_SOURCES keep the existing ids and the sizes from ROOM_ART_SIZES.",
+        "Wall, wainscot, floor and rug each show at least 3 distinct PALETTE shades.",
+        "Wall pixels in the left columns are lighter (higher ramp index) than in the right columns.",
+        "Existing room* tests that assert the old background pixels are updated to the new behaviour."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the 480x270 game resolution and the room layout, object ids, positions and click areas.",
+        "One palette (PALETTE) and one light direction (top left, ROOM_LIGHT).",
+        "Images come only from the art pipeline (npm run art:generate), and running it twice gives identical files.",
+        "Change nothing in game/src game rules or the backend.",
+        "Known pre-existing failures outside this focus are ignored by Act and Verify."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements are delivered with their Act and Verify units green."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CKTPCZ4M8A729D04X37WXD",
+      "links": [
+        "trace:01M8CKTPCZ4M8A729D04X37WXD",
+        "artifact:.ai-dlc/intent/INT-168.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-168.md",
+      "artifact_id": "INT-168"
+    },
+    {
+      "id": "01M8GHQPGTKR98N36WFTEZ73KW",
+      "kind": "requirement",
+      "title": "Room background regions use at least 3 shades each",
+      "body": "The room background shows the wall, wainscot, floor and rug in distinct rows, each with at least 3 PALETTE shades. The ids and sizes in BACKGROUND_SOURCES still come from ROOM_ART_SIZES.\n\n## Acceptance criteria\n- Each of wall, wainscot, floor and rug contains at least 3 distinct palette indices.\n- BACKGROUND_SOURCES ids and grid sizes equal the entries of ROOM_ART_SIZES.\n- All pixels are PALETTE colours.\n\n\n## Definition of done\n- Regions are shaded and sizes are unchanged.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Wall, wainscot, floor and rug are drawn with at least 3 shades, ids and sizes unchanged",
+      "description": "The room background shows the wall, wainscot, floor and rug in distinct rows, each with at least 3 PALETTE shades. The ids and sizes in BACKGROUND_SOURCES still come from ROOM_ART_SIZES.",
+      "acceptance_criteria": [
+        "Each of wall, wainscot, floor and rug contains at least 3 distinct palette indices.",
+        "BACKGROUND_SOURCES ids and grid sizes equal the entries of ROOM_ART_SIZES.",
+        "All pixels are PALETTE colours."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Regions are shaded and sizes are unchanged."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GHQPGTQ1FQ4SF275T3AJFB",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8GHQPGTQ1FQ4SF275T3AJFB",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-279.md"
+      ],
+      "depends_on": [
+        "01M8GHQPGTQ1FQ4SF275T3AJFB"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-279.md",
+      "artifact_id": "REQ-279"
+    },
+    {
+      "id": "01M8GHQPGTJXZBWDGGJ3SGS6HC",
+      "kind": "requirement",
+      "title": "Wall is lighter on the window side",
+      "body": "The wall is lighter near the window side (top left) than on the right, which follows the room's single light direction ROOM_LIGHT.\n\n## Acceptance criteria\n- Mean ramp index of wall pixels in the left columns is greater than in the right columns, using the wall rows defined in roomBackground.ts.\n- Existing room* tests that assert the old wall pixels are updated to the new behaviour.\n\n\n## Definition of done\n- Wall gradient is visible in generated pixels and tests are updated.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The wall gets a light gradient from the top left to the right",
+      "description": "The wall is lighter near the window side (top left) than on the right, which follows the room's single light direction ROOM_LIGHT.",
+      "acceptance_criteria": [
+        "Mean ramp index of wall pixels in the left columns is greater than in the right columns, using the wall rows defined in roomBackground.ts.",
+        "Existing room* tests that assert the old wall pixels are updated to the new behaviour."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Wall gradient is visible in generated pixels and tests are updated."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GHQPGTQ1FQ4SF275T3AJFB",
+      "matched_feature_id": "01M8CJVPZA3Z1Q1Y3DTW396JDR",
+      "links": [
+        "parent:01M8GHQPGTQ1FQ4SF275T3AJFB",
+        "trace:01M8CJVPZA3Z1Q1Y3DTW396JDR",
+        "artifact:.ai-dlc/requirements/REQ-280.md"
+      ],
+      "depends_on": [
+        "01M8GHQPGTQ1FQ4SF275T3AJFB"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-280.md",
+      "artifact_id": "REQ-280"
+    },
+    {
+      "id": "01M8GHQPGT913XJM64F7NZC45N",
+      "kind": "unit",
+      "title": "Act: shade wall, wainscot, floor and rug with 3+ shades",
+      "body": "Delivers REQ-1: the current background regions do not yet show 3 distinct shades each. Add shade bands or dither to wainscot, floor and rug, and to the wall's base tone, using the existing draw helpers (fillRect, shadeRect, shadeLit, dither, rampIndex).\n\n## Acceptance criteria\n- Each region has at least 3 distinct palette indices.\n- BACKGROUND_SOURCES ids and sizes still match ROOM_ART_SIZES.\n\n\n## Technical constraints\n- Keep 480x270 and the room layout.\n- Palette colours only, light from the top left.\n- Code path: `game/frontend/src/art/roomBackground.ts`\n\n\n## Definition of done\n- npm run art:generate writes the redrawn background PNG(s) with unchanged ids and sizes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add shade variation to each background region",
+      "description": "Delivers REQ-1: the current background regions do not yet show 3 distinct shades each. Add shade bands or dither to wainscot, floor and rug, and to the wall's base tone, using the existing draw helpers (fillRect, shadeRect, shadeLit, dither, rampIndex).",
+      "acceptance_criteria": [
+        "Each region has at least 3 distinct palette indices.",
+        "BACKGROUND_SOURCES ids and sizes still match ROOM_ART_SIZES."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep 480x270 and the room layout.",
+        "Palette colours only, light from the top left.",
+        "Code path: `game/frontend/src/art/roomBackground.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "npm run art:generate writes the redrawn background PNG(s) with unchanged ids and sizes."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GHQPGTKR98N36WFTEZ73KW",
+      "matched_feature_id": "01M8CBPP0PT7WMHZH3C8JY60JA",
+      "links": [
+        "parent:01M8GHQPGTKR98N36WFTEZ73KW",
+        "trace:01M8CBPP0PT7WMHZH3C8JY60JA",
+        "artifact:.ai-dlc/units/UNIT-573.md"
+      ],
+      "depends_on": [
+        "01M8GHQPGTKR98N36WFTEZ73KW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-573.md",
+      "artifact_id": "UNIT-573",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/roomBackground.ts",
+          "symbol": "BACKGROUND_SOURCES",
+          "lines": "existing",
+          "action": "In the wainscot, floor and rug drawing code add a mid shade and a darker shade band (for example plank seams on the floor, a border band on the rug, a rail line on the wainscot) using fillRect/dither with rampIndex steps of the region's ramp, keeping region rectangles and the rug inside the floor.",
+          "code": "// before: one fillRect colour per region -> after: base + highlight + shadow bands per region",
+          "expected": "The wainscot, floor and rug each contain 3 or more distinct palette indices, and the source ids and sizes are unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8GHQPGTXWFK8922WFHHN1S5",
+      "kind": "unit",
+      "title": "Act: light the wall from the top left",
+      "body": "Delivers REQ-2 and its acceptance criterion 'Left-column wall pixels have a higher ramp index on average than right-column wall pixels'. The current wall is filled with one flat base ramp index, so the mean ramp index of the left columns equals that of the right columns and the criterion is not met. This ticket changes the wall pixel output: the left third of the wall rows is written one ramp step lighter (rampIndex(base, +1)), the right third one step darker (rampIndex(base, -1)), and the middle third alternates between the two with the existing dither helper. Wainscot and floor rows are not written.\n\n## Acceptance criteria\n- Left-column wall pixels have a higher ramp index on average than right-column wall pixels.\n\n\n## Technical constraints\n- Light direction is ROOM_LIGHT (top left).\n- Palette colours only.\n- Code path: `game/frontend/src/art/roomBackground.ts`\n\n\n## Definition of done\n- The generated wall is visibly lighter at the left than at the right.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make wall tone lighter toward the window side",
+      "description": "Delivers REQ-2 and its acceptance criterion 'Left-column wall pixels have a higher ramp index on average than right-column wall pixels'. The current wall is filled with one flat base ramp index, so the mean ramp index of the left columns equals that of the right columns and the criterion is not met. This ticket changes the wall pixel output: the left third of the wall rows is written one ramp step lighter (rampIndex(base, +1)), the right third one step darker (rampIndex(base, -1)), and the middle third alternates between the two with the existing dither helper. Wainscot and floor rows are not written.",
+      "acceptance_criteria": [
+        "Left-column wall pixels have a higher ramp index on average than right-column wall pixels."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Light direction is ROOM_LIGHT (top left).",
+        "Palette colours only.",
+        "Code path: `game/frontend/src/art/roomBackground.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The generated wall is visibly lighter at the left than at the right."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GHQPGTJXZBWDGGJ3SGS6HC",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8GHQPGTJXZBWDGGJ3SGS6HC",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-574.md"
+      ],
+      "depends_on": [
+        "01M8GHQPGTJXZBWDGGJ3SGS6HC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-574.md",
+      "artifact_id": "UNIT-574",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/roomBackground.ts",
+          "symbol": "BACKGROUND_SOURCES",
+          "lines": "after the wall base fill",
+          "action": "Immediately after the wall base fill in the room background source, add a loop over the wall rows only (y from 0 to wallBottom - 1) that overwrites the pixel at each column x with a ramp index chosen by column: x < w/3 gets rampIndex(base, +1), x >= 2*w/3 gets rampIndex(base, -1), and the middle third gets rampIndex(base, +1) where dither(x, y) is true and rampIndex(base, -1) otherwise. Do not write any pixel at or below the wainscot top row or in the floor rows.",
+          "code": "for (let y = 0; y < wallBottom; y++) {\n  for (let x = 0; x < w; x++) {\n    let step: number;\n    if (x < Math.floor(w / 3)) step = +1;\n    else if (x >= Math.floor((2 * w) / 3)) step = -1;\n    else step = dither(x, y) ? +1 : -1;\n    px[y * w + x] = rampIndex(base, step);\n  }\n}",
+          "expected": "Wall pixels in the left third carry a ramp index one higher than the base, wall pixels in the right third one lower, so the mean wall ramp index of the left columns is greater than that of the right columns; wainscot and floor pixels are unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8GHQPGTHTH4X2P99ZM69GA8",
+      "kind": "unit",
+      "title": "Verify: background regions have 3+ shades and keep sizes",
+      "body": "Proves ACT-1 against REQ-1. Extend the existing roomBackground test file and update old pixel assertions for room* tests.\n\n## Acceptance criteria\n- Test asserts each region has at least 3 distinct palette indices.\n- Test asserts BACKGROUND_SOURCES ids and sizes equal ROOM_ART_SIZES.\n- Existing tests that assert the old background pixels are updated to the new behaviour.\n\n\n## Definition of done\n- Tests pass and no network or filesystem beyond memory is used.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for region shades, ids and sizes",
+      "description": "Proves ACT-1 against REQ-1. Extend the existing roomBackground test file and update old pixel assertions for room* tests.",
+      "acceptance_criteria": [
+        "Test asserts each region has at least 3 distinct palette indices.",
+        "Test asserts BACKGROUND_SOURCES ids and sizes equal ROOM_ART_SIZES.",
+        "Existing tests that assert the old background pixels are updated to the new behaviour."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass and no network or filesystem beyond memory is used."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GHQPGT913XJM64F7NZC45N",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GHQPGT913XJM64F7NZC45N",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-575.md"
+      ],
+      "depends_on": [
+        "01M8GHQPGT913XJM64F7NZC45N"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-575.md",
+      "artifact_id": "UNIT-575",
+      "steps": [
+        {
+          "file": "game/frontend/tests/roomBackground.test.ts",
+          "symbol": "new: regions use at least 3 shades each",
+          "lines": "existing",
+          "action": "Add a test that takes the background source from BACKGROUND_SOURCES, counts distinct indices inside the wall, wainscot, floor and rug row ranges (read from roomBackground.ts), and expects at least 3 for each. Update any old assertions on exact room pixels to the new values.",
+          "command": "cd game/frontend && npx vitest run tests/roomBackground.test.ts",
+          "expected": "The test passes: every region has 3 or more distinct indices."
+        },
+        {
+          "file": "game/frontend/tests/roomBackground.test.ts",
+          "symbol": "new: keeps ids and sizes from ROOM_ART_SIZES",
+          "lines": "existing",
+          "action": "Add a test that maps each BACKGROUND_SOURCES entry id to its grid width and height and expects equality with the matching ROOM_ART_SIZES entry.",
+          "command": "cd game/frontend && npx vitest run tests/roomBackground.test.ts",
+          "expected": "The test passes with equal ids and sizes."
+        }
+      ]
+    },
+    {
+      "id": "01M8GHQPGTJDB6MG0T99EJVQ80",
+      "kind": "unit",
+      "title": "Verify: wall is lighter on the left",
+      "body": "Proves ACT-2 against REQ-2 by comparing wall tone on the left and right in the generated grid.\n\n## Acceptance criteria\n- Test asserts the mean wall ramp index on the left columns is greater than on the right columns.\n- Updated tests match the new wall pixels.\n\n\n## Definition of done\n- Test passes in seconds with pure in-memory grids.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for the top-left wall light",
+      "description": "Proves ACT-2 against REQ-2 by comparing wall tone on the left and right in the generated grid.",
+      "acceptance_criteria": [
+        "Test asserts the mean wall ramp index on the left columns is greater than on the right columns.",
+        "Updated tests match the new wall pixels."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes in seconds with pure in-memory grids."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GHQPGTXWFK8922WFHHN1S5",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GHQPGTXWFK8922WFHHN1S5",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-576.md"
+      ],
+      "depends_on": [
+        "01M8GHQPGTXWFK8922WFHHN1S5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-576.md",
+      "artifact_id": "UNIT-576",
+      "steps": [
+        {
+          "file": "game/frontend/tests/roomBackground.test.ts",
+          "symbol": "new: wall is lighter on the window side",
+          "lines": "existing",
+          "action": "Add a test that computes the mean ramp index (via rampIndex or PALETTE_RAMPS lookup) of wall pixels in the left quarter and the right quarter of the wall rows, and expects left > right. Update old room* pixel assertions that still describe the flat wall.",
+          "command": "cd game/frontend && npx vitest run tests/roomBackground.test.ts",
+          "expected": "The test passes: the left wall mean is higher than the right."
+        }
+      ]
+    },
+    {
+      "id": "01M8GHQPGT75AR0BPPNV3WQ5XB",
+      "kind": "evidence",
+      "title": "Evidence: room background unit test results",
+      "body": "Devion collects the unit test results of VER-1 and VER-2 as evidence for the intent.\n\n## Acceptance criteria\n- VER-1 and VER-2 test results are green.\n\n\n## Definition of done\n- Test results are attached.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the background Verify units",
+      "description": "Devion collects the unit test results of VER-1 and VER-2 as evidence for the intent.",
+      "acceptance_criteria": [
+        "VER-1 and VER-2 test results are green."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results are attached."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GHQPGTHTH4X2P99ZM69GA8",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GHQPGTHTH4X2P99ZM69GA8",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-174.md"
+      ],
+      "depends_on": [
+        "01M8GHQPGTHTH4X2P99ZM69GA8",
+        "01M8GHQPGTJDB6MG0T99EJVQ80"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-174.md",
+      "artifact_id": "EVD-174"
+    }
+  ],
+  "created_at": "2026-11-28T07:43:23.303894+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 6/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
