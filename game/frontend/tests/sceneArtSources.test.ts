@@ -80,6 +80,14 @@ describe('scene art sources', () => {
       expect(entry?.dimensions).toEqual({ width: 32, height: 64 });
     });
 
+    it('renders the room door at its ROOM_ART_SIZES door size', () => {
+      const entry = generated.entries.find((e) => e.id === 'room/door');
+      expect(entry?.dimensions).toEqual({
+        width: ROOM_ART_SIZES.door.width,
+        height: ROOM_ART_SIZES.door.height,
+      });
+    });
+
     it('renders the dust mote at 4x4', () => {
       const entry = generated.entries.find((e) => e.id === 'effect:dust');
       expect(entry?.dimensions).toEqual({ width: 4, height: 4 });

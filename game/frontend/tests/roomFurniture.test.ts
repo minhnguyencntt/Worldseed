@@ -4,6 +4,7 @@ import { TRANSPARENT_INDEX, gridToRgba } from '../src/lib/gridToRgba';
 import { rampIndex } from '../src/art/draw';
 import { FURNITURE_SOURCES } from '../src/art/roomFurniture';
 import { ROOM_ART_SIZES } from '../src/art/roomSizes';
+import { ART_SOURCES } from '../src/art/sources';
 
 // Opaque dark outline index used by the bed, bookshelf and desk sprites (REQ-284).
 const FURNITURE_OUTLINE = rampIndex('hoodie', 0);
@@ -407,5 +408,69 @@ describe('window sprite (REQ-286)', () => {
       expect(x, `${id} lightest glass x at (${x},${y}) is in the left half`).toBeLessThan(w / 2);
       expect(y, `${id} lightest glass y at (${x},${y}) is in the top half`).toBeLessThan(h / 2);
     }
+  });
+});
+
+describe('door and secret door sprites (REQ-287)', () => {
+  // Both sprites are looked up in ART_SOURCES so the test covers the grids the game loads.
+  // The secret door has no ROOM_ART_SIZES entry, so its size is the 32x64 pinned by sceneArtSources.
+  // Its horizontal seams sit on rows 16, 32 and 48, so the left/right comparison uses row 24.
+  const cases = [
+    { id: 'room/door', size: ROOM_ART_SIZES.door, midRow: 40 },
+    { id: 'objects/secret-door-open', size: { width: 32, height: 64 }, midRow: 24 },
+  ];
+
+  function artGrid(id: string): number[][] {
+    const source = ART_SOURCES.find((s) => s.id === id);
+    if (!source) throw new Error(`missing art source ${id}`);
+    return source.frames[0];
+  }
+
+  it.each(cases)('$id is one frame whose size matches its declared size', ({ id, size }) => {
+    const source = ART_SOURCES.find((s) => s.id === id)!;
+    expect(source.frames.length, `${id} frame count`).toBe(1);
+    const grid = artGrid(id);
+    expect(grid.length, `${id} height`).toBe(size.height);
+    for (const row of grid) {
+      expect(row.length, `${id} width`).toBe(size.width);
+    }
+  });
+
+  it.each(cases)('$id has alpha 0 at all 4 corners', ({ id }) => {
+    const grid = artGrid(id);
+    const h = grid.length;
+    const w = grid[0].length;
+    const img = gridToRgba(grid);
+    const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
+    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
+      expect(grid[y][x], `${id} corner index at (${x},${y})`).toBe(TRANSPARENT_INDEX);
+      expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
+    }
+  });
+
+  it.each(cases)('$id has an opaque FURNITURE_OUTLINE ring with clear corners', ({ id }) => {
+    expectOpaqueOutlineRing(id, artGrid(id));
+  });
+
+  it.each(cases)('$id uses at least 3 distinct opaque palette shades', ({ id }) => {
+    const grid = artGrid(id);
+    const opaque = new Set<number>();
+    for (const row of grid) for (const v of row) if (v !== TRANSPARENT_INDEX) opaque.add(v);
+    expect(opaque.size, `${id} distinct opaque indices`).toBeGreaterThanOrEqual(3);
+    for (const v of opaque) {
+      expect(v, `${id} index ${v} maps into PALETTE`).toBeLessThan(PALETTE.length);
+    }
+  });
+
+  it.each(cases)('$id is lit from the left: left body pixel is lighter than right body pixel on the same row', ({ id, midRow }) => {
+    const grid = artGrid(id);
+    const w = grid[0].length;
+    const left = grid[midRow][1];
+    const right = grid[midRow][w - 2];
+    expect(left, `${id} left body pixel is opaque`).not.toBe(TRANSPARENT_INDEX);
+    expect(right, `${id} right body pixel is opaque`).not.toBe(TRANSPARENT_INDEX);
+    expect(Math.floor(left / 6), `${id} left and right body pixels share one ramp`).toBe(Math.floor(right / 6));
+    expect(left % 6, `${id} left body step lighter than right body step`).toBeGreaterThan(right % 6);
+    expect(left).toBeGreaterThan(right);
   });
 });
