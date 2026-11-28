@@ -47,7 +47,8 @@ describe('HeaderOverlay round info', () => {
     expect(screen.getByText('StoryForge')).toBeInTheDocument();
     expect(screen.getByText(world.title)).toBeInTheDocument();
     expect(screen.getByText(roundFixture.id)).toBeInTheDocument();
-    expect(screen.getByText(roundFixture.status)).toBeInTheDocument();
+    // Visible label is title-cased ("Open"); raw OPEN stays on data-status.
+    expect(screen.getByText('Open')).toBeInTheDocument();
     expect(screen.getByRole('timer')).toBeInTheDocument();
   });
 
@@ -59,8 +60,8 @@ describe('HeaderOverlay round info', () => {
     // When the header is rendered
     render(<HeaderOverlay />);
 
-    // Then the world name equals the runtime/content world title and the round status text is OPEN
+    // Then the world name equals the runtime/content world title and the round status text is Open
     expect(screen.getByText(world.title)).toBeInTheDocument();
-    expect(screen.getByText('OPEN')).toBeInTheDocument();
+    expect(screen.getByText('Open')).toBeInTheDocument();
   });
 });

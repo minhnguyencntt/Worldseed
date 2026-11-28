@@ -21,7 +21,8 @@ describe('HeaderOverlay kit structure', () => {
 
     // Then the status pill shows the round id and status
     expect(screen.getByTestId('round-pill')).toHaveTextContent('round-1');
-    expect(screen.getByTestId('round-pill')).toHaveTextContent('OPEN');
+    // Visible label is title-cased; raw status remains on data-status.
+    expect(screen.getByTestId('round-pill')).toHaveTextContent('Open');
     // And the dot reports the same status
     expect(screen.getByTestId('round-dot')).toHaveAttribute('data-status', 'OPEN');
   });

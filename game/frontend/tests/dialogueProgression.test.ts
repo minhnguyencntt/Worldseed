@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
-import { chooseOption, getActiveNode } from '@game/systems/dialogue';
+import { getActiveNode } from '@game/systems/dialogue';
+import { runStep } from '@game/systems/runner';
 import { scene, world } from '../src/runtime/content';
 
+// chooseOption was removed from @game/systems/dialogue; dialogue choices go through runStep.
 // Uses the real bundled bedroom.yaml and world.yaml (via the content runtime), not a hand-written fixture.
 describe('opening dialogue', () => {
   it('shows the boy’s opening line with the two starting choices', () => {
@@ -15,7 +17,7 @@ describe('opening dialogue', () => {
 
   it('moves to the look-around branch and sets looked_around when the first choice is picked', () => {
     const state = createInitialState(world, scene);
-    const next = chooseOption(state, scene, 0);
+    const next = runStep({ scene }, state, { type: 'choose', index: 0 }).state;
 
     expect(next.activeDialogue).toBe('look-around');
     expect(next.flags.looked_around).toBe(true);
@@ -23,15 +25,19 @@ describe('opening dialogue', () => {
 
   it('moves to the explore branch and sets exploring when the second choice is picked on a fresh state', () => {
     const state = createInitialState(world, scene);
-    const next = chooseOption(state, scene, 1);
+    const next = runStep({ scene }, state, { type: 'choose', index: 1 }).state;
 
     expect(next.activeDialogue).toBe('explore');
     expect(next.flags.exploring).toBe(true);
   });
 
   it('ends the dialogue when the follow-up node’s only choice is picked', () => {
-    const afterFirstChoice = chooseOption(createInitialState(world, scene), scene, 0);
-    const finished = chooseOption(afterFirstChoice, scene, 0);
+    const afterFirstChoice = runStep(
+      { scene },
+      createInitialState(world, scene),
+      { type: 'choose', index: 0 },
+    ).state;
+    const finished = runStep({ scene }, afterFirstChoice, { type: 'choose', index: 0 }).state;
 
     expect(finished.activeDialogue).toBeNull();
   });
