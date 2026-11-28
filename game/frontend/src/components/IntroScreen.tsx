@@ -1,5 +1,4 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Button } from './ui/button';
 import { Dialog, DialogTitle } from './ui/dialog';
 import { surfaceColors, themePairs, fonts } from '../theme';
 
@@ -9,6 +8,13 @@ export interface IntroScreenProps {
 
 /** Dark panel fill; contrast vs intro text/muted is ≥ 4.5. */
 const PANEL_BG = surfaceColors.intro.background;
+
+/** Intro has no accent token; reuse the shared gold accent used elsewhere. */
+const BEGIN_ACCENT = surfaceColors.storyPanel.accent;
+const BEGIN_ACCENT_HOVER = '#FFE08A';
+const BEGIN_ACCENT_ACTIVE = '#E6B84D';
+const BEGIN_BORDER = surfaceColors.intro.text;
+const BEGIN_LABEL = surfaceColors.intro.background;
 
 function introTextOnSurface() {
   const pair = themePairs.find((entry) => entry.id === 'intro.text');
@@ -36,7 +42,24 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
       className="intro-screen sf-fullscreen-bg"
       style={{ backgroundColor: intro.backgroundColor, color: intro.color }}
     >
-      <style>{`@media (min-width:1200px){.intro-lines{font-size:22px}}`}</style>
+      <style>{`
+@media (min-width:1200px){.intro-lines{font-size:22px}}
+.intro-begin{
+  display:block;
+  margin:24px auto 0;
+  min-width:160px;
+  min-height:44px;
+  font-family:${fonts.display};
+  cursor:pointer;
+  background:${BEGIN_ACCENT};
+  border:2px solid ${BEGIN_BORDER};
+  color:${BEGIN_LABEL};
+  text-transform:uppercase;
+}
+.intro-begin:hover{background:${BEGIN_ACCENT_HOVER}}
+.intro-begin:active{transform:translateY(2px);background:${BEGIN_ACCENT_ACTIVE}}
+.intro-begin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+`}</style>
       <Dialog open onOpenChange={(next) => { if (!next) onBegin(); }}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0" />
@@ -98,17 +121,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                 <p>What should I do?</p>
               </div>
             </DialogPrimitive.Description>
-            <Button
-              variant="gold"
-              onClick={onBegin}
-              style={{
-                backgroundColor: intro.backgroundColor,
-                color: intro.color,
-                fontFamily: fonts.display,
-              }}
-            >
-              Begin
-            </Button>
+            <button type="button" className="intro-begin" onClick={onBegin}>BEGIN</button>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </Dialog>
