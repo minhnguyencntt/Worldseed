@@ -12,7 +12,8 @@ function flagFromObject(obj: ObjectDef | undefined): string | undefined {
   return undefined;
 }
 
-function doorFlagName(): string {
+// Resolved on each call (not at module load) and never throws: when the scene has no such flag, it returns undefined.
+function doorFlagName(): string | undefined {
   const door = scene.objects.find((o) => o.id === 'door');
   const named = flagFromObject(door);
   if (named !== undefined) return named;
@@ -22,29 +23,31 @@ function doorFlagName(): string {
       if (event.type === 'set_flag') return event.flag;
     }
   }
-  throw new Error('bedroom door has no flag in scene content');
+  return undefined;
 }
 
-function secretDoorFlagName(): string {
+function secretDoorFlagName(): string | undefined {
   const bookshelf = scene.objects.find((o) => o.id === 'bookshelf');
-  const named = flagFromObject(bookshelf);
-  if (named !== undefined) return named;
-  throw new Error('bedroom secret door flag missing from scene content');
+  return flagFromObject(bookshelf);
 }
-
-const DOOR_FLAG = doorFlagName();
-const SECRET_DOOR_FLAG = secretDoorFlagName();
 
 // Door and secret sounds follow the scene flag values before and after any action: open/close when
 // the door flag flips, secret-reveal when the secret flag becomes true; unchanged flags play nothing.
+// A flag missing from the scene content skips its sound.
 export function playDoorSounds(before: GameState, after: GameState, soundEnabled: boolean): void {
   if (!soundEnabled) return;
-  const was = before.flags[DOOR_FLAG] === true;
-  const now = after.flags[DOOR_FLAG] === true;
-  if (!was && now) play('door-open');
-  else if (was && !now) play('door-close');
+  const doorFlag = doorFlagName();
+  if (doorFlag !== undefined) {
+    const was = before.flags[doorFlag] === true;
+    const now = after.flags[doorFlag] === true;
+    if (!was && now) play('door-open');
+    else if (was && !now) play('door-close');
+  }
 
-  const secretWas = before.flags[SECRET_DOOR_FLAG] === true;
-  const secretNow = after.flags[SECRET_DOOR_FLAG] === true;
-  if (!secretWas && secretNow) play('secret-reveal');
+  const secretFlag = secretDoorFlagName();
+  if (secretFlag !== undefined) {
+    const secretWas = before.flags[secretFlag] === true;
+    const secretNow = after.flags[secretFlag] === true;
+    if (!secretWas && secretNow) play('secret-reveal');
+  }
 }
