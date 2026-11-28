@@ -1,0 +1,279 @@
+{
+  "intent_id": "01M8HDDQX7HN8V4RJ5BJCH5G0M",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8HDERDA2YXAMKV0FBATBPXK",
+      "kind": "intent",
+      "title": "SG-2 · Restore on load: boy saved x matches where he stopped",
+      "body": "The rest of SG-2 (restore, autosave, panel and tab state) is already on disk. The last check found one unmet point: after a walk the stored x was 3.0086 while the boy stood at about 148px, so after F5 he appeared at about x=10px, half clipped. This intent fixes only that unit mismatch between reportBoyPosition and restoreBoyFromSession.\n\n## Acceptance criteria\n- After a walk, the x the store holds equals the boy's scene x, in the units setBoyX writes\n- After a reload the boy stands at that x, facing the saved direction\n- Click-to-walk (startBoyWalk, advanceBoyWalk) behaves as before\n\n\n## Technical constraints\n- Browser localStorage only; keep the save format and key unchanged\n- Keep game rules in game/src, the layout and the art unchanged\n- Verification uses unit tests with storage and timers mocked\n\n\n## Definition of done\n- Requirement, Act and Verify tickets complete\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Fix the boy's saved x so a reload places him where he stopped, facing the same way",
+      "description": "The rest of SG-2 (restore, autosave, panel and tab state) is already on disk. The last check found one unmet point: after a walk the stored x was 3.0086 while the boy stood at about 148px, so after F5 he appeared at about x=10px, half clipped. This intent fixes only that unit mismatch between reportBoyPosition and restoreBoyFromSession.",
+      "acceptance_criteria": [
+        "After a walk, the x the store holds equals the boy's scene x, in the units setBoyX writes",
+        "After a reload the boy stands at that x, facing the saved direction",
+        "Click-to-walk (startBoyWalk, advanceBoyWalk) behaves as before"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Browser localStorage only; keep the save format and key unchanged",
+        "Keep game rules in game/src, the layout and the art unchanged",
+        "Verification uses unit tests with storage and timers mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Requirement, Act and Verify tickets complete"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8D28NM6ZSESS3P210D559EP",
+      "links": [
+        "trace:01M8D28NM6ZSESS3P210D559EP",
+        "artifact:.ai-dlc/intent/INT-187.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-187.md",
+      "artifact_id": "INT-187"
+    },
+    {
+      "id": "01M8HDERDARMAM68NBXAA5RXG2",
+      "kind": "requirement",
+      "title": "Requirement: saved boy x round-trips through reload in setBoyX units",
+      "body": "Today the stored x (3.0086) differs from the stopped position (about 148px), so restore places the boy near x=10. After the fix, the value reportBoyPosition sends to the store is the same value setBoyX writes to boy.x, and restoreBoyFromSession applies it unchanged.\n\n## Acceptance criteria\n- Given the boy stopped at boy.x = X, when reportBoyPosition runs, then the session store x equals X, read from boy.x with no scaling\n- Given a saved {x: X, facing: 'left'}, when BootScene restores, then boy.x equals X (set through setBoyX), idle plays and the boy faces left\n- A walk followed by a new BootScene restore leaves boy.x equal to its pre-reload value\n\n\n## Technical constraints\n- Keep the click-to-walk flow, layout and art unchanged\n- Keep game rules in game/src and the save format unchanged\n\n\n## Definition of done\n- Stored x and restored x use the same units as setBoyX\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Stored boy x equals the boy's real x; restore places him at it",
+      "description": "Today the stored x (3.0086) differs from the stopped position (about 148px), so restore places the boy near x=10. After the fix, the value reportBoyPosition sends to the store is the same value setBoyX writes to boy.x, and restoreBoyFromSession applies it unchanged.",
+      "acceptance_criteria": [
+        "Given the boy stopped at boy.x = X, when reportBoyPosition runs, then the session store x equals X, read from boy.x with no scaling",
+        "Given a saved {x: X, facing: 'left'}, when BootScene restores, then boy.x equals X (set through setBoyX), idle plays and the boy faces left",
+        "A walk followed by a new BootScene restore leaves boy.x equal to its pre-reload value"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the click-to-walk flow, layout and art unchanged",
+        "Keep game rules in game/src and the save format unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Stored x and restored x use the same units as setBoyX"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HDERDA2YXAMKV0FBATBPXK",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8HDERDA2YXAMKV0FBATBPXK",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-320.md"
+      ],
+      "depends_on": [
+        "01M8HDERDA2YXAMKV0FBATBPXK"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-320.md",
+      "artifact_id": "REQ-320"
+    },
+    {
+      "id": "01M8HDERDACMAQGEQQN07BVC6H",
+      "kind": "unit",
+      "title": "Act: report and restore the boy x in the same units as setBoyX",
+      "body": "Delivers the requirement's criteria: the stored x (3.0086) does not match the stopped x (about 148px), so a reload puts the boy near x=10. Act reads setBoyX, reportBoyPosition and restoreBoyFromSession first, finds where the unit changes (a scale, divide, normalisation or clamp), and removes it so both sides use setBoyX's units.\n\n## Acceptance criteria\n- reportBoyPosition passes the same x that setBoyX writes to boy.x, with no scale or normalisation\n- restoreBoyFromSession calls setBoyX with the saved x unchanged and applies the saved facing with the idle clip\n- startBoyWalk and advanceBoyWalk behave as before\n\n\n## Technical constraints\n- Keep the click-to-walk flow, layout and art unchanged\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Stored x equals boy.x after a walk\n- Restore places the boy at the saved x, facing the saved direction\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make reportBoyPosition store the real boy x and restoreBoyFromSession apply it unchanged",
+      "description": "Delivers the requirement's criteria: the stored x (3.0086) does not match the stopped x (about 148px), so a reload puts the boy near x=10. Act reads setBoyX, reportBoyPosition and restoreBoyFromSession first, finds where the unit changes (a scale, divide, normalisation or clamp), and removes it so both sides use setBoyX's units.",
+      "acceptance_criteria": [
+        "reportBoyPosition passes the same x that setBoyX writes to boy.x, with no scale or normalisation",
+        "restoreBoyFromSession calls setBoyX with the saved x unchanged and applies the saved facing with the idle clip",
+        "startBoyWalk and advanceBoyWalk behave as before"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the click-to-walk flow, layout and art unchanged",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Stored x equals boy.x after a walk",
+        "Restore places the boy at the saved x, facing the saved direction"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HDERDARMAM68NBXAA5RXG2",
+      "matched_feature_id": "01M8C95JAS5ZVQY60JC1ATZ5P7",
+      "links": [
+        "parent:01M8HDERDARMAM68NBXAA5RXG2",
+        "trace:01M8C95JAS5ZVQY60JC1ATZ5P7",
+        "artifact:.ai-dlc/units/UNIT-657.md"
+      ],
+      "depends_on": [
+        "01M8HDERDARMAM68NBXAA5RXG2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-657.md",
+      "artifact_id": "UNIT-657",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "reportBoyPosition",
+          "lines": "locate by symbol",
+          "action": "Read setBoyX and reportBoyPosition. Change reportBoyPosition so the x it sends to the session store is exactly scene.boy.x, the value setBoyX writes. Remove any conversion that produced 3.0086 for a boy at about 148px (a divide by zoom or width, a scale factor or a clamp).",
+          "code": "before: report(convert(scene.boy.x), facing) -> after: report(scene.boy.x, facing)",
+          "expected": "After a walk, the x in the store equals scene.boy.x"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.restoreBoyFromSession",
+          "lines": "locate by symbol",
+          "action": "Read restoreBoyFromSession. Make it call setBoyX(scene, savedX) with the saved x unchanged: no scaling, no second conversion, no clamp that moves x toward 0. Keep applying the saved facing and playing idle. Keep the fallback to the default start position when no x is saved.",
+          "code": "setBoyX(this, session.x)",
+          "expected": "After restore, boy.x equals the saved x and the boy faces the saved direction, no longer clipped at the left edge"
+        }
+      ]
+    },
+    {
+      "id": "01M8HDERDA2F1AEVFP7NTR541T",
+      "kind": "unit",
+      "title": "Verify: walk, reload and compare the boy x without mocking the position",
+      "body": "Proves the requirement criteria with a test that uses the real advanceBoyWalk, setBoyX, reportBoyPosition and restoreBoyFromSession. Only Phaser objects, localStorage and timers are faked.\n\n## Acceptance criteria\n- After walking left, the store x equals boy.x\n- After a new BootScene restores from the stored snapshot, boy.x equals the pre-reload boy.x and facing is 'left'\n- Boy x is never mocked or hand-set between walk and restore\n\n\n## Technical constraints\n- Unit tests with storage and timers mocked; no app, server or browser\n\n\n## Definition of done\n- New test passes and existing bootScene tests still pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test that the real walk and restore code round-trips boy x and facing",
+      "description": "Proves the requirement criteria with a test that uses the real advanceBoyWalk, setBoyX, reportBoyPosition and restoreBoyFromSession. Only Phaser objects, localStorage and timers are faked.",
+      "acceptance_criteria": [
+        "After walking left, the store x equals boy.x",
+        "After a new BootScene restores from the stored snapshot, boy.x equals the pre-reload boy.x and facing is 'left'",
+        "Boy x is never mocked or hand-set between walk and restore"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests with storage and timers mocked; no app, server or browser"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "New test passes and existing bootScene tests still pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HDERDACMAQGEQQN07BVC6H",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HDERDACMAQGEQQN07BVC6H",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-658.md"
+      ],
+      "depends_on": [
+        "01M8HDERDACMAQGEQQN07BVC6H"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-658.md",
+      "artifact_id": "UNIT-658",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "new: restores the boy at the x where he stopped, facing left",
+          "lines": "new",
+          "action": "Extend the existing file. Build a fake BootScene with a plain boy object {x, play, setFlipX}, using the fake walk helper in tests/helpers/fakeWalk.ts where it fits. Reset the session store and mock localStorage and timers. Call startBoyWalk to a numeric target left of the boy, then advanceBoyWalk with dt steps until the walk ends. Record boy.x as walkedX. Assert useSessionStore x equals walkedX. Flush the autosave, build a second fresh scene, run restoreBoyFromSession from the saved snapshot, and assert boy.x equals walkedX and the facing is left. Do not stub setBoyX, reportBoyPosition or the x value.",
+          "code": "expect(useSessionStore.getState().boy.x).toBe(walkedX); expect(freshScene.boy.x).toBe(walkedX);",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts -t \"restores the boy at the x where he stopped\"",
+          "expected": "The test passes: the stored x and the restored x both equal the walked x"
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "existing walk and restore tests",
+          "lines": "locate by symbol",
+          "action": "Update any existing assertion that expects the old converted x (for example 3.0086 or a scaled value) to expect boy.x, then run the file.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts",
+          "expected": "All bootScene tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HDERDA712JRZZZ3W3YFTFQ",
+      "kind": "evidence",
+      "title": "Evidence: boy x round-trips through reload",
+      "body": "Devion collects the results of the bootScene round-trip test as evidence that the saved x equals the stopped x and is restored with the same facing.\n\n## Acceptance criteria\n- The bootScene walk, reload and compare test passes\n\n\n## Definition of done\n- Test results attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected from the Verify unit test results",
+      "description": "Devion collects the results of the bootScene round-trip test as evidence that the saved x equals the stopped x and is restored with the same facing.",
+      "acceptance_criteria": [
+        "The bootScene walk, reload and compare test passes"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HDERDA2F1AEVFP7NTR541T",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8HDERDA2F1AEVFP7NTR541T",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-193.md"
+      ],
+      "depends_on": [
+        "01M8HDERDA2F1AEVFP7NTR541T"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-193.md",
+      "artifact_id": "EVD-193"
+    }
+  ],
+  "created_at": "2026-11-28T15:47:50.445877+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
