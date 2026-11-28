@@ -1,0 +1,488 @@
+{
+  "intent_id": "01M8HX2FC8MR79M1Y74KZMXQ0C",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8HX47XMC1GRADRCR8WHKWM5",
+      "kind": "intent",
+      "title": "SG-1 · Single tune and walking step sounds",
+      "body": "After BEGIN exactly one tune-bedroom instance loops, however often the tune is started again. While the boy walks, sfx-step-a and sfx-step-b alternate and stop on arrival or cancel. With soundEnabled false nothing plays.\n\n## Acceptance criteria\n- After BEGIN, startTuneOnce (game/frontend/src/phaser/tuneGuard.ts, key TUNE_KEY) leaves exactly one tune-bedroom instance playing with loop true\n- A second startTuneOnce call (Start over, re-entering the room, scene restart) creates no new sound\n- Muting stops the tune and unmuting resumes the same instance\n- Walk step sounds alternate sfx-step-a, sfx-step-b, sfx-step-a, and stop at ARRIVAL_PX (boyWalk.ts) or on cancelBoyWalk\n- Tune and step sounds play nothing when useUiStore.soundEnabled is false\n- Existing tests in bootScene.test.ts, preload.test.ts and sceneSounds.test.ts that assert the old double tune start are updated to the single-start behaviour\n\n\n## Technical constraints\n- Keep the sound files and manifest ids unchanged\n- Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged\n- Keep layout, art and game flow unchanged\n- No changes to game/src (comp-game-core) or the backend\n- Verification uses unit tests with audio mocked\n\n\n## Definition of done\n- Exactly one tune-bedroom instance loops after BEGIN, regardless of repeated starts\n- Step sounds alternate while walking and stop on arrival or cancel\n- Nothing plays when soundEnabled is false\n- All unit tests covering these criteria pass with audio mocked\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One looping tune-bedroom after BEGIN, alternating step sounds while the boy walks, silence when muted",
+      "description": "After BEGIN exactly one tune-bedroom instance loops, however often the tune is started again. While the boy walks, sfx-step-a and sfx-step-b alternate and stop on arrival or cancel. With soundEnabled false nothing plays.",
+      "acceptance_criteria": [
+        "After BEGIN, startTuneOnce (game/frontend/src/phaser/tuneGuard.ts, key TUNE_KEY) leaves exactly one tune-bedroom instance playing with loop true",
+        "A second startTuneOnce call (Start over, re-entering the room, scene restart) creates no new sound",
+        "Muting stops the tune and unmuting resumes the same instance",
+        "Walk step sounds alternate sfx-step-a, sfx-step-b, sfx-step-a, and stop at ARRIVAL_PX (boyWalk.ts) or on cancelBoyWalk",
+        "Tune and step sounds play nothing when useUiStore.soundEnabled is false",
+        "Existing tests in bootScene.test.ts, preload.test.ts and sceneSounds.test.ts that assert the old double tune start are updated to the single-start behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound files and manifest ids unchanged",
+        "Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged",
+        "Keep layout, art and game flow unchanged",
+        "No changes to game/src (comp-game-core) or the backend",
+        "Verification uses unit tests with audio mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Exactly one tune-bedroom instance loops after BEGIN, regardless of repeated starts",
+        "Step sounds alternate while walking and stop on arrival or cancel",
+        "Nothing plays when soundEnabled is false",
+        "All unit tests covering these criteria pass with audio mocked"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8HSBJ9HFJ48816C92NWA4XM",
+      "links": [
+        "trace:01M8HSBJ9HFJ48816C92NWA4XM",
+        "artifact:.ai-dlc/intent/INT-204.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-204.md",
+      "artifact_id": "INT-204"
+    },
+    {
+      "id": "01M8HX47XM51A9A2ETRGZECCTW",
+      "kind": "requirement",
+      "title": "Requirement: exactly one tune-bedroom plays, loops and follows mute",
+      "body": "BootScene and the preloader must start tune-bedroom only through startTuneOnce so a second start never adds an instance. Mute stops the tune and unmute resumes the same instance.\n\n## Acceptance criteria\n- After BEGIN, one tune-bedroom instance exists with loop true and volume TUNE_VOLUME\n- Calling startTuneOnce again adds no sound instance\n- Muting stops it and unmuting resumes the same instance, with no new sound created\n\n\n## Definition of done\n- BootScene and the preloader start the tune only through startTuneOnce\n- A second start adds no sound instance\n- Mute stops the tune and unmute resumes the same instance\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Every tune start goes through startTuneOnce",
+      "description": "BootScene and the preloader must start tune-bedroom only through startTuneOnce so a second start never adds an instance. Mute stops the tune and unmute resumes the same instance.",
+      "acceptance_criteria": [
+        "After BEGIN, one tune-bedroom instance exists with loop true and volume TUNE_VOLUME",
+        "Calling startTuneOnce again adds no sound instance",
+        "Muting stops it and unmuting resumes the same instance, with no new sound created"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene and the preloader start the tune only through startTuneOnce",
+        "A second start adds no sound instance",
+        "Mute stops the tune and unmute resumes the same instance"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HX47XMC1GRADRCR8WHKWM5",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8HX47XMC1GRADRCR8WHKWM5",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-366.md"
+      ],
+      "depends_on": [
+        "01M8HX47XMC1GRADRCR8WHKWM5"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-366.md",
+      "artifact_id": "REQ-366"
+    },
+    {
+      "id": "01M8HX47XMV1BTQN61TC5KRBA2",
+      "kind": "requirement",
+      "title": "Requirement: step sounds alternate while the boy walks",
+      "body": "The boy's walk in boyWalk.ts plays a step sound on his steps, alternating the two ids, and silences itself at ARRIVAL_PX or on cancel and when sound is off.\n\n## Acceptance criteria\n- Step ids alternate sfx-step-a, sfx-step-b, sfx-step-a in order while advanceBoyWalk moves the boy\n- No step sound plays once the boy is within ARRIVAL_PX of the target or after cancelBoyWalk\n- Step sounds play nothing when soundEnabled is false, the gate being runtime/sfx play\n\n\n## Definition of done\n- Step sounds alternate sfx-step-a and sfx-step-b while the boy walks\n- Step sounds stop on arrival within ARRIVAL_PX and on cancelBoyWalk\n- Step sounds are silent when soundEnabled is false\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Walking plays sfx-step-a/sfx-step-b alternately and stops on arrival or cancel",
+      "description": "The boy's walk in boyWalk.ts plays a step sound on his steps, alternating the two ids, and silences itself at ARRIVAL_PX or on cancel and when sound is off.",
+      "acceptance_criteria": [
+        "Step ids alternate sfx-step-a, sfx-step-b, sfx-step-a in order while advanceBoyWalk moves the boy",
+        "No step sound plays once the boy is within ARRIVAL_PX of the target or after cancelBoyWalk",
+        "Step sounds play nothing when soundEnabled is false, the gate being runtime/sfx play"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Step sounds alternate sfx-step-a and sfx-step-b while the boy walks",
+        "Step sounds stop on arrival within ARRIVAL_PX and on cancelBoyWalk",
+        "Step sounds are silent when soundEnabled is false"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HX47XMC1GRADRCR8WHKWM5",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8HX47XMC1GRADRCR8WHKWM5",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-367.md"
+      ],
+      "depends_on": [
+        "01M8HX47XMC1GRADRCR8WHKWM5"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-367.md",
+      "artifact_id": "REQ-367"
+    },
+    {
+      "id": "01M8HX47XMQY1DVDJQQ2MT6HTE",
+      "kind": "unit",
+      "title": "Act: route every tune start through startTuneOnce and make it idempotent",
+      "body": "Delivers REQ1: today the tune starts twice after BEGIN (once from BootScene, once from the preloader), so two copies overlap. Make startTuneOnce the only start path and reuse its single instance.\n\n## Acceptance criteria\n- startTuneOnce reuses the existing tune-bedroom instance instead of adding a sound\n- BootScene.create and createPreloader contain no other tune start\n- Mute stops the tune and unmute resumes the same instance\n\n\n## Technical constraints\n- Keep sound files and manifest ids unchanged\n- No changes to game/src or the backend\n- Code path: `game/frontend/src/phaser/tuneGuard.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/preload.ts`\n\n\n## Definition of done\n- BootScene and preloader start the tune only through startTuneOnce\n- Existing tests that assert the old double start are updated to the new behaviour\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Single tune instance, mute-aware",
+      "description": "Delivers REQ1: today the tune starts twice after BEGIN (once from BootScene, once from the preloader), so two copies overlap. Make startTuneOnce the only start path and reuse its single instance.",
+      "acceptance_criteria": [
+        "startTuneOnce reuses the existing tune-bedroom instance instead of adding a sound",
+        "BootScene.create and createPreloader contain no other tune start",
+        "Mute stops the tune and unmute resumes the same instance"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep sound files and manifest ids unchanged",
+        "No changes to game/src or the backend",
+        "Code path: `game/frontend/src/phaser/tuneGuard.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/preload.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene and preloader start the tune only through startTuneOnce",
+        "Existing tests that assert the old double start are updated to the new behaviour"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HX47XM51A9A2ETRGZECCTW",
+      "matched_feature_id": "01M8HQ58NC3MYEFN31H0A0CS7E",
+      "links": [
+        "parent:01M8HX47XM51A9A2ETRGZECCTW",
+        "trace:01M8HQ58NC3MYEFN31H0A0CS7E",
+        "artifact:.ai-dlc/units/UNIT-749.md"
+      ],
+      "depends_on": [
+        "01M8HX47XM51A9A2ETRGZECCTW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-749.md",
+      "artifact_id": "UNIT-749",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/tuneGuard.ts",
+          "symbol": "startTuneOnce",
+          "lines": "new",
+          "action": "Read the file first. Make startTuneOnce look up an existing sound with key TUNE_KEY in scene.sound; if one exists, resume it when paused and return without creating a sound. Otherwise create it with add(TUNE_KEY, {loop: true, volume: TUNE_VOLUME}) and play it. When useUiStore.soundEnabled is false, stop or pause the instance instead of playing.",
+          "expected": "A second call leaves one tune-bedroom instance and creates no new sound"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "new",
+          "action": "Remove any direct sound.add/play of the tune. Call startTuneOnce(this) once, after the state is restored. Make the soundEnabled change handler pause the tune when muted and call startTuneOnce again when unmuted.",
+          "expected": "Entering or restarting the room never adds a second tune instance"
+        },
+        {
+          "file": "game/frontend/src/phaser/preload.ts",
+          "symbol": "createPreloader",
+          "lines": "new",
+          "action": "Remove the tune start from the preloader, which is the second start path. Keep only the loading of the tune asset by manifest id.",
+          "expected": "The preloader starts no sound"
+        }
+      ]
+    },
+    {
+      "id": "01M8HX47XM88K54SNPK44BTYPC",
+      "kind": "unit",
+      "title": "Act: play alternating step sounds while the boy walks",
+      "body": "Delivers REQ2: the walk currently makes no step sound. Play a step on his steps, through runtime/sfx play, alternating sfx-step-a and sfx-step-b, and stop at ARRIVAL_PX or on cancel.\n\n## Acceptance criteria\n- advanceBoyWalk plays sfx-step-a, sfx-step-b, sfx-step-a in order while moving\n- No step plays after arrival within ARRIVAL_PX or after cancelBoyWalk\n- Nothing plays when soundEnabled is false, via the gate in runtime/sfx play\n\n\n## Technical constraints\n- Keep walk speed WALK_SPEED_PX_PER_S and arrival ARRIVAL_PX, which live only in boyWalk.ts\n- Keep sound files and manifest ids unchanged\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- Step sounds play only while walking and respect mute through runtime/sfx play\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Step sounds in boyWalk",
+      "description": "Delivers REQ2: the walk currently makes no step sound. Play a step on his steps, through runtime/sfx play, alternating sfx-step-a and sfx-step-b, and stop at ARRIVAL_PX or on cancel.",
+      "acceptance_criteria": [
+        "advanceBoyWalk plays sfx-step-a, sfx-step-b, sfx-step-a in order while moving",
+        "No step plays after arrival within ARRIVAL_PX or after cancelBoyWalk",
+        "Nothing plays when soundEnabled is false, via the gate in runtime/sfx play"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep walk speed WALK_SPEED_PX_PER_S and arrival ARRIVAL_PX, which live only in boyWalk.ts",
+        "Keep sound files and manifest ids unchanged",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Step sounds play only while walking and respect mute through runtime/sfx play"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HX47XMV1BTQN61TC5KRBA2",
+      "matched_feature_id": "01M8CBPP0QVEWKZ5YDZYY4PEJH",
+      "links": [
+        "parent:01M8HX47XMV1BTQN61TC5KRBA2",
+        "trace:01M8CBPP0QVEWKZ5YDZYY4PEJH",
+        "artifact:.ai-dlc/units/UNIT-750.md"
+      ],
+      "depends_on": [
+        "01M8HX47XMV1BTQN61TC5KRBA2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-750.md",
+      "artifact_id": "UNIT-750",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "advanceBoyWalk",
+          "lines": "new",
+          "action": "Read the file first. Add per-session step state to BoyWalkSession: a distance accumulator and a next-id flag, starting at sfx-step-a. In advanceBoyWalk, while the boy is moving and not yet within ARRIVAL_PX, add the moved distance to the accumulator. Each time it reaches a fixed STEP_DISTANCE_PX constant (28), subtract it, call play(id) from runtime/sfx, then toggle sfx-step-a/sfx-step-b.",
+          "code": "const STEP_DISTANCE_PX = 28; // play(nextStep); nextStep = nextStep === 'sfx-step-a' ? 'sfx-step-b' : 'sfx-step-a'",
+          "expected": "Moving boy emits sfx-step-a, sfx-step-b, sfx-step-a in order"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "cancelBoyWalk / arriveWalkAt",
+          "lines": "new",
+          "action": "Reset the step accumulator and next-id flag to sfx-step-a in cancelBoyWalk and arriveWalkAt, so no step plays after arrival or cancel and each new walk starts on sfx-step-a.",
+          "expected": "No step sound after arrival or cancel"
+        }
+      ]
+    },
+    {
+      "id": "01M8HX47XMKZNYTY715M191H1Q",
+      "kind": "unit",
+      "title": "Verify: one tune instance after BEGIN, restart and mute toggling",
+      "body": "Proves REQ1 with a fake scene.sound that records add/play/stop/pause/resume calls.\n\n## Acceptance criteria\n- One tune-bedroom with loop true after the first start\n- No new add on the second start\n- Mute then unmute resumes the same instance\n- Updated old double-start assertions in bootScene.test.ts, preload.test.ts and sceneSounds.test.ts\n\n\n## Definition of done\n- All four test files pass with audio mocked\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with a fake Phaser sound manager",
+      "description": "Proves REQ1 with a fake scene.sound that records add/play/stop/pause/resume calls.",
+      "acceptance_criteria": [
+        "One tune-bedroom with loop true after the first start",
+        "No new add on the second start",
+        "Mute then unmute resumes the same instance",
+        "Updated old double-start assertions in bootScene.test.ts, preload.test.ts and sceneSounds.test.ts"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four test files pass with audio mocked"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HX47XMQY1DVDJQQ2MT6HTE",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HX47XMQY1DVDJQQ2MT6HTE",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-751.md"
+      ],
+      "depends_on": [
+        "01M8HX47XMQY1DVDJQQ2MT6HTE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-751.md",
+      "artifact_id": "UNIT-751",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "startTuneOnce idempotent",
+          "lines": "new",
+          "action": "Add a test with a fake sound manager. Call startTuneOnce twice with soundEnabled true and assert add was called once with key TUNE_KEY and loop true, and that exactly one instance exists.",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts",
+          "expected": "Test passes; add called once"
+        },
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "startTuneOnce mute cycle",
+          "lines": "new",
+          "action": "Add a test that sets useUiStore soundEnabled false, calls startTuneOnce and asserts the instance is stopped or paused. Then set it true, call again, and assert the same instance object is resumed and add was still called once.",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts",
+          "expected": "Same instance resumed, no new add"
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "tune start assertions",
+          "lines": "new",
+          "action": "Change every assertion that expects two tune starts to expect exactly one tune-bedroom instance after BootScene.create.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts",
+          "expected": "Passes with one tune instance"
+        },
+        {
+          "file": "game/frontend/tests/preload.test.ts",
+          "symbol": "tune start assertions",
+          "lines": "new",
+          "action": "Change assertions that expect the preloader to start the tune so they expect no sound started by createPreloader.",
+          "command": "cd game/frontend && npx vitest run tests/preload.test.ts",
+          "expected": "Test file passes with no tune started by the preloader"
+        },
+        {
+          "file": "game/frontend/tests/sceneSounds.test.ts",
+          "symbol": "tune count assertions",
+          "lines": "new",
+          "action": "Update assertions that count two tune starts to assert one tune-bedroom instance after a scene start and after a scene restart.",
+          "command": "cd game/frontend && npx vitest run tests/sceneSounds.test.ts",
+          "expected": "Test file passes with one tune instance after start and restart"
+        }
+      ]
+    },
+    {
+      "id": "01M8HX47XMJGG5G5R0FKWE6P43",
+      "kind": "unit",
+      "title": "Verify: step ids alternate, stop on arrival or cancel, silent when muted",
+      "body": "Proves REQ2 using the fake walk helpers in tests/helpers/fakeWalk.ts and a mocked runtime/sfx play.\n\n## Acceptance criteria\n- Recorded ids are sfx-step-a, sfx-step-b, sfx-step-a\n- No call after arrival within ARRIVAL_PX or after cancelBoyWalk\n- No audio when soundEnabled is false\n\n\n## Definition of done\n- Step and mute tests pass with audio mocked\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with mocked runtime/sfx",
+      "description": "Proves REQ2 using the fake walk helpers in tests/helpers/fakeWalk.ts and a mocked runtime/sfx play.",
+      "acceptance_criteria": [
+        "Recorded ids are sfx-step-a, sfx-step-b, sfx-step-a",
+        "No call after arrival within ARRIVAL_PX or after cancelBoyWalk",
+        "No audio when soundEnabled is false"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Step and mute tests pass with audio mocked"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HX47XM88K54SNPK44BTYPC",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HX47XM88K54SNPK44BTYPC",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-752.md"
+      ],
+      "depends_on": [
+        "01M8HX47XM88K54SNPK44BTYPC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-752.md",
+      "artifact_id": "UNIT-752",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sceneSounds.test.ts",
+          "symbol": "step sounds alternate",
+          "lines": "new",
+          "action": "Mock runtime/sfx with vi.mock so play records ids. Start a walk with startBoyWalk on a fake scene to a far x, call advanceBoyWalk(scene, 0.5) repeatedly until three plays are recorded, and assert the ids equal ['sfx-step-a','sfx-step-b','sfx-step-a'].",
+          "command": "cd game/frontend && npx vitest run tests/sceneSounds.test.ts -t step",
+          "expected": "Test passes with alternating ids"
+        },
+        {
+          "file": "game/frontend/tests/sceneSounds.test.ts",
+          "symbol": "step sounds stop",
+          "lines": "new",
+          "action": "Add two tests. In the first, walk to a target within ARRIVAL_PX of the boy and assert play is never called. In the second, start a far walk, call cancelBoyWalk(session), advance again, and assert the play call count is unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/sceneSounds.test.ts -t step",
+          "expected": "No play calls after arrival or cancel"
+        },
+        {
+          "file": "game/frontend/tests/sceneSounds.test.ts",
+          "symbol": "muted plays nothing",
+          "lines": "new",
+          "action": "Do not mock play for this test. Spy on the audio backend, set useUiStore soundEnabled false, run a far walk and startTuneOnce, and assert nothing is played.",
+          "command": "cd game/frontend && npx vitest run tests/sceneSounds.test.ts -t muted",
+          "expected": "Audio spy has zero play calls"
+        }
+      ]
+    },
+    {
+      "id": "01M8HX47XM7A8HXGGFTE3B4631",
+      "kind": "evidence",
+      "title": "Evidence: single tune and step sound unit results",
+      "body": "Devion collects the test results of the tune and step sound Verify units as evidence for SG-1.\n\n## Acceptance criteria\n- All acceptance criteria of the intent map to passing unit tests in VER1 and VER2\n\n\n## Definition of done\n- Verify results attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected from Verify unit test results",
+      "description": "Devion collects the test results of the tune and step sound Verify units as evidence for SG-1.",
+      "acceptance_criteria": [
+        "All acceptance criteria of the intent map to passing unit tests in VER1 and VER2"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify results attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HX47XMKZNYTY715M191H1Q",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8HX47XMKZNYTY715M191H1Q",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-210.md"
+      ],
+      "depends_on": [
+        "01M8HX47XMKZNYTY715M191H1Q",
+        "01M8HX47XMJGG5G5R0FKWE6P43"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-210.md",
+      "artifact_id": "EVD-210"
+    }
+  ],
+  "created_at": "2026-11-28T20:21:43.118588+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
