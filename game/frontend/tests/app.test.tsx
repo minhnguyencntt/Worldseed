@@ -30,18 +30,19 @@ vi.stubGlobal(
 describe('App intro gate', () => {
   afterEach(cleanup);
 
-  it('Given a fresh render, then the intro and Begin button show and no hotspot exists', () => {
+  it('Given a fresh render, then the STORYFORGE heading, the intro and the BEGIN button show and no hotspot exists', () => {
     render(<App />);
 
+    expect(screen.getByRole('heading', { level: 1, name: 'STORYFORGE' })).toBeInTheDocument();
     expect(screen.getByText('What should I do?')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Begin' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'BEGIN' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Bed' })).toBeNull();
   });
 
-  it('Given Begin is clicked, then the intro is removed', () => {
+  it('Given BEGIN is clicked, then the intro is removed', () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(screen.queryByText('What should I do?')).toBeNull();
   });
@@ -56,7 +57,7 @@ describe('App playing view', () => {
 
   function begin() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
   it('Given Begin clicked, then the Phaser host and opening dialogue render', () => {
@@ -109,12 +110,12 @@ describe('App remount and saved state', () => {
 
   function begin() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
   it('Given a played game is unmounted, when the App remounts and Begin is clicked, then history and the Inventory region are restored', () => {
     const first = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
     act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
     fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
 

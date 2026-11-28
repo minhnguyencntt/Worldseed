@@ -30,6 +30,33 @@ function toHexColour(value: string): string {
   );
 }
 
+describe('IntroScreen root and panel layout', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('root and panel layout styles', () => {
+    // Given the IntroScreen is rendered,
+    // when the root section and the dialog panel inline styles are inspected,
+    // then the root is 100vh tall, overflow hidden, a flex layout with no background image,
+    // and its background differs from the panel's;
+    // the panel has a non-empty border and box-shadow, and its max-height is bound to the viewport.
+    const { container } = render(<IntroScreen onBegin={vi.fn()} />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root).not.toBeNull();
+    expect(root.style.height).toBe('100vh');
+    expect(root.style.overflow).toBe('hidden');
+    expect(root.style.display).toBe('flex');
+    expect(root.style.backgroundImage).toBe('');
+
+    const panel = screen.getByRole('dialog');
+    expect(root.style.background).not.toBe(panel.style.background);
+    expect(panel.style.border).not.toBe('');
+    expect(panel.style.boxShadow).not.toBe('');
+    expect(panel.style.maxHeight).toContain('100vh');
+  });
+});
+
 describe('IntroScreen title and readable intro lines', () => {
   afterEach(() => {
     cleanup();
@@ -95,12 +122,13 @@ describe('IntroScreen styled', () => {
   it('renders a full-screen backdrop section', () => {
     // Given the IntroScreen is rendered,
     // when its container is inspected,
-    // then the root section carries the fullscreen backdrop class.
+    // then the root section carries the intro-screen class and no longer uses the tiled wall class.
     const onBegin = vi.fn();
     const { container } = render(<IntroScreen onBegin={onBegin} />);
     const section = container.querySelector('section');
     expect(section).not.toBeNull();
-    expect(section).toHaveClass('sf-fullscreen-bg');
+    expect(section).toHaveClass('intro-screen');
+    expect(section).not.toHaveClass('sf-fullscreen-bg');
   });
 
   it('shows the intro as a dialog named "Introduction" containing the story text', () => {
