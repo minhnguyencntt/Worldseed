@@ -99,8 +99,8 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
 
 // Requests the step sound that differs from the last one requested; the session keeps that choice across walks.
 function requestStep(session: BoyWalkSession): void {
-  const next = session.lastStep === 'step-a' ? 'step-b' : 'step-a';
-  session.lastStep = next;
+  const next = session.lastStepId === 'step-a' ? 'step-b' : 'step-a';
+  session.lastStepId = next;
   play(next);
 }
 
@@ -179,14 +179,14 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
 export interface BoyWalkSession {
   seq: number;
   // The step sound requested last; the next request plays the other one. Unset means the next request is step-a.
-  lastStep?: 'step-a' | 'step-b';
+  lastStepId?: 'step-a' | 'step-b';
 }
 
 export function createBoyWalkSession(): BoyWalkSession {
-  return { seq: 0 };
+  return { seq: 0, lastStepId: 'step-b' };
 }
 
-// Takes a sequence number so any walk still in flight becomes stale.
+// Takes a sequence number so any walk still in flight becomes stale. lastStepId is kept, so the next walk alternates on.
 export function cancelBoyWalk(session: BoyWalkSession): void {
   session.seq++;
 }
