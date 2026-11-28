@@ -1,0 +1,605 @@
+{
+  "intent_id": "01M8HXF3DRS16AY934WGQABX5W",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8HXHAC01KSDPT53VC33N0YG",
+      "kind": "intent",
+      "title": "SG-1 · Single tune and walking step sounds",
+      "body": "Fix the tune start that throws on BEGIN and the second tune start at page load, so one tune-bedroom instance plays and loops after BEGIN, Start over, re-entry and reload. Mute stops it and unmute resumes the same instance. Step sounds (sfx-step-a/sfx-step-b) already play and stay as they are.\n\n## Acceptance criteria\n- After BEGIN, startTuneOnce results in exactly one tune-bedroom instance playing with loop true, and BEGIN raises no error\n- A second startTuneOnce call (Start over, re-entering the room, scene restart, reload) leaves one tune-bedroom instance and creates no new sound\n- Muting stops the tune; unmuting resumes the same instance without creating a new one\n- Step ids alternate sfx-step-a, sfx-step-b, sfx-step-a while walking and stop at ARRIVAL_PX or on cancel; nothing plays when soundEnabled is false\n- Existing tests in bootScene.test.ts, preload.test.ts and sceneSounds.test.ts that assert the old double tune start are updated to the single-start behaviour\n\n\n## Technical constraints\n- Keep the sound files under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged\n- Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged\n- Keep layout, art and game flow unchanged; no changes to game/src rules or the backend\n- Verification uses unit tests with audio mocked\n\n\n## Definition of done\n- BEGIN starts exactly one looping tune-bedroom instance without raising an error\n- Start over, re-entry, scene restart and reload never add a second tune instance\n- Mute stops the tune and unmute resumes the same instance\n- Step sounds alternate sfx-step-a/sfx-step-b and are silent when soundEnabled is false\n- Unit tests in tuneGuard, preload, bootScene and sceneSounds test files pass with audio mocked\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "After BEGIN exactly one looping tune-bedroom plays without error; steps alternate; mute covers everything",
+      "description": "Fix the tune start that throws on BEGIN and the second tune start at page load, so one tune-bedroom instance plays and loops after BEGIN, Start over, re-entry and reload. Mute stops it and unmute resumes the same instance. Step sounds (sfx-step-a/sfx-step-b) already play and stay as they are.",
+      "acceptance_criteria": [
+        "After BEGIN, startTuneOnce results in exactly one tune-bedroom instance playing with loop true, and BEGIN raises no error",
+        "A second startTuneOnce call (Start over, re-entering the room, scene restart, reload) leaves one tune-bedroom instance and creates no new sound",
+        "Muting stops the tune; unmuting resumes the same instance without creating a new one",
+        "Step ids alternate sfx-step-a, sfx-step-b, sfx-step-a while walking and stop at ARRIVAL_PX or on cancel; nothing plays when soundEnabled is false",
+        "Existing tests in bootScene.test.ts, preload.test.ts and sceneSounds.test.ts that assert the old double tune start are updated to the single-start behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound files under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged",
+        "Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged",
+        "Keep layout, art and game flow unchanged; no changes to game/src rules or the backend",
+        "Verification uses unit tests with audio mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "BEGIN starts exactly one looping tune-bedroom instance without raising an error",
+        "Start over, re-entry, scene restart and reload never add a second tune instance",
+        "Mute stops the tune and unmute resumes the same instance",
+        "Step sounds alternate sfx-step-a/sfx-step-b and are silent when soundEnabled is false",
+        "Unit tests in tuneGuard, preload, bootScene and sceneSounds test files pass with audio mocked"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8HX484FB81QJ13QHMFVBMQJ",
+        "artifact:.ai-dlc/intent/INT-205.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-205.md",
+      "artifact_id": "INT-205"
+    },
+    {
+      "id": "01M8HXHAC0FFDKG64Z58NNCSDB",
+      "kind": "requirement",
+      "title": "BEGIN starts exactly one tune without throwing",
+      "body": "The app check saw BEGIN throw TypeError (reading length) from the sound manager get call inside startTuneOnce (tuneGuard.ts:5). The guard must not depend on a manager lookup that can fail.\n\n## Acceptance criteria\n- Given a sound manager whose get throws or returns null internals, when startTuneOnce runs after BEGIN, then no error is raised and one TUNE_KEY sound plays with loop true at TUNE_VOLUME\n- Given startTuneOnce already ran, when it runs again, then no new sound is created and the same instance is kept\n\n\n## Definition of done\n- startTuneOnce does not throw when the manager lookup fails\n- One looping TUNE_KEY sound is created at TUNE_VOLUME\n- A repeat call creates no new sound\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "startTuneOnce survives a null or destroyed sound manager and starts one looping tune",
+      "description": "The app check saw BEGIN throw TypeError (reading length) from the sound manager get call inside startTuneOnce (tuneGuard.ts:5). The guard must not depend on a manager lookup that can fail.",
+      "acceptance_criteria": [
+        "Given a sound manager whose get throws or returns null internals, when startTuneOnce runs after BEGIN, then no error is raised and one TUNE_KEY sound plays with loop true at TUNE_VOLUME",
+        "Given startTuneOnce already ran, when it runs again, then no new sound is created and the same instance is kept"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "startTuneOnce does not throw when the manager lookup fails",
+        "One looping TUNE_KEY sound is created at TUNE_VOLUME",
+        "A repeat call creates no new sound"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HXHAC01KSDPT53VC33N0YG",
+      "matched_feature_id": "01M8C95JAS27S8VHBKDT96575H",
+      "links": [
+        "parent:01M8HXHAC01KSDPT53VC33N0YG",
+        "trace:01M8C95JAS27S8VHBKDT96575H",
+        "artifact:.ai-dlc/requirements/REQ-368.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC01KSDPT53VC33N0YG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-368.md",
+      "artifact_id": "REQ-368"
+    },
+    {
+      "id": "01M8HXHAC0R5JY4Q36C3MN9AQ0",
+      "kind": "requirement",
+      "title": "No second tune start at load, Start over or re-entry",
+      "body": "The app check saw two 24s tune sources at page load before BEGIN. Every tune start (BootScene.startTune, preload, scene start or event subscriptions) must go through the single guarded start.\n\n## Acceptance criteria\n- Given a scene create/restart or a preload completion, when the tune keys are started, then startTuneOnce is the only path and exactly one TUNE_KEY sound exists\n- Given Start over then BEGIN, when the room scene restarts, then still one tune-bedroom instance exists\n\n\n## Definition of done\n- Page load starts no tune before BEGIN\n- Every tune start goes through startTuneOnce\n- Start over and scene restart leave exactly one tune-bedroom instance\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Remove the duplicate tune start path so a reload or scene restart never adds a copy",
+      "description": "The app check saw two 24s tune sources at page load before BEGIN. Every tune start (BootScene.startTune, preload, scene start or event subscriptions) must go through the single guarded start.",
+      "acceptance_criteria": [
+        "Given a scene create/restart or a preload completion, when the tune keys are started, then startTuneOnce is the only path and exactly one TUNE_KEY sound exists",
+        "Given Start over then BEGIN, when the room scene restarts, then still one tune-bedroom instance exists"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Page load starts no tune before BEGIN",
+        "Every tune start goes through startTuneOnce",
+        "Start over and scene restart leave exactly one tune-bedroom instance"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HXHAC01KSDPT53VC33N0YG",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8HXHAC01KSDPT53VC33N0YG",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-369.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC01KSDPT53VC33N0YG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-369.md",
+      "artifact_id": "REQ-369"
+    },
+    {
+      "id": "01M8HXHAC00ZERN0G88BWDH96N",
+      "kind": "requirement",
+      "title": "Mute stops and unmute resumes the same tune instance",
+      "body": "Mute must stop the tune and unmute must resume the same instance, not create one. With soundEnabled false the tune and step sounds play nothing.\n\n## Acceptance criteria\n- Given a playing tune, when soundEnabled becomes false, then it stops; when it becomes true, then the same instance plays again and the sound count for TUNE_KEY stays one\n- Given soundEnabled is false, when the boy walks or the tune starts, then no sound plays\n\n\n## Definition of done\n- Muting stops the tune\n- Unmuting resumes the same instance and TUNE_KEY count stays one\n- With soundEnabled false the tune and step sounds play nothing\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "soundEnabled toggling controls the single instance and silences steps",
+      "description": "Mute must stop the tune and unmute must resume the same instance, not create one. With soundEnabled false the tune and step sounds play nothing.",
+      "acceptance_criteria": [
+        "Given a playing tune, when soundEnabled becomes false, then it stops; when it becomes true, then the same instance plays again and the sound count for TUNE_KEY stays one",
+        "Given soundEnabled is false, when the boy walks or the tune starts, then no sound plays"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Muting stops the tune",
+        "Unmuting resumes the same instance and TUNE_KEY count stays one",
+        "With soundEnabled false the tune and step sounds play nothing"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HXHAC01KSDPT53VC33N0YG",
+      "matched_feature_id": "01M8HNPFE7SQRNHN2T9P06Y4W3",
+      "links": [
+        "parent:01M8HXHAC01KSDPT53VC33N0YG",
+        "trace:01M8HNPFE7SQRNHN2T9P06Y4W3",
+        "artifact:.ai-dlc/requirements/REQ-370.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC01KSDPT53VC33N0YG"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-370.md",
+      "artifact_id": "REQ-370"
+    },
+    {
+      "id": "01M8HXHAC0BVVNBY4QHEPS7HHX",
+      "kind": "unit",
+      "title": "Act: make startTuneOnce robust and idempotent",
+      "body": "Delivers R1: today startTuneOnce calls the sound manager get on a manager that can have null internals, so BEGIN throws and no single instance results. Keep the handle outside the lookup and guard it.\n\n## Acceptance criteria\n- startTuneOnce does not throw when the manager lookup fails, and starts one looping TUNE_KEY sound at TUNE_VOLUME\n- A repeat call creates no new sound\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/tuneGuard.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- startTuneOnce wraps the manager lookup in try/catch and keeps a module-level handle\n- BootScene.startTune calls startTuneOnce once and plays nothing directly\n- Unit tests V1 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Guard the manager lookup in startTuneOnce",
+      "description": "Delivers R1: today startTuneOnce calls the sound manager get on a manager that can have null internals, so BEGIN throws and no single instance results. Keep the handle outside the lookup and guard it.",
+      "acceptance_criteria": [
+        "startTuneOnce does not throw when the manager lookup fails, and starts one looping TUNE_KEY sound at TUNE_VOLUME",
+        "A repeat call creates no new sound"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/tuneGuard.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "startTuneOnce wraps the manager lookup in try/catch and keeps a module-level handle",
+        "BootScene.startTune calls startTuneOnce once and plays nothing directly",
+        "Unit tests V1 pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HXHAC0FFDKG64Z58NNCSDB",
+      "matched_feature_id": "01M8DB85AK39N4DCJ8D5C8K7SM",
+      "links": [
+        "parent:01M8HXHAC0FFDKG64Z58NNCSDB",
+        "trace:01M8DB85AK39N4DCJ8D5C8K7SM",
+        "artifact:.ai-dlc/units/UNIT-753.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC0FFDKG64Z58NNCSDB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-753.md",
+      "artifact_id": "UNIT-753",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/tuneGuard.ts",
+          "symbol": "startTuneOnce",
+          "lines": "L1-L30",
+          "action": "Replace the direct sound.get(TUNE_KEY) existence check with a module-level handle of the started sound; wrap any manager lookup in try/catch and treat a throw or null result as no existing sound; when the handle exists and is not destroyed, return it without calling sound.add or play; otherwise create via sound.add(TUNE_KEY, {loop: true, volume: TUNE_VOLUME}), store the handle, play it",
+          "code": "try { existing = handle ?? scene.sound.get(TUNE_KEY) } catch { existing = null }",
+          "expected": "BEGIN no longer throws TypeError; first call creates one looping sound, later calls return it"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.startTune",
+          "lines": "L215-L235",
+          "action": "Call startTuneOnce only when soundEnabled is true and pass the scene sound manager; drop any extra play of TUNE_KEY inside this method",
+          "expected": "startTune results in one startTuneOnce call and no direct tune play"
+        }
+      ]
+    },
+    {
+      "id": "01M8HXHAC0A9PYV3FP4JQX052Z",
+      "kind": "unit",
+      "title": "Act: remove the second tune start path",
+      "body": "Delivers R2: two 24s tune sources start at page load and after BEGIN, so another path plays TUNE_KEY. Find every other play of the tune key (BootScene create, onStateChange, preload completion, repeated subscriptions) and remove it.\n\n## Acceptance criteria\n- No code path other than startTuneOnce plays TUNE_KEY\n- Scene create run twice registers each handler once and starts one tune\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/preload.ts`\n- Code path: `game/frontend/src/App.tsx`\n\n\n## Definition of done\n- preload.ts starts no sound\n- BootScene starts the tune only through startTuneOnce and removes its subscriptions on shutdown\n- App onBegin triggers a single tune start\n- Unit tests V2 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Route all tune starts through startTuneOnce",
+      "description": "Delivers R2: two 24s tune sources start at page load and after BEGIN, so another path plays TUNE_KEY. Find every other play of the tune key (BootScene create, onStateChange, preload completion, repeated subscriptions) and remove it.",
+      "acceptance_criteria": [
+        "No code path other than startTuneOnce plays TUNE_KEY",
+        "Scene create run twice registers each handler once and starts one tune"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/preload.ts`",
+        "Code path: `game/frontend/src/App.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "preload.ts starts no sound",
+        "BootScene starts the tune only through startTuneOnce and removes its subscriptions on shutdown",
+        "App onBegin triggers a single tune start",
+        "Unit tests V2 pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HXHAC0R5JY4Q36C3MN9AQ0",
+      "matched_feature_id": "01M8HNPFE720AMQWEM51M23BTC",
+      "links": [
+        "parent:01M8HXHAC0R5JY4Q36C3MN9AQ0",
+        "trace:01M8HNPFE720AMQWEM51M23BTC",
+        "artifact:.ai-dlc/units/UNIT-754.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC0R5JY4Q36C3MN9AQ0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-754.md",
+      "artifact_id": "UNIT-754",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/preload.ts",
+          "symbol": "createPreloader",
+          "lines": "L1-L80",
+          "action": "Remove any sound.play or sound.add of the tune key (audio:tune-bedroom) during preload or on load complete; preload only loads audio",
+          "expected": "Preload starts no sound at page load"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "L1-L260",
+          "action": "Ensure the tune is started only from startTune via startTuneOnce, called once per started session; remove a second call and make event/store subscriptions in create removed on scene shutdown so a restart does not double them",
+          "expected": "Page load starts no tune; BEGIN starts one"
+        },
+        {
+          "file": "game/frontend/src/App.tsx",
+          "symbol": "onBegin",
+          "lines": "L35-L50",
+          "action": "Keep one call that triggers the scene tune start; remove any duplicate start call here",
+          "expected": "onBegin leads to a single startTuneOnce"
+        }
+      ]
+    },
+    {
+      "id": "01M8HXHAC08FVD5ZPRDKTAMZD5",
+      "kind": "unit",
+      "title": "Act: mute stops and unmute resumes the same tune",
+      "body": "Delivers R3: mute must stop and unmute resume the instance held by startTuneOnce, and steps/tune must play nothing when soundEnabled is false. Change only where the current code creates a new sound on unmute or ignores the flag.\n\n## Acceptance criteria\n- Unmute calls play on the same handle, no sound.add\n- With soundEnabled false the tune and step sounds do not play\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/tuneGuard.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- Mute stops the stored tune handle\n- Unmute resumes the same handle without sound.add\n- Step sounds do not play when soundEnabled is false\n- Unit tests V3 pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Toggle the single instance, no new sound",
+      "description": "Delivers R3: mute must stop and unmute resume the instance held by startTuneOnce, and steps/tune must play nothing when soundEnabled is false. Change only where the current code creates a new sound on unmute or ignores the flag.",
+      "acceptance_criteria": [
+        "Unmute calls play on the same handle, no sound.add",
+        "With soundEnabled false the tune and step sounds do not play"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/tuneGuard.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Mute stops the stored tune handle",
+        "Unmute resumes the same handle without sound.add",
+        "Step sounds do not play when soundEnabled is false",
+        "Unit tests V3 pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HXHAC00ZERN0G88BWDH96N",
+      "matched_feature_id": "01M8HSBJ9JEZ16N88B9YYPYBKD",
+      "links": [
+        "parent:01M8HXHAC00ZERN0G88BWDH96N",
+        "trace:01M8HSBJ9JEZ16N88B9YYPYBKD",
+        "artifact:.ai-dlc/units/UNIT-755.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC00ZERN0G88BWDH96N"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-755.md",
+      "artifact_id": "UNIT-755",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.onStateChange",
+          "lines": "L1-L260",
+          "action": "Where soundEnabled changes: false stops the stored tune handle; true calls startTuneOnce, which resumes the stored handle instead of adding a sound",
+          "expected": "Mute then unmute leaves one TUNE_KEY instance playing"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "stepWalk",
+          "lines": "L1-L400",
+          "action": "Guard the step sound play (sfx-step-a/sfx-step-b) with soundEnabled; do nothing when false, leaving alternation and ARRIVAL_PX stop as is",
+          "expected": "No step sound plays when muted"
+        }
+      ]
+    },
+    {
+      "id": "01M8HXHAC0FWEBADVZQ97J5GG1",
+      "kind": "unit",
+      "title": "Verify: startTuneOnce single, non-throwing start",
+      "body": "Proves R1 with a mocked sound manager.\n\n## Acceptance criteria\n- Throwing lookup does not throw from startTuneOnce\n- Two calls create one sound with loop true\n\n\n## Definition of done\n- tuneGuard.test.ts asserts no throw when get throws\n- The test asserts exactly one add call with loop true and TUNE_VOLUME\n- The vitest command for tuneGuard.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for tuneGuard",
+      "description": "Proves R1 with a mocked sound manager.",
+      "acceptance_criteria": [
+        "Throwing lookup does not throw from startTuneOnce",
+        "Two calls create one sound with loop true"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "tuneGuard.test.ts asserts no throw when get throws",
+        "The test asserts exactly one add call with loop true and TUNE_VOLUME",
+        "The vitest command for tuneGuard.test.ts passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HXHAC0BVVNBY4QHEPS7HHX",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HXHAC0BVVNBY4QHEPS7HHX",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-756.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC0BVVNBY4QHEPS7HHX"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-756.md",
+      "artifact_id": "UNIT-756",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: startTuneOnce survives failing manager lookup and stays single",
+          "lines": "new",
+          "action": "Extend the file: mock scene.sound with get throwing TypeError and add returning a fake {play, stop, isPlaying}; call startTuneOnce twice; assert no throw, add called once with key TUNE_KEY and {loop:true, volume:TUNE_VOLUME}",
+          "command": "npx vitest run game/frontend/tests/tuneGuard.test.ts",
+          "expected": "test passes: one add call, no exception"
+        }
+      ]
+    },
+    {
+      "id": "01M8HXHAC08ZZ72R0HBD8GV4SA",
+      "kind": "unit",
+      "title": "Verify: one tune after load, BEGIN, Start over and restart",
+      "body": "Proves R2 and updates tests that assert the old double start.\n\n## Acceptance criteria\n- Preload plays no sound\n- BEGIN then scene restart gives one TUNE_KEY instance\n- Old double-start assertions replaced with single-start ones\n\n\n## Definition of done\n- preload.test.ts asserts no sound is created in preload\n- bootScene.test.ts asserts one TUNE_KEY add after startTune and after a restart\n- Both vitest commands pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Update bootScene and preload tests to single start",
+      "description": "Proves R2 and updates tests that assert the old double start.",
+      "acceptance_criteria": [
+        "Preload plays no sound",
+        "BEGIN then scene restart gives one TUNE_KEY instance",
+        "Old double-start assertions replaced with single-start ones"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "preload.test.ts asserts no sound is created in preload",
+        "bootScene.test.ts asserts one TUNE_KEY add after startTune and after a restart",
+        "Both vitest commands pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HXHAC0A9PYV3FP4JQX052Z",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HXHAC0A9PYV3FP4JQX052Z",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-757.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC0A9PYV3FP4JQX052Z"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-757.md",
+      "artifact_id": "UNIT-757",
+      "steps": [
+        {
+          "file": "game/frontend/tests/preload.test.ts",
+          "symbol": "preload tune assertions",
+          "lines": "new",
+          "action": "Update assertions that expect the tune started during preload to expect zero sound.add and sound.play calls",
+          "command": "npx vitest run game/frontend/tests/preload.test.ts",
+          "expected": "passes with no sound created in preload"
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "tune start tests",
+          "lines": "new",
+          "action": "Update the tests asserting two tune starts to assert exactly one sound.add for TUNE_KEY after startTune, and still one after calling create and startTune again (restart)",
+          "command": "npx vitest run game/frontend/tests/bootScene.test.ts",
+          "expected": "passes with a single tune instance"
+        }
+      ]
+    },
+    {
+      "id": "01M8HXHAC0ZBJN4GDAQV67YS4P",
+      "kind": "unit",
+      "title": "Verify: mute resumes same tune; steps alternate and obey mute",
+      "body": "Proves R3 and the step criteria with audio mocked.\n\n## Acceptance criteria\n- Mute/unmute keeps one instance\n- Steps alternate sfx-step-a, sfx-step-b, sfx-step-a and stop at arrival or cancel\n- Nothing plays with soundEnabled false\n\n\n## Definition of done\n- sceneSounds.test.ts asserts mute stops and unmute plays the same handle with one add\n- The test asserts step ids alternate and stop on cancel\n- The test asserts zero plays when soundEnabled is false\n- The vitest command for sceneSounds.test.ts passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Update sceneSounds tests",
+      "description": "Proves R3 and the step criteria with audio mocked.",
+      "acceptance_criteria": [
+        "Mute/unmute keeps one instance",
+        "Steps alternate sfx-step-a, sfx-step-b, sfx-step-a and stop at arrival or cancel",
+        "Nothing plays with soundEnabled false"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "sceneSounds.test.ts asserts mute stops and unmute plays the same handle with one add",
+        "The test asserts step ids alternate and stop on cancel",
+        "The test asserts zero plays when soundEnabled is false",
+        "The vitest command for sceneSounds.test.ts passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HXHAC08FVD5ZPRDKTAMZD5",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HXHAC08FVD5ZPRDKTAMZD5",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-758.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC08FVD5ZPRDKTAMZD5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-758.md",
+      "artifact_id": "UNIT-758",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sceneSounds.test.ts",
+          "symbol": "mute and steps tests",
+          "lines": "new",
+          "action": "Update old double-start assertions; add tests: start tune, set soundEnabled false (stop called), true (play called on same handle, add count 1); simulate three steps asserting ids sfx-step-a, sfx-step-b, sfx-step-a; cancel the walk and assert no further step; soundEnabled false asserts zero play calls",
+          "command": "npx vitest run game/frontend/tests/sceneSounds.test.ts",
+          "expected": "all tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HXHAC0SSMRN4Y64Y591B5A",
+      "kind": "evidence",
+      "title": "Evidence: single tune and step sounds unit results",
+      "body": "Collected from the Verify units.\n\n## Acceptance criteria\n- All three Verify units pass\n\n\n## Definition of done\n- Test results of V1, V2 and V3 attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test results for SG-1",
+      "description": "Collected from the Verify units.",
+      "acceptance_criteria": [
+        "All three Verify units pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results of V1, V2 and V3 attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HXHAC0FWEBADVZQ97J5GG1",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8HXHAC0FWEBADVZQ97J5GG1",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-211.md"
+      ],
+      "depends_on": [
+        "01M8HXHAC0FWEBADVZQ97J5GG1",
+        "01M8HXHAC08ZZ72R0HBD8GV4SA",
+        "01M8HXHAC0ZBJN4GDAQV67YS4P"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-211.md",
+      "artifact_id": "EVD-211"
+    }
+  ],
+  "created_at": "2026-11-28T20:28:51.588795+00:00",
+  "summary": "AI · 1 NEW · 10 UPDATE · 0 UNCHANGED · 10/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
