@@ -161,6 +161,13 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
       this.preloader?.dispose();
       this.preloader = null;
     });
+    // Destroy releases the store subscriptions too, so a destroyed scene reacts to no later store change.
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => {
+      this.unsubscribe?.();
+      this.unsubscribe = null;
+      this.unsubscribeTune?.();
+      this.unsubscribeTune = null;
+    });
     this.subscribeTune();
     if (useSessionStore.getState().started && useUiStore.getState().soundEnabled) this.startTune();
     phaserToReact.emit('sceneReady', { sceneId: 'boot' });
