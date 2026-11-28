@@ -24,7 +24,8 @@ export function arrivalActionRan(pending: PendingWalkTarget): boolean {
 }
 
 // A numeric walk has no object: its record carries null ids, so arrival runs no object action.
-interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void }
+// seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
+interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -71,6 +72,10 @@ export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number)
 export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   const record = pendingWalks.get(scene);
   if (!record) return;
+  if (isStale(scene, record)) {
+    pendingWalks.delete(scene);
+    return;
+  }
   const boy = scene.boy;
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
   if (pendingWalks.get(scene) !== record || Math.abs(record.targetX - boy.x) > ARRIVAL_PX) return;
@@ -86,6 +91,11 @@ export interface BoyWalkDeps {
   walkTo(toX: number, onArrive: () => void): void;
 }
 
+// A walk is stale once cancelBoyWalk has bumped the session after the walk started.
+function isStale(scene: BoyWalkScene, record: WalkRecord): boolean {
+  return record.seq !== scene.session.seq;
+}
+
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
   const pending = pendingWalkTarget.get(scene);
@@ -98,7 +108,7 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
 // Called by the scene's update when the boy reaches the pending object's x: completes that walk, if it is still pending.
 export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
   const record = pendingWalks.get(scene);
-  if (!record || record.objectId !== id) return;
+  if (!record || record.objectId !== id || isStale(scene, record)) return;
   completeWalk(scene, record);
 }
 
@@ -138,11 +148,11 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, actionId, targetX, onArrive };
+    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
     pendingWalks.set(scene, record);
     boy.walkTo(targetX, () => {
-      // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
-      if (pendingWalks.get(scene) !== record) return;
+      // Only the pending record this walk wrote may run: a later start, a clear or a cancel makes this arrival a no-op.
+      if (pendingWalks.get(scene) !== record || isStale(scene, record)) return;
       completeWalk(scene, record);
     });
   } finally {
