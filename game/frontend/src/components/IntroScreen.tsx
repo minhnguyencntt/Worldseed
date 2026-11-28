@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Dialog, DialogTitle } from './ui/dialog';
@@ -32,6 +33,22 @@ const BEGIN_VARIABLES = {
   '--intro-panel-bg': PANEL_BG,
 } as CSSProperties;
 
+/** Inline style for BEGIN; hover, pressed and focus change background, inset shadow and outline. */
+function beginStyle(hover: boolean, pressed: boolean, focused: boolean): CSSProperties {
+  return {
+    display: 'block',
+    margin: '0 auto',
+    minWidth: 160,
+    minHeight: 44,
+    background: pressed ? BEGIN_ACCENT_ACTIVE : hover ? BEGIN_ACCENT_HOVER : BEGIN_ACCENT,
+    color: BEGIN_LABEL,
+    border: `2px solid ${BEGIN_BORDER}`,
+    boxShadow: pressed ? `inset 0 3px 0 ${PANEL_BG}` : undefined,
+    outline: focused ? `3px solid ${BEGIN_BORDER}` : undefined,
+    outlineOffset: focused ? 3 : undefined,
+  };
+}
+
 function introTextOnSurface() {
   const pair = themePairs.find((entry) => entry.id === 'intro.text');
   if (!pair || pair.surface !== 'intro') {
@@ -53,6 +70,9 @@ function introTextOnSurface() {
 export function IntroScreen({ onBegin }: IntroScreenProps) {
   const intro = introTextOnSurface();
   const introMuted = surfaceColors.intro.textMuted;
+  const [hover, setHover] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const [focused, setFocused] = useState(false);
   return (
     <section
       className="intro-root"
@@ -141,7 +161,20 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                   <p>What should I do?</p>
                 </div>
               </DialogPrimitive.Description>
-              <button type="button" className="intro-begin" onClick={onBegin}>BEGIN</button>
+              <button
+                type="button"
+                className="intro-begin"
+                onClick={onBegin}
+                style={beginStyle(hover, pressed, focused)}
+                onMouseEnter={() => setHover(true)}
+                onMouseLeave={() => { setHover(false); setPressed(false); }}
+                onMouseDown={() => setPressed(true)}
+                onMouseUp={() => setPressed(false)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+              >
+                BEGIN
+              </button>
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
