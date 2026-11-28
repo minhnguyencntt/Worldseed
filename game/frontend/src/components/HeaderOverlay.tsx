@@ -12,6 +12,7 @@ import { formatCountdown } from '../lib/countdown';
 export interface HeaderOverlayProps {
   onSuggest?: () => void;
   suggestRef?: Ref<HTMLButtonElement>;
+  worldTitle?: string;
 }
 
 function Countdown({ endsAt }: { endsAt: string }) {
@@ -47,7 +48,8 @@ function headerPairStyle(id: string) {
   };
 }
 
-export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
+export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverlayProps) {
+  const title = worldTitle ?? world.title;
   const headerText = headerPairStyle('header.text');
   const suggestButton = headerPairStyle('header.textAccent');
   const soundEnabled = useUiStore((s) => s.soundEnabled);
@@ -73,7 +75,7 @@ export function HeaderOverlay({ onSuggest, suggestRef }: HeaderOverlayProps) {
       style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >
       <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
-      <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{world.title}</Frame>
+      <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{title}</Frame>
       {error ? (
         <>
           <span data-testid="round-pill" data-state="error" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
-import { portraitPath } from '../lib/storyPanelData';
+import { buildInventorySlots, portraitPath } from '../lib/storyPanelData';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
@@ -74,6 +74,8 @@ export function StoryPanel() {
   const node = getActiveNode(state, scene);
   const sceneTitle = scene.title;
   const activeDialogue = state.activeDialogue;
+  const history = state.history;
+  const inventorySlots = buildInventorySlots(state.inventory);
   const theme = storyPanelThemeStyles();
 
   const sheetStyle =
@@ -132,6 +134,36 @@ export function StoryPanel() {
           ) : null}
         </section>
       )}
+      <section role="region" aria-label="Event log" className="sf-frame-plaque flex flex-col gap-sf-2 p-sf-2">
+        {history.length > 0 ? (
+          <ul aria-label="Story history" className="flex flex-col gap-sf-1">
+            {history.map((line, index) => (
+              <li key={index} style={theme.narration}>{line}</li>
+            ))}
+          </ul>
+        ) : (
+          <p style={theme.secondary}>Nothing has happened yet</p>
+        )}
+      </section>
+      <section role="region" aria-label="Inventory" className="flex flex-col gap-sf-2">
+        <ul className="grid grid-cols-3 gap-sf-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
+          {inventorySlots.map((slot, index) => (
+            <li
+              key={index}
+              data-slot-index={index}
+              data-empty={slot.id === null ? 'true' : 'false'}
+              className="sf-frame-slot flex items-center gap-1 min-h-[32px] p-1"
+            >
+              {slot.id !== null && (
+                <>
+                  <img src={slot.icon} width={16} height={16} alt="" style={{ imageRendering: 'pixelated' }} />
+                  <span className="text-[12px]">{slot.name}</span>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
       </div>)}
     </div>
   );
