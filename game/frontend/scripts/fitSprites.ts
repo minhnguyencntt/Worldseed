@@ -102,6 +102,19 @@ export function cutSheet(sheet: RgbaImage, fw: number, fh: number): RgbaImage[] 
   return frames;
 }
 
+/** Horizontal mirror: pixel x moves to width-1-x; RGBA bytes preserved. */
+function mirrorFrame(img: RgbaImage): RgbaImage {
+  const out = new Uint8Array(img.data.length);
+  for (let y = 0; y < img.height; y++) {
+    for (let x = 0; x < img.width; x++) {
+      const s = (y * img.width + x) * 4;
+      const d = (y * img.width + (img.width - 1 - x)) * 4;
+      out.set(img.data.subarray(s, s + 4), d);
+    }
+  }
+  return { ...img, data: out };
+}
+
 /** Repacks 13 boy frames (32x48) into one transparent 416x48 sheet, frame i at x = i * 32. */
 export function buildBoySheet(frames: RgbaImage[]): {
   sheet: RgbaImage;
@@ -119,6 +132,9 @@ export function buildBoySheet(frames: RgbaImage[]): {
       );
     }
   }
+
+  // walk-left (6-9) = horizontal mirror of walk-right (2-5)
+  for (let i = 0; i < 4; i++) frames[6 + i] = mirrorFrame(frames[2 + i]);
 
   const width = BOY_CELL_COUNT * BOY_FRAME_WIDTH;
   const data = new Uint8Array(width * BOY_FRAME_HEIGHT * 4);
