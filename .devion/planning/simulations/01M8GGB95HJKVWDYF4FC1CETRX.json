@@ -1,0 +1,430 @@
+{
+  "intent_id": "01M8GGB95HJKVWDYF4FC1CETRX",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GGCW050EJFWV5QMQBJM1JZ",
+      "kind": "intent",
+      "title": "SG-2.1 · Add a top-left shading helper to draw.ts",
+      "body": "Context: the room art needs one light direction from the window, top left. Today draw.ts has shadeRect but no shared light direction. Expected result: ROOM_LIGHT and shadeLit exist in draw.ts, and the room sources shade through them.\n\n## Acceptance criteria\n- draw.ts exports ROOM_LIGHT, a top-left light direction, and shadeLit(grid, rect), which lightens the top row and left column of the rect by one rampIndex step and darkens the bottom row and right column by one step\n- shadeLit leaves every pixel outside the rect unchanged\n- roomBackground.ts and roomFurniture.ts shade through shadeLit and ROOM_LIGHT, not their own direction\n- Existing tests that assert the old room shading are updated to the new behaviour\n\n\n## Technical constraints\n- Keep the 480x270 game resolution, the room layout, object ids, positions and click areas; sizes stay as in ROOM_ART_SIZES\n- The room uses one palette and one light direction (top left); all colours come from PALETTE\n- The art pipeline produces all images; `npm run art:generate` gives identical files when run twice\n- Change nothing in game/src game rules or in the backend\n- Known pre-existing failures that Act and Verify ignore: tracked tool output (tmp logs, vite results) and any failing test unrelated to draw.ts or the room sources\n\n\n## Definition of done\n- Both requirements are delivered by their Act units and proven by their Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "draw.ts exports ROOM_LIGHT and shadeLit, and the room art uses them for its one light direction",
+      "description": "Context: the room art needs one light direction from the window, top left. Today draw.ts has shadeRect but no shared light direction. Expected result: ROOM_LIGHT and shadeLit exist in draw.ts, and the room sources shade through them.",
+      "acceptance_criteria": [
+        "draw.ts exports ROOM_LIGHT, a top-left light direction, and shadeLit(grid, rect), which lightens the top row and left column of the rect by one rampIndex step and darkens the bottom row and right column by one step",
+        "shadeLit leaves every pixel outside the rect unchanged",
+        "roomBackground.ts and roomFurniture.ts shade through shadeLit and ROOM_LIGHT, not their own direction",
+        "Existing tests that assert the old room shading are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the 480x270 game resolution, the room layout, object ids, positions and click areas; sizes stay as in ROOM_ART_SIZES",
+        "The room uses one palette and one light direction (top left); all colours come from PALETTE",
+        "The art pipeline produces all images; `npm run art:generate` gives identical files when run twice",
+        "Change nothing in game/src game rules or in the backend",
+        "Known pre-existing failures that Act and Verify ignore: tracked tool output (tmp logs, vite results) and any failing test unrelated to draw.ts or the room sources"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements are delivered by their Act units and proven by their Verify units"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BVP58MJXF08E4QACK8WP2Y",
+      "links": [
+        "trace:01M8BVP58MJXF08E4QACK8WP2Y",
+        "artifact:.ai-dlc/intent/INT-167.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-167.md",
+      "artifact_id": "INT-167"
+    },
+    {
+      "id": "01M8GGCW0575ZBFT5TWNJK0RTK",
+      "kind": "requirement",
+      "title": "Requirement: draw.ts exports ROOM_LIGHT and shadeLit",
+      "body": "Artists of room sprites need one call that shades a rect from the top left. shadeLit must change only pixels on the rect edges and none outside it.\n\n## Acceptance criteria\n- ROOM_LIGHT is exported from draw.ts and names the top-left direction\n- shadeLit lightens top and left edge pixels and darkens bottom and right edge pixels by one rampIndex step\n- shadeLit leaves pixels outside the rect and transparent pixels unchanged\n\n\n## Definition of done\n- draw.ts exports ROOM_LIGHT and shadeLit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A shared top-left edge shading helper exists in draw.ts",
+      "description": "Artists of room sprites need one call that shades a rect from the top left. shadeLit must change only pixels on the rect edges and none outside it.",
+      "acceptance_criteria": [
+        "ROOM_LIGHT is exported from draw.ts and names the top-left direction",
+        "shadeLit lightens top and left edge pixels and darkens bottom and right edge pixels by one rampIndex step",
+        "shadeLit leaves pixels outside the rect and transparent pixels unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "draw.ts exports ROOM_LIGHT and shadeLit"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GGCW050EJFWV5QMQBJM1JZ",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8GGCW050EJFWV5QMQBJM1JZ",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-277.md"
+      ],
+      "depends_on": [
+        "01M8GGCW050EJFWV5QMQBJM1JZ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-277.md",
+      "artifact_id": "REQ-277"
+    },
+    {
+      "id": "01M8GGCW0503FCBK89SVFBXFJN",
+      "kind": "requirement",
+      "title": "Requirement: room sources use ROOM_LIGHT and shadeLit",
+      "body": "The other room tasks must not keep their own light direction. Their edge shading goes through shadeLit, so every room sprite is lit from the top left.\n\n## Acceptance criteria\n- Room background and furniture grids get their edge shading from shadeLit, so a lit-edge pixel is lighter than the opposite bottom or right edge pixel of the same material\n- Sprite sizes stay as in ROOM_ART_SIZES\n\n\n## Definition of done\n- No room source shades with a direction of its own\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Room background and furniture shade with the shared direction",
+      "description": "The other room tasks must not keep their own light direction. Their edge shading goes through shadeLit, so every room sprite is lit from the top left.",
+      "acceptance_criteria": [
+        "Room background and furniture grids get their edge shading from shadeLit, so a lit-edge pixel is lighter than the opposite bottom or right edge pixel of the same material",
+        "Sprite sizes stay as in ROOM_ART_SIZES"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "No room source shades with a direction of its own"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GGCW050EJFWV5QMQBJM1JZ",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8GGCW050EJFWV5QMQBJM1JZ",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-278.md"
+      ],
+      "depends_on": [
+        "01M8GGCW050EJFWV5QMQBJM1JZ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-278.md",
+      "artifact_id": "REQ-278"
+    },
+    {
+      "id": "01M8GGCW05R89A9Z4792TA999Q",
+      "kind": "unit",
+      "title": "Act: add ROOM_LIGHT and shadeLit to draw.ts",
+      "body": "Delivers R1: draw.ts has shadeRect and rampIndex but no ROOM_LIGHT or shadeLit, so no caller can shade a rect from the top left.\n\n## Acceptance criteria\n- ROOM_LIGHT and shadeLit are exported from draw.ts\n- shadeLit changes only pixels inside the rect: top row and left column one step lighter, bottom row and right column one step darker, each pixel changed at most once (darken wins)\n\n\n## Technical constraints\n- Code path: `game/frontend/src/art/draw.ts`\n\n\n## Definition of done\n- shadeLit implemented with rampIndex and exported\n- Existing tests that assert the old behaviour are updated\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Implement the top-left edge shading helper",
+      "description": "Delivers R1: draw.ts has shadeRect and rampIndex but no ROOM_LIGHT or shadeLit, so no caller can shade a rect from the top left.",
+      "acceptance_criteria": [
+        "ROOM_LIGHT and shadeLit are exported from draw.ts",
+        "shadeLit changes only pixels inside the rect: top row and left column one step lighter, bottom row and right column one step darker, each pixel changed at most once (darken wins)"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/art/draw.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "shadeLit implemented with rampIndex and exported",
+        "Existing tests that assert the old behaviour are updated"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8GGCW0575ZBFT5TWNJK0RTK",
+      "links": [
+        "parent:01M8GGCW0575ZBFT5TWNJK0RTK",
+        "artifact:.ai-dlc/units/UNIT-569.md"
+      ],
+      "depends_on": [
+        "01M8GGCW0575ZBFT5TWNJK0RTK"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-569.md",
+      "artifact_id": "UNIT-569",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/draw.ts",
+          "symbol": "new: ROOM_LIGHT",
+          "lines": "new",
+          "action": "Add an exported constant for the light direction, pointing from the top left, placed after the imports and before shadeRect.",
+          "code": "export const ROOM_LIGHT = { dx: -1, dy: -1 } as const;",
+          "expected": "draw.ts exports ROOM_LIGHT with dx -1 and dy -1."
+        },
+        {
+          "file": "game/frontend/src/art/draw.ts",
+          "symbol": "new: shadeLit",
+          "lines": "new",
+          "action": "Add exported shadeLit(grid: Grid, x: number, y: number, w: number, h: number). Read rampIndex and shadeRect first and follow their index and step convention. For each pixel on the rect edge that lies inside the grid and is not TRANSPARENT_INDEX: if it is on the bottom row (y+h-1) or right column (x+w-1) replace it with rampIndex(value, +1 darker); otherwise if it is on the top row (y) or left column (x) replace it with rampIndex(value, -1 lighter). The sign of each step follows the direction of ROOM_LIGHT (dx and dy negative means the left and top edges face the light). Touch no pixel outside the rect.",
+          "expected": "Calling shadeLit on a rect makes its top and left edge pixels one step lighter, its bottom and right edge pixels one step darker, and leaves interior and outside pixels unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8GGCW05J8GGBQ7J26R03TED",
+      "kind": "unit",
+      "title": "Act: route room shading through shadeLit",
+      "body": "Delivers R2: the room background and furniture sources shade with their own direction. After this change their edge shading goes through shadeLit from draw.ts, so the light comes from the top left everywhere.\n\n## Acceptance criteria\n- roomFurniture.ts and roomBackground.ts call shadeLit for edge shading instead of a direction of their own\n- Output sizes stay as in ROOM_ART_SIZES and colours stay in PALETTE\n\n\n## Technical constraints\n- Code path: `game/frontend/src/art/roomFurniture.ts`\n- Code path: `game/frontend/src/art/roomBackground.ts`\n\n\n## Definition of done\n- No room source keeps its own light direction\n- Existing tests that assert the old room shading are updated\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Room sources use ROOM_LIGHT and shadeLit",
+      "description": "Delivers R2: the room background and furniture sources shade with their own direction. After this change their edge shading goes through shadeLit from draw.ts, so the light comes from the top left everywhere.",
+      "acceptance_criteria": [
+        "roomFurniture.ts and roomBackground.ts call shadeLit for edge shading instead of a direction of their own",
+        "Output sizes stay as in ROOM_ART_SIZES and colours stay in PALETTE"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/art/roomFurniture.ts`",
+        "Code path: `game/frontend/src/art/roomBackground.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "No room source keeps its own light direction",
+        "Existing tests that assert the old room shading are updated"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GGCW0503FCBK89SVFBXFJN",
+      "matched_feature_id": "01M8GA68BVKPTR1KNV5FQYW8X5",
+      "links": [
+        "parent:01M8GGCW0503FCBK89SVFBXFJN",
+        "trace:01M8GA68BVKPTR1KNV5FQYW8X5",
+        "artifact:.ai-dlc/units/UNIT-570.md"
+      ],
+      "depends_on": [
+        "01M8GGCW0503FCBK89SVFBXFJN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-570.md",
+      "artifact_id": "UNIT-570",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/roomFurniture.ts",
+          "symbol": "FURNITURE_SOURCES",
+          "lines": "new",
+          "action": "Read how each furniture grid applies edge shading (shadeRect calls or a hand-made light or dark direction). Replace each such call with shadeLit(grid, x, y, w, h) on the same rect and import shadeLit from ./draw. Remove any local direction constant or flag this leaves unused.",
+          "expected": "Every furniture sprite has lighter left and top edge pixels and darker right and bottom edge pixels of the same material, with unchanged size."
+        },
+        {
+          "file": "game/frontend/src/art/roomBackground.ts",
+          "symbol": "BACKGROUND_SOURCES",
+          "lines": "new",
+          "action": "Do the same in the background source: replace direction-specific shading of the wall, wainscot, floor and rug rects with shadeLit on the same rects, importing it from ./draw, and remove unused local direction values.",
+          "expected": "The room background shades from the top left through shadeLit and keeps its ROOM_ART_SIZES size."
+        }
+      ]
+    },
+    {
+      "id": "01M8GGCW05AWMBDYKC4CT1DVBX",
+      "kind": "unit",
+      "title": "Verify: shadeLit shades edges and leaves the outside alone",
+      "body": "Proves A1 and the R1 criteria with pure grid tests, no I/O.\n\n## Acceptance criteria\n- Test asserts top and left edge pixels become the rampIndex step lighter and bottom and right edge pixels the step darker, reading the step from rampIndex\n- Test asserts pixels outside the rect, interior pixels and transparent pixels are unchanged\n- Test asserts ROOM_LIGHT points to the top left (dx and dy negative)\n\n\n## Definition of done\n- The draw unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for ROOM_LIGHT and shadeLit",
+      "description": "Proves A1 and the R1 criteria with pure grid tests, no I/O.",
+      "acceptance_criteria": [
+        "Test asserts top and left edge pixels become the rampIndex step lighter and bottom and right edge pixels the step darker, reading the step from rampIndex",
+        "Test asserts pixels outside the rect, interior pixels and transparent pixels are unchanged",
+        "Test asserts ROOM_LIGHT points to the top left (dx and dy negative)"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The draw unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GGCW05R89A9Z4792TA999Q",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GGCW05R89A9Z4792TA999Q",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-571.md"
+      ],
+      "depends_on": [
+        "01M8GGCW05R89A9Z4792TA999Q"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-571.md",
+      "artifact_id": "UNIT-571",
+      "steps": [
+        {
+          "file": "game/frontend/tests/draw.test.ts",
+          "symbol": "new: shadeLit lightens top-left and darkens bottom-right edges",
+          "lines": "new",
+          "action": "In the existing draw test file (create it only if none exists), add a test: createGrid, fillRect a 6x6 rect at (2,2) with a mid-ramp palette index, call shadeLit on it, then assert grid[2][3] and grid[3][2] equal rampIndex of the base one step lighter, grid[7][5] and grid[5][7] equal one step darker, and grid[4][4] equals the base.",
+          "command": "cd game/frontend && npx vitest run tests/draw.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/draw.test.ts",
+          "symbol": "new: shadeLit leaves pixels outside the rect unchanged",
+          "lines": "new",
+          "action": "Add a test: snapshot a copy of a filled grid, call shadeLit on an inner rect, and assert every pixel outside the rect equals the snapshot. Add an assertion that ROOM_LIGHT.dx < 0 and ROOM_LIGHT.dy < 0.",
+          "command": "cd game/frontend && npx vitest run tests/draw.test.ts",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8GGCW05ZCDP87HPKQR31V26",
+      "kind": "unit",
+      "title": "Verify: room sources are lit from the top left",
+      "body": "Proves A2 and the R2 criteria on the generated source grids, with no I/O.\n\n## Acceptance criteria\n- Test asserts each furniture grid keeps the width and height of its ROOM_ART_SIZES entry\n- Test asserts the left or top edge pixels of a furniture grid are lighter than its right or bottom edge pixels, using rampIndex order from PALETTE\n- Existing tests that assert the old room shading are updated\n\n\n## Definition of done\n- The room unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests that room sprites keep size and light direction",
+      "description": "Proves A2 and the R2 criteria on the generated source grids, with no I/O.",
+      "acceptance_criteria": [
+        "Test asserts each furniture grid keeps the width and height of its ROOM_ART_SIZES entry",
+        "Test asserts the left or top edge pixels of a furniture grid are lighter than its right or bottom edge pixels, using rampIndex order from PALETTE",
+        "Existing tests that assert the old room shading are updated"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The room unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GGCW05J8GGBQ7J26R03TED",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GGCW05J8GGBQ7J26R03TED",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-572.md"
+      ],
+      "depends_on": [
+        "01M8GGCW05J8GGBQ7J26R03TED"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-572.md",
+      "artifact_id": "UNIT-572",
+      "steps": [
+        {
+          "file": "game/frontend/tests/roomFurniture.test.ts",
+          "symbol": "new: furniture sources are lit from the top left",
+          "lines": "new",
+          "action": "In the existing room furniture test file (create it only if none exists), add a test over FURNITURE_SOURCES: for the bed, bookshelf and desk grids, assert dimensions equal ROOM_ART_SIZES for the id, and assert that the palette ramp position of the left-edge mid-row opaque pixel is lighter than that of the right-edge mid-row opaque pixel. Update any existing assertion tied to the old shading to the new values.",
+          "command": "cd game/frontend && npx vitest run tests/roomFurniture.test.ts",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/roomBackground.test.ts",
+          "symbol": "new: background keeps size and distinct rows",
+          "lines": "new",
+          "action": "In the existing room background test file (create it only if none exists), assert the BACKGROUND_SOURCES room grid keeps its ROOM_ART_SIZES size, and update any existing assertion tied to the old shading to the new values.",
+          "command": "cd game/frontend && npx vitest run tests/roomBackground.test.ts",
+          "expected": "The test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8GGCW05VGMHATE9361EA4W0",
+      "kind": "evidence",
+      "title": "Evidence: SG-2.1 unit test results",
+      "body": "Devion collects the results of the draw and room unit tests as evidence for the intent.\n\n## Acceptance criteria\n- Results of V1 and V2 are recorded as passing\n\n\n## Definition of done\n- Evidence links the V1 and V2 test results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify unit test results for SG-2.1",
+      "description": "Devion collects the results of the draw and room unit tests as evidence for the intent.",
+      "acceptance_criteria": [
+        "Results of V1 and V2 are recorded as passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence links the V1 and V2 test results"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GGCW05AWMBDYKC4CT1DVBX",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GGCW05AWMBDYKC4CT1DVBX",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-173.md"
+      ],
+      "depends_on": [
+        "01M8GGCW05AWMBDYKC4CT1DVBX",
+        "01M8GGCW05ZCDP87HPKQR31V26"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-173.md",
+      "artifact_id": "EVD-173"
+    }
+  ],
+  "created_at": "2026-11-28T07:19:59.903258+00:00",
+  "summary": "AI · 1 NEW · 7 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
