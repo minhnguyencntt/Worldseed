@@ -1,0 +1,265 @@
+{
+  "intent_id": "01M8HHYJKGRJ9KS05WE27RE4M0",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8HHZV2DA4P2WSCEEQH83HXM",
+      "kind": "intent",
+      "title": "SG-6 · Source type-checks: ImportMeta.env resolves in the API client",
+      "body": "The final build and type check reports one new error: game/frontend/src/api/client.ts reads import.meta.env but the project has no Vite client types in scope. The goal is complete only when the frontend type-checks and builds.\n\n## Acceptance criteria\n- Given the frontend project, when the TypeScript check runs, then no TS2339 error about 'env' on 'ImportMeta' is reported for game/frontend/src/api/client.ts\n- Given client.ts reads import.meta.env, when it is compiled, then the types come from Vite's ImportMetaEnv, and the client's runtime behaviour is unchanged\n\n\n## Technical constraints\n- Browser localStorage only: no backend changes and no server calls for saving\n- Keep the existing game rules in game/src unchanged\n- Keep the click-to-walk flow, the layout and the art unchanged\n- Keep the existing save format (localStorage['worldseed:game-state:v1'], envelope {version:1,state}) readable\n\n\n## Definition of done\n- Type check reports no error for ImportMeta.env\n- Existing behaviour of the API client is unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Fix TS2339 'env' does not exist on type 'ImportMeta' in the frontend API client so the build and type check pass.",
+      "description": "The final build and type check reports one new error: game/frontend/src/api/client.ts reads import.meta.env but the project has no Vite client types in scope. The goal is complete only when the frontend type-checks and builds.",
+      "acceptance_criteria": [
+        "Given the frontend project, when the TypeScript check runs, then no TS2339 error about 'env' on 'ImportMeta' is reported for game/frontend/src/api/client.ts",
+        "Given client.ts reads import.meta.env, when it is compiled, then the types come from Vite's ImportMetaEnv, and the client's runtime behaviour is unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Browser localStorage only: no backend changes and no server calls for saving",
+        "Keep the existing game rules in game/src unchanged",
+        "Keep the click-to-walk flow, the layout and the art unchanged",
+        "Keep the existing save format (localStorage['worldseed:game-state:v1'], envelope {version:1,state}) readable"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Type check reports no error for ImportMeta.env",
+        "Existing behaviour of the API client is unchanged"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8GSNNRXMKKATMB9AWF7MGX8",
+      "links": [
+        "trace:01M8GSNNRXMKKATMB9AWF7MGX8",
+        "artifact:.ai-dlc/intent/INT-193.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-193.md",
+      "artifact_id": "INT-193"
+    },
+    {
+      "id": "01M8HHZV2D2M8CZ659K7KG3GTY",
+      "kind": "requirement",
+      "title": "Requirement: Vite client types are in scope for the frontend project",
+      "body": "Vite's ImportMeta.env typing is only available when the Vite client types are referenced by an ambient declaration inside the tsconfig include. Adding one declaration file under the API folder gives client.ts the type without touching its code.\n\n## Acceptance criteria\n- Given a declaration file under game/frontend/src/api referencing vite/client, when tsc runs on the frontend project, then import.meta.env is typed and client.ts compiles without TS2339\n\n\n## Definition of done\n- Declaration file exists inside the tsconfig include\n- Type check is clean for client.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Make import.meta.env typed across game/frontend/src so client.ts compiles.",
+      "description": "Vite's ImportMeta.env typing is only available when the Vite client types are referenced by an ambient declaration inside the tsconfig include. Adding one declaration file under the API folder gives client.ts the type without touching its code.",
+      "acceptance_criteria": [
+        "Given a declaration file under game/frontend/src/api referencing vite/client, when tsc runs on the frontend project, then import.meta.env is typed and client.ts compiles without TS2339"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Declaration file exists inside the tsconfig include",
+        "Type check is clean for client.ts"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HHZV2DA4P2WSCEEQH83HXM",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8HHZV2DA4P2WSCEEQH83HXM",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-336.md"
+      ],
+      "depends_on": [
+        "01M8HHZV2DA4P2WSCEEQH83HXM"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-336.md",
+      "artifact_id": "REQ-336"
+    },
+    {
+      "id": "01M8HHZV2DSQCKW2F8TKVNETMA",
+      "kind": "unit",
+      "title": "Act: Add Vite client ambient types for import.meta.env",
+      "body": "Delivers the criterion that client.ts compiles with typed import.meta.env. Today no file in the tsconfig include declares the global ImportMeta.env property, so tsc reports TS2339 on import.meta.env in client.ts. This ticket adds a real ambient interface declaration (not a comment or directive) that gives ImportMeta an `env` property of type ImportMetaEnv. The Act agent first checks that the tsconfig include covers src/api and that no other vite-env.d.ts or ImportMeta declaration exists, then adds the file.\n\n## Acceptance criteria\n- game/frontend/src/api/env.d.ts declares global ImportMetaEnv and ImportMeta.env, so import.meta.env resolves to ImportMetaEnv in client.ts\n- client.ts runtime code is unchanged\n\n\n## Technical constraints\n- No backend changes; game/src rules unchanged\n- File must stay a script (no import/export) so the interfaces merge into the global scope\n- New file: `game/frontend/src/api/env.d.ts`\n\n\n## Definition of done\n- env.d.ts exists in game/frontend/src/api\n- tsc reports no TS2339 for client.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Declare ImportMeta.env and ImportMetaEnv ambiently so client.ts compiles.",
+      "description": "Delivers the criterion that client.ts compiles with typed import.meta.env. Today no file in the tsconfig include declares the global ImportMeta.env property, so tsc reports TS2339 on import.meta.env in client.ts. This ticket adds a real ambient interface declaration (not a comment or directive) that gives ImportMeta an `env` property of type ImportMetaEnv. The Act agent first checks that the tsconfig include covers src/api and that no other vite-env.d.ts or ImportMeta declaration exists, then adds the file.",
+      "acceptance_criteria": [
+        "game/frontend/src/api/env.d.ts declares global ImportMetaEnv and ImportMeta.env, so import.meta.env resolves to ImportMetaEnv in client.ts",
+        "client.ts runtime code is unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "No backend changes; game/src rules unchanged",
+        "File must stay a script (no import/export) so the interfaces merge into the global scope",
+        "New file: `game/frontend/src/api/env.d.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "env.d.ts exists in game/frontend/src/api",
+        "tsc reports no TS2339 for client.ts"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HHZV2D2M8CZ659K7KG3GTY",
+      "matched_feature_id": "01M8BPEDSRE7H8D1H78AE3C9PN",
+      "links": [
+        "parent:01M8HHZV2D2M8CZ659K7KG3GTY",
+        "trace:01M8BPEDSRE7H8D1H78AE3C9PN",
+        "artifact:.ai-dlc/units/UNIT-689.md"
+      ],
+      "depends_on": [
+        "01M8HHZV2D2M8CZ659K7KG3GTY"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-689.md",
+      "artifact_id": "UNIT-689",
+      "steps": [
+        {
+          "file": "game/frontend/src/api/env.d.ts",
+          "symbol": "new: ImportMetaEnv and ImportMeta global interfaces",
+          "lines": "new",
+          "action": "Create the declaration file with two global interfaces and no import or export statements: ImportMetaEnv (index signature plus BASE_URL, MODE, DEV, PROD) and ImportMeta with a readonly env property of type ImportMetaEnv. Before creating it, check that game/frontend/tsconfig.json include covers src/api and that no existing vite-env.d.ts or other file already declares ImportMeta.env (if one exists, extend it instead of duplicating).",
+          "code": "interface ImportMetaEnv {\n  readonly [key: string]: string | boolean | undefined;\n  readonly BASE_URL: string;\n  readonly MODE: string;\n  readonly DEV: boolean;\n  readonly PROD: boolean;\n}\n\ninterface ImportMeta {\n  readonly env: ImportMetaEnv;\n}",
+          "expected": "import.meta.env in game/frontend/src/api/client.ts has type ImportMetaEnv and tsc no longer reports TS2339 'Property env does not exist on type ImportMeta'"
+        }
+      ]
+    },
+    {
+      "id": "01M8HHZV2DDSBGKNX3QVEBESEV",
+      "kind": "unit",
+      "title": "Verify: import.meta.env is typed in the frontend project",
+      "body": "Covers the criteria that the type check is clean and env is typed with Vite's ImportMetaEnv. No server, browser or network is used.\n\n## Acceptance criteria\n- The test asserts import.meta.env has the Vite-provided MODE and DEV properties and passes\n- tsc --noEmit on the frontend reports no error\n\n\n## Definition of done\n- apiEnv.test.ts passes\n- tsc reports no ImportMeta.env error\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test with type assertion plus tsc proves ImportMeta.env resolves.",
+      "description": "Covers the criteria that the type check is clean and env is typed with Vite's ImportMetaEnv. No server, browser or network is used.",
+      "acceptance_criteria": [
+        "The test asserts import.meta.env has the Vite-provided MODE and DEV properties and passes",
+        "tsc --noEmit on the frontend reports no error"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "apiEnv.test.ts passes",
+        "tsc reports no ImportMeta.env error"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HHZV2DSQCKW2F8TKVNETMA",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HHZV2DSQCKW2F8TKVNETMA",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-690.md"
+      ],
+      "depends_on": [
+        "01M8HHZV2DSQCKW2F8TKVNETMA"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-690.md",
+      "artifact_id": "UNIT-690",
+      "steps": [
+        {
+          "file": "game/frontend/tests/apiEnv.test.ts",
+          "symbol": "new: describe('import.meta.env typing')",
+          "lines": "new",
+          "action": "Create a vitest file (no existing test file covers api/env.d.ts) importing { describe, it, expect, expectTypeOf } from 'vitest'. Add test 'types import.meta.env' that calls expectTypeOf(import.meta.env.MODE).toBeString() and expectTypeOf(import.meta.env.DEV).toBeBoolean(), and expects typeof import.meta.env.MODE toBe 'string'.",
+          "code": "it('types import.meta.env', () => { expectTypeOf(import.meta.env.MODE).toBeString(); expectTypeOf(import.meta.env.DEV).toBeBoolean(); expect(typeof import.meta.env.MODE).toBe('string'); });",
+          "command": "cd game/frontend && npx vitest run tests/apiEnv.test.ts",
+          "expected": "The test passes"
+        },
+        {
+          "file": "game/frontend/src/api/client.ts",
+          "symbol": "module type check",
+          "lines": "new",
+          "action": "Run the TypeScript project check and confirm no TS2339 about ImportMeta.env is reported for client.ts or the new test file.",
+          "command": "cd game/frontend && npx tsc --noEmit",
+          "expected": "No error mentioning 'env' on type 'ImportMeta'"
+        }
+      ]
+    },
+    {
+      "id": "01M8HHZV2DNR7FZ1GV31MP6R4M",
+      "kind": "evidence",
+      "title": "Evidence: ImportMeta.env type error resolved",
+      "body": "Devion collects the results of the Verify unit showing the type check is clean.\n\n## Acceptance criteria\n- Verify unit results show apiEnv.test.ts passing and tsc with no ImportMeta.env error\n\n\n## Definition of done\n- Evidence recorded from VER-1 results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the unit test and type check.",
+      "description": "Devion collects the results of the Verify unit showing the type check is clean.",
+      "acceptance_criteria": [
+        "Verify unit results show apiEnv.test.ts passing and tsc with no ImportMeta.env error"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence recorded from VER-1 results"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HHZV2DDSBGKNX3QVEBESEV",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8HHZV2DDSBGKNX3QVEBESEV",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-199.md"
+      ],
+      "depends_on": [
+        "01M8HHZV2DDSBGKNX3QVEBESEV"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-199.md",
+      "artifact_id": "EVD-199"
+    }
+  ],
+  "created_at": "2026-11-28T17:07:04.548242+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 3/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
