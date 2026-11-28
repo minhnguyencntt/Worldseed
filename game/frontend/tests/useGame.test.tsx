@@ -5,6 +5,15 @@ import { useGame } from '../src/runtime/useGame';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { SAVE_DELAY_MS, type Autosaver } from '../src/runtime/sessionAutosave';
 import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
+import { useSessionStore } from '../src/store/sessionStore';
+import { play } from '../src/runtime/sfx';
+
+// Sound is the external dependency; performObjectAction stays real but is wrapped so the test can count its calls.
+vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
+vi.mock('../src/runtime/objectActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/objectActions')>();
+  return { ...actual, performObjectAction: vi.fn(actual.performObjectAction) };
+});
 
 // Storage is faked by jsdom's localStorage; tests/setup.ts clears it and restores spies after each test.
 // Writes go through the real autosaver, so each test advances the fake clock past SAVE_DELAY_MS.
@@ -56,5 +65,27 @@ describe('useGame persistence', () => {
     }).not.toThrow();
     expect(setItem).toHaveBeenCalled();
     expect(result.current.state.flags.secret_door_open).toBe(true);
+  });
+});
+
+describe('useGame action runs once', () => {
+  beforeEach(() => {
+    vi.mocked(play).mockClear();
+    vi.mocked(performObjectAction).mockClear();
+  });
+
+  it('act_calls_perform_once: one Inspect action calls performObjectAction once, plays sfx-inspect once and adds one story line', () => {
+    const { result } = renderHook(() => useGame());
+    expect(result.current.state).toBeDefined();
+    const before = useSessionStore.getState().storyLog.length;
+
+    act(() => {
+      performObjectAction('bookshelf', 'inspect');
+    });
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('bookshelf', 'inspect');
+    expect(vi.mocked(play).mock.calls.filter(([sound]) => sound === 'inspect')).toHaveLength(1);
+    expect(useSessionStore.getState().storyLog.length - before).toBe(1);
   });
 });

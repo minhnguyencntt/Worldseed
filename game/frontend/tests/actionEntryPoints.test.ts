@@ -181,4 +181,24 @@ describe('action entry points', () => {
       expect(scene.x).toBe(walkTargetX(spec));
     });
   });
+
+  describe('click path runs each action once', () => {
+    it('click_runs_action_once: each Inspect, Push, Search and Leave click plays its own sound once and adds one story line', async () => {
+      const clicks: Array<{ objectId: string; actionId: string; sound: SoundId; addKey?: boolean }> = [
+        { objectId: 'bookshelf', actionId: 'inspect', sound: 'inspect' },
+        { objectId: 'bookshelf', actionId: 'push', sound: 'push' },
+        { objectId: 'bed', actionId: 'search', sound: 'search' },
+        { objectId: 'door', actionId: 'leave', sound: 'leave', addKey: true },
+      ];
+      for (const click of clicks) {
+        if (click.addKey) addItem('old-key');
+        const before = storyLineCount();
+        await runFromOverlay(click.objectId, click.actionId);
+        expect(playedCount(click.sound), `${click.actionId} sound plays once`).toBe(1);
+        expect(storyLineCount() - before, `${click.actionId} adds one story line`).toBe(1);
+        cleanup();
+        vi.mocked(play).mockClear();
+      }
+    });
+  });
 });
