@@ -241,9 +241,9 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     startTuneOnce(manager);
   }
 
-  // Mute pauses the stored tune handle only while it plays; unmute resumes that same handle through startTuneOnce.
+  // Mute pauses the existing TUNE_KEY instance only while it plays; unmute resumes that same instance through startTuneOnce.
   private stopTune(): void {
-    const tune = this.sound?.get(TUNE_KEY);
+    const tune = this.sound?.getAll(TUNE_KEY)[0];
     if (tune?.isPlaying) tune.pause();
   }
 
