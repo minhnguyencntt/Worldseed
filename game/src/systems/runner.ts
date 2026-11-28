@@ -18,8 +18,8 @@ export function runStep(content: RunnerContent, state: GameState, input: RunnerI
     if (!obj) {
       return { state, events: [] };
     }
-    const action = obj.actions.find((a) => a.id === input.actionId);
-    if (!action || !evaluateAll(state, action.conditions)) {
+    const action = obj.actions.find((a) => a.id === input.actionId && evaluateAll(state, a.conditions));
+    if (!action) {
       return { state, events: [] };
     }
     return { state: applyEvents(state, action.events), events: action.events };

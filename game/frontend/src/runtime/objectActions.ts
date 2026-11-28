@@ -22,8 +22,8 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
   let events: GameEvent[] = [];
   const before = useGameStore.getState().state;
   // The action ran only when it exists and its conditions pass (the same checks runStep makes); blocked or unknown actions play no sound.
-  const act = scene.objects.find((o) => o.id === objectId)?.actions.find((a) => a.id === actionId);
-  const ran = before !== null && act !== undefined && evaluateAll(before, act.conditions);
+  const act = before === null ? undefined : scene.objects.find((o) => o.id === objectId)?.actions.find((a) => a.id === actionId && evaluateAll(before, a.conditions));
+  const ran = act !== undefined;
   useGameStore.getState().setState((prev) => {
     const r = runStep({ scene }, prev, { type: 'action', objectId, actionId });
     events = r.events;
