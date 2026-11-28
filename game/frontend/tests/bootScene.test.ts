@@ -436,6 +436,58 @@ describe('bootScene boy restore and position reporting', () => {
     expect(notifySession).toHaveBeenCalled();
   });
 
+  it('restores the boy at the x where he stopped, facing left', async () => {
+    // Scenario: Given a BootScene that walks the boy left to x 37.5 through the real startBoyWalk and advanceBoyWalk,
+    // When the walk ends and the autosave is flushed, and a fresh BootScene restores from the saved snapshot,
+    // Then the stored x and the restored boy.x both equal the walked x, and the boy faces left.
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.useFakeTimers();
+    const fakeTarget = { addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    const fakeDoc = { addEventListener: vi.fn(), removeEventListener: vi.fn(), visibilityState: 'visible' as const };
+    const autosaver = createAutosaver({
+      collect: () => ({ boy: useSessionStore.getState().boy }) as unknown as SessionSnapshot,
+      target: fakeTarget,
+      doc: fakeDoc,
+    });
+    setActiveAutosaver(autosaver);
+    try {
+      const walking = new BootScene();
+      walking.create();
+      const startX = walking.boy.x;
+      // The character layer is a double with no walk: only the clip play is observed, the position comes from advanceBoyWalk.
+      (walking as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle: vi.fn() };
+      vi.mocked(startBoyWalk).mockImplementationOnce(actual.startBoyWalk);
+
+      walking.walkTo(37.5);
+      // Each frame is 100 ms, so 60 px/s moves the boy 6 px per frame until advanceBoyWalk reaches the target.
+      for (let frame = 0; frame < 1000 && walking.boy.x !== 37.5; frame++) walking.update(0, 100);
+      const walkedX = walking.boy.x;
+
+      expect(startX).toBe(150);
+      expect(walkedX).toBe(37.5);
+      expect(walking.boy.facing).toBe('left');
+      expect(useSessionStore.getState().boy?.x).toBe(walkedX);
+      expect(useSessionStore.getState().boy?.facing).toBe('left');
+
+      autosaver.flush();
+      const saved = vi.mocked(writeSession).mock.calls.at(-1)?.[0] as SessionSnapshot | undefined;
+      expect(saved?.boy).toEqual({ x: walkedX, facing: 'left' });
+
+      // Reload: the session store is rebuilt from the saved snapshot, then a fresh scene restores from it.
+      useSessionStore.getState().reset();
+      useSessionStore.getState().setSession({ boy: saved?.boy ?? null });
+      const freshScene = new BootScene();
+      freshScene.create();
+
+      expect(freshScene.boy.x).toBe(walkedX);
+      expect(freshScene.boy.facing).toBe('left');
+    } finally {
+      autosaver.dispose();
+      setActiveAutosaver(null);
+      vi.useRealTimers();
+    }
+  });
+
   it('writes the session once for three arrivals within the save window', async () => {
     // Scenario: Given an autosaver with the real debounce, When three walks arrive within 5000 ms,
     // Then nothing is written until SAVE_DELAY_MS after the last arrival, and then exactly once.
