@@ -77,41 +77,6 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
       <Dialog open onOpenChange={(next) => { if (!next) onBegin(); }}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0" />
-          {/* Header sits above the panel in the portal so it clears the overlay stacking. */}
-          <header
-            style={{
-              textAlign: 'center',
-              marginTop: '6vh',
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              zIndex: 51,
-              backgroundColor: PANEL_BG,
-              color: intro.color,
-            }}
-          >
-            <h1
-              style={{
-                fontFamily: fonts.display,
-                fontSize: 32,
-                margin: 0,
-                color: intro.color,
-              }}
-            >
-              STORYFORGE
-            </h1>
-            <h2
-              style={{
-                fontFamily: fonts.display,
-                fontSize: 16,
-                margin: '8px 0 0',
-                color: introMuted,
-              }}
-            >
-              The Boy's Room
-            </h2>
-          </header>
           <DialogPrimitive.Content
             className="sf-frame-parchment sf-dialog text-center fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-lg p-6 shadow-lg"
             style={{
@@ -127,8 +92,33 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               maxWidth: '90vw',
             }}
           >
-            <DialogTitle className="sr-only" style={{ color: intro.color, fontFamily: fonts.display }}>
-              Introduction
+            {/* The title lives inside the dialog: Radix sets aria-hidden on everything outside it. */}
+            <header style={{ textAlign: 'center', marginBottom: 16 }}>
+              <h1
+                style={{
+                  fontFamily: fonts.display,
+                  fontSize: 32,
+                  margin: 0,
+                  color: intro.color,
+                }}
+              >
+                STORYFORGE
+              </h1>
+              <h2
+                style={{
+                  fontFamily: fonts.display,
+                  fontSize: 16,
+                  margin: '8px 0 0',
+                  color: introMuted,
+                }}
+              >
+                The Boy's Room
+              </h2>
+            </header>
+            <DialogTitle asChild>
+              <span className="sr-only" style={{ color: intro.color, fontFamily: fonts.display }}>
+                Introduction
+              </span>
             </DialogTitle>
             <DialogPrimitive.Description asChild>
               <div
