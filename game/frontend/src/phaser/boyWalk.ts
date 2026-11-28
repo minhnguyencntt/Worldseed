@@ -95,6 +95,8 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
     if (!arrived) requestStep(scene.session);
   }
   if (pendingWalks.get(scene) !== record || !arrived) return;
+  // The arrival tolerance decides when the walk completes; the boy still ends exactly on the target.
+  boy.x = record.targetX;
   completeWalk(scene, record);
 }
 
