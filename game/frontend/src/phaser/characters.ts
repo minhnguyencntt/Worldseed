@@ -9,7 +9,7 @@ import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 import { BOY_CLIP_NAMES, BOY_SHEET_TEXTURE, bindBoySheetAnimations, type BoyClipName } from './boyAnimations';
 import { isInteractHeld, setInteractHold } from './boySprites';
-import { startBoyWalk, WALK_SPEED_PX_PER_S, type BoyWalkScene } from './boyWalk';
+import { startBoyWalk, type BoyWalkScene } from './boyWalk';
 
 export type BoyAnimation = BoyClipName;
 
@@ -120,20 +120,12 @@ export function createCharacters(
   };
 
   // Walk entry for the character layer. An object delegates to startBoyWalk, which owns boy.x and runs arrival.
-  // A target x (from startBoyWalk through BootScene's boy) only times arrival with a tween on a throwaway target:
-  // boy.x is still written only by advanceBoyWalk, and this never touches the boy's position.
+  // A numeric target is not a walk of its own: startBoyWalk runs through objects only, so this does nothing and
+  // never touches boy.x or calls onArrive.
   const walkTo = (target: SceneObject | number, onArrive: () => void): void => {
-    if (typeof target !== 'number') {
-      // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
-      startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive);
-      return;
-    }
-    // Scenes without a tween manager (doubles) keep the walk to update alone, as the other doubles do.
-    if (typeof scene.tweens?.add !== 'function') return;
-    const fromX = (scene as unknown as Partial<BoyWalkScene>).boy?.x ?? target;
-    const duration = (Math.abs(target - fromX) / WALK_SPEED_PX_PER_S) * 1000;
-    const timer = { t: 0 };
-    scene.tweens.add({ targets: timer, props: { t: { value: 1 } }, duration, onComplete: onArrive });
+    if (typeof target === 'number') return;
+    // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
+    startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive);
   };
 
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.
