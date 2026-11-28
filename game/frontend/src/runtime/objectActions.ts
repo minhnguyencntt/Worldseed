@@ -3,9 +3,12 @@ import type { GameEvent } from '@game/state/types';
 import { reactToPhaser } from '../phaser/events';
 import { useGameStore } from '../store/gameStore';
 import { useSessionStore } from '../store/sessionStore';
+import { useUiStore } from '../store/uiStore';
 import { activeStory } from './activeStory';
+import { playActionSound } from './actionSounds';
 import { scene } from './content';
 import { notifySession } from './sessionAutosave';
+import { play } from './sfx';
 import { playDoorSounds } from './soundActions';
 
 // Applies an object action to the game state, then tells the Phaser runtime what to show.
@@ -15,6 +18,7 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
 export function performObjectAction(objectId: string, actionId: string): void;
 export function performObjectAction(objectId: string, actionId: string): GameEvent[] {
   let events: GameEvent[] = [];
+  playActionSound(actionId, play, useUiStore.getState().soundEnabled);
   const before = useGameStore.getState().state;
   useGameStore.getState().setState((prev) => {
     const r = runStep({ scene }, prev, { type: 'action', objectId, actionId });
