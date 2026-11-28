@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { scene, world } from '../src/runtime/content';
 import { performObjectAction } from '../src/runtime/objectActions';
+import { playActionSound } from '../src/runtime/actionSounds';
+import { playOutcomeSounds } from '../src/runtime/outcomeSounds';
 import { playDoorSounds } from '../src/runtime/soundActions';
 import { play } from '../src/runtime/sfx';
 import { useGameStore } from '../src/store/gameStore';
@@ -126,5 +128,38 @@ describe('one sound per action and outcome', () => {
     playDoorSounds(before, after, true);
 
     expect(playMock.mock.calls).toEqual([['door-close']]);
+  });
+});
+
+// Direct calls to the sound dispatchers: each action id and outcome plays its own id exactly once.
+describe('new: action sounds once', () => {
+  it.each(ACTION_IDS)('Given the %s action id, when playActionSound runs with sound on, then play is called once with that id', (actionId) => {
+    const sink = vi.fn();
+
+    playActionSound(actionId, sink, true);
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith(actionId);
+  });
+
+  it('Given an inventory gain, when playOutcomeSounds runs for a search, then play is called once with pickup', () => {
+    const sink = vi.fn();
+    const before = createInitialState(world, scene);
+    const after = { ...before, inventory: ['old-key'] };
+
+    playOutcomeSounds(before, after, 'search', true, sink, true);
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith('pickup');
+  });
+
+  it('Given a ran search that adds nothing, when playOutcomeSounds runs, then play is called once with nothing-found', () => {
+    const sink = vi.fn();
+    const same = createInitialState(world, scene);
+
+    playOutcomeSounds(same, same, 'search', true, sink, true);
+
+    expect(sink).toHaveBeenCalledTimes(1);
+    expect(sink).toHaveBeenCalledWith('nothing-found');
   });
 });
