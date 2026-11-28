@@ -231,6 +231,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
 
   // Every tune start goes through startTuneOnce, so the sound manager (shared across scene restarts) keeps one tune handle.
   private startTune(): void {
+    if (!useUiStore.getState().soundEnabled) return;
     const manager = this.sound;
     if (!manager) return;
     // A key that is not in the audio cache is skipped silently.
