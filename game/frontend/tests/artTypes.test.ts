@@ -13,8 +13,26 @@ describe('art source types', () => {
   });
 
   it.each(ART_SOURCES.map((source) => [source.id, source] as const))(
-    'source %s holds well-formed rectangular integer grid frames',
+    'source %s holds well-formed rectangular integer grids',
     (_id, source) => {
+      // Alpha-texture sources (light effects) carry one AlphaGrid instead of palette-index frames.
+      if (source.frames === undefined) {
+        expect(source.alphaTexture, source.id).toBeDefined();
+        const { alpha } = source.alphaTexture!;
+        expect(alpha.height).toBeGreaterThan(0);
+        expect(alpha.width).toBeGreaterThan(0);
+        expect(alpha.alpha.length).toBe(alpha.height);
+        for (const row of alpha.alpha) {
+          expect(row.length).toBe(alpha.width);
+          for (const cell of row) {
+            expect(Number.isInteger(cell)).toBe(true);
+            expect(cell).toBeGreaterThanOrEqual(0);
+            expect(cell).toBeLessThanOrEqual(255);
+          }
+        }
+        return;
+      }
+
       expect(source.frames.length).toBeGreaterThan(0);
 
       const [first] = source.frames;
