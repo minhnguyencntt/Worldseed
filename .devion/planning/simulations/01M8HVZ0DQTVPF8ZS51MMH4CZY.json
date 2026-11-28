@@ -1,0 +1,857 @@
+{
+  "intent_id": "01M8HVZ0DQTVPF8ZS51MMH4CZY",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8HW0T6SHGZ07E18S6VQCXM7",
+      "kind": "intent",
+      "title": "SG-3: each object action plays its own sound once, outcome and story sounds fire, one tune",
+      "body": "Inspect, Push, Search and Leave, the outcome sounds, the story sounds and the Start over sound exist as audio ids but nothing triggers them. The tune also still runs as two simultaneous sources after BEGIN and after unmute. This cycle wires every trigger through the existing audio path and fixes the second tune start in the real BootScene.\n\n## Acceptance criteria\n- Each of the four object actions plays its own audio id once per run, and only when soundEnabled is true\n- Pickup, nothing-found and secret door reveal play from action events or state change, gated by mute\n- Typewriter tick plays at most about 12 times per second and the choice blip plays on pick\n- Start over confirm plays start-over once, gated by mute\n- Driving the real BootScene through BEGIN, mute, unmute and an Inspect click leaves exactly one active tune source\n\n\n## Technical constraints\n- Chiptune style from synthesized square, triangle and noise waves only; no third-party audio and no online services\n- No changes to game/src game rules and no backend changes\n- Keep the header sound button, saved session format, layout, art and game flow\n- New audio files only under game/public/assets/worlds/the-boys-room/audio/, listed in the world manifest; generation script deterministic\n- Effects shorter than 0.6 s, no two actions share a sound, tune 20 to 40 s and quieter than effects, peaks below full scale\n- Nothing plays while muted; tests run with audio mocked\n- Known pre-existing failures outside this focus (tracked tool output, orphan files) are ignored by Act and Verify\n\n\n## Definition of done\n- All requirements delivered with Act and Verify units\n- Verify unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Wire the remaining chiptune sounds to their triggers, gated by mute, and fix the duplicate tune start",
+      "description": "Inspect, Push, Search and Leave, the outcome sounds, the story sounds and the Start over sound exist as audio ids but nothing triggers them. The tune also still runs as two simultaneous sources after BEGIN and after unmute. This cycle wires every trigger through the existing audio path and fixes the second tune start in the real BootScene.",
+      "acceptance_criteria": [
+        "Each of the four object actions plays its own audio id once per run, and only when soundEnabled is true",
+        "Pickup, nothing-found and secret door reveal play from action events or state change, gated by mute",
+        "Typewriter tick plays at most about 12 times per second and the choice blip plays on pick",
+        "Start over confirm plays start-over once, gated by mute",
+        "Driving the real BootScene through BEGIN, mute, unmute and an Inspect click leaves exactly one active tune source"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Chiptune style from synthesized square, triangle and noise waves only; no third-party audio and no online services",
+        "No changes to game/src game rules and no backend changes",
+        "Keep the header sound button, saved session format, layout, art and game flow",
+        "New audio files only under game/public/assets/worlds/the-boys-room/audio/, listed in the world manifest; generation script deterministic",
+        "Effects shorter than 0.6 s, no two actions share a sound, tune 20 to 40 s and quieter than effects, peaks below full scale",
+        "Nothing plays while muted; tests run with audio mocked",
+        "Known pre-existing failures outside this focus (tracked tool output, orphan files) are ignored by Act and Verify"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All requirements delivered with Act and Verify units",
+        "Verify unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BK60TYRSQHKS170TGHGXQ6",
+      "links": [
+        "trace:01M8BK60TYRSQHKS170TGHGXQ6",
+        "artifact:.ai-dlc/intent/INT-203.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-203.md",
+      "artifact_id": "INT-203"
+    },
+    {
+      "id": "01M8HW0T6SWFN46AZA2WEESFX1",
+      "kind": "requirement",
+      "title": "Requirement: Inspect, Push, Search and Leave each play their own sound once",
+      "body": "When the player runs an object action, its own audio id plays once instead of only the generic click. Gate by soundEnabled.\n\n## Acceptance criteria\n- Running inspect, push, search or leave calls play() once with that action's own audio id from the manifest, not the click id\n- With soundEnabled false no play() call happens\n- The four ids are distinct\n\n\n## Definition of done\n- Object action path reaches the per-action sound\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Object actions trigger their own sound",
+      "description": "When the player runs an object action, its own audio id plays once instead of only the generic click. Gate by soundEnabled.",
+      "acceptance_criteria": [
+        "Running inspect, push, search or leave calls play() once with that action's own audio id from the manifest, not the click id",
+        "With soundEnabled false no play() call happens",
+        "The four ids are distinct"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Object action path reaches the per-action sound"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HW0T6SHGZ07E18S6VQCXM7",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8HW0T6SHGZ07E18S6VQCXM7",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-361.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SHGZ07E18S6VQCXM7"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-361.md",
+      "artifact_id": "REQ-361"
+    },
+    {
+      "id": "01M8HW0T6S1R7QKWRH0W29Y91A",
+      "kind": "requirement",
+      "title": "Requirement: pickup, nothing-found and secret door reveal sounds are triggered",
+      "body": "Add triggers for the three outcome sounds that are not wired yet. Door open and close stay as they are.\n\n## Acceptance criteria\n- An add_item action event plays the pickup id once\n- A search or action that finds nothing plays the nothing-found id once\n- The secret door reveal state change plays the secret door id once\n- None play while soundEnabled is false\n\n\n## Definition of done\n- Three outcome triggers wired and gated by mute\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Outcome sounds fire from action events and state change",
+      "description": "Add triggers for the three outcome sounds that are not wired yet. Door open and close stay as they are.",
+      "acceptance_criteria": [
+        "An add_item action event plays the pickup id once",
+        "A search or action that finds nothing plays the nothing-found id once",
+        "The secret door reveal state change plays the secret door id once",
+        "None play while soundEnabled is false"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Three outcome triggers wired and gated by mute"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HW0T6SHGZ07E18S6VQCXM7",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8HW0T6SHGZ07E18S6VQCXM7",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-362.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SHGZ07E18S6VQCXM7"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-362.md",
+      "artifact_id": "REQ-362"
+    },
+    {
+      "id": "01M8HW0T6S6VAW3A7T40WNZ15G",
+      "kind": "requirement",
+      "title": "Requirement: typewriter tick and choice select blip are triggered",
+      "body": "The story panel plays the typewriter tick while text appears, at most about 12 per second, and the choice blip when a choice is picked.\n\n## Acceptance criteria\n- While text appears, ticks play at most 12 per second by a minimum interval of about 83 ms, not per letter\n- Picking a dialogue choice plays the choice id once\n- Nothing plays while muted\n\n\n## Definition of done\n- Tick and choice sounds wired with rate limit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Story panel plays tick (rate limited) and choice blip",
+      "description": "The story panel plays the typewriter tick while text appears, at most about 12 per second, and the choice blip when a choice is picked.",
+      "acceptance_criteria": [
+        "While text appears, ticks play at most 12 per second by a minimum interval of about 83 ms, not per letter",
+        "Picking a dialogue choice plays the choice id once",
+        "Nothing plays while muted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tick and choice sounds wired with rate limit"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HW0T6SHGZ07E18S6VQCXM7",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8HW0T6SHGZ07E18S6VQCXM7",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-363.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SHGZ07E18S6VQCXM7"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-363.md",
+      "artifact_id": "REQ-363"
+    },
+    {
+      "id": "01M8HW0T6SAK41G5QC4HR5KNGQ",
+      "kind": "requirement",
+      "title": "Requirement: Start over confirm plays its sound",
+      "body": "Confirming the Start over dialog (runtime startOver) plays the start-over id once, gated by mute.\n\n## Acceptance criteria\n- Confirming Start over plays the start-over id once\n- Cancelling plays nothing\n- Nothing plays while muted\n\n\n## Definition of done\n- Start over confirm wired\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Confirming Start over plays start-over",
+      "description": "Confirming the Start over dialog (runtime startOver) plays the start-over id once, gated by mute.",
+      "acceptance_criteria": [
+        "Confirming Start over plays the start-over id once",
+        "Cancelling plays nothing",
+        "Nothing plays while muted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Start over confirm wired"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HW0T6SHGZ07E18S6VQCXM7",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8HW0T6SHGZ07E18S6VQCXM7",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-364.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SHGZ07E18S6VQCXM7"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-364.md",
+      "artifact_id": "REQ-364"
+    },
+    {
+      "id": "01M8HW0T6S275624256WRN5NCT",
+      "kind": "requirement",
+      "title": "Requirement: exactly one tune instance after BEGIN, mute, unmute and Inspect",
+      "body": "The startTuneOnce guard did not fix the duplicate: the real second start is in the scene's subscribe or restart handling (calls at BootScene.ts startTune lines 163, 253, 259), a stale handle after scene re-creation, or get/isPlaying behaviour after mute. Find it and fix it there.\n\n## Acceptance criteria\n- After BEGIN, mute, unmute and an Inspect click on the real BootScene with a fake sound manager, exactly one tune source is active\n- Re-creating the scene does not leave a second subscription or a stale tune handle\n- The manifest ambient sound does not start a second tune\n\n\n## Definition of done\n- Single tune instance under the scene test\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Fix the real second tune start",
+      "description": "The startTuneOnce guard did not fix the duplicate: the real second start is in the scene's subscribe or restart handling (calls at BootScene.ts startTune lines 163, 253, 259), a stale handle after scene re-creation, or get/isPlaying behaviour after mute. Find it and fix it there.",
+      "acceptance_criteria": [
+        "After BEGIN, mute, unmute and an Inspect click on the real BootScene with a fake sound manager, exactly one tune source is active",
+        "Re-creating the scene does not leave a second subscription or a stale tune handle",
+        "The manifest ambient sound does not start a second tune"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Single tune instance under the scene test"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HW0T6SHGZ07E18S6VQCXM7",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8HW0T6SHGZ07E18S6VQCXM7",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-365.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SHGZ07E18S6VQCXM7"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-365.md",
+      "artifact_id": "REQ-365"
+    },
+    {
+      "id": "01M8HW0T6SWTY696YRVZT44BAN",
+      "kind": "unit",
+      "title": "Act: play the per-action sound in the object action path",
+      "body": "Delivers REQ1: today the object action path only plays the generic click, so all four actions sound alike. Add a pure action-to-sound map and call it from performObjectAction.\n\n## Acceptance criteria\n- performObjectAction plays the mapped audio id once per run when soundEnabled is true\n- Existing tests asserting the old click-only behaviour are updated to the new one\n\n\n## Technical constraints\n- New file: `game/frontend/src/phaser/actionSounds.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Four actions play distinct ids once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Route inspect/push/search/leave to own ids",
+      "description": "Delivers REQ1: today the object action path only plays the generic click, so all four actions sound alike. Add a pure action-to-sound map and call it from performObjectAction.",
+      "acceptance_criteria": [
+        "performObjectAction plays the mapped audio id once per run when soundEnabled is true",
+        "Existing tests asserting the old click-only behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/src/phaser/actionSounds.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Four actions play distinct ids once"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HW0T6SWFN46AZA2WEESFX1",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8HW0T6SWFN46AZA2WEESFX1",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-739.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SWFN46AZA2WEESFX1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-739.md",
+      "artifact_id": "UNIT-739",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/actionSounds.ts",
+          "symbol": "new: ACTION_SOUND_IDS",
+          "lines": "new",
+          "action": "Create a const map from action id to the manifest audio id of that action's sound; read the ids from game/public/assets/worlds/the-boys-room/manifest.json",
+          "code": "export const ACTION_SOUND_IDS = { inspect: '<manifest id>', push: '<manifest id>', search: '<manifest id>', leave: '<manifest id>' } as const",
+          "expected": "Four distinct ids exported"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "performObjectAction",
+          "lines": "L1-L1",
+          "action": "Locate performObjectAction (in the phaser or runtime code that the scene calls; edit the file where it is defined) and, after the action runs, call play(ACTION_SOUND_IDS[actionId]) once when soundEnabled is true",
+          "expected": "Running an action plays its own id once and mute plays nothing"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SF6H2E3BJZ1S5K7GY",
+      "kind": "unit",
+      "title": "Act: trigger pickup, nothing-found and secret door sounds",
+      "body": "Delivers REQ2: no code plays these three ids, only door open and close are wired. Subscribe next to the existing door sound code.\n\n## Acceptance criteria\n- add_item event plays pickup; empty search plays nothing-found; secret door state change plays secret door\n- Gated by soundEnabled\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Three triggers wired\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Play outcome sounds from events",
+      "description": "Delivers REQ2: no code plays these three ids, only door open and close are wired. Subscribe next to the existing door sound code.",
+      "acceptance_criteria": [
+        "add_item event plays pickup; empty search plays nothing-found; secret door state change plays secret door",
+        "Gated by soundEnabled"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Three triggers wired"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8HW0T6S1R7QKWRH0W29Y91A",
+      "links": [
+        "parent:01M8HW0T6S1R7QKWRH0W29Y91A",
+        "trace:01M8HVE8PP451AA7JKFWH8GXTX",
+        "artifact:.ai-dlc/units/UNIT-740.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6S1R7QKWRH0W29Y91A"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-740.md",
+      "artifact_id": "UNIT-740",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene door sound handler",
+          "lines": "L1-L1",
+          "action": "Find where door open/close sounds are played from action events or state change; beside it, play the pickup id on an add_item event, the nothing-found id when a search or action produces no effect, and the secret door id when the secret door becomes revealed; each call is guarded by soundEnabled",
+          "expected": "Each outcome plays its own id once and nothing plays when muted"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SDM4GRP1FE2YQDZKZ",
+      "kind": "unit",
+      "title": "Act: typewriter tick and choice blip in the story panel",
+      "body": "Delivers REQ3: the story panel plays no sound today. Add a rate-limited tick and the choice blip.\n\n## Acceptance criteria\n- Tick interval at least 83 ms from an injectable clock\n- Choice pick plays the choice id once\n\n\n## Technical constraints\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n- New file: `game/frontend/src/lib/tickLimiter.ts`\n\n\n## Definition of done\n- Both wired and gated by mute\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Play story sounds with a rate limit",
+      "description": "Delivers REQ3: the story panel plays no sound today. Add a rate-limited tick and the choice blip.",
+      "acceptance_criteria": [
+        "Tick interval at least 83 ms from an injectable clock",
+        "Choice pick plays the choice id once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`",
+        "New file: `game/frontend/src/lib/tickLimiter.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both wired and gated by mute"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HW0T6S6VAW3A7T40WNZ15G",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8HW0T6S6VAW3A7T40WNZ15G",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-741.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6S6VAW3A7T40WNZ15G"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-741.md",
+      "artifact_id": "UNIT-741",
+      "steps": [
+        {
+          "file": "game/frontend/src/lib/tickLimiter.ts",
+          "symbol": "new: createTickLimiter",
+          "lines": "new",
+          "action": "Create createTickLimiter(minIntervalMs = 83, now = () => performance.now()) returning a function that returns true and records the time only when now() minus the last accepted time is at least minIntervalMs",
+          "expected": "At most 12 true results per second"
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "L1-L1",
+          "action": "In the story panel (or the component that reveals text and renders choices; locate it under game/frontend/src/components) call play(tick id) when the limiter accepts as text appears, and play(choice id) in the choice click handler, both when soundEnabled is true",
+          "expected": "Ticks are rate limited and a choice pick plays the blip"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SAF0N6202CW9R6DC4",
+      "kind": "unit",
+      "title": "Act: play start-over on Start over confirm",
+      "body": "Delivers REQ4: the confirm path plays nothing today. Play the start-over id when the dialog confirms and runtime startOver runs.\n\n## Acceptance criteria\n- start-over plays once on confirm, gated by soundEnabled\n- cancel plays nothing\n\n\n## Technical constraints\n- New file: `game/frontend/src/runtime/session.ts`\n\n\n## Definition of done\n- Wired\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Confirm plays the sound",
+      "description": "Delivers REQ4: the confirm path plays nothing today. Play the start-over id when the dialog confirms and runtime startOver runs.",
+      "acceptance_criteria": [
+        "start-over plays once on confirm, gated by soundEnabled",
+        "cancel plays nothing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/src/runtime/session.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Wired"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8HW0T6SAK41G5QC4HR5KNGQ",
+      "links": [
+        "parent:01M8HW0T6SAK41G5QC4HR5KNGQ",
+        "trace:01M8HVE8PQ3RN8031PTT3Z2NSD",
+        "artifact:.ai-dlc/units/UNIT-742.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SAK41G5QC4HR5KNGQ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-742.md",
+      "artifact_id": "UNIT-742",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/session.ts",
+          "symbol": "startOver",
+          "lines": "L1-L1",
+          "action": "Locate runtime startOver (under game/frontend/src/runtime or the Start over dialog in components; edit the file defining it) and call play(start-over id) once before the reset when soundEnabled is true; do not call it from the cancel path",
+          "expected": "Confirm plays the sound once"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6S682Q7MGDRCA5SNK6",
+      "kind": "unit",
+      "title": "Act: remove the real second tune start in BootScene",
+      "body": "Delivers REQ5: the startTuneOnce guard did not stop two simultaneous buffers, so the second start is elsewhere. Inspect the subscribe and restart code and fix the cause.\n\n## Acceptance criteria\n- Scene create run twice registers handlers once\n- Only one tune source is active after BEGIN, mute, unmute, Inspect\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Duplicate start removed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Exactly one tune instance",
+      "description": "Delivers REQ5: the startTuneOnce guard did not stop two simultaneous buffers, so the second start is elsewhere. Inspect the subscribe and restart code and fix the cause.",
+      "acceptance_criteria": [
+        "Scene create run twice registers handlers once",
+        "Only one tune source is active after BEGIN, mute, unmute, Inspect"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Duplicate start removed"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HW0T6S275624256WRN5NCT",
+      "matched_feature_id": "01M8HNPFE720AMQWEM51M23BTC",
+      "links": [
+        "parent:01M8HW0T6S275624256WRN5NCT",
+        "trace:01M8HNPFE720AMQWEM51M23BTC",
+        "artifact:.ai-dlc/units/UNIT-743.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6S275624256WRN5NCT"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-743.md",
+      "artifact_id": "UNIT-743",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create subscribe",
+          "lines": "L163",
+          "action": "Make every event bus subscription made in create return its unsubscribe and call them on the scene's SHUTDOWN and DESTROY events, so a scene restart does not leave a second handler that calls startTune",
+          "expected": "One handler per event after restart"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "startTune / startTuneOnce",
+          "lines": "L253-L259",
+          "action": "Make the tune handle a single scene field: on unmute resume it instead of calling add, destroy the old handle on shutdown, ignore stale handles by also stopping any sound already registered under the tune key, and check the manifest ambient sound is not also started under the tune key",
+          "expected": "Never two active tune sources"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SGZT3V7QQF7FNXHTN",
+      "kind": "unit",
+      "title": "Verify: each object action plays its own sound once",
+      "body": "Tests the real performObjectAction with a mocked play.\n\n## Acceptance criteria\n- Each of the four actions calls play once with its ACTION_SOUND_IDS value\n- soundEnabled false gives zero calls\n- The four ids are unique\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for REQ1",
+      "description": "Tests the real performObjectAction with a mocked play.",
+      "acceptance_criteria": [
+        "Each of the four actions calls play once with its ACTION_SOUND_IDS value",
+        "soundEnabled false gives zero calls",
+        "The four ids are unique"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HW0T6SWTY696YRVZT44BAN",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HW0T6SWTY696YRVZT44BAN",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-744.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SWTY696YRVZT44BAN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-744.md",
+      "artifact_id": "UNIT-744",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: describe('object action sounds')",
+          "lines": "new",
+          "action": "Extend the existing audio test file (or the existing test file of the module holding performObjectAction): for each of inspect, push, search, leave call the real performObjectAction with a mocked play; assert one call with ACTION_SOUND_IDS[action]; repeat with soundEnabled false and assert zero calls; assert new Set(Object.values(ACTION_SOUND_IDS)).size === 4",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts -t 'object action sounds'",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SV8FS56YY9CY43TT0",
+      "kind": "unit",
+      "title": "Verify: outcome sounds trigger and respect mute",
+      "body": "Mocked play with simulated events.\n\n## Acceptance criteria\n- add_item plays pickup once\n- empty search plays nothing-found once\n- secret door reveal plays its id once\n- muted: zero calls\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for REQ2",
+      "description": "Mocked play with simulated events.",
+      "acceptance_criteria": [
+        "add_item plays pickup once",
+        "empty search plays nothing-found once",
+        "secret door reveal plays its id once",
+        "muted: zero calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HW0T6SF6H2E3BJZ1S5K7GY",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HW0T6SF6H2E3BJZ1S5K7GY",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-745.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SF6H2E3BJZ1S5K7GY"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-745.md",
+      "artifact_id": "UNIT-745",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: describe('outcome sounds')",
+          "lines": "new",
+          "action": "Feed an add_item event, an empty-search result and a secret door reveal change through the real handler with mocked play; assert one call with each manifest id; repeat with soundEnabled false and assert zero calls",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts -t 'outcome sounds'",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SC2PN9WG599RV6AZ3",
+      "kind": "unit",
+      "title": "Verify: tick rate limit and choice blip",
+      "body": "Fake clock and mocked play.\n\n## Acceptance criteria\n- 100 letters in 1 s yield at most 12 accepted ticks\n- choice pick plays once\n- muted plays nothing\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for REQ3",
+      "description": "Fake clock and mocked play.",
+      "acceptance_criteria": [
+        "100 letters in 1 s yield at most 12 accepted ticks",
+        "choice pick plays once",
+        "muted plays nothing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8HW0T6SDM4GRP1FE2YQDZKZ",
+      "links": [
+        "parent:01M8HW0T6SDM4GRP1FE2YQDZKZ",
+        "trace:01M8HVE8PQ1H97281SD6J2PV92",
+        "artifact:.ai-dlc/units/UNIT-746.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SDM4GRP1FE2YQDZKZ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-746.md",
+      "artifact_id": "UNIT-746",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tickLimiter.test.ts",
+          "symbol": "new: tickLimiter tests",
+          "lines": "new",
+          "action": "Drive createTickLimiter with a fake clock advancing 10 ms for 100 calls; assert accepted count <= 12; render the story panel with mocked play, click a choice, assert one call with the choice id, and none with soundEnabled false",
+          "command": "cd game/frontend && npx vitest run tests/tickLimiter.test.ts",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SQJJVFA84GH29C56Z",
+      "kind": "unit",
+      "title": "Verify: Start over confirm sound",
+      "body": "Unit test with a mocked play function that proves the start-over sound plays once on confirm, not on cancel, and not when muted.\n\n## Acceptance criteria\n- confirm: exactly one start-over sound call\n- cancel: no sound call is made\n- muted: no sound call is made when sound is disabled\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for REQ4",
+      "description": "Unit test with a mocked play function that proves the start-over sound plays once on confirm, not on cancel, and not when muted.",
+      "acceptance_criteria": [
+        "confirm: exactly one start-over sound call",
+        "cancel: no sound call is made",
+        "muted: no sound call is made when sound is disabled"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HW0T6SAF0N6202CW9R6DC4",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HW0T6SAF0N6202CW9R6DC4",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-747.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SAF0N6202CW9R6DC4"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-747.md",
+      "artifact_id": "UNIT-747",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: describe('start over sound')",
+          "lines": "new",
+          "action": "Call the real startOver with mocked play and soundEnabled true, assert one call with the start-over id; with soundEnabled false assert zero; exercise cancel and assert zero",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts -t 'start over sound'",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SNRBFPDXRA9TVNTKQ",
+      "kind": "unit",
+      "title": "Verify: one tune source through the real BootScene",
+      "body": "Drive the real BootScene, not startTuneOnce alone, with a fake sound manager that records every added sound.\n\n## Acceptance criteria\n- Exactly one playing tune after BEGIN, mute, unmute, Inspect\n- One after scene restart too\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for REQ5",
+      "description": "Drive the real BootScene, not startTuneOnce alone, with a fake sound manager that records every added sound.",
+      "acceptance_criteria": [
+        "Exactly one playing tune after BEGIN, mute, unmute, Inspect",
+        "One after scene restart too"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HW0T6S682Q7MGDRCA5SNK6",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HW0T6S682Q7MGDRCA5SNK6",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-748.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6S682Q7MGDRCA5SNK6"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-748.md",
+      "artifact_id": "UNIT-748",
+      "steps": [
+        {
+          "file": "game/frontend/tests/tuneGuard.test.ts",
+          "symbol": "new: describe('BootScene tune sources')",
+          "lines": "new",
+          "action": "Instantiate the real BootScene with a fake sound manager (add, get, play, stop, destroy, tracking isPlaying) and a real event bus; emit BEGIN, mute, unmute, then an Inspect action; call the scene create a second time to simulate restart and repeat; assert the number of sources with isPlaying true and the tune key equals 1",
+          "command": "cd game/frontend && npx vitest run tests/tuneGuard.test.ts -t 'BootScene tune sources'",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HW0T6SYP95NBVFRCGRR9SK",
+      "kind": "evidence",
+      "title": "Evidence: SG-3 sound triggers and single tune",
+      "body": "Devion collects the unit test results of all Verify units.\n\n## Acceptance criteria\n- All Verify units pass\n\n\n## Definition of done\n- Results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected from the Verify test results",
+      "description": "Devion collects the unit test results of all Verify units.",
+      "acceptance_criteria": [
+        "All Verify units pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HW0T6SGZT3V7QQF7FNXHTN",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8HW0T6SGZT3V7QQF7FNXHTN",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-209.md"
+      ],
+      "depends_on": [
+        "01M8HW0T6SGZT3V7QQF7FNXHTN",
+        "01M8HW0T6SV8FS56YY9CY43TT0",
+        "01M8HW0T6SC2PN9WG599RV6AZ3",
+        "01M8HW0T6SQJJVFA84GH29C56Z",
+        "01M8HW0T6SNRBFPDXRA9TVNTKQ"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-209.md",
+      "artifact_id": "EVD-209"
+    }
+  ],
+  "created_at": "2026-11-28T20:02:22.255342+00:00",
+  "summary": "AI · 3 NEW · 14 UPDATE · 0 UNCHANGED · 16/17 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
