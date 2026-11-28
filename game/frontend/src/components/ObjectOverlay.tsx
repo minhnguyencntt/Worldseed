@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getSceneView } from '@game/engine/scene';
 import { useActiveObject } from '../lib/useActiveObject';
+import { phaserToReact } from '../phaser/events';
 import { handleMenuKey } from '../phaser/menuKeys';
 import { scene, sceneSpec } from '../runtime/content';
 import { performObjectAction } from '../runtime/objectActions';
+import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
 import { actionGroupRect } from '../lib/anchor';
@@ -48,6 +50,22 @@ export function ObjectOverlay() {
       setLabelSize({ width: el.offsetWidth, height: el.offsetHeight });
     }
   });
+
+  // Whether the object menu is open, as seen on the previous render; the menu-close sound checks it.
+  const menuOpenRef = useRef(false);
+  // menu-open plays once when activeId goes from null to non-null.
+  useEffect(() => {
+    const isOpen = activeId !== null;
+    if (isOpen && !menuOpenRef.current && useUiStore.getState().soundEnabled) play('menu-open');
+    menuOpenRef.current = isOpen;
+  }, [activeId]);
+  // menu-close plays once per Escape (menuClose) while the menu is open. The keyboard path already emits menuClose via handleMenuKey, so the panel's onKeyDown does not play it.
+  useEffect(() => {
+    const off = phaserToReact.on('menuClose', () => {
+      if (menuOpenRef.current && useUiStore.getState().soundEnabled) play('menu-close');
+    });
+    return off;
+  }, []);
 
   if (state === null || !activeId || !layout) return null;
 

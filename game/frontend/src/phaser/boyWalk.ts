@@ -4,8 +4,10 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
 import { performObjectAction } from '../runtime/objectActions';
+import { play } from '../runtime/sfx';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
+import { useUiStore } from '../store/uiStore';
 
 // The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
 export interface PendingWalkTarget {
@@ -27,7 +29,9 @@ export function arrivalActionRan(pending: PendingWalkTarget): boolean {
 
 // A numeric walk has no object: its record carries null ids, so arrival runs no object action.
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
-interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number }
+// walked is the distance covered since the last step sound; stepCount alternates step-a and step-b.
+interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number; walked: number; stepCount: number }
+const STEP_STRIDE_PX = 24;
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -79,7 +83,14 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
     return;
   }
   const boy = scene.boy;
-  boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
+  const oldX = boy.x;
+  boy.x = stepBoyWalkX(oldX, record.targetX, dtSeconds);
+  record.walked += Math.abs(boy.x - oldX);
+  while (record.walked >= STEP_STRIDE_PX) {
+    record.walked -= STEP_STRIDE_PX;
+    if (useUiStore.getState().soundEnabled) play(record.stepCount % 2 === 0 ? 'step-a' : 'step-b');
+    record.stepCount++;
+  }
   if (pendingWalks.get(scene) !== record || Math.abs(record.targetX - boy.x) > ARRIVAL_PX) return;
   completeWalk(scene, record);
 }
@@ -143,7 +154,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
+    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq, walked: 0, stepCount: 0 };
     pendingWalks.set(scene, record);
     boy.walkTo(targetX, () => {
       // Only the pending record this walk wrote may run: a later start, a clear or a cancel makes this arrival a no-op.

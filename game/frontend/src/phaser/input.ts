@@ -1,7 +1,9 @@
 import { moveFocus } from '@game/engine/buildScene';
 import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
+import type { SoundId } from '../art/audio/soundSet';
 import { useGameStore } from '../store/gameStore';
+import { useUiStore } from '../store/uiStore';
 import { play } from '../runtime/sfx';
 import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
@@ -96,6 +98,15 @@ export function createInputLayer(
     return report();
   };
 
+  // One gated entry point for every input-layer sound: nothing plays while muted.
+  const playSfx = (id: SoundId): void => {
+    if (!useUiStore.getState().soundEnabled) return;
+    play(id);
+  };
+
+  // The object currently under the pointer, so a hover sound plays once per newly hovered object.
+  let hoveredId: string | null = null;
+
   let active = true;
   const releasers: Array<() => void> = [];
   // Floor click: a pointerdown that hits no object plays click once, then walks the boy to the pointer's x.
@@ -103,14 +114,14 @@ export function createInputLayer(
   const onFloorDown: ScenePointerDown = (pointer, currentlyOver) => {
     if (!active || !walk?.walkToX) return;
     if (currentlyOver.length > 0) return;
-    play('click');
+    playSfx('click');
     walk.walkToX(pointer.worldX);
   };
   input.on?.('pointerdown', onFloorDown);
   for (const o of objects) {
     o.onInteract(() => {
       if (!active) return;
-      play('click');
+      playSfx('click');
       // Walk to the object's x and start walking; objectClick is emitted on arrival (SG-3.3).
       walk?.select?.(o.spec.id, boundsOf(o, camera));
       walk?.setTarget(walkTargetX(o.spec));
@@ -119,8 +130,10 @@ export function createInputLayer(
     o.onHoverChange((e) => {
       if (!active) return;
       if (e.over) {
+        if (hoveredId !== e.objectId) { hoveredId = e.objectId; playSfx('hover'); }
         phaserToReact.emit('objectHover', { id: e.objectId, bounds: boundsOf(o, camera) });
       } else {
+        if (hoveredId === e.objectId) hoveredId = null;
         phaserToReact.emit('objectHover', { id: null, bounds: null });
       }
     });
