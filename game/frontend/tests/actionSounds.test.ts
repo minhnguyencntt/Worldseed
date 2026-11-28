@@ -39,4 +39,25 @@ describe('object action sounds', () => {
 
     expect(playMock).not.toHaveBeenCalled();
   });
+
+  // Given an unknown object id, when the action runs, then no action sound plays.
+  it('plays nothing for blocked or unknown actions: unknown object id', () => {
+    performObjectAction('no-such-object', 'inspect');
+
+    expect(playMock).toHaveBeenCalledTimes(0);
+  });
+
+  // Given an unknown action id on a known object, when the action runs, then no action sound plays.
+  it('plays nothing for blocked or unknown actions: unknown action id', () => {
+    performObjectAction(OBJECT_ID, 'no-such-action');
+
+    expect(playMock).toHaveBeenCalledTimes(0);
+  });
+
+  // Given the door's leave action needs hasItem old-key and the inventory is empty, when leave runs, then it is blocked and no action sound plays.
+  it('plays nothing for blocked or unknown actions: failed condition (door leave without old-key)', () => {
+    performObjectAction('door', 'leave');
+
+    expect(playMock).toHaveBeenCalledTimes(0);
+  });
 });
