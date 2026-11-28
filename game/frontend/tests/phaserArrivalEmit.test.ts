@@ -131,8 +131,9 @@ describe('BootScene arrival order (emit_before_interact)', () => {
     }
 
     expect(callLog).toEqual(['emit', 'interact']);
-    // The interact call also carries the completion callback that starts idle, so the check reads the first two arguments.
-    expect(playSpy.mock.calls[0].slice(0, 2)).toEqual(['boy', 'interact']);
+    // Walk plays first; interact is the play call that carries the idle completion callback.
+    const interactCall = playSpy.mock.calls.find((c) => c[1] === 'interact');
+    expect(interactCall?.slice(0, 2)).toEqual(['boy', 'interact']);
   });
 
   it('objectClick walks to walkTargetX and runs the action once on arrival', () => {
@@ -149,7 +150,8 @@ describe('BootScene arrival order (emit_before_interact)', () => {
 
     // Idle waits for the interact completion callback; the play spy does not run it, so idle has not started yet.
     expect(playSpy).not.toHaveBeenCalledWith('boy', 'idle');
-    const interactDone = (playSpy.mock.calls[0] as unknown[])[2] as () => void;
+    const interactCall = playSpy.mock.calls.find((c) => c[1] === 'interact') as unknown[] | undefined;
+    const interactDone = interactCall?.[2] as () => void;
     interactDone();
     expect(playSpy).toHaveBeenCalledWith('boy', 'idle');
 

@@ -123,21 +123,23 @@ describe('BootScene effects', () => {
 describe('playTransition: fade-in and ambient layer on the Phaser scene', () => {
   const resolveKey: ResolveKey = vi.fn((id: string) => id);
   const makeFakeScene = () => {
-    const rectangle = vi.fn(() => {
-      const rect = {
-        setOrigin: vi.fn(() => rect),
-        setDepth: vi.fn(() => rect),
+    const image = vi.fn(() => {
+      const img = {
+        setOrigin: vi.fn(() => img),
+        setDisplaySize: vi.fn(() => img),
+        setDepth: vi.fn(() => img),
+        setAlpha: vi.fn(() => img),
         destroy: vi.fn(),
       };
-      return rect;
+      return img;
     });
     const particles = vi.fn();
     const fakeScene = {
       cameras: { main: { fadeIn: vi.fn() } },
       scale: { width: 800, height: 600 },
-      add: { rectangle, particles },
+      add: { image, particles, rectangle: vi.fn(), circle: vi.fn(), arc: vi.fn(), graphics: vi.fn() },
     };
-    return { fakeScene, rectangle };
+    return { fakeScene, image };
   };
 
   it('playTransition(400) starts the main camera fade-in for 400 ms', () => {
@@ -150,14 +152,21 @@ describe('playTransition: fade-in and ambient layer on the Phaser scene', () => 
   });
 
   it('createEffect for ambientLight adds a full-scene rectangle with the authored depth', () => {
-    const { fakeScene, rectangle } = makeFakeScene();
+    const { fakeScene, image } = makeFakeScene();
     const ctx = createPhaserEffectContext(fakeScene as never, resolveKey);
 
     const handle = ctx.createEffect({ type: 'ambientLight', color: '#1a2b3c', alpha: 0.4, depth: 7 });
 
-    expect(rectangle).toHaveBeenCalledWith(0, 0, 800, 600, parseInt('1a2b3c', 16), 0.4);
-    const rect = rectangle.mock.results[0].value as { setDepth: ReturnType<typeof vi.fn> };
-    expect(rect.setDepth).toHaveBeenCalledWith(7);
+    expect(image).toHaveBeenCalledWith(0, 0, 'scene:effect-ambient-tint');
+    const img = image.mock.results[0].value as {
+      setDisplaySize: ReturnType<typeof vi.fn>;
+      setDepth: ReturnType<typeof vi.fn>;
+      setAlpha: ReturnType<typeof vi.fn>;
+    };
+    expect(img.setDisplaySize).toHaveBeenCalledWith(800, 600);
+    expect(img.setDepth).toHaveBeenCalledWith(7);
+    expect(img.setAlpha).toHaveBeenCalledWith(0.4);
+    expect(fakeScene.add.rectangle).not.toHaveBeenCalled();
     expect(handle.destroy).toBeTypeOf('function');
   });
 });
