@@ -240,3 +240,95 @@ describe('bed sprite criteria (REQ-281)', () => {
     expect(topIdx % 6, `${id} top edge step lighter than bottom edge`).toBeGreaterThan(bottomIdx % 6);
   });
 });
+
+describe('computer, lamp, plant, poster pixels', () => {
+  const ids = ['room/computer', 'room/lamp', 'room/plant', 'room/poster'];
+
+  // Ramp index and ramp step of a palette index (6 steps per ramp, see rampIndex).
+  const rampOf = (v: number) => Math.floor(v / 6);
+  const stepOf = (v: number) => v % 6;
+
+  // Opaque, non-outline palette indices of a row or column, in order.
+  const innerOpaque = (values: number[]) =>
+    values.filter((v) => v !== TRANSPARENT_INDEX && v !== FURNITURE_OUTLINE);
+
+  it.each(ids)('%s grid has the same width and height as its ROOM_ART_SIZES entry', (id) => {
+    const key = id.replace(/^room\//, '') as keyof typeof ROOM_ART_SIZES;
+    const size = ROOM_ART_SIZES[key];
+    const grid = sourceGrid(id);
+    expect(grid.length, `${id} height`).toBe(size.height);
+    for (const row of grid) {
+      expect(row.length, `${id} width`).toBe(size.width);
+    }
+  });
+
+  it.each(ids)('%s has TRANSPARENT_INDEX and alpha 0 at all 4 corners', (id) => {
+    const grid = sourceGrid(id);
+    const h = grid.length;
+    const w = grid[0].length;
+    const img = gridToRgba(grid);
+    const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
+    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
+      expect(grid[y][x], `${id} corner index at (${x},${y})`).toBe(TRANSPARENT_INDEX);
+      expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
+    }
+  });
+
+  it.each(ids)(
+    '%s has FURNITURE_OUTLINE on every opaque pixel that is on the edge or next to a transparent pixel',
+    (id) => {
+      const grid = sourceGrid(id);
+      const h = grid.length;
+      const w = grid[0].length;
+      const isTransparent = (x: number, y: number) =>
+        x < 0 || y < 0 || x >= w || y >= h || grid[y][x] === TRANSPARENT_INDEX;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (grid[y][x] === TRANSPARENT_INDEX) continue;
+          const onEdge = x === 0 || y === 0 || x === w - 1 || y === h - 1;
+          const nearTransparent =
+            isTransparent(x - 1, y) || isTransparent(x + 1, y) ||
+            isTransparent(x, y - 1) || isTransparent(x, y + 1);
+          if (onEdge || nearTransparent) {
+            expect(grid[y][x], `${id} edge/outline index at (${x},${y})`).toBe(FURNITURE_OUTLINE);
+          }
+        }
+      }
+    },
+  );
+
+  it.each(ids)('%s has at least 3 distinct opaque shades other than the outline index', (id) => {
+    const grid = sourceGrid(id);
+    const shades = new Set<number>();
+    for (const row of grid) {
+      for (const v of innerOpaque(row)) shades.add(v);
+    }
+    expect(shades.size, `${id} distinct non-outline shades`).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(ids)(
+    '%s is lit from the top-left: on some row the left body pixel is lighter than the right, and on some column the top is lighter than the bottom',
+    (id) => {
+      const grid = sourceGrid(id);
+      const w = grid[0].length;
+
+      const rowLit = grid.some((row) => {
+        const shades = innerOpaque(row);
+        if (shades.length < 2) return false;
+        const left = shades[0];
+        const right = shades[shades.length - 1];
+        return rampOf(left) === rampOf(right) && stepOf(left) > stepOf(right);
+      });
+      expect(rowLit, `${id} some row is lit from the left`).toBe(true);
+
+      const columnLit = Array.from({ length: w }, (_, x) => grid.map((row) => row[x])).some((col) => {
+        const shades = innerOpaque(col);
+        if (shades.length < 2) return false;
+        const top = shades[0];
+        const bottom = shades[shades.length - 1];
+        return rampOf(top) === rampOf(bottom) && stepOf(top) > stepOf(bottom);
+      });
+      expect(columnLit, `${id} some column is lit from the top`).toBe(true);
+    },
+  );
+});
