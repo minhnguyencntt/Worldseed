@@ -136,11 +136,17 @@ export function StoryPanel() {
       <section aria-label="Inventory" className="flex flex-col gap-sf-2">
         <InventoryTab inventory={state.inventory} />
       </section>
-      <ul aria-label="Story history" className="flex flex-col gap-sf-1" style={theme.narration}>
-        {state.history.map((entry, index) => (
-          <li key={index}>{entry}</li>
-        ))}
-      </ul>
+      <section aria-label="Event log" className="sf-frame-plaque flex flex-col gap-sf-1 p-sf-2" style={theme.narration}>
+        {state.history.length === 0 ? (
+          <p>Nothing has happened yet</p>
+        ) : (
+          <ul aria-label="Story history" className="flex flex-col gap-sf-1">
+            {state.history.map((entry, index) => (
+              <li key={index}>{entry}</li>
+            ))}
+          </ul>
+        )}
+      </section>
       </div>)}
     </div>
   );
