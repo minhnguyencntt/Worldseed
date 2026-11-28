@@ -1,0 +1,615 @@
+{
+  "intent_id": "01M8J2AA6QF199FWHE3P98F20K",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8J2CBQJNJ2A16WE9N3JMW0Y",
+      "kind": "intent",
+      "title": "SG-3 Story, choice and start-over sounds with global mute",
+      "body": "Story text plays sfx-typewriter throttled to 12 per second, a picked choice plays sfx-choice once, a confirmed Start over plays sfx-start-over once, and with sound off nothing plays. The last app check could not tell sounds apart, saw no visible typing, and saw a muted Start over still make sound.\n\n## Acceptance criteria\n- While story text appears, createTypewriterTick plays sfx-typewriter at most 12 times in any 1000 ms window (40 ticks at 10 ms spacing play at most 12 times)\n- chooseOption plays sfx-choice exactly once per picked choice\n- Confirming Start over in StartOverDialog plays sfx-start-over exactly once; cancelling plays nothing\n- Toggling sound off stops the tune and every later sfx call plays nothing; toggling on allows sounds again\n- soundEnabled is read from and written to worldseed:session:v2 unchanged, so a reload with sound off plays nothing including the tune\n- Existing tests that assert the old story, choice or start-over behaviour without sound are updated to the new calls\n\n\n## Technical constraints\n- Keep the sound files under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged\n- Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged\n- Keep the layout, art and game flow unchanged\n- No changes to game/src game rules (comp-game-core) or the backend\n- Exactly one copy of tune-bedroom plays and loops after BEGIN\n- Verification uses unit tests with audio mocked\n\n\n## Definition of done\n- All three requirements have Act and Verify units done\n- Unit tests for each acceptance criterion pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Story text, dialogue choices and Start over play their own sounds, and the sound button mutes everything including the tune",
+      "description": "Story text plays sfx-typewriter throttled to 12 per second, a picked choice plays sfx-choice once, a confirmed Start over plays sfx-start-over once, and with sound off nothing plays. The last app check could not tell sounds apart, saw no visible typing, and saw a muted Start over still make sound.",
+      "acceptance_criteria": [
+        "While story text appears, createTypewriterTick plays sfx-typewriter at most 12 times in any 1000 ms window (40 ticks at 10 ms spacing play at most 12 times)",
+        "chooseOption plays sfx-choice exactly once per picked choice",
+        "Confirming Start over in StartOverDialog plays sfx-start-over exactly once; cancelling plays nothing",
+        "Toggling sound off stops the tune and every later sfx call plays nothing; toggling on allows sounds again",
+        "soundEnabled is read from and written to worldseed:session:v2 unchanged, so a reload with sound off plays nothing including the tune",
+        "Existing tests that assert the old story, choice or start-over behaviour without sound are updated to the new calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound files under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged",
+        "Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged",
+        "Keep the layout, art and game flow unchanged",
+        "No changes to game/src game rules (comp-game-core) or the backend",
+        "Exactly one copy of tune-bedroom plays and loops after BEGIN",
+        "Verification uses unit tests with audio mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three requirements have Act and Verify units done",
+        "Unit tests for each acceptance criterion pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8J1AFZQ5VKXXXPXADDQ0YZ7",
+        "artifact:.ai-dlc/intent/INT-211.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-211.md",
+      "artifact_id": "INT-211"
+    },
+    {
+      "id": "01M8J2CBQJKZV8B1R3693PKNK5",
+      "kind": "requirement",
+      "title": "Story text ticks and choices play their own sounds",
+      "body": "The player hears typewriter ticks while a story line appears and one choice sound per pick. The check saw no tick burst while text appeared and two buffer starts in 2 ms on a choice, so the tick is not driven by the text reveal and the choice may be triggered twice.\n\n## Acceptance criteria\n- createTypewriterTick called 40 times at 10 ms spacing (fake clock) calls play('sfx-typewriter') at most 12 times\n- Each revealed character of a new story line in StoryPanel calls the tick function from createTypewriterTick\n- Picking one choice calls play('sfx-choice') exactly once, through chooseOption only\n- Existing tests asserting the old choice or story behaviour without sound are updated to the new calls\n\n\n## Technical constraints\n- Keep the layout, art and game flow unchanged\n- Throttle limit is 12 ticks per 1000 ms\n\n\n## Definition of done\n- Story reveal ticks are throttled\n- Choice sound plays once per pick\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Story text reveal plays throttled sfx-typewriter and each picked choice plays sfx-choice once",
+      "description": "The player hears typewriter ticks while a story line appears and one choice sound per pick. The check saw no tick burst while text appeared and two buffer starts in 2 ms on a choice, so the tick is not driven by the text reveal and the choice may be triggered twice.",
+      "acceptance_criteria": [
+        "createTypewriterTick called 40 times at 10 ms spacing (fake clock) calls play('sfx-typewriter') at most 12 times",
+        "Each revealed character of a new story line in StoryPanel calls the tick function from createTypewriterTick",
+        "Picking one choice calls play('sfx-choice') exactly once, through chooseOption only",
+        "Existing tests asserting the old choice or story behaviour without sound are updated to the new calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the layout, art and game flow unchanged",
+        "Throttle limit is 12 ticks per 1000 ms"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Story reveal ticks are throttled",
+        "Choice sound plays once per pick"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J2CBQJNJ2A16WE9N3JMW0Y",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8J2CBQJNJ2A16WE9N3JMW0Y",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-386.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJNJ2A16WE9N3JMW0Y"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-386.md",
+      "artifact_id": "REQ-386"
+    },
+    {
+      "id": "01M8J2CBQJ69GB9TPXKCAVPCGZ",
+      "kind": "requirement",
+      "title": "Start over confirm plays its sound once, cancel is silent",
+      "body": "Confirm must play sfx-start-over exactly once and cancel nothing. The check saw sound when confirming while muted, because the reset clears the saved session and sound turns back on before the sound is evaluated.\n\n## Acceptance criteria\n- Confirm in StartOverDialog calls playStartOver exactly once, before onStartOver resets the stores\n- Cancel in StartOverDialog calls no sound function\n- With soundEnabled false at the moment of confirm, play is not reached for sfx-start-over\n- Existing tests asserting the old start-over behaviour without sound are updated to the new calls\n\n\n## Technical constraints\n- Keep the saved session format and game flow unchanged\n\n\n## Definition of done\n- Confirm plays once, cancel is silent, muted confirm is silent\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Confirming Start over plays sfx-start-over once while the player's mute setting still applies; cancelling plays nothing",
+      "description": "Confirm must play sfx-start-over exactly once and cancel nothing. The check saw sound when confirming while muted, because the reset clears the saved session and sound turns back on before the sound is evaluated.",
+      "acceptance_criteria": [
+        "Confirm in StartOverDialog calls playStartOver exactly once, before onStartOver resets the stores",
+        "Cancel in StartOverDialog calls no sound function",
+        "With soundEnabled false at the moment of confirm, play is not reached for sfx-start-over",
+        "Existing tests asserting the old start-over behaviour without sound are updated to the new calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the saved session format and game flow unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Confirm plays once, cancel is silent, muted confirm is silent"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J2CBQJNJ2A16WE9N3JMW0Y",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8J2CBQJNJ2A16WE9N3JMW0Y",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-387.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJNJ2A16WE9N3JMW0Y"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-387.md",
+      "artifact_id": "REQ-387"
+    },
+    {
+      "id": "01M8J2CBQJBW79Z87JJ4HKNS2Z",
+      "kind": "requirement",
+      "title": "Sound button mutes every sound including the tune",
+      "body": "Every sfx call goes through one mute check that reads uiStore soundEnabled, and toggling it drives the tune. A reload with sound off starts nothing.\n\n## Acceptance criteria\n- play(id) in runtime/sfx.ts plays nothing when useUiStore soundEnabled is false and plays when true\n- Toggling soundEnabled to false stops the tune and toggling to true resumes the same single copy\n- A session saved with soundEnabled false hydrates soundEnabled false and no sfx or tune start\n- Existing tests asserting the old mute behaviour are updated to the new calls\n\n\n## Technical constraints\n- Keep the sound button and worldseed:session:v2 format unchanged\n\n\n## Definition of done\n- Mute covers sfx and tune and survives reload\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Sound off silences the tune and every sfx; on re-enables them; the setting persists in the saved session",
+      "description": "Every sfx call goes through one mute check that reads uiStore soundEnabled, and toggling it drives the tune. A reload with sound off starts nothing.",
+      "acceptance_criteria": [
+        "play(id) in runtime/sfx.ts plays nothing when useUiStore soundEnabled is false and plays when true",
+        "Toggling soundEnabled to false stops the tune and toggling to true resumes the same single copy",
+        "A session saved with soundEnabled false hydrates soundEnabled false and no sfx or tune start",
+        "Existing tests asserting the old mute behaviour are updated to the new calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound button and worldseed:session:v2 format unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Mute covers sfx and tune and survives reload"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J2CBQJNJ2A16WE9N3JMW0Y",
+      "matched_feature_id": "01M8HQ58NCRP1K0R59H3YFZDJ7",
+      "links": [
+        "parent:01M8J2CBQJNJ2A16WE9N3JMW0Y",
+        "trace:01M8HQ58NCRP1K0R59H3YFZDJ7",
+        "artifact:.ai-dlc/requirements/REQ-388.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJNJ2A16WE9N3JMW0Y"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-388.md",
+      "artifact_id": "REQ-388"
+    },
+    {
+      "id": "01M8J2CBQJ9MHE584VDHVGTZT2",
+      "kind": "unit",
+      "title": "Act: drive typewriter ticks from the story reveal and play choice once",
+      "body": "Delivers REQ-1: the tick is not called as story text appears and the choice sound may play from two places, so the typewriter is silent or choice double-fires.\n\n## Acceptance criteria\n- Each revealed character of a new story line calls the throttled tick\n- A pick plays sfx-choice once\n\n\n## Technical constraints\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n- Code path: `game/frontend/src/components/storySounds.ts`\n- Code path: `game/frontend/src/runtime/chooseOption.ts`\n\n\n## Definition of done\n- Ticks follow the reveal, throttled\n- Choice sound plays once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Wire createTypewriterTick into StoryPanel's text reveal and make chooseOption the only choice sound source",
+      "description": "Delivers REQ-1: the tick is not called as story text appears and the choice sound may play from two places, so the typewriter is silent or choice double-fires.",
+      "acceptance_criteria": [
+        "Each revealed character of a new story line calls the throttled tick",
+        "A pick plays sfx-choice once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`",
+        "Code path: `game/frontend/src/components/storySounds.ts`",
+        "Code path: `game/frontend/src/runtime/chooseOption.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Ticks follow the reveal, throttled",
+        "Choice sound plays once"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J2CBQJKZV8B1R3693PKNK5",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8J2CBQJKZV8B1R3693PKNK5",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-789.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJKZV8B1R3693PKNK5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-789.md",
+      "artifact_id": "UNIT-789",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/storySounds.ts",
+          "symbol": "createTypewriterTick",
+          "lines": "at symbol",
+          "action": "Make the returned tick function play sfx-typewriter through play from runtime/sfx only when at least 1000/12 ms (about 84 ms) passed since the last played tick, measured with performance.now().",
+          "code": "if (now - last < 1000 / 12) return; last = now; play('sfx-typewriter')",
+          "expected": "40 calls at 10 ms spacing produce at most 12 plays of sfx-typewriter"
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "at symbol",
+          "action": "Create one tick with createTypewriterTick in a useMemo/useRef and call it for each character as the new story line from useSessionStore story.line is revealed, using a useEffect keyed on story.line; keep layout and text content unchanged.",
+          "expected": "New story text triggers tick calls while it appears"
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "at symbol",
+          "action": "Remove any playChoiceSelect call from the choice button onClick so the button only calls chooseOption.",
+          "code": "onClick={() => chooseOption(index)}",
+          "expected": "A choice click produces one sfx-choice play"
+        },
+        {
+          "file": "game/frontend/src/runtime/chooseOption.ts",
+          "symbol": "chooseOption",
+          "lines": "at symbol",
+          "action": "Call playChoiceSelect() exactly once per accepted choice, after the choice index is validated and before the story refresh; an unknown index plays nothing.",
+          "expected": "chooseOption plays sfx-choice exactly once"
+        }
+      ]
+    },
+    {
+      "id": "01M8J2CBQJ52WJY9MEP32CVQ5G",
+      "kind": "unit",
+      "title": "Act: play start-over sound once on confirm before reset",
+      "body": "Delivers REQ-2: the sound must be evaluated against the player's mute setting before startOver clears the saved session and turns sound back on.\n\n## Acceptance criteria\n- Confirm plays once before the reset\n- Cancel is silent\n\n\n## Technical constraints\n- Code path: `game/frontend/src/components/StartOverDialog.tsx`\n- Code path: `game/frontend/src/runtime/startOverSound.ts`\n\n\n## Definition of done\n- Confirm and cancel behave as specified\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Confirm calls playStartOver once before the reset; cancel plays nothing",
+      "description": "Delivers REQ-2: the sound must be evaluated against the player's mute setting before startOver clears the saved session and turns sound back on.",
+      "acceptance_criteria": [
+        "Confirm plays once before the reset",
+        "Cancel is silent"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/components/StartOverDialog.tsx`",
+        "Code path: `game/frontend/src/runtime/startOverSound.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Confirm and cancel behave as specified"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J2CBQJ69GB9TPXKCAVPCGZ",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8J2CBQJ69GB9TPXKCAVPCGZ",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-790.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJ69GB9TPXKCAVPCGZ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-790.md",
+      "artifact_id": "UNIT-790",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/StartOverDialog.tsx",
+          "symbol": "StartOverDialog",
+          "lines": "at symbol",
+          "action": "In the confirm handler call playStartOver() first, then onStartOver(); make the cancel handler and dialog close path call no sound function.",
+          "code": "playStartOver(); onStartOver();",
+          "expected": "Confirm plays sfx-start-over once before reset; cancel plays nothing"
+        },
+        {
+          "file": "game/frontend/src/runtime/startOverSound.ts",
+          "symbol": "playStartOver",
+          "lines": "at symbol",
+          "action": "Call play('sfx-start-over') once, with no other sound, so the mute check inside runtime/sfx decides.",
+          "expected": "playStartOver issues one sfx-start-over play"
+        }
+      ]
+    },
+    {
+      "id": "01M8J2CBQJ00DVY5J81D3P7495",
+      "kind": "unit",
+      "title": "Act: single mute gate for sfx and tune",
+      "body": "Delivers REQ-3: every sound must go through one gate reading uiStore soundEnabled, and the toggle must stop and resume the tune.\n\n## Acceptance criteria\n- Muted play plays nothing\n- Toggle stops and resumes the tune\n\n\n## Technical constraints\n- Code path: `game/frontend/src/runtime/sfx.ts`\n- Code path: `game/frontend/src/store/uiStore.ts`\n\n\n## Definition of done\n- Mute gate is the only path to audio\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "play() checks soundEnabled and toggling it drives the tune",
+      "description": "Delivers REQ-3: every sound must go through one gate reading uiStore soundEnabled, and the toggle must stop and resume the tune.",
+      "acceptance_criteria": [
+        "Muted play plays nothing",
+        "Toggle stops and resumes the tune"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/runtime/sfx.ts`",
+        "Code path: `game/frontend/src/store/uiStore.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Mute gate is the only path to audio"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J2CBQJBW79Z87JJ4HKNS2Z",
+      "matched_feature_id": "01M8HXHAJ7A83RW7R9QZNKVC0Q",
+      "links": [
+        "parent:01M8J2CBQJBW79Z87JJ4HKNS2Z",
+        "trace:01M8HXHAJ7A83RW7R9QZNKVC0Q",
+        "artifact:.ai-dlc/units/UNIT-791.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJBW79Z87JJ4HKNS2Z"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-791.md",
+      "artifact_id": "UNIT-791",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/sfx.ts",
+          "symbol": "play",
+          "lines": "at symbol",
+          "action": "Return before any audio call when useUiStore.getState().soundEnabled is false, reading the state on each call.",
+          "code": "if (!useUiStore.getState().soundEnabled) return;",
+          "expected": "No sfx plays while sound is off and sfx play again after it is on"
+        },
+        {
+          "file": "game/frontend/src/store/uiStore.ts",
+          "symbol": "useUiStore",
+          "lines": "at symbol",
+          "action": "Make the soundEnabled setter call setTuneEnabled(value) from phaser/tuneGuard so off stops the tune and on resumes the same single copy; keep the initial value from readSession() unchanged so a saved off session starts nothing.",
+          "expected": "Toggle off stops the tune; toggle on resumes it; reload with off plays nothing"
+        }
+      ]
+    },
+    {
+      "id": "01M8J2CBQJXSVN1PACFMDK8XDD",
+      "kind": "unit",
+      "title": "Verify: typewriter throttle and single choice sound",
+      "body": "Proves REQ-1 with the sfx play mocked and a fake clock.\n\n## Acceptance criteria\n- 40 ticks at 10 ms spacing play sfx-typewriter at most 12 times\n- chooseOption plays sfx-choice exactly once\n\n\n## Definition of done\n- Tests pass with audio mocked\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with mocked sfx for the typewriter cap and the choice sound",
+      "description": "Proves REQ-1 with the sfx play mocked and a fake clock.",
+      "acceptance_criteria": [
+        "40 ticks at 10 ms spacing play sfx-typewriter at most 12 times",
+        "chooseOption plays sfx-choice exactly once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass with audio mocked"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J2CBQJ9MHE584VDHVGTZT2",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J2CBQJ9MHE584VDHVGTZT2",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-792.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJ9MHE584VDHVGTZT2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-792.md",
+      "artifact_id": "UNIT-792",
+      "steps": [
+        {
+          "file": "game/frontend/tests/storySounds.test.ts",
+          "symbol": "new: typewriter caps at 12 per second",
+          "lines": "new",
+          "action": "Mock ../src/runtime/sfx with vi.mock, use vi.useFakeTimers, build createTypewriterTick(), call it 40 times advancing 10 ms each time (mocking performance.now to the fake clock), assert the play mock calls with 'sfx-typewriter' are <= 12 and >= 1.",
+          "command": "npx vitest run tests/storySounds.test.ts -t \"typewriter caps\"",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/storySounds.test.ts",
+          "symbol": "new: chooseOption plays sfx-choice once",
+          "lines": "new",
+          "action": "With sfx mocked and the game store initialised to a dialogue node with two choices, call chooseOption(0) once and assert play was called once with 'sfx-choice'; call chooseOption(99) and assert no extra call. Update existing assertions of choice behaviour without sound to include the sound call.",
+          "command": "npx vitest run tests/storySounds.test.ts -t \"chooseOption plays\"",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8J2CBQJTEJT6F6N3R770QRF",
+      "kind": "unit",
+      "title": "Verify: start over confirm and cancel sounds",
+      "body": "Proves REQ-2: confirming the start-over dialog plays sfx-start-over once before onStartOver runs, and cancelling plays no sound, using unit tests with audio mocked.\n\n## Acceptance criteria\n- Confirm plays sfx-start-over once before onStartOver\n- Cancel plays nothing\n\n\n## Definition of done\n- Tests pass with audio mocked\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Dialog unit tests with sfx mocked",
+      "description": "Proves REQ-2: confirming the start-over dialog plays sfx-start-over once before onStartOver runs, and cancelling plays no sound, using unit tests with audio mocked.",
+      "acceptance_criteria": [
+        "Confirm plays sfx-start-over once before onStartOver",
+        "Cancel plays nothing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass with audio mocked"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J2CBQJ52WJY9MEP32CVQ5G",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J2CBQJ52WJY9MEP32CVQ5G",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-793.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJ52WJY9MEP32CVQ5G"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-793.md",
+      "artifact_id": "UNIT-793",
+      "steps": [
+        {
+          "file": "game/frontend/tests/startOverSound.test.ts",
+          "symbol": "new: StartOverDialog confirm and cancel",
+          "lines": "new",
+          "action": "Mock ../src/runtime/sfx, render StartOverDialog open with onStartOver as vi.fn, click the confirm button and assert play called once with 'sfx-start-over' and its call order precedes onStartOver; in a second test click cancel and assert play not called and onStartOver not called. Update existing assertions of old start-over behaviour without sound.",
+          "command": "npx vitest run tests/startOverSound.test.ts",
+          "expected": "Both tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8J2CBQJZMZ29Z55W5XRT40Y",
+      "kind": "unit",
+      "title": "Verify: mute gate for sfx and tune",
+      "body": "Proves REQ-3: global mute silences sfx and the tune, toggling updates the tune, and a saved sound-off session hydrates as muted, using unit tests with audio mocked.\n\n## Acceptance criteria\n- Muted play plays nothing, unmuted plays\n- Toggle calls setTuneEnabled false then true\n- Saved off session hydrates soundEnabled false\n\n\n## Definition of done\n- Tests pass with audio mocked\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for muted play and tune toggling with audio mocked",
+      "description": "Proves REQ-3: global mute silences sfx and the tune, toggling updates the tune, and a saved sound-off session hydrates as muted, using unit tests with audio mocked.",
+      "acceptance_criteria": [
+        "Muted play plays nothing, unmuted plays",
+        "Toggle calls setTuneEnabled false then true",
+        "Saved off session hydrates soundEnabled false"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass with audio mocked"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J2CBQJ00DVY5J81D3P7495",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J2CBQJ00DVY5J81D3P7495",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-794.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJ00DVY5J81D3P7495"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-794.md",
+      "artifact_id": "UNIT-794",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sfx.test.ts",
+          "symbol": "new: mute gate",
+          "lines": "new",
+          "action": "Mock the audio backend and ../src/phaser/tuneGuard; set useUiStore soundEnabled false, call play('sfx-click') and assert the backend was not called; set true and assert it was called once; toggle off then on and assert setTuneEnabled was called with false then true. Update existing assertions of the old mute behaviour.",
+          "command": "npx vitest run tests/sfx.test.ts",
+          "expected": "Tests pass"
+        },
+        {
+          "file": "game/frontend/tests/sfx.test.ts",
+          "symbol": "new: reload with sound off",
+          "lines": "new",
+          "action": "Write a v2 snapshot with soundEnabled false to a fake localStorage under worldseed:session:v2, re-import uiStore with vi.resetModules, assert soundEnabled is false, call play('sfx-click') and assert the backend was not called.",
+          "command": "npx vitest run tests/sfx.test.ts -t \"reload with sound off\"",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8J2CBQJYHE4YGZ5FKCWZSYT",
+      "kind": "evidence",
+      "title": "Evidence: SG-3 unit test results",
+      "body": "Devion collects the unit test results of the three Verify units as evidence for the acceptance criteria.\n\n## Acceptance criteria\n- All Verify unit tests pass\n\n\n## Definition of done\n- Test results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the Verify units for SG-3",
+      "description": "Devion collects the unit test results of the three Verify units as evidence for the acceptance criteria.",
+      "acceptance_criteria": [
+        "All Verify unit tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J2CBQJXSVN1PACFMDK8XDD",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8J2CBQJXSVN1PACFMDK8XDD",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-217.md"
+      ],
+      "depends_on": [
+        "01M8J2CBQJXSVN1PACFMDK8XDD",
+        "01M8J2CBQJTEJT6F6N3R770QRF",
+        "01M8J2CBQJZMZ29Z55W5XRT40Y"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-217.md",
+      "artifact_id": "EVD-217"
+    }
+  ],
+  "created_at": "2026-11-28T21:53:32.037215+00:00",
+  "summary": "AI · 1 NEW · 10 UPDATE · 0 UNCHANGED · 10/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
