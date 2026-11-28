@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { getSceneView, type SceneObjectView } from '@game/engine/scene';
-import type { GameEvent, GameState, SceneDef } from '@game/state/types';
+import type { GameState, SceneDef } from '@game/state/types';
 import { useGameStore } from '../store/gameStore';
 import { scene } from './content';
 import { chooseOption } from './chooseOption';
-import { performObjectAction } from './objectActions';
 
 export type UseGame = {
   state: GameState;
   scene: SceneDef;
   view: SceneObjectView[];
-  act: (objectId: string, actionId: string) => GameEvent[];
   choose: (index: number) => void;
 };
 
@@ -27,7 +25,6 @@ export function useGame(): UseGame {
     state,
     scene,
     view: getSceneView(state, scene),
-    act: (objectId, actionId) => performObjectAction(objectId, actionId),
     choose: chooseOption,
   };
 }
