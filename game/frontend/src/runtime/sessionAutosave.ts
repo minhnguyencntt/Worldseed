@@ -20,6 +20,8 @@ export type Autosaver = {
   flush: () => void;
   /** Cancels the pending timer and removes the page listeners. */
   dispose: () => void;
+  /** Drops the pending timer and discards the dirty flag without writing. Listeners stay. */
+  cancel: () => void;
 };
 
 /**
@@ -70,7 +72,13 @@ export function createAutosaver({
     doc?.removeEventListener('visibilitychange', onVisibilityChange);
   }
 
-  return { notify, flush, dispose };
+  function cancel(): void {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+    pending = false;
+  }
+
+  return { notify, flush, dispose, cancel };
 }
 
 let activeAutosaver: Autosaver | null = null;
@@ -83,4 +91,9 @@ export function setActiveAutosaver(autosaver: Autosaver | null): void {
 /** Marks a session change on the registered autosaver. No-op when none is registered. */
 export function notifySession(): void {
   activeAutosaver?.notify();
+}
+
+/** Stops a scheduled write on the registered autosaver without writing. No-op when none is registered. */
+export function cancelPendingAutosave(): void {
+  activeAutosaver?.cancel();
 }

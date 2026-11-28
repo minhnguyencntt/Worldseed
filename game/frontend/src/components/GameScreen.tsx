@@ -8,6 +8,7 @@ import { HeaderOverlay } from './HeaderOverlay';
 import { ObjectOverlay } from './ObjectOverlay';
 import { PhaserHost } from './PhaserHost';
 import { StoryPanel } from './StoryPanel';
+import { startOver } from '../runtime/startOver';
 
 export function GameScreen() {
   const roundId = useUiStore((s) => s.round?.id ?? '');
@@ -20,9 +21,7 @@ export function GameScreen() {
         <HeaderOverlay
           onSuggest={() => setSheetOpen(true)}
           suggestRef={triggerRef}
-          onStartOver={() => {
-            // Start-over reset is wired in a later unit; the header only opens the confirmation.
-          }}
+          onStartOver={startOver}
         />
       }
       scene={
