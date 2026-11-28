@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IntroScreen } from '../src/components/IntroScreen';
 import { fonts, surfaceColors } from '../src/theme';
@@ -115,11 +116,11 @@ describe('IntroScreen styled', () => {
 
   it('calls onBegin exactly once when the Begin button is clicked', () => {
     // Given the IntroScreen is rendered with an onBegin callback,
-    // when the "Begin" button is clicked,
+    // when the "BEGIN" button is clicked,
     // then the callback is invoked exactly once.
     const onBegin = vi.fn();
     render(<IntroScreen onBegin={onBegin} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
     expect(onBegin).toHaveBeenCalledTimes(1);
   });
 
@@ -145,7 +146,7 @@ describe('IntroScreen styled', () => {
       </>,
     );
     const dialog = screen.getByRole('dialog');
-    const begin = within(dialog).getByRole('button', { name: 'Begin' });
+    const begin = within(dialog).getByRole('button', { name: 'BEGIN' });
     expect(within(dialog).getAllByRole('button')).toEqual([begin]);
 
     begin.focus();
@@ -156,5 +157,67 @@ describe('IntroScreen styled', () => {
     outside.focus();
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     expect(document.activeElement).not.toBe(outside);
+  });
+});
+
+describe('IntroScreen BEGIN button activation and styling', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('BEGIN activates by click, Enter and Space', async () => {
+    // Given the IntroScreen is rendered with an onBegin callback,
+    // when BEGIN is clicked, then onBegin is called exactly once;
+    // when a fresh render's BEGIN button is focused and Enter is pressed, then onBegin is called exactly once;
+    // when a fresh render's BEGIN button is focused and Space is pressed, then onBegin is called exactly once.
+    const user = userEvent.setup();
+
+    const onClick = vi.fn();
+    const first = render(<IntroScreen onBegin={onClick} />);
+    await user.click(screen.getByRole('button', { name: 'BEGIN' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    const onEnter = vi.fn();
+    render(<IntroScreen onBegin={onEnter} />);
+    const enterButton = screen.getByRole('button', { name: 'BEGIN' });
+    enterButton.focus();
+    await user.keyboard('{Enter}');
+    expect(onEnter).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    const onSpace = vi.fn();
+    render(<IntroScreen onBegin={onSpace} />);
+    const spaceButton = screen.getByRole('button', { name: 'BEGIN' });
+    spaceButton.focus();
+    await user.keyboard(' ');
+    expect(onSpace).toHaveBeenCalledTimes(1);
+  });
+
+  it('BEGIN has size and state styles', () => {
+    // Given the IntroScreen is rendered,
+    // when the component's style element text is read,
+    // then .intro-begin sets min-width 160px and min-height 44px,
+    // and defines :hover, :active and :focus-visible rules,
+    // with the focus-visible outline at least 2px wide.
+    render(<IntroScreen onBegin={vi.fn()} />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((el) => el.textContent ?? '')
+      .join('\n');
+
+    const baseRule = styleText.match(/\.intro-begin\s*\{([^}]*)\}/);
+    expect(baseRule).not.toBeNull();
+    expect(baseRule![1]).toMatch(/min-width:\s*160px/);
+    expect(baseRule![1]).toMatch(/min-height:\s*44px/);
+
+    expect(styleText).toMatch(/\.intro-begin:hover\s*\{[^}]*\}/);
+    expect(styleText).toMatch(/\.intro-begin:active\s*\{[^}]*\}/);
+
+    const focusRule = styleText.match(/\.intro-begin:focus-visible\s*\{([^}]*)\}/);
+    expect(focusRule).not.toBeNull();
+    const outline = focusRule![1].match(/outline:\s*(\d+)px/);
+    expect(outline).not.toBeNull();
+    expect(Number(outline![1])).toBeGreaterThanOrEqual(2);
   });
 });

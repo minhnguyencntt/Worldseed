@@ -23,11 +23,11 @@ describe('intro copy and choices', () => {
     expect(screen.getByText('You decide.')).toBeInTheDocument();
   });
 
-  it('IntroScreen calls onBegin when the Begin button is clicked', () => {
+  it('IntroScreen calls onBegin when the BEGIN button is clicked', () => {
     const onBegin = vi.fn();
     render(<IntroScreen onBegin={onBegin} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Begin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(onBegin).toHaveBeenCalledTimes(1);
   });
