@@ -68,7 +68,7 @@ export const BOY_INTERACT_FRAME_COUNT = 3;
 export const BOY_INTERACT_ARM_REACH = [0, 1, 2] as const;
 
 // Idle returns the two body+cap breath frames. Walk-right is from side body+cap; walk-left
-// is still the placeholder until UNIT-560 mirrors walk-right. Interact from boyInteractFrames.
+// is mirrorGrid(walkRightFrame). Interact from boyInteractFrames.
 export function boyFrame(pose: 'idle'): Grid[];
 export function boyFrame(pose: 'walk-left' | 'walk-right' | 'interact', step: number): Grid;
 export function boyFrame(

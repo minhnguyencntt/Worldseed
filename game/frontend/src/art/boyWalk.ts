@@ -3,17 +3,11 @@
 // builds its sheet at load time, so an import back would be a cycle. The geometry constants
 // below mirror the ones in boy.ts and must be kept in step with them.
 
-import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
+import { type Grid } from './draw';
 import { boyBodySide, BODY_OUTLINE } from './boyBody';
 import { boyCapPixels } from './boyCap';
 import { PALETTE } from '../lib/palette';
 import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
-
-// Same cell as boy.ts SHEET_W × SHEET_H. This file cannot import boy.ts: boy.ts imports this module.
-const SHEET_W = 32;
-const SHEET_H = 48;
-
-const OUTLINE = rampIndex('indigo', 0);
 
 // Extreme leg swing in pixels. The four phases use four different offsets around this stride.
 export const WALK_STRIDE = 2;
@@ -23,23 +17,8 @@ export const WALK_BOB = 1;
 
 // Trouser rows on boyBodySide / boyBodyFront (shadeRect3 y=34, h=9). Walk shifts only these.
 export const BOY_LEG_ROWS: number[] = [34, 35, 36, 37, 38, 39, 40, 41, 42];
-// Legacy sleeve band for the placeholder paintWalk figure (walkLeftFrame until mirrored).
+// Sleeve band rows (kept for walk-frame tests that assert arm motion between phases).
 export const BOY_ARM_ROWS: number[] = [13, 14, 15, 16, 17, 18, 19];
-
-// Placeholder paintWalk still draws in the old top-32 layout until walk-left is mirrored.
-const PAINT_WALK_LEG_ROWS: number[] = [22, 23, 24, 25, 26, 27, 28];
-
-// Shared with boy.ts (same values).
-const LEFT_LEG_X = 10;
-const RIGHT_LEG_X = 17;
-const LEG_W = 5;
-const LEFT_ARM_X = 4;
-const RIGHT_ARM_X = 24;
-const ARM_W = 4;
-const TROUSER = rampIndex('moon', 1);
-
-// Walk-only.
-const SLEEVE = rampIndex('hoodie', 3);
 
 // Split between boyBodySide's two trouser columns (left leg x<17, right leg x>=17).
 const LEG_SPLIT_X = 17;
@@ -78,8 +57,6 @@ type WalkOffsets = {
   armRight: number;
   bob: number;
 };
-
-type FootLift = 'left' | 'right' | 'none';
 
 /** Palette index for a hex colour; grids store indices into PALETTE. Case-insensitive. */
 function indexOfHex(hex: string): number {
@@ -150,53 +127,6 @@ function paintCap(grid: Grid, view: 'front' | 'side'): void {
   }
 }
 
-// Shared walk body. Head and torso lift by bob; legs and arms stay on their rows and swing
-// in opposite directions. A passing pose lifts one foot by a single row. Shoes, trousers
-// and sleeves use the same ramp indices as the rest of the boy (wood, moon, hoodie, parchment).
-function paintWalk(o: WalkOffsets, footLift: FootLift): Grid {
-  const grid = createGrid(SHEET_W, SHEET_H, 0);
-  const bob = o.bob;
-
-  shadeRect(grid, 10, 1 - bob, 12, 8, 'parchment', 5, 3);
-  fillRect(grid, 10, 1 - bob, 12, 3, rampIndex('wood', 1));
-  fillRect(grid, 13, 5 - bob, 2, 2, OUTLINE);
-  fillRect(grid, 18, 5 - bob, 2, 2, OUTLINE);
-  outlineRect(grid, 10, 1 - bob, 12, 8, OUTLINE);
-
-  shadeRect(grid, 8, 9 - bob, 16, 13, 'hoodie', 3, 1);
-  fillRect(grid, 11, 9 - bob, 10, 2, rampIndex('hoodie', 4));
-  outlineRect(grid, 8, 9 - bob, 16, 13, OUTLINE);
-
-  for (const y of PAINT_WALK_LEG_ROWS) {
-    fillRect(grid, LEFT_LEG_X + o.legLeft, y, LEG_W, 1, TROUSER);
-    fillRect(grid, RIGHT_LEG_X + o.legRight, y, LEG_W, 1, TROUSER);
-  }
-  outlineRect(grid, LEFT_LEG_X + o.legLeft, PAINT_WALK_LEG_ROWS[0], LEG_W, PAINT_WALK_LEG_ROWS.length, OUTLINE);
-  outlineRect(grid, RIGHT_LEG_X + o.legRight, PAINT_WALK_LEG_ROWS[0], LEG_W, PAINT_WALK_LEG_ROWS.length, OUTLINE);
-  const leftFootY = 29 - (footLift === 'left' ? 1 : 0);
-  const rightFootY = 29 - (footLift === 'right' ? 1 : 0);
-  fillRect(grid, LEFT_LEG_X + o.legLeft - 1, leftFootY, LEG_W + 1, 2, rampIndex('wood', 1));
-  fillRect(grid, RIGHT_LEG_X + o.legRight - 1, rightFootY, LEG_W + 1, 2, rampIndex('wood', 1));
-
-  for (const y of BOY_ARM_ROWS) {
-    fillRect(grid, LEFT_ARM_X + o.armLeft, y, ARM_W, 1, SLEEVE);
-    fillRect(grid, RIGHT_ARM_X + o.armRight, y, ARM_W, 1, SLEEVE);
-  }
-  outlineRect(grid, LEFT_ARM_X + o.armLeft, BOY_ARM_ROWS[0], ARM_W, BOY_ARM_ROWS.length, OUTLINE);
-  outlineRect(grid, RIGHT_ARM_X + o.armRight, BOY_ARM_ROWS[0], ARM_W, BOY_ARM_ROWS.length, OUTLINE);
-  const handY = BOY_ARM_ROWS[BOY_ARM_ROWS.length - 1] + 1;
-  fillRect(grid, LEFT_ARM_X + o.armLeft, handY, ARM_W, 2, rampIndex('parchment', 3));
-  fillRect(grid, RIGHT_ARM_X + o.armRight, handY, ARM_W, 2, rampIndex('parchment', 3));
-
-  return grid;
-}
-
-// Left-facing walk pose on the 32×48 sheet cell. The figure stays in the top 32 rows
-// (the lower rows stay empty). No foot lift: both shoes stay on the ground row.
-export function walkLeftFrame(phase: 0 | 1 | 2 | 3): Grid {
-  return paintWalk(walkOffsets(phase), 'none');
-}
-
 // walkRightFrame(i) = capOver(legsShifted(boyBodySide(), walkOffsets(i))).
 // boyBodySide already faces right (nose on the right); no mirror.
 export function walkRightFrame(phase: 0 | 1 | 2 | 3): Grid {
@@ -204,6 +134,10 @@ export function walkRightFrame(phase: 0 | 1 | 2 | 3): Grid {
   paintCap(grid, 'side');
   return grid;
 }
+
+// Left-facing walk: horizontal mirror of walk-right so the logo and nose stay on the left.
+export const walkLeftFrame = (i: number): Grid =>
+  mirrorGrid(walkRightFrame(i as 0 | 1 | 2 | 3));
 
 // Horizontal mirror. out[y][x] = grid[y][width - 1 - x]. The input grid is not mutated.
 export function mirrorGrid(grid: Grid): Grid {
