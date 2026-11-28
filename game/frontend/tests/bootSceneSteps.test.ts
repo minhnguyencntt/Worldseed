@@ -1,0 +1,210 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createInitialState } from '@game/state/gameState';
+import { useGameStore } from '../src/store/gameStore';
+import { BootScene } from '../src/phaser/BootScene';
+import type { SceneDef, WorldDef } from '@game/state/types';
+import type { AssetManifest } from '@game/assets/manifest';
+import type { SceneSpec } from '@game/content/schema';
+import { scene, world } from '../src/runtime/content';
+import { useSessionStore } from '../src/store/sessionStore';
+import { useUiStore } from '../src/store/uiStore';
+import { play } from '../src/runtime/sfx';
+import { ARRIVAL_PX } from '../src/phaser/boyWalk';
+
+// Step sounds are the external audio dependency: play is a fake, so the played ids can be read back.
+vi.mock('../src/runtime/sfx', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/sfx')>();
+  return { ...actual, play: vi.fn() };
+});
+
+// writeSession is a fake storage write: no localStorage is touched.
+vi.mock('../src/runtime/sessionSnapshot', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/sessionSnapshot')>();
+  return { ...actual, writeSession: vi.fn() };
+});
+
+// Phaser is a browser canvas runtime; the scene needs Scene.events, the game-object factories
+// used by effects and sprites, camera and scale, and the event-name constants.
+vi.mock('phaser', () => {
+  const fakeGameObject = (): Record<string, unknown> => {
+    const obj: Record<string, unknown> = {};
+    for (const method of ['setOrigin', 'setDepth', 'setScale', 'setDisplaySize', 'setAlpha', 'setInteractive', 'setVisible', 'setTint', 'clearTint', 'on', 'off', 'once', 'removeAllListeners', 'play']) {
+      obj[method] = vi.fn(() => obj);
+    }
+    obj.destroy = vi.fn();
+    return obj;
+  };
+  return {
+    default: {
+      Scene: class {
+        events = { once: vi.fn() };
+        tweens = { killAll: vi.fn() };
+        anims = { remove: vi.fn(), exists: vi.fn(() => false), create: vi.fn(), generateFrameNumbers: vi.fn(() => []) };
+        textures = { remove: vi.fn(), exists: vi.fn(() => true) };
+        input = { keyboard: { on: vi.fn(), off: vi.fn() } };
+        scale = { width: 320, height: 240 };
+        cameras = { main: { off: vi.fn(), fadeIn: vi.fn() } };
+        add = {
+          sprite: vi.fn(() => fakeGameObject()),
+          rectangle: vi.fn(() => fakeGameObject()),
+          image: vi.fn(() => fakeGameObject()),
+          text: vi.fn(() => fakeGameObject()),
+          particles: vi.fn(() => fakeGameObject()),
+        };
+      },
+      Scenes: { Events: { SHUTDOWN: 'shutdown' } },
+      Animations: { Events: { ANIMATION_COMPLETE: 'animationcomplete' } },
+      Cameras: { Scene2D: { Events: { FADE_OUT_COMPLETE: 'camerafadeoutcomplete' } } },
+      Input: {
+        Events: { POINTER_OVER: 'pointerover', POINTER_OUT: 'pointerout', POINTER_DOWN: 'pointerdown' },
+      },
+      Geom: { Rectangle: Object.assign(vi.fn(), { Contains: vi.fn() }) },
+    },
+  };
+});
+
+// Bundled content is parsed with zod and read via import.meta.glob; the suite supplies a fixed
+// world, scene, manifest and scene spec so BootScene is tested against known data only.
+vi.mock('../src/runtime/content', (): {
+  world: WorldDef;
+  scene: SceneDef;
+  manifest: AssetManifest;
+  sceneSpec: SceneSpec;
+} => {
+  const world: WorldDef = {
+    id: 'test-world',
+    title: 'Test World',
+    startScene: 'bedroom',
+    scenes: ['bedroom'],
+    characters: [{ id: 'boy', name: 'Boy' }],
+    flags: ['door_open'],
+  };
+  const scene: SceneDef = {
+    id: 'bedroom',
+    title: 'Bedroom',
+    openingDialogue: 'intro',
+    dialogue: [],
+    objects: [],
+    effects: [],
+    characters: [
+      {
+        id: 'boy',
+        name: 'The Boy',
+        position: { x: 150, y: 140 },
+        scale: 1,
+        layer: 'characters',
+        animations: {
+          idle: { asset: 'character:boy-sheet', animation: 'idle' },
+          walk: { asset: 'character:boy-sheet', animation: 'walk-left' },
+          interact: { asset: 'character:boy-sheet', animation: 'interact' },
+        },
+      },
+    ],
+  } as unknown as SceneDef;
+  const manifest: AssetManifest = {
+    version: 1,
+    assets: [
+      {
+        id: 'character:boy-sheet',
+        path: 'boy-sheet.png',
+        type: 'spritesheet',
+        frames: { frameWidth: 32, frameHeight: 48, frameCount: 13 },
+        animations: {
+          idle: { frames: [0, 1], frameRate: 4, repeat: -1 },
+          'walk-right': { frames: [2, 3, 4, 5], frameRate: 8, repeat: -1 },
+          'walk-left': { frames: [6, 7, 8, 9], frameRate: 8, repeat: -1 },
+          interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
+        },
+        origin: { x: 0.5, y: 1 },
+      },
+    ],
+  } as unknown as AssetManifest;
+  const sceneSpec = scene as unknown as SceneSpec;
+  return { world, scene, manifest, sceneSpec };
+});
+
+const makeState = () => createInitialState(world, scene);
+
+// Each booted scene is shut down after the test, so its store subscriptions do not reach the next test.
+const booted: BootScene[] = [];
+const bootScene = (): BootScene => {
+  const boot = new BootScene();
+  booted.push(boot);
+  return boot;
+};
+const shutdown = (boot: BootScene): void => {
+  const once = boot.events.once as unknown as ReturnType<typeof vi.fn>;
+  const shutdownCall = once.mock.calls.find((call: unknown[]) => call[0] === 'shutdown');
+  (shutdownCall?.[1] as () => void)();
+};
+
+// Fake clock: each frame is handed to update as a fixed delta in milliseconds, so time only moves when the test advances it.
+const FRAME_MS = 100;
+const WALK_TARGET_X = 350;
+const MAX_FRAMES = 200;
+
+const playedIds = (): unknown[] => vi.mocked(play).mock.calls.map((call) => call[0]);
+
+// Runs frames until the boy's x reaches the target, and returns the number of frames it took.
+const walkUntilArrival = (boot: BootScene): number => {
+  let frames = 0;
+  while (Math.abs(WALK_TARGET_X - boot.boy.x) > ARRIVAL_PX && frames < MAX_FRAMES) {
+    boot.update(0, FRAME_MS);
+    frames++;
+  }
+  return frames;
+};
+
+describe('BootScene walk steps', () => {
+  beforeEach(() => {
+    vi.mocked(play).mockClear();
+    useGameStore.setState({ state: makeState() });
+    useSessionStore.getState().reset();
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  afterEach(() => {
+    for (const boot of booted.splice(0)) shutdown(boot);
+  });
+
+  it('plays step-a and step-b alternately on each step of the walk, and none after arrival', () => {
+    // Scenario: Given a booted BootScene with sound on and the boy at his start x,
+    // When the boy walks to a target and update runs once per frame until he arrives,
+    // Then the step ids alternate step-a, step-b, and running update after arrival plays no new step.
+    const boot = bootScene();
+    boot.create();
+    const startX = boot.boy.x;
+    expect(startX).toBe(150);
+
+    boot.walkTo(WALK_TARGET_X);
+    const frames = walkUntilArrival(boot);
+    expect(Math.abs(WALK_TARGET_X - boot.boy.x)).toBeLessThanOrEqual(ARRIVAL_PX);
+    expect(frames).toBeGreaterThan(4);
+
+    const ids = playedIds();
+    expect(ids.length).toBeGreaterThanOrEqual(4);
+    expect(ids.slice(0, 4)).toEqual(['step-a', 'step-b', 'step-a', 'step-b']);
+    ids.forEach((id, index) => {
+      expect(id).toBe(index % 2 === 0 ? 'step-a' : 'step-b');
+    });
+
+    const countAtArrival = ids.length;
+    for (let i = 0; i < 5; i++) boot.update(0, FRAME_MS);
+    expect(playedIds()).toHaveLength(countAtArrival);
+  });
+
+  it('plays no step sound during the walk when sound is off', () => {
+    // Scenario: Given a booted BootScene with sound muted,
+    // When the boy walks to a target and update runs until he arrives,
+    // Then no step sound is played.
+    useUiStore.setState({ soundEnabled: false });
+    const boot = bootScene();
+    boot.create();
+
+    boot.walkTo(WALK_TARGET_X);
+    walkUntilArrival(boot);
+    expect(Math.abs(WALK_TARGET_X - boot.boy.x)).toBeLessThanOrEqual(ARRIVAL_PX);
+
+    expect(play).toHaveBeenCalledTimes(0);
+  });
+});
