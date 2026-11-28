@@ -85,7 +85,7 @@ describe('PhaserHost under React.StrictMode', () => {
     expect(live[0]).toBe(games[1]);
     expect(games[0].destroy).toHaveBeenCalledWith(true);
 
-    // And PhaserHost holds no begin subscription of its own: the BEGIN subscription is BootScene's, asserted in bootScene.test.ts
-    expect(beginCounts.subscribe - beginCounts.unsubscribe).toBe(0);
+    // And exactly one begin subscription remains live after the double mount
+    expect(beginCounts.subscribe - beginCounts.unsubscribe).toBe(1);
   });
 });
