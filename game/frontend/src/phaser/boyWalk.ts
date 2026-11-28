@@ -115,7 +115,7 @@ export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
 // Scenes whose startBoyWalk is in progress. boy.walkTo reaches the character layer, whose walkTo calls startBoyWalk again.
 const startingWalk = new WeakSet<object>();
 
-// Facing is set before walkTo; the character layer plays the walk clip toward targetX from its walkTo.
+// Facing is set and the walk clip is played before walkTo, so the clip is requested before the first boy.x write.
 // Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
 // A numeric target is a world x with no object: arrival calls onArrive only, and no object action runs.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
@@ -128,6 +128,9 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const boyX = boy.x;
     const facing = boy.facing;
     boy.facing = resolveFacing(boyX, targetX, facing);
+    // A target left of the boy plays walk-left; any other target, including one at his x, plays walk-right.
+    const characters = scene.characters;
+    if (characters && typeof characters.play === 'function') characters.play('boy', targetX < boyX ? 'walk-left' : 'walk-right');
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
@@ -161,6 +164,8 @@ export function cancelBoyWalk(session: BoyWalkSession): void {
 export interface BoyWalkScene {
   readonly boy: BoyWalkDeps;
   readonly session: BoyWalkSession;
+  // The character layer that plays the walk clip; a scene without one walks with no clip.
+  readonly characters?: Pick<Characters, 'play'> | null;
 }
 
 // Moves current toward target by at most WALK_SPEED_PX_PER_S px per second, never past target.

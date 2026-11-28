@@ -119,19 +119,11 @@ export function createCharacters(
     }
   };
 
-  // Walk entry for the character layer. Both targets delegate to startBoyWalk, which owns boy.x and runs arrival.
-  // A numeric target also plays the walk clip toward x here; the position is moved only by advanceBoyWalk.
+  // Walk entry for the character layer. Both targets delegate to startBoyWalk, which plays the walk clip, owns boy.x and runs arrival.
   const walkTo = (target: SceneObject | number, onArrive: () => void): void => {
     // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
-    const walkScene = scene as unknown as BoyWalkScene;
-    if (typeof target !== 'number') {
-      startBoyWalk(walkScene, target, onArrive);
-      return;
-    }
-    const fromX = (scene as unknown as Partial<BoyWalkScene>).boy?.x ?? target;
-    playCharacterAnimation('boy', target < fromX ? 'walk-left' : 'walk-right');
     // When BootScene's walk is already starting, this call is its echo and startBoyWalk returns at once.
-    startBoyWalk(walkScene, target, onArrive);
+    startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive);
   };
 
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.

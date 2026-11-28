@@ -27,7 +27,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   private unsubscribe: Unsubscribe | null = null;
   private preloader: Preloader | null = null;
   private build: SceneBuild | null = null;
-  private characters: Characters | null = null;
+  // Public so startBoyWalk can play the walk clip through BoyWalkScene.
+  characters: Characters | null = null;
   private transitions: Transitions | null = null;
   private inputLayer: InputLayer | null = null;
   // boy.x is stored here and copied onto the sprite. Walk steps assign it only from boyWalk.ts.
