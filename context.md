@@ -23,11 +23,14 @@
 | comp-admin-api | `backend/internal/admin/` | bearer-protected admin round endpoints |
 | comp-git-storage | `backend/internal/gitrepo/`, `backend/internal/safepath/` | git commits and path segment checks |
 | comp-game-core | `game/src/` (except assets), `game/tests/`, `game/docs/GDD.md` | game rules, content schemas, scene engine plans, save format |
-| comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation (incl. spritesheet animation frames: no repeats, inside the sheet grid; a clip may be a bare frame list or a `{ frames }` object without frameRate, with timing filled in by the parser), loading |
-| comp-frontend-ui | `game/frontend/src/{components,store,runtime,api}/`, `game/frontend/tests/` | React shell, stores, HTTP client, admin console |
-| comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, characters, transitions, event bus; object click walks the boy at WALK_SPEED to the object, runs its first action once on arrival, then plays interact and idle (the single walk start `startBoyWalk`, the pending walk target, cancel and arrival in `boyWalk.ts`, where the arrival runs the action via `runtime/objectActions` before the scene's arrival callback; the walk session type and the scene adapters for the boy's x, facing and step in `boyWalkScene.ts`; the arrival callback, which skips the action if it already ran, and interact in `BootScene.ts`; boy sprite lookup and play hold in `boySprites.ts`); boy sheet clip list (`boyAnimationClips.ts`) and creation of boy animations once the sheet texture is added (`boyAnimations.ts`) |
-| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts` | generates placeholder pixel art and manifest entries; boy sheet clips come from `scripts/boyClips.ts`: `BOY_SHEET_CLIPS` (bare frame lists) and `BOY_CLIPS` (`{ frames }` objects built from them); the generator writes the object form into the sheet entry; on merge, the generated animations replace the entry's existing ones, and an entry with no generated animations keeps the stored ones |
-| comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,sourceSize,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/` | repo hygiene checks as tests |
+| comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation (animation frames and clip timing), loading |
+| comp-frontend-ui | `game/frontend/src/{components,store,runtime,api}/`, `game/frontend/src/lib/{countdown,suggestButtonState}.ts`, `game/frontend/tests/` | React shell, stores, HTTP client, game tabs, admin console |
+| comp-frontend-theme | `game/frontend/src/theme/` | colour tokens, contrast-checked text pairs, font stacks for overlays |
+| comp-frontend-layout | `game/frontend/src/layout/`, `game/frontend/src/ui-layout/` | pure layout: story panel placement, docked slots, object label anchor |
+| comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, boy walk and animation, transitions, event bus |
+| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts` | generates placeholder pixel art and manifest entries, including boy sheet clips and body grids |
+| comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/{assertNoTrackedNodeModules,untrackNodeModules}.ts`, `context.md` | repo hygiene checks as tests |
+| comp-devion-records | `.devion/` | devion workflow JSON records; no product code reads them |
 
 ## Domains
 | id | business concept |
@@ -57,12 +60,14 @@
 | feat-world-read-api | public world metadata and game document | dom-world-content | comp-world-repo, comp-backend-server |
 | feat-player-session | anonymous session on demand | dom-player-session | comp-player-session, comp-frontend-ui |
 | feat-art-generation | regenerate placeholder art and manifest | dom-asset | comp-art-pipeline, comp-asset-manifest |
+| feat-responsive-layout | story panel docks or becomes a bottom sheet; object labels avoid it | none | comp-frontend-layout, comp-frontend-ui |
+| feat-themed-ui | overlays use shared surface colours and fonts | none | comp-frontend-theme, comp-frontend-ui |
 | feat-repo-guards | repo hygiene checks in tests | none | comp-repo-guards |
 
 Entry points per feature: `.context/features.md`.
 
 ## Scan meta
-- Head: `88b548e031f10b25e850515e69ee8c9d1abf3d15`
+- Head: `7570414d1a00f7dff74a6333ed45894afc70ddbb`
 - Mode: delta
 
 ## Unknowns
@@ -71,15 +76,13 @@ Entry points per feature: `.context/features.md`.
 - How devion workseed receives the frozen export. No HTTP route in `server.go`.
 - Whether any consumer uses `GET /api/v1/worlds/{id}/game`. No frontend caller.
 - Whether production uses the Node loaders `loadWorld` and `loadManifestFile`. Only tests call them.
-- The intended round storage layout. Writers and readers disagree (see Gaps).
-- Whether the repo-root `context.md` should exist. The guard tests read it, and it is not tracked at HEAD.
-
+- Where the web font files are loaded (see `comp-frontend-theme`). No `@font-face` or font link was found.
 ## Gaps
-- Round read path mismatch: `world.Repo.CurrentRound` reads `<repo>/rounds/`, but `round.FileStore` writes `<repo>/worlds/<w>/rounds/`. With the layout the writer uses, `GET /api/v1/worlds/{id}/round/current` returns 404 and submissions get "world not found". The world tests use the `<repo>/rounds/` layout.
 - `config.example.yaml` `content_dir: game/content` does not exist; world YAML is at `game/src/content/worlds/`.
 - Config fields `git.remote_url`, `git.token` and `hosting.*` are loaded but no backend code reads them.
 - Tracked tool output at HEAD: `backend/server`, `backend/tmp/`, `game/frontend/tmp-vite.log`, `.vite/vitest/results.json`. No code reads them.
 - Duplicate audio: `game/frontend/public/assets/worlds/the-boys-room/audio/ambient-room.wav` is byte-identical to the `game/public/assets/` copy. It is not served; Vite `publicDir` is `game/public`.
+- Orphans: `game/frontend/ContributionSheet.tsx` (imported by nothing, outside `tsconfig` include); `game/public/assets/characters/boy-sheet.png` (not in the manifest, which uses `worlds/the-boys-room/characters/boy-sheet.png`).
 
 ## Scan meta
-- Tip: `3d4f4a4c2f8f81b643a07a1143cefbb0b9e81de7`
+- Tip: `9c48e28e9c47c3848067a73365281a385c47061c`

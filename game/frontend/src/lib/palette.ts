@@ -11,7 +11,14 @@ export const PALETTE_RAMPS = {
 
 export const WARM_RAMPS = ['wood','brass','parchment','lamp'] as const;
 export const COOL_RAMPS = ['indigo','plum','moon','hoodie'] as const;
-export const PALETTE: readonly string[] = Object.values(PALETTE_RAMPS).flat();
+// Cap / logo hexes from boyCap.ts (CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET, LOGO_ORANGE) so grids can index them.
+export const PALETTE: readonly string[] = [
+  ...Object.values(PALETTE_RAMPS).flat(),
+  '#090A0F',
+  '#4f46e5',
+  '#7c5cf6',
+  '#f0814a',
+];
 
 export const paletteTailwindColors: Record<string, Record<string, string>> = Object.fromEntries(
   Object.entries(PALETTE_RAMPS).map(([name, steps]) => [
