@@ -2,7 +2,7 @@
 // Each grid is row-major palette indices (see src/lib/palette.ts) built with the helpers in ./draw.
 
 import type { ArtSource } from './sources';
-import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
+import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
 import { ROOM_ART_SIZES } from './roomSizes';
 
 const WALL_STRIPE_WIDTH = 12;
@@ -17,6 +17,7 @@ function wallGrid(): Grid {
     }
   }
   dither(grid, 0, 0, width, WALL_CAP_ROWS, rampIndex('indigo', 1), rampIndex('plum', 2));
+  shadeLit(grid, 0, 0, width, height);
   return grid;
 }
 
@@ -29,7 +30,7 @@ const PANEL_H = 28;
 function wainscotGrid(): Grid {
   const { width, height } = ROOM_ART_SIZES.wainscot;
   const grid = createGrid(width, height, rampIndex('wood', 3));
-  shadeRect(grid, 0, 0, width, height, 'wood', 3, 2);
+  shadeLit(grid, 0, 0, width, height);
   fillRect(grid, 0, 0, width, 3, rampIndex('brass', 3));
   fillRect(grid, 0, 3, width, 1, rampIndex('wood', 0));
   for (let x = PANEL_X_OFFSET; x + PANEL_W <= width; x += PANEL_PITCH) {
@@ -56,6 +57,7 @@ function floorGrid(): Grid {
       }
     }
   }
+  shadeLit(grid, 0, 0, width, height);
   return grid;
 }
 

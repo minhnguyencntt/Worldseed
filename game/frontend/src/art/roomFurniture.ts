@@ -3,7 +3,7 @@
 // Index 0 is the empty background.
 
 import type { ArtSource } from './sources';
-import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
+import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
 import { ROOM_ART_SIZES } from './roomSizes';
 
 const OUTLINE = rampIndex('indigo', 0);
@@ -12,8 +12,10 @@ function deskGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.desk;
   const g = createGrid(w, h, 0);
   // Top slab (rows 0-5), front body, then legs at both ends.
-  shadeRect(g, 0, 0, w, 6, 'wood', 5, 4);
-  shadeRect(g, 1, 6, w - 2, 18, 'wood', 3, 2);
+  fillRect(g, 0, 0, w, 6, rampIndex('wood', 4));
+  shadeLit(g, 0, 0, w, 6);
+  fillRect(g, 1, 6, w - 2, 18, rampIndex('wood', 3));
+  shadeLit(g, 1, 6, w - 2, 18);
   fillRect(g, 4, 24, 4, h - 24, rampIndex('wood', 1));
   fillRect(g, w - 8, 24, 4, h - 24, rampIndex('wood', 1));
   outlineRect(g, 0, 0, w, h, OUTLINE);
@@ -27,7 +29,7 @@ function computerGrid(): Grid {
   fillRect(g, 0, 0, w, 24, rampIndex('parchment', 2));
   outlineRect(g, 0, 0, w, 24, OUTLINE);
   fillRect(g, 3, 3, w - 6, 16, rampIndex('moon', 3));
-  fillRect(g, 3, 3, w - 6, 1, rampIndex('moon', 5));
+  shadeLit(g, 3, 3, w - 6, 16);
   fillRect(g, 12, 24, 6, 6, rampIndex('brass', 1));
   fillRect(g, 6, 30, w - 12, h - 30, rampIndex('brass', 1));
   return g;
@@ -36,13 +38,14 @@ function computerGrid(): Grid {
 function lampGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.lamp;
   const g = createGrid(w, h, 0);
-  // Shade on top 10 rows with a highlight column, stem, then a wooden base.
+  // Shade on top 10 rows, stem, then a wooden base.
   fillRect(g, 0, 0, w, 10, rampIndex('lamp', 4));
-  fillRect(g, 2, 0, 2, 10, rampIndex('lamp', 5));
+  shadeLit(g, 0, 0, w, 10);
   outlineRect(g, 0, 0, w, 10, OUTLINE);
   fillRect(g, 7, 10, 2, 12, rampIndex('brass', 2));
   fillRect(g, 3, 22, 10, 4, rampIndex('wood', 2));
   outlineRect(g, 3, 22, 10, 4, OUTLINE);
+  shadeLit(g, 3, 22, 10, 4);
   return g;
 }
 
@@ -53,9 +56,11 @@ function plantGrid(): Grid {
   fillRect(g, 3, 1, 14, 14, rampIndex('moon', 2));
   fillRect(g, 1, 5, 18, 12, rampIndex('moon', 3));
   dither(g, 3, 13, 14, 7, rampIndex('moon', 3), rampIndex('moon', 2));
+  shadeLit(g, 1, 5, 18, 12);
   // Pot.
   fillRect(g, 5, 22, 10, h - 22, rampIndex('wood', 3));
   outlineRect(g, 5, 22, 10, h - 22, OUTLINE);
+  shadeLit(g, 5, 22, 10, h - 22);
   return g;
 }
 
@@ -64,6 +69,7 @@ function posterGrid(): Grid {
   const g = createGrid(w, h, 0);
   // Parchment sheet with a plum figure and a brass title bar.
   fillRect(g, 0, 0, w, h, rampIndex('parchment', 4));
+  shadeLit(g, 0, 0, w, h);
   outlineRect(g, 0, 0, w, h, rampIndex('wood', 1));
   fillRect(g, 11, 6, 6, 5, rampIndex('plum', 3)); // head
   fillRect(g, 8, 11, 12, 15, rampIndex('plum', 3)); // body
@@ -74,9 +80,12 @@ function posterGrid(): Grid {
 function bookshelfGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.bookshelf;
   const g = createGrid(w, h, 0);
-  // Wooden body, then three shelf boards with a highlight on top and shadow underneath.
-  shadeRect(g, 0, 0, w, h, 'wood', 3, 2);
+  // Wooden body, then three shelf boards.
+  fillRect(g, 0, 0, w, h, rampIndex('wood', 3));
+  shadeLit(g, 0, 0, w, h);
   outlineRect(g, 0, 0, w, h, OUTLINE);
+  // Re-shade the opaque body inset so left/top stay lighter after the transparent outline.
+  shadeLit(g, 1, 1, w - 2, h - 2);
   const shelfRows = [30, 60, 90];
   for (const y of shelfRows) {
     fillRect(g, 1, y, w - 2, 1, rampIndex('wood', 5));
@@ -110,6 +119,7 @@ function bedGrid(): Grid {
   const g = createGrid(w, h, 0);
   // Wooden frame, parchment mattress and a checkered hoodie blanket with a lamp trim row.
   fillRect(g, 0, 0, w, h, rampIndex('wood', 3));
+  shadeLit(g, 0, 0, w, h);
   fillRect(g, 3, 3, w - 6, 34, rampIndex('parchment', 4));
   const blanketTop = 14;
   const blanketBottom = 36;
@@ -122,18 +132,22 @@ function bedGrid(): Grid {
   fillRect(g, 3, blanketTop, w - 6, 1, rampIndex('lamp', 4));
   fillRect(g, 8, 5, 22, 8, rampIndex('parchment', 5)); // pillow
   outlineRect(g, 0, 0, w, h, OUTLINE);
+  // Re-shade the opaque frame inset so left/top stay lighter after the transparent outline.
+  shadeLit(g, 1, 1, w - 2, h - 2);
   return g;
 }
 
 function doorGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.door;
   const g = createGrid(w, h, 0);
-  // Shaded wooden door with two inset panels, a brass knob and a light strip underneath.
-  shadeRect(g, 0, 0, w, h, 'wood', 3, 2);
+  // Wooden door with two inset panels, a brass knob and a light strip underneath.
+  fillRect(g, 0, 0, w, h, rampIndex('wood', 3));
+  shadeLit(g, 0, 0, w, h);
   outlineRect(g, 5, 6, 30, 30, rampIndex('wood', 1));
   outlineRect(g, 5, 44, 30, 30, rampIndex('wood', 1));
   fillRect(g, 31, 38, 3, 3, rampIndex('brass', 4));
   outlineRect(g, 0, 0, w, h, OUTLINE);
+  shadeLit(g, 1, 1, w - 2, h - 2);
   fillRect(g, 0, h - 1, w, 1, rampIndex('lamp', 5));
   return g;
 }
@@ -146,6 +160,7 @@ function rugGrid(): Grid {
   outlineRect(g, 0, 0, w, h, rampIndex('brass', 3));
   outlineRect(g, 2, 2, w - 4, h - 4, rampIndex('brass', 3));
   dither(g, 6, 6, w - 12, h - 12, rampIndex('plum', 4), rampIndex('plum', 3));
+  shadeLit(g, 0, 0, w, h);
   return g;
 }
 
