@@ -238,11 +238,11 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     startTuneOnce(manager);
   }
 
-  private stopTune(): void {
-    this.sound?.get(TUNE_KEY)?.stop();
+  private pauseTune(): void {
+    this.sound?.get(TUNE_KEY)?.pause();
   }
 
-  // Store subscriptions that start the tune once BEGIN flips started, and stop or resume it with the sound toggle.
+  // Store subscriptions that start the tune once BEGIN flips started, and pause or resume it with the sound toggle.
   private subscribeTune(): void {
     this.unsubscribeTune?.();
     let started = useSessionStore.getState().started;
@@ -255,7 +255,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     const unsubscribeUi = useUiStore.subscribe((ui) => {
       const wasOn = soundOn;
       soundOn = ui.soundEnabled;
-      if (wasOn && !soundOn) this.stopTune();
+      if (wasOn && !soundOn) this.pauseTune();
       else if (!wasOn && soundOn && useSessionStore.getState().started) this.startTune();
     });
     this.unsubscribeTune = (): void => {
