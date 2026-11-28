@@ -9,7 +9,7 @@ import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 import { BOY_CLIP_NAMES, BOY_SHEET_TEXTURE, bindBoySheetAnimations, type BoyClipName } from './boyAnimations';
 import { isInteractHeld, setInteractHold } from './boySprites';
-import { startBoyWalk, WALK_SPEED_PX_PER_S, type BoyWalkScene } from './boyWalk';
+import { startBoyWalk, type BoyWalkScene } from './boyWalk';
 
 export type BoyAnimation = BoyClipName;
 
@@ -119,22 +119,19 @@ export function createCharacters(
     }
   };
 
-  // Walk entry for the character layer. An object delegates to startBoyWalk, which owns boy.x and runs arrival.
-  // A numeric target plays the walk clip toward x and times arrival with a tween on a throwaway target:
-  // boy.x is still written only by advanceBoyWalk, and this never touches the boy's position.
+  // Walk entry for the character layer. Both targets delegate to startBoyWalk, which owns boy.x and runs arrival.
+  // A numeric target also plays the walk clip toward x here; the position is moved only by advanceBoyWalk.
   const walkTo = (target: SceneObject | number, onArrive: () => void): void => {
+    // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
+    const walkScene = scene as unknown as BoyWalkScene;
     if (typeof target !== 'number') {
-      // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
-      startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive);
+      startBoyWalk(walkScene, target, onArrive);
       return;
     }
     const fromX = (scene as unknown as Partial<BoyWalkScene>).boy?.x ?? target;
     playCharacterAnimation('boy', target < fromX ? 'walk-left' : 'walk-right');
-    // Scenes without a tween manager (doubles) keep the walk to update alone, as the other doubles do.
-    if (typeof scene.tweens?.add !== 'function') return;
-    const duration = (Math.abs(target - fromX) / WALK_SPEED_PX_PER_S) * 1000;
-    const timer = { t: 0 };
-    scene.tweens.add({ targets: timer, props: { t: { value: 1 } }, duration, onComplete: onArrive });
+    // When BootScene's walk is already starting, this call is its echo and startBoyWalk returns at once.
+    startBoyWalk(walkScene, target, onArrive);
   };
 
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.
