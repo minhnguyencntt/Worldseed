@@ -1,0 +1,450 @@
+{
+  "intent_id": "01M8GRM7KBE2CC4MFECC1RJZW0",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GRP5DGFH1QFTCS67XJMQY3",
+      "kind": "intent",
+      "title": "SG-3.1 · Generate soft dithered light shape grids",
+      "body": "Context: light effects are Phaser shapes today and later steps (SG-3.2 to SG-3.4) turn them into sprite textures. This step only creates game/frontend/src/art/lightShapes.ts with the grids for glow, shaft, door light, ambient tint and vignette. Registering manifest entries, preloading and effectContext changes are other steps.\n\n## Acceptance criteria\n- lightShapes.ts builds glow, shaft, door light, ambient tint and vignette grids, each with at least 3 distinct alpha values taken from LIGHT_ALPHA_STEPS and dithered edges\n- glow, shaft and door light have alpha 0 at their 4 corners; vignette corners are its most opaque pixels and its centre alpha is 0\n- Two calls with the same arguments return identical alpha values\n\n\n## Technical constraints\n- Change nothing in game/src or the backend; keep 480x270 resolution, room layout, object ids and positions\n- Light effects are generated sprite textures; no Phaser shape object is created\n- Verify uses unit tests only\n\n\n## Definition of done\n- Both requirements delivered with Act and Verify units\n- Unit tests for all three criteria pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "New art module builds deterministic, dithered, multi-level alpha grids for the five light effects",
+      "description": "Context: light effects are Phaser shapes today and later steps (SG-3.2 to SG-3.4) turn them into sprite textures. This step only creates game/frontend/src/art/lightShapes.ts with the grids for glow, shaft, door light, ambient tint and vignette. Registering manifest entries, preloading and effectContext changes are other steps.",
+      "acceptance_criteria": [
+        "lightShapes.ts builds glow, shaft, door light, ambient tint and vignette grids, each with at least 3 distinct alpha values taken from LIGHT_ALPHA_STEPS and dithered edges",
+        "glow, shaft and door light have alpha 0 at their 4 corners; vignette corners are its most opaque pixels and its centre alpha is 0",
+        "Two calls with the same arguments return identical alpha values"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change nothing in game/src or the backend; keep 480x270 resolution, room layout, object ids and positions",
+        "Light effects are generated sprite textures; no Phaser shape object is created",
+        "Verify uses unit tests only"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements delivered with Act and Verify units",
+        "Unit tests for all three criteria pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BMC0A4JJXBCJGAHJ8VKMV1",
+      "links": [
+        "trace:01M8BMC0A4JJXBCJGAHJ8VKMV1",
+        "artifact:.ai-dlc/intent/INT-174.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-174.md",
+      "artifact_id": "INT-174"
+    },
+    {
+      "id": "01M8GRP5DG4KX2BGPRY9MPP29P",
+      "kind": "requirement",
+      "title": "Dithered glow, shaft and door light grids with transparent corners",
+      "body": "Deliver the shared alpha step table and ordered-dither quantizer, and the three grids whose 4 corners must be alpha 0. The art pipeline has no alpha grid today (gridToRgba is opaque or transparent only), so this module defines its own alpha grid type.\n\n## Acceptance criteria\n- Each of glow, shaft, door light has at least 3 distinct alpha values, all from LIGHT_ALPHA_STEPS, with a maximum of 127 so peak alpha stays at most 0.5\n- Each of the three has alpha 0 at all 4 corners\n- Each has an edge pixel with alpha 0 next to a pixel with alpha above 0 (dithered edge)\n- Same call twice gives identical alpha values\n\n\n## Definition of done\n- glowGrid, shaftGrid, doorLightGrid exported from lightShapes.ts\n- Unit tests cover all criteria\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Glow, shaft and door light grids with stepped, dithered alpha and alpha 0 corners",
+      "description": "Deliver the shared alpha step table and ordered-dither quantizer, and the three grids whose 4 corners must be alpha 0. The art pipeline has no alpha grid today (gridToRgba is opaque or transparent only), so this module defines its own alpha grid type.",
+      "acceptance_criteria": [
+        "Each of glow, shaft, door light has at least 3 distinct alpha values, all from LIGHT_ALPHA_STEPS, with a maximum of 127 so peak alpha stays at most 0.5",
+        "Each of the three has alpha 0 at all 4 corners",
+        "Each has an edge pixel with alpha 0 next to a pixel with alpha above 0 (dithered edge)",
+        "Same call twice gives identical alpha values"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "glowGrid, shaftGrid, doorLightGrid exported from lightShapes.ts",
+        "Unit tests cover all criteria"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GRP5DGFH1QFTCS67XJMQY3",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8GRP5DGFH1QFTCS67XJMQY3",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-289.md"
+      ],
+      "depends_on": [
+        "01M8GRP5DGFH1QFTCS67XJMQY3"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-289.md",
+      "artifact_id": "REQ-289"
+    },
+    {
+      "id": "01M8GRP5DG6D7K1ZEEWMXPN0DJ",
+      "kind": "requirement",
+      "title": "Dithered ambient tint and vignette grids with their own corner rule",
+      "body": "Deliver the two full-frame grids using the same step table and dither. They are exempt from the alpha 0 corner rule: the vignette corners are its most opaque pixels and its centre has alpha 0.\n\n## Acceptance criteria\n- Ambient tint and vignette each have at least 3 distinct alpha values, all from LIGHT_ALPHA_STEPS\n- Vignette corner alpha equals the maximum alpha of the grid and its centre pixel alpha is 0\n- Vignette has pixels of differing alpha between centre and corner, from the dither pattern\n- Same call twice gives identical alpha values\n\n\n## Definition of done\n- ambientTintGrid, vignetteGrid and lightShapeGrid exported from lightShapes.ts\n- Unit tests cover all criteria\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Ambient tint and vignette grids with stepped dithered alpha; vignette is dark at corners and clear at centre",
+      "description": "Deliver the two full-frame grids using the same step table and dither. They are exempt from the alpha 0 corner rule: the vignette corners are its most opaque pixels and its centre has alpha 0.",
+      "acceptance_criteria": [
+        "Ambient tint and vignette each have at least 3 distinct alpha values, all from LIGHT_ALPHA_STEPS",
+        "Vignette corner alpha equals the maximum alpha of the grid and its centre pixel alpha is 0",
+        "Vignette has pixels of differing alpha between centre and corner, from the dither pattern",
+        "Same call twice gives identical alpha values"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "ambientTintGrid, vignetteGrid and lightShapeGrid exported from lightShapes.ts",
+        "Unit tests cover all criteria"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GRP5DGFH1QFTCS67XJMQY3",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8GRP5DGFH1QFTCS67XJMQY3",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-290.md"
+      ],
+      "depends_on": [
+        "01M8GRP5DGFH1QFTCS67XJMQY3"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-290.md",
+      "artifact_id": "REQ-290"
+    },
+    {
+      "id": "01M8GRP5DG9M4V85MF7TT58GFD",
+      "kind": "unit",
+      "title": "Act: create lightShapes.ts with dither core, glow, shaft and door light",
+      "body": "Delivers REQ1: no module produces stepped-alpha light grids yet. Creates the file with the shared types and the three grids.\n\n## Acceptance criteria\n- glowGrid, shaftGrid, doorLightGrid(width,height) return AlphaGrid with alpha values only from LIGHT_ALPHA_STEPS\n- Corners are alpha 0 for all three and output is deterministic (no Math.random)\n\n\n## Technical constraints\n- Change nothing in game/src or the backend; no Phaser import in the module\n- New file: `game/frontend/src/art/lightShapes.ts`\n\n\n## Definition of done\n- Module compiles and exports the symbols named in steps\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the new module with alpha steps, ordered dither and three corner-transparent grids",
+      "description": "Delivers REQ1: no module produces stepped-alpha light grids yet. Creates the file with the shared types and the three grids.",
+      "acceptance_criteria": [
+        "glowGrid, shaftGrid, doorLightGrid(width,height) return AlphaGrid with alpha values only from LIGHT_ALPHA_STEPS",
+        "Corners are alpha 0 for all three and output is deterministic (no Math.random)"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change nothing in game/src or the backend; no Phaser import in the module",
+        "New file: `game/frontend/src/art/lightShapes.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Module compiles and exports the symbols named in steps"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GRP5DG4KX2BGPRY9MPP29P",
+      "matched_feature_id": "01M8CBPP0PT7WMHZH3C8JY60JA",
+      "links": [
+        "parent:01M8GRP5DG4KX2BGPRY9MPP29P",
+        "trace:01M8CBPP0PT7WMHZH3C8JY60JA",
+        "artifact:.ai-dlc/units/UNIT-594.md"
+      ],
+      "depends_on": [
+        "01M8GRP5DG4KX2BGPRY9MPP29P"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-594.md",
+      "artifact_id": "UNIT-594",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/lightShapes.ts",
+          "symbol": "new: LIGHT_ALPHA_STEPS, AlphaGrid, bayerThreshold, quantizeAlpha",
+          "lines": "new",
+          "action": "Create the file. Export LIGHT_ALPHA_STEPS, the AlphaGrid type {width,height,alpha:number[][]}, bayerThreshold(x,y) returning a 4x4 Bayer value in [0,1), and quantizeAlpha(t,x,y) mapping t in [0,1] to a step index with ordered dither, clamped to the last step.",
+          "code": "export const LIGHT_ALPHA_STEPS = [0, 32, 64, 96, 127] as const;\nconst BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];\nexport function bayerThreshold(x:number,y:number){return BAYER[y%4][x%4]/16;}\nexport function quantizeAlpha(t:number,x:number,y:number){const n=LIGHT_ALPHA_STEPS.length-1;const i=Math.floor(Math.min(1,Math.max(0,t))*n+bayerThreshold(x,y));return LIGHT_ALPHA_STEPS[Math.min(n,i)];}",
+          "expected": "quantizeAlpha(0,x,y) is 0 for every x,y; quantizeAlpha(1,x,y) is 127"
+        },
+        {
+          "file": "game/frontend/src/art/lightShapes.ts",
+          "symbol": "new: glowGrid",
+          "lines": "new",
+          "action": "Add glowGrid(width,height): radial falloff, t = 1 - distance from centre / radius where radius = min(width,height)/2, t clamped at 0 outside; alpha = quantizeAlpha(t,x,y).",
+          "code": "const d=Math.hypot(x-(w-1)/2,y-(h-1)/2);const t=1-d/(Math.min(w,h)/2);",
+          "expected": "Corners are alpha 0; centre is 127; ring pixels near the radius mix 0 and non-zero alpha"
+        },
+        {
+          "file": "game/frontend/src/art/lightShapes.ts",
+          "symbol": "new: shaftGrid",
+          "lines": "new",
+          "action": "Add shaftGrid(width,height): a diagonal band falling from top left to bottom right. Band centre cx = width*0.3 + y*(width*0.4/height), half width hw = width*0.2, t = (1 - |x-cx|/hw) * (1 - 0.5*y/height), alpha = quantizeAlpha(t,x,y).",
+          "expected": "All 4 corners alpha 0 (distance to band centre 0.3*width exceeds hw); at least 3 distinct alpha values"
+        },
+        {
+          "file": "game/frontend/src/art/lightShapes.ts",
+          "symbol": "new: doorLightGrid",
+          "lines": "new",
+          "action": "Add doorLightGrid(width,height): t = horizontal falloff max(0, 1 - |x-(width-1)/2| / ((width-1)/2)) times vertical falloff (1 - y/height); alpha = quantizeAlpha(t,x,y).",
+          "expected": "Columns 0 and width-1 are alpha 0 so all corners are 0; centre top is the strongest"
+        }
+      ]
+    },
+    {
+      "id": "01M8GRP5DGRAT9SAZTJFH8EKKQ",
+      "kind": "unit",
+      "title": "Act: add ambient tint, vignette and lightShapeGrid to lightShapes.ts",
+      "body": "Delivers REQ2: the module has no ambient or vignette grid yet. Reuses quantizeAlpha from ACT1.\n\n## Acceptance criteria\n- vignetteGrid corners equal its maximum alpha and its centre alpha is 0\n- ambientTintGrid has at least 3 distinct alpha values from LIGHT_ALPHA_STEPS; both grids are deterministic\n\n\n## Technical constraints\n- Change nothing in game/src or the backend\n- New file: `game/frontend/src/art/lightShapes.ts`\n\n\n## Definition of done\n- Symbols named in steps are exported\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the two full-frame grids and a kind-keyed builder",
+      "description": "Delivers REQ2: the module has no ambient or vignette grid yet. Reuses quantizeAlpha from ACT1.",
+      "acceptance_criteria": [
+        "vignetteGrid corners equal its maximum alpha and its centre alpha is 0",
+        "ambientTintGrid has at least 3 distinct alpha values from LIGHT_ALPHA_STEPS; both grids are deterministic"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change nothing in game/src or the backend",
+        "New file: `game/frontend/src/art/lightShapes.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Symbols named in steps are exported"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8GRP5DG6D7K1ZEEWMXPN0DJ",
+      "links": [
+        "parent:01M8GRP5DG6D7K1ZEEWMXPN0DJ",
+        "artifact:.ai-dlc/units/UNIT-595.md"
+      ],
+      "depends_on": [
+        "01M8GRP5DG6D7K1ZEEWMXPN0DJ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-595.md",
+      "artifact_id": "UNIT-595",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/lightShapes.ts",
+          "symbol": "new: ambientTintGrid",
+          "lines": "new",
+          "action": "Add ambientTintGrid(width,height) with t = 0.35 + 0.3*((x/width + y/height)/2), alpha = quantizeAlpha(t,x,y), giving a dithered soft gradient with no corner rule.",
+          "expected": "Alpha takes at least 3 distinct values from LIGHT_ALPHA_STEPS"
+        },
+        {
+          "file": "game/frontend/src/art/lightShapes.ts",
+          "symbol": "new: vignetteGrid",
+          "lines": "new",
+          "action": "Add vignetteGrid(width,height) with t = (distance from centre / distance from centre to a corner)^2, alpha = quantizeAlpha(t,x,y).",
+          "expected": "Centre alpha is 0, all 4 corners are 127 which is the grid maximum"
+        },
+        {
+          "file": "game/frontend/src/art/lightShapes.ts",
+          "symbol": "new: LightKind, lightShapeGrid",
+          "lines": "new",
+          "action": "Add type LightKind = 'glow'|'shaft'|'doorLight'|'ambientTint'|'vignette' and lightShapeGrid(kind,width,height) returning the matching grid by switch over kind.",
+          "expected": "lightShapeGrid('glow',w,h) deep-equals glowGrid(w,h), and likewise for the other four kinds"
+        }
+      ]
+    },
+    {
+      "id": "01M8GRP5DG7PH4VK0Z8TBW3VFY",
+      "kind": "unit",
+      "title": "Verify: glow, shaft and door light grids",
+      "body": "Covers REQ1 criteria. Pure functions, no mocks needed.\n\n## Acceptance criteria\n- Tests assert 4 corner alpha 0, at least 3 distinct values all in LIGHT_ALPHA_STEPS, max at most 127, a dithered edge pair, and identical output across two calls\n\n\n## Definition of done\n- New tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for corners, alpha levels, dither edge and determinism of the three grids",
+      "description": "Covers REQ1 criteria. Pure functions, no mocks needed.",
+      "acceptance_criteria": [
+        "Tests assert 4 corner alpha 0, at least 3 distinct values all in LIGHT_ALPHA_STEPS, max at most 127, a dithered edge pair, and identical output across two calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "New tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GRP5DG9M4V85MF7TT58GFD",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GRP5DG9M4V85MF7TT58GFD",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-596.md"
+      ],
+      "depends_on": [
+        "01M8GRP5DG9M4V85MF7TT58GFD"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-596.md",
+      "artifact_id": "UNIT-596",
+      "steps": [
+        {
+          "file": "game/frontend/tests/lightShapes.test.ts",
+          "symbol": "new: describe('glow, shaft, door light')",
+          "lines": "new",
+          "action": "Create the test file (place it beside the existing art tests if they live elsewhere). For each of glowGrid, shaftGrid, doorLightGrid called with (48,48): assert the 4 corner alphas are 0; the set of alpha values has size >= 3 and is a subset of LIGHT_ALPHA_STEPS; the maximum is <= 127; some pixel with alpha 0 has a right or lower neighbour with alpha > 0.",
+          "command": "cd game/frontend && npx vitest run tests/lightShapes.test.ts -t 'glow, shaft, door light'",
+          "expected": "Tests pass"
+        },
+        {
+          "file": "game/frontend/tests/lightShapes.test.ts",
+          "symbol": "new: it('is deterministic for glow, shaft, door light')",
+          "lines": "new",
+          "action": "Call each of the three builders twice with (48,48) and assert toEqual on the alpha arrays.",
+          "command": "cd game/frontend && npx vitest run tests/lightShapes.test.ts -t 'deterministic for glow'",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8GRP5DGPDD5VDHJG8HV35GP",
+      "kind": "unit",
+      "title": "Verify: ambient tint, vignette and lightShapeGrid",
+      "body": "Covers REQ2 criteria. Pure functions, no mocks needed.\n\n## Acceptance criteria\n- Tests assert vignette corners equal the grid maximum, centre is 0, ambient has at least 3 alpha levels, and repeat calls are identical\n\n\n## Definition of done\n- New tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for vignette corner and centre rule, ambient levels and determinism",
+      "description": "Covers REQ2 criteria. Pure functions, no mocks needed.",
+      "acceptance_criteria": [
+        "Tests assert vignette corners equal the grid maximum, centre is 0, ambient has at least 3 alpha levels, and repeat calls are identical"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "New tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GRP5DGRAT9SAZTJFH8EKKQ",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GRP5DGRAT9SAZTJFH8EKKQ",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-597.md"
+      ],
+      "depends_on": [
+        "01M8GRP5DGRAT9SAZTJFH8EKKQ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-597.md",
+      "artifact_id": "UNIT-597",
+      "steps": [
+        {
+          "file": "game/frontend/tests/lightShapes.test.ts",
+          "symbol": "new: describe('ambient tint and vignette')",
+          "lines": "new",
+          "action": "Extend the same test file. For vignetteGrid(48,48): assert all 4 corner alphas equal the maximum alpha of the grid, alpha at (24,24) is 0, and at least 3 distinct values from LIGHT_ALPHA_STEPS. For ambientTintGrid(48,48): assert at least 3 distinct values, all in LIGHT_ALPHA_STEPS.",
+          "command": "cd game/frontend && npx vitest run tests/lightShapes.test.ts -t 'ambient tint and vignette'",
+          "expected": "Tests pass"
+        },
+        {
+          "file": "game/frontend/tests/lightShapes.test.ts",
+          "symbol": "new: it('lightShapeGrid matches builders and is deterministic')",
+          "lines": "new",
+          "action": "For each of the five LightKind values, assert lightShapeGrid(kind,48,48) toEqual the dedicated builder output and toEqual a second call.",
+          "command": "cd game/frontend && npx vitest run tests/lightShapes.test.ts -t 'lightShapeGrid matches'",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8GRP5DGW23WWFAMVVJ205NM",
+      "kind": "evidence",
+      "title": "Evidence: light shape grid unit test results",
+      "body": "Devion collects the results of the Verify units; no agent runs this ticket.\n\n## Acceptance criteria\n- Verify results show the corner, alpha level, dither and determinism tests passing\n\n\n## Definition of done\n- Evidence collected from VER1 and VER2\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the lightShapes unit tests",
+      "description": "Devion collects the results of the Verify units; no agent runs this ticket.",
+      "acceptance_criteria": [
+        "Verify results show the corner, alpha level, dither and determinism tests passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence collected from VER1 and VER2"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GRP5DG7PH4VK0Z8TBW3VFY",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GRP5DG7PH4VK0Z8TBW3VFY",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-180.md"
+      ],
+      "depends_on": [
+        "01M8GRP5DG7PH4VK0Z8TBW3VFY",
+        "01M8GRP5DGPDD5VDHJG8HV35GP"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-180.md",
+      "artifact_id": "EVD-180"
+    }
+  ],
+  "created_at": "2026-11-28T09:44:53.068057+00:00",
+  "summary": "AI · 1 NEW · 7 UPDATE · 0 UNCHANGED · 5/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
