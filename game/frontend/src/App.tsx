@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { GameScreen } from './components/GameScreen';
 import { IntroScreen } from './components/IntroScreen';
+import { notifySession } from './runtime/sessionAutosave';
 import { useUiStore } from './store/uiStore';
+import { useSessionStore } from './store/sessionStore';
 import { useGame } from './runtime/useGame';
 import { themeVariables } from './theme/cssVariables';
 
 export { describeRoundError } from './lib/roundError';
 
 export default function App() {
-  // Mounts the game store (hydrates the saved state); the overlay reads what it needs from the stores.
+  // Mounts the game store (hydrates the saved state and the session store from readSession);
+  // the overlay reads what it needs from the stores.
   useGame();
-  const [begun, setBegun] = useState(false);
+  const started = useSessionStore((s) => s.started);
 
   useEffect(() => {
     void useUiStore.getState().loadRound();
@@ -20,7 +23,16 @@ export default function App() {
   // display: contents keeps the wrapper out of the layout.
   return (
     <div className="contents" style={themeVariables}>
-      {begun ? <GameScreen /> : <IntroScreen onBegin={() => setBegun(true)} />}
+      {started ? (
+        <GameScreen />
+      ) : (
+        <IntroScreen
+          onBegin={() => {
+            useSessionStore.setState({ started: true });
+            notifySession();
+          }}
+        />
+      )}
     </div>
   );
 }
