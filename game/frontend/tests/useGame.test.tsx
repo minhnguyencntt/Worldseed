@@ -95,11 +95,20 @@ describe('useGame action runs once', () => {
     renderHook(() => useGame(), {
       wrapper: ({ children }) => createElement(StrictMode, null, children),
     });
+    const before = useSessionStore.getState().storyLog.length;
 
     act(() => {
       phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 0, y: 0, width: 1, height: 1 } });
     });
 
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
+    expect(useSessionStore.getState().storyLog.length).toBe(before);
+
+    act(() => {
+      performObjectAction('bookshelf', 'inspect');
+    });
+
     expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(useSessionStore.getState().storyLog.length).toBe(before + 1);
   });
 });
