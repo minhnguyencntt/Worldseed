@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createFakeWalk } from './helpers/fakeWalk';
 import { play } from '../src/runtime/sfx';
+import { performObjectAction } from '../src/runtime/objectActions';
 import { useUiStore } from '../src/store/uiStore';
 
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
@@ -610,5 +611,21 @@ describe('boyWalk step sounds through the real startBoyWalk, advanceBoyWalk and 
     advanceBoyWalk(scene, 0.5);
     expect(playedIds().length).toBe(atCancel + 1);
     expect(playedIds()[atCancel]).not.toBe(lastBeforeCancel);
+  });
+});
+
+describe('arrival runs the object action once', () => {
+  it('runs the arrival action once when arrival is reported twice', () => {
+    // Given an object click whose walk to x 100 is started with startBoyWalk,
+    // When the walk completes and the same arrival is reported again,
+    // Then performObjectAction is called exactly once.
+    vi.mocked(performObjectAction).mockClear();
+    const fake = fakeWalkScene(0);
+    const onArrive = vi.fn();
+    startBoyWalk(fake.scene, fakeTarget(100), onArrive);
+    fake.runUntilArrival();
+    fake.walk.onArrive?.();
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
