@@ -14,19 +14,13 @@ export function gridToRgba(grid: readonly (readonly number[])[], palette: readon
     if (row.length !== width) throw new Error(`row ${y} has width ${row.length}, expected ${width}`);
     row.forEach((idx, x) => {
       if (!Number.isInteger(idx) || idx < 0 || idx >= palette.length) throw new Error(`palette index out of range: ${idx} at (${x},${y})`);
-      const o = (y * width + x) * 4;
-      if (idx === TRANSPARENT_INDEX) {
-        data[o] = 0;
-        data[o + 1] = 0;
-        data[o + 2] = 0;
-        data[o + 3] = 0;
-        return;
-      }
       const hex = palette[idx];
+      const o = (y * width + x) * 4;
       data[o] = parseInt(hex.slice(1, 3), 16);
       data[o + 1] = parseInt(hex.slice(3, 5), 16);
       data[o + 2] = parseInt(hex.slice(5, 7), 16);
-      data[o + 3] = 255;
+      // Index 0 is the empty/transparent cell: keep palette RGB, alpha 0.
+      data[o + 3] = idx === TRANSPARENT_INDEX ? 0 : 255;
     });
   });
   return { width, height, data };

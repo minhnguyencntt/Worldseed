@@ -17,7 +17,8 @@ describe('gridToRgba', () => {
 
     it('only emits palette colours with full alpha for every palette index', () => {
       // Given a grid using every palette index 0..47, When converted,
-      // Then each pixel maps back to a palette hex colour with alpha 255.
+      // Then each pixel maps back to a palette hex colour; index 0 is transparent (alpha 0),
+      // every other index has alpha 255.
       const allIndices = PALETTE.map((_, i) => i);
       const img = gridToRgba([allIndices]);
       const paletteSet = new Set(PALETTE.map((hex) => hex.toLowerCase()));
@@ -26,7 +27,7 @@ describe('gridToRgba', () => {
         const o = x * 4;
         const hex = toHex(img.data[o], img.data[o + 1], img.data[o + 2]);
         expect(paletteSet.has(hex)).toBe(true);
-        expect(img.data[o + 3]).toBe(255);
+        expect(img.data[o + 3]).toBe(x === 0 ? 0 : 255);
       }
     });
   });
