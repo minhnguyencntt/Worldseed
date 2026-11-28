@@ -42,8 +42,13 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
         if (sprite) sprite.x = value;
       },
       facing: 'right' as WalkFacing,
-      // No second mover: arrival for a numeric walk comes from advanceBoyWalk in update, and boy.x moves only there.
-      walkTo: (_toX: number, _onArrive: () => void): void => {},
+      // The character layer receives the walk; its numeric path re-enters startBoyWalk, which returns at once for this walk.
+      // boy.x still moves only in advanceBoyWalk, so this forward is not a second mover.
+      walkTo: (toX: number, onArrive: () => void): void => {
+        const characters = scene.characters;
+        // Doubles that expose only play or interact keep the older chain: arrival then comes from update alone.
+        if (characters && typeof characters.walkTo === 'function') characters.walkTo(toX, onArrive);
+      },
     };
   })();
   readonly session: BoyWalkSession = createBoyWalkSession();
@@ -78,9 +83,10 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.boy.facing = value;
   }
 
-  // Object walk entry: startBoyWalk moves the boy to walkTargetX(object). Arrival runs the action once (in completeWalk), then interact, then idle. Without an onArrive, arrival goes to arriveAt.
-  walkTo(object: SceneObject, onArrive?: () => void): void {
-    startBoyWalk(this, object, onArrive ?? (() => this.arriveAt(object)));
+  // Walk entry: startBoyWalk moves the boy to walkTargetX(object) or to a world x. Object arrival runs the action once (in completeWalk), then interact, then idle. Without an onArrive, an object's arrival goes to arriveAt; a numeric walk has no object to arrive at.
+  walkTo(target: SceneObject | number, onArrive?: () => void): void {
+    const fallback = typeof target === 'number' ? (): void => {} : (): void => this.arriveAt(target);
+    startBoyWalk(this, target, onArrive ?? fallback);
   }
 
   // Frame step. boyWalk.ts writes boy.x; this method does not.

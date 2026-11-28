@@ -119,25 +119,35 @@ function walkClipFor(boyX: number, targetX: number, facing: WalkFacing): 'walk-l
   return targetX < boyX ? 'walk-left' : 'walk-right';
 }
 
+// Scenes whose startBoyWalk is in progress. boy.walkTo reaches the character layer, whose walkTo calls startBoyWalk again.
+const startingWalk = new WeakSet<object>();
+
 // Facing and the walk clip are set before walkTo. Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
 // A numeric target is a world x with no object: arrival calls onArrive only, and no object action runs.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
-  const targetX = typeof target === 'number' ? target : walkTargetX(target.spec);
-  const boy = scene.boy;
-  const boyX = boy.x;
-  const facing = boy.facing;
-  charactersOf(scene)?.play('boy', walkClipFor(boyX, targetX, facing));
-  boy.facing = resolveFacing(boyX, targetX, facing);
-  const objectId = typeof target === 'number' ? null : target.spec.id;
-  const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
-  // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-  const record: WalkRecord = { objectId, actionId, targetX, onArrive };
-  pendingWalks.set(scene, record);
-  boy.walkTo(targetX, () => {
-    // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
-    if (pendingWalks.get(scene) !== record) return;
-    completeWalk(scene, record);
-  });
+  // A call made while this scene's walk is starting is the character layer's echo of that walk: the outer call owns it.
+  if (startingWalk.has(scene)) return;
+  startingWalk.add(scene);
+  try {
+    const targetX = typeof target === 'number' ? target : walkTargetX(target.spec);
+    const boy = scene.boy;
+    const boyX = boy.x;
+    const facing = boy.facing;
+    charactersOf(scene)?.play('boy', walkClipFor(boyX, targetX, facing));
+    boy.facing = resolveFacing(boyX, targetX, facing);
+    const objectId = typeof target === 'number' ? null : target.spec.id;
+    const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
+    // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
+    const record: WalkRecord = { objectId, actionId, targetX, onArrive };
+    pendingWalks.set(scene, record);
+    boy.walkTo(targetX, () => {
+      // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
+      if (pendingWalks.get(scene) !== record) return;
+      completeWalk(scene, record);
+    });
+  } finally {
+    startingWalk.delete(scene);
+  }
 }
 
 // Each click-to-walk takes a new sequence number; a walk that completes after a later click or a cancel does nothing.
