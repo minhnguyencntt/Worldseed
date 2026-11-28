@@ -121,3 +121,41 @@ describe('createPreloader effect textures', () => {
     expect(effectKeys).toHaveLength(EXPECTED_EFFECT_COUNT - 1);
   });
 });
+
+describe('createPreloader audio entries', () => {
+  // The fake loader gets an audio method so the preloader can queue sound files; calls are recorded per key.
+  const makeSceneWithAudio = () => {
+    const scene = makeScene();
+    const load = scene.load as unknown as { audio: ReturnType<typeof vi.fn> };
+    load.audio = vi.fn();
+    return scene;
+  };
+
+  it('loads every sfx and tune entry, missing entry does not throw', () => {
+    // Given the committed manifest and its audio:sfx-* entries plus audio:tune-bedroom
+    const audioIds = committedManifest.assets
+      .filter((a) => a.id.startsWith('audio:sfx-') || a.id === 'audio:tune-bedroom')
+      .map((a) => a.id);
+    expect(audioIds).toContain('audio:tune-bedroom');
+
+    // When createPreloader runs with the fake loader
+    const scene = makeSceneWithAudio();
+    createPreloader(scene as never, emptyScene, committedManifest);
+
+    // Then every audio id is passed to load.audio
+    const loadedAudioKeys = (scene.load as unknown as { audio: ReturnType<typeof vi.fn> }).audio.mock.calls.map(
+      ([key]) => key,
+    );
+    for (const id of audioIds) {
+      expect(loadedAudioKeys).toContain(id);
+    }
+
+    // And a manifest without audio:tune-bedroom does not throw
+    const manifest = {
+      ...committedManifest,
+      assets: committedManifest.assets.filter((a) => a.id !== 'audio:tune-bedroom'),
+    } as AssetManifest;
+    const sceneWithoutTune = makeSceneWithAudio();
+    expect(() => createPreloader(sceneWithoutTune as never, emptyScene, manifest)).not.toThrow();
+  });
+});

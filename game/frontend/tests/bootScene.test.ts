@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { useGameStore } from '../src/store/gameStore';
 import { BootScene } from '../src/phaser/BootScene';
@@ -523,5 +523,147 @@ describe('bootScene boy restore and position reporting', () => {
       setActiveAutosaver(null);
       vi.useRealTimers();
     }
+  });
+});
+
+describe('tune', () => {
+  const TUNE_KEY = 'audio:tune-bedroom';
+
+  // Fake Phaser sound object: play and stop flip isPlaying the way Phaser's sound objects do.
+  type FakeTune = { key: string; isPlaying: boolean; play: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> };
+  const makeTune = (key: string): FakeTune => {
+    const tune: FakeTune = {
+      key,
+      isPlaying: false,
+      play: vi.fn(),
+      stop: vi.fn(),
+    };
+    tune.play.mockImplementation(() => {
+      tune.isPlaying = true;
+      return tune;
+    });
+    tune.stop.mockImplementation(() => {
+      tune.isPlaying = false;
+      return tune;
+    });
+    return tune;
+  };
+
+  // Fake Phaser sound manager: add creates and remembers a sound object, get returns the remembered one.
+  const makeSoundManager = () => {
+    const tunes = new Map<string, FakeTune>();
+    return {
+      tunes,
+      add: vi.fn((key: string) => {
+        const tune = makeTune(key);
+        tunes.set(key, tune);
+        return tune;
+      }),
+      get: vi.fn((key: string) => tunes.get(key)),
+    };
+  };
+
+  // Every scene a test boots is shut down after it, so store subscriptions from one test do not reach the next.
+  const booted: BootScene[] = [];
+  const bootScene = (soundManager: ReturnType<typeof makeSoundManager>): BootScene => {
+    const boot = new BootScene();
+    (boot as unknown as { sound: unknown }).sound = soundManager;
+    booted.push(boot);
+    return boot;
+  };
+  const shutdown = (boot: BootScene): void => {
+    const once = boot.events.once as unknown as ReturnType<typeof vi.fn>;
+    const shutdownCall = once.mock.calls.find((call: unknown[]) => call[0] === 'shutdown');
+    (shutdownCall?.[1] as () => void)();
+  };
+
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    useSessionStore.getState().reset();
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  afterEach(() => {
+    for (const boot of booted.splice(0)) shutdown(boot);
+  });
+
+  it('create with started and soundEnabled true adds and plays audio:tune-bedroom looping, once', () => {
+    // Scenario: Given the session has started and sound is enabled,
+    // When BootScene creates, Then the tune is added and played once with loop true.
+    useSessionStore.setState({ started: true });
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+
+    boot.create();
+
+    expect(soundManager.add).toHaveBeenCalledTimes(1);
+    expect(soundManager.add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+    const tune = soundManager.tunes.get(TUNE_KEY);
+    expect(tune?.play).toHaveBeenCalledTimes(1);
+    expect(tune?.play).toHaveBeenCalledWith(expect.objectContaining({ loop: true }));
+  });
+
+  it('started false plays nothing on create, and flipping started to true plays the tune once', () => {
+    // Scenario: Given the session has not started (before BEGIN),
+    // When BootScene creates, Then no tune is played; When started becomes true, Then the tune plays once.
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+
+    boot.create();
+
+    expect(soundManager.add).not.toHaveBeenCalled();
+    expect(soundManager.tunes.get(TUNE_KEY)).toBeUndefined();
+
+    useSessionStore.setState({ started: true });
+
+    const tune = soundManager.tunes.get(TUNE_KEY);
+    expect(tune?.play).toHaveBeenCalledTimes(1);
+    expect(tune?.play).toHaveBeenCalledWith(expect.objectContaining({ loop: true }));
+  });
+
+  it('calling create twice keeps a single playing instance of the tune', () => {
+    // Scenario: Given the tune is already playing after create,
+    // When create runs again on the same sound manager, Then the sound is not added or played a second time.
+    useSessionStore.setState({ started: true });
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+
+    boot.create();
+    boot.create();
+
+    const playing = [...soundManager.tunes.values()].filter((tune) => tune.isPlaying);
+    expect(playing).toHaveLength(1);
+    expect(soundManager.add).toHaveBeenCalledTimes(1);
+    expect(soundManager.tunes.get(TUNE_KEY)?.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('with soundEnabled false create does not play the tune', () => {
+    // Scenario: Given the session has started but sound is disabled,
+    // When BootScene creates, Then no tune is added or played.
+    useSessionStore.setState({ started: true });
+    useUiStore.setState({ soundEnabled: false });
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+
+    boot.create();
+
+    expect(soundManager.add).not.toHaveBeenCalled();
+    expect(soundManager.tunes.get(TUNE_KEY)).toBeUndefined();
+  });
+
+  it('turning soundEnabled off while the tune plays stops it', () => {
+    // Scenario: Given the tune is playing after create,
+    // When soundEnabled is set to false, Then the tune is stopped.
+    useSessionStore.setState({ started: true });
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+    boot.create();
+    const tune = soundManager.tunes.get(TUNE_KEY);
+    expect(tune?.isPlaying).toBe(true);
+
+    useUiStore.setState({ soundEnabled: false });
+
+    expect(tune?.stop).toHaveBeenCalledTimes(1);
+    expect(tune?.isPlaying).toBe(false);
   });
 });
