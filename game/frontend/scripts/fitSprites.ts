@@ -1,4 +1,8 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../src/lib/palette';
+import { decodePng } from '../src/lib/pngDecode';
 import { encodePng, readPngSize } from '../src/lib/pngEncode';
 
 export type RgbaImage = { width: number; height: number; data: Uint8Array };
@@ -134,4 +138,184 @@ export function buildBoySheet(frames: RgbaImage[]): {
     frameWidth: BOY_FRAME_WIDTH,
     frameHeight: BOY_FRAME_HEIGHT,
   };
+}
+
+const BOY_SHEET_ID = 'character:boy-sheet';
+
+/** Clip frame lists for character:boy-sheet (defined here; do not import boyClips). */
+export const BOY_SHEET_ANIMATIONS = {
+  idle: [0, 1],
+  'walk-right': [2, 3, 4, 5],
+  'walk-left': [6, 7, 8, 9],
+  interact: [10, 11, 12],
+} as const;
+
+const ASSETS_ROOT = 'game/public/assets';
+const MANIFEST_PATH = `${ASSETS_ROOT}/worlds/the-boys-room/manifest.json`;
+
+export type FitManifestAsset = {
+  id: string;
+  path: string;
+  type: 'image' | 'spritesheet' | 'audio';
+  dimensions?: { width: number; height: number };
+  frames?: {
+    frameWidth: number;
+    frameHeight: number;
+    frameCount: number;
+    margin?: number;
+    spacing?: number;
+  };
+  animations?: Record<string, unknown>;
+  [key: string]: unknown;
+};
+
+export type FitManifest = {
+  version: number;
+  assets: FitManifestAsset[];
+};
+
+export type FitJob = {
+  inputPath: string;
+  outputPath: string;
+  id: string;
+  size: { width: number; height: number };
+};
+
+export type FitSpritesIo = {
+  readImage(p: string): Promise<RgbaImage>;
+  writeFile(p: string, bytes: Uint8Array): Promise<void>;
+  readText(p: string): Promise<string>;
+  writeText(p: string, s: string): Promise<void>;
+};
+
+/** Replace or append an asset entry; boy-sheet gets spritesheet frames + default clips. */
+export function mergeManifest(manifest: FitManifest, entry: FitManifestAsset): FitManifest {
+  const isBoySheet = entry.id === BOY_SHEET_ID;
+  const normalized: FitManifestAsset = isBoySheet
+    ? {
+        ...entry,
+        type: 'spritesheet',
+        frames: {
+          frameWidth: BOY_FRAME_WIDTH,
+          frameHeight: BOY_FRAME_HEIGHT,
+          frameCount: BOY_CELL_COUNT,
+        },
+      }
+    : { ...entry };
+
+  const index = manifest.assets.findIndex((asset) => asset.id === entry.id);
+  if (index >= 0) {
+    const previous = manifest.assets[index]!;
+    const animations =
+      normalized.animations ??
+      previous.animations ??
+      (isBoySheet ? { ...BOY_SHEET_ANIMATIONS } : undefined);
+    const merged: FitManifestAsset = { ...previous, ...normalized };
+    if (animations !== undefined) merged.animations = animations;
+    else delete merged.animations;
+    const assets = manifest.assets.slice();
+    assets[index] = merged;
+    return { ...manifest, assets };
+  }
+
+  const animations =
+    normalized.animations ?? (isBoySheet ? { ...BOY_SHEET_ANIMATIONS } : undefined);
+  const appended: FitManifestAsset = { ...normalized };
+  if (animations !== undefined) appended.animations = animations;
+  else delete appended.animations;
+  return { ...manifest, assets: [...manifest.assets, appended] };
+}
+
+function fitBoySheet(image: RgbaImage): RgbaImage {
+  const cellWidth = image.width / BOY_CELL_COUNT;
+  if (!Number.isInteger(cellWidth)) {
+    throw new Error(
+      `boy sheet width ${image.width} is not divisible by ${BOY_CELL_COUNT}`,
+    );
+  }
+  const frames = cutSheet(image, cellWidth, image.height);
+  const fitted = frames.map((frame) =>
+    fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT),
+  );
+  return buildBoySheet(fitted).sheet;
+}
+
+/** Fit each job, write PNGs under game/public/assets, merge manifest once at the end. */
+export async function runFitSprites(jobs: FitJob[], io: FitSpritesIo): Promise<void> {
+  let manifest = JSON.parse(await io.readText(MANIFEST_PATH)) as FitManifest;
+
+  for (const job of jobs) {
+    const image = await io.readImage(job.inputPath);
+    const fitted =
+      job.id === BOY_SHEET_ID
+        ? fitBoySheet(image)
+        : fitToSize(image, job.size.width, job.size.height);
+    const outPath = `${ASSETS_ROOT}/${job.outputPath}`;
+    // encodePng types data as Uint8ClampedArray; fitted buffers are Uint8Array with the same layout.
+    await io.writeFile(
+      outPath,
+      encodePng({
+        width: fitted.width,
+        height: fitted.height,
+        data: fitted.data as unknown as Uint8ClampedArray,
+      }),
+    );
+
+    const entry: FitManifestAsset = {
+      id: job.id,
+      path: job.outputPath,
+      type: job.id === BOY_SHEET_ID ? 'spritesheet' : 'image',
+      dimensions: { ...job.size },
+    };
+    manifest = mergeManifest(manifest, entry);
+  }
+
+  await io.writeText(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
+}
+
+function repoRootFromScript(): string {
+  // scripts/fitSprites.ts → frontend → game → repo
+  return resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+}
+
+function createNodeIo(repoRoot: string = repoRootFromScript()): FitSpritesIo {
+  const resolvePath = (p: string) => resolve(repoRoot, p);
+  return {
+    async readImage(p) {
+      const bytes = await readFile(resolvePath(p));
+      return decodePng(bytes);
+    },
+    async writeFile(p, bytes) {
+      const abs = resolvePath(p);
+      await mkdir(dirname(abs), { recursive: true });
+      await writeFile(abs, bytes);
+    },
+    async readText(p) {
+      return readFile(resolvePath(p), 'utf8');
+    },
+    async writeText(p, s) {
+      const abs = resolvePath(p);
+      await mkdir(dirname(abs), { recursive: true });
+      await writeFile(abs, s, 'utf8');
+    },
+  };
+}
+
+async function main(): Promise<void> {
+  const jobsPath = process.argv[2];
+  if (!jobsPath) {
+    throw new Error('usage: npm run art:fit -- <jobs.json>');
+  }
+  const raw = await readFile(resolve(jobsPath), 'utf8');
+  const jobs = JSON.parse(raw) as FitJob[];
+  await runFitSprites(jobs, createNodeIo());
+}
+
+// vite-node leaves argv[1] as the vite-node binary (not this file), so the same
+// VITEST gate as scripts/generateArt.ts is used to run only as a CLI entry.
+if (process.env.VITEST === undefined) {
+  main().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  });
 }
