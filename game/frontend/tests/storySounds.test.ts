@@ -11,6 +11,8 @@ import { play as sfxPlay } from '../src/runtime/sfx';
 import { buildSnapshot, readSession, writeSession } from '../src/runtime/sessionSnapshot';
 import { createInitialState } from '@game/state/gameState';
 import { scene, world } from '../src/runtime/content';
+import { createSoundGate, storySoundGate } from '../src/runtime/storySounds';
+import { playStartOver } from '../src/runtime/startOverSound';
 
 // The runtime sfx module drives Web Audio, which is an external dependency: it is mocked here.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
@@ -255,12 +257,13 @@ describe('story sounds', () => {
   });
 
   it('plays the typewriter sound at most 12 times when ticks arrive every 10 ms for 1 s of fake time', async () => {
-    const { playTypewriterThrottled } = await loadStorySounds();
+    const { createSoundGate } = await loadStorySounds();
     const play = vi.fn();
     let fakeNow = 0;
+    const gate = createSoundGate(play, () => true, () => fakeNow);
 
     for (let i = 0; i < 100; i += 1) {
-      playTypewriterThrottled(play, () => fakeNow, true);
+      gate.typewriter('typewriter');
       fakeNow += 10;
     }
 
@@ -270,12 +273,13 @@ describe('story sounds', () => {
   });
 
   it('plays no typewriter sound for any tick while soundEnabled is false', async () => {
-    const { playTypewriterThrottled } = await loadStorySounds();
+    const { createSoundGate } = await loadStorySounds();
     const play = vi.fn();
     let fakeNow = 0;
+    const gate = createSoundGate(play, () => false, () => fakeNow);
 
     for (let i = 0; i < 100; i += 1) {
-      playTypewriterThrottled(play, () => fakeNow, false);
+      gate.typewriter('typewriter');
       fakeNow += 10;
     }
 
@@ -333,5 +337,68 @@ describe('story sounds', () => {
     );
 
     expect(readSession()?.soundEnabled).toBe(true);
+  });
+});
+
+describe('sound gate (fake clock, vi.fn play, mute-aware)', () => {
+  beforeEach(() => {
+    vi.mocked(sfxPlay).mockClear();
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  it('typewriter plays at most 12 times when 30 calls arrive over 1000 ms of fake time', () => {
+    const play = vi.fn();
+    let fakeNow = 0;
+    const gate = createSoundGate(play, () => true, () => fakeNow);
+
+    for (let i = 0; i < 30; i += 1) {
+      gate.typewriter('typewriter');
+      fakeNow += 1000 / 30;
+    }
+
+    expect(play.mock.calls.length).toBeGreaterThanOrEqual(1);
+    expect(play.mock.calls.length).toBeLessThanOrEqual(12);
+    expect(play.mock.calls.every(([id]) => id === 'typewriter')).toBe(true);
+  });
+
+  it('gate play passes the choice id through when enabled, so choice plays the choice sound', () => {
+    const play = vi.fn();
+    const gate = createSoundGate(play, () => true, () => 0);
+
+    gate.play('choice');
+
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenCalledWith('choice');
+  });
+
+  it('Start over confirm plays the start-over sound through the app gate', () => {
+    playStartOver();
+
+    expect(sfxPlay).toHaveBeenCalledTimes(1);
+    expect(sfxPlay).toHaveBeenCalledWith('start-over');
+  });
+
+  it('with isEnabled false nothing plays for typewriter, choice or start-over', () => {
+    const play = vi.fn();
+    let fakeNow = 0;
+    const gate = createSoundGate(play, () => false, () => fakeNow);
+
+    for (let i = 0; i < 30; i += 1) {
+      gate.typewriter('typewriter');
+      fakeNow += 1000 / 30;
+    }
+    gate.play('choice');
+    gate.play('start-over');
+
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('app gate plays nothing for the choice or start-over sound while soundEnabled is false', () => {
+    useUiStore.setState({ soundEnabled: false });
+
+    storySoundGate.play('choice');
+    playStartOver();
+
+    expect(sfxPlay).not.toHaveBeenCalled();
   });
 });
