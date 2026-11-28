@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import type Phaser from 'phaser';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -398,9 +398,9 @@ describe('action and outcome sounds once', () => {
   });
 
   it('Given the sfx-inspect and sfx-leave wav files, when they are compared, then their bytes differ', () => {
-    const audioDir = new URL('../../public/assets/worlds/the-boys-room/audio/', import.meta.url);
-    const inspect = readFileSync(fileURLToPath(new URL('sfx-inspect.wav', audioDir)));
-    const leave = readFileSync(fileURLToPath(new URL('sfx-leave.wav', audioDir)));
+    const audioDir = join(process.cwd(), '..', 'public', 'assets', 'worlds', 'the-boys-room', 'audio');
+    const inspect = readFileSync(join(audioDir, 'sfx-inspect.wav'));
+    const leave = readFileSync(join(audioDir, 'sfx-leave.wav'));
 
     expect(inspect.equals(leave)).toBe(false);
   });
