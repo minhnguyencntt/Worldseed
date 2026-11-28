@@ -332,3 +332,80 @@ describe('computer, lamp, plant, poster pixels', () => {
     },
   );
 });
+
+describe('window sprite (REQ-286)', () => {
+  const id = 'room/window';
+  const size = ROOM_ART_SIZES.window;
+
+  // Glass panes are drawn with the moon ramp (see windowGrid in src/art/roomFurniture.ts).
+  const MOON_INDICES = [0, 1, 2, 3, 4, 5].map((step) => rampIndex('moon', step));
+
+  it('corners_transparent: the window has alpha 0 at all 4 corners', () => {
+    const grid = sourceGrid(id);
+    const h = grid.length;
+    const w = grid[0].length;
+    const img = gridToRgba(grid);
+    const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
+    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
+      expect(grid[y][x], `${id} corner index at (${x},${y})`).toBe(TRANSPARENT_INDEX);
+      expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
+    }
+  });
+
+  it('size_matches_room_art_sizes: the grid width and height equal the ROOM_ART_SIZES window entry', () => {
+    const grid = sourceGrid(id);
+    expect(grid.length, `${id} height`).toBe(size.height);
+    for (const row of grid) {
+      expect(row.length, `${id} width`).toBe(size.width);
+    }
+  });
+
+  it('three_shades_and_outline: the window has a 1 px FURNITURE_OUTLINE ring and at least 3 distinct palette shades', () => {
+    const grid = sourceGrid(id);
+    const h = grid.length;
+    const w = grid[0].length;
+
+    // Ring: every non-corner edge cell is the furniture outline index.
+    for (let x = 1; x < w - 1; x++) {
+      expect(grid[0][x], `${id} top ring at (${x},0)`).toBe(FURNITURE_OUTLINE);
+      expect(grid[h - 1][x], `${id} bottom ring at (${x},${h - 1})`).toBe(FURNITURE_OUTLINE);
+    }
+    for (let y = 1; y < h - 1; y++) {
+      expect(grid[y][0], `${id} left ring at (0,${y})`).toBe(FURNITURE_OUTLINE);
+      expect(grid[y][w - 1], `${id} right ring at (${w - 1},${y})`).toBe(FURNITURE_OUTLINE);
+    }
+
+    // At least 3 distinct non-transparent indices, all inside PALETTE.
+    const opaque = new Set<number>();
+    for (const row of grid) for (const v of row) if (v !== TRANSPARENT_INDEX) opaque.add(v);
+    expect(opaque.size, `${id} distinct opaque indices`).toBeGreaterThanOrEqual(3);
+    for (const v of opaque) {
+      expect(v, `${id} index ${v} maps into PALETTE`).toBeLessThan(PALETTE.length);
+    }
+  });
+
+  it('lightest_glass_top_left: the lightest glass index sits only in the top-left quadrant', () => {
+    const grid = sourceGrid(id);
+    const h = grid.length;
+    const w = grid[0].length;
+
+    // Collect every glass pixel (moon ramp) with its position.
+    const glass: { x: number; y: number; idx: number }[] = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = grid[y][x];
+        if (MOON_INDICES.includes(idx)) glass.push({ x, y, idx });
+      }
+    }
+    expect(glass.length, `${id} has glass pixels`).toBeGreaterThan(0);
+
+    // Lightest glass = highest ramp index among glass pixels.
+    const lightest = Math.max(...glass.map((p) => p.idx));
+    const lightestPixels = glass.filter((p) => p.idx === lightest);
+    expect(lightestPixels.length, `${id} lightest glass occurs`).toBeGreaterThan(0);
+    for (const { x, y } of lightestPixels) {
+      expect(x, `${id} lightest glass x at (${x},${y}) is in the left half`).toBeLessThan(w / 2);
+      expect(y, `${id} lightest glass y at (${x},${y}) is in the top half`).toBeLessThan(h / 2);
+    }
+  });
+});

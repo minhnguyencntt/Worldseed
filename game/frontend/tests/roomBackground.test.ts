@@ -80,11 +80,8 @@ describe('room background palette use', () => {
     expect(indices.some((idx) => woodIndices.has(idx))).toBe(true);
   });
 
-  it('window grid contains moon step 5 and a brass ramp index', () => {
-    const indices = new Set(sourceGrid('room/window').flat());
-    const brassIndices = [0, 1, 2, 3, 4, 5].map((step) => rampIndex('brass', step));
-    expect(indices.has(rampIndex('moon', 5))).toBe(true);
-    expect(brassIndices.some((idx) => indices.has(idx))).toBe(true);
+  it('window is no longer a background source; its pixels come from the furniture sources', () => {
+    expect(BACKGROUND_SOURCES.map((s) => s.id)).not.toContain('room/window');
   });
 });
 
