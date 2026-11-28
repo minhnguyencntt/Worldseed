@@ -21,6 +21,14 @@ export function startTuneOnce(sound: Phaser.Sound.BaseSoundManager): Phaser.Soun
       tune = null;
     }
   }
+  // Any existing TUNE_KEY instance on this manager is reused before a new one is added.
+  if (!tune) {
+    try {
+      tune = sound.getAll(TUNE_KEY)[0];
+    } catch {
+      tune = null;
+    }
+  }
   if (tune && (tune as { pendingRemove?: boolean }).pendingRemove) {
     tunes.delete(sound);
     tune = null;
