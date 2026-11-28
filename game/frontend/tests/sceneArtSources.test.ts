@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { AssetEntry } from '@game/assets/manifest';
 import { ART_SOURCES } from '../src/art/sources';
+import { BACKGROUND_SOURCES } from '../src/art/roomBackground';
 import { ROOM_ART_SIZES } from '../src/art/roomSizes';
 import { generateAssets } from '../src/lib/generateAssets';
 import { gridToRgba } from '../src/lib/gridToRgba';
@@ -110,6 +111,31 @@ describe('scene art sources', () => {
             expect(allowed.has(hex), `${source.id} colour ${hex}`).toBe(true);
           }
         }
+      }
+    });
+  });
+
+  // Given every non-background source in ART_SOURCES, When each frame is rendered through gridToRgba, Then its four corner pixels have alpha 0.
+  describe('transparent corners', () => {
+    it('every non-background sprite has transparent corners', () => {
+      const backgroundIds = new Set(BACKGROUND_SOURCES.map((s) => s.id));
+      const sprites = ART_SOURCES.filter((s) => !backgroundIds.has(s.id));
+      expect(sprites.length).toBeGreaterThan(0);
+      for (const source of sprites) {
+        source.frames.forEach((frame, index) => {
+          const img = gridToRgba(frame, PALETTE);
+          const { width: w, height: h } = img;
+          const corners: [string, number, number][] = [
+            ['(0,0)', 0, 0],
+            [`(${w - 1},0)`, w - 1, 0],
+            [`(0,${h - 1})`, 0, h - 1],
+            [`(${w - 1},${h - 1})`, w - 1, h - 1],
+          ];
+          for (const [label, x, y] of corners) {
+            const alpha = img.data[(y * w + x) * 4 + 3];
+            expect(alpha, `${source.id} frame ${index} corner ${label}`).toBe(0);
+          }
+        });
       }
     });
   });

@@ -1,17 +1,30 @@
 import { describe, it, expect } from 'vitest';
-import { ITEM_SOURCES } from '../src/art/itemIcons';
+import { ITEM_ICON_SIZE, ITEM_SOURCES } from '../src/art/itemIcons';
 import { ART_SOURCES } from '../src/art/sources';
 import { rampIndex } from '../src/art/draw';
-import { gridToRgba } from '../src/lib/gridToRgba';
+import { gridToRgba, type RgbaImage } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
 
-const ITEM_SIZE = 16;
-const OUTLINE = rampIndex('indigo', 0);
+const ITEM_SIZE = ITEM_ICON_SIZE;
+const OUTLINE = rampIndex('hoodie', 0);
 
 function sourceById(id: string) {
   const source = ITEM_SOURCES.find((s) => s.id === id);
   if (!source) throw new Error(`missing item source ${id}`);
   return source;
+}
+
+function alphaAt(img: RgbaImage, x: number, y: number): number {
+  return img.data[(y * img.width + x) * 4 + 3];
+}
+
+function rgbAt(img: RgbaImage, x: number, y: number): string {
+  const o = (y * img.width + x) * 4;
+  return `${img.data[o]},${img.data[o + 1]},${img.data[o + 2]}`;
+}
+
+function hexToRgb(hex: string): string {
+  return `${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)}`;
 }
 
 describe('item icon sources', () => {
@@ -29,24 +42,43 @@ describe('item icon sources', () => {
   });
 
   it.each(ITEM_SOURCES.map((s) => s.id))(
-    'draws %s as one 16x16 frame with an outline and at least three shades',
+    'renders %s at ITEM_ICON_SIZE with transparent corners, a 1 px outline and at least three opaque shades',
     (id) => {
       const source = sourceById(id);
       expect(source.frames.length).toBe(1);
 
-      const grid = source.frames[0];
-      expect(grid.length).toBe(ITEM_SIZE);
-      for (const row of grid) {
-        expect(row.length).toBe(ITEM_SIZE);
+      const img = gridToRgba(source.frames[0], PALETTE);
+      expect(img.width).toBe(ITEM_ICON_SIZE);
+      expect(img.height).toBe(ITEM_ICON_SIZE);
+
+      const last = ITEM_ICON_SIZE - 1;
+      for (const [x, y] of [
+        [0, 0],
+        [last, 0],
+        [0, last],
+        [last, last],
+      ]) {
+        expect(alphaAt(img, x, y), `${id} corner (${x},${y}) alpha`).toBe(0);
       }
 
-      const flat = grid.flat();
-      expect(flat).toContain(OUTLINE);
+      const outlineRgb = hexToRgb(PALETTE[OUTLINE]);
+      for (let y = 0; y < ITEM_ICON_SIZE; y++) {
+        for (let x = 0; x < ITEM_ICON_SIZE; x++) {
+          const onBorder = x === 0 || y === 0 || x === last || y === last;
+          const isCorner = (x === 0 || x === last) && (y === 0 || y === last);
+          if (!onBorder || isCorner) continue;
+          expect(alphaAt(img, x, y), `${id} border (${x},${y}) alpha`).toBe(255);
+          expect(rgbAt(img, x, y), `${id} border (${x},${y}) outline colour`).toBe(outlineRgb);
+        }
+      }
 
-      const distinct = new Set(flat);
-      expect(distinct.size).toBeGreaterThanOrEqual(3);
-      const nonOutline = [...distinct].filter((idx) => idx !== OUTLINE);
-      expect(distinct.has(0) || nonOutline.length >= 2).toBe(true);
+      const opaqueShades = new Set<string>();
+      for (let y = 0; y < ITEM_ICON_SIZE; y++) {
+        for (let x = 0; x < ITEM_ICON_SIZE; x++) {
+          if (alphaAt(img, x, y) === 255) opaqueShades.add(rgbAt(img, x, y));
+        }
+      }
+      expect(opaqueShades.size, `${id} distinct opaque colours`).toBeGreaterThanOrEqual(3);
     },
   );
 
