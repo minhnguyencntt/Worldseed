@@ -1,0 +1,260 @@
+{
+  "intent_id": "01M8GXHM07RR0QP1Y10KHZD5XP",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GXJN4EJMBXNMYKECTQC57Q",
+      "kind": "intent",
+      "title": "SG-3.4 · Draw effects from sprites in effectContext",
+      "body": "createPhaserEffectContext must add one image per effect (ambient tint, window shaft, door light, lamp glow, vignette) from the effect spec, with the depth the old shape had. The brain says the sprite rendering is already in the tree, but the last check found REQ-294 unmet and the Verify unit 'effectContext adds sprites, never shapes' failed, so this cycle fixes only those points.\n\n## Acceptance criteria\n- createPhaserEffectContext adds one image per effect, positioned and sized from the effect spec, with texture keys resolved through resolveKey (scene:effect-ambient-tint|shaft|door-light|glow|vignette)\n- With a mocked scene, add.rectangle, add.circle, add.arc and add.graphics are never called\n- Each effect image gets setDepth with the depth the replaced shape had\n- Existing tests that asserted shape calls in effectContext are updated to assert image calls\n\n\n## Technical constraints\n- Keep the 480x270 game resolution\n- effectContext.ts creates no Phaser shape object\n- Change nothing in game/src game rules or in the backend\n- Verify uses unit tests only\n- Known pre-existing failures outside effectContext are ignored by Act and Verify\n\n\n## Definition of done\n- The effectContext unit test passes\n- No shape factory is called by createPhaserEffectContext\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "effectContext shows the 5 light effects as sprites, never Phaser shapes, and a unit test proves it",
+      "description": "createPhaserEffectContext must add one image per effect (ambient tint, window shaft, door light, lamp glow, vignette) from the effect spec, with the depth the old shape had. The brain says the sprite rendering is already in the tree, but the last check found REQ-294 unmet and the Verify unit 'effectContext adds sprites, never shapes' failed, so this cycle fixes only those points.",
+      "acceptance_criteria": [
+        "createPhaserEffectContext adds one image per effect, positioned and sized from the effect spec, with texture keys resolved through resolveKey (scene:effect-ambient-tint|shaft|door-light|glow|vignette)",
+        "With a mocked scene, add.rectangle, add.circle, add.arc and add.graphics are never called",
+        "Each effect image gets setDepth with the depth the replaced shape had",
+        "Existing tests that asserted shape calls in effectContext are updated to assert image calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the 480x270 game resolution",
+        "effectContext.ts creates no Phaser shape object",
+        "Change nothing in game/src game rules or in the backend",
+        "Verify uses unit tests only",
+        "Known pre-existing failures outside effectContext are ignored by Act and Verify"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The effectContext unit test passes",
+        "No shape factory is called by createPhaserEffectContext"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8GWCGAS03ABYR516JYZ4B38",
+        "artifact:.ai-dlc/intent/INT-178.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-178.md",
+      "artifact_id": "INT-178"
+    },
+    {
+      "id": "01M8GXJN4EN5YCTNRJJEC69QTN",
+      "kind": "requirement",
+      "title": "REQ: effectContext shows the 5 light effects as sprites",
+      "body": "The player sees each light effect as a generated sprite texture placed by the existing effect spec. The current code is not proven to do this: the Verify unit failed, and the brain records no depth for the effect images.\n\n## Acceptance criteria\n- Each effect image takes x, y, width and height from the effect spec, not from constants in effectContext.ts\n- Each effect image has the depth the old shape had\n- No rectangle, circle, arc or graphics object is created for any effect\n\n\n## Definition of done\n- All three criteria hold in createPhaserEffectContext\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Each of the 5 light effects is one positioned, sized, depth-ordered image",
+      "description": "The player sees each light effect as a generated sprite texture placed by the existing effect spec. The current code is not proven to do this: the Verify unit failed, and the brain records no depth for the effect images.",
+      "acceptance_criteria": [
+        "Each effect image takes x, y, width and height from the effect spec, not from constants in effectContext.ts",
+        "Each effect image has the depth the old shape had",
+        "No rectangle, circle, arc or graphics object is created for any effect"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three criteria hold in createPhaserEffectContext"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GXJN4EJMBXNMYKECTQC57Q",
+      "matched_feature_id": "01M8BWD5490GT1H4C98S53F4AX",
+      "links": [
+        "parent:01M8GXJN4EJMBXNMYKECTQC57Q",
+        "trace:01M8BWD5490GT1H4C98S53F4AX",
+        "artifact:.ai-dlc/requirements/REQ-295.md"
+      ],
+      "depends_on": [
+        "01M8GXJN4EJMBXNMYKECTQC57Q"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-295.md",
+      "artifact_id": "REQ-295"
+    },
+    {
+      "id": "01M8GXJN4E61JE1GPRNDBVGDTA",
+      "kind": "unit",
+      "title": "Act: set spec position, size and old depth on every effect image",
+      "body": "Delivers criteria 1-3 of REQ1. The brain records the effects as images but names no depth, so the images may sit at the default depth and the test fails; Act reads effectContext.ts first and changes only what differs.\n\n## Acceptance criteria\n- Each of ambientLight, moonlightShaft, doorLight, lampGlow and vignette calls scene.add.image once with resolveKey of its texture key and sets x, y, display width and height from the effect spec\n- Each image calls setDepth with the depth the replaced shape had\n- The code contains no add.rectangle, add.circle, add.arc or add.graphics call\n\n\n## Technical constraints\n- effectContext.ts creates no Phaser shape object\n- Keep the 480x270 game resolution\n- Code path: `game/frontend/src/phaser/effectContext.ts`\n\n\n## Definition of done\n- createPhaserEffectContext adds 5 images with spec geometry and depth\n- Nothing outside effectContext.ts changes behaviour\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make every effect image carry spec geometry and the old shape depth",
+      "description": "Delivers criteria 1-3 of REQ1. The brain records the effects as images but names no depth, so the images may sit at the default depth and the test fails; Act reads effectContext.ts first and changes only what differs.",
+      "acceptance_criteria": [
+        "Each of ambientLight, moonlightShaft, doorLight, lampGlow and vignette calls scene.add.image once with resolveKey of its texture key and sets x, y, display width and height from the effect spec",
+        "Each image calls setDepth with the depth the replaced shape had",
+        "The code contains no add.rectangle, add.circle, add.arc or add.graphics call"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "effectContext.ts creates no Phaser shape object",
+        "Keep the 480x270 game resolution",
+        "Code path: `game/frontend/src/phaser/effectContext.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "createPhaserEffectContext adds 5 images with spec geometry and depth",
+        "Nothing outside effectContext.ts changes behaviour"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GXJN4EN5YCTNRJJEC69QTN",
+      "matched_feature_id": "01M8C2HPN5TBRJNMDKANKEBBHP",
+      "links": [
+        "parent:01M8GXJN4EN5YCTNRJJEC69QTN",
+        "trace:01M8C2HPN5TBRJNMDKANKEBBHP",
+        "artifact:.ai-dlc/units/UNIT-606.md"
+      ],
+      "depends_on": [
+        "01M8GXJN4EN5YCTNRJJEC69QTN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-606.md",
+      "artifact_id": "UNIT-606",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/effectContext.ts",
+          "symbol": "createPhaserEffectContext",
+          "lines": "new",
+          "action": "Read the function and the layers plan it uses. For ambientLight, moonlightShaft, doorLight, lampGlow and vignette make sure the image comes from scene.add.image(spec x, spec y, resolveKey(<texture key>)) with setDisplaySize(spec width, spec height), and call setDepth with the depth of the shape it replaced (the layer depth the effect spec or layers plan gives for that effect). Keep ADD blend on shaft, door light and glow. Remove any add.rectangle, add.circle, add.arc or add.graphics call that remains.",
+          "code": "scene.add.image(x, y, resolveKey(key)).setDisplaySize(w, h).setDepth(depth)",
+          "expected": "Every effect image has spec position, size and the old depth; no shape factory is called."
+        }
+      ]
+    },
+    {
+      "id": "01M8GXJN4ESZ4188HB9A3AFNMA",
+      "kind": "unit",
+      "title": "Verify: effectContext adds sprites, never shapes",
+      "body": "Proves REQ1 and every intent criterion. It extends the existing effectContext test file, replacing assertions on shape calls with assertions on image calls.\n\n## Acceptance criteria\n- add.rectangle, add.circle, add.arc and add.graphics are never called\n- add.image is called once per effect with the keys scene:effect-ambient-tint|shaft|door-light|glow|vignette\n- setDepth is called on each effect image with the depth the effect spec or layers plan gives for it\n- Existing tests that assert the old shape calls are updated to the image calls\n\n\n## Definition of done\n- The test file passes with the command below\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test with a mocked scene proves images only, spec geometry and depth",
+      "description": "Proves REQ1 and every intent criterion. It extends the existing effectContext test file, replacing assertions on shape calls with assertions on image calls.",
+      "acceptance_criteria": [
+        "add.rectangle, add.circle, add.arc and add.graphics are never called",
+        "add.image is called once per effect with the keys scene:effect-ambient-tint|shaft|door-light|glow|vignette",
+        "setDepth is called on each effect image with the depth the effect spec or layers plan gives for it",
+        "Existing tests that assert the old shape calls are updated to the image calls"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The test file passes with the command below"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8GXJN4E61JE1GPRNDBVGDTA",
+      "links": [
+        "parent:01M8GXJN4E61JE1GPRNDBVGDTA",
+        "trace:01M8GWCGAT4510SBP6YRSHT5NC",
+        "artifact:.ai-dlc/units/UNIT-607.md"
+      ],
+      "depends_on": [
+        "01M8GXJN4E61JE1GPRNDBVGDTA"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-607.md",
+      "artifact_id": "UNIT-607",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserEffectContext.test.ts",
+          "symbol": "effectContext adds sprites, never shapes",
+          "lines": "new",
+          "action": "Extend the existing effectContext test file (the one importing createPhaserEffectContext; create it only if none exists). Build a fake scene whose add has vi.fn for rectangle, circle, arc and graphics, and image returning a chainable stub with setDisplaySize, setDepth, setBlendMode and setAlpha spies. Call each of the five effects with a spec taken from the committed bedroom scene effects and a resolveKey stub returning the id. Assert the four shape spies have zero calls, image is called 5 times with the expected texture keys, display sizes equal the spec, and setDepth receives the depth the spec or layers plan gives. Rewrite any older assertion on shape calls to assert image calls.",
+          "command": "cd game/frontend && npx vitest run tests/phaserEffectContext.test.ts",
+          "expected": "All tests in the file pass; shape spies are never called and each image has spec size and depth."
+        }
+      ]
+    },
+    {
+      "id": "01M8GXJN4EV17T18RYWG2K2KZQ",
+      "kind": "evidence",
+      "title": "Evidence: effectContext sprite tests",
+      "body": "Devion collects the passing result of the effectContext sprite test as evidence for REQ1.\n\n## Acceptance criteria\n- The effectContext test run reports all tests passed\n\n\n## Definition of done\n- Test result attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the effectContext unit test",
+      "description": "Devion collects the passing result of the effectContext sprite test as evidence for REQ1.",
+      "acceptance_criteria": [
+        "The effectContext test run reports all tests passed"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test result attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GXJN4ESZ4188HB9A3AFNMA",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GXJN4ESZ4188HB9A3AFNMA",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-184.md"
+      ],
+      "depends_on": [
+        "01M8GXJN4ESZ4188HB9A3AFNMA"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-184.md",
+      "artifact_id": "EVD-184"
+    }
+  ],
+  "created_at": "2026-11-28T11:10:20.920403+00:00",
+  "summary": "AI · 2 NEW · 3 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
