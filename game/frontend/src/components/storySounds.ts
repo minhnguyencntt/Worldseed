@@ -1,26 +1,29 @@
 import type { SoundId } from '../art/audio/soundSet';
+import { play as sfxPlay } from '../runtime/sfx';
+import { createSoundGate, storySoundGate } from '../runtime/storySounds';
 
 // Story panel sounds: a typewriter tick while story text appears (at most 12 per second) and one choice
 // blip when a dialogue choice is picked. Nothing plays while sound is off.
 
 const TYPEWRITER: SoundId = 'typewriter';
 const CHOICE_SELECT: SoundId = 'choice';
-const MIN_TICK_INTERVAL_MS = 1000 / 12;
 
-// Returns tick(): plays the typewriter sound only when sound is on and at least 1000/12 ms have passed
-// since the last tick that played. The clock is injected so tests can control time; it defaults to performance.now.
+// Returns tick(): plays typewriter via runtime/sfx only when storySoundGate allows it and soundEnabled
+// is true. Injected play/now build a matching local gate so tests can drive a fake clock.
 export function createTypewriterTick(
-  play: (id: SoundId) => void,
+  play: (id: SoundId) => void = sfxPlay,
   now: () => number = () => performance.now(),
-  soundEnabled: boolean,
+  soundEnabled: boolean = true,
 ): () => void {
-  let lastPlayed = -Infinity;
+  if (play !== sfxPlay) {
+    const gate = createSoundGate(play, () => soundEnabled, now);
+    return () => {
+      gate.typewriter(TYPEWRITER);
+    };
+  }
   return () => {
     if (!soundEnabled) return;
-    const at = now();
-    if (at - lastPlayed < MIN_TICK_INTERVAL_MS) return;
-    lastPlayed = at;
-    play(TYPEWRITER);
+    storySoundGate.typewriter(TYPEWRITER);
   };
 }
 

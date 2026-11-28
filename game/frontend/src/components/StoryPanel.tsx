@@ -1,19 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
 import { useSessionStore } from '../store/sessionStore';
+import { useUiStore } from '../store/uiStore';
 import { buildInventorySlots, portraitPath } from '../lib/storyPanelData';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
-import { storySoundGate } from '../runtime/storySounds';
+import { play as sfxPlay } from '../runtime/sfx';
 import { surfaceColors } from '../theme';
+import { createTypewriterTick } from './storySounds';
 import { Button } from './ui/button';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
+
+// Character reveal cadence; sound gate still caps ticks at ~12/s.
+const REVEAL_INTERVAL_MS = 40;
 
 // Same placement rule GameLayout uses, so the panel knows whether it is docked and its sheet heights.
 function usePlacement(): StoryPanelPlacement {
@@ -45,12 +50,46 @@ function storyPanelThemeStyles() {
   } as const;
 }
 
-// Ticks once each time a new story text appears, rate-limited by the story sound gate (~12/s).
-function StoryTextTick({ text }: { text: string }) {
+// Reveals story text one character at a time and ticks the typewriter while shown length is below the line.
+function StoryLineReveal({
+  text,
+  style,
+}: {
+  text: string;
+  style: CSSProperties;
+}) {
+  const soundEnabled = useUiStore((s) => s.soundEnabled);
+  const [shown, setShown] = useState(0);
+  const tickRef = useRef<() => void>(() => {});
+
   useEffect(() => {
-    storySoundGate.typewriter('typewriter');
+    tickRef.current = createTypewriterTick(sfxPlay, () => performance.now(), soundEnabled);
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    setShown(0);
+    if (text.length === 0) return;
+    let revealed = 0;
+    const id = window.setInterval(() => {
+      if (revealed >= text.length) {
+        window.clearInterval(id);
+        return;
+      }
+      tickRef.current();
+      revealed += 1;
+      setShown(revealed);
+      if (revealed >= text.length) {
+        window.clearInterval(id);
+      }
+    }, REVEAL_INTERVAL_MS);
+    return () => window.clearInterval(id);
   }, [text]);
-  return null;
+
+  return (
+    <p className="narration-body" style={style}>
+      {text.slice(0, shown)}
+    </p>
+  );
 }
 
 function StoryPanelHeader({
@@ -122,7 +161,6 @@ export function StoryPanel() {
       {expanded && (<div id='story-panel-body' className="flex flex-col gap-sf-3">
       {story && (
         <section className="dialogue sf-frame-parchment" aria-label="Dialogue">
-          <StoryTextTick text={story.text} />
           <div className="flex items-start gap-2">
             {portraitPath(story.speaker) && (
               <img
@@ -135,7 +173,7 @@ export function StoryPanel() {
             )}
             <div className="narration" style={theme.narration}>
               <h2 className="font-pixel narration-speaker" style={theme.secondary}>{story.speaker}</h2>
-              <p className="narration-body" style={theme.narration}>{story.text}</p>
+              <StoryLineReveal text={story.text} style={theme.narration} />
             </div>
           </div>
           {hasRestoredStory || activeDialogue !== null ? (
