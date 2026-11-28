@@ -1,0 +1,698 @@
+{
+  "intent_id": "01M8J48HN9DKB22J83TENVX16C",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8J4A8TYCA1F8DFQJJ35BEZN",
+      "kind": "intent",
+      "title": "SG-6 One tune, steps and each action's own sound",
+      "body": "In the live app two tune copies start after BEGIN and a third after an object click. No step sounds play, Inspect sounds and runs twice, and story text plays no typewriter ticks. Done means the running game's real entry points (BEGIN, object click, overlay actions, BootScene walk, Start over, reload) produce exactly the sounds in the hard constraints.\n\n## Acceptance criteria\n- After BEGIN exactly one tune-bedroom copy loops; object clicks, Start over, scene re-entry and reload add none\n- BootScene walk plays sfx-step-a and sfx-step-b alternately and stops on arrival\n- Each action and outcome sound plays once through the real overlay and arrival entry points\n- Story text plays sfx-typewriter at most about 12 times a second, a choice plays sfx-choice, confirming Start over plays sfx-start-over, and with sound off nothing plays\n\n\n## Technical constraints\n- Keep the sound files under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged\n- Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged\n- Keep the layout, art and game flow unchanged\n- No changes to game/src game rules (comp-game-core) or the backend\n- Verification uses unit tests with audio mocked\n\n\n## Definition of done\n- All four requirements have Act and Verify units whose tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Epic",
+      "summary": "Wire the chiptune sounds so the running game plays one tune, step sounds, one sound per action and story sounds",
+      "description": "In the live app two tune copies start after BEGIN and a third after an object click. No step sounds play, Inspect sounds and runs twice, and story text plays no typewriter ticks. Done means the running game's real entry points (BEGIN, object click, overlay actions, BootScene walk, Start over, reload) produce exactly the sounds in the hard constraints.",
+      "acceptance_criteria": [
+        "After BEGIN exactly one tune-bedroom copy loops; object clicks, Start over, scene re-entry and reload add none",
+        "BootScene walk plays sfx-step-a and sfx-step-b alternately and stops on arrival",
+        "Each action and outcome sound plays once through the real overlay and arrival entry points",
+        "Story text plays sfx-typewriter at most about 12 times a second, a choice plays sfx-choice, confirming Start over plays sfx-start-over, and with sound off nothing plays"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound files under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged",
+        "Keep the sound button and the saved session format (soundEnabled in worldseed:session:v2) unchanged",
+        "Keep the layout, art and game flow unchanged",
+        "No changes to game/src game rules (comp-game-core) or the backend",
+        "Verification uses unit tests with audio mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four requirements have Act and Verify units whose tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8HXHAJ6TH8MM6ENMSQ76AA4",
+      "links": [
+        "trace:01M8HXHAJ6TH8MM6ENMSQ76AA4",
+        "artifact:.ai-dlc/intent/INT-215.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-215.md",
+      "artifact_id": "INT-215"
+    },
+    {
+      "id": "01M8J4A8TYG7BJGBNQ5S2WG0RS",
+      "kind": "requirement",
+      "title": "Requirement: one tune copy from every real start",
+      "body": "startTuneOnce exists but the live app still starts two copies at BEGIN and a third after an object click, so some real paths bypass it. Route every start through the guard and test it from the real scene entry points.\n\n## Acceptance criteria\n- BEGIN triggers exactly one tune start; the later start from the BootScene scene entry is a no-op while the copy exists\n- An object click, Start over and scene re-entry trigger no new tune start\n- Unmute resumes the same copy and creates no new one; a reload creates one copy\n\n\n## Definition of done\n- No code path outside startTuneOnce creates a tune-bedroom sound\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Every tune start in the running game goes through the single guarded start",
+      "description": "startTuneOnce exists but the live app still starts two copies at BEGIN and a third after an object click, so some real paths bypass it. Route every start through the guard and test it from the real scene entry points.",
+      "acceptance_criteria": [
+        "BEGIN triggers exactly one tune start; the later start from the BootScene scene entry is a no-op while the copy exists",
+        "An object click, Start over and scene re-entry trigger no new tune start",
+        "Unmute resumes the same copy and creates no new one; a reload creates one copy"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "No code path outside startTuneOnce creates a tune-bedroom sound"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J4A8TYCA1F8DFQJJ35BEZN",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8J4A8TYCA1F8DFQJJ35BEZN",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-400.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYCA1F8DFQJJ35BEZN"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-400.md",
+      "artifact_id": "REQ-400"
+    },
+    {
+      "id": "01M8J4A8TYJHZQM60NGR5AYMHE",
+      "kind": "requirement",
+      "title": "Requirement: step sounds on the real BootScene walk",
+      "body": "The unit test drives advanceBoyWalk on a fake scene, while the live BootScene walk produced no steps, so it does not reach the step logic. Find why and make the real walk loop call it.\n\n## Acceptance criteria\n- While BootScene walks the boy, sfx-step-a and sfx-step-b play alternately on his steps\n- Steps stop when the boy arrives or stops\n- With sound off no step plays\n\n\n## Definition of done\n- BootScene's walk update calls the step logic on each step\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The live BootScene walk plays alternating step sounds and stops on arrival",
+      "description": "The unit test drives advanceBoyWalk on a fake scene, while the live BootScene walk produced no steps, so it does not reach the step logic. Find why and make the real walk loop call it.",
+      "acceptance_criteria": [
+        "While BootScene walks the boy, sfx-step-a and sfx-step-b play alternately on his steps",
+        "Steps stop when the boy arrives or stops",
+        "With sound off no step plays"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene's walk update calls the step logic on each step"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J4A8TYCA1F8DFQJJ35BEZN",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8J4A8TYCA1F8DFQJJ35BEZN",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-401.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYCA1F8DFQJJ35BEZN"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-401.md",
+      "artifact_id": "REQ-401"
+    },
+    {
+      "id": "01M8J4A8TYCM59HAARX1JQBBT4",
+      "kind": "requirement",
+      "title": "Requirement: each action and outcome sound once, at the right target",
+      "body": "Inspect ran twice (two sounds 12 ms apart, three inspect lines in the session), and the boy walked to x≈26 instead of next to the bookshelf, which points to the same double execution. Remove the double run and prove it through the real entry points.\n\n## Acceptance criteria\n- Inspect, Push, Search and Leave each run once and play sfx-inspect, sfx-push, sfx-search, sfx-leave once\n- Outcomes play sfx-pickup, sfx-nothing-found, sfx-door-open, sfx-door-close, sfx-secret-reveal once each\n- One action adds one story line to the session\n- If the double run caused it, the boy's walk target is next to the clicked object, not x≈26\n\n\n## Definition of done\n- The overlay action and walk arrival each trigger the action exactly once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Overlay and arrival entry points run each action once and play its sound once",
+      "description": "Inspect ran twice (two sounds 12 ms apart, three inspect lines in the session), and the boy walked to x≈26 instead of next to the bookshelf, which points to the same double execution. Remove the double run and prove it through the real entry points.",
+      "acceptance_criteria": [
+        "Inspect, Push, Search and Leave each run once and play sfx-inspect, sfx-push, sfx-search, sfx-leave once",
+        "Outcomes play sfx-pickup, sfx-nothing-found, sfx-door-open, sfx-door-close, sfx-secret-reveal once each",
+        "One action adds one story line to the session",
+        "If the double run caused it, the boy's walk target is next to the clicked object, not x≈26"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The overlay action and walk arrival each trigger the action exactly once"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J4A8TYCA1F8DFQJJ35BEZN",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8J4A8TYCA1F8DFQJJ35BEZN",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-402.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYCA1F8DFQJJ35BEZN"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-402.md",
+      "artifact_id": "REQ-402"
+    },
+    {
+      "id": "01M8J4A8TYV6KXC6S97C8VSKAN",
+      "kind": "requirement",
+      "title": "Requirement: story, choice and start-over sounds",
+      "body": "The live app logged no repeated typewriter ticks while story text appeared, and only short sounds on a choice. Play sfx-typewriter throttled, sfx-choice on a pick, and sfx-start-over on confirmed Start over.\n\n## Acceptance criteria\n- Story text appearing plays sfx-typewriter at most about 12 times per second, measured by an injected fake clock\n- Picking a choice plays sfx-choice once and confirming Start over plays sfx-start-over once\n- With soundEnabled false none play, and soundEnabled in worldseed:session:v2 survives a reload\n\n\n## Definition of done\n- The story overlay, choice and Start over call the sound player\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Running app plays throttled typewriter, choice and start-over sounds and keeps the mute setting",
+      "description": "The live app logged no repeated typewriter ticks while story text appeared, and only short sounds on a choice. Play sfx-typewriter throttled, sfx-choice on a pick, and sfx-start-over on confirmed Start over.",
+      "acceptance_criteria": [
+        "Story text appearing plays sfx-typewriter at most about 12 times per second, measured by an injected fake clock",
+        "Picking a choice plays sfx-choice once and confirming Start over plays sfx-start-over once",
+        "With soundEnabled false none play, and soundEnabled in worldseed:session:v2 survives a reload"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The story overlay, choice and Start over call the sound player"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J4A8TYCA1F8DFQJJ35BEZN",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8J4A8TYCA1F8DFQJJ35BEZN",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-403.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYCA1F8DFQJJ35BEZN"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-403.md",
+      "artifact_id": "REQ-403"
+    },
+    {
+      "id": "01M8J4A8TYYJNAGZW7KS00D61H",
+      "kind": "unit",
+      "title": "Act: route every tune start through startTuneOnce",
+      "body": "Delivers REQ1: the live app starts two copies at BEGIN and a third after a click because some callers start the tune without the guard. Act reads the code to locate every tune start first.\n\n## Acceptance criteria\n- Only startTuneOnce creates a tune-bedroom sound\n- BootScene entry does not start a second copy after BEGIN\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Keep the sound button and the saved session format unchanged\n- No changes to game/src or the backend\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- No unguarded tune start remains\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove the unguarded tune starts so BEGIN, clicks, Start over and re-entry leave one copy",
+      "description": "Delivers REQ1: the live app starts two copies at BEGIN and a third after a click because some callers start the tune without the guard. Act reads the code to locate every tune start first.",
+      "acceptance_criteria": [
+        "Only startTuneOnce creates a tune-bedroom sound",
+        "BootScene entry does not start a second copy after BEGIN",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the sound button and the saved session format unchanged",
+        "No changes to game/src or the backend",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "No unguarded tune start remains"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J4A8TYG7BJGBNQ5S2WG0RS",
+      "matched_feature_id": "01M8HQ58NC3MYEFN31H0A0CS7E",
+      "links": [
+        "parent:01M8J4A8TYG7BJGBNQ5S2WG0RS",
+        "trace:01M8HQ58NC3MYEFN31H0A0CS7E",
+        "artifact:.ai-dlc/units/UNIT-817.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYG7BJGBNQ5S2WG0RS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-817.md",
+      "artifact_id": "UNIT-817",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene (create and scene-entry handlers)",
+          "lines": "locate the symbol in the code",
+          "action": "Replace each direct tune play/add call for tune-bedroom with startTuneOnce(this.sound, ...), so the BEGIN event and scene re-entry both use the guard. Act also searches game/frontend/src/{components,store,runtime,phaser} for other tune-bedroom starts and routes them through the guard too.",
+          "code": "this.sound.play('tune-bedroom', {loop:true}) -> startTuneOnce(this.sound, 'tune-bedroom')",
+          "expected": "A tune start occurs once after BEGIN and none after an object click, Start over or re-entry"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene (mute toggle handler)",
+          "lines": "locate the symbol in the code",
+          "action": "Make unmute call resume/volume restore on the existing tune instance instead of a new play, and stop creating a copy on reload restore.",
+          "expected": "Unmute resumes the same copy"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TY9MNQXJ4A3B3RK824",
+      "kind": "unit",
+      "title": "Act: BootScene walk loop plays step sounds",
+      "body": "Delivers REQ2: the live walk produced no steps because its loop does not reach advanceBoyWalk's step logic. Act reads BootScene's update and walk code to find where it diverges.\n\n## Acceptance criteria\n- The real BootScene walk plays step-a and step-b alternately and stops on arrival\n\n\n## Technical constraints\n- Step sounds alternate sfx-step-a and sfx-step-b while the boy walks and stop when he stops\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- The walk reaches the step logic\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the live BootScene walk call the step logic",
+      "description": "Delivers REQ2: the live walk produced no steps because its loop does not reach advanceBoyWalk's step logic. Act reads BootScene's update and walk code to find where it diverges.",
+      "acceptance_criteria": [
+        "The real BootScene walk plays step-a and step-b alternately and stops on arrival"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Step sounds alternate sfx-step-a and sfx-step-b while the boy walks and stop when he stops",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The walk reaches the step logic"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J4A8TYJHZQM60NGR5AYMHE",
+      "matched_feature_id": "01M8HNPFE7A1MSYW7MACJCMYAC",
+      "links": [
+        "parent:01M8J4A8TYJHZQM60NGR5AYMHE",
+        "trace:01M8HNPFE7A1MSYW7MACJCMYAC",
+        "artifact:.ai-dlc/units/UNIT-818.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYJHZQM60NGR5AYMHE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-818.md",
+      "artifact_id": "UNIT-818",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.update (boy walk)",
+          "lines": "locate the symbol in the code",
+          "action": "Make the walk update path call advanceBoyWalk, or the step logic it uses, with this scene's sound player on every frame while a walk is active, and reset the step phase when the walk ends.",
+          "expected": "Steps play during the walk and none after arrival"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TYPB9TBSS7W0352RW8",
+      "kind": "unit",
+      "title": "Act: run each action once from overlay and arrival",
+      "body": "Delivers REQ3: Inspect ran twice, writing three inspect lines and two sounds, and the walk target landed at x≈26. Act reads the overlay handler and the arrival action path in BootScene to find the echo or double-run path.\n\n## Acceptance criteria\n- Each action runs and sounds exactly once from the overlay and arrival entry points\n- The walk target is the clicked object's side\n\n\n## Technical constraints\n- No changes to game/src game rules or the backend\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- The action runs once through each entry point\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove the double run and duplicate action sound",
+      "description": "Delivers REQ3: Inspect ran twice, writing three inspect lines and two sounds, and the walk target landed at x≈26. Act reads the overlay handler and the arrival action path in BootScene to find the echo or double-run path.",
+      "acceptance_criteria": [
+        "Each action runs and sounds exactly once from the overlay and arrival entry points",
+        "The walk target is the clicked object's side"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "No changes to game/src game rules or the backend",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The action runs once through each entry point"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J4A8TYCM59HAARX1JQBBT4",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8J4A8TYCM59HAARX1JQBBT4",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-819.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYCM59HAARX1JQBBT4"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-819.md",
+      "artifact_id": "UNIT-819",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene (arrival action and walk start)",
+          "lines": "locate the symbol in the code",
+          "action": "Ensure an overlay action either walks and then runs once on arrival, or runs once at once, never both, and not through a store-event echo. Add a single-run guard per action request id. Act also removes the duplicate caller in game/frontend/src/{components,store,runtime} that re-emits the action.",
+          "expected": "One action produces one sound and one story line, and the walk starts once toward the object"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TYWM2G55TRZAEQBYZ6",
+      "kind": "unit",
+      "title": "Act: typewriter, choice and start-over sounds",
+      "body": "Delivers REQ4: the live app logs no repeated typewriter ticks, because story text appearance does not call the throttled typewriter sound. Act finds the story text, choice and Start over confirm handlers in the frontend.\n\n## Acceptance criteria\n- sfx-typewriter plays at most about 12 times a second\n- sfx-choice and sfx-start-over play once; nothing plays when muted\n\n\n## Technical constraints\n- Keep the saved session format unchanged\n- New file: `game/frontend/src/runtime/storySounds.ts`\n\n\n## Definition of done\n- The three handlers call the sound player\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make the story overlay, choices and Start over play their sounds",
+      "description": "Delivers REQ4: the live app logs no repeated typewriter ticks, because story text appearance does not call the throttled typewriter sound. Act finds the story text, choice and Start over confirm handlers in the frontend.",
+      "acceptance_criteria": [
+        "sfx-typewriter plays at most about 12 times a second",
+        "sfx-choice and sfx-start-over play once; nothing plays when muted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the saved session format unchanged",
+        "New file: `game/frontend/src/runtime/storySounds.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The three handlers call the sound player"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J4A8TYV6KXC6S97C8VSKAN",
+      "matched_feature_id": "01M8HY2MZ99MCE7BDPBM7D2JCD",
+      "links": [
+        "parent:01M8J4A8TYV6KXC6S97C8VSKAN",
+        "trace:01M8HY2MZ99MCE7BDPBM7D2JCD",
+        "artifact:.ai-dlc/units/UNIT-820.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYV6KXC6S97C8VSKAN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-820.md",
+      "artifact_id": "UNIT-820",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/storySounds.ts",
+          "symbol": "new: playTypewriterThrottled",
+          "lines": "new",
+          "action": "Create a function with an injected clock that plays sfx-typewriter at most once every 83 ms and none when soundEnabled is false. Call it from the story text reveal. Call the existing sound player with sfx-choice in the choice pick handler and sfx-start-over in the Start over confirm handler, both in game/frontend/src/{components,store,runtime}.",
+          "expected": "Typewriter ticks are throttled and choice and start-over sounds play once"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TYPNEXK14D7XKT66B4",
+      "kind": "unit",
+      "title": "Verify: one tune from the real scene entry points",
+      "body": "Proves REQ1 by running BootScene's real entry handlers, not only startTuneOnce.\n\n## Acceptance criteria\n- After BEGIN the mocked sound manager records one tune-bedroom start\n- Click, Start over and re-entry add no start; unmute adds none\n\n\n## Definition of done\n- The test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test BootScene entry points with a mocked sound manager",
+      "description": "Proves REQ1 by running BootScene's real entry handlers, not only startTuneOnce.",
+      "acceptance_criteria": [
+        "After BEGIN the mocked sound manager records one tune-bedroom start",
+        "Click, Start over and re-entry add no start; unmute adds none"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J4A8TYYJNAGZW7KS00D61H",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J4A8TYYJNAGZW7KS00D61H",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-821.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYYJNAGZW7KS00D61H"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-821.md",
+      "artifact_id": "UNIT-821",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootSceneTune.test.ts",
+          "symbol": "new: describe('BootScene tune')",
+          "lines": "new",
+          "action": "Extend the existing BootScene or tune test file in game/frontend/tests if one exists, otherwise create this one. Instantiate BootScene with a mocked Phaser sound manager. Emit BEGIN, then an object click, Start over, scene re-entry, mute then unmute. Assert the count of tune-bedroom starts is 1 throughout.",
+          "command": "cd game/frontend && npx vitest run tests/bootSceneTune.test.ts",
+          "expected": "Test passes and the start count equals 1"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TYKJJK1H75DYB5H0XT",
+      "kind": "unit",
+      "title": "Verify: steps on the real BootScene walk",
+      "body": "Proves REQ2 through BootScene, not through a fake scene.\n\n## Acceptance criteria\n- Played ids alternate sfx-step-a, sfx-step-b\n- No step after arrival; none when muted\n\n\n## Definition of done\n- The test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test the BootScene walk path with a fake clock and mocked audio",
+      "description": "Proves REQ2 through BootScene, not through a fake scene.",
+      "acceptance_criteria": [
+        "Played ids alternate sfx-step-a, sfx-step-b",
+        "No step after arrival; none when muted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J4A8TY9MNQXJ4A3B3RK824",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J4A8TY9MNQXJ4A3B3RK824",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-822.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TY9MNQXJ4A3B3RK824"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-822.md",
+      "artifact_id": "UNIT-822",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootSceneSteps.test.ts",
+          "symbol": "new: describe('BootScene walk steps')",
+          "lines": "new",
+          "action": "Extend the existing walk test file if there is one, otherwise create this one. Instantiate BootScene with mocked sound and a fake clock. Start a walk toward a target and call update repeatedly. Assert the played ids alternate a, b, a, b. Run update after arrival and assert no new play. Repeat with soundEnabled false and assert zero plays.",
+          "command": "cd game/frontend && npx vitest run tests/bootSceneSteps.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TYJRF8FKEQGXZDHQ3W",
+      "kind": "unit",
+      "title": "Verify: actions and outcomes once, walk target",
+      "body": "Proves REQ3 through the real entry points.\n\n## Acceptance criteria\n- Each action plays its sound once\n- Each outcome sound plays once\n- One session line per action; walk target is next to the object\n\n\n## Definition of done\n- The test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test overlay and arrival with mocked audio",
+      "description": "Proves REQ3 through the real entry points.",
+      "acceptance_criteria": [
+        "Each action plays its sound once",
+        "Each outcome sound plays once",
+        "One session line per action; walk target is next to the object"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J4A8TYPB9TBSS7W0352RW8",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J4A8TYPB9TBSS7W0352RW8",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-823.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYPB9TBSS7W0352RW8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-823.md",
+      "artifact_id": "UNIT-823",
+      "steps": [
+        {
+          "file": "game/frontend/tests/actionEntryPoints.test.ts",
+          "symbol": "new: describe('action entry points')",
+          "lines": "new",
+          "action": "Extend the existing action test file if there is one, otherwise create this one. Use the real overlay handler and BootScene arrival path with mocked sound and a real walk. Run inspect, push, search and leave. Run outcomes for pickup, nothing-found, door-open, door-close and secret-reveal. Assert each id was played exactly once, the session gained one line per action, and the walk target x is near the object, not 26.",
+          "command": "cd game/frontend && npx vitest run tests/actionEntryPoints.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TY94M15K9P2JWNF5H0",
+      "kind": "unit",
+      "title": "Verify: story sounds, throttle, mute persistence",
+      "body": "Proves REQ4 (story sounds): typewriter plays are throttled, choice pick and Start over each play once, muting silences all sounds, and soundEnabled persists across a session restore.\n\n## Acceptance criteria\n- At most 12 typewriter plays in 1 s of fake time\n- Choice and start-over play once; muted plays none; soundEnabled survives a restore\n\n\n## Definition of done\n- The test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test story sounds with a fake clock and mocked audio",
+      "description": "Proves REQ4 (story sounds): typewriter plays are throttled, choice pick and Start over each play once, muting silences all sounds, and soundEnabled persists across a session restore.",
+      "acceptance_criteria": [
+        "At most 12 typewriter plays in 1 s of fake time",
+        "Choice and start-over play once; muted plays none; soundEnabled survives a restore"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J4A8TYWM2G55TRZAEQBYZ6",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J4A8TYWM2G55TRZAEQBYZ6",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-824.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYWM2G55TRZAEQBYZ6"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-824.md",
+      "artifact_id": "UNIT-824",
+      "steps": [
+        {
+          "file": "game/frontend/tests/storySounds.test.ts",
+          "symbol": "new: describe('story sounds')",
+          "lines": "new",
+          "action": "Extend the existing sound test file if there is one, otherwise create this one. Call playTypewriterThrottled every 10 ms for 1000 ms of fake time and assert at most 13 plays. Trigger the choice pick and Start over confirm and assert one play each. With soundEnabled false assert zero plays. Save the session to a mocked localStorage and restore it, asserting soundEnabled is unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/storySounds.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8J4A8TYGW4CP5DTQ5WT1B3N",
+      "kind": "evidence",
+      "title": "Evidence: SG-6 sound unit test results",
+      "body": "Devion collects the passing results of the four Verify units as evidence.\n\n## Acceptance criteria\n- All four Verify units pass\n\n\n## Definition of done\n- Test results are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify unit results for the four requirements",
+      "description": "Devion collects the passing results of the four Verify units as evidence.",
+      "acceptance_criteria": [
+        "All four Verify units pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results are attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J4A8TYPNEXK14D7XKT66B4",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8J4A8TYPNEXK14D7XKT66B4",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-221.md"
+      ],
+      "depends_on": [
+        "01M8J4A8TYPNEXK14D7XKT66B4",
+        "01M8J4A8TYKJJK1H75DYB5H0XT",
+        "01M8J4A8TYJRF8FKEQGXZDHQ3W",
+        "01M8J4A8TY94M15K9P2JWNF5H0"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-221.md",
+      "artifact_id": "EVD-221"
+    }
+  ],
+  "created_at": "2026-11-28T22:27:20.768986+00:00",
+  "summary": "AI · 0 NEW · 14 UPDATE · 0 UNCHANGED · 12/14 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
