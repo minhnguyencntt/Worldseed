@@ -70,6 +70,67 @@ describe('furniture sources are lit from the top left', () => {
   });
 });
 
+describe('bookshelf sprite criteria (REQ-282)', () => {
+  const OUTLINE_INDEX = rampIndex('indigo', 0);
+
+  it('bookshelf is outlined, 3+ shades, lit top-left, transparent corners, keeps size', () => {
+    const id = 'room/bookshelf';
+    const size = ROOM_ART_SIZES.bookshelf;
+    const grid = sourceGrid(id);
+    const h = grid.length;
+    const w = grid[0].length;
+
+    // Size and id: the grid matches the ROOM_ART_SIZES entry for the bookshelf.
+    expect(w, `${id} width`).toBe(size.width);
+    expect(h, `${id} height`).toBe(size.height);
+
+    // Transparent corners, checked on the rendered RGBA output.
+    const img = gridToRgba(grid);
+    const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
+    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
+      expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
+    }
+
+    // 1 px outline: every outer ring cell (corners excluded) is the outline index,
+    // and the ring just inside is opaque.
+    for (let x = 1; x < w - 1; x++) {
+      expect(grid[0][x], `${id} top outline at (${x},0)`).toBe(OUTLINE_INDEX);
+      expect(grid[h - 1][x], `${id} bottom outline at (${x},${h - 1})`).toBe(OUTLINE_INDEX);
+    }
+    for (let y = 1; y < h - 1; y++) {
+      expect(grid[y][0], `${id} left outline at (0,${y})`).toBe(OUTLINE_INDEX);
+      expect(grid[y][w - 1], `${id} right outline at (${w - 1},${y})`).toBe(OUTLINE_INDEX);
+    }
+    for (let x = 1; x < w - 1; x++) {
+      expect(grid[1][x], `${id} inner top edge at (${x},1)`).not.toBe(TRANSPARENT_INDEX);
+      expect(grid[h - 2][x], `${id} inner bottom edge at (${x},${h - 2})`).not.toBe(TRANSPARENT_INDEX);
+    }
+    for (let y = 1; y < h - 1; y++) {
+      expect(grid[y][1], `${id} inner left edge at (1,${y})`).not.toBe(TRANSPARENT_INDEX);
+      expect(grid[y][w - 2], `${id} inner right edge at (${w - 2},${y})`).not.toBe(TRANSPARENT_INDEX);
+    }
+
+    // 3+ distinct non-transparent indices across the sprite.
+    const opaque = new Set<number>();
+    for (const row of grid) for (const v of row) if (v !== TRANSPARENT_INDEX) opaque.add(v);
+    expect(opaque.size, `${id} distinct opaque indices`).toBeGreaterThanOrEqual(3);
+
+    // Lit from the top-left: left edge lighter than right edge, top lighter than bottom,
+    // on the same ramp.
+    const midRow = grid[Math.floor(h / 2)];
+    const leftIdx = midRow[1];
+    const rightIdx = midRow[w - 2];
+    expect(Math.floor(leftIdx / 6), `${id} left and right edges share one ramp`).toBe(Math.floor(rightIdx / 6));
+    expect(leftIdx % 6, `${id} left edge step lighter than right edge`).toBeGreaterThan(rightIdx % 6);
+
+    const midCol = Math.floor(w / 2);
+    const topIdx = grid[1][midCol];
+    const bottomIdx = grid[h - 2][midCol];
+    expect(Math.floor(topIdx / 6), `${id} top and bottom edges share one ramp`).toBe(Math.floor(bottomIdx / 6));
+    expect(topIdx % 6, `${id} top edge step lighter than bottom edge`).toBeGreaterThan(bottomIdx % 6);
+  });
+});
+
 describe('bed sprite criteria (REQ-281)', () => {
   const OUTLINE_INDEX = rampIndex('indigo', 0);
 
