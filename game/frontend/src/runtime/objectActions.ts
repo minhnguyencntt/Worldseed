@@ -6,6 +6,7 @@ import { useSessionStore } from '../store/sessionStore';
 import { activeStory } from './activeStory';
 import { scene } from './content';
 import { notifySession } from './sessionAutosave';
+import { playDoorSounds } from './soundActions';
 
 // Applies an object action to the game state, then tells the Phaser runtime what to show.
 // Returns the events the action produced. The void overload lets callers that only need the side effects
@@ -14,12 +15,14 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
 export function performObjectAction(objectId: string, actionId: string): void;
 export function performObjectAction(objectId: string, actionId: string): GameEvent[] {
   let events: GameEvent[] = [];
+  const before = useGameStore.getState().state;
   useGameStore.getState().setState((prev) => {
     const r = runStep({ scene }, prev, { type: 'action', objectId, actionId });
     events = r.events;
     return r.state;
   });
   const after = useGameStore.getState().state;
+  if (before !== null && after !== null) playDoorSounds(before, after);
   if (after !== null) {
     // Each say or show_text event appends one log entry, in event order; the story line follows the core dialogue.
     const session = useSessionStore.getState();
