@@ -277,4 +277,28 @@ describe('BootScene tune', () => {
     expect(soundManager.add.mock.calls.filter(([key]) => key === TUNE_KEY)).toHaveLength(1);
     expect(tune?.play).toHaveBeenCalledTimes(1);
   });
+
+  it('mute pauses the one tune and unmute resumes it: Given a started session with its tune playing, when sound is muted then unmuted, then the tune is paused then resumed and exactly one tune-bedroom sound is playing', () => {
+    // Scenario: Given a started session with sound on, When sound is muted then unmuted,
+    // Then the stored tune is paused then resumed, and getAll(TUNE_KEY) holds exactly one playing sound.
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+    boot.create();
+    useSessionStore.setState({ started: true });
+    const tune = soundManager.tunes.get(TUNE_KEY);
+    expect(tune?.isPlaying).toBe(true);
+
+    // Mute: the tune is paused.
+    useUiStore.setState({ soundEnabled: false });
+    expect(tune?.pause).toHaveBeenCalledTimes(1);
+    expect(tune?.isPaused).toBe(true);
+    expect(tune?.isPlaying).toBe(false);
+
+    // Unmute: the same tune is resumed, and it is the only tune-bedroom sound playing.
+    useUiStore.setState({ soundEnabled: true });
+    expect(tune?.resume).toHaveBeenCalledTimes(1);
+    expect(tune?.isPlaying).toBe(true);
+    expect(soundManager.getAll(TUNE_KEY).filter((sound) => sound.isPlaying)).toHaveLength(1);
+    expect(soundManager.add.mock.calls.filter(([key]) => key === TUNE_KEY)).toHaveLength(1);
+  });
 });

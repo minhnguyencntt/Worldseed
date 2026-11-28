@@ -110,3 +110,22 @@ describe('sfx play respects soundEnabled', () => {
     });
   });
 });
+
+describe('muted_plays_nothing', () => {
+  it('plays no action sound while muted: Given soundEnabled is false, when inspect, push, search and leave are played, then no audio source starts for any of them', async () => {
+    const { play } = await import('../src/runtime/sfx');
+    const { useUiStore } = await import('../src/store/uiStore');
+
+    // Given sound is muted in useUiStore
+    useUiStore.setState({ soundEnabled: false });
+
+    // When each action sound is played while muted
+    play('inspect');
+    play('push');
+    play('search');
+    play('leave');
+
+    // Then no audio source is started for any of them
+    expect(audioStarts).toHaveLength(0);
+  });
+});

@@ -29,6 +29,9 @@ import {
   stepBoyWalkX,
   stepWalk,
   playArrivalInteract,
+  arrivalActionRan,
+  getPendingWalk,
+  selectPendingWalk,
   type BoyWalkScene,
   type WalkFacing,
 } from '../src/phaser/boyWalk';
@@ -626,6 +629,33 @@ describe('arrival runs the object action once', () => {
     fake.runUntilArrival();
     fake.walk.onArrive?.();
     expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('walk arrival runs the Inspect action once', () => {
+  it('runs performObjectAction once for Inspect on the desk and marks arrivalActionRan true', () => {
+    // Given a click on the desk (Inspect) that records the pending walk and starts startBoyWalk to the desk's walk x 120,
+    // When the walk arrives and the arrival is reported again,
+    // Then performObjectAction is called once with desk and inspect, arrivalActionRan of the pending walk is true, and onArrive runs once.
+    vi.mocked(performObjectAction).mockClear();
+    const fake = fakeWalkScene(0);
+    const bounds = { x: 100, y: 0, width: 40, height: 20 };
+    selectPendingWalk(fake.scene, 'desk', bounds);
+    const pending = getPendingWalk(fake.scene);
+    expect(pending).toBeDefined();
+    const desk = {
+      spec: { id: 'desk', position: { x: 50, y: 0 }, interactionBounds: bounds, actions: [{ id: 'inspect' }] },
+    } as unknown as Parameters<typeof startBoyWalk>[1];
+    const onArrive = vi.fn();
+
+    startBoyWalk(fake.scene, desk, onArrive);
+    fake.runUntilArrival();
+    fake.walk.onArrive?.();
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(arrivalActionRan(pending!)).toBe(true);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });

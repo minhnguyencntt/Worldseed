@@ -19,6 +19,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TUNE_VOLUME } from '../src/phaser/tuneGuard';
+import { play } from '../src/runtime/sfx';
+
+// The sound manager is a fake: play is a spy, so the test can count the action sound requests.
+vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
 
 // startBoyWalk is a spy; the rest of boyWalk stays real because BootScene imports its helpers from that module.
 vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
@@ -83,6 +87,7 @@ vi.mock('phaser', () => {
         };
       },
       Scenes: { Events: { SHUTDOWN: 'shutdown' } },
+      Animations: { Events: { ANIMATION_COMPLETE: 'animationcomplete' } },
       Cameras: { Scene2D: { Events: { FADE_OUT_COMPLETE: 'camerafadeoutcomplete' } } },
       Input: {
         Events: { POINTER_OVER: 'pointerover', POINTER_OUT: 'pointerout', POINTER_DOWN: 'pointerdown' },
@@ -823,5 +828,47 @@ describe('tune', () => {
     // Then add was still called once and one TUNE_KEY sound exists
     expect(soundManager.add).toHaveBeenCalledTimes(1);
     expect(soundManager.getAll(TUNE_KEY)).toHaveLength(1);
+  });
+});
+
+describe('bootScene arrival callback skips the action once it ran', () => {
+  const deskSpecOnce = {
+    id: 'desk',
+    position: { x: 50, y: 0 },
+    interactionBounds: { x: 100, y: 0, width: 40, height: 20 },
+    actions: [{ id: 'inspect' }],
+  };
+  const deskBoundsOnce = { x: 100, y: 0, width: 40, height: 20 };
+
+  it('the arrival callback after completeWalk leaves performObjectAction at one call and plays sfx-inspect once', async () => {
+    // Given the real startBoyWalk and the real performObjectAction with sound on, and a desk click whose walk is recorded,
+    // When the walk completes through update and the BootScene arrival callback is fired afterwards,
+    // Then performObjectAction was called once with desk and inspect, the action sound was requested once, and no interact runs from the callback.
+    const actualBoyWalk = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    const actualActions = await vi.importActual<typeof import('../src/runtime/objectActions')>('../src/runtime/objectActions');
+    vi.mocked(performObjectAction).mockImplementation(actualActions.performObjectAction);
+    vi.mocked(startBoyWalk).mockImplementationOnce(actualBoyWalk.startBoyWalk);
+    vi.mocked(play).mockClear();
+    vi.mocked(performObjectAction).mockClear();
+    useUiStore.setState({ soundEnabled: true });
+    useGameStore.setState({ state: makeState() });
+
+    const boot = new BootScene();
+    const desk = { spec: deskSpecOnce, isFocused: false } as unknown as SceneObject;
+    const interactThenIdle = vi.fn();
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle };
+    selectPendingWalk(boot, 'desk', deskBoundsOnce);
+
+    boot.walkTo(desk);
+    boot.update(0, 3000);
+    const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
+    onArrive();
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(vi.mocked(play).mock.calls.filter(([id]) => id === 'inspect')).toHaveLength(1);
+    expect(interactThenIdle).toHaveBeenCalledTimes(1);
+
+    vi.mocked(performObjectAction).mockImplementation(() => []);
   });
 });

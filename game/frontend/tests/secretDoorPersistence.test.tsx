@@ -6,6 +6,11 @@ import { useGameStore } from '../src/store/gameStore';
 import { useGame } from '../src/runtime/useGame';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { registerTestAutosaver, disposeTestAutosaver } from './helpers/testAutosaver';
+import { useSessionStore } from '../src/store/sessionStore';
+import { play } from '../src/runtime/sfx';
+
+// The sound manager is a fake: play is a spy, so the test can count the reveal sound requests.
+vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
 
 const SECRET_DOOR = 'secret-door-open';
 
@@ -94,5 +99,23 @@ describe('secret door stays open', () => {
     expect(result.current.state.flags.secret_door_open).toBeUndefined();
     expect(result.current.state.activeDialogue).toBe('intro');
     expect(result.current.view.map((o) => o.id)).not.toContain(SECRET_DOOR);
+  });
+});
+
+describe('secret reveal runs once', () => {
+  it('revealing the secret door via the bookshelf search adds one story line and plays the reveal sound once', () => {
+    // Given a fresh game with the story log and sound spy at zero,
+    // When the bookshelf search runs once (the action the walk arrival runs),
+    // Then the story log gains exactly one line and the secret-reveal sound is requested exactly once.
+    renderHook(() => useGame());
+    vi.mocked(play).mockClear();
+    const storyBefore = useSessionStore.getState().storyLog.length;
+
+    act(() => {
+      performObjectAction('bookshelf', 'search');
+    });
+
+    expect(useSessionStore.getState().storyLog.length - storyBefore).toBe(1);
+    expect(vi.mocked(play).mock.calls.filter(([id]) => id === 'secret-reveal')).toHaveLength(1);
   });
 });
