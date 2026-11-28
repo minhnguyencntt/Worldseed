@@ -1,9 +1,11 @@
 // UNIT-341 (REQ-168): every animation's frames in the committed manifest are pairwise distinct as rendered grids.
-// Frames are rendered with the real boy.ts helpers (boyFrame, boyInteractFrames) and gridToRgba; nothing is mocked.
+// Frames are rendered with the real boyIdle/boyInteract/boy helpers and gridToRgba; nothing is mocked.
 
 import { describe, it, expect } from 'vitest';
 import manifest from '../../../public/assets/worlds/the-boys-room/manifest.json';
-import { boyFrame, boyInteractFrames } from './boy';
+import { boyFrame } from './boy';
+import { boyIdleFrames } from './boyIdle';
+import { boyInteractFrames } from './boyInteract';
 import { gridToRgba } from '../lib/gridToRgba';
 import type { Grid } from './types';
 
@@ -14,7 +16,7 @@ const entry = (manifest.assets as ManifestAsset[]).find((asset) => asset.id === 
 // Sheet index -> grid, using the same layout as BOY_SHEET_LAYOUT:
 // 0-1 idle breath, 2-5 walk-right, 6-9 walk-left, 10-12 interact.
 const sheetGrids = (): Grid[] => [
-  ...boyFrame('idle'),
+  ...boyIdleFrames(),
   ...[0, 1, 2, 3].map((step) => boyFrame('walk-right', step)),
   ...[0, 1, 2, 3].map((step) => boyFrame('walk-left', step)),
   ...boyInteractFrames(),

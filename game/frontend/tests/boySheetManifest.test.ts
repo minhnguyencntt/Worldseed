@@ -2,8 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { parseManifest } from '@game/assets/manifest';
 import manifest from '../../public/assets/worlds/the-boys-room/manifest.json';
 import { BOY_SHEET_SOURCE, BREATH, IDLE_TORSO_HEAD_ROWS } from '../src/art/boy';
-import { BODY_BOTTOM_ROW } from '../src/art/boyIdle';
+import { BODY_BOTTOM_ROW, boyIdleFrames } from '../src/art/boyIdle';
+import { boyInteractFrames } from '../src/art/boyInteract';
+import { BODY_MATERIALS } from '../src/art/boyBody';
+import { CAP_COLOR, LOGO_INDIGO, LOGO_ORANGE, LOGO_VIOLET } from '../src/art/boyCap';
+import { BOY_CLIPS, BOY_SHEET_CLIPS } from '../scripts/boyClips';
 import { generateAssets } from '../src/lib/generateAssets';
+import { gridToRgba } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
 
 // Reads a boy sheet animation as an object clip and returns its frame indices.
@@ -153,31 +158,28 @@ describe('character:boy-sheet animations', () => {
   });
 });
 
-// Rows of a frame that differ from its top-left background cell, so the figure's extent can be measured.
-const figureRows = (grid: number[][]): number[] => {
-  const background = grid[0]?.[0];
-  return grid.flatMap((row, y) => (row.some((value) => value !== background) ? [y] : []));
+// The cap pins the figure's top edge (row 0) and the shoes pin its bottom edge, so breath is measured on the face:
+// the first row whose head columns (10-21) show skin.
+const faceTopRow = (grid: number[][]): number => {
+  const skin = BODY_MATERIALS.skin[1];
+  return grid.findIndex((row) => row.slice(10, 22).includes(skin));
 };
 
 describe('character:boy-sheet breathing and interact frames', () => {
-  it('idle frame 1 breathes: the figure top or bottom edge differs from idle frame 0 by at least 2 rows', () => {
+  it('idle frame 1 breathes: the face top rises by at least 2 rows from idle frame 0', () => {
     // Given idle frame 0 and idle frame 1 rendered from BOY_SHEET_SOURCE,
-    // when the top and bottom rows of the figure are measured in each frame,
-    // then at least one of the two edges moves by 2 or more rows.
+    // when the first face row of each frame is found,
+    // then idle frame 1 starts at least 2 rows higher than idle frame 0.
     const idle = boyClipFrames('idle');
     const frames = BOY_SHEET_SOURCE.frames;
     const idle0 = frames[idle[0] ?? -1];
     const idle1 = frames[idle[1] ?? -1];
     if (!idle0 || !idle1) throw new Error('missing idle frame in boy sheet');
 
-    const rows0 = figureRows(idle0);
-    const rows1 = figureRows(idle1);
-    const topShift = Math.abs((rows0[0] ?? 0) - (rows1[0] ?? 0));
-    const bottomShift = Math.abs((rows0[rows0.length - 1] ?? 0) - (rows1[rows1.length - 1] ?? 0));
-    expect(
-      Math.max(topShift, bottomShift),
-      `idle 0 and 1 edge shift (top ${topShift}, bottom ${bottomShift})`,
-    ).toBeGreaterThanOrEqual(2);
+    const face0 = faceTopRow(idle0);
+    const face1 = faceTopRow(idle1);
+    expect(face0, 'idle frame 0 has a face row').toBeGreaterThanOrEqual(0);
+    expect(face0 - face1, `idle face top rise (frame 0 row ${face0}, frame 1 row ${face1})`).toBeGreaterThanOrEqual(2);
   });
 
   it('interact frames 10, 11 and 12 each differ from every other interact frame', () => {
@@ -195,6 +197,80 @@ describe('character:boy-sheet breathing and interact frames', () => {
       const right = frames[b];
       if (!left || !right) throw new Error(`missing interact frame ${a} or ${b}`);
       expect(JSON.stringify(left) !== JSON.stringify(right), `interact frames ${a} and ${b} differ`).toBe(true);
+    }
+  });
+});
+
+// Counts opaque pixels in a rendered grid whose RGB equals the hex colour, so the colour check reads real output.
+const opaquePixelCount = (grid: number[][], hex: string): number => {
+  const img = gridToRgba(grid);
+  const [r, g, b] = [1, 3, 5].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
+  let count = 0;
+  for (let o = 0; o < img.data.length; o += 4) {
+    if (img.data[o + 3] === 255 && img.data[o] === r && img.data[o + 1] === g && img.data[o + 2] === b) count++;
+  }
+  return count;
+};
+
+describe('boy sheet idle and interact frames come from the new art', () => {
+  const sheetFrames = BOY_SHEET_SOURCE.frames;
+  const idleIndices = BOY_SHEET_CLIPS.idle;
+  const interactIndices = BOY_SHEET_CLIPS.interact;
+
+  it('the sheet has 13 frames of 32 by 48 pixels with the clip lengths from BOY_CLIPS', () => {
+    // Given BOY_SHEET_SOURCE and the clips in BOY_CLIPS,
+    // when the frame count, frame size and clip lengths are read,
+    // then there are 13 frames of 32x48, idle has 2, walk-right 4, walk-left 4 and interact 3 frames.
+    expect(sheetFrames.length).toBe(13);
+    for (const [index, grid] of sheetFrames.entries()) {
+      expect(grid.length, `sheet frame ${index} height`).toBe(48);
+      for (const row of grid) expect(row.length, `sheet frame ${index} width`).toBe(32);
+    }
+    expect(BOY_CLIPS.idle.frames.length).toBe(2);
+    expect(BOY_CLIPS['walk-right'].frames.length).toBe(4);
+    expect(BOY_CLIPS['walk-left'].frames.length).toBe(4);
+    expect(BOY_CLIPS.interact.frames.length).toBe(3);
+  });
+
+  it('sheet idle frames at the idle indices equal boyIdleFrames', () => {
+    // Given the idle indices in BOY_SHEET_CLIPS and the idle grids from boyIdleFrames,
+    // when the sheet frames at those indices are read,
+    // then each one equals the matching idle grid.
+    const expected = boyIdleFrames();
+    expect(idleIndices.length).toBe(expected.length);
+    idleIndices.forEach((sheetIndex, k) => {
+      expect(sheetFrames[sheetIndex], `sheet frame ${sheetIndex} is idle frame ${k}`).toEqual(expected[k]);
+    });
+  });
+
+  it('sheet interact frames at the interact indices equal boyInteractFrames', () => {
+    // Given the interact indices in BOY_SHEET_CLIPS and the grids from boyInteractFrames,
+    // when the sheet frames at those indices are read,
+    // then each one equals the matching interact grid.
+    const expected = boyInteractFrames();
+    expect(interactIndices.length).toBe(expected.length);
+    interactIndices.forEach((sheetIndex, k) => {
+      expect(sheetFrames[sheetIndex], `sheet frame ${sheetIndex} is interact frame ${k}`).toEqual(expected[k]);
+    });
+  });
+
+  it('each of the 5 idle and interact frames renders the cap and logo colours', () => {
+    // Given the idle and interact sheet frames rendered with gridToRgba,
+    // when each frame is checked for the cap and logo colours from boyCap.ts,
+    // then every frame contains CAP_COLOR, LOGO_INDIGO, LOGO_VIOLET and LOGO_ORANGE.
+    const frames = [...idleIndices, ...interactIndices];
+    expect(frames.length).toBe(5);
+    for (const sheetIndex of frames) {
+      const grid = sheetFrames[sheetIndex];
+      if (!grid) throw new Error(`missing sheet frame ${sheetIndex}`);
+      for (const [name, hex] of [
+        ['CAP_COLOR', CAP_COLOR],
+        ['LOGO_INDIGO', LOGO_INDIGO],
+        ['LOGO_VIOLET', LOGO_VIOLET],
+        ['LOGO_ORANGE', LOGO_ORANGE],
+      ] as const) {
+        expect(opaquePixelCount(grid, hex), `sheet frame ${sheetIndex} contains ${name} ${hex}`).toBeGreaterThan(0);
+      }
     }
   });
 });
