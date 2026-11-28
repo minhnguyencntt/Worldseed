@@ -152,18 +152,6 @@ function doorGrid(): Grid {
   return g;
 }
 
-function rugGrid(): Grid {
-  const { width: w, height: h } = ROOM_ART_SIZES.rug;
-  const g = createGrid(w, h, 0);
-  // Plum field with a double brass border and a dithered centre.
-  fillRect(g, 0, 0, w, h, rampIndex('plum', 3));
-  outlineRect(g, 0, 0, w, h, rampIndex('brass', 3));
-  outlineRect(g, 2, 2, w - 4, h - 4, rampIndex('brass', 3));
-  dither(g, 6, 6, w - 12, h - 12, rampIndex('plum', 4), rampIndex('plum', 3));
-  shadeLit(g, 0, 0, w, h);
-  return g;
-}
-
 export const FURNITURE_SOURCES: ArtSource[] = [
   { id: 'room/desk', path: 'worlds/the-boys-room/room/desk.png', frames: [deskGrid()] },
   { id: 'room/computer', path: 'worlds/the-boys-room/room/computer.png', frames: [computerGrid()] },
@@ -173,5 +161,4 @@ export const FURNITURE_SOURCES: ArtSource[] = [
   { id: 'room/bookshelf', path: 'worlds/the-boys-room/room/bookshelf.png', frames: [bookshelfGrid()] },
   { id: 'room/bed', path: 'worlds/the-boys-room/room/bed.png', frames: [bedGrid()] },
   { id: 'room/door', path: 'worlds/the-boys-room/room/door.png', frames: [doorGrid()] },
-  { id: 'room/rug', path: 'worlds/the-boys-room/room/rug.png', frames: [rugGrid()] },
 ];
