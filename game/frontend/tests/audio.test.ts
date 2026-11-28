@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import type Phaser from 'phaser';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { StartOverDialog } from '../src/components/StartOverDialog';
 import { createTypewriterTick } from '../src/components/storySounds';
 import { renderSound } from '../src/art/audio/soundSet';
@@ -14,6 +17,10 @@ import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
 import { advanceBoyWalk, createBoyWalkSession, startBoyWalk, type BoyWalkScene } from '../src/phaser/boyWalk';
+import { createInitialState } from '@game/state/gameState';
+import { scene as bedroomScene, world } from '../src/runtime/content';
+import { performObjectAction } from '../src/runtime/objectActions';
+import { playDoorSounds } from '../src/runtime/soundActions';
 
 // Unit test for UNIT-802 (REQ-392): story sounds (typewriter throttle, choice, start over) and global mute.
 // Real code runs: createTypewriterTick, chooseOption, StartOverDialog, the sfx play entry point, the session
@@ -289,5 +296,112 @@ describe('story sounds and mute', () => {
     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as { soundEnabled?: unknown } | null;
     expect(saved).not.toBeNull();
     expect(saved?.soundEnabled).toBe(false);
+  });
+
+  it('toggles aria-pressed and the saved soundEnabled when the sound button is clicked', () => {
+    // Given the header with sound on
+    render(createElement(HeaderOverlay));
+    const button = screen.getByRole('button', { name: 'Toggle sound' });
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+
+    // When the player clicks the sound button
+    fireEvent.click(button);
+
+    // Then aria-pressed follows soundEnabled, and the saved session holds soundEnabled false
+    expect(useUiStore.getState().soundEnabled).toBe(false);
+    expect(screen.getByRole('button', { name: 'Toggle sound' }).getAttribute('aria-pressed')).toBe('false');
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as { soundEnabled?: unknown } | null;
+    expect(saved?.soundEnabled).toBe(false);
+  });
+});
+
+// Each action plays its own sound id once, arrival adds no sound, and outcome ids play when they occur.
+describe('action and outcome sounds once', () => {
+  // The action path (performObjectAction) and the walk path (startBoyWalk arrival) both run the real product code.
+  const NON_STEP = (id: string) => !id.startsWith('step-');
+
+  beforeEach(() => {
+    renderMock.mockClear();
+    useUiStore.setState({ soundEnabled: true });
+    useGameStore.setState({ state: createInitialState(world, bedroomScene) });
+  });
+
+  it.each([
+    ['inspect', ['inspect']],
+    ['push', ['push']],
+    ['leave', ['leave']],
+    ['search', ['search', 'secret-reveal', 'nothing-found']],
+  ] as const)(
+    'Given the bookshelf, when %s runs, then sfx %s plays exactly once with its outcomes',
+    (actionId, expected) => {
+      performObjectAction('bookshelf', actionId);
+
+      expect(playedIds()).toEqual([...expected]);
+    },
+  );
+
+  it.each([
+    ['inspect', ['inspect']],
+    ['push', ['push']],
+    ['leave', ['leave']],
+    ['search', ['search', 'secret-reveal', 'nothing-found']],
+  ] as const)(
+    'Given a walk to the bookshelf whose action is %s, when the boy arrives, then sfx %s plays once and arrival adds no further action sound',
+    (actionId, expected) => {
+      const onArrive = vi.fn();
+      const target = {
+        spec: { id: 'bookshelf', position: { x: 300, y: 0 }, actions: [{ id: actionId }] },
+      } as unknown as Parameters<typeof startBoyWalk>[1];
+      const walkScene: BoyWalkScene = {
+        boy: { x: 0, facing: 'right', walkTo: vi.fn() },
+        session: createBoyWalkSession(),
+        characters: null,
+      };
+
+      startBoyWalk(walkScene, target, onArrive);
+      advanceBoyWalk(walkScene, 10);
+
+      expect(onArrive).toHaveBeenCalledTimes(1);
+      expect(playedIds().filter(NON_STEP)).toEqual([...expected]);
+    },
+  );
+
+  it('Given the bed, when Search adds the old key, then sfx search and sfx pickup play once each and no nothing-found', () => {
+    performObjectAction('bed', 'search');
+
+    expect(playedIds()).toEqual(['search', 'pickup']);
+  });
+
+  it('Given the old computer, when Search adds no item, then sfx nothing-found plays once after sfx search', () => {
+    performObjectAction('old-computer', 'search');
+
+    expect(playedIds()).toEqual(['search', 'nothing-found']);
+  });
+
+  it('Given the player holds the old key, when the door Leave action unlocks the door, then sfx door-open plays once after sfx leave', () => {
+    useGameStore.setState((prev) => ({
+      state: prev.state === null ? null : { ...prev.state, inventory: ['old-key'] },
+    }));
+
+    performObjectAction('door', 'leave');
+
+    expect(playedIds()).toEqual(['leave', 'door-open']);
+  });
+
+  it('Given the door flag flips from open to closed, when the door sounds are checked, then sfx door-close plays once', () => {
+    const before = { ...createInitialState(world, bedroomScene), flags: { door_unlocked: true } };
+    const after = { ...before, flags: { door_unlocked: false } };
+
+    playDoorSounds(before, after, true);
+
+    expect(playedIds()).toEqual(['door-close']);
+  });
+
+  it('Given the sfx-inspect and sfx-leave wav files, when they are compared, then their bytes differ', () => {
+    const audioDir = new URL('../../public/assets/worlds/the-boys-room/audio/', import.meta.url);
+    const inspect = readFileSync(fileURLToPath(new URL('sfx-inspect.wav', audioDir)));
+    const leave = readFileSync(fileURLToPath(new URL('sfx-leave.wav', audioDir)));
+
+    expect(inspect.equals(leave)).toBe(false);
   });
 });
