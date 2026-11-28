@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
-import { startBoyWalk, WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
+import * as boyWalk from '../src/phaser/boyWalk';
+import { startBoyWalk, cancelBoyWalk, advanceBoyWalk, WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
 
 // Arrival applies the object action; the store and content are external to the walk, so the action runner is a fake.
@@ -72,6 +73,70 @@ describe('boy walk speed and arrival through startBoyWalk', () => {
     expect(ARRIVAL_PX).toBe(4);
     expect(Math.abs(boy.x - 40)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+});
+
+// UNIT-544: exports and walk behaviour of boyWalk.ts after the second mover was removed.
+// The fake scene's walkTo only records the call; the boy moves through advanceBoyWalk, the same per-frame mover BootScene.update calls.
+function clockWalkScene(startX: number) {
+  const boy = {
+    x: startX,
+    facing: 'right' as 'left' | 'right',
+    walkTo: vi.fn((_toX: number, _onArrive: () => void) => undefined),
+  };
+  const scene: WalkScene = { boy, session: { seq: 0 } };
+  function tick(ms: number) {
+    advanceBoyWalk(scene, ms / 1000);
+  }
+  return { scene, boy, tick };
+}
+
+describe('boyWalk.ts exports and startBoyWalk / cancelBoyWalk behaviour', () => {
+  it('exports_only_startBoyWalk_and_cancelBoyWalk: boyWalk exports only startBoyWalk and cancelBoyWalk as walk movers', () => {
+    // Given the module exports of boyWalk.ts, Then the removed second mover is not among its keys.
+    expect(Object.keys(boyWalk)).not.toContain('createBoyWalkController');
+    expect(Object.keys(boyWalk)).not.toContain('stepTowards');
+    // And the kept walk API is still exported.
+    expect(Object.keys(boyWalk)).toContain('startBoyWalk');
+    expect(Object.keys(boyWalk)).toContain('cancelBoyWalk');
+  });
+
+  it('constants_unchanged: WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4', () => {
+    // Given boyWalk.ts is loaded, When its walk constants are read, Then speed is 60 px/s and arrival tolerance is 4 px.
+    expect(boyWalk.WALK_SPEED_PX_PER_S).toBe(60);
+    expect(boyWalk.ARRIVAL_PX).toBe(4);
+  });
+
+  it('startBoyWalk_arrives: Given a boy at x 100 and a numeric target at x 200, When the clock ticks 16.67 ms until arrival, Then the boy is within ARRIVAL_PX of 200, onArrive ran once, and the elapsed time is about 100 / 60 s', () => {
+    const { scene, boy, tick } = clockWalkScene(100);
+    const onArrive = vi.fn();
+
+    startBoyWalk(scene, 200, onArrive);
+    let elapsedMs = 0;
+    while (onArrive.mock.calls.length === 0 && elapsedMs < 10_000) {
+      tick(16.67);
+      elapsedMs += 16.67;
+    }
+
+    expect(Math.abs(boy.x - 200)).toBeLessThanOrEqual(ARRIVAL_PX);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    // Arrival counts within ARRIVAL_PX, so the walk ends up to ARRIVAL_PX / speed earlier than 100 / 60 s; one tick of slack on top.
+    const arrivalWindowMs = (ARRIVAL_PX / WALK_SPEED_PX_PER_S) * 1000 + 16.67;
+    expect(Math.abs(elapsedMs - (100 / 60) * 1000)).toBeLessThanOrEqual(arrivalWindowMs);
+  });
+
+  it('cancelBoyWalk_stops: Given a walk from x 100 to x 200 that has run for 5 ticks, When cancelBoyWalk is called on the scene session and 60 more ticks pass, Then boy.x does not change and onArrive never runs', () => {
+    const { scene, boy, tick } = clockWalkScene(100);
+    const onArrive = vi.fn();
+
+    startBoyWalk(scene, 200, onArrive);
+    for (let i = 0; i < 5; i++) tick(16.67);
+    cancelBoyWalk(scene.session);
+    const xAtCancel = boy.x;
+    for (let i = 0; i < 60; i++) tick(16.67);
+
+    expect(boy.x).toBe(xAtCancel);
+    expect(onArrive).not.toHaveBeenCalled();
   });
 });
 
