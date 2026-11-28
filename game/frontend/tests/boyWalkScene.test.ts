@@ -66,7 +66,7 @@ describe('BootScene walk and select delegate to boyWalk.ts', () => {
   });
 });
 
-// boyWalkScene.ts and boyWalkUpdate were removed; the frame step that replaced them is BootScene.update.
+// The legacy scene helper module and boyWalkUpdate were removed; the frame step that replaced them is BootScene.update.
 describe('boyWalkUpdate frame step: with no pending walk, a frame writes no boy.x', () => {
   it('Given a boy at x 100 and no pending walk, When the frame update runs, Then boy.x stays 100 and is never written', () => {
     // Given a BootScene whose boy.x is 100 and whose x setter is observed
