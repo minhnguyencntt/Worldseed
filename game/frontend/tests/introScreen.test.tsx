@@ -32,6 +32,27 @@ function toHexColour(value: string): string {
   );
 }
 
+// jsdom does not apply media queries or load styles.css, so the effective intro-line size is read from the stylesheet text.
+function readStylesheet(): string {
+  return readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8');
+}
+
+// The top-level `.intro-lines` rule: preceded by the end of the previous rule, so it is not nested in an @media block.
+function introLinesBaseBody(css: string): string | undefined {
+  return css.match(/(?:^|\})\s*\.intro-lines\s*\{([^}]*)\}/)?.[1];
+}
+
+// The `.intro-lines` rule inside @media (min-width: 1200px), with its position in the stylesheet.
+function introLinesWideRule(css: string): { body: string; index: number } | null {
+  const match = css.match(/@media\s*\(min-width:\s*1200px\)\s*\{\s*\.intro-lines\s*\{([^}]*)\}/);
+  return match ? { body: match[1], index: match.index ?? -1 } : null;
+}
+
+function fontSizeIn(body: string | undefined): string | null {
+  const size = body?.match(/font-size:\s*([^;]+);/);
+  return size ? size[1].trim() : null;
+}
+
 describe('IntroScreen root and panel layout', () => {
   afterEach(() => {
     cleanup();
@@ -100,12 +121,11 @@ describe('IntroScreen title and readable intro lines', () => {
     const lines = document.querySelector<HTMLElement>('.intro-lines');
     expect(lines).not.toBeNull();
     expect(lines!.style.fontFamily).toContain(normaliseFontFamily(fonts.body));
-    expect(parseFloat(lines!.style.fontSize)).toBeGreaterThanOrEqual(20);
+    expect(lines!.style.fontSize).toBe('');
 
-    const styleText = Array.from(document.querySelectorAll('style'))
-      .map((el) => el.textContent ?? '')
-      .join('\n');
-    expect(styleText).toMatch(/@media\s*\(min-width:\s*1200px\)\s*\{[^}]*font-size:\s*22px/);
+    const css = readStylesheet();
+    expect(fontSizeIn(introLinesBaseBody(css))).toBe('20px');
+    expect(fontSizeIn(introLinesWideRule(css)?.body)).toBe('22px');
 
     const panel = screen.getByRole('dialog');
     const panelBackground = toHexColour(panel.style.background);
@@ -113,6 +133,66 @@ describe('IntroScreen title and readable intro lines', () => {
     const muted = toHexColour(surfaceColors.intro.textMuted);
     expect(contrastRatio(text, panelBackground)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(muted, panelBackground)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('intro lines', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('has no inline font-size and uses the body font', () => {
+    // Given the IntroScreen is rendered,
+    // when the .intro-lines element's inline style is read,
+    // then it sets no font-size (the stylesheet decides) and its font-family contains the body font.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const lines = document.querySelector<HTMLElement>('.intro-lines');
+    expect(lines).not.toBeNull();
+    expect(lines!.style.fontSize).toBe('');
+    expect(lines!.style.fontFamily).toContain(normaliseFontFamily(fonts.body));
+  });
+
+  it('stylesheet gives the .intro-lines base rule a 20px font-size', () => {
+    // Given src/styles.css is read,
+    // when the top-level .intro-lines rule is parsed,
+    // then its font-size is 20px.
+    expect(fontSizeIn(introLinesBaseBody(readStylesheet()))).toBe('20px');
+  });
+
+  it('stylesheet sets 22px for .intro-lines inside @media (min-width: 1200px), after the base rule', () => {
+    // Given src/styles.css is read,
+    // when the @media (min-width: 1200px) block is parsed,
+    // then it contains a .intro-lines rule with font-size 22px that comes after the base rule.
+    const css = readStylesheet();
+    const wide = introLinesWideRule(css);
+    expect(wide).not.toBeNull();
+    expect(fontSizeIn(wide!.body)).toBe('22px');
+
+    const baseIndex = css.search(/(?:^|\})\s*\.intro-lines\s*\{/);
+    expect(baseIndex).toBeGreaterThanOrEqual(0);
+    expect(wide!.index).toBeGreaterThan(baseIndex);
+  });
+
+  it('keeps every intro line with its exact words', () => {
+    // Given the IntroScreen is rendered,
+    // when the intro lines are queried,
+    // then each of the four existing line strings is in the document.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    expect(screen.getByText('Every great adventure begins with a question.')).toBeInTheDocument();
+    expect(screen.getByText("I'm just a boy in my room. I don't know what happens next.")).toBeInTheDocument();
+    expect(screen.getByText('You decide.')).toBeInTheDocument();
+    expect(screen.getByText('What should I do?')).toBeInTheDocument();
+  });
+
+  it('text and muted intro colours reach 4.5:1 against the panel background', () => {
+    // Given the IntroScreen dialog panel is rendered,
+    // when contrastRatio is computed for intro text and textMuted against the panel background,
+    // then both ratios are at least 4.5.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const panel = screen.getByRole('dialog');
+    const panelBackground = toHexColour(panel.style.background);
+    expect(contrastRatio(toHexColour(surfaceColors.intro.text), panelBackground)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(toHexColour(surfaceColors.intro.textMuted), panelBackground)).toBeGreaterThanOrEqual(4.5);
   });
 });
 
