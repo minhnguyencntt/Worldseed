@@ -1,9 +1,33 @@
 import { describe, it, expect } from 'vitest';
-import { gridToRgba } from '../src/lib/gridToRgba';
+import { alphaGridToRgba, gridToRgba } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
+import type { AlphaGrid } from '../src/art/lightShapes';
 
 const toHex = (r: number, g: number, b: number): string =>
   '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+
+describe('alphaGridToRgba', () => {
+  describe('alpha and colour', () => {
+    it('keeps each AlphaGrid alpha value and fills RGB from the colour', () => {
+      // Given a 2x2 AlphaGrid with alpha [[0,32],[64,127]] and colour #ffffff,
+      // When rendered, Then the alpha bytes are 0,32,64,127 and every RGB byte is 255.
+      const alpha: AlphaGrid = { width: 2, height: 2, alpha: [[0, 32], [64, 127]] };
+      const img = alphaGridToRgba(alpha, '#ffffff');
+
+      expect(img.width).toBe(2);
+      expect(img.height).toBe(2);
+      expect(img.data[3]).toBe(0);
+      expect(img.data[7]).toBe(32);
+      expect(img.data[11]).toBe(64);
+      expect(img.data[15]).toBe(127);
+      for (let p = 0; p < 4; p++) {
+        expect(img.data[p * 4]).toBe(255);
+        expect(img.data[p * 4 + 1]).toBe(255);
+        expect(img.data[p * 4 + 2]).toBe(255);
+      }
+    });
+  });
+});
 
 describe('gridToRgba', () => {
   describe('dimensions and palette', () => {

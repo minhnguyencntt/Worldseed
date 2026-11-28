@@ -1,13 +1,37 @@
 import { describe, it, expect } from 'vitest';
+import { inflateSync } from 'node:zlib';
 import { assetSchema, type AssetEntry } from '@game/assets/manifest';
 import { ART_SOURCES, type ArtSource } from '../src/art/sources';
 import { BOY_SHEET_SOURCE } from '../src/art/boy';
 import { generateAssets, mergeManifest } from '../src/lib/generateAssets';
+import { alphaGridToRgba, gridToRgba } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
-import { readPngSize } from '../src/lib/pngEncode';
+import { encodePng, readPngSize } from '../src/lib/pngEncode';
+import { buildSpriteSheet } from '../src/lib/spriteSheet';
 
 const solidGrid = (width: number, height: number, idx: number): number[][] =>
   Array.from({ length: height }, () => Array.from({ length: width }, () => idx));
+
+// Test helper: decodes the 8-bit RGBA, filter-0 PNG that encodePng writes, returning raw RGBA bytes.
+function decodeRgbaPixels(bytes: Uint8Array): Uint8Array {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const { width, height } = readPngSize(bytes);
+  const idat: Uint8Array[] = [];
+  let offset = 8;
+  while (offset < bytes.length) {
+    const len = view.getUint32(offset, false);
+    const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
+    if (type === 'IDAT') idat.push(bytes.subarray(offset + 8, offset + 8 + len));
+    offset += 12 + len;
+  }
+  const raw = new Uint8Array(inflateSync(Buffer.concat(idat)));
+  const stride = width * 4;
+  const out = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    out.set(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)), y * stride);
+  }
+  return out;
+}
 
 describe('generateAssets', () => {
   // Given four 32x48 frames of palette index 1, the generator packs them into one PNG strip.
@@ -47,6 +71,78 @@ describe('generateAssets', () => {
     });
   });
 
+  // An alpha texture source renders its AlphaGrid as RGBA and describes it with the grid size.
+  describe('when a source carries an alpha texture', () => {
+    const alpha = {
+      width: 4,
+      height: 3,
+      alpha: [
+        [0, 0, 0, 0],
+        [0, 127, 0, 0],
+        [0, 0, 0, 0],
+      ],
+    };
+
+    it('emits an image entry whose dimensions equal the AlphaGrid size', () => {
+      // Given an alpha texture source 4x3, When generated, Then the entry is an image with dimensions 4x3
+      // and the PNG header is 4x3.
+      const source: ArtSource = {
+        id: 'test/alpha',
+        path: 'worlds/x/effects/t.png',
+        alphaTexture: { alpha, color: '#ffffff' },
+      };
+
+      const { files, entries } = generateAssets([source], PALETTE);
+
+      expect(entries[0].type).toBe('image');
+      expect(entries[0].dimensions).toEqual({ width: 4, height: 3 });
+      expect(readPngSize(files[0].bytes)).toEqual({ width: 4, height: 3 });
+    });
+
+    it('writes per-pixel alpha from the AlphaGrid and RGB from the colour', () => {
+      // Given the same alpha texture, When the PNG is decoded, Then every pixel's alpha equals the grid
+      // value and every pixel's RGB equals #ffffff.
+      const source: ArtSource = {
+        id: 'test/alpha-pixels',
+        path: 'worlds/x/effects/t.png',
+        alphaTexture: { alpha, color: '#ffffff' },
+      };
+
+      const { files } = generateAssets([source], PALETTE);
+      const pixels = decodeRgbaPixels(files[0].bytes);
+
+      for (let y = 0; y < alpha.height; y++) {
+        for (let x = 0; x < alpha.width; x++) {
+          const o = (y * alpha.width + x) * 4;
+          expect(pixels[o + 3], `alpha at (${x},${y})`).toBe(alpha.alpha[y][x]);
+          expect(pixels[o], `red at (${x},${y})`).toBe(255);
+          expect(pixels[o + 1], `green at (${x},${y})`).toBe(255);
+          expect(pixels[o + 2], `blue at (${x},${y})`).toBe(255);
+        }
+      }
+    });
+  });
+
+  // Sources without an alpha texture keep the existing opaque/palette rendering path.
+  describe('when a source is an opaque palette grid', () => {
+    it('emits the same PNG bytes as the palette-grid render path', () => {
+      // Given an opaque 2x2 palette grid, When generated, Then the PNG bytes equal the bytes of
+      // the sprite sheet built from gridToRgba, and the entry stays an image.
+      const grid = [
+        [0, 1],
+        [2, 3],
+      ];
+      const source: ArtSource = { id: 'test/opaque', path: 'test/opaque.png', frames: [grid] };
+
+      const { files, entries } = generateAssets([source], PALETTE);
+      const expected = encodePng(buildSpriteSheet([gridToRgba(grid, PALETTE)]));
+
+      expect(entries[0].type).toBe('image');
+      expect(entries[0].dimensions).toEqual({ width: 2, height: 2 });
+      expect(Array.from(files[0].bytes)).toEqual(Array.from(expected));
+    });
+  });
+
   // A palette index outside the palette must fail loudly instead of producing a corrupt PNG.
   describe('when a grid contains a palette index out of range', () => {
     it('throws an out-of-range error', () => {
@@ -78,7 +174,9 @@ describe('boy sheet PNG size', () => {
 
     expect(sheetFile, 'boy sheet file in result.files').toBeDefined();
 
-    const frame = BOY_SHEET_SOURCE.frames[0];
+    // frames is optional on ArtSource (alpha-texture sources omit it); the boy sheet always carries frames.
+    expect(BOY_SHEET_SOURCE.frames, 'boy sheet frames').toBeDefined();
+    const frame = BOY_SHEET_SOURCE.frames![0];
     const frameWidth = frame[0].length;
     const frameHeight = frame.length;
     const size = readPngSize(sheetFile!.bytes);
