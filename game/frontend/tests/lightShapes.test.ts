@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   LIGHT_ALPHA_STEPS,
+  ambientTintGrid,
   doorLightGrid,
   glowGrid,
+  lightShapeGrid,
   shaftGrid,
+  vignetteGrid,
   type AlphaGrid,
+  type LightKind,
 } from '../src/art/lightShapes';
 
 const SIZE = 48;
@@ -73,6 +77,62 @@ describe('deterministic output', () => {
       const first = build(SIZE, SIZE);
       const second = build(SIZE, SIZE);
       expect(first.alpha).toEqual(second.alpha);
+    });
+  }
+});
+
+describe('ambient tint and vignette', () => {
+  const stepSet = new Set<number>(LIGHT_ALPHA_STEPS);
+
+  function distinctValues(grid: AlphaGrid): Set<number> {
+    const values = new Set<number>();
+    for (const row of grid.alpha) for (const a of row) values.add(a);
+    return values;
+  }
+
+  it('vignetteGrid: all four corner alphas equal the grid maximum', () => {
+    const grid = vignetteGrid(SIZE, SIZE);
+    let max = -Infinity;
+    for (const row of grid.alpha) for (const a of row) max = Math.max(max, a);
+    expect(cornerAlphas(grid)).toEqual([max, max, max, max]);
+  });
+
+  it('vignetteGrid: the centre pixel at (24,24) has alpha 0', () => {
+    const grid = vignetteGrid(SIZE, SIZE);
+    expect(grid.alpha[24][24]).toBe(0);
+  });
+
+  it('vignetteGrid: uses at least three distinct alpha values, all from LIGHT_ALPHA_STEPS', () => {
+    const values = distinctValues(vignetteGrid(SIZE, SIZE));
+    expect(values.size).toBeGreaterThanOrEqual(3);
+    for (const v of values) {
+      expect(stepSet.has(v), `vignette produced alpha ${v} outside LIGHT_ALPHA_STEPS`).toBe(true);
+    }
+  });
+
+  it('ambientTintGrid: uses at least three distinct alpha values, all from LIGHT_ALPHA_STEPS', () => {
+    const values = distinctValues(ambientTintGrid(SIZE, SIZE));
+    expect(values.size).toBeGreaterThanOrEqual(3);
+    for (const v of values) {
+      expect(stepSet.has(v), `ambientTint produced alpha ${v} outside LIGHT_ALPHA_STEPS`).toBe(true);
+    }
+  });
+});
+
+describe('lightShapeGrid matches builders and is deterministic', () => {
+  const dedicated: Array<[LightKind, (w: number, h: number) => AlphaGrid]> = [
+    ['glow', glowGrid],
+    ['shaft', shaftGrid],
+    ['doorLight', doorLightGrid],
+    ['ambientTint', ambientTintGrid],
+    ['vignette', vignetteGrid],
+  ];
+
+  for (const [kind, build] of dedicated) {
+    it(`lightShapeGrid('${kind}') equals the dedicated builder and repeats identically`, () => {
+      const viaKind = lightShapeGrid(kind, SIZE, SIZE);
+      expect(viaKind).toEqual(build(SIZE, SIZE));
+      expect(lightShapeGrid(kind, SIZE, SIZE)).toEqual(viaKind);
     });
   }
 });
