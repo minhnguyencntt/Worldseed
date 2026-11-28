@@ -11,6 +11,9 @@ import { selectPendingWalk, startBoyWalk } from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { walkTargetX } from '@game/engine/walkTarget';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // startBoyWalk is a spy; the rest of boyWalk stays real because BootScene imports its helpers from that module.
 vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
@@ -283,5 +286,41 @@ describe('bootScene object walk', () => {
     expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
     expect(interactThenIdle).toHaveBeenCalledTimes(1);
     expect(order).toEqual(['action', 'interact-then-idle']);
+  });
+
+  it('does not create the boyWalk controller during create or an object click', () => {
+    // Scenario: Given a BootScene that is created and then receives one object click,
+    // When the click starts the walk, Then the walk goes through startBoyWalk and BootScene
+    // holds no boyWalkController: its source does not reference the controller and its module is gone.
+    // boyWalkController.ts was removed in SG-1.7, so the controller cannot be mocked or imported here.
+    useGameStore.setState({ state: makeState() });
+    const boot = new BootScene();
+    boot.create();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+
+    boot.walkTo(desk);
+
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    const here = dirname(fileURLToPath(import.meta.url));
+    const sceneSource = readFileSync(resolve(here, '../src/phaser/BootScene.ts'), 'utf8');
+    expect(sceneSource).not.toMatch(/boyWalkController/);
+    expect(existsSync(resolve(here, '../src/phaser/boyWalkController.ts'))).toBe(false);
+  });
+
+  it('object arrival action runs exactly once when arrival fires twice', () => {
+    // Scenario: Given an object walk with a pending desk click,
+    // When the captured arrival callback fires twice, Then the object action runs exactly once.
+    const boot = new BootScene();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle: vi.fn() };
+    selectPendingWalk(boot, 'desk', deskBounds);
+
+    boot.walkTo(desk);
+    const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
+    onArrive();
+    onArrive();
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
   });
 });
