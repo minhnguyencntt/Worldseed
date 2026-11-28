@@ -83,7 +83,7 @@ describe('GameScreen contribution sheet focus', () => {
     useUiStore.setState({ round: roundFixture, roundLoading: false, roundError: undefined });
     render(<GameScreen />);
 
-    const trigger = screen.getByRole('button', { name: 'Suggest What Happens Next' });
+    const trigger = screen.getByRole('button', { name: 'Suggest what happens next' });
     trigger.focus();
     fireEvent.click(trigger);
 
