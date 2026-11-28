@@ -37,9 +37,13 @@ function drawReachingArm(grid: Grid, reach: number): void {
   }
 }
 
-export function boyInteractFrame(index: 0 | 1 | 2): Grid {
+export function boyInteractFrame(index: number): Grid {
+  if (!Number.isInteger(index) || index < 0 || index >= BOY_INTERACT_ARM_REACH.length) {
+    throw new RangeError(`boy interact frame ${index}`);
+  }
+  const reach = BOY_INTERACT_ARM_REACH[index as 0 | 1 | 2];
   const grid = boyBodyFront();
-  drawReachingArm(grid, BOY_INTERACT_ARM_REACH[index]);
+  drawReachingArm(grid, reach);
   for (const p of boyCapPixels('front')) grid[p.y][p.x] = indexOfHex(p.color);
   return grid;
 }

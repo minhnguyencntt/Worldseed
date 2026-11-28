@@ -6,7 +6,7 @@ import { BOY_CLIPS } from '../../scripts/boyClips';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
 import { walkLeftFrame } from './boyWalk';
 import { boyIdleFrames } from './boyIdle';
-import { boyInteractFrames } from './boyInteract';
+import { boyInteractFrame, boyInteractFrames } from './boyInteract';
 
 export {
   walkLeftFrame,
@@ -68,10 +68,27 @@ export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 16 }
 export const BOY_INTERACT_FRAME_COUNT = 3;
 export const BOY_INTERACT_ARM_REACH = [0, 1, 2] as const;
 
-// Walk frames for the sheet. Walk-left is the authored pose; walk-right is its horizontal mirror.
-export function boyFrame(pose: 'walk-left' | 'walk-right', step: number): Grid {
-  const phase = (step % 4) as 0 | 1 | 2 | 3;
+// Idle returns the two body+cap breath frames. Walk-left is authored; walk-right is its mirror.
+// Interact indexes boyInteractFrames (body, cap, growing reach). No old figure is drawn here.
+export function boyFrame(pose: 'idle'): Grid[];
+export function boyFrame(pose: 'walk-left' | 'walk-right' | 'interact', step: number): Grid;
+export function boyFrame(
+  pose: BoyPose | 'walk-left' | 'walk-right',
+  step?: number,
+): Grid | Grid[] {
+  if (pose === 'idle') return boyIdleFrames();
+  const phase = ((step ?? 0) % 4) as 0 | 1 | 2 | 3;
   if (pose === 'walk-left') return walkLeftFrame(phase);
+  if (pose === 'walk-right') return mirrorGrid(walkLeftFrame(phase));
+  if (pose === 'interact') {
+    const frames = boyInteractFrames();
+    const index = step ?? 0;
+    if (!Number.isInteger(index) || index < 0 || index >= frames.length) {
+      throw new RangeError(`boy interact frame ${index}`);
+    }
+    return frames[index];
+  }
+  // pose === 'walk' is not used by the sheet; walk clips use walk-left / walk-right.
   return mirrorGrid(walkLeftFrame(phase));
 }
 
@@ -112,4 +129,4 @@ export const BOY_SHEET_SOURCE: ArtSource = {
 
 export const BOY_SOURCES: ArtSource[] = [BOY_SHEET_SOURCE, BOY_PORTRAIT_SOURCE];
 
-export { boyIdleFrames, boyInteractFrames };
+export { boyIdleFrames, boyInteractFrame, boyInteractFrames };
