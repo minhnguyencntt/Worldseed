@@ -80,37 +80,36 @@ function posterGrid(): Grid {
 function bookshelfGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.bookshelf;
   const g = createGrid(w, h, 0);
-  // Wooden body, then three shelf boards.
+  // Wooden frame, horizontal shelf planks, then rows of books — outline and shadeLit last.
   fillRect(g, 0, 0, w, h, rampIndex('wood', 3));
-  shadeLit(g, 0, 0, w, h);
-  outlineRect(g, 0, 0, w, h, OUTLINE);
-  // Re-shade the opaque body inset so left/top stay lighter after the transparent outline.
-  shadeLit(g, 1, 1, w - 2, h - 2);
-  const shelfRows = [30, 60, 90];
-  for (const y of shelfRows) {
-    fillRect(g, 1, y, w - 2, 1, rampIndex('wood', 5));
-    fillRect(g, 1, y + 1, w - 2, 1, rampIndex('wood', 1));
+  const plankH = 3;
+  const planks = [30, 60, 90];
+  for (const plankY of planks) {
+    fillRect(g, 1, plankY, w - 2, plankH, rampIndex('wood', 4));
   }
-  // Books on the top two shelves: 3-wide vertical blocks resting on each board.
-  const bookColours = [rampIndex('plum', 3), rampIndex('hoodie', 3), rampIndex('lamp', 3)];
+  // Books: varied PALETTE ramps and heights, resting on each plank.
+  const bookColours = [
+    rampIndex('plum', 3),
+    rampIndex('hoodie', 3),
+    rampIndex('lamp', 3),
+    rampIndex('moon', 3),
+    rampIndex('brass', 3),
+  ];
   const bookHeights = [14, 16, 12, 15, 13, 16, 12, 14, 15, 13, 16];
-  for (const shelfY of [30, 60]) {
+  for (const plankY of planks) {
     bookHeights.forEach((bh, i) => {
       const x = 2 + i * 4;
-      const topRow = shelfY - bh;
+      const topRow = plankY - bh;
+      if (topRow < 1) return;
       fillRect(g, x, topRow, 3, bh, bookColours[i % bookColours.length]);
     });
   }
-  // Globe on the bottom shelf: a 12x12 moon block with cut corners and a brass stand.
-  const gx = 18;
-  const gy = 76;
-  for (let dy = 0; dy < 12; dy++) {
-    for (let dx = 0; dx < 12; dx++) {
-      const corner = (dx < 2 || dx > 9) && (dy < 2 || dy > 9);
-      if (!corner) fillRect(g, gx + dx, gy + dy, 1, 1, rampIndex('moon', 3));
-    }
+  outlineRect(g, 0, 0, w, h, OUTLINE);
+  // 1 px inset body, then each plank — left/top stay lighter after the transparent outline.
+  shadeLit(g, 1, 1, w - 2, h - 2);
+  for (const plankY of planks) {
+    shadeLit(g, 1, plankY, w - 2, plankH);
   }
-  fillRect(g, 22, 88, 8, 2, rampIndex('brass', 3));
   return g;
 }
 
