@@ -2,10 +2,10 @@
 // Transparent background is palette index 0 (same empty cell createGrid uses elsewhere).
 
 import { createGrid, fillRect, rampIndex, type Grid } from './draw';
+import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 
 const W = 32;
 const H = 48;
-const TRANSPARENT = 0;
 
 /** Dark outline; distinct from transparent (0) and from every BODY_MATERIALS shade. */
 export const BODY_OUTLINE = rampIndex('indigo', 1);
@@ -18,6 +18,12 @@ export const BODY_MATERIALS = {
   trousers: [rampIndex('moon', 3), rampIndex('moon', 2), rampIndex('moon', 1)],
   shoes: [rampIndex('brass', 3), rampIndex('brass', 2), rampIndex('brass', 0)],
 } as const;
+
+const OFFSETS_8: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1], [0, -1], [1, -1],
+  [-1, 0],           [1, 0],
+  [-1, 1],  [0, 1],  [1, 1],
+];
 
 type Shades = readonly [number, number, number];
 
@@ -32,29 +38,28 @@ function shadeRect3(g: Grid, x: number, y: number, w: number, h: number, shades:
 }
 
 /**
- * Last pass: every opaque pixel with a transparent 4-neighbour (or off-frame)
+ * Last pass: every opaque pixel with a transparent 8-neighbour (or off-frame)
  * becomes BODY_OUTLINE. Transparent pixels are left unchanged.
  */
 function outlineBody(grid: Grid): void {
   const h = grid.length;
   const w = grid[0]?.length ?? 0;
-  const marked: Array<[number, number]> = [];
+  const src = grid.map((row) => row.slice());
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (grid[y][x] === TRANSPARENT) continue;
-      const up = y === 0 || grid[y - 1][x] === TRANSPARENT;
-      const down = y === h - 1 || grid[y + 1][x] === TRANSPARENT;
-      const left = x === 0 || grid[y][x - 1] === TRANSPARENT;
-      const right = x === w - 1 || grid[y][x + 1] === TRANSPARENT;
-      if (up || down || left || right) marked.push([x, y]);
+      if (src[y][x] === TRANSPARENT_INDEX) continue;
+      const touchesVoid = OFFSETS_8.some(([dx, dy]) => {
+        const v = src[y + dy]?.[x + dx];
+        return v === undefined || v === TRANSPARENT_INDEX;
+      });
+      if (touchesVoid) grid[y][x] = BODY_OUTLINE;
     }
   }
-  for (const [x, y] of marked) grid[y][x] = BODY_OUTLINE;
 }
 
 /** Front-facing 32×48 body: shoes → trousers → shirt/arms → neck → head/hair/face. */
 export function boyBodyFront(): Grid {
-  const g = createGrid(W, H, TRANSPARENT);
+  const g = createGrid(W, H, TRANSPARENT_INDEX);
   const { skin, hair, shirt, trousers, shoes } = BODY_MATERIALS;
 
   // Shoes (bottom rows). Tall enough that interior pixels keep all 3 shades.
@@ -109,7 +114,7 @@ export function boyBodyFront(): Grid {
 
 /** Side-facing (right) 32×48 body: narrower profile, hair at the back, shoes pointing right. */
 export function boyBodySide(): Grid {
-  const g = createGrid(W, H, TRANSPARENT);
+  const g = createGrid(W, H, TRANSPARENT_INDEX);
   const { skin, hair, shirt, trousers, shoes } = BODY_MATERIALS;
 
   // Shoes pointing right (toe extends past the heel).
