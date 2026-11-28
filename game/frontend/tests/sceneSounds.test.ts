@@ -388,7 +388,7 @@ describe('mute and steps tests', () => {
     vi.resetModules();
     const guard = await import('../src/phaser/tuneGuard');
     const ui = await import('../src/store/uiStore');
-    return { startTuneOnce: guard.startTuneOnce, useUi: ui.useUiStore };
+    return { startTuneOnce: guard.startTuneOnce, setTuneEnabled: guard.setTuneEnabled, useUi: ui.useUiStore };
   }
 
   // Fake Phaser sound: play, pause, resume and stop flip isPlaying and isPaused the way Phaser's sound objects do.
@@ -444,28 +444,29 @@ describe('mute and steps tests', () => {
     return { manager, add, tunes };
   }
 
-  it('mute stops the stored tune and unmute plays the same handle with one add', async () => {
-    // Given sound is on and the room tune has started once
-    const { startTuneOnce, useUi } = await loadFreshTune();
+  it('mute pauses the stored tune and unmute resumes the same handle with one add', async () => {
+    // Scenario: Given sound is on and the room tune has started once,
+    // When sound is muted and then unmuted, Then the same handle is paused and resumed and add was called once.
+    const { startTuneOnce, setTuneEnabled, useUi } = await loadFreshTune();
     useUi.setState({ soundEnabled: true });
     const { manager, add, tunes } = makeManager();
     const tune = startTuneOnce(manager as never);
     expect(tune?.isPlaying).toBe(true);
 
-    // When sound is muted, the stored tune handle is stopped
+    // When sound is muted, the stored tune handle is paused
     useUi.setState({ soundEnabled: false });
-    manager.get(TUNE_KEY)?.stop();
-    expect(tunes.get(TUNE_KEY)?.stop).toHaveBeenCalledTimes(1);
+    setTuneEnabled(manager as never, false);
+    expect(tunes.get(TUNE_KEY)?.pause).toHaveBeenCalledTimes(1);
     expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(false);
 
-    // And when sound is unmuted and the tune starts again
+    // And when sound is unmuted, the same handle is resumed
     useUi.setState({ soundEnabled: true });
-    const resumed = startTuneOnce(manager as never);
+    setTuneEnabled(manager as never, true);
 
-    // Then the same handle plays again and no second instance is added
-    expect(resumed).toBe(tune);
+    // Then the same handle resumes, no second instance is added and it plays again
+    expect(tunes.get(TUNE_KEY)).toBe(tune);
     expect(add).toHaveBeenCalledTimes(1);
-    expect(tunes.get(TUNE_KEY)?.play).toHaveBeenCalledTimes(2);
+    expect(tunes.get(TUNE_KEY)?.resume).toHaveBeenCalledTimes(1);
     expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(true);
   });
 

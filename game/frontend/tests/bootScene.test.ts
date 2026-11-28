@@ -673,6 +673,45 @@ describe('tune', () => {
     expect(sessionSubscriptions).toBe(1);
   });
 
+  it('two scenes subscribing to the stores start one tune', () => {
+    // Scenario: Given two BootScene instances sharing one fake sound manager with sound enabled,
+    // When both run create and BEGIN flips started, Then the tune is added once and played once;
+    // When both scenes shut down and sound is toggled and BEGIN is pressed again, Then nothing is added, played, paused or resumed.
+    useUiStore.setState({ soundEnabled: true });
+    useSessionStore.setState({ started: false });
+    const soundManager = makeSoundManager();
+    const first = bootScene(soundManager);
+    const second = bootScene(soundManager);
+
+    first.create();
+    second.create();
+    useSessionStore.setState({ started: true });
+
+    expect(soundManager.add).toHaveBeenCalledTimes(1);
+    expect(soundManager.add).toHaveBeenCalledWith(TUNE_KEY, { loop: true, volume: TUNE_VOLUME });
+    const tune = soundManager.tunes.get(TUNE_KEY);
+    expect(tune?.play).toHaveBeenCalledTimes(1);
+
+    // Both scenes are shut down here, so the afterEach hook must not shut them down a second time.
+    shutdown(first);
+    shutdown(second);
+    booted.splice(0);
+    soundManager.add.mockClear();
+    tune?.play.mockClear();
+    tune?.pause.mockClear();
+    tune?.resume.mockClear();
+
+    useUiStore.setState({ soundEnabled: false });
+    useUiStore.setState({ soundEnabled: true });
+    useSessionStore.getState().reset();
+    useSessionStore.setState({ started: true });
+
+    expect(soundManager.add).not.toHaveBeenCalled();
+    expect(tune?.play).not.toHaveBeenCalled();
+    expect(tune?.pause).not.toHaveBeenCalled();
+    expect(tune?.resume).not.toHaveBeenCalled();
+  });
+
   it('calling create twice keeps a single playing instance of the tune', () => {
     // Scenario: Given the tune is already playing after create,
     // When create runs again on the same sound manager, Then the sound is not added or played a second time.
