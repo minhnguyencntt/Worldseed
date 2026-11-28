@@ -573,7 +573,8 @@ describe('tune', () => {
     return tune;
   };
 
-  // Fake Phaser sound manager: add creates and remembers a sound object, get returns the remembered one.
+  // Fake Phaser sound manager: add creates and remembers a sound object, get returns the remembered one,
+  // and getAll returns every remembered sound with the key as an array, as Phaser's BaseSoundManager does.
   const makeSoundManager = () => {
     const tunes = new Map<string, FakeTune>();
     return {
@@ -584,6 +585,10 @@ describe('tune', () => {
         return tune;
       }),
       get: vi.fn((key: string) => tunes.get(key)),
+      getAll: vi.fn((key: string) => {
+        const tune = tunes.get(key);
+        return tune ? [tune] : [];
+      }),
     };
   };
 
@@ -754,5 +759,30 @@ describe('tune', () => {
     const addsAfterRestart = soundManager.add.mock.calls.filter(([key]) => key === TUNE_KEY);
     expect(addsAfterRestart).toHaveLength(1);
     expect(soundManager.tunes.get(TUNE_KEY)?.play).toHaveBeenCalledTimes(1);
+  });
+
+  it('Start over then BEGIN keeps one tune', () => {
+    // Scenario: Given BEGIN has started the tune once,
+    // When Start over resets the stores and BEGIN is pressed again, Then the manager still holds one TUNE_KEY sound
+    // and add was called once.
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+    boot.create();
+
+    // Given BEGIN starts the tune
+    useSessionStore.setState({ started: true });
+    expect(soundManager.add).toHaveBeenCalledTimes(1);
+
+    // When Start over resets the session and UI stores to their defaults, as startOver does
+    useSessionStore.getState().reset();
+    useUiStore.setState({ soundEnabled: true });
+    expect(useSessionStore.getState().started).toBe(false);
+
+    // And BEGIN is pressed again
+    useSessionStore.setState({ started: true });
+
+    // Then add was still called once and one TUNE_KEY sound exists
+    expect(soundManager.add).toHaveBeenCalledTimes(1);
+    expect(soundManager.getAll(TUNE_KEY)).toHaveLength(1);
   });
 });

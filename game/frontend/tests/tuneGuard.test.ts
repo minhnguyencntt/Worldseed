@@ -176,6 +176,40 @@ describe('startTuneOnce with a recording sound manager', () => {
     expect(manager.add).toHaveBeenCalledTimes(1);
     expect(sounds).toHaveLength(1);
   });
+
+  it('mute then unmute resumes same instance', () => {
+    // Scenario: Given the tune started with sound on,
+    // When sound is muted and then unmuted with startTuneOnce,
+    // Then add ran once, pause ran once, resume ran once, play ran once, and the returned object is identical.
+    const { manager, sounds } = createRecordingSoundManager();
+    const first = startTuneOnce(manager as never);
+
+    useUiStore.setState({ soundEnabled: false });
+    startTuneOnce(manager as never);
+    useUiStore.setState({ soundEnabled: true });
+    const second = startTuneOnce(manager as never);
+
+    expect(second).toBe(first);
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(sounds[0].pause).toHaveBeenCalledTimes(1);
+    expect(sounds[0].resume).toHaveBeenCalledTimes(1);
+    expect(sounds[0].play).toHaveBeenCalledTimes(1);
+  });
+
+  it('muted BEGIN creates nothing, unmute adds one looping', () => {
+    // Scenario: Given sound is off at BEGIN, When startTuneOnce runs, Then no sound is added;
+    // When sound is turned on and startTuneOnce runs, Then exactly one looping TUNE_KEY sound is added.
+    const { manager } = createRecordingSoundManager();
+    useUiStore.setState({ soundEnabled: false });
+
+    startTuneOnce(manager as never);
+    expect(manager.add).toHaveBeenCalledTimes(0);
+
+    useUiStore.setState({ soundEnabled: true });
+    startTuneOnce(manager as never);
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(manager.add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+  });
 });
 
 describe('startTuneOnce survives a failing manager lookup', () => {
