@@ -68,27 +68,11 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
         boxSizing: 'border-box',
         background: BACKDROP,
         color: intro.color,
-        ...BEGIN_VARIABLES,
       }}
     >
       <style>{`
 .intro-screen{height:100dvh !important}
 @media (min-width:1200px){.intro-lines{font-size:22px}}
-.intro-begin{
-  display:block;
-  margin:24px auto 0;
-  min-width:160px;
-  min-height:44px;
-  font-family:${fonts.display};
-  cursor:pointer;
-  background:var(--intro-begin-bg);
-  border:2px solid var(--intro-begin-border);
-  color:var(--intro-begin-label);
-  text-transform:uppercase;
-}
-.intro-begin:hover{background:var(--intro-begin-hover)}
-.intro-begin:active{transform:translateY(2px);background:var(--intro-begin-active)}
-.intro-begin:focus-visible{outline:3px solid var(--intro-begin-focus);outline-offset:3px}
 `}</style>
       <Dialog open onOpenChange={(next) => { if (!next) onBegin(); }}>
         <DialogPrimitive.Portal>
@@ -99,6 +83,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               background: PANEL_BG,
               backgroundColor: PANEL_BG,
               color: intro.color,
+              ...BEGIN_VARIABLES,
               border: `4px solid ${BEGIN_ACCENT}`,
               boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
               padding: 24,
