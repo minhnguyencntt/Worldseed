@@ -71,3 +71,48 @@ export function doorLightGrid(width: number, height: number): AlphaGrid {
     return horizontal * vertical;
   });
 }
+
+/** Soft dithered gradient across the frame; no corner rule. */
+export function ambientTintGrid(width: number, height: number): AlphaGrid {
+  return buildGrid(width, height, (x, y) => {
+    return 0.35 + 0.3 * ((x / width + y / height) / 2);
+  });
+}
+
+/** Dark at corners, clear at centre; corners are the grid maximum. */
+export function vignetteGrid(width: number, height: number): AlphaGrid {
+  const cx = (width - 1) / 2;
+  const cy = (height - 1) / 2;
+  const cornerDist = Math.hypot(cx, cy);
+  return buildGrid(width, height, (x, y) => {
+    const d = Math.hypot(x - cx, y - cy);
+    const t = (d / cornerDist) ** 2;
+    return t;
+  });
+}
+
+export type LightKind =
+  | 'glow'
+  | 'shaft'
+  | 'doorLight'
+  | 'ambientTint'
+  | 'vignette';
+
+export function lightShapeGrid(
+  kind: LightKind,
+  width: number,
+  height: number,
+): AlphaGrid {
+  switch (kind) {
+    case 'glow':
+      return glowGrid(width, height);
+    case 'shaft':
+      return shaftGrid(width, height);
+    case 'doorLight':
+      return doorLightGrid(width, height);
+    case 'ambientTint':
+      return ambientTintGrid(width, height);
+    case 'vignette':
+      return vignetteGrid(width, height);
+  }
+}
