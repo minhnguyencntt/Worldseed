@@ -1,9 +1,14 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AssetManifest } from '@game/assets/manifest';
+import type { SceneObject } from '@game/entities/SceneObject';
 import type { InputLayer } from '../src/phaser/input';
 import { createCharacters, type Characters } from '../src/phaser/characters';
+import { startBoyWalk } from '../src/phaser/boyWalk';
+
+// startBoyWalk is a spy: facing, the walk clip and arrival are owned by boyWalk.ts, so this file checks only the delegation.
+vi.mock('../src/phaser/boyWalk', () => ({ startBoyWalk: vi.fn() }));
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
 vi.mock('phaser', () => ({
@@ -12,9 +17,14 @@ vi.mock('phaser', () => ({
 
 type FakeSprite = Record<string, unknown> & { x: number };
 
-// One ordered log shared by the sprite and the scene, so play calls and tweens.add calls can be compared by order.
+// One ordered log shared by the sprite and the scene, so any play or tween call made by characters can be seen.
 interface CallLog {
   entries: string[];
+}
+
+// The characters walk entry point: it takes an object and an arrival callback, and delegates to startBoyWalk.
+interface CharacterWalk {
+  walkTo(target: SceneObject, onArrive: () => void): void;
 }
 
 // A chainable fake sprite that keeps its x position. Its play calls are written to the shared call log.
@@ -32,7 +42,7 @@ function makeSprite(x: number, log: CallLog): FakeSprite {
 }
 
 // Fake scene: the boy sheet texture exists, anims are recorded, add.sprite keeps the x it was given,
-// and tweens.add records its config and the order it ran in.
+// and tweens.add is recorded so the test can prove characters adds no boy tween.
 function makeScene(log: CallLog) {
   const sprites: FakeSprite[] = [];
   const animKeys = new Set<string>();
@@ -84,7 +94,7 @@ const manifest = {
   ],
 } as unknown as AssetManifest;
 
-// The boy is spawned at x 40 so that walkTo starts from 40, as the acceptance criteria describe.
+// The boy is spawned at x 40, so the boy's x before the walk is 40.
 const boySpec: CharacterSpec = {
   id: 'boy',
   name: 'The Boy',
@@ -97,6 +107,21 @@ const boySpec: CharacterSpec = {
     interact: { asset: 'character:boy-sheet', animation: 'interact' },
   },
 };
+
+// A desk object as a SceneObject: the walk target the characters walk receives. Its walk x is 120.
+const desk = {
+  spec: {
+    id: 'desk',
+    position: { x: 50, y: 0 },
+    interactionBounds: { x: 100, y: 0, width: 40, height: 20 },
+    actions: [{ id: 'inspect' }],
+  },
+  isFocused: false,
+} as unknown as SceneObject;
+
+// An object whose walk x (its interaction bounds' centre) is the given x.
+const objectAt = (x: number): SceneObject =>
+  ({ ...desk, spec: { ...desk.spec, interactionBounds: { x: x - 20, y: 0, width: 40, height: 20 } } }) as unknown as SceneObject;
 
 const created: Characters[] = [];
 
@@ -113,64 +138,65 @@ function setup() {
     input as unknown as InputLayer,
   );
   created.push(characters);
-  // Spawn-time idle plays are not part of a walk, so the walk order starts from an empty log.
+  // Spawn-time idle plays are not part of a walk, so the walk log starts from an empty log.
   log.entries.length = 0;
   return { scene, sprites, characters, log };
 }
+
+beforeEach(() => {
+  vi.mocked(startBoyWalk).mockClear();
+});
 
 afterEach(() => {
   // Unsubscribe from the shared event bridge so no listener leaks into the next test.
   for (const characters of created.splice(0)) characters.dispose();
 });
 
-describe('facing before first step', () => {
-  it('plays walk-right before the tween is added for walkTo(160) from x 40', () => {
-    // Given the boy sprite at x 40 with the previous facing left
-    // (a prior walk to the left sets it, and the sprite stays at x 40 in the fake)
+describe('characters walkTo leaves facing and the walk clip to startBoyWalk', () => {
+  it('Given the boy at x 40, When walkTo is called with the desk, Then characters plays no walk clip itself', () => {
+    // Given the characters for a scene whose boy sprite is at x 40
     const { characters, log, sprites } = setup();
     expect(sprites[0]!.x).toBe(40);
-    characters.walkTo(10, vi.fn());
-    log.entries.length = 0;
-    // When walkTo(160) is called
-    characters.walkTo(160, vi.fn());
-    // Then the first recorded call is play('walk-right'), and it comes before tweens.add
-    expect(log.entries[0]).toBe('play:walk-right');
-    expect(log.entries.indexOf('play:walk-right')).toBeLessThan(log.entries.indexOf('tweens.add'));
+    // When walkTo is called with the desk and an arrival callback
+    (characters as unknown as CharacterWalk).walkTo(desk, vi.fn());
+    // Then no play call is made by characters: startBoyWalk owns the walk clip and the facing before the first step
+    expect(log.entries).toEqual([]);
   });
 
-  it('plays walk-left before the tween is added for walkTo(10) from x 40', () => {
-    // Given the boy sprite at x 40
-    const { characters, log } = setup();
-    // When walkTo(10) is called
-    characters.walkTo(10, vi.fn());
-    // Then the first recorded call is play('walk-left'), and it comes before tweens.add
-    expect(log.entries[0]).toBe('play:walk-left');
-    expect(log.entries.indexOf('play:walk-left')).toBeLessThan(log.entries.indexOf('tweens.add'));
+  it('Given the boy at x 40, When walkTo is called toward a target left of him and then one right of him, Then each call is handed to startBoyWalk with its own callback', () => {
+    // Given the characters for a scene whose boy sprite is at x 40
+    const { characters } = setup();
+    const leftOnArrive = vi.fn();
+    const rightOnArrive = vi.fn();
+    const leftTarget = objectAt(10);
+    const rightTarget = objectAt(160);
+    // When walkTo is called once toward x 10 and once toward x 160
+    (characters as unknown as CharacterWalk).walkTo(leftTarget, leftOnArrive);
+    (characters as unknown as CharacterWalk).walkTo(rightTarget, rightOnArrive);
+    // Then startBoyWalk receives each target and its own arrival callback, in order, so facing is decided in boyWalk.ts
+    expect(startBoyWalk).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(startBoyWalk).mock.calls[0]).toEqual([expect.anything(), leftTarget, leftOnArrive]);
+    expect(vi.mocked(startBoyWalk).mock.calls[1]).toEqual([expect.anything(), rightTarget, rightOnArrive]);
   });
-});
 
-describe('arrival only on tween complete', () => {
-  it('calls onArrive zero times before onComplete and exactly once after it for walkTo(160)', () => {
-    // Given the boy sprite at x 40
+  it('Given the boy at x 40, When walkTo is called, Then characters adds no tween on the boy and arrival is not run by characters', () => {
+    // Given the characters for a scene whose boy sprite is at x 40
     const { scene, characters } = setup();
     const onArrive = vi.fn();
-    // When walkTo(160, onArrive) is called
-    characters.walkTo(160, onArrive);
-    // Then onArrive has zero calls while the tween has not completed
-    expect(onArrive).toHaveBeenCalledTimes(0);
-    const config = scene.tweens.add.mock.calls[0]![0] as { onComplete: () => void };
-    // When the recorded tween config's onComplete runs
-    config.onComplete();
-    // Then onArrive has exactly one call
-    expect(onArrive).toHaveBeenCalledTimes(1);
+    // When walkTo is called with the desk and the arrival callback
+    (characters as unknown as CharacterWalk).walkTo(desk, onArrive);
+    // Then no tween is added, and the arrival callback has not run, since startBoyWalk alone decides when the walk arrives
+    expect(scene.tweens.add).not.toHaveBeenCalled();
+    expect(onArrive).not.toHaveBeenCalled();
   });
 
-  it('keeps facing right for walkTo(40) from x 40', () => {
-    // Given the boy sprite at x 40 with the initial previous facing right
+  it('Given the boy at x 40, When walkTo is called with a target at x 40, Then the call is still delegated to startBoyWalk', () => {
+    // Given the characters for a scene whose boy sprite is at x 40, and a target whose walk x is 40
     const { characters, log } = setup();
-    // When walkTo(40) is called with the boy already at x 40
-    characters.walkTo(40, vi.fn());
-    // Then the equal-x case keeps facing right, so walk-right is the clip played
-    expect(log.entries[0]).toBe('play:walk-right');
+    // When walkTo is called with that target
+    (characters as unknown as CharacterWalk).walkTo(objectAt(40), vi.fn());
+    // Then startBoyWalk is called once and characters still plays nothing
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(log.entries).toEqual([]);
   });
 });
