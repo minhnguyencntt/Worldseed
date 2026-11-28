@@ -5,6 +5,10 @@ import { useGameStore } from '../store/gameStore';
 import { scene } from './content';
 
 // Applies an object action to the game state, then tells the Phaser runtime what to show.
+// Returns the events the action produced. The void overload lets callers that only need the side effects
+// (walk arrival) type a mock of this function as returning nothing; the call signature stays GameEvent[].
+export function performObjectAction(objectId: string, actionId: string): GameEvent[];
+export function performObjectAction(objectId: string, actionId: string): void;
 export function performObjectAction(objectId: string, actionId: string): GameEvent[] {
   let events: GameEvent[] = [];
   useGameStore.getState().setState((prev) => {
