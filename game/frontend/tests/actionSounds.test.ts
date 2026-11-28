@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { scene, world } from '../src/runtime/content';
 import { performObjectAction } from '../src/runtime/objectActions';
+import { playDoorSounds } from '../src/runtime/soundActions';
 import { play } from '../src/runtime/sfx';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -61,5 +62,69 @@ describe('object action sounds', () => {
     performObjectAction('door', 'leave');
 
     expect(playMock).toHaveBeenCalledTimes(0);
+  });
+});
+
+// Each action and outcome plays exactly its own sound id once, in order, with no extra sound.
+describe('one sound per action and outcome', () => {
+  beforeEach(() => {
+    playMock.mockClear();
+    useGameStore.setState({ state: createInitialState(world, scene) });
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  it('Given the bookshelf, when Inspect runs, then only sfx inspect plays once', () => {
+    performObjectAction('bookshelf', 'inspect');
+
+    expect(playMock.mock.calls).toEqual([['inspect']]);
+  });
+
+  it('Given the bookshelf, when Push runs, then only sfx push plays once', () => {
+    performObjectAction('bookshelf', 'push');
+
+    expect(playMock.mock.calls).toEqual([['push']]);
+  });
+
+  it('Given the bookshelf, when Leave runs, then only sfx leave plays once', () => {
+    performObjectAction('bookshelf', 'leave');
+
+    expect(playMock.mock.calls).toEqual([['leave']]);
+  });
+
+  it('Given the old computer, when Search adds no item, then sfx search and sfx nothing-found play once each', () => {
+    performObjectAction('old-computer', 'search');
+
+    expect(playMock.mock.calls).toEqual([['search'], ['nothing-found']]);
+  });
+
+  it('Given the bed, when Search adds the old key, then sfx search and sfx pickup play once each and no nothing-found', () => {
+    performObjectAction('bed', 'search');
+
+    expect(playMock.mock.calls).toEqual([['search'], ['pickup']]);
+  });
+
+  it('Given the bookshelf, when Search opens the secret passage without adding an item, then sfx search, sfx secret-reveal and sfx nothing-found play once each', () => {
+    performObjectAction('bookshelf', 'search');
+
+    expect(playMock.mock.calls).toEqual([['search'], ['secret-reveal'], ['nothing-found']]);
+  });
+
+  it('Given the player holds the old key, when the door Leave action unlocks the door, then sfx leave and sfx door-open play once each', () => {
+    useGameStore.setState((prev) => ({
+      state: prev.state === null ? null : { ...prev.state, inventory: ['old-key'] },
+    }));
+
+    performObjectAction('door', 'leave');
+
+    expect(playMock.mock.calls).toEqual([['leave'], ['door-open']]);
+  });
+
+  it('Given the door flag flips from open to closed, when the door sounds are checked, then sfx door-close plays once', () => {
+    const before = { ...createInitialState(world, scene), flags: { door_unlocked: true } };
+    const after = { ...before, flags: { door_unlocked: false } };
+
+    playDoorSounds(before, after, true);
+
+    expect(playMock.mock.calls).toEqual([['door-close']]);
   });
 });
