@@ -31,7 +31,7 @@ export function arrivalActionRan(pending: PendingWalkTarget): boolean {
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
 // walked is the distance covered since the last step sound; stepCount alternates step-a and step-b.
 interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number; walked: number; stepCount: number }
-const STEP_STRIDE_PX = 24;
+const STEP_DISTANCE_PX = 28;
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -84,10 +84,11 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   }
   const boy = scene.boy;
   const oldX = boy.x;
+  const movingOutsideArrival = Math.abs(record.targetX - oldX) > ARRIVAL_PX;
   boy.x = stepBoyWalkX(oldX, record.targetX, dtSeconds);
-  record.walked += Math.abs(boy.x - oldX);
-  while (record.walked >= STEP_STRIDE_PX) {
-    record.walked -= STEP_STRIDE_PX;
+  if (movingOutsideArrival) record.walked += Math.abs(boy.x - oldX);
+  while (record.walked >= STEP_DISTANCE_PX) {
+    record.walked -= STEP_DISTANCE_PX;
     if (useUiStore.getState().soundEnabled) play(record.stepCount % 2 === 0 ? 'step-a' : 'step-b');
     record.stepCount++;
   }
