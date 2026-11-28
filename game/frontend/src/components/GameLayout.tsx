@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
+import { themeVariables } from '../theme/cssVariables';
 import { HEADER_HEIGHT } from './canvasRect';
 
 export function GameLayout({
@@ -20,7 +21,7 @@ export function GameLayout({
   const placement = storyPanelPlacement(viewport.width, viewport.height);
   // Header slot: exactly HEADER_HEIGHT tall; the header node (HeaderOverlay) fills it.
   const headerSlot = (
-    <div data-testid="header-slot" className="relative" style={{ height: HEADER_HEIGHT, flex: '0 0 auto' }}>
+    <div data-testid="header-slot" className="relative" style={{ ...themeVariables, height: HEADER_HEIGHT, flex: '0 0 auto' }}>
       {header}
     </div>
   );

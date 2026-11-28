@@ -8,6 +8,7 @@ import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { surfaceColors } from '../theme';
 import { Button } from './ui/button';
+import { InventoryTab } from './InventoryTab';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
@@ -132,6 +133,14 @@ export function StoryPanel() {
           ) : null}
         </section>
       )}
+      <section aria-label="Inventory" className="flex flex-col gap-sf-2">
+        <InventoryTab inventory={state.inventory} />
+      </section>
+      <ul aria-label="Story history" className="flex flex-col gap-sf-1" style={theme.narration}>
+        {state.history.map((entry, index) => (
+          <li key={index}>{entry}</li>
+        ))}
+      </ul>
       </div>)}
     </div>
   );
