@@ -2,17 +2,41 @@
 // Each grid is a palette-index grid (see src/lib/palette.ts) built from draw.ts helpers.
 
 import type { ArtSource } from './sources';
-import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
+import { createGrid, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
+import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 
 const SECRET_DOOR_WIDTH = 32;
 const SECRET_DOOR_HEIGHT = 64;
+const FURNITURE_OUTLINE = rampIndex('hoodie', 0);
 
-// Open secret door: indigo interior, brass frame, and a lamp-lit strip along the bottom row.
+/** Keep the 4 sprite corners transparent so the opaque outline ring does not fill them. */
+function clearCorners(g: Grid): void {
+  const h = g.length;
+  const w = g[0].length;
+  g[0][0] = TRANSPARENT_INDEX;
+  g[0][w - 1] = TRANSPARENT_INDEX;
+  g[h - 1][0] = TRANSPARENT_INDEX;
+  g[h - 1][w - 1] = TRANSPARENT_INDEX;
+}
+
+// Open secret door: stone/brick body with horizontal seams, FURNITURE_OUTLINE, shadeLit, clearCorners (REQ-287).
 function secretDoorGrid(): Grid {
-  const g = createGrid(SECRET_DOOR_WIDTH, SECRET_DOOR_HEIGHT, 0);
-  shadeRect(g, 0, 0, SECRET_DOOR_WIDTH, SECRET_DOOR_HEIGHT, 'indigo', 3, 1);
-  outlineRect(g, 0, 0, SECRET_DOOR_WIDTH, SECRET_DOOR_HEIGHT, rampIndex('brass', 3));
-  fillRect(g, 0, SECRET_DOOR_HEIGHT - 1, SECRET_DOOR_WIDTH, 1, rampIndex('lamp', 3));
+  const w = SECRET_DOOR_WIDTH;
+  const h = SECRET_DOOR_HEIGHT;
+  const g = createGrid(w, h, 0);
+  fillRect(g, 0, 0, w, h, rampIndex('parchment', 3));
+  const seamH = 1;
+  const seams = [16, 32, 48];
+  for (const seamY of seams) {
+    fillRect(g, 1, seamY, w - 2, seamH, rampIndex('parchment', 1));
+  }
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  // 1 px inset body, then each seam so left/top stay lighter.
+  shadeLit(g, 1, 1, w - 2, h - 2);
+  for (const seamY of seams) {
+    shadeLit(g, 1, seamY, w - 2, seamH);
+  }
+  clearCorners(g);
   return g;
 }
 

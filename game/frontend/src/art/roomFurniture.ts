@@ -7,7 +7,6 @@ import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Gr
 import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 import { ROOM_ART_SIZES } from './roomSizes';
 
-const OUTLINE = rampIndex('indigo', 0);
 const FURNITURE_OUTLINE = rampIndex('hoodie', 0);
 
 /** Keep the 4 sprite corners transparent so the opaque outline ring does not fill them (REQ-284). */
@@ -236,15 +235,24 @@ function bedGrid(): Grid {
 function doorGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.door;
   const g = createGrid(w, h, 0);
-  // Wooden door with two inset panels, a brass knob and a light strip underneath.
+  // Wooden door body, two inset panels and a brass knob — outline, shadeLit, clearCorners (REQ-287).
   fillRect(g, 0, 0, w, h, rampIndex('wood', 3));
-  shadeLit(g, 0, 0, w, h);
-  outlineRect(g, 5, 6, 30, 30, rampIndex('wood', 1));
-  outlineRect(g, 5, 44, 30, 30, rampIndex('wood', 1));
+  const panelW = 30;
+  const panelH = 30;
+  const panelX = 5;
+  const topPanelY = 6;
+  const bottomPanelY = 44;
+  fillRect(g, panelX, topPanelY, panelW, panelH, rampIndex('wood', 2));
+  outlineRect(g, panelX, topPanelY, panelW, panelH, rampIndex('wood', 1));
+  fillRect(g, panelX, bottomPanelY, panelW, panelH, rampIndex('wood', 2));
+  outlineRect(g, panelX, bottomPanelY, panelW, panelH, rampIndex('wood', 1));
   fillRect(g, 31, 38, 3, 3, rampIndex('brass', 4));
-  outlineRect(g, 0, 0, w, h, OUTLINE);
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  // 1 px inset body, then each panel so left/top stay lighter.
   shadeLit(g, 1, 1, w - 2, h - 2);
-  fillRect(g, 0, h - 1, w, 1, rampIndex('lamp', 5));
+  shadeLit(g, panelX, topPanelY, panelW, panelH);
+  shadeLit(g, panelX, bottomPanelY, panelW, panelH);
+  clearCorners(g);
   return g;
 }
 
