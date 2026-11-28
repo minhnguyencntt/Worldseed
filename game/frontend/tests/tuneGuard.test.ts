@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
+import { setTuneEnabled, startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { useUiStore } from '../src/store/uiStore';
 
@@ -8,9 +8,11 @@ import { useUiStore } from '../src/store/uiStore';
 interface FakeSource {
   key: string;
   isPlaying: boolean;
+  isPaused: boolean;
   play: (config?: unknown) => FakeSource;
   stop: () => void;
   pause: () => void;
+  resume: () => void;
 }
 
 function createFakeSoundManager() {
@@ -21,15 +23,23 @@ function createFakeSoundManager() {
       const source: FakeSource = {
         key,
         isPlaying: false,
+        isPaused: false,
         play() {
           this.isPlaying = true;
+          this.isPaused = false;
           return this;
         },
         stop() {
           this.isPlaying = false;
+          this.isPaused = false;
         },
         pause() {
           this.isPlaying = false;
+          this.isPaused = true;
+        },
+        resume() {
+          this.isPlaying = true;
+          this.isPaused = false;
         },
       };
       sources.push(source);
@@ -55,12 +65,12 @@ describe('room tune: one tune source', () => {
     // Then exactly one tune source is active
     expect(activeTuneSources()).toBe(1);
 
-    // When the player mutes sound, the scene stops the tune handle (same call BootScene.stopTune makes)
-    manager.get(TUNE_KEY)?.stop();
+    // When the player mutes sound, the scene pauses the guard's tune (same call BootScene.setTune makes)
+    setTuneEnabled(manager as never, false);
     expect(activeTuneSources()).toBe(0);
 
-    // When the player unmutes, the tune starts again through the single start path
-    startTuneOnce(manager as never);
+    // When the player unmutes, the same tune resumes through the guard
+    setTuneEnabled(manager as never, true);
     // Then the count is still 1
     expect(activeTuneSources()).toBe(1);
 
@@ -160,17 +170,18 @@ describe('startTuneOnce with a recording sound manager', () => {
     const tune = startTuneOnce(manager as never);
     expect(sounds[0].isPlaying).toBe(true);
 
-    // When sound is muted and startTuneOnce runs, Then the instance is paused and no longer playing
+    // When sound is muted and setTuneEnabled(false) runs, Then the instance is paused and no longer playing
     useUiStore.setState({ soundEnabled: false });
-    expect(startTuneOnce(manager as never)).toBe(tune);
+    setTuneEnabled(manager as never, false);
     expect(sounds[0].pause).toHaveBeenCalledTimes(1);
     expect(sounds[0].isPlaying).toBe(false);
 
-    // When sound is unmuted and startTuneOnce runs, Then the same instance object is resumed
+    // When sound is unmuted and setTuneEnabled(true) runs, Then the same instance object is resumed
     useUiStore.setState({ soundEnabled: true });
-    expect(startTuneOnce(manager as never)).toBe(tune);
+    setTuneEnabled(manager as never, true);
     expect(sounds[0].resume).toHaveBeenCalledTimes(1);
     expect(sounds[0].isPlaying).toBe(true);
+    expect(manager.get(TUNE_KEY)).toBe(tune);
 
     // And add was still called once, with no second sound created
     expect(manager.add).toHaveBeenCalledTimes(1);
@@ -179,17 +190,19 @@ describe('startTuneOnce with a recording sound manager', () => {
 
   it('mute then unmute resumes same instance', () => {
     // Scenario: Given the tune started with sound on,
-    // When sound is muted and then unmuted with startTuneOnce,
-    // Then add ran once, pause ran once, resume ran once, play ran once, and the returned object is identical.
+    // When sound is muted and then unmuted with setTuneEnabled,
+    // Then add ran once, pause ran once, resume ran once, play ran once, and the stored object is identical.
     const { manager, sounds } = createRecordingSoundManager();
     const first = startTuneOnce(manager as never);
 
     useUiStore.setState({ soundEnabled: false });
-    startTuneOnce(manager as never);
+    setTuneEnabled(manager as never, false);
     useUiStore.setState({ soundEnabled: true });
+    setTuneEnabled(manager as never, true);
     const second = startTuneOnce(manager as never);
 
     expect(second).toBe(first);
+    expect(sounds[0]).toBe(first);
     expect(manager.add).toHaveBeenCalledTimes(1);
     expect(sounds[0].pause).toHaveBeenCalledTimes(1);
     expect(sounds[0].resume).toHaveBeenCalledTimes(1);
@@ -198,17 +211,19 @@ describe('startTuneOnce with a recording sound manager', () => {
 
   it('muted BEGIN creates nothing, unmute adds one looping', () => {
     // Scenario: Given sound is off at BEGIN, When startTuneOnce runs, Then no sound is added;
-    // When sound is turned on and startTuneOnce runs, Then exactly one looping TUNE_KEY sound is added.
-    const { manager } = createRecordingSoundManager();
+    // When sound is turned on and setTuneEnabled(true) runs, Then exactly one looping TUNE_KEY sound is added and played once.
+    const { manager, sounds } = createRecordingSoundManager();
     useUiStore.setState({ soundEnabled: false });
 
     startTuneOnce(manager as never);
     expect(manager.add).toHaveBeenCalledTimes(0);
+    expect(sounds).toHaveLength(0);
 
     useUiStore.setState({ soundEnabled: true });
-    startTuneOnce(manager as never);
+    setTuneEnabled(manager as never, true);
     expect(manager.add).toHaveBeenCalledTimes(1);
     expect(manager.add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+    expect(sounds[0].play).toHaveBeenCalledTimes(1);
   });
 });
 
