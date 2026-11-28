@@ -20,12 +20,18 @@ import {
 } from './boyWalk';
 import { performObjectAction } from '../runtime/objectActions';
 import { useSessionStore } from '../store/sessionStore';
+import { useUiStore } from '../store/uiStore';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
+
+const TUNE_KEY = 'audio:tune-bedroom';
+// Tune loudness (linear gain). No tune volume was defined elsewhere, so this is the value used for the room tune.
+const TUNE_VOLUME = 0.5;
 
 // Reads game state from the shared Zustand store; never keeps its own copy of GameState.
 export class BootScene extends Phaser.Scene implements BoyWalkScene {
   private unsubscribe: Unsubscribe | null = null;
+  private unsubscribeTune: (() => void) | null = null;
   private preloader: Preloader | null = null;
   private build: SceneBuild | null = null;
   // Public so startBoyWalk can play the walk clip through BoyWalkScene.
@@ -144,6 +150,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
       this.inputLayer = null;
       this.unsubscribe?.();
       this.unsubscribe = null;
+      this.unsubscribeTune?.();
+      this.unsubscribeTune = null;
       this.characters?.dispose();
       this.characters = null;
       this.build?.dispose();
@@ -154,6 +162,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
       this.preloader?.dispose();
       this.preloader = null;
     });
+    this.subscribeTune();
+    if (useSessionStore.getState().started && useUiStore.getState().soundEnabled) this.startTune();
     phaserToReact.emit('sceneReady', { sceneId: 'boot' });
   }
 
@@ -220,5 +230,44 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     const state = this.readState();
     if (!state) return;
     this.build?.sync(state, useGameStore.getState().focusedObjectId);
+  }
+
+  // Starts the room tune looping unless it already plays. The sound manager is shared across scene
+  // restarts, so re-entering the scene reuses the same sound object and never starts a second instance.
+  private startTune(): void {
+    const manager = this.sound;
+    if (!manager) return;
+    // A key that is not in the audio cache is skipped silently.
+    if (this.cache?.audio?.exists(TUNE_KEY) === false) return;
+    const existing = manager.get(TUNE_KEY);
+    if (existing?.isPlaying) return;
+    const tune = existing ?? manager.add(TUNE_KEY, { loop: true, volume: TUNE_VOLUME });
+    tune.play({ loop: true, volume: TUNE_VOLUME });
+  }
+
+  private stopTune(): void {
+    this.sound?.get(TUNE_KEY)?.stop();
+  }
+
+  // Store subscriptions that start the tune once BEGIN flips started, and stop or resume it with the sound toggle.
+  private subscribeTune(): void {
+    this.unsubscribeTune?.();
+    let started = useSessionStore.getState().started;
+    let soundOn = useUiStore.getState().soundEnabled;
+    const unsubscribeSession = useSessionStore.subscribe((session) => {
+      const wasStarted = started;
+      started = session.started;
+      if (!wasStarted && started && useUiStore.getState().soundEnabled) this.startTune();
+    });
+    const unsubscribeUi = useUiStore.subscribe((ui) => {
+      const wasOn = soundOn;
+      soundOn = ui.soundEnabled;
+      if (wasOn && !soundOn) this.stopTune();
+      else if (!wasOn && soundOn && useSessionStore.getState().started) this.startTune();
+    });
+    this.unsubscribeTune = (): void => {
+      unsubscribeSession();
+      unsubscribeUi();
+    };
   }
 }
