@@ -6,6 +6,7 @@ import { scene, world } from './content';
 import { cancelPendingAutosave } from './sessionAutosave';
 import { SESSION_KEY } from './sessionSnapshot';
 import { STORAGE_KEY } from './storage';
+import { playStartOver } from './startOverSound';
 
 const DEFAULT_SOUND_ENABLED = true;
 
@@ -25,6 +26,8 @@ function removeKey(key: string): void {
  */
 export function startOver(): void {
   try {
+    // Play before any reset so the sound is not cut off by it.
+    playStartOver();
     // Raw zustand setState, not the store's setState/init: init is a no-op once state is set,
     // and the store's setState would notify the autosaver.
     useGameStore.setState({

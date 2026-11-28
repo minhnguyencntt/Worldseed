@@ -1,6 +1,5 @@
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
-import { playStartOver } from '../runtime/startOverSound';
 
 export function StartOverDialog({
   open,
@@ -20,10 +19,7 @@ export function StartOverDialog({
           <Button
             type="button"
             variant="gold"
-            onClick={() => {
-              playStartOver();
-              onConfirm();
-            }}
+            onClick={onConfirm}
           >
             Start over
           </Button>
