@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGame } from '../src/runtime/useGame';
+import { performObjectAction } from '../src/runtime/objectActions';
 import { SAVE_DELAY_MS, type Autosaver } from '../src/runtime/sessionAutosave';
 import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
 
@@ -23,7 +24,7 @@ describe('useGame persistence', () => {
   it('persists state across remount', () => {
     const first = renderHook(() => useGame());
     act(() => {
-      first.result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
     expect(first.result.current.state.flags.secret_door_open).toBe(true);
     act(() => {
@@ -47,7 +48,7 @@ describe('useGame persistence', () => {
     expect(result.current.state.activeDialogue).toBe('intro');
     expect(() => {
       act(() => {
-        result.current.act('bookshelf', 'search');
+        performObjectAction('bookshelf', 'search');
       });
       act(() => {
         vi.advanceTimersByTime(SAVE_DELAY_MS);

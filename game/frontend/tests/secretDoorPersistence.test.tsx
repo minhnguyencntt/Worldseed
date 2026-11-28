@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyEvent } from '@game/systems/events';
 import { useGameStore } from '../src/store/gameStore';
 import { useGame } from '../src/runtime/useGame';
+import { performObjectAction } from '../src/runtime/objectActions';
 import { registerTestAutosaver, disposeTestAutosaver } from './helpers/testAutosaver';
 
 const SECRET_DOOR = 'secret-door-open';
@@ -33,7 +34,7 @@ describe('secret door stays open', () => {
 
     // When the player searches the bookshelf
     act(() => {
-      result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
 
     // Then the secret door flag is set and the secret door is visible in the view
@@ -45,7 +46,7 @@ describe('secret door stays open', () => {
     // Given the secret door has been opened
     const { result } = renderHook(() => useGame());
     act(() => {
-      result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
 
     // When the player goes away to another scene and then returns to the bedroom
@@ -69,7 +70,7 @@ describe('secret door stays open', () => {
     // Given the secret door has been opened and the hook is unmounted
     const first = renderHook(() => useGame());
     act(() => {
-      first.result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
     autosaver.flush();
     first.unmount();

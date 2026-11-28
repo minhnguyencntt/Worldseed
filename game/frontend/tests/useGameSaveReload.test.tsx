@@ -3,6 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { useGame } from '../src/runtime/useGame';
+import { performObjectAction } from '../src/runtime/objectActions';
 import { STORAGE_KEY } from '../src/runtime/storage';
 import { SESSION_KEY } from '../src/runtime/sessionSnapshot';
 import { SAVE_DELAY_MS, type Autosaver } from '../src/runtime/sessionAutosave';
@@ -41,7 +42,7 @@ describe('useGame save and reload', () => {
 
     // When the player searches the bookshelf through useGame and the quiet period passes
     act(() => {
-      result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
     flushSave();
 
@@ -55,7 +56,7 @@ describe('useGame save and reload', () => {
     // Given a game where the bookshelf was searched and the page is then closed
     const first = renderHook(() => useGame());
     act(() => {
-      first.result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
     flushSave();
     const savedState = first.result.current.state;
@@ -76,7 +77,7 @@ describe('useGame save and reload', () => {
 
     // When an action is applied and the quiet period passes
     act(() => {
-      result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
     flushSave();
 
@@ -132,7 +133,7 @@ describe('useGame corrupt save fallback', () => {
 
     // When the player searches the bookshelf and the quiet period passes
     act(() => {
-      result.current.act('bookshelf', 'search');
+      performObjectAction('bookshelf', 'search');
     });
     flushSave();
 

@@ -2,7 +2,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { runStep } from '@game/systems/runner';
+import type { GameEvent } from '@game/state/types';
 import { useGame } from '../src/runtime/useGame';
+import { performObjectAction } from '../src/runtime/objectActions';
 import { useGameStore } from '../src/store/gameStore';
 import { scene } from '../src/runtime/content';
 import { readSaved, writeSaved } from '../src/runtime/storage';
@@ -28,9 +30,9 @@ describe('useGame act and choose route through runStep', () => {
       actionId: 'search',
     });
 
-    let events: ReturnType<typeof result.current.act> = [];
+    let events: GameEvent[] = [];
     act(() => {
-      events = result.current.act('bookshelf', 'search');
+      events = performObjectAction('bookshelf', 'search');
     });
 
     expect(events.length).toBeGreaterThan(0);
@@ -43,9 +45,9 @@ describe('useGame act and choose route through runStep', () => {
     const { result } = renderHook(() => useGame());
     const before = result.current.state;
 
-    let events: ReturnType<typeof result.current.act> = [];
+    let events: GameEvent[] = [];
     act(() => {
-      events = result.current.act('bookshelf', 'nonexistent');
+      events = performObjectAction('bookshelf', 'nonexistent');
     });
 
     expect(events).toEqual([]);
