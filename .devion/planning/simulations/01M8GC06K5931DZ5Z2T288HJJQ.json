@@ -1,0 +1,490 @@
+{
+  "intent_id": "01M8GC06K5931DZ5Z2T288HJJQ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GC22NDV95GFC6730RM7X3Q",
+      "kind": "intent",
+      "title": "SG-1.4 Draw side-view walk frames with alternating legs",
+      "body": "Context: the boy sheet keeps 13 frames of 32x48 with clips idle 2, walk-right 4, walk-left 4 and interact 3. Outcome: the 4 walk-right frames are built from the side body and side cap, walk-left is their mirror, and the legs alternate across the 4 frames. Why: the walk must read as walking while the cap logo stays visible and the facing is correct in both directions.\n\n## Acceptance criteria\n- Each walk-right frame contains the boyBodySide pixels and the boyCapPixels('side') cap with the logo colours #4f46e5, #7c5cf6 and #f0814a\n- Each walk-left frame is the horizontal mirror of the same-index walk-right frame, and the nose side is on the left\n- Leg pixels of frame 0 differ from frame 2, and frame 1 from frame 3, in both walk clips\n- Existing tests that assert the old walk pixels (boyWalkLeft, boy*) are updated to the new art\n\n\n## Scope\n- In scope: art/boyWalk.ts walk frame drawing and leg offsets\n- In scope: walk frame tests\n- Out of scope: idle and interact frames\n- Out of scope: portrait\n- Out of scope: sheet assembly (SG-1.5)\n- Out of scope: room art and effects\n- Out of scope: game/src and backend\n- Preserve: 32x48 frame size, frame order and clip names\n- Preserve: BOY_CLIPS and BOY_SHEET_CLIPS in scripts/boyClips.ts\n- Preserve: walk and click-to-walk flow\n\n\n## Technical constraints\n- Keep the boy's 32x48 frame size, frame order and clip names (idle 2, walk-right 4, walk-left 4, interact 3)\n- Cap logo is an infinity-like mark of at least 6x3 px, indigo #4f46e5 through violet #7c5cf6 to orange #f0814a, on cap #090A0F\n- 1 px dark outline and at least three shades per material\n- Transparent background; art comes from the art pipeline; running npm run art:generate twice gives identical files\n- Change nothing in game/src or the backend\n- Verify uses unit tests only\n- Known pre-existing failures outside the walk art (tracked tool output, orphan files, config gaps) are ignored by Act and Verify\n\n\n## Definition of done\n- Both requirements have their Act and Verify units done\n- Walk tests updated to the new art\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Walk frames use the side body and owl cap, legs alternate, and walk-left mirrors walk-right",
+      "description": "Context: the boy sheet keeps 13 frames of 32x48 with clips idle 2, walk-right 4, walk-left 4 and interact 3. Outcome: the 4 walk-right frames are built from the side body and side cap, walk-left is their mirror, and the legs alternate across the 4 frames. Why: the walk must read as walking while the cap logo stays visible and the facing is correct in both directions.",
+      "acceptance_criteria": [
+        "Each walk-right frame contains the boyBodySide pixels and the boyCapPixels('side') cap with the logo colours #4f46e5, #7c5cf6 and #f0814a",
+        "Each walk-left frame is the horizontal mirror of the same-index walk-right frame, and the nose side is on the left",
+        "Leg pixels of frame 0 differ from frame 2, and frame 1 from frame 3, in both walk clips",
+        "Existing tests that assert the old walk pixels (boyWalkLeft, boy*) are updated to the new art"
+      ],
+      "scope": {
+        "in_scope": [
+          "art/boyWalk.ts walk frame drawing and leg offsets",
+          "walk frame tests"
+        ],
+        "out_of_scope": [
+          "idle and interact frames",
+          "portrait",
+          "sheet assembly (SG-1.5)",
+          "room art and effects",
+          "game/src and backend"
+        ],
+        "preserve": [
+          "32x48 frame size, frame order and clip names",
+          "BOY_CLIPS and BOY_SHEET_CLIPS in scripts/boyClips.ts",
+          "walk and click-to-walk flow"
+        ]
+      },
+      "technical_constraints": [
+        "Keep the boy's 32x48 frame size, frame order and clip names (idle 2, walk-right 4, walk-left 4, interact 3)",
+        "Cap logo is an infinity-like mark of at least 6x3 px, indigo #4f46e5 through violet #7c5cf6 to orange #f0814a, on cap #090A0F",
+        "1 px dark outline and at least three shades per material",
+        "Transparent background; art comes from the art pipeline; running npm run art:generate twice gives identical files",
+        "Change nothing in game/src or the backend",
+        "Verify uses unit tests only",
+        "Known pre-existing failures outside the walk art (tracked tool output, orphan files, config gaps) are ignored by Act and Verify"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements have their Act and Verify units done",
+        "Walk tests updated to the new art"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C341WM1REENCXZ5CAAYH6N",
+      "links": [
+        "trace:01M8C341WM1REENCXZ5CAAYH6N",
+        "artifact:.ai-dlc/intent/INT-164.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-164.md",
+      "artifact_id": "INT-164"
+    },
+    {
+      "id": "01M8GC22NDN0CE9HVMYCZ97Y2N",
+      "kind": "requirement",
+      "title": "Walk-right frames use the side body and cap with alternating legs",
+      "body": "Walk-right frames 0-3 are built from boyBodySide plus boyCapPixels('side'), and the leg pixels alternate: frame 0 opposite frame 2, frame 1 opposite frame 3.\n\n## Acceptance criteria\n- walkRightFrame(i) for i in 0..3 contains the boyBodySide outline and the side cap with all three logo colours and #090A0F in the cap rows\n- Leg pixels in BOY_LEG_ROWS of frame 0 differ from frame 2, and frame 1 from frame 3, and frame 0 differs from frame 1\n- The side cap logo is at least 6 px wide and 3 px tall in every walk-right frame, placed from CAP_ORIGIN side (10,2)\n\n\n## Technical constraints\n- Keep frame size, order and clip names\n- Keep the cap and logo colours from boyCap.ts\n\n\n## Definition of done\n- Walk-right frames meet the criteria\n- Old walk pixel assertions updated\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The 4 walk-right frames are drawn from the side body and side cap, with legs alternating",
+      "description": "Walk-right frames 0-3 are built from boyBodySide plus boyCapPixels('side'), and the leg pixels alternate: frame 0 opposite frame 2, frame 1 opposite frame 3.",
+      "acceptance_criteria": [
+        "walkRightFrame(i) for i in 0..3 contains the boyBodySide outline and the side cap with all three logo colours and #090A0F in the cap rows",
+        "Leg pixels in BOY_LEG_ROWS of frame 0 differ from frame 2, and frame 1 from frame 3, and frame 0 differs from frame 1",
+        "The side cap logo is at least 6 px wide and 3 px tall in every walk-right frame, placed from CAP_ORIGIN side (10,2)"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep frame size, order and clip names",
+        "Keep the cap and logo colours from boyCap.ts"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Walk-right frames meet the criteria",
+        "Old walk pixel assertions updated"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GC22NDV95GFC6730RM7X3Q",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8GC22NDV95GFC6730RM7X3Q",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-272.md"
+      ],
+      "depends_on": [
+        "01M8GC22NDV95GFC6730RM7X3Q"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-272.md",
+      "artifact_id": "REQ-272"
+    },
+    {
+      "id": "01M8GC22NDXHJ6Y5RCWD69NNHK",
+      "kind": "requirement",
+      "title": "Walk-left is the mirror of walk-right with the logo and nose on the left",
+      "body": "walkLeftFrame(i) is derived from walkRightFrame(i) through mirrorGrid, so it keeps the cap logo and the nose side is on the left. The clip BOY_CLIPS walk-left keeps its 4 frame order.\n\n## Acceptance criteria\n- walkLeftFrame(i) equals mirrorGrid(walkRightFrame(i)) pixel for pixel for i in 0..3\n- Every walk-left frame contains #4f46e5, #7c5cf6, #f0814a and #090A0F in the cap rows, with a logo at least 6x3 px\n- In walk-left the head rows have their opaque centroid left of the walk-right centroid for the same index, so the nose side is on the left\n- BOY_SHEET_CLIPS and BOY_CLIPS still list idle [2], walk-right [4], walk-left [4], interact [3] in the existing order\n\n\n## Technical constraints\n- Keep frame size, order and clip names\n- Keep the walk and click-to-walk flow\n\n\n## Definition of done\n- Walk-left frames meet the criteria\n- boyWalkLeft and boy* tests updated to the new art\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Every walk-left frame mirrors the same walk-right frame, keeps the cap logo and faces left",
+      "description": "walkLeftFrame(i) is derived from walkRightFrame(i) through mirrorGrid, so it keeps the cap logo and the nose side is on the left. The clip BOY_CLIPS walk-left keeps its 4 frame order.",
+      "acceptance_criteria": [
+        "walkLeftFrame(i) equals mirrorGrid(walkRightFrame(i)) pixel for pixel for i in 0..3",
+        "Every walk-left frame contains #4f46e5, #7c5cf6, #f0814a and #090A0F in the cap rows, with a logo at least 6x3 px",
+        "In walk-left the head rows have their opaque centroid left of the walk-right centroid for the same index, so the nose side is on the left",
+        "BOY_SHEET_CLIPS and BOY_CLIPS still list idle [2], walk-right [4], walk-left [4], interact [3] in the existing order"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep frame size, order and clip names",
+        "Keep the walk and click-to-walk flow"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Walk-left frames meet the criteria",
+        "boyWalkLeft and boy* tests updated to the new art"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GC22NDV95GFC6730RM7X3Q",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8GC22NDV95GFC6730RM7X3Q",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-273.md"
+      ],
+      "depends_on": [
+        "01M8GC22NDV95GFC6730RM7X3Q"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-273.md",
+      "artifact_id": "REQ-273"
+    },
+    {
+      "id": "01M8GC22NDKXQZSA5EHQTKG3AC",
+      "kind": "unit",
+      "title": "Act: draw walk-right from side body and cap with alternating legs",
+      "body": "Delivers REQ-1: today the walk frames are drawn from the old hand-drawn figure in boyWalk.ts and only walk-left is drawn (walk-right is its mirror), so they use neither the side body nor the cap. The Act agent reads boyWalk.ts, boyBody.ts and boyCap.ts first to see which way boyBodySide faces.\n\n## Acceptance criteria\n- walkRightFrame(i) starts from boyBodySide and overlays boyCapPixels('side') at CAP_ORIGIN side (10,2) via the existing hex-to-palette mapping\n- walkOffsets gives the legs shifts +WALK_STRIDE, +1, -WALK_STRIDE, -1 for frames 0-3 on one leg and the opposite sign on the other, within BOY_LEG_ROWS\n- walkRightFrame faces right (nose side on the right)\n- Existing tests that assert the old walk pixels are updated to the new one\n\n\n## Technical constraints\n- Change nothing in game/src or the backend\n- Keep 32x48 frames, cap #090A0F and logo colours\n- Code path: `game/frontend/src/art/boyWalk.ts`\n\n\n## Definition of done\n- walkRightFrame uses the side body and cap\n- npm run art:generate run so the committed boy sheet PNG matches the new frames\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Rebuild walkRightFrame from boyBodySide, the side cap and alternating leg offsets",
+      "description": "Delivers REQ-1: today the walk frames are drawn from the old hand-drawn figure in boyWalk.ts and only walk-left is drawn (walk-right is its mirror), so they use neither the side body nor the cap. The Act agent reads boyWalk.ts, boyBody.ts and boyCap.ts first to see which way boyBodySide faces.",
+      "acceptance_criteria": [
+        "walkRightFrame(i) starts from boyBodySide and overlays boyCapPixels('side') at CAP_ORIGIN side (10,2) via the existing hex-to-palette mapping",
+        "walkOffsets gives the legs shifts +WALK_STRIDE, +1, -WALK_STRIDE, -1 for frames 0-3 on one leg and the opposite sign on the other, within BOY_LEG_ROWS",
+        "walkRightFrame faces right (nose side on the right)",
+        "Existing tests that assert the old walk pixels are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change nothing in game/src or the backend",
+        "Keep 32x48 frames, cap #090A0F and logo colours",
+        "Code path: `game/frontend/src/art/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "walkRightFrame uses the side body and cap",
+        "npm run art:generate run so the committed boy sheet PNG matches the new frames"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GC22NDN0CE9HVMYCZ97Y2N",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8GC22NDN0CE9HVMYCZ97Y2N",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-559.md"
+      ],
+      "depends_on": [
+        "01M8GC22NDN0CE9HVMYCZ97Y2N"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-559.md",
+      "artifact_id": "UNIT-559",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/boyWalk.ts",
+          "symbol": "walkOffsets",
+          "lines": "L1-L60",
+          "action": "Change walkOffsets so frame 0 shifts the front leg by +WALK_STRIDE and the back leg by -WALK_STRIDE, frame 1 by +1 and -1, frame 2 by -WALK_STRIDE and +WALK_STRIDE, frame 3 by -1 and +1, applied only to the rows in BOY_LEG_ROWS, keeping WALK_BOB for the body rows.",
+          "code": "offsets by frame: [+S,-S], [+1,-1], [-S,+S], [-1,+1] where S = WALK_STRIDE",
+          "expected": "Leg pixels of frames 0 and 2 are opposite, as are frames 1 and 3, and frame 0 differs from frame 1."
+        },
+        {
+          "file": "game/frontend/src/art/boyWalk.ts",
+          "symbol": "walkRightFrame",
+          "lines": "L1-L120",
+          "action": "Rewrite walkRightFrame(i) to copy boyBodySide(), move the BOY_LEG_ROWS rows by the walkOffsets leg shifts (keeping the BODY_OUTLINE 1 px outline), then paint boyCapPixels('side') at CAP_ORIGIN (10,2) converted to palette indices with the indexOfHex pattern. If boyBodySide faces left, mirror the finished grid once with mirrorGrid so the nose side is on the right.",
+          "code": "walkRightFrame(i) = capOver(legsShifted(boyBodySide(), walkOffsets(i)))",
+          "expected": "Every walk-right frame shows the side body, the shifted legs and the side cap with the owl logo, nose on the right."
+        },
+        {
+          "file": "game/frontend/src/art/boyWalk.ts",
+          "symbol": "BOY_WALK_FRAMES",
+          "lines": "L1-L140",
+          "action": "Keep BOY_WALK_FRAMES as 8 grids ordered walk-right 0-3 then walk-left 0-3, building the first four from the new walkRightFrame.",
+          "expected": "BOY_WALK_FRAMES still has 8 grids in the existing order."
+        }
+      ]
+    },
+    {
+      "id": "01M8GC22NDSF89T2BRVRHAJGY5",
+      "kind": "unit",
+      "title": "Act: derive walk-left as the mirror of walk-right",
+      "body": "Delivers REQ-2: today walkLeftFrame is drawn directly and walk-right is its mirror, so with the new side-body walk-right it would not be the mirror and the cap logo and left facing are not guaranteed. The Act agent reads boyWalk.ts and boy.ts before editing.\n\n## Acceptance criteria\n- walkLeftFrame(i) returns mirrorGrid(walkRightFrame(i)) for i in 0..3\n- walk-left frames keep the cap logo colours and face left\n- Existing tests that assert the old walk-left pixels are updated to the new one\n\n\n## Technical constraints\n- Change nothing in game/src or the backend\n- Keep BOY_SHEET_CLIPS and BOY_CLIPS names and order\n- Code path: `game/frontend/src/art/boyWalk.ts`\n\n\n## Definition of done\n- walk-left is the mirror of walk-right\n- npm run art:generate run so the committed boy sheet PNG matches the new frames\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "walkLeftFrame becomes mirrorGrid of walkRightFrame, keeping the cap logo",
+      "description": "Delivers REQ-2: today walkLeftFrame is drawn directly and walk-right is its mirror, so with the new side-body walk-right it would not be the mirror and the cap logo and left facing are not guaranteed. The Act agent reads boyWalk.ts and boy.ts before editing.",
+      "acceptance_criteria": [
+        "walkLeftFrame(i) returns mirrorGrid(walkRightFrame(i)) for i in 0..3",
+        "walk-left frames keep the cap logo colours and face left",
+        "Existing tests that assert the old walk-left pixels are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change nothing in game/src or the backend",
+        "Keep BOY_SHEET_CLIPS and BOY_CLIPS names and order",
+        "Code path: `game/frontend/src/art/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "walk-left is the mirror of walk-right",
+        "npm run art:generate run so the committed boy sheet PNG matches the new frames"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GC22NDXHJ6Y5RCWD69NNHK",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8GC22NDXHJ6Y5RCWD69NNHK",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-560.md"
+      ],
+      "depends_on": [
+        "01M8GC22NDXHJ6Y5RCWD69NNHK"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-560.md",
+      "artifact_id": "UNIT-560",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/boyWalk.ts",
+          "symbol": "walkLeftFrame",
+          "lines": "L1-L120",
+          "action": "Replace the drawn body of walkLeftFrame(i) with a call to mirrorGrid on walkRightFrame(i), and remove the old drawing code it used (old figure, TROUSER and SLEEVE use) that nothing else calls.",
+          "code": "export const walkLeftFrame = (i: number): Grid => mirrorGrid(walkRightFrame(i));",
+          "expected": "walkLeftFrame(i) is the horizontal mirror of walkRightFrame(i) with the logo and the nose side on the left."
+        },
+        {
+          "file": "game/frontend/src/art/boyWalk.ts",
+          "symbol": "BOY_WALK_FRAMES",
+          "lines": "L1-L140",
+          "action": "Build the walk-left entries of BOY_WALK_FRAMES from the new walkLeftFrame so that the sheet frame order stays idle 2, walk-right 4, walk-left 4, interact 3.",
+          "expected": "The sheet walk-left frames are the mirrors of the walk-right frames."
+        }
+      ]
+    },
+    {
+      "id": "01M8GC22NDECQP9CTWEXJGWGN9",
+      "kind": "unit",
+      "title": "Verify: walk-right side body, cap and alternating legs",
+      "body": "Pixel tests on walkRightFrame grids written from REQ-1 and the intent criteria. Extend the existing boy walk test file (boyWalkLeft test in game/frontend/tests/); no I/O beyond in-memory grids.\n\n## Acceptance criteria\n- Each walkRightFrame(i) has #4f46e5, #7c5cf6, #f0814a and #090A0F in the cap rows from BOY_CAP_ROWS side, with the logo at least 6x3 px\n- BOY_LEG_ROWS pixels of frame 0 differ from frame 2, frame 1 from frame 3, frame 0 from frame 1, in both walk clips\n- Old walk pixel assertions in boyWalkLeft and boy* tests are updated to the new art\n\n\n## Definition of done\n- Tests for the requirement pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for walkRightFrame cap, logo and leg alternation",
+      "description": "Pixel tests on walkRightFrame grids written from REQ-1 and the intent criteria. Extend the existing boy walk test file (boyWalkLeft test in game/frontend/tests/); no I/O beyond in-memory grids.",
+      "acceptance_criteria": [
+        "Each walkRightFrame(i) has #4f46e5, #7c5cf6, #f0814a and #090A0F in the cap rows from BOY_CAP_ROWS side, with the logo at least 6x3 px",
+        "BOY_LEG_ROWS pixels of frame 0 differ from frame 2, frame 1 from frame 3, frame 0 from frame 1, in both walk clips",
+        "Old walk pixel assertions in boyWalkLeft and boy* tests are updated to the new art"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests for the requirement pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GC22NDKXQZSA5EHQTKG3AC",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GC22NDKXQZSA5EHQTKG3AC",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-561.md"
+      ],
+      "depends_on": [
+        "01M8GC22NDKXQZSA5EHQTKG3AC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-561.md",
+      "artifact_id": "UNIT-561",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkLeft.test.ts",
+          "symbol": "new: walkRightFrame has side cap logo colours",
+          "lines": "new",
+          "action": "Add a test looping i 0..3 over walkRightFrame(i), converting palette indices through PALETTE, asserting the four hex colours #4f46e5, #7c5cf6, #f0814a and #090A0F appear in rows 2..8 and the logo bounding box is at least 6 wide and 3 tall.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkLeft.test.ts -t \"side cap logo\"",
+          "expected": "The test passes for all 4 frames."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkLeft.test.ts",
+          "symbol": "new: walk legs alternate",
+          "lines": "new",
+          "action": "Add a test that slices the BOY_LEG_ROWS rows of walkRightFrame(0..3) and asserts slice0 != slice2, slice1 != slice3 and slice0 != slice1 (compared as serialised rows); repeat with walkLeftFrame.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkLeft.test.ts -t \"legs alternate\"",
+          "expected": "The test passes."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkLeft.test.ts",
+          "symbol": "existing walk pixel tests (boyWalkLeft, boy*)",
+          "lines": "existing",
+          "action": "Update every existing assertion on old walk pixels in boyWalkLeft and the other boy* walk tests to the new art, taking expected values from boyBodySide and boyCapPixels('side') and not from hard-coded old pixels.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkLeft.test.ts",
+          "expected": "All tests in the file pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8GC22NDFCAW788XY65FHTE9",
+      "kind": "unit",
+      "title": "Verify: walk-left mirrors walk-right with logo and left nose",
+      "body": "Pixel tests on walkLeftFrame and the clip lists, written from REQ-2 and the intent criteria. Extend the existing boyWalkLeft test file; in-memory grids only.\n\n## Acceptance criteria\n- walkLeftFrame(i) equals mirrorGrid(walkRightFrame(i)) for i 0..3\n- Each walkLeftFrame(i) has the cap and the three logo colours in the cap rows, with the logo at least 6x3 px\n- The opaque centroid x of the head rows (0-18) of walkLeftFrame(i) is smaller than that of walkRightFrame(i)\n- BOY_SHEET_CLIPS lists idle [2], walk-right [4], walk-left [4], interact [3] in the existing order\n\n\n## Definition of done\n- Tests for the requirement pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for walkLeftFrame mirror, logo and facing",
+      "description": "Pixel tests on walkLeftFrame and the clip lists, written from REQ-2 and the intent criteria. Extend the existing boyWalkLeft test file; in-memory grids only.",
+      "acceptance_criteria": [
+        "walkLeftFrame(i) equals mirrorGrid(walkRightFrame(i)) for i 0..3",
+        "Each walkLeftFrame(i) has the cap and the three logo colours in the cap rows, with the logo at least 6x3 px",
+        "The opaque centroid x of the head rows (0-18) of walkLeftFrame(i) is smaller than that of walkRightFrame(i)",
+        "BOY_SHEET_CLIPS lists idle [2], walk-right [4], walk-left [4], interact [3] in the existing order"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests for the requirement pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GC22NDSF89T2BRVRHAJGY5",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GC22NDSF89T2BRVRHAJGY5",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-562.md"
+      ],
+      "depends_on": [
+        "01M8GC22NDSF89T2BRVRHAJGY5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-562.md",
+      "artifact_id": "UNIT-562",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkLeft.test.ts",
+          "symbol": "new: walk-left mirrors walk-right",
+          "lines": "new",
+          "action": "Add a test looping i 0..3 asserting walkLeftFrame(i) deep-equals mirrorGrid(walkRightFrame(i)) imported from art/boyWalk.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkLeft.test.ts -t \"mirrors walk-right\"",
+          "expected": "The test passes for all 4 frames."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkLeft.test.ts",
+          "symbol": "new: walk-left keeps logo and faces left",
+          "lines": "new",
+          "action": "Add a test that, for each walkLeftFrame(i), finds #4f46e5, #7c5cf6, #f0814a and #090A0F in rows 2..8 through PALETTE, asserts a logo box of at least 6x3, and asserts the head-row opaque x centroid is lower than walkRightFrame(i)'s.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkLeft.test.ts -t \"keeps logo and faces left\"",
+          "expected": "The test passes for all 4 frames."
+        },
+        {
+          "file": "game/frontend/tests/boySheetManifest.test.ts",
+          "symbol": "existing clip assertions on BOY_SHEET_CLIPS",
+          "lines": "existing",
+          "action": "Update any assertion on the old walk-left pixels to the new art and assert BOY_SHEET_CLIPS keeps idle [2], walk-right [4], walk-left [4], interact [3] in the existing order.",
+          "command": "cd game/frontend && npx vitest run tests/boySheetManifest.test.ts",
+          "expected": "The tests pass with the clips unchanged."
+        }
+      ]
+    },
+    {
+      "id": "01M8GC22NDF5S7VJ6X219QGMFK",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.4 walk frame unit test results",
+      "body": "Devion collects the results of the Verify units; no agent runs this ticket.\n\n## Acceptance criteria\n- Results of the unit tests of VER-1 and VER-2 are recorded\n\n\n## Definition of done\n- Test results of both Verify units are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the walk-right and walk-left unit tests",
+      "description": "Devion collects the results of the Verify units; no agent runs this ticket.",
+      "acceptance_criteria": [
+        "Results of the unit tests of VER-1 and VER-2 are recorded"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results of both Verify units are attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GC22NDECQP9CTWEXJGWGN9",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GC22NDECQP9CTWEXJGWGN9",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-170.md"
+      ],
+      "depends_on": [
+        "01M8GC22NDECQP9CTWEXJGWGN9",
+        "01M8GC22NDFCAW788XY65FHTE9"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-170.md",
+      "artifact_id": "EVD-170"
+    }
+  ],
+  "created_at": "2026-11-28T06:04:11.955504+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
