@@ -1,7 +1,10 @@
 import { PALETTE_RAMPS } from '../lib/palette';
+import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 import type { Grid } from './types';
 
 export type { Grid };
+
+export const ROOM_LIGHT = { dx: -1, dy: -1 } as const;
 
 export function rampIndex(ramp: keyof typeof PALETTE_RAMPS, step: number): number {
   if (!Number.isInteger(step) || step < 0 || step > 5) throw new Error(`bad ramp step ${step}`);
@@ -46,6 +49,39 @@ export function shadeRect(
     const t = h === 1 ? 0 : row / (h - 1);
     const idx = Math.round(light + (dark - light) * t);
     fillRect(g, x, y + row, w, 1, idx);
+  }
+}
+
+export function shadeLit(grid: Grid, x: number, y: number, w: number, h: number): void {
+  if (w <= 0 || h <= 0) return;
+  const bottom = y + h - 1;
+  const right = x + w - 1;
+  const rampKeys = Object.keys(PALETTE_RAMPS) as (keyof typeof PALETTE_RAMPS)[];
+
+  for (let cy = y; cy < y + h; cy++) {
+    if (cy < 0 || cy >= grid.length) continue;
+    for (let cx = x; cx < x + w; cx++) {
+      if (cx < 0 || cx >= grid[cy].length) continue;
+
+      const onTop = cy === y;
+      const onLeft = cx === x;
+      const onBottom = cy === bottom;
+      const onRight = cx === right;
+      if (!onTop && !onLeft && !onBottom && !onRight) continue;
+
+      const value = grid[cy][cx];
+      if (value === TRANSPARENT_INDEX) continue;
+
+      const ramp = rampKeys[Math.floor(value / 6)];
+      if (ramp === undefined) continue;
+      const step = value % 6;
+
+      if (onBottom || onRight) {
+        grid[cy][cx] = rampIndex(ramp, Math.max(0, step - 1));
+      } else if (onTop || onLeft) {
+        grid[cy][cx] = rampIndex(ramp, Math.min(5, step + 1));
+      }
+    }
   }
 }
 
