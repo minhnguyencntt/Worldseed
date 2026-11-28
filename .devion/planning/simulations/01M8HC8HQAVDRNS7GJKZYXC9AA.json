@@ -1,0 +1,791 @@
+{
+  "intent_id": "01M8HC8HQAVDRNS7GJKZYXC9AA",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8HCAG67D4MDQNWRMXFFPQPZ",
+      "kind": "intent",
+      "title": "SG-2 · Restore on load: wire session store, UI and Phaser boy position",
+      "body": "SG-1 delivered sessionSnapshot, sessionAutosave and sessionStore. This step wires them into App, BootScene, StoryPanel/GameTabs and uiStore, and replaces the write-on-every-setState save with the debounced snapshot.\n\n## Acceptance criteria\n- With a valid snapshot (readSession from SESSION_KEY) App renders the room and not IntroScreen; with none it shows IntroScreen; pressing BEGIN saves started and an F5 lands in the room\n- On restore BootScene renders the saved scene and places the boy at the saved x playing idle facing the saved facing; startBoyWalk and advanceBoyWalk behave as before\n- Boy arrival, stop or facing change reports x and facing to the store, and a burst within SAVE_DELAY_MS (5000) writes once\n- StoryPanel shows the restored speaker, line and choices, a choice continues through chooseOption, GameTabs opens on the saved tab, the Log tab lists restored entries in order, collapsed state and uiStore.soundEnabled are restored\n- Tab change, collapse, sound toggle, choice and object action each schedule an autosave; gameStore.setState no longer writes immediately; existing tests that assert an immediate write on each setState are updated to the debounced behaviour\n\n\n## Scope\n- In scope: App, BootScene, boyWalk reporting, StoryPanel, GameTabs, uiStore, gameStore, chooseOption, objectActions\n- Out of scope: Start over button and confirmation\n- Out of scope: backend\n- Out of scope: game/src rules\n- Out of scope: layout and art\n- Preserve: click-to-walk flow\n- Preserve: save envelope {version:1,state} under worldseed:game-state:v1 stays readable and upgraded\n\n\n## Technical constraints\n- Browser localStorage only; no backend or server calls\n- Keep game rules in game/src unchanged\n- Keep click-to-walk, layout and art unchanged\n- One versioned snapshot key\n- Autosave 5s after last change (written once per burst) and immediately when page hidden or closed\n- Missing, old or corrupt snapshot never breaks the game: readable parts restored, rest default, unreadable discarded\n- Unit tests with storage and timers mocked\n\n\n## Definition of done\n- All four requirements delivered with their Act and Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "On load a valid snapshot puts the player back in the room exactly where they were; every listed change schedules the debounced autosave.",
+      "description": "SG-1 delivered sessionSnapshot, sessionAutosave and sessionStore. This step wires them into App, BootScene, StoryPanel/GameTabs and uiStore, and replaces the write-on-every-setState save with the debounced snapshot.",
+      "acceptance_criteria": [
+        "With a valid snapshot (readSession from SESSION_KEY) App renders the room and not IntroScreen; with none it shows IntroScreen; pressing BEGIN saves started and an F5 lands in the room",
+        "On restore BootScene renders the saved scene and places the boy at the saved x playing idle facing the saved facing; startBoyWalk and advanceBoyWalk behave as before",
+        "Boy arrival, stop or facing change reports x and facing to the store, and a burst within SAVE_DELAY_MS (5000) writes once",
+        "StoryPanel shows the restored speaker, line and choices, a choice continues through chooseOption, GameTabs opens on the saved tab, the Log tab lists restored entries in order, collapsed state and uiStore.soundEnabled are restored",
+        "Tab change, collapse, sound toggle, choice and object action each schedule an autosave; gameStore.setState no longer writes immediately; existing tests that assert an immediate write on each setState are updated to the debounced behaviour"
+      ],
+      "scope": {
+        "in_scope": [
+          "App, BootScene, boyWalk reporting, StoryPanel, GameTabs, uiStore, gameStore, chooseOption, objectActions"
+        ],
+        "out_of_scope": [
+          "Start over button and confirmation",
+          "backend",
+          "game/src rules",
+          "layout and art"
+        ],
+        "preserve": [
+          "click-to-walk flow",
+          "save envelope {version:1,state} under worldseed:game-state:v1 stays readable and upgraded"
+        ]
+      },
+      "technical_constraints": [
+        "Browser localStorage only; no backend or server calls",
+        "Keep game rules in game/src unchanged",
+        "Keep click-to-walk, layout and art unchanged",
+        "One versioned snapshot key",
+        "Autosave 5s after last change (written once per burst) and immediately when page hidden or closed",
+        "Missing, old or corrupt snapshot never breaks the game: readable parts restored, rest default, unreadable discarded",
+        "Unit tests with storage and timers mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four requirements delivered with their Act and Verify units"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C8XRAYSWA1QZQT0ZGEE53B",
+      "links": [
+        "trace:01M8C8XRAYSWA1QZQT0ZGEE53B",
+        "artifact:.ai-dlc/intent/INT-186.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-186.md",
+      "artifact_id": "INT-186"
+    },
+    {
+      "id": "01M8HCAG6762ZBJNY27XKKPSV5",
+      "kind": "requirement",
+      "title": "Requirement: App lands in the room on a valid snapshot and saves the started flag",
+      "body": "Today App decides the BEGIN screen from local state, so F5 always returns to it. App must read the started flag from the session store hydrated from readSession.\n\n## Acceptance criteria\n- With a snapshot whose started is true, App renders the room and IntroScreen is absent; the started value comes from useSessionStore hydrated from readSession\n- With no snapshot or an unreadable one, App renders IntroScreen\n- Pressing BEGIN sets started true in useSessionStore and calls notifySession so the next F5 lands in the room\n\n\n## Definition of done\n- App gating driven by the session store\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "BEGIN screen is shown only without a snapshot; BEGIN persists started.",
+      "description": "Today App decides the BEGIN screen from local state, so F5 always returns to it. App must read the started flag from the session store hydrated from readSession.",
+      "acceptance_criteria": [
+        "With a snapshot whose started is true, App renders the room and IntroScreen is absent; the started value comes from useSessionStore hydrated from readSession",
+        "With no snapshot or an unreadable one, App renders IntroScreen",
+        "Pressing BEGIN sets started true in useSessionStore and calls notifySession so the next F5 lands in the room"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "App gating driven by the session store"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HCAG67D4MDQNWRMXFFPQPZ",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8HCAG67D4MDQNWRMXFFPQPZ",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-316.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67D4MDQNWRMXFFPQPZ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-316.md",
+      "artifact_id": "REQ-316"
+    },
+    {
+      "id": "01M8HCAG67MYPVY1CN9JQ991T5",
+      "kind": "requirement",
+      "title": "Requirement: BootScene restores scene and boy position and reports changes",
+      "body": "The boy always starts at the default spot today and BootScene never reports x or facing. BootScene must read them from useSessionStore on create and write them back on arrival, stop and facing change.\n\n## Acceptance criteria\n- On create, the boy x equals the saved x (via setBoyX) and plays idle facing the saved facing ('left' shows facing left), and the scene built is gameStore state.currentScene\n- On arrival, stop or facing change BootScene writes x and facing to useSessionStore and calls notifySession\n- startBoyWalk and advanceBoyWalk behaviour is unchanged; existing tests still pass\n\n\n## Definition of done\n- BootScene restore and report wired\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The room renders the saved scene with the boy at saved x and facing, and position changes reach the store.",
+      "description": "The boy always starts at the default spot today and BootScene never reports x or facing. BootScene must read them from useSessionStore on create and write them back on arrival, stop and facing change.",
+      "acceptance_criteria": [
+        "On create, the boy x equals the saved x (via setBoyX) and plays idle facing the saved facing ('left' shows facing left), and the scene built is gameStore state.currentScene",
+        "On arrival, stop or facing change BootScene writes x and facing to useSessionStore and calls notifySession",
+        "startBoyWalk and advanceBoyWalk behaviour is unchanged; existing tests still pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene restore and report wired"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HCAG67D4MDQNWRMXFFPQPZ",
+      "matched_feature_id": "01M8CBPP0P0A5CTBSSNE853N58",
+      "links": [
+        "parent:01M8HCAG67D4MDQNWRMXFFPQPZ",
+        "trace:01M8CBPP0P0A5CTBSSNE853N58",
+        "artifact:.ai-dlc/requirements/REQ-317.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67D4MDQNWRMXFFPQPZ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-317.md",
+      "artifact_id": "REQ-317"
+    },
+    {
+      "id": "01M8HCAG67EK8JVK9WTMD6M9ZE",
+      "kind": "requirement",
+      "title": "Requirement: Story panel, tabs and settings show the restored session",
+      "body": "GameTabs keeps its tab in local state and StoryPanel/uiStore start with defaults, so the story line, tab, collapse and sound are lost on reload.\n\n## Acceptance criteria\n- StoryPanel shows the speaker, line and choices from useSessionStore; choosing one calls chooseOption and continues the dialogue\n- GameTabs opens on the tab held in useSessionStore and the Log tab lists the restored log entries in saved order\n- StoryPanel collapsed state and uiStore.soundEnabled start from the restored session values; absent fields take defaults\n\n\n## Definition of done\n- UI components read restored values from the stores\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "StoryPanel, GameTabs, Log tab, collapsed state and sound reflect the snapshot.",
+      "description": "GameTabs keeps its tab in local state and StoryPanel/uiStore start with defaults, so the story line, tab, collapse and sound are lost on reload.",
+      "acceptance_criteria": [
+        "StoryPanel shows the speaker, line and choices from useSessionStore; choosing one calls chooseOption and continues the dialogue",
+        "GameTabs opens on the tab held in useSessionStore and the Log tab lists the restored log entries in saved order",
+        "StoryPanel collapsed state and uiStore.soundEnabled start from the restored session values; absent fields take defaults"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "UI components read restored values from the stores"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HCAG67D4MDQNWRMXFFPQPZ",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8HCAG67D4MDQNWRMXFFPQPZ",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-318.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67D4MDQNWRMXFFPQPZ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-318.md",
+      "artifact_id": "REQ-318"
+    },
+    {
+      "id": "01M8HCAG67QB9WJA5NEARAKSCV",
+      "kind": "requirement",
+      "title": "Requirement: UI actions schedule the debounced autosave and replace the immediate write",
+      "body": "gameStore.setState wrote localStorage on every call. It must now rely on the debounced snapshot (SAVE_DELAY_MS) instead.\n\n## Acceptance criteria\n- Each of tab change, collapse toggle, sound toggle, chooseOption and performObjectAction calls notifySession\n- gameStore.setState no longer writes localStorage directly; the write happens once SAVE_DELAY_MS after the last change, and a burst writes once\n- Existing tests that assert an immediate write on each setState are updated to the debounced behaviour; an old worldseed:game-state:v1 save is still upgraded on load\n\n\n## Definition of done\n- No immediate per-setState write remains; all triggers notify the autosaver\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Tab, collapse, sound, choice and object action trigger notifySession; setState no longer writes at once.",
+      "description": "gameStore.setState wrote localStorage on every call. It must now rely on the debounced snapshot (SAVE_DELAY_MS) instead.",
+      "acceptance_criteria": [
+        "Each of tab change, collapse toggle, sound toggle, chooseOption and performObjectAction calls notifySession",
+        "gameStore.setState no longer writes localStorage directly; the write happens once SAVE_DELAY_MS after the last change, and a burst writes once",
+        "Existing tests that assert an immediate write on each setState are updated to the debounced behaviour; an old worldseed:game-state:v1 save is still upgraded on load"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "No immediate per-setState write remains; all triggers notify the autosaver"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8HCAG67D4MDQNWRMXFFPQPZ",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8HCAG67D4MDQNWRMXFFPQPZ",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-319.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67D4MDQNWRMXFFPQPZ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-319.md",
+      "artifact_id": "REQ-319"
+    },
+    {
+      "id": "01M8HCAG67D0KB4RGFKT49KZE0",
+      "kind": "unit",
+      "title": "Act: App gates BEGIN on the session store started flag",
+      "body": "Delivers R1: App currently shows IntroScreen from local state, so a snapshot cannot skip it. Change App to read started from useSessionStore and set it on BEGIN.\n\n## Acceptance criteria\n- App reads started from useSessionStore, hydrated from readSession\n- onBegin sets started true and calls notifySession\n\n\n## Technical constraints\n- Browser localStorage only\n- Corrupt snapshot never breaks the game\n- Code path: `game/frontend/src/App.tsx`\n- Code path: `game/frontend/src/store/sessionStore.ts`\n\n\n## Definition of done\n- App renders room or IntroScreen by started\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make App show the room when started is restored.",
+      "description": "Delivers R1: App currently shows IntroScreen from local state, so a snapshot cannot skip it. Change App to read started from useSessionStore and set it on BEGIN.",
+      "acceptance_criteria": [
+        "App reads started from useSessionStore, hydrated from readSession",
+        "onBegin sets started true and calls notifySession"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Browser localStorage only",
+        "Corrupt snapshot never breaks the game",
+        "Code path: `game/frontend/src/App.tsx`",
+        "Code path: `game/frontend/src/store/sessionStore.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "App renders room or IntroScreen by started"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HCAG6762ZBJNY27XKKPSV5",
+      "matched_feature_id": "01M8BKNSNGGZG99MZX7GANZAA5",
+      "links": [
+        "parent:01M8HCAG6762ZBJNY27XKKPSV5",
+        "trace:01M8BKNSNGGZG99MZX7GANZAA5",
+        "artifact:.ai-dlc/units/UNIT-649.md"
+      ],
+      "depends_on": [
+        "01M8HCAG6762ZBJNY27XKKPSV5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-649.md",
+      "artifact_id": "UNIT-649",
+      "steps": [
+        {
+          "file": "game/frontend/src/App.tsx",
+          "symbol": "App",
+          "lines": "at symbol",
+          "action": "Remove the local useState that controls the intro. Read `started` from useSessionStore and render IntroScreen when it is false, GameLayout/GameScreen when true. Hydrate the stores once from readSession() before the first render (module-level or lazy initialiser), so a valid snapshot gives started true.",
+          "code": "const started = useSessionStore((s) => s.started);",
+          "expected": "With a started snapshot the room renders and IntroScreen does not; with none IntroScreen renders"
+        },
+        {
+          "file": "game/frontend/src/App.tsx",
+          "symbol": "App onBegin handler",
+          "lines": "at symbol",
+          "action": "In the IntroScreen onBegin callback call useSessionStore.setState({started:true}) then notifySession().",
+          "code": "onBegin={() => { useSessionStore.setState({ started: true }); notifySession(); }}",
+          "expected": "Pressing BEGIN stores started true and schedules the autosave"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG67ZVW6NX8RM29JQY29",
+      "kind": "unit",
+      "title": "Act: BootScene restores boy x and facing and reports changes",
+      "body": "Delivers R2: BootScene.create places the boy at the default position and never reports x or facing. Read them from useSessionStore on create and write them back on arrival, stop and facing change.\n\n## Acceptance criteria\n- Boy placed at saved x idle facing saved facing\n- Arrival/stop/facing change updates store and notifySession\n\n\n## Technical constraints\n- Keep click-to-walk unchanged\n- Keep game/src rules unchanged\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- Restore and reporting in place\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Place the boy from the snapshot and report x/facing.",
+      "description": "Delivers R2: BootScene.create places the boy at the default position and never reports x or facing. Read them from useSessionStore on create and write them back on arrival, stop and facing change.",
+      "acceptance_criteria": [
+        "Boy placed at saved x idle facing saved facing",
+        "Arrival/stop/facing change updates store and notifySession"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep click-to-walk unchanged",
+        "Keep game/src rules unchanged",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Restore and reporting in place"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HCAG67MYPVY1CN9JQ991T5",
+      "matched_feature_id": "01M8C8XRAYMECDHXST6YH75FT3",
+      "links": [
+        "parent:01M8HCAG67MYPVY1CN9JQ991T5",
+        "trace:01M8C8XRAYMECDHXST6YH75FT3",
+        "artifact:.ai-dlc/units/UNIT-650.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67MYPVY1CN9JQ991T5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-650.md",
+      "artifact_id": "UNIT-650",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "at symbol",
+          "action": "After the characters and boy exist, read `{boyX, boyFacing}` from useSessionStore.getState(). If boyX is a finite number call setBoyX(this, boyX); set the sprite facing to boyFacing ('left' or 'right', default 'right') and play the idle clip. Build the scene from useGameStore state.currentScene as before.",
+          "expected": "A saved facing 'left' shows the boy facing left at saved x, idle"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "arriveWalkAt",
+          "lines": "at symbol",
+          "action": "When a walk arrives or is cancelled, call a new exported helper reportBoyPosition(scene) that writes {boyX: scene.boy.x, boyFacing: current facing} to useSessionStore.setState and calls notifySession(). Do not change stepBoyWalkX, startBoyWalk or advanceBoyWalk movement logic.",
+          "code": "export function reportBoyPosition(scene: BoyWalkScene): void { useSessionStore.setState({ boyX: scene.boy.x, boyFacing: scene.session.facing }); notifySession(); }",
+          "expected": "After a walk ends the store holds x and facing and an autosave is scheduled"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG6798RAX8HAEG5NH053",
+      "kind": "unit",
+      "title": "Act: StoryPanel, GameTabs and uiStore start from the restored session",
+      "body": "Delivers R3: GameTabs owns its tab in local state and StoryPanel/uiStore use defaults. Read them from useSessionStore and uiStore hydrated from the snapshot.\n\n## Acceptance criteria\n- StoryPanel renders restored speaker, line and choices\n- GameTabs opens on saved tab; Log lists entries in order\n- Collapsed and soundEnabled restored\n\n\n## Technical constraints\n- Keep layout and art unchanged\n- Missing fields default\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n- Code path: `game/frontend/src/components/GameTabs.tsx`\n- Code path: `game/frontend/src/components/EventLogTab.tsx`\n- Code path: `game/frontend/src/store/uiStore.ts`\n\n\n## Definition of done\n- Restored values rendered\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "UI shows restored line, choices, tab, collapse and sound.",
+      "description": "Delivers R3: GameTabs owns its tab in local state and StoryPanel/uiStore use defaults. Read them from useSessionStore and uiStore hydrated from the snapshot.",
+      "acceptance_criteria": [
+        "StoryPanel renders restored speaker, line and choices",
+        "GameTabs opens on saved tab; Log lists entries in order",
+        "Collapsed and soundEnabled restored"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep layout and art unchanged",
+        "Missing fields default",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`",
+        "Code path: `game/frontend/src/components/GameTabs.tsx`",
+        "Code path: `game/frontend/src/components/EventLogTab.tsx`",
+        "Code path: `game/frontend/src/store/uiStore.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Restored values rendered"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HCAG67EK8JVK9WTMD6M9ZE",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8HCAG67EK8JVK9WTMD6M9ZE",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-651.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67EK8JVK9WTMD6M9ZE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-651.md",
+      "artifact_id": "UNIT-651",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "GameTabs",
+          "lines": "at symbol",
+          "action": "Replace local tab state with `tab` and `setTab` from useSessionStore; default 'inventory' when absent.",
+          "expected": "GameTabs opens on the saved tab"
+        },
+        {
+          "file": "game/frontend/src/components/EventLogTab.tsx",
+          "symbol": "EventLogTab",
+          "lines": "at symbol",
+          "action": "Render the log entries from useSessionStore.log in stored order instead of only state.history.",
+          "expected": "Log tab lists restored entries in order"
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "at symbol",
+          "action": "Read speaker, line, choices and collapsed from useSessionStore; choice buttons still call chooseOption(index).",
+          "expected": "Panel shows restored speaker, line, choices, collapsed state; choosing continues the dialogue"
+        },
+        {
+          "file": "game/frontend/src/store/uiStore.ts",
+          "symbol": "useUiStore soundEnabled",
+          "lines": "at symbol",
+          "action": "Initialise soundEnabled from the restored snapshot via readSession() with default true when absent.",
+          "expected": "uiStore.soundEnabled equals the saved value"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG67WE3ZT5WWWCV02751",
+      "kind": "unit",
+      "title": "Act: UI actions notify the autosaver and drop the immediate setState write",
+      "body": "Delivers R4: gameStore.setState wrote localStorage each call and tab, collapse, sound, choice and action do not schedule a save. Remove the direct write and call notifySession from each trigger.\n\n## Acceptance criteria\n- No immediate write in setState\n- Five triggers call notifySession\n\n\n## Technical constraints\n- Old save must stay readable and be upgraded\n- Autosave 5s debounce and immediate on page hide\n- Code path: `game/frontend/src/store/gameStore.ts`\n- Code path: `game/frontend/src/store/uiStore.ts`\n- Code path: `game/frontend/src/runtime/chooseOption.ts`\n- Code path: `game/frontend/src/runtime/objectActions.ts`\n- Code path: `game/frontend/src/runtime/storage.ts`\n- Code path: `game/frontend/src/components/GameTabs.tsx`\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n\n\n## Definition of done\n- Debounced path is the only writer\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace per-setState write with the debounced snapshot.",
+      "description": "Delivers R4: gameStore.setState wrote localStorage each call and tab, collapse, sound, choice and action do not schedule a save. Remove the direct write and call notifySession from each trigger.",
+      "acceptance_criteria": [
+        "No immediate write in setState",
+        "Five triggers call notifySession"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Old save must stay readable and be upgraded",
+        "Autosave 5s debounce and immediate on page hide",
+        "Code path: `game/frontend/src/store/gameStore.ts`",
+        "Code path: `game/frontend/src/store/uiStore.ts`",
+        "Code path: `game/frontend/src/runtime/chooseOption.ts`",
+        "Code path: `game/frontend/src/runtime/objectActions.ts`",
+        "Code path: `game/frontend/src/runtime/storage.ts`",
+        "Code path: `game/frontend/src/components/GameTabs.tsx`",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Debounced path is the only writer"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8HCAG67QB9WJA5NEARAKSCV",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8HCAG67QB9WJA5NEARAKSCV",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-652.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67QB9WJA5NEARAKSCV"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-652.md",
+      "artifact_id": "UNIT-652",
+      "steps": [
+        {
+          "file": "game/frontend/src/store/gameStore.ts",
+          "symbol": "useGameStore.setState",
+          "lines": "at symbol",
+          "action": "Remove the writeSaved call; call notifySession() after the state update. Keep hydrate reading the old envelope via readSaved so an old save is upgraded.",
+          "expected": "setState does not touch localStorage until SAVE_DELAY_MS passes"
+        },
+        {
+          "file": "game/frontend/src/runtime/chooseOption.ts",
+          "symbol": "chooseOption",
+          "lines": "at symbol",
+          "action": "After updating state call notifySession().",
+          "expected": "Picking a choice schedules an autosave"
+        },
+        {
+          "file": "game/frontend/src/runtime/objectActions.ts",
+          "symbol": "performObjectAction",
+          "lines": "at symbol",
+          "action": "After the runStep result is applied call notifySession().",
+          "expected": "Object action schedules an autosave"
+        },
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "GameTabs tab change handler",
+          "lines": "at symbol",
+          "action": "After setTab call notifySession().",
+          "expected": "Tab change schedules an autosave"
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel collapse toggle",
+          "lines": "at symbol",
+          "action": "After toggling collapsed call notifySession().",
+          "expected": "Collapse schedules an autosave"
+        },
+        {
+          "file": "game/frontend/src/store/uiStore.ts",
+          "symbol": "useUiStore sound toggle",
+          "lines": "at symbol",
+          "action": "After changing soundEnabled call notifySession().",
+          "expected": "Sound toggle schedules an autosave"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG67Q3GN8H71EX2Z62EX",
+      "kind": "unit",
+      "title": "Verify: App restore and BEGIN gating",
+      "body": "Proves R1 criteria with jsdom render, localStorage mocked and fake timers.\n\n## Acceptance criteria\n- Snapshot present: IntroScreen absent\n- No or corrupt snapshot: IntroScreen present\n- BEGIN stores started and the debounced write contains started true\n\n\n## Definition of done\n- appRestore tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test App gating with mocked storage and timers.",
+      "description": "Proves R1 criteria with jsdom render, localStorage mocked and fake timers.",
+      "acceptance_criteria": [
+        "Snapshot present: IntroScreen absent",
+        "No or corrupt snapshot: IntroScreen present",
+        "BEGIN stores started and the debounced write contains started true"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "appRestore tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HCAG67D0KB4RGFKT49KZE0",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HCAG67D0KB4RGFKT49KZE0",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-653.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67D0KB4RGFKT49KZE0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-653.md",
+      "artifact_id": "UNIT-653",
+      "steps": [
+        {
+          "file": "game/frontend/tests/appRestore.test.tsx",
+          "symbol": "new: describe('App restore')",
+          "lines": "new",
+          "action": "Create the file (App has no existing test). Mock phaser PhaserHost and api/client, stub localStorage via vi.stubGlobal, use vi.useFakeTimers. Tests: (1) put a valid snapshot built with buildSnapshot({started:true}) under SESSION_KEY, render App, assert queryByRole('button',{name:/begin/i}) is null; (2) empty storage: BEGIN button present; (3) corrupt string under SESSION_KEY: BEGIN present and no throw; (4) click BEGIN, advance timers by SAVE_DELAY_MS, assert readSession().started === true.",
+          "command": "cd game/frontend && npx vitest run tests/appRestore.test.tsx",
+          "expected": "4 tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG67AGD7DKEQGD5XHF73",
+      "kind": "unit",
+      "title": "Verify: BootScene restore and position reporting",
+      "body": "Proves R2 with the existing Phaser fakes, storage and timers mocked.\n\n## Acceptance criteria\n- Saved x and facing applied on create\n- Arrival reports x/facing and burst writes once\n\n\n## Definition of done\n- bootScene tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test restore placement and reporting with fake scene.",
+      "description": "Proves R2 with the existing Phaser fakes, storage and timers mocked.",
+      "acceptance_criteria": [
+        "Saved x and facing applied on create",
+        "Arrival reports x/facing and burst writes once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "bootScene tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HCAG67ZVW6NX8RM29JQY29",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HCAG67ZVW6NX8RM29JQY29",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-654.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67ZVW6NX8RM29JQY29"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-654.md",
+      "artifact_id": "UNIT-654",
+      "steps": [
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "new: it('restores boy x and facing from the session store')",
+          "lines": "at end",
+          "action": "Extend the file. Set useSessionStore.setState({boyX:123, boyFacing:'left'}), run BootScene.create with the existing fake scene, assert boy.x === 123, facing left and idle played. Add it('reports x and facing on arrival'): run startBoyWalk then advanceBoyWalk to arrival, assert useSessionStore boyX equals boy.x and notifySession called (spy on sessionAutosave). Add a burst test with fake timers: three arrivals within 5000ms, advance SAVE_DELAY_MS, expect one writeSession call.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts",
+          "expected": "New and existing bootScene tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG67CKQ07G5HHR30139V",
+      "kind": "unit",
+      "title": "Verify: restored story panel, tabs and settings",
+      "body": "Proves R3 with a mocked snapshot and jsdom render.\n\n## Acceptance criteria\n- Restored line, choices, tab, log order, collapsed, sound\n- Choice continues via chooseOption\n\n\n## Definition of done\n- sessionWiring tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test UI restore from a snapshot.",
+      "description": "Proves R3 with a mocked snapshot and jsdom render.",
+      "acceptance_criteria": [
+        "Restored line, choices, tab, log order, collapsed, sound",
+        "Choice continues via chooseOption"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "sessionWiring tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HCAG6798RAX8HAEG5NH053",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HCAG6798RAX8HAEG5NH053",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-655.md"
+      ],
+      "depends_on": [
+        "01M8HCAG6798RAX8HAEG5NH053"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-655.md",
+      "artifact_id": "UNIT-655",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sessionWiring.test.ts",
+          "symbol": "new: describe('restored UI')",
+          "lines": "at end",
+          "action": "Extend the file. Hydrate stores from a snapshot with speaker 'Boy', line 'Hi', two choices, tab 'log', log [a,b,c], collapsed true, sound false. Render StoryPanel and GameTabs. Assert text and choices, Log items in order a,b,c, uiStore.soundEnabled false. Mock chooseOption with vi.mock and assert it is called with 0 when the first choice is clicked. Add a case with missing fields asserting defaults.",
+          "command": "cd game/frontend && npx vitest run tests/sessionWiring.test.ts",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG675WY53KBY3KSB4FDW",
+      "kind": "unit",
+      "title": "Verify: debounced autosave replaces immediate write",
+      "body": "Proves R4 with storage and timers mocked; updates tests asserting immediate writes.\n\n## Acceptance criteria\n- Each trigger schedules one write after SAVE_DELAY_MS\n- setState writes nothing immediately\n- Old save upgraded\n\n\n## Definition of done\n- gameStorePersist and useGameSaveReload pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit-test triggers and debounce with fake timers.",
+      "description": "Proves R4 with storage and timers mocked; updates tests asserting immediate writes.",
+      "acceptance_criteria": [
+        "Each trigger schedules one write after SAVE_DELAY_MS",
+        "setState writes nothing immediately",
+        "Old save upgraded"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "gameStorePersist and useGameSaveReload pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HCAG67WE3ZT5WWWCV02751",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8HCAG67WE3ZT5WWWCV02751",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-656.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67WE3ZT5WWWCV02751"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-656.md",
+      "artifact_id": "UNIT-656",
+      "steps": [
+        {
+          "file": "game/frontend/tests/gameStorePersist.test.ts",
+          "symbol": "existing immediate-write tests",
+          "lines": "at symbol",
+          "action": "Update tests that expect localStorage to change right after setState: use vi.useFakeTimers, assert storage unchanged immediately, advance SAVE_DELAY_MS, then assert one write at SESSION_KEY. Add it('writes once for a burst'): five setState calls within 1000ms, advance 5000ms, expect one setItem. Add it('triggers schedule autosave'): spy notifySession, call chooseOption, performObjectAction, set tab, toggle collapsed, toggle sound; expect 5 calls. Add it('upgrades old save'): seed worldseed:game-state:v1 envelope {version:1,state}, hydrate, expect state restored.",
+          "command": "cd game/frontend && npx vitest run tests/gameStorePersist.test.ts tests/useGameSaveReload.test.tsx",
+          "expected": "All pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8HCAG67RA8R45FE95JDNWJ6",
+      "kind": "evidence",
+      "title": "Evidence: SG-2 restore on load unit test results",
+      "body": "Devion collects test results from V1 to V4 as evidence for the SG-2 acceptance criteria.\n\n## Acceptance criteria\n- V1, V2, V3 and V4 test runs pass\n\n\n## Definition of done\n- Evidence attached from Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the four Verify units.",
+      "description": "Devion collects test results from V1 to V4 as evidence for the SG-2 acceptance criteria.",
+      "acceptance_criteria": [
+        "V1, V2, V3 and V4 test runs pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence attached from Verify results"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8HCAG67Q3GN8H71EX2Z62EX",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8HCAG67Q3GN8H71EX2Z62EX",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-192.md"
+      ],
+      "depends_on": [
+        "01M8HCAG67Q3GN8H71EX2Z62EX",
+        "01M8HCAG67AGD7DKEQGD5XHF73",
+        "01M8HCAG67CKQ07G5HHR30139V",
+        "01M8HCAG675WY53KBY3KSB4FDW"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-192.md",
+      "artifact_id": "EVD-192"
+    }
+  ],
+  "created_at": "2026-11-28T15:28:02.438973+00:00",
+  "summary": "AI · 0 NEW · 14 UPDATE · 0 UNCHANGED · 13/14 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
