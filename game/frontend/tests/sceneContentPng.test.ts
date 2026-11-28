@@ -4,6 +4,9 @@ import { planPreload } from '@game/engine/planPreload';
 import { resolveCharacterAnimation, type CharacterAnimationName } from '@game/engine/characterAnimation';
 import { generateAssets } from '../src/lib/generateAssets';
 import { ART_SOURCES } from '../src/art/sources';
+import { BOY_SOURCES } from '../src/art/boy';
+import { PALETTE } from '../src/lib/palette';
+import { alphaAt, decodePng } from './helpers/decodePng';
 
 const ROOM_WIDTH = 480;
 const ROOM_HEIGHT = 270;
@@ -103,6 +106,38 @@ describe('scene content uses only PNGs', () => {
       expect(manifestEntry, `manifest entry for ${entry.id}`).toBeDefined();
       // Then the declared dimensions match
       expect(manifestEntry!.dimensions, entry.id).toEqual(entry.dimensions);
+    }
+  });
+});
+
+describe('boy sheet PNG background test', () => {
+  const BOY_SHEET_PNG = 'worlds/the-boys-room/characters/boy-sheet.png';
+  const FRAME_W = 32;
+  const FRAME_H = 48;
+
+  it('the encoded boy sheet PNG has alpha 0 at the four corners of each of its 13 frames', () => {
+    // Given the boy sources rendered by generateAssets with the shipped palette,
+    // when the boy-sheet PNG bytes are decoded back to RGBA,
+    // then the sheet is 416x48 and the four corner pixels of every 32x48 frame have alpha 0.
+    const { files } = generateAssets(BOY_SOURCES, PALETTE);
+    const file = files.find((f) => f.path === BOY_SHEET_PNG);
+    expect(file, `${BOY_SHEET_PNG} generated`).toBeDefined();
+
+    const image = decodePng(file!.bytes);
+    expect(image.width).toBe(FRAME_W * 13);
+    expect(image.height).toBe(FRAME_H);
+
+    for (let index = 0; index < 13; index++) {
+      const x0 = index * FRAME_W;
+      const corners: Array<[string, number, number]> = [
+        ['top-left', x0, 0],
+        ['top-right', x0 + FRAME_W - 1, 0],
+        ['bottom-left', x0, FRAME_H - 1],
+        ['bottom-right', x0 + FRAME_W - 1, FRAME_H - 1],
+      ];
+      for (const [label, x, y] of corners) {
+        expect(alphaAt(image, x, y), `frame ${index} ${label} corner (${x - x0},${y}) alpha`).toBe(0);
+      }
     }
   });
 });

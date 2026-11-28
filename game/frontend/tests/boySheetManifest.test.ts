@@ -70,6 +70,57 @@ describe('character:boy-sheet manifest', () => {
   });
 });
 
+describe('mod: boySheetManifest transparency', () => {
+  const FRAME_W = 32;
+  const FRAME_H = 48;
+
+  it('gives alpha 0 at all four corners of each of the 13 sheet frames', () => {
+    // Given the character:boy-sheet source rendered by generateAssets with the shipped palette,
+    // when the sheet is converted with gridToRgba and the four corner pixels of each 32x48 frame are read,
+    // then every corner (0,0), (31,0), (0,47) and (31,47) of all 13 frames has alpha 0.
+    const { entries } = generateAssets([BOY_SHEET_SOURCE], PALETTE);
+    const entry = entries.find((e) => e.id === 'character:boy-sheet');
+    expect(entry, 'character:boy-sheet entry').toBeDefined();
+    expect(entry?.frames?.frameCount).toBe(13);
+
+    const frames = BOY_SHEET_SOURCE.frames;
+    expect(frames.length).toBe(13);
+    // Lay the 13 frames side by side as one sheet grid, then convert it with gridToRgba.
+    const sheetGrid = Array.from({ length: FRAME_H }, (_, y) => frames.flatMap((frame) => frame[y]));
+    const sheet = gridToRgba(sheetGrid, PALETTE);
+    expect(sheet.width).toBe(FRAME_W * 13);
+    expect(sheet.height).toBe(FRAME_H);
+
+    frames.forEach((_, index) => {
+      const x0 = index * FRAME_W;
+      const corners: Array<[string, number, number]> = [
+        ['top-left', x0, 0],
+        ['top-right', x0 + FRAME_W - 1, 0],
+        ['bottom-left', x0, FRAME_H - 1],
+        ['bottom-right', x0 + FRAME_W - 1, FRAME_H - 1],
+      ];
+      for (const [label, x, y] of corners) {
+        const alpha = sheet.data[(y * sheet.width + x) * 4 + 3];
+        expect(alpha, `frame ${index} ${label} corner (${x - x0},${y}) alpha`).toBe(0);
+      }
+    });
+  });
+
+  it('keeps the entry path, 32x48 frames, 13 frames and the BOY_CLIPS animations', () => {
+    // Given the character:boy-sheet entry rendered by generateAssets,
+    // when its path, frame size, frame count and animations are read,
+    // then the path is worlds/the-boys-room/characters/boy-sheet.png, frames are 32x48, there are 13,
+    // and the animations equal BOY_CLIPS.
+    const entry = boySheetEntry();
+
+    expect(entry.path).toBe('worlds/the-boys-room/characters/boy-sheet.png');
+    expect(entry.frames?.frameWidth).toBe(FRAME_W);
+    expect(entry.frames?.frameHeight).toBe(FRAME_H);
+    expect(entry.frames?.frameCount).toBe(13);
+    expect(entry.animations).toEqual(BOY_CLIPS);
+  });
+});
+
 describe('character:boy-sheet animations', () => {
   const EXPECTED_KEYS = ['walk-left', 'walk-right', 'idle', 'interact'];
 
