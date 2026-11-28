@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { play } from '../src/runtime/sfx';
-import { useUiStore } from '../src/store/uiStore';
+import { buildSnapshot } from '../src/runtime/sessionSnapshot';
+import { createInitialState } from '@game/state/gameState';
+
+// The tune guard is the only path to the room tune; it is replaced by a spy so no Phaser sound is touched.
+vi.mock('../src/phaser/tuneGuard', () => ({ setTuneEnabled: vi.fn() }));
 
 // Fake Web Audio backend: records every buffer source started. Nothing is ever rendered to a device.
 const audioStarts: unknown[] = [];
@@ -23,29 +26,86 @@ class FakeAudioContext {
   }
 }
 
+beforeEach(() => {
+  audioStarts.length = 0;
+  localStorage.clear();
+  vi.stubGlobal('AudioContext', FakeAudioContext);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
 describe('sfx play respects soundEnabled', () => {
-  beforeEach(() => {
-    audioStarts.length = 0;
-    vi.stubGlobal('AudioContext', FakeAudioContext);
+  describe('mute gate', () => {
+    it('plays nothing while muted and one sound once unmuted: Given soundEnabled is false, when a click is played, then no audio source starts; when soundEnabled is true, then exactly one starts', async () => {
+      const { play } = await import('../src/runtime/sfx');
+      const { useUiStore } = await import('../src/store/uiStore');
+
+      // Given sound is muted in useUiStore
+      useUiStore.setState({ soundEnabled: false });
+
+      // When a click effect is played while muted
+      play('click');
+      // Then no audio source is started
+      expect(audioStarts).toHaveLength(0);
+
+      // When sound is turned back on and the same effect is played again
+      useUiStore.setState({ soundEnabled: true });
+      play('click');
+      // Then exactly one audio source is started
+      expect(audioStarts).toHaveLength(1);
+    });
+
+    it('drives the tune guard on toggle: Given sound is on, when it is toggled off then on, then setTuneEnabled is called with false then true', async () => {
+      const { useUiStore } = await import('../src/store/uiStore');
+      const { setTuneEnabled } = await import('../src/phaser/tuneGuard');
+      const tuneSpy = vi.mocked(setTuneEnabled);
+
+      // Given sound is on
+      useUiStore.setState({ soundEnabled: true });
+      tuneSpy.mockClear();
+
+      // When the player toggles sound off and then on
+      useUiStore.getState().toggleSound();
+      useUiStore.getState().toggleSound();
+
+      // Then the tune guard receives false, then true
+      expect(tuneSpy.mock.calls.map((c) => c[0])).toEqual([false, true]);
+    });
   });
 
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  describe('reload with sound off', () => {
+    it('hydrates muted and plays nothing: Given a saved v2 session with soundEnabled false, when the app reloads, then soundEnabled is false, no tune starts and play makes no audio call', async () => {
+      // Given a saved v2 session with sound off in the browser storage
+      const snapshot = buildSnapshot({
+        started: false,
+        boy: null,
+        storyLog: [],
+        story: { speaker: '', line: '', choices: [] },
+        openTab: 'inventory',
+        panelCollapsed: false,
+        soundEnabled: false,
+        state: createInitialState(),
+      });
+      localStorage.setItem('worldseed:session:v2', JSON.stringify(snapshot));
 
-  it('makes no audio call while soundEnabled is false and plays one call once it is true', () => {
-    // Given sound is muted in useUiStore
-    useUiStore.setState({ soundEnabled: false });
+      // When the store module is loaded again (a fresh page load)
+      vi.resetModules();
+      const { useUiStore } = await import('../src/store/uiStore');
+      const { play } = await import('../src/runtime/sfx');
+      const { setTuneEnabled } = await import('../src/phaser/tuneGuard');
 
-    // When a click effect is played while muted
-    play('click');
-    // Then no audio source is started
-    expect(audioStarts).toHaveLength(0);
+      // Then sound is hydrated as off and the tune guard is told to stay silent
+      expect(useUiStore.getState().soundEnabled).toBe(false);
+      expect(vi.mocked(setTuneEnabled)).toHaveBeenLastCalledWith(false);
 
-    // When sound is turned back on and the same effect is played again
-    useUiStore.setState({ soundEnabled: true });
-    play('click');
-    // Then exactly one audio source is started
-    expect(audioStarts).toHaveLength(1);
+      // When a click effect is played after reload
+      play('click');
+
+      // Then no audio source is started
+      expect(audioStarts).toHaveLength(0);
+    });
   });
 });
