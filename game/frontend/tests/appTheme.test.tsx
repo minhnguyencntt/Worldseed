@@ -20,7 +20,20 @@ const expectedVariables: Record<string, string | undefined> = {
 
 // Shared log: each surface probe records the --theme-text value its nearest styled ancestor
 // holds at layout time, i.e. before the browser paints the surface.
-const probeLog = vi.hoisted(() => ({ records: [] as string[] }));
+// The probe walks up from the surface to its nearest ancestor that sets --theme-text (App sets it on the
+// root .contents wrapper) and records that value; an empty string means no ancestor carried the variable.
+const { probeLog, nearestThemeText } = vi.hoisted(() => ({
+  probeLog: { records: [] as string[] },
+  nearestThemeText: (start: HTMLElement | null): string => {
+    let node: HTMLElement | null = start;
+    while (node) {
+      const value = node.style.getPropertyValue('--theme-text');
+      if (value !== '') return value;
+      node = node.parentElement;
+    }
+    return '';
+  },
+}));
 
 vi.mock('../src/components/IntroScreen', async () => {
   const { useLayoutEffect, useRef } = await import('react');
@@ -28,8 +41,7 @@ vi.mock('../src/components/IntroScreen', async () => {
     IntroScreen: ({ onBegin }: { onBegin: () => void }) => {
       const ref = useRef<HTMLSpanElement>(null);
       useLayoutEffect(() => {
-        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
-        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+        probeLog.records.push(nearestThemeText(ref.current));
       }, []);
       return (
         <div>
@@ -47,8 +59,7 @@ vi.mock('../src/components/HeaderOverlay', async () => {
     HeaderOverlay: () => {
       const ref = useRef<HTMLSpanElement>(null);
       useLayoutEffect(() => {
-        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
-        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+        probeLog.records.push(nearestThemeText(ref.current));
       }, []);
       return <span ref={ref} data-probe="header" />;
     },
@@ -61,8 +72,7 @@ vi.mock('../src/components/StoryPanel', async () => {
     StoryPanel: () => {
       const ref = useRef<HTMLSpanElement>(null);
       useLayoutEffect(() => {
-        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
-        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+        probeLog.records.push(nearestThemeText(ref.current));
       }, []);
       return <span ref={ref} data-probe="story" />;
     },
@@ -75,8 +85,7 @@ vi.mock('../src/components/ObjectOverlay', async () => {
     ObjectOverlay: () => {
       const ref = useRef<HTMLSpanElement>(null);
       useLayoutEffect(() => {
-        const ancestor = ref.current?.closest('[style]') as HTMLElement | null;
-        probeLog.records.push(ancestor?.style.getPropertyValue('--theme-text') ?? '');
+        probeLog.records.push(nearestThemeText(ref.current));
       }, []);
       return <span ref={ref} data-probe="object" />;
     },
