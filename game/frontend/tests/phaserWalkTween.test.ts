@@ -1,9 +1,14 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AssetManifest } from '@game/assets/manifest';
+import type { SceneObject } from '@game/entities/SceneObject';
 import type { InputLayer } from '../src/phaser/input';
 import { createCharacters, type Characters } from '../src/phaser/characters';
+import { startBoyWalk } from '../src/phaser/boyWalk';
+
+// startBoyWalk is a spy: the test checks the delegation from characters walkTo, not the walk itself.
+vi.mock('../src/phaser/boyWalk', () => ({ startBoyWalk: vi.fn() }));
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
 vi.mock('phaser', () => ({
@@ -12,7 +17,12 @@ vi.mock('phaser', () => ({
 
 type FakeSprite = Record<string, unknown> & { x: number };
 
-// A chainable fake sprite that keeps its x position, so walkTo reads the spawn x as the start point.
+// The characters walk entry point: it takes an object and an arrival callback, and delegates to startBoyWalk.
+interface CharacterWalk {
+  walkTo(target: SceneObject, onArrive: () => void): void;
+}
+
+// A chainable fake sprite that keeps its x position, so the test can check the boy's x is never written.
 function makeSprite(x: number): FakeSprite {
   const sprite: FakeSprite = { x };
   for (const method of ['setOrigin', 'setScale', 'setDepth', 'setInteractive', 'play', 'once', 'on', 'off', 'removeAllListeners']) {
@@ -71,7 +81,7 @@ const manifest = {
   ],
 } as unknown as AssetManifest;
 
-// The boy is spawned at x 40 so that walkTo starts from 40, as the acceptance criteria describe.
+// The boy is spawned at x 40, so the boy's x before the walk is 40.
 const boySpec: CharacterSpec = {
   id: 'boy',
   name: 'The Boy',
@@ -84,6 +94,17 @@ const boySpec: CharacterSpec = {
     interact: { asset: 'character:boy', animation: 'interact' },
   },
 };
+
+// A desk object as a SceneObject: the walk target the characters walk receives.
+const desk = {
+  spec: {
+    id: 'desk',
+    position: { x: 50, y: 0 },
+    interactionBounds: { x: 100, y: 0, width: 40, height: 20 },
+    actions: [{ id: 'inspect' }],
+  },
+  isFocused: false,
+} as unknown as SceneObject;
 
 const created: Characters[] = [];
 
@@ -102,64 +123,36 @@ function setup() {
   return { scene, sprites, characters };
 }
 
+beforeEach(() => {
+  vi.mocked(startBoyWalk).mockClear();
+});
+
 afterEach(() => {
   // Unsubscribe from the shared event bridge so no listener leaks into the next test.
   for (const characters of created.splice(0)) characters.dispose();
 });
 
-describe('walk tween duration', () => {
-  it('tweens the boy sprite to x 160 over 2000 ms for walkTo(160) from x 40', () => {
-    // Given the boy sprite spawned at x 40
-    const { scene, sprites, characters } = setup();
-    const boy = sprites[0]!;
-    expect(boy.x).toBe(40);
+describe('characters walkTo delegates to startBoyWalk', () => {
+  it('Given the boy at x 40, When walkTo is called with a target and onArrive, Then startBoyWalk is called once with the scene, the target and onArrive', () => {
+    // Given the characters for a scene whose boy sprite is at x 40
+    const { scene, characters } = setup();
     const onArrive = vi.fn();
-    // When walkTo(160, onArrive) is called
-    characters.walkTo(160, onArrive);
-    // Then tweens.add is called exactly once
-    expect(scene.tweens.add).toHaveBeenCalledTimes(1);
-    const config = scene.tweens.add.mock.calls[0]![0] as { targets: unknown; x: number; duration: number };
-    // And the tween targets the boy sprite itself
-    expect(config.targets).toBe(boy);
-    // And the tween moves x to 160
-    expect(config.x).toBe(160);
-    // And the tween duration is 2000 ms (abs(160 - 40) / 60 seconds)
-    expect(config.duration).toBe(2000);
-    // And the arrival callback has not run yet, because the tween has not completed
-    expect(onArrive).not.toHaveBeenCalled();
+    // When walkTo is called with the desk and an arrival callback
+    (characters as unknown as CharacterWalk).walkTo(desk, onArrive);
+    // Then startBoyWalk is called exactly once with the scene, the same target and the same arrival callback
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(startBoyWalk).toHaveBeenCalledWith(scene, desk, onArrive);
   });
 
-  it('tweens the boy sprite to x 10 over 500 ms for walkTo(10) from x 40', () => {
-    // Given the boy sprite spawned at x 40
-    const { scene, sprites, characters } = setup();
-    const boy = sprites[0]!;
-    // When walkTo(10) is called
-    characters.walkTo(10, vi.fn());
-    // Then tweens.add is called exactly once
-    expect(scene.tweens.add).toHaveBeenCalledTimes(1);
-    const config = scene.tweens.add.mock.calls[0]![0] as { targets: unknown; x: number; duration: number };
-    // And the tween targets the boy sprite and moves x to 10
-    expect(config.targets).toBe(boy);
-    expect(config.x).toBe(10);
-    // And the tween duration is 500 ms (abs(10 - 40) / 60 seconds)
-    expect(config.duration).toBe(500);
-  });
-});
-
-describe('zero distance walk', () => {
-  it('records a tween duration of 0 ms when walkTo(40) is called with the boy already at x 40', () => {
-    // Given the boy sprite spawned at x 40
+  it('Given the boy at x 40, When walkTo is called, Then the boy sprite keeps x 40 and no boy tween is added by characters', () => {
+    // Given the characters for a scene whose boy sprite is at x 40
     const { scene, sprites, characters } = setup();
     const boy = sprites[0]!;
     expect(boy.x).toBe(40);
-    // When walkTo(40) is called
-    characters.walkTo(40, vi.fn());
-    // Then the recorded tween duration is 0 ms
-    expect(scene.tweens.add).toHaveBeenCalledTimes(1);
-    const config = scene.tweens.add.mock.calls[0]![0] as { targets: unknown; x: number; duration: number };
-    expect(config.duration).toBe(0);
-    // And the tween still targets the boy sprite at x 40
-    expect(config.targets).toBe(boy);
-    expect(config.x).toBe(40);
+    // When walkTo is called with the desk and an arrival callback
+    (characters as unknown as CharacterWalk).walkTo(desk, vi.fn());
+    // Then the boy sprite x is still 40 and characters adds no tween on the boy
+    expect(boy.x).toBe(40);
+    expect(scene.tweens.add).not.toHaveBeenCalled();
   });
 });
