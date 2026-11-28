@@ -7,6 +7,7 @@ import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Gr
 import { ROOM_ART_SIZES } from './roomSizes';
 
 const OUTLINE = rampIndex('indigo', 0);
+const FURNITURE_OUTLINE = rampIndex('hoodie', 0);
 
 function deskGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.desk;
@@ -38,8 +39,8 @@ function deskGrid(): Grid {
   fillRect(g, leftLegX, legY, legW, legH, rampIndex('wood', 1));
   fillRect(g, rightLegX, legY, legW, legH, rampIndex('wood', 1));
 
-  outlineRect(g, 0, 0, w, h, OUTLINE);
-  // shadeLit after the transparent outline so left/top edges stay lighter.
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  // shadeLit after the outline so left/top edges stay lighter.
   shadeLit(g, topX, topY, topW, topH);
   shadeLit(g, drawerX, drawerY, drawerW, drawerH);
   shadeLit(g, leftLegX, legY, legW, legH);
@@ -129,8 +130,8 @@ function bookshelfGrid(): Grid {
       fillRect(g, x, topRow, 3, bh, bookColours[i % bookColours.length]);
     });
   }
-  outlineRect(g, 0, 0, w, h, OUTLINE);
-  // 1 px inset body, then each plank — left/top stay lighter after the transparent outline.
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  // 1 px inset body, then each plank — left/top stay lighter after the outline.
   shadeLit(g, 1, 1, w - 2, h - 2);
   for (const plankY of planks) {
     shadeLit(g, 1, plankY, w - 2, plankH);
@@ -154,8 +155,8 @@ function bedGrid(): Grid {
   const blanketW = w - 8;
   const blanketH = h - 20;
   fillRect(g, blanketX, blanketY, blanketW, blanketH, rampIndex('hoodie', 3));
-  outlineRect(g, 0, 0, w, h, OUTLINE);
-  // 1 px inset body, then pillow and blanket — left/top stay lighter after the transparent outline.
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  // 1 px inset body, then pillow and blanket — left/top stay lighter after the outline.
   shadeLit(g, 1, 1, w - 2, h - 2);
   shadeLit(g, pillowX, pillowY, pillowW, pillowH);
   shadeLit(g, blanketX, blanketY, blanketW, blanketH);
