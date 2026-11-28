@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createTypewriterTick, playChoiceSelect } from '../src/components/storySounds';
 import { StartOverDialog } from '../src/components/StartOverDialog';
+import { StoryPanel } from '../src/components/StoryPanel';
 import { chooseOption } from '../src/runtime/chooseOption';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -112,21 +113,25 @@ describe('typewriter tick throttle (mocked sfx module, injected clock)', () => {
     expect(typewriterCalls.length).toBeLessThanOrEqual(12);
   });
 
-  it('plays the typewriter sound again for a tick arriving 1000 ms after the burst', () => {
+  it('plays the typewriter sound again for a tick arriving 1000 ms after the burst', async () => {
+    // The sfx path is gated by the app gate, which reads performance.now, so that is the fake clock here.
+    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
     let fakeNow = 0;
-    const tick = createTypewriterTick(sfxPlay, () => fakeNow, true);
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+    const tick = createTick(play, undefined, true);
 
     for (let i = 0; i < 40; i += 1) {
       tick();
       fakeNow += 10;
     }
-    const callsAfterBurst = vi.mocked(sfxPlay).mock.calls.length;
+    const callsAfterBurst = play.mock.calls.length;
 
     fakeNow += 1000;
     tick();
+    clock.mockRestore();
 
-    expect(vi.mocked(sfxPlay).mock.calls.length).toBe(callsAfterBurst + 1);
-    expect(vi.mocked(sfxPlay).mock.calls[callsAfterBurst]).toEqual(['typewriter']);
+    expect(play.mock.calls.length).toBe(callsAfterBurst + 1);
+    expect(play.mock.calls[callsAfterBurst]).toEqual(['typewriter']);
   });
 });
 
@@ -144,11 +149,12 @@ describe('typewriter caps at 12 per second (fake clock, mocked sfx module)', () 
     vi.useRealTimers();
   });
 
-  it('typewriter caps at 12 per second: given 40 ticks 10 ms apart, then at most 12 and at least 1 typewriter sounds play', () => {
-    // Given the performance clock is the fake clock, advanced by the test
+  it('typewriter caps at 12 per second: given 40 ticks 10 ms apart, then at most 12 and at least 1 typewriter sounds play', async () => {
+    // Given the performance clock is the fake clock, advanced by the test, and a fresh app gate
+    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
     let fakeNow = 0;
     performanceNowSpy = vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
-    const tick = createTypewriterTick(sfxPlay, undefined, true);
+    const tick = createTick(play, undefined, true);
 
     // When 40 ticks arrive 10 ms apart
     for (let i = 0; i < 40; i += 1) {
@@ -157,7 +163,7 @@ describe('typewriter caps at 12 per second (fake clock, mocked sfx module)', () 
     }
 
     // Then the typewriter sound plays between 1 and 12 times
-    const typewriterCalls = vi.mocked(sfxPlay).mock.calls.filter(([id]) => id === 'typewriter');
+    const typewriterCalls = play.mock.calls.filter(([id]) => id === 'typewriter');
     expect(typewriterCalls.length).toBeGreaterThanOrEqual(1);
     expect(typewriterCalls.length).toBeLessThanOrEqual(12);
   });
@@ -400,5 +406,153 @@ describe('sound gate (fake clock, vi.fn play, mute-aware)', () => {
     playStartOver();
 
     expect(sfxPlay).not.toHaveBeenCalled();
+  });
+});
+
+// The app gate keeps its throttle state at module level, so these tests load a fresh sfx mock and
+// story sounds module each time, and drive performance.now (the gate's clock) with a fake clock.
+async function loadFreshTypewriter() {
+  vi.resetModules();
+  const sfx = await import('../src/runtime/sfx');
+  const components = await import('../src/components/storySounds');
+  return { play: vi.mocked(sfx.play), createTypewriterTick: components.createTypewriterTick };
+}
+
+describe('typewriter throttle and stop rules (sfx mocked, fake timers)', () => {
+  beforeEach(() => {
+    vi.mocked(sfxPlay).mockClear();
+    vi.useFakeTimers();
+    useUiStore.setState({ soundEnabled: true });
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setState((prev) => ({ ...prev, activeDialogue: 'n1' }));
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('plays at most 12 typewriter sounds when ticks arrive every 10 ms for 1 s of fake time', async () => {
+    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
+    let fakeNow = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+    const tick = createTick(play, undefined, true);
+
+    for (let i = 0; i < 100; i += 1) {
+      tick();
+      fakeNow += 10;
+    }
+
+    const typewriterCalls = play.mock.calls.filter(([id]) => id === 'typewriter');
+    expect(typewriterCalls.length).toBeGreaterThanOrEqual(1);
+    expect(typewriterCalls.length).toBeLessThanOrEqual(12);
+    expect(play.mock.calls.length).toBe(typewriterCalls.length);
+  });
+
+  it('plays a tick exactly 83 ms after the last played tick and drops a tick 82 ms after it', async () => {
+    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
+    let fakeNow = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+    const tick = createTick(play, undefined, true);
+
+    tick();
+    fakeNow += 82;
+    tick();
+    expect(play).toHaveBeenCalledTimes(1);
+
+    fakeNow += 1;
+    tick();
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(play.mock.calls.every(([id]) => id === 'typewriter')).toBe(true);
+  });
+
+  it('plays no typewriter sound through the sfx path for any tick while soundEnabled is false', async () => {
+    const { play, createTypewriterTick: createTick } = await loadFreshTypewriter();
+    let fakeNow = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+    const tick = createTick(play, undefined, false);
+
+    for (let i = 0; i < 100; i += 1) {
+      tick();
+      fakeNow += 10;
+    }
+
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('ticks while the story line is revealed and stops once the full line is shown', () => {
+    const text = 'What will you do?';
+    let fakeNow = 1_000_000;
+    vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+    render(createElement(StoryPanel));
+    const body = screen.getByRole('region', { name: 'Dialogue' }).querySelector('p');
+    expect(body).not.toBeNull();
+
+    // While the line is revealed, one 40 ms reveal step per character.
+    for (let i = 0; i < text.length; i += 1) {
+      act(() => {
+        vi.advanceTimersByTime(40);
+      });
+      fakeNow += 40;
+    }
+    expect(body!.textContent).toBe(text);
+    const callsWhenComplete = vi.mocked(sfxPlay).mock.calls.length;
+    expect(callsWhenComplete).toBeGreaterThanOrEqual(1);
+
+    // Once the full line shows, no further typewriter tick plays.
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    fakeNow += 2000;
+    expect(vi.mocked(sfxPlay).mock.calls.length).toBe(callsWhenComplete);
+    expect(vi.mocked(sfxPlay).mock.calls.every(([id]) => id === 'typewriter')).toBe(true);
+  });
+
+  it('plays no typewriter sound while the story panel reveals text with sound off', () => {
+    useUiStore.setState({ soundEnabled: false });
+    let fakeNow = 2_000_000;
+    vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+    render(createElement(StoryPanel));
+
+    for (let i = 0; i < 30; i += 1) {
+      act(() => {
+        vi.advanceTimersByTime(40);
+      });
+      fakeNow += 40;
+    }
+
+    expect(sfxPlay).not.toHaveBeenCalled();
+  });
+});
+
+describe('chooseOption sound tests (sfx mocked)', () => {
+  beforeEach(() => {
+    vi.mocked(sfxPlay).mockClear();
+    useUiStore.setState({ soundEnabled: true });
+    // Given the dialogue node 'n1' with two choices is the active node in the game store
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setState((prev) => ({ ...prev, activeDialogue: 'n1' }));
+  });
+
+  it('choice: given a valid choice index, when chooseOption runs, then play is called exactly once with the choice sound id', () => {
+    chooseOption(1);
+
+    expect(sfxPlay).toHaveBeenCalledTimes(1);
+    expect(sfxPlay).toHaveBeenCalledWith('choice');
+  });
+
+  it('choice: given an invalid choice index, when chooseOption runs, then play is never called', () => {
+    chooseOption(5);
+
+    expect(sfxPlay).toHaveBeenCalledTimes(0);
+  });
+
+  it('choice: given soundEnabled is false, when chooseOption runs with a valid index, then play is never called', () => {
+    useUiStore.setState({ soundEnabled: false });
+
+    chooseOption(0);
+
+    expect(sfxPlay).toHaveBeenCalledTimes(0);
   });
 });
