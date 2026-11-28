@@ -63,6 +63,12 @@ vi.stubGlobal(
   },
 );
 
+// Story history is shown in the Log tab of the story slot; the Inventory tab is the default.
+function openLogTab() {
+  fireEvent.click(screen.getByRole('tab', { name: 'Log' }));
+  return within(screen.getByRole('tabpanel'));
+}
+
 describe('App flow: action menu', () => {
   beforeEach(() => {
     saved = null;
@@ -95,11 +101,11 @@ describe('App flow: action menu', () => {
     );
   });
 
-  it('Given the playing view, then the App-fed story panel shows the Event log, six Inventory slots and the Dialogue region', () => {
+  it('Given the playing view, then the App-fed story panel shows the Log tab, six Inventory slots and the Dialogue region', () => {
     begin();
 
-    expect(screen.getByRole('region', { name: 'Event log' })).toBeInTheDocument();
-    const inventory = screen.getByRole('region', { name: 'Inventory' });
+    expect(screen.getByRole('tab', { name: 'Log' })).toBeInTheDocument();
+    const inventory = screen.getByRole('list', { name: 'Inventory' });
     expect(within(inventory).getAllByRole('listitem')).toHaveLength(6);
     expect(screen.getByRole('region', { name: 'Dialogue' })).toBeInTheDocument();
   });
@@ -125,7 +131,7 @@ describe('App flow: story actions and choices', () => {
     act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
     fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
 
-    expect(screen.getByRole('list', { name: 'Story history' })).toHaveTextContent(
+    expect(openLogTab().getByRole('list')).toHaveTextContent(
       'A hidden door swings open behind the books.',
     );
   });
@@ -141,8 +147,6 @@ describe('App flow: story actions and choices', () => {
     const dialogue = screen.getByRole('region', { name: 'Dialogue' });
     expect(within(dialogue).getByText('There is a bookshelf, a computer, a bed, a window and a door.')).toBeInTheDocument();
     expect(within(dialogue).getByRole('button', { name: 'Okay' })).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'Story history' })).toHaveTextContent(
-      'Look around the room',
-    );
+    expect(openLogTab().getByRole('list')).toHaveTextContent('Look around the room');
   });
 });

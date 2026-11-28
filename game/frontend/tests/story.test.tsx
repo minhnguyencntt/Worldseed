@@ -2,8 +2,10 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GameTabs } from '../src/components/GameTabs';
 import { IntroScreen } from '../src/components/IntroScreen';
 import { StoryPanel } from '../src/components/StoryPanel';
+import { INVENTORY_SLOT_COUNT, humaniseId } from '../src/lib/storyPanelData';
 import { useGameStore } from '../src/store/gameStore';
 
 // Seeds the shared game store (inventory ids) with the bundled opening node ('intro').
@@ -41,23 +43,26 @@ describe('intro copy and choices', () => {
     expect(useGameStore.getState().state?.activeDialogue).toBe('look-around');
   });
 
+  // The inventory slots are rendered by GameTabs (the Inventory tab of the story slot), not by StoryPanel.
   it('StoryPanel renders six empty inventory slots when the inventory is empty', () => {
     seed([]);
-    render(<StoryPanel />);
+    render(<GameTabs />);
 
-    const slots = within(screen.getByRole('region', { name: 'Inventory' })).getAllByRole('listitem');
-    expect(slots).toHaveLength(6);
+    const slots = within(screen.getByRole('list', { name: 'Inventory' })).getAllByRole('listitem');
+    expect(slots).toHaveLength(INVENTORY_SLOT_COUNT);
     for (const slot of slots) {
       expect(slot).toHaveAttribute('data-empty', 'true');
+      expect(slot.textContent).toBe('');
     }
   });
 
   it('StoryPanel lists the humanised item name in the first slot when the inventory holds "old-key"', () => {
     seed(['old-key']);
-    render(<StoryPanel />);
+    render(<GameTabs />);
 
-    const slots = within(screen.getByRole('region', { name: 'Inventory' })).getAllByRole('listitem');
-    expect(slots).toHaveLength(6);
+    const slots = within(screen.getByRole('list', { name: 'Inventory' })).getAllByRole('listitem');
+    expect(slots).toHaveLength(INVENTORY_SLOT_COUNT);
+    expect(slots[0].textContent).toBe(humaniseId('old-key'));
     expect(slots[0]).toHaveTextContent('Old Key');
     expect(slots[0]).not.toHaveTextContent('old-key');
   });

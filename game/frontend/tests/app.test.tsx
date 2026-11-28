@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { phaserToReact } from '../src/phaser/events';
@@ -26,6 +26,12 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
+
+// Story history is shown in the Log tab of the story slot; the Inventory tab is the default.
+function openLogTab() {
+  fireEvent.click(screen.getByRole('tab', { name: 'Log' }));
+  return within(screen.getByRole('tabpanel'));
+}
 
 describe('App intro gate', () => {
   afterEach(cleanup);
@@ -86,7 +92,7 @@ describe('App playing view', () => {
     act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
     fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
 
-    expect(screen.getByText('A hidden door swings open behind the books.')).toBeInTheDocument();
+    expect(openLogTab().getByText('A hidden door swings open behind the books.')).toBeInTheDocument();
   });
 
   it('Given the opening dialogue, when Look around the room is clicked, then dialogue closes and history keeps the choice', () => {
@@ -95,9 +101,7 @@ describe('App playing view', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Look around the room' }));
 
     expect(screen.queryByRole('button', { name: 'Look around the room' })).toBeNull();
-    expect(screen.getByRole('list', { name: 'Story history' })).toHaveTextContent(
-      'Look around the room',
-    );
+    expect(openLogTab().getByRole('list')).toHaveTextContent('Look around the room');
   });
 });
 
@@ -113,7 +117,7 @@ describe('App remount and saved state', () => {
     fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
   }
 
-  it('Given a played game is unmounted, when the App remounts and Begin is clicked, then history and the Inventory region are restored', () => {
+  it('Given a played game is unmounted, when the App remounts and Begin is clicked, then history and the Inventory list are restored', () => {
     const first = render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
     act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
@@ -122,10 +126,10 @@ describe('App remount and saved state', () => {
     first.unmount();
     begin();
 
-    expect(screen.getByRole('list', { name: 'Story history' })).toHaveTextContent(
+    expect(screen.getByRole('list', { name: 'Inventory' })).toBeInTheDocument();
+    expect(openLogTab().getByRole('list')).toHaveTextContent(
       'A hidden door swings open behind the books.',
     );
-    expect(screen.getByRole('region', { name: 'Inventory' })).toBeInTheDocument();
   });
 
   it('Given no saved state, when Begin is clicked, then the game starts fresh at the opening dialogue with no story history', () => {
