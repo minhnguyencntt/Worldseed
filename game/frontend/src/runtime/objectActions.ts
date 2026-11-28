@@ -1,3 +1,4 @@
+import { evaluateAll } from '@game/systems/conditions';
 import { runStep } from '@game/systems/runner';
 import type { GameEvent } from '@game/state/types';
 import { reactToPhaser } from '../phaser/events';
@@ -19,20 +20,20 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
 export function performObjectAction(objectId: string, actionId: string): void;
 export function performObjectAction(objectId: string, actionId: string): GameEvent[] {
   let events: GameEvent[] = [];
-  // The action ran only when runStep produced events or a new state; blocked or unknown actions return the same state with no events.
-  let ran = false;
   const before = useGameStore.getState().state;
+  // The action ran only when it exists and its conditions pass (the same checks runStep makes); blocked or unknown actions play no sound.
+  const act = scene.objects.find((o) => o.id === objectId)?.actions.find((a) => a.id === actionId);
+  const ran = before !== null && act !== undefined && evaluateAll(before, act.conditions);
   useGameStore.getState().setState((prev) => {
     const r = runStep({ scene }, prev, { type: 'action', objectId, actionId });
     events = r.events;
-    ran = r.events.length > 0 || r.state !== prev;
     return r.state;
   });
   const soundEnabled = useUiStore.getState().soundEnabled;
   if (ran && soundEnabled) playActionSound(actionId, play, soundEnabled);
   const after = useGameStore.getState().state;
   if (before !== null && after !== null) {
-    if (soundEnabled) {
+    if (ran && soundEnabled) {
       playDoorSounds(before, after, soundEnabled);
       playOutcomeSounds(before, after, actionId, ran, play, soundEnabled);
     }
