@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
 import * as walkModule from '../src/phaser/boyWalk';
 
-// Unit test for UNIT-500 (REQ-245): boyWalk.ts is the only module that defines the walk speed and arrival tolerance,
+// Unit test for UNIT-532 (REQ-258): boyWalk.ts is the only module that defines the walk speed and arrival tolerance,
 // and the removed controller exports are no longer keys of the module.
 describe('boyWalk.ts walk constants and removed exports', () => {
   it('WALK_SPEED_PX_PER_S is 60 px/s and ARRIVAL_PX is 4 px, exported only by boyWalk.ts', () => {
