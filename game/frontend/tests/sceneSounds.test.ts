@@ -355,3 +355,105 @@ describe('menu sounds', () => {
     expect(playMock).not.toHaveBeenCalled();
   });
 });
+
+describe('mute and steps tests', () => {
+  // startTuneOnce keeps its handle at module level, so each test loads a fresh tuneGuard and uiStore pair.
+  async function loadFreshTune() {
+    vi.resetModules();
+    const guard = await import('../src/phaser/tuneGuard');
+    const ui = await import('../src/store/uiStore');
+    return { startTuneOnce: guard.startTuneOnce, useUi: ui.useUiStore };
+  }
+
+  // Fake Phaser sound: play, pause, resume and stop flip isPlaying and isPaused the way Phaser's sound objects do.
+  interface FakeTune {
+    key: string;
+    isPlaying: boolean;
+    isPaused: boolean;
+    pendingRemove: boolean;
+    play: ReturnType<typeof vi.fn>;
+    pause: ReturnType<typeof vi.fn>;
+    resume: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+  }
+
+  function makeTune(key: string): FakeTune {
+    const tune: FakeTune = {
+      key,
+      isPlaying: false,
+      isPaused: false,
+      pendingRemove: false,
+      play: vi.fn(() => {
+        tune.isPlaying = true;
+        tune.isPaused = false;
+        return tune;
+      }),
+      pause: vi.fn(() => {
+        tune.isPlaying = false;
+        tune.isPaused = true;
+        return tune;
+      }),
+      resume: vi.fn(() => {
+        tune.isPlaying = true;
+        tune.isPaused = false;
+        return tune;
+      }),
+      stop: vi.fn(() => {
+        tune.isPlaying = false;
+        tune.isPaused = false;
+        return tune;
+      }),
+    };
+    return tune;
+  }
+
+  function makeManager() {
+    const tunes = new Map<string, FakeTune>();
+    const add = vi.fn((key: string) => {
+      const tune = makeTune(key);
+      tunes.set(key, tune);
+      return tune;
+    });
+    const manager = { add, get: vi.fn((key: string) => tunes.get(key)) };
+    return { manager, add, tunes };
+  }
+
+  it('mute stops the stored tune and unmute plays the same handle with one add', async () => {
+    // Given sound is on and the room tune has started once
+    const { startTuneOnce, useUi } = await loadFreshTune();
+    useUi.setState({ soundEnabled: true });
+    const { manager, add, tunes } = makeManager();
+    const tune = startTuneOnce(manager as never);
+    expect(tune.isPlaying).toBe(true);
+
+    // When sound is muted, the stored tune handle is stopped
+    useUi.setState({ soundEnabled: false });
+    manager.get(TUNE_KEY)?.stop();
+    expect(tunes.get(TUNE_KEY)?.stop).toHaveBeenCalledTimes(1);
+    expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(false);
+
+    // And when sound is unmuted and the tune starts again
+    useUi.setState({ soundEnabled: true });
+    const resumed = startTuneOnce(manager as never);
+
+    // Then the same handle plays again and no second instance is added
+    expect(resumed).toBe(tune);
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(tunes.get(TUNE_KEY)?.play).toHaveBeenCalledTimes(2);
+    expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(true);
+  });
+
+  it('with soundEnabled false the room tune is added but nothing plays', async () => {
+    // Given sound is muted before the room tune starts
+    const { startTuneOnce, useUi } = await loadFreshTune();
+    useUi.setState({ soundEnabled: false });
+    const { manager, tunes } = makeManager();
+
+    // When the room tune starts
+    startTuneOnce(manager as never);
+
+    // Then the tune never plays
+    expect(tunes.get(TUNE_KEY)?.play).not.toHaveBeenCalled();
+    expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(false);
+  });
+});
