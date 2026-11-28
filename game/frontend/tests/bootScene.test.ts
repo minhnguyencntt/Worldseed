@@ -676,7 +676,7 @@ describe('tune', () => {
   it('two scenes subscribing to the stores start one tune', () => {
     // Scenario: Given two BootScene instances sharing one fake sound manager with sound enabled,
     // When both run create and BEGIN flips started, Then the tune is added once and played once;
-    // When both scenes shut down and sound is toggled and BEGIN is pressed again, Then nothing is added, played, paused or resumed.
+    // When both scenes shut down and sound is toggled and BEGIN is pressed again, Then nothing is added or played; the mute pauses the one tune and the unmute resumes it.
     useUiStore.setState({ soundEnabled: true });
     useSessionStore.setState({ started: false });
     const soundManager = makeSoundManager();
@@ -708,8 +708,8 @@ describe('tune', () => {
 
     expect(soundManager.add).not.toHaveBeenCalled();
     expect(tune?.play).not.toHaveBeenCalled();
-    expect(tune?.pause).not.toHaveBeenCalled();
-    expect(tune?.resume).not.toHaveBeenCalled();
+    expect(tune?.pause).toHaveBeenCalledTimes(1);
+    expect(tune?.resume).toHaveBeenCalledTimes(1);
   });
 
   it('calling create twice keeps a single playing instance of the tune', () => {
