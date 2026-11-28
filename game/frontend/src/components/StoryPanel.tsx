@@ -12,7 +12,7 @@ import { notifySession } from '../runtime/sessionAutosave';
 import { play } from '../runtime/sfx';
 import { surfaceColors } from '../theme';
 import { Button } from './ui/button';
-import { createTypewriterTick, playChoiceSelect } from './storySounds';
+import { createTypewriterTick } from './storySounds';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
@@ -90,7 +90,6 @@ function StoryPanelHeader({
 
 export function StoryPanel() {
   const panelCollapsed = useSessionStore((s) => s.panelCollapsed);
-  const soundEnabled = useUiStore((s) => s.soundEnabled);
   const expanded = !panelCollapsed;
   const restoredStory = useSessionStore((s) => s.story);
   const placement = usePlacement();
@@ -159,10 +158,7 @@ export function StoryPanel() {
                       variant="frame"
                       className="w-full text-left p-sf-2"
                       style={theme.choice}
-                      onClick={() => {
-                        playChoiceSelect(play, soundEnabled);
-                        chooseOption(index);
-                      }}
+                      onClick={() => chooseOption(index)}
                     >
                       {choice}
                     </Button>
