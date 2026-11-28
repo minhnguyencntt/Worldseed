@@ -19,17 +19,28 @@ const WALL_CAP_ROWS = 8;
 const WALL_BASE_BAND = 6;
 
 function wallGrid(): Grid {
-  const { width, height } = ROOM_ART_SIZES.wall;
-  // Base mid tone, then lighter stripes and a darker skirting band (3+ plum shades).
-  const grid = createGrid(width, height, rampIndex('plum', 2));
-  for (let x = 0; x < width; x++) {
+  const { width: w, height } = ROOM_ART_SIZES.wall;
+  // Base mid tone, then lighter toward the window (left) and darker on the right.
+  const base = 2;
+  const grid = createGrid(w, height, rampIndex('plum', base));
+  const wallBottom = height;
+  for (let y = 0; y < wallBottom; y++) {
+    for (let x = 0; x < w; x++) {
+      let step: number;
+      if (x < Math.floor(w / 3)) step = +1;
+      else if (x >= Math.floor((2 * w) / 3)) step = -1;
+      else step = (x + y) % 2 === 0 ? +1 : -1;
+      grid[y][x] = rampIndex('plum', base + step);
+    }
+  }
+  for (let x = 0; x < w; x++) {
     if (Math.floor(x / WALL_STRIPE_WIDTH) % 2 === 0) {
       fillRect(grid, x, 0, 1, height, rampIndex('plum', 3));
     }
   }
-  fillRect(grid, 0, height - WALL_BASE_BAND, width, WALL_BASE_BAND, rampIndex('plum', 1));
-  dither(grid, 0, 0, width, WALL_CAP_ROWS, rampIndex('indigo', 1), rampIndex('plum', 2));
-  shadeLit(grid, 0, 0, width, height);
+  fillRect(grid, 0, height - WALL_BASE_BAND, w, WALL_BASE_BAND, rampIndex('plum', 1));
+  dither(grid, 0, 0, w, WALL_CAP_ROWS, rampIndex('indigo', 1), rampIndex('plum', 2));
+  shadeLit(grid, 0, 0, w, height);
   return grid;
 }
 
