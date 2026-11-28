@@ -214,3 +214,35 @@ describe('startTuneOnce survives a failing manager lookup', () => {
     expect(manager.add).toHaveBeenCalledWith(fresh.TUNE_KEY, { loop: true, volume: fresh.TUNE_VOLUME });
   });
 });
+
+describe('startTuneOnce across two scenes sharing one sound manager', () => {
+  beforeEach(() => {
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  it('second scene start adds no new tune-bedroom', () => {
+    // Given two fake scenes that share one fake sound manager with add, play and getAll counters
+    const sounds: RecordingSound[] = [];
+    const manager = {
+      add: vi.fn((key: string, _config?: unknown) => {
+        const sound = makeRecordingSound(key);
+        sounds.push(sound);
+        return sound;
+      }),
+      getAll: vi.fn((key: string) => sounds.filter((s) => s.key === key)),
+    };
+    const sceneA = { sound: manager };
+    const sceneB = { sound: manager };
+
+    // When startTuneOnce runs on the first scene and then on the second scene
+    startTuneOnce(sceneA.sound as never);
+    startTuneOnce(sceneB.sound as never);
+
+    // Then add was called once for TUNE_KEY and that one sound is played once
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(manager.add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+    expect(sounds.filter((s) => s.key === TUNE_KEY)).toHaveLength(1);
+    expect(sounds[0].play).toHaveBeenCalledTimes(1);
+    expect(sounds[0].isPlaying).toBe(true);
+  });
+});

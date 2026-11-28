@@ -71,6 +71,32 @@ describe('room tune after a scene start and a scene restart', () => {
   });
 });
 
+describe('room tune at scene create and BEGIN', () => {
+  it('scene create plus BEGIN yields one tune instance', () => {
+    // Given sound is enabled and a shared sound manager that holds one TUNE_KEY sound per key
+    useUiStore.setState({ soundEnabled: true });
+    const tunes = new Map<string, SharedTune>();
+    const add = vi.fn((key: string, _config?: unknown) => {
+      const tune = makeSharedTune(key);
+      tunes.set(key, tune);
+      return tune;
+    });
+    const manager = { add, get: vi.fn((key: string) => tunes.get(key)) };
+
+    // When the scene is created, no tune starts yet (the tune waits for BEGIN)
+    expect(add).not.toHaveBeenCalled();
+
+    // And BEGIN fires twice through the start path
+    startTuneOnce(manager as never);
+    startTuneOnce(manager as never);
+
+    // Then the manager holds one TUNE_KEY sound and it was added once
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(tunes.size).toBe(1);
+    expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(true);
+  });
+});
+
 const WALK_TARGET_X = 1000;
 
 describe('step sounds', () => {

@@ -18,6 +18,7 @@ import { writeSession, type SessionSnapshot } from '../src/runtime/sessionSnapsh
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TUNE_VOLUME } from '../src/phaser/tuneGuard';
 
 // startBoyWalk is a spy; the rest of boyWalk stays real because BootScene imports its helpers from that module.
 vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
@@ -642,6 +643,29 @@ describe('tune', () => {
     const tune = soundManager.tunes.get(TUNE_KEY);
     expect(tune?.play).toHaveBeenCalledTimes(1);
     expect(tune?.play).toHaveBeenCalledWith(expect.objectContaining({ loop: true }));
+  });
+
+  it('BEGIN starts one looping tune and page load none', () => {
+    // Scenario: Given the session has not started, When BootScene creates (page load), Then no tune is added;
+    // When BEGIN flips started, Then exactly one tune is added with loop true and TUNE_VOLUME,
+    // and the BEGIN handler is subscribed once during create.
+    useSessionStore.setState({ started: false });
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+    const subscribe = vi.spyOn(useSessionStore, 'subscribe');
+
+    boot.create();
+    const sessionSubscriptions = subscribe.mock.calls.length;
+    subscribe.mockRestore();
+
+    expect(soundManager.add).not.toHaveBeenCalled();
+
+    useSessionStore.setState({ started: true });
+
+    expect(soundManager.add).toHaveBeenCalledTimes(1);
+    expect(soundManager.add).toHaveBeenCalledWith(TUNE_KEY, { loop: true, volume: TUNE_VOLUME });
+    expect(soundManager.tunes.get(TUNE_KEY)?.play).toHaveBeenCalledTimes(1);
+    expect(sessionSubscriptions).toBe(1);
   });
 
   it('calling create twice keeps a single playing instance of the tune', () => {

@@ -172,4 +172,19 @@ describe('createPreloader audio entries', () => {
     expect(sound.add).not.toHaveBeenCalled();
     expect(sound.play).not.toHaveBeenCalled();
   });
+
+  it('preload starts no sound', () => {
+    // Given the committed manifest, a fake scene and a fake scene.sound with add, play and playAudioSprite spies
+    const scene = makeSceneWithAudio();
+    const sound = { add: vi.fn(), play: vi.fn(), playAudioSprite: vi.fn(), get: vi.fn() };
+    (scene as unknown as { sound: unknown }).sound = sound;
+
+    // When createPreloader runs with the fake loader
+    createPreloader(scene as never, emptyScene, committedManifest);
+
+    // Then add, play and playAudioSprite are never called, so no sound starts during preload
+    expect(sound.add).not.toHaveBeenCalled();
+    expect(sound.play).not.toHaveBeenCalled();
+    expect(sound.playAudioSprite).not.toHaveBeenCalled();
+  });
 });
