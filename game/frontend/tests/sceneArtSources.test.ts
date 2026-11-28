@@ -3,6 +3,7 @@ import type { AssetEntry } from '@game/assets/manifest';
 import { ART_SOURCES } from '../src/art/sources';
 import { BACKGROUND_SOURCES } from '../src/art/roomBackground';
 import { ROOM_ART_SIZES } from '../src/art/roomSizes';
+import { LIGHT_EFFECT_SOURCES } from '../src/art/lightEffects';
 import { generateAssets } from '../src/lib/generateAssets';
 import { gridToRgba } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
@@ -11,6 +12,41 @@ import committedManifest from '../../public/assets/worlds/the-boys-room/manifest
 
 const generated = generateAssets(ART_SOURCES);
 const committed = committedManifest.assets as AssetEntry[];
+
+const EFFECT_PREFIX = 'worlds/the-boys-room/effects/';
+const EFFECT_FILES = ['glow', 'shaft', 'door-light', 'ambient-tint', 'vignette'];
+
+describe('light effect sources in ART_SOURCES', () => {
+  // Given ART_SOURCES, When filtered by the effect path prefix, Then exactly the five expected files are listed.
+  it('lists exactly five sources under worlds/the-boys-room/effects/ with the expected file names', () => {
+    // effect:dust is a pre-existing sceneExtras source under the same prefix; it is not a light effect.
+    const effectSources = ART_SOURCES.filter(
+      (s) => s.path.startsWith(EFFECT_PREFIX) && s.id !== 'effect:dust',
+    );
+
+    expect(effectSources).toHaveLength(5);
+    expect(effectSources.map((s) => s.path).sort()).toEqual(
+      EFFECT_FILES.map((f) => `${EFFECT_PREFIX}${f}.png`).sort(),
+    );
+  });
+
+  // Given LIGHT_EFFECT_SOURCES, When its entries are read, Then all five are the ones spread into ART_SOURCES.
+  it('spreads every LIGHT_EFFECT_SOURCES entry into ART_SOURCES', () => {
+    expect(LIGHT_EFFECT_SOURCES).toHaveLength(5);
+    for (const source of LIGHT_EFFECT_SOURCES) {
+      expect(ART_SOURCES, source.id).toContain(source);
+    }
+  });
+
+  // Given each effect source, When it is checked, Then it is an alpha texture with palette colour and no frames.
+  it('gives each effect source an alpha texture whose colour is in PALETTE', () => {
+    for (const source of LIGHT_EFFECT_SOURCES) {
+      expect(source.frames, source.id).toBeUndefined();
+      expect(source.alphaTexture, source.id).toBeDefined();
+      expect(PALETTE, source.id).toContain(source.alphaTexture!.color);
+    }
+  });
+});
 
 describe('scene art sources', () => {
   // Given the art sources, When generateAssets runs, Then every expected asset id is present.
@@ -100,6 +136,8 @@ describe('scene art sources', () => {
     it('converts every frame of every source without an out-of-range palette index', () => {
       const allowed = new Set(PALETTE.map((hex) => hex.toLowerCase()));
       for (const source of ART_SOURCES) {
+        // Alpha-texture sources carry no palette-index frames; their colour is checked in the light effect block.
+        if (!source.frames) continue;
         for (const frame of source.frames) {
           expect(() => gridToRgba(frame, PALETTE), source.id).not.toThrow();
           const img = gridToRgba(frame, PALETTE);
@@ -119,10 +157,11 @@ describe('scene art sources', () => {
   describe('transparent corners', () => {
     it('every non-background sprite has transparent corners', () => {
       const backgroundIds = new Set(BACKGROUND_SOURCES.map((s) => s.id));
-      const sprites = ART_SOURCES.filter((s) => !backgroundIds.has(s.id));
+      // Alpha-texture sources (light effects) have no frames and are excluded from the sprite corner rule.
+      const sprites = ART_SOURCES.filter((s) => !backgroundIds.has(s.id) && s.frames !== undefined);
       expect(sprites.length).toBeGreaterThan(0);
       for (const source of sprites) {
-        source.frames.forEach((frame, index) => {
+        source.frames!.forEach((frame, index) => {
           const img = gridToRgba(frame, PALETTE);
           const { width: w, height: h } = img;
           const corners: [string, number, number][] = [

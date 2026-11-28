@@ -3,6 +3,7 @@ import { inflateSync } from 'node:zlib';
 import { assetSchema, type AssetEntry } from '@game/assets/manifest';
 import { ART_SOURCES, type ArtSource } from '../src/art/sources';
 import { BOY_SHEET_SOURCE } from '../src/art/boy';
+import { EFFECT_SIZES } from '../src/art/lightEffects';
 import { generateAssets, mergeManifest } from '../src/lib/generateAssets';
 import { alphaGridToRgba, gridToRgba } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
@@ -183,6 +184,59 @@ describe('boy sheet PNG size', () => {
 
     expect(size.width, 'boy sheet PNG width').toBe(13 * frameWidth);
     expect(size.height, 'boy sheet PNG height').toBe(frameHeight);
+  });
+});
+
+describe('light effect entries', () => {
+  const EFFECT_PREFIX = 'worlds/the-boys-room/effects/';
+  const EFFECT_FILES = ['glow', 'shaft', 'door-light', 'ambient-tint', 'vignette'];
+  // effect:dust is a pre-existing sceneExtras source that also lives under the effects prefix; it is not a light effect.
+  const isLightEffect = (e: AssetEntry) => e.path.startsWith(EFFECT_PREFIX) && e.id !== 'effect:dust';
+  const KIND_BY_FILE: Record<string, keyof typeof EFFECT_SIZES> = {
+    glow: 'glow',
+    shaft: 'shaft',
+    'door-light': 'doorLight',
+    'ambient-tint': 'ambientTint',
+    vignette: 'vignette',
+  };
+
+  // Given the shipped art sources and palette, When generateAssets runs, Then exactly the five
+  // effect textures appear as image entries under worlds/the-boys-room/effects/.
+  it('emits one image entry per effect file under worlds/the-boys-room/effects/', () => {
+    const result = generateAssets(ART_SOURCES, PALETTE);
+    const effectEntries = result.entries.filter(isLightEffect);
+
+    expect(effectEntries.map((e) => e.path).sort()).toEqual(
+      EFFECT_FILES.map((f) => `${EFFECT_PREFIX}${f}.png`).sort(),
+    );
+    for (const entry of effectEntries) {
+      expect(entry.type, entry.id).toBe('image');
+    }
+  });
+
+  // Given each effect entry, When its dimensions are read, Then they equal EFFECT_SIZES for its kind
+  // and the encoded PNG header has the same size.
+  it('gives each effect entry the dimensions of its EFFECT_SIZES kind', () => {
+    const result = generateAssets(ART_SOURCES, PALETTE);
+
+    for (const file of EFFECT_FILES) {
+      const entry = result.entries.find((e) => e.path === `${EFFECT_PREFIX}${file}.png`);
+      expect(entry, `missing entry for ${file}`).toBeDefined();
+      const expected = EFFECT_SIZES[KIND_BY_FILE[file]];
+      expect(entry!.dimensions, entry!.id).toEqual({ width: expected.width, height: expected.height });
+
+      const pngFile = result.files.find((f) => f.path === entry!.path);
+      expect(pngFile, `missing png for ${file}`).toBeDefined();
+      expect(readPngSize(pngFile!.bytes), entry!.id).toEqual({ width: expected.width, height: expected.height });
+    }
+  });
+
+  // Given the effect sources, When their ids are read, Then each uses the scene:effect-<name> manifest id.
+  it('gives each effect entry a scene:effect-<name> manifest id', () => {
+    const result = generateAssets(ART_SOURCES, PALETTE);
+    const ids = result.entries.filter(isLightEffect).map((e) => e.id);
+
+    expect(ids.sort()).toEqual(EFFECT_FILES.map((f) => `scene:effect-${f}`).sort());
   });
 });
 
