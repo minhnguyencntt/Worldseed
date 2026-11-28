@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
+import { serializeState } from '@game/state/persistence';
 import App from '../src/App';
 import { useUiStore } from '../src/store/uiStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { SESSION_KEY, buildSnapshot, readSession } from '../src/runtime/sessionSnapshot';
+import { STORAGE_KEY } from '../src/runtime/storage';
 import { SAVE_DELAY_MS, type Autosaver } from '../src/runtime/sessionAutosave';
 import { scene, world } from '../src/runtime/content';
 import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
@@ -124,5 +126,52 @@ describe('App restore', () => {
     } finally {
       disposeTestAutosaver(autosaver);
     }
+  });
+});
+
+describe('App Start over', () => {
+  let fake: ReturnType<typeof createFakeLocalStorage>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    fake = createFakeLocalStorage();
+    vi.stubGlobal('localStorage', fake);
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useSessionStore.getState().reset();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('Start over: Given a saved run past BEGIN, when Cancel is clicked then the room stays with storage intact, and when Start over is confirmed then BEGIN shows and both keys are gone', () => {
+    // Given a saved run under both storage keys, past BEGIN
+    fake.setItem(SESSION_KEY, validSnapshotJson(true));
+    fake.setItem(STORAGE_KEY, serializeState(createInitialState(world, scene)));
+    render(<App />);
+    expect(screen.queryByRole('button', { name: /begin/i })).toBeNull();
+
+    // When the player opens the header Start over and clicks Cancel
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    const cancelDialog = screen.getByRole('dialog');
+    fireEvent.click(within(cancelDialog).getByRole('button', { name: 'Cancel' }));
+
+    // Then the room stays, no BEGIN is shown, and both keys are still stored
+    expect(screen.queryByRole('button', { name: /begin/i })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeInTheDocument();
+    expect(fake.getItem(SESSION_KEY)).not.toBeNull();
+    expect(fake.getItem(STORAGE_KEY)).not.toBeNull();
+
+    // When the player opens Start over again and confirms it
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    const confirmDialog = screen.getByRole('dialog');
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Start over' }));
+
+    // Then the BEGIN button shows and both storage keys are gone
+    expect(screen.getByRole('button', { name: /begin/i })).toBeInTheDocument();
+    expect(fake.getItem(SESSION_KEY)).toBeNull();
+    expect(fake.getItem(STORAGE_KEY)).toBeNull();
   });
 });
