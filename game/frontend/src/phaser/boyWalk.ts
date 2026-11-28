@@ -87,11 +87,11 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   const movingOutsideArrival = Math.abs(record.targetX - oldX) > ARRIVAL_PX;
   boy.x = stepBoyWalkX(oldX, record.targetX, dtSeconds);
   if (movingOutsideArrival) record.walked += Math.abs(boy.x - oldX);
-  // No step is requested once the boy has arrived, and none while sound is muted; the position above moves either way.
+  // No step is requested once the boy has arrived; while sound is muted the step is tracked but not played. The position above moves either way.
   const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
   while (record.walked >= STEP_DISTANCE_PX) {
     record.walked -= STEP_DISTANCE_PX;
-    if (!arrived && useUiStore.getState().soundEnabled) requestStep(scene.session);
+    if (!arrived) requestStep(scene.session);
   }
   if (pendingWalks.get(scene) !== record || !arrived) return;
   completeWalk(scene, record);
@@ -101,7 +101,7 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
 function requestStep(session: BoyWalkSession): void {
   const next = session.lastStepId === 'step-a' ? 'step-b' : 'step-a';
   session.lastStepId = next;
-  play(next);
+  if (useUiStore.getState().soundEnabled) play(next);
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
