@@ -78,10 +78,16 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
       className="intro-root"
       style={{
         boxSizing: 'border-box',
-        background: `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), ${surfaceColors.intro.background}`,
+        width: '100vw',
+        height: '100vh',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: surfaceColors.intro.background,
         color: intro.color,
         position: 'relative',
-        width: '100%',
       }}
     >
       <Dialog open onOpenChange={(next) => { if (!next) onBegin(); }}>
@@ -112,7 +118,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               <h1
                 style={{
                   fontFamily: fonts.display,
-                  fontSize: 'clamp(32px, 5vw, 56px)',
+                  fontSize: 'clamp(28px, 5vw, 56px)',
                   margin: 0,
                   color: intro.color,
                 }}
@@ -132,13 +138,14 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               </p>
             </header>
             <div
-              className="intro-panel sf-frame-parchment sf-dialog text-center w-full max-w-lg rounded-lg p-6"
+              className="intro-panel text-center w-full rounded-lg p-6"
               style={{
                 background: PANEL_BG,
                 backgroundColor: PANEL_BG,
+                border: `3px solid ${BEGIN_BORDER}`,
                 color: intro.color,
                 padding: 24,
-                maxWidth: '90vw',
+                maxWidth: 'min(640px, 90vw)',
               }}
             >
               <DialogTitle asChild>
@@ -151,6 +158,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                   className="intro-lines"
                   style={{
                     fontFamily: fonts.body,
+                    fontSize: 20,
                     lineHeight: 1.4,
                     color: intro.color,
                   }}
