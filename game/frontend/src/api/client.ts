@@ -114,11 +114,7 @@ export function listRoundContributions(token: string, id: string): Promise<Admin
   );
 }
 
-function readEnv(): Record<string, string | undefined> {
-  return (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env ?? {};
-}
-
-const BASE_URL: string = readEnv().VITE_API_BASE_URL ?? '';
+const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? '';
 
 /** Player request: prefixes the API base URL and always sends the session cookie. */
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
