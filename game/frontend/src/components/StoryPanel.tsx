@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
 import { useSessionStore } from '../store/sessionStore';
+import { useUiStore } from '../store/uiStore';
 import { buildInventorySlots, portraitPath } from '../lib/storyPanelData';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
+import { play } from '../runtime/sfx';
 import { surfaceColors } from '../theme';
 import { Button } from './ui/button';
+import { createTypewriterTick, playChoiceSelect } from './storySounds';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
@@ -44,6 +47,23 @@ function storyPanelThemeStyles() {
   } as const;
 }
 
+// Ticks once each time a new story text appears, rate-limited by the typewriter tick.
+function StoryTextTick({ text }: { text: string }) {
+  const soundEnabled = useUiStore((s) => s.soundEnabled);
+  const tick = useMemo(
+    () => createTypewriterTick(play, () => performance.now(), soundEnabled),
+    [soundEnabled],
+  );
+  const tickRef = useRef(tick);
+  useEffect(() => {
+    tickRef.current = tick;
+  }, [tick]);
+  useEffect(() => {
+    tickRef.current();
+  }, [text]);
+  return null;
+}
+
 function StoryPanelHeader({
   title,
   expanded,
@@ -70,6 +90,7 @@ function StoryPanelHeader({
 
 export function StoryPanel() {
   const panelCollapsed = useSessionStore((s) => s.panelCollapsed);
+  const soundEnabled = useUiStore((s) => s.soundEnabled);
   const expanded = !panelCollapsed;
   const restoredStory = useSessionStore((s) => s.story);
   const placement = usePlacement();
@@ -113,6 +134,7 @@ export function StoryPanel() {
       {expanded && (<div id='story-panel-body' className="flex flex-col gap-sf-3">
       {story && (
         <section className="dialogue sf-frame-parchment" aria-label="Dialogue">
+          <StoryTextTick text={story.text} />
           <div className="flex items-start gap-2">
             {portraitPath(story.speaker) && (
               <img
@@ -137,7 +159,10 @@ export function StoryPanel() {
                       variant="frame"
                       className="w-full text-left p-sf-2"
                       style={theme.choice}
-                      onClick={() => chooseOption(index)}
+                      onClick={() => {
+                        playChoiceSelect(play, soundEnabled);
+                        chooseOption(index);
+                      }}
                     >
                       {choice}
                     </Button>
