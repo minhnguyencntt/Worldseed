@@ -14,6 +14,7 @@ import { createInitialState } from '@game/state/gameState';
 import { scene, world } from '../src/runtime/content';
 import { createSoundGate, storySoundGate } from '../src/runtime/storySounds';
 import { playStartOver } from '../src/runtime/startOverSound';
+import { startOver } from '../src/runtime/startOver';
 
 // The runtime sfx module drives Web Audio, which is an external dependency: it is mocked here.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
@@ -300,7 +301,7 @@ describe('story sounds', () => {
   });
 
   it('plays the start-over sound exactly once when Start over is confirmed', () => {
-    const onConfirm = vi.fn();
+    const onConfirm = vi.fn(startOver);
     render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));

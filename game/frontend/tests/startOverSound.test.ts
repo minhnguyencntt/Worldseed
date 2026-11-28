@@ -86,8 +86,8 @@ describe('start over sound (StartOverDialog + startOver)', () => {
     });
   });
 
-  describe('mute is applied by sfx play', () => {
-    it('requests the sound when muted: Given soundEnabled is false, when the player clicks Start over, then play is called once and the mute check happens inside sfx play', () => {
+  describe('silent while muted', () => {
+    it('plays nothing when muted: Given soundEnabled is false, when the player clicks Start over, then play is never called and the saved session is still removed', () => {
       // Given sound is muted and the dialog is open, wired to the real startOver
       useUiStore.setState({ soundEnabled: false });
       render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: startOver }));
@@ -95,9 +95,8 @@ describe('start over sound (StartOverDialog + startOver)', () => {
       // When the player clicks the Start over confirm button
       fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
-      // Then the start-over sound is handed to sfx play once (sfx itself is mocked here, so the mute gate is not exercised), and the reset still happens
-      expect(playMock).toHaveBeenCalledTimes(1);
-      expect(playMock).toHaveBeenCalledWith(START_OVER_SOUND);
+      // Then no start-over sound is handed to sfx play (playStartOver checks mute before calling play), and the reset still happens
+      expect(playMock).not.toHaveBeenCalled();
       expect(globalThis.localStorage.getItem(SESSION_KEY)).toBeNull();
     });
   });
