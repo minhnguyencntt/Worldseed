@@ -36,9 +36,12 @@ describe('characters.ts no longer exports walkTo', () => {
     expect(exportedNames(CHARACTERS_FILE)).not.toContain('walkTo');
   });
 
-  it('Given characters.ts, When its source is read, Then no walkTo member or call remains', () => {
-    // Scenario: Given the character layer, When its text is read, Then no walkTo identifier remains at all.
-    expect(readFileSync(CHARACTERS_FILE, 'utf8')).not.toMatch(/\bwalkTo\b/);
+  it('Given characters.ts, When its source is read, Then walkTo delegates to startBoyWalk and no walk tween remains', () => {
+    // Scenario: Given the character layer, When its text is read, Then walkTo calls startBoyWalk and no tween is added for the walk.
+    // REQ-261 keeps the walkTo member and makes it delegate, so the identifier is allowed; the throwaway tween is not.
+    const text = readFileSync(CHARACTERS_FILE, 'utf8');
+    expect(text).toMatch(/const walkTo = \(target: SceneObject \| number, onArrive: \(\) => void\): void => \{[\s\S]*?startBoyWalk\(/);
+    expect(text).not.toMatch(/tweens\.add\(/);
   });
 });
 
