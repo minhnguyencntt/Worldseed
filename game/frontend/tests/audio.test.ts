@@ -1,3 +1,4 @@
+import type Phaser from 'phaser';
 import { createElement } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +12,8 @@ import { buildSnapshot, SESSION_KEY } from '../src/runtime/sessionSnapshot';
 import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
+import { setTuneEnabled, startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
+import { advanceBoyWalk, createBoyWalkSession, startBoyWalk, type BoyWalkScene } from '../src/phaser/boyWalk';
 
 // Unit test for UNIT-802 (REQ-392): story sounds (typewriter throttle, choice, start over) and global mute.
 // Real code runs: createTypewriterTick, chooseOption, StartOverDialog, the sfx play entry point, the session
@@ -103,6 +106,120 @@ afterEach(() => {
   autosaver?.dispose();
   autosaver = null;
   vi.unstubAllGlobals();
+});
+
+// Fake Phaser sound manager and tune: the external audio object. Each added tune records its play/pause/resume calls.
+interface FakeTune {
+  isPlaying: boolean;
+  isPaused: boolean;
+  play: ReturnType<typeof vi.fn>;
+  pause: ReturnType<typeof vi.fn>;
+  resume: ReturnType<typeof vi.fn>;
+}
+
+function makeFakeTune(): FakeTune {
+  const tune: FakeTune = {
+    isPlaying: false,
+    isPaused: false,
+    play: vi.fn(() => {
+      tune.isPlaying = true;
+      tune.isPaused = false;
+    }),
+    pause: vi.fn(() => {
+      tune.isPlaying = false;
+      tune.isPaused = true;
+    }),
+    resume: vi.fn(() => {
+      tune.isPlaying = true;
+      tune.isPaused = false;
+    }),
+  };
+  return tune;
+}
+
+function makeFakeSoundManager() {
+  const tunes: FakeTune[] = [];
+  const add = vi.fn(() => {
+    const tune = makeFakeTune();
+    tunes.push(tune);
+    return tune;
+  });
+  return { manager: { add } as unknown as Phaser.Sound.BaseSoundManager, add, tunes };
+}
+
+describe('one tune and step alternation', () => {
+  beforeEach(() => {
+    // Sound is on before each scenario; the tune guard keeps its mute flag at module level.
+    setTuneEnabled(true);
+  });
+
+  it('keeps one tune copy and plays it once when the tune is started three times', () => {
+    // Given a sound manager with no tune yet
+    const { manager, add, tunes } = makeFakeSoundManager();
+
+    // When the tune start is requested three times
+    const first = startTuneOnce(manager);
+    const second = startTuneOnce(manager);
+    const third = startTuneOnce(manager);
+
+    // Then exactly one tune is added and played, and every start returns that same tune
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+    expect(tunes).toHaveLength(1);
+    expect(tunes[0].play).toHaveBeenCalledTimes(1);
+    expect(second).toBe(first);
+    expect(third).toBe(first);
+  });
+
+  it('pauses the same tune on mute and resumes that same instance on unmute', () => {
+    // Given the tune has started once
+    const { manager, add, tunes } = makeFakeSoundManager();
+    const tune = startTuneOnce(manager);
+
+    // When sound is muted and then unmuted
+    setTuneEnabled(false);
+    expect(tunes[0].pause).toHaveBeenCalledTimes(1);
+    setTuneEnabled(true);
+
+    // Then the same instance is resumed, and no second copy is added or played
+    expect(tunes[0].resume).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(tunes[0].play).toHaveBeenCalledTimes(1);
+    expect(startTuneOnce(manager)).toBe(tune);
+  });
+
+  it('alternates sfx-step-a and sfx-step-b across five steps, then plays no more steps on arrival', () => {
+    // Given the boy is at x 0 with sound on, walking right to x 300 with a fresh walk session
+    const onArrive = vi.fn();
+    const walkTo = vi.fn();
+    const scene: BoyWalkScene = {
+      boy: { x: 0, facing: 'right', walkTo },
+      session: createBoyWalkSession(),
+      characters: null,
+    };
+    startBoyWalk(scene, 300, onArrive);
+    renderMock.mockClear();
+
+    // When the boy walks in small steps until five step sounds have played
+    let guard = 0;
+    while (playedIds().length < 5 && guard < 500) {
+      advanceBoyWalk(scene, 0.1);
+      guard += 1;
+    }
+
+    // Then the five steps alternate a, b, a, b, a and the boy has not arrived yet
+    expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a', 'step-b', 'step-a']);
+    expect(onArrive).not.toHaveBeenCalled();
+
+    // When the boy reaches the target
+    advanceBoyWalk(scene, 10);
+
+    // Then the walk arrives once and no further step sound plays
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(scene.boy.x).toBe(300);
+    advanceBoyWalk(scene, 0.1);
+    expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a', 'step-b', 'step-a']);
+  });
 });
 
 describe('story sounds and mute', () => {
