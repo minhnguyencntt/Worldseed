@@ -3,6 +3,7 @@
 
 import type { ArtSource, Grid } from './types';
 import { BOY_CLIPS } from '../../scripts/boyClips';
+import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 import { PALETTE } from '../lib/palette';
 import { boyBodyFront } from './boyBody';
 import { boyCapPixels } from './boyCap';
@@ -40,11 +41,19 @@ function indexOfHex(hex: string): number {
 
 // 32x32 crop of boyBodyFront with the front cap overlaid (same boy and cap as the sheet).
 export function boyPortraitGrid(): Grid {
-  const g = boyBodyFront().slice(0, 32).map((r) => [...r]);
+  const grid = boyBodyFront().slice(0, 32).map((r) => [...r]);
   for (const { x, y, color } of boyCapPixels('front')) {
-    if (y < 32) g[y][x] = indexOfHex(color);
+    if (x < 0 || x > 31 || y < 0 || y > 31) continue;
+    grid[y][x] = indexOfHex(color);
   }
-  return g;
+  for (const c of [
+    [0, 0],
+    [31, 0],
+    [0, 31],
+    [31, 31],
+  ])
+    grid[c[1]][c[0]] = TRANSPARENT_INDEX;
+  return grid;
 }
 
 export const BOY_PORTRAIT_SOURCE: ArtSource = {
