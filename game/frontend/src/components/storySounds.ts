@@ -8,10 +8,10 @@ const CHOICE_SELECT: SoundId = 'choice';
 const MIN_TICK_INTERVAL_MS = 1000 / 12;
 
 // Returns tick(): plays the typewriter sound only when sound is on and at least 1000/12 ms have passed
-// since the last tick that played. The clock is injected so tests can control time.
+// since the last tick that played. The clock is injected so tests can control time; it defaults to performance.now.
 export function createTypewriterTick(
   play: (id: SoundId) => void,
-  now: () => number,
+  now: () => number = () => performance.now(),
   soundEnabled: boolean,
 ): () => void {
   let lastPlayed = -Infinity;
