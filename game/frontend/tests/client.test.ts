@@ -52,3 +52,51 @@ describe('API client env values and defaults (UNIT-692, REQ-337 criterion 2)', (
     expect(url.startsWith('/api/v1/player/me/contributions')).toBe(true);
   });
 });
+
+describe('API client env (UNIT-694, REQ-338 criterion 2)', () => {
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fetchMock = vi.fn(async () => new Response(JSON.stringify([]), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('stubbed VITE_ values are used when the client is imported fresh: request URL uses the stubbed VITE_API_BASE_URL', async () => {
+    // Given every VITE_ key client.ts reads (VITE_API_BASE_URL) is stubbed via vi.stubEnv
+    vi.stubEnv('VITE_API_BASE_URL', 'https://stubbed-api.example.test');
+
+    // When the client module is imported fresh and a player request is sent
+    const client = await loadClient();
+    await client.listMine('round-1');
+
+    // Then the stubbed value is used as the base of the request URL
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      'https://stubbed-api.example.test/api/v1/player/me/contributions?round_id=round-1',
+    );
+  });
+
+  it('defaults defined in client.ts are used when VITE_ values are unset: request URL is the relative API path', async () => {
+    // Given the VITE_ values are unset (all stubs removed)
+    vi.unstubAllEnvs();
+
+    // When the client module is imported fresh and a player request is sent
+    const client = await loadClient();
+    await client.listMine('round-1');
+
+    // Then the default base from client.ts ('' ) is used, giving the relative API path
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(
+      '/api/v1/player/me/contributions?round_id=round-1',
+    );
+  });
+});
