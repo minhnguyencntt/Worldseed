@@ -1,6 +1,8 @@
+import { createInitialState } from '@game/state/gameState';
 import { deserializeState } from '@game/state/persistence';
 import type { GameState } from '@game/state/types';
 import { STORAGE_KEY } from './storage';
+import { scene, world } from './content';
 
 export const SESSION_KEY = 'worldseed:session:v2';
 export const SESSION_VERSION = 2;
@@ -61,9 +63,10 @@ function parseStory(value: unknown): SessionSnapshot['story'] {
 }
 
 /**
- * Parses a v2 snapshot from a JSON string or an already-parsed value. Returns null for
- * unreadable JSON, non-object values, a version other than 2, or an unreadable core state.
- * Missing or invalid optional fields fall back to defaults. Never throws.
+ * Parses a snapshot from a JSON string or an already-parsed value. Returns null only for
+ * unreadable JSON or non-object values. A missing or older version is accepted; a missing
+ * or unreadable core state falls back to createInitialState(). Missing or invalid optional
+ * fields fall back to defaults. Never throws.
  */
 export function parseSnapshot(raw: unknown): SessionSnapshot | null {
   let value: unknown = raw;
@@ -74,13 +77,13 @@ export function parseSnapshot(raw: unknown): SessionSnapshot | null {
       return null;
     }
   }
-  if (!isPlainObject(value) || value.version !== SESSION_VERSION) return null;
+  if (!isPlainObject(value)) return null;
 
   let state: GameState;
   try {
     state = deserializeState(JSON.stringify({ version: 1, state: value.state }));
   } catch {
-    return null;
+    state = createInitialState(world, scene);
   }
 
   return {
