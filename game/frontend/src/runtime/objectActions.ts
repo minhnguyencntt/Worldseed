@@ -19,13 +19,16 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
 export function performObjectAction(objectId: string, actionId: string): void;
 export function performObjectAction(objectId: string, actionId: string): GameEvent[] {
   let events: GameEvent[] = [];
-  playActionSound(actionId, play, useUiStore.getState().soundEnabled);
+  // The action ran only when runStep produced events or a new state; blocked or unknown actions return the same state with no events.
+  let ran = false;
   const before = useGameStore.getState().state;
   useGameStore.getState().setState((prev) => {
     const r = runStep({ scene }, prev, { type: 'action', objectId, actionId });
     events = r.events;
+    ran = r.events.length > 0 || r.state !== prev;
     return r.state;
   });
+  if (ran) playActionSound(actionId, play, useUiStore.getState().soundEnabled);
   const after = useGameStore.getState().state;
   if (before !== null && after !== null) playDoorSounds(before, after);
   playOutcomeSounds(events, play, useUiStore.getState().soundEnabled);
