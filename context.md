@@ -7,7 +7,7 @@
 ## Architecture
 - Two packages in one repo: `game/` (TypeScript: framework-free core in `game/src`, React + Phaser app in `game/frontend`) and `backend/` (Go, one binary `cmd/server`).
 - Backend is a modular monolith. Its state is files in a Git repository, committed through the git CLI. No database.
-- Frontend talks to the backend only over `/api/v1` JSON. Its session save (game state plus UI session) is in browser localStorage.
+- Frontend talks to the backend only over `/api/v1` JSON. Its game save is in browser localStorage.
 - Phaser draws the room, React draws the overlays, Zustand holds state; a typed event bus joins them.
 - Round lifecycle: a state machine. Only OPEN and CLOSED are driven in code. A scheduler goroutine opens and closes rounds by time.
 - Details: `.context/architecture.md`.
@@ -24,11 +24,11 @@
 | comp-git-storage | `backend/internal/gitrepo/`, `backend/internal/safepath/` | git commits and path segment checks |
 | comp-game-core | `game/src/` (except assets), `game/tests/`, `game/docs/GDD.md` | game rules, content schemas, scene engine plans, save format |
 | comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation (animation frames and clip timing), loading |
-| comp-frontend-ui | `game/frontend/src/{components,store,runtime,api}/`, `game/frontend/src/vite-env.d.ts`, `game/frontend/src/lib/{countdown,suggestButtonState}.ts`, `game/frontend/tests/` | React shell, stores, session autosave/restore, HTTP client, game tabs, admin console |
+| comp-frontend-ui | `game/frontend/src/{components,store,runtime,api}/`, `game/frontend/src/lib/{countdown,suggestButtonState}.ts`, `game/frontend/tests/` | React shell, stores, HTTP client, game tabs, admin console |
 | comp-frontend-theme | `game/frontend/src/theme/` | colour tokens, contrast-checked text pairs, font stacks for overlays |
 | comp-frontend-layout | `game/frontend/src/layout/`, `game/frontend/src/ui-layout/` | pure layout: story panel placement, docked slots, object label anchor |
 | comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, boy walk and animation, transitions, event bus |
-| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts`, `game/frontend/scripts/fitSprites.ts` | generates placeholder pixel art and manifest entries, including boy sheet clips, body grids and light-shape alpha grids and light-effect textures, hover frame, and fits external images to palette sprites (`art:fit`) |
+| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts` | generates placeholder pixel art and manifest entries, including boy sheet clips, body grids and light-shape alpha grids and light-effect textures |
 | comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/{assertNoTrackedNodeModules,untrackNodeModules}.ts`, `context.md` | repo hygiene checks as tests |
 | comp-devion-records | `.devion/` | devion workflow JSON records; no product code reads them |
 
@@ -67,7 +67,7 @@
 Entry points per feature: `.context/features.md`.
 
 ## Scan meta
-- Head: `ab6d2461a27c492dd1db80ad0b8f7feafd27a193`
+- Head: `5b0f7dff9d3746ecde432442f1d796c4618d86ea`
 - Mode: delta
 
 ## Unknowns
@@ -83,3 +83,6 @@ Entry points per feature: `.context/features.md`.
 - Tracked tool output at HEAD: `backend/server`, `backend/tmp/`, `game/frontend/tmp-vite.log`, `.vite/vitest/results.json`. No code reads them.
 - Duplicate audio: `game/frontend/public/assets/worlds/the-boys-room/audio/ambient-room.wav` is byte-identical to the `game/public/assets/` copy. It is not served; Vite `publicDir` is `game/public`.
 - Orphans: `game/frontend/ContributionSheet.tsx` (imported by nothing, outside `tsconfig` include); `game/public/assets/characters/boy-sheet.png` (not in the manifest, which uses `worlds/the-boys-room/characters/boy-sheet.png`).
+
+## Scan meta
+- Tip: `5b0f7dff9d3746ecde432442f1d796c4618d86ea`
