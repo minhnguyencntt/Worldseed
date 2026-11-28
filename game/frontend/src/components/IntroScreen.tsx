@@ -72,7 +72,6 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
     >
       <style>{`
 .intro-screen{height:100dvh !important}
-@media (min-width:1200px){.intro-lines{font-size:22px}}
 `}</style>
       <Dialog open onOpenChange={(next) => { if (!next) onBegin(); }}>
         <DialogPrimitive.Portal>
@@ -126,7 +125,6 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                 className="intro-lines"
                 style={{
                   fontFamily: fonts.body,
-                  fontSize: 20,
                   lineHeight: 1.4,
                   color: intro.color,
                 }}
