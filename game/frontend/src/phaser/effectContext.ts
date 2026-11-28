@@ -4,8 +4,6 @@ import type { EffectHandle, EffectRenderContext } from '@game/engine/renderConte
 
 export type ResolveKey = (id: string) => string;
 
-const parseColor = (hex: string): number => parseInt(hex.slice(1), 16);
-
 // Phaser-backed implementation of the engine's EffectRenderContext.
 export function createPhaserEffectContext(
   scene: Phaser.Scene,
@@ -38,46 +36,57 @@ export function createPhaserEffectContext(
           return { destroy: () => emitter.destroy() };
         }
         case 'ambientLight': {
-          const rect = scene.add
-            .rectangle(
-              0,
-              0,
-              scene.scale.width,
-              scene.scale.height,
-              parseColor(spec.color),
-              spec.alpha,
-            )
+          const img = scene.add
+            .image(0, 0, resolveKey('scene:effect-ambient-tint'))
             .setOrigin(0)
-            .setDepth(spec.depth);
-          return { destroy: () => rect.destroy() };
+            .setDisplaySize(scene.scale.width, scene.scale.height)
+            .setDepth(spec.depth)
+            .setAlpha(spec.alpha);
+          return { destroy: () => img.destroy() };
         }
-        case 'moonlightShaft':
+        case 'moonlightShaft': {
+          const { area } = spec;
+          const img = scene.add
+            .image(area.x, area.y, resolveKey('scene:effect-shaft'))
+            .setOrigin(0)
+            .setDisplaySize(area.width, area.height)
+            .setDepth(spec.depth)
+            .setAlpha(spec.alpha)
+            .setBlendMode('ADD');
+          return { destroy: () => img.destroy() };
+        }
         case 'doorLight': {
           const { area } = spec;
-          const shaft = scene.add
-            .rectangle(area.x, area.y, area.width, area.height, parseColor(spec.color), spec.alpha)
+          const img = scene.add
+            .image(area.x, area.y, resolveKey('scene:effect-door-light'))
             .setOrigin(0)
+            .setDisplaySize(area.width, area.height)
             .setDepth(spec.depth)
+            .setAlpha(spec.alpha)
             .setBlendMode('ADD');
-          return { destroy: () => shaft.destroy() };
+          return { destroy: () => img.destroy() };
         }
         case 'lampGlow': {
-          const glow = scene.add
-            .circle(spec.x, spec.y, spec.radius, parseColor(spec.color), spec.alpha)
+          const size = spec.radius * 2;
+          const img = scene.add
+            .image(spec.x, spec.y, resolveKey('scene:effect-glow'))
+            .setOrigin(0.5, 0.5)
+            .setDisplaySize(size, size)
             .setDepth(spec.depth)
+            .setAlpha(spec.alpha)
             .setBlendMode('ADD');
-          return { destroy: () => glow.destroy() };
+          return { destroy: () => img.destroy() };
         }
         case 'vignette': {
           const w = scene.scale.width;
           const h = scene.scale.height;
-          const bands = [24, 16, 8].map((lineWidth) =>
-            scene.add
-              .rectangle(w / 2, h / 2, w, h)
-              .setStrokeStyle(lineWidth, parseColor(spec.color), spec.alpha / 3)
-              .setDepth(spec.depth),
-          );
-          return { destroy: () => bands.forEach((band) => band.destroy()) };
+          const img = scene.add
+            .image(w / 2, h / 2, resolveKey('scene:effect-vignette'))
+            .setOrigin(0.5, 0.5)
+            .setDisplaySize(w, h)
+            .setDepth(spec.depth)
+            .setAlpha(spec.alpha);
+          return { destroy: () => img.destroy() };
         }
         case 'transition':
           // Transitions are played through playTransition, not rendered as persistent objects.
