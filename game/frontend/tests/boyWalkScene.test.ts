@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { BootScene } from '../src/phaser/BootScene';
+import type { WalkDriver } from '../src/phaser/input';
 
 // boyWalk.ts is the single walk module. Its start and cancel entry points are replaced with spies;
 // every other export keeps its real implementation so BootScene still loads unchanged.
@@ -30,11 +31,9 @@ vi.mock('../src/runtime/content', () => ({
   sceneSpec: {},
 }));
 
-// Scene helpers under test. They are loaded at runtime inside each test (specifier held in a variable, so the
-// bundler does not resolve it at file load); a missing module then fails only that test, not the whole file.
-// The scene is a plain fake; no Phaser runtime is started.
-const SCENE_MODULE = '../src/phaser/boyWalkScene';
-describe('boyWalkScene helpers delegate to boyWalk.ts', () => {
+// The walk and select paths are driven through a real BootScene. Its boy walk entry points are the
+// boyWalk.ts spies above, so the test checks delegation only; no Phaser runtime is started.
+describe('BootScene walk and select delegate to boyWalk.ts', () => {
   beforeEach(async () => {
     const walk = await import('../src/phaser/boyWalk');
     vi.mocked(walk.startBoyWalk).mockClear();
@@ -42,27 +41,28 @@ describe('boyWalkScene helpers delegate to boyWalk.ts', () => {
   });
 
   it('boyWalkTo delegates to startBoyWalk once with the scene, target 120 and an arrival callback', async () => {
-    // Given a fake scene and the boy walk module mocked with spies
+    // Given a BootScene and the boy walk module mocked with spies
     const walk = await import('../src/phaser/boyWalk');
-    const scene = { boy: { x: 0, facing: 'right' }, session: { seq: 0 } };
-    const { boyWalkTo } = await import(/* @vite-ignore */ SCENE_MODULE);
-    // When boyWalkTo is called with target 120
-    boyWalkTo(scene as never, 120);
+    const boot = new BootScene();
+    // When walkTo is called with target 120
+    boot.walkTo(120);
     // Then startBoyWalk is called exactly once with the scene, target 120 and a callback
     expect(walk.startBoyWalk).toHaveBeenCalledTimes(1);
-    expect(walk.startBoyWalk).toHaveBeenCalledWith(scene, 120, expect.any(Function));
+    expect(walk.startBoyWalk).toHaveBeenCalledWith(boot, 120, expect.any(Function));
   });
 
   it('boyWalkSelect delegates to cancelBoyWalk once with the scene', async () => {
-    // Given a fake scene and the boy walk module mocked with spies
+    // Given a BootScene and the boy walk module mocked with spies
     const walk = await import('../src/phaser/boyWalk');
-    const scene = { boy: { x: 0, facing: 'right' }, session: { seq: 0 } };
-    const { boyWalkSelect } = await import(/* @vite-ignore */ SCENE_MODULE);
-    // When boyWalkSelect is called with the scene
-    boyWalkSelect(scene as never);
-    // Then cancelBoyWalk is called exactly once with the scene
+    const boot = new BootScene();
+    // When a click on an object runs the select path: select, set target, start
+    const driver = (boot as unknown as { walkDriver: WalkDriver }).walkDriver;
+    driver.select?.('object-1', { x: 0, y: 0, width: 1, height: 1 } as never);
+    driver.setTarget(120);
+    driver.start({ spec: { id: 'object-1', x: 120 } } as never, () => {});
+    // Then cancelBoyWalk is called exactly once with the scene's walk session
     expect(walk.cancelBoyWalk).toHaveBeenCalledTimes(1);
-    expect(walk.cancelBoyWalk).toHaveBeenCalledWith(scene);
+    expect(walk.cancelBoyWalk).toHaveBeenCalledWith(boot.session);
   });
 });
 
