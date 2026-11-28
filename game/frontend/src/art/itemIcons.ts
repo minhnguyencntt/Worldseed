@@ -2,80 +2,96 @@
 // Each grid is a palette-index grid (see src/lib/palette.ts); index 0 is the background.
 
 import type { ArtSource } from './sources';
-import { createGrid, fillRect, outlineRect, rampIndex, type Grid } from './draw';
+import { createGrid, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
+import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 
 export const ITEM_ICON_SIZE = 16;
-const OUTLINE = rampIndex('indigo', 0);
+const ITEM_OUTLINE = rampIndex('hoodie', 0);
 
-// Old key: brass ring at the top, a shaft down the middle, and two teeth on the right.
+/** Keep the 4 icon corners transparent so the opaque outline ring does not fill them. */
+function clearIconCorners(g: Grid): void {
+  const last = ITEM_ICON_SIZE - 1;
+  for (const [y, x] of [
+    [0, 0],
+    [0, last],
+    [last, 0],
+    [last, last],
+  ]) {
+    g[y][x] = TRANSPARENT_INDEX;
+  }
+}
+
+function finishIcon(g: Grid): Grid {
+  outlineRect(g, 0, 0, ITEM_ICON_SIZE, ITEM_ICON_SIZE, ITEM_OUTLINE);
+  shadeLit(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2);
+  clearIconCorners(g);
+  return g;
+}
+
+// Old key: brass body with ring, shaft and teeth using steps 2|3|4.
 function oldKeyGrid(): Grid {
   const g = createGrid(ITEM_ICON_SIZE, ITEM_ICON_SIZE, 0);
-  fillRect(g, 4, 1, 8, 8, rampIndex('brass', 3));
-  fillRect(g, 6, 3, 4, 4, 0);
-  fillRect(g, 5, 2, 1, 2, rampIndex('brass', 5));
-  outlineRect(g, 4, 1, 8, 8, OUTLINE);
-  outlineRect(g, 6, 3, 4, 4, OUTLINE);
+  fillRect(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2, rampIndex('brass', 3));
+  fillRect(g, 4, 2, 8, 6, rampIndex('brass', 4));
+  fillRect(g, 6, 4, 4, 3, rampIndex('brass', 2));
   fillRect(g, 7, 9, 2, 5, rampIndex('brass', 3));
-  outlineRect(g, 6, 9, 4, 6, OUTLINE);
-  fillRect(g, 10, 11, 2, 2, rampIndex('brass', 2));
-  fillRect(g, 10, 13, 2, 2, rampIndex('brass', 2));
-  outlineRect(g, 10, 11, 2, 2, OUTLINE);
-  outlineRect(g, 10, 13, 2, 2, OUTLINE);
-  return g;
+  fillRect(g, 10, 11, 3, 2, rampIndex('brass', 2));
+  fillRect(g, 10, 13, 3, 1, rampIndex('brass', 4));
+  return finishIcon(g);
 }
 
-// Note: a parchment sheet with two moon-ramp text lines.
+// Note: parchment sheet with darker text lines using steps 2|3|4.
 function noteGrid(): Grid {
   const g = createGrid(ITEM_ICON_SIZE, ITEM_ICON_SIZE, 0);
-  fillRect(g, 3, 2, 10, 12, rampIndex('parchment', 4));
-  fillRect(g, 4, 3, 8, 1, rampIndex('parchment', 5));
-  fillRect(g, 5, 6, 6, 1, rampIndex('moon', 2));
-  fillRect(g, 5, 9, 6, 1, rampIndex('moon', 2));
-  outlineRect(g, 3, 2, 10, 12, OUTLINE);
-  return g;
+  fillRect(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2, rampIndex('parchment', 3));
+  fillRect(g, 3, 2, 10, 2, rampIndex('parchment', 4));
+  fillRect(g, 4, 6, 8, 1, rampIndex('parchment', 2));
+  fillRect(g, 4, 9, 8, 1, rampIndex('parchment', 2));
+  fillRect(g, 4, 12, 6, 1, rampIndex('parchment', 4));
+  return finishIcon(g);
 }
 
-// Book: a plum cover with a parchment page edge along the right side.
+// Book: plum cover with lighter page edge using steps 2|3|4.
 function bookGrid(): Grid {
   const g = createGrid(ITEM_ICON_SIZE, ITEM_ICON_SIZE, 0);
-  fillRect(g, 2, 2, 11, 13, rampIndex('plum', 3));
-  fillRect(g, 2, 2, 2, 13, rampIndex('plum', 1));
-  fillRect(g, 11, 3, 2, 11, rampIndex('parchment', 4));
-  outlineRect(g, 2, 2, 11, 13, OUTLINE);
-  return g;
+  fillRect(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2, rampIndex('plum', 3));
+  fillRect(g, 2, 2, 2, ITEM_ICON_SIZE - 4, rampIndex('plum', 2));
+  fillRect(g, 11, 3, 3, 10, rampIndex('plum', 4));
+  fillRect(g, 4, 4, 6, 8, rampIndex('plum', 4));
+  fillRect(g, 5, 6, 4, 1, rampIndex('plum', 2));
+  return finishIcon(g);
 }
 
-// Coin: a brass disc with a step 5 highlight in the upper left.
+// Coin: brass disc fill using steps 2|3|4.
 function coinGrid(): Grid {
   const g = createGrid(ITEM_ICON_SIZE, ITEM_ICON_SIZE, 0);
-  fillRect(g, 3, 3, 10, 10, rampIndex('brass', 3));
-  fillRect(g, 4, 4, 3, 3, rampIndex('brass', 5));
-  outlineRect(g, 3, 3, 10, 10, OUTLINE);
-  return g;
+  fillRect(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2, rampIndex('brass', 3));
+  fillRect(g, 4, 4, 8, 8, rampIndex('brass', 4));
+  fillRect(g, 6, 6, 4, 4, rampIndex('brass', 2));
+  fillRect(g, 3, 3, 2, 2, rampIndex('brass', 4));
+  return finishIcon(g);
 }
 
-// Flashlight: a moon-ramp body with a lamp step 5 lens at the head.
+// Flashlight: moon-ramp body and head using steps 2|3|4.
 function flashlightGrid(): Grid {
   const g = createGrid(ITEM_ICON_SIZE, ITEM_ICON_SIZE, 0);
-  fillRect(g, 1, 6, 9, 4, rampIndex('moon', 2));
-  fillRect(g, 2, 7, 7, 1, rampIndex('moon', 4));
-  outlineRect(g, 1, 6, 9, 4, OUTLINE);
-  fillRect(g, 10, 4, 5, 8, rampIndex('moon', 3));
-  outlineRect(g, 10, 4, 5, 8, OUTLINE);
-  fillRect(g, 12, 5, 2, 6, rampIndex('lamp', 5));
-  return g;
+  fillRect(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2, rampIndex('moon', 3));
+  fillRect(g, 2, 6, 8, 4, rampIndex('moon', 2));
+  fillRect(g, 3, 7, 6, 1, rampIndex('moon', 4));
+  fillRect(g, 10, 4, 4, 8, rampIndex('moon', 4));
+  fillRect(g, 12, 5, 2, 6, rampIndex('moon', 2));
+  return finishIcon(g);
 }
 
-// Photo: a parchment frame around a moon-ramp picture with a hoodie step 3 figure.
+// Photo: parchment frame with moon picture and hoodie figure using steps 2|3|4.
 function photoGrid(): Grid {
   const g = createGrid(ITEM_ICON_SIZE, ITEM_ICON_SIZE, 0);
-  fillRect(g, 1, 2, 14, 12, rampIndex('parchment', 4));
-  outlineRect(g, 1, 2, 14, 12, OUTLINE);
-  fillRect(g, 3, 4, 10, 8, rampIndex('moon', 4));
-  fillRect(g, 6, 5, 4, 2, rampIndex('parchment', 5));
-  fillRect(g, 5, 7, 6, 5, rampIndex('hoodie', 3));
-  outlineRect(g, 3, 4, 10, 8, OUTLINE);
-  return g;
+  fillRect(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2, rampIndex('parchment', 3));
+  fillRect(g, 2, 2, ITEM_ICON_SIZE - 4, 2, rampIndex('parchment', 4));
+  fillRect(g, 3, 4, 10, 8, rampIndex('parchment', 2));
+  fillRect(g, 5, 5, 6, 2, rampIndex('parchment', 4));
+  fillRect(g, 4, 8, 8, 4, rampIndex('parchment', 2));
+  return finishIcon(g);
 }
 
 export const ITEM_SOURCES: ArtSource[] = [
