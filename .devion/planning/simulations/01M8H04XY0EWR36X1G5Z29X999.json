@@ -1,0 +1,620 @@
+{
+  "intent_id": "01M8H04XY0EWR36X1G5Z29X999",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8H0715EAH7TRTBRAJXW1CA9",
+      "kind": "intent",
+      "title": "SG-1.1 Fit an image to exact size, transparent background and palette",
+      "body": "Create comp-sprite-fit (game/frontend/scripts/fitSprites.ts) with fitToSize, cutSheet, buildBoySheet, mergeManifest and runFitSprites, plus the art:fit npm script. Art itself is generated with the image tool; the script only fits it.\n\n## Acceptance criteria\n- fitToSize(image, w, h) returns exactly w x h RGBA pixels by nearest-neighbour scaling\n- Background pixels get alpha 0, others alpha 255, and opaque pixels are snapped to the nearest PALETTE colour\n- cutSheet returns 13 frames of 32x48 in order idle 2, walk-right 4, walk-left 4, interact 3\n- runFitSprites writes PNGs under game/public/assets and merges entries into the-boys-room manifest.json\n- npm run art:fit runs the CLI\n\n\n## Technical constraints\n- Keep the boy's 32x48 frame size, frame order and clip names (idle 2, walk-right 4, walk-left 4, interact 3 = 13 frames)\n- Change nothing in game/src game rules or the backend\n- All art is generated with the image tool, not drawn in code; the script only fits it\n- Verify uses unit tests only\n- Phaser stays pinned to ~3.90\n\n\n## Definition of done\n- All three requirements delivered with their Verify units passing\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A small script fits image-tool output to exact size, transparent background and palette, cuts the boy sheet and merges manifest entries",
+      "description": "Create comp-sprite-fit (game/frontend/scripts/fitSprites.ts) with fitToSize, cutSheet, buildBoySheet, mergeManifest and runFitSprites, plus the art:fit npm script. Art itself is generated with the image tool; the script only fits it.",
+      "acceptance_criteria": [
+        "fitToSize(image, w, h) returns exactly w x h RGBA pixels by nearest-neighbour scaling",
+        "Background pixels get alpha 0, others alpha 255, and opaque pixels are snapped to the nearest PALETTE colour",
+        "cutSheet returns 13 frames of 32x48 in order idle 2, walk-right 4, walk-left 4, interact 3",
+        "runFitSprites writes PNGs under game/public/assets and merges entries into the-boys-room manifest.json",
+        "npm run art:fit runs the CLI"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the boy's 32x48 frame size, frame order and clip names (idle 2, walk-right 4, walk-left 4, interact 3 = 13 frames)",
+        "Change nothing in game/src game rules or the backend",
+        "All art is generated with the image tool, not drawn in code; the script only fits it",
+        "Verify uses unit tests only",
+        "Phaser stays pinned to ~3.90"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three requirements delivered with their Verify units passing"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C2HPN4VW5NBFDBM503YAHT",
+      "links": [
+        "trace:01M8C2HPN4VW5NBFDBM503YAHT",
+        "artifact:.ai-dlc/intent/INT-180.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-180.md",
+      "artifact_id": "INT-180"
+    },
+    {
+      "id": "01M8H0715EHRS2PD1WHJPT3RG3",
+      "kind": "requirement",
+      "title": "Fit an image to exact size, transparent background and palette",
+      "body": "Developers get fitToSize that turns arbitrary image-tool output into an exact-size sprite with a transparent background and only PALETTE colours. It reuses encodePng and readPngSize from lib and does not import src/art.\n\n## Acceptance criteria\n- fitToSize(image, 16, 16) returns exactly 16x16 RGBA pixels, nearest-neighbour sampled\n- A pixel equal to the image's background colour (the top-left pixel) gets alpha 0; all other pixels get alpha 255\n- Every opaque output pixel is a colour of PALETTE from src/lib/palette (nearest by RGB distance); a pixel already in PALETTE is unchanged\n- The script imports encodePng and readPngSize from src/lib and nothing from src/art\n\n\n## Technical constraints\n- All art is generated with the image tool; the script only fits it\n\n\n## Definition of done\n- fitToSize exported from game/frontend/scripts/fitSprites.ts and meets the criteria\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "fitToSize outputs w x h pixels, transparent background, PALETTE colours",
+      "description": "Developers get fitToSize that turns arbitrary image-tool output into an exact-size sprite with a transparent background and only PALETTE colours. It reuses encodePng and readPngSize from lib and does not import src/art.",
+      "acceptance_criteria": [
+        "fitToSize(image, 16, 16) returns exactly 16x16 RGBA pixels, nearest-neighbour sampled",
+        "A pixel equal to the image's background colour (the top-left pixel) gets alpha 0; all other pixels get alpha 255",
+        "Every opaque output pixel is a colour of PALETTE from src/lib/palette (nearest by RGB distance); a pixel already in PALETTE is unchanged",
+        "The script imports encodePng and readPngSize from src/lib and nothing from src/art"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "All art is generated with the image tool; the script only fits it"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "fitToSize exported from game/frontend/scripts/fitSprites.ts and meets the criteria"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8H0715EAH7TRTBRAJXW1CA9",
+      "matched_feature_id": "01M8BK60TY1XV6XVZSF8J856V3",
+      "links": [
+        "parent:01M8H0715EAH7TRTBRAJXW1CA9",
+        "trace:01M8BK60TY1XV6XVZSF8J856V3",
+        "artifact:.ai-dlc/requirements/REQ-298.md"
+      ],
+      "depends_on": [
+        "01M8H0715EAH7TRTBRAJXW1CA9"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-298.md",
+      "artifact_id": "REQ-298"
+    },
+    {
+      "id": "01M8H0715EBE4QED57E05JHZP5",
+      "kind": "requirement",
+      "title": "Cut the boy sheet into 13 frames and repack",
+      "body": "Developers can split an image-tool boy sheet into 13 frames of 32x48 and repack fitted frames into one transparent sheet.\n\n## Acceptance criteria\n- cutSheet(sheet,32,48) of a 416x48 sheet returns 13 frames of 32x48 in order idle 2, walk-right 4, walk-left 4, interact 3\n- A sheet whose size is not a 32x48 grid with 13 cells throws an Error whose message contains the actual WxH\n- buildBoySheet(frames) returns a 416x48 transparent sheet with frame size 32x48\n\n\n## Technical constraints\n- Keep the boy's 32x48 frame size, frame order and clip names\n\n\n## Definition of done\n- cutSheet and buildBoySheet exported and meet the criteria\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "cutSheet and buildBoySheet keep the 13 frame order at 32x48",
+      "description": "Developers can split an image-tool boy sheet into 13 frames of 32x48 and repack fitted frames into one transparent sheet.",
+      "acceptance_criteria": [
+        "cutSheet(sheet,32,48) of a 416x48 sheet returns 13 frames of 32x48 in order idle 2, walk-right 4, walk-left 4, interact 3",
+        "A sheet whose size is not a 32x48 grid with 13 cells throws an Error whose message contains the actual WxH",
+        "buildBoySheet(frames) returns a 416x48 transparent sheet with frame size 32x48"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the boy's 32x48 frame size, frame order and clip names"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "cutSheet and buildBoySheet exported and meet the criteria"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8H0715EAH7TRTBRAJXW1CA9",
+      "matched_feature_id": "01M8GA68BVXGDJM8BW5JT8GYW3",
+      "links": [
+        "parent:01M8H0715EAH7TRTBRAJXW1CA9",
+        "trace:01M8GA68BVXGDJM8BW5JT8GYW3",
+        "artifact:.ai-dlc/requirements/REQ-299.md"
+      ],
+      "depends_on": [
+        "01M8H0715EAH7TRTBRAJXW1CA9"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-299.md",
+      "artifact_id": "REQ-299"
+    },
+    {
+      "id": "01M8H0715E0BXT962R6BZ31A4G",
+      "kind": "requirement",
+      "title": "Add fit CLI that merges manifest entries",
+      "body": "Developers run npm run art:fit to fit image-tool files, write them under game/public/assets and register them in the-boys-room manifest.json, keeping the boy sheet clips.\n\n## Acceptance criteria\n- runFitSprites reads {inputPath,outputPath,id,size} jobs with injected I/O and writes each PNG (via encodePng) under game/public/assets\n- mergeManifest adds or replaces an entry with id, path, type and dimensions in worlds/the-boys-room/manifest.json, keeping animations for character:boy-sheet\n- The character:boy-sheet entry has frameCount 13, frame 32x48 and animations idle, walk-left, walk-right, interact defined in the script, with no import from scripts/boyClips.ts\n- package.json script art:fit runs the CLI\n\n\n## Technical constraints\n- Keep the boy's 32x48 frame size, frame order and clip names\n- Change nothing in game/src game rules\n\n\n## Definition of done\n- CLI wired to npm run art:fit and meets criteria\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "runFitSprites and npm run art:fit write PNGs and merge manifest entries",
+      "description": "Developers run npm run art:fit to fit image-tool files, write them under game/public/assets and register them in the-boys-room manifest.json, keeping the boy sheet clips.",
+      "acceptance_criteria": [
+        "runFitSprites reads {inputPath,outputPath,id,size} jobs with injected I/O and writes each PNG (via encodePng) under game/public/assets",
+        "mergeManifest adds or replaces an entry with id, path, type and dimensions in worlds/the-boys-room/manifest.json, keeping animations for character:boy-sheet",
+        "The character:boy-sheet entry has frameCount 13, frame 32x48 and animations idle, walk-left, walk-right, interact defined in the script, with no import from scripts/boyClips.ts",
+        "package.json script art:fit runs the CLI"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the boy's 32x48 frame size, frame order and clip names",
+        "Change nothing in game/src game rules"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "CLI wired to npm run art:fit and meets criteria"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8H0715EAH7TRTBRAJXW1CA9",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8H0715EAH7TRTBRAJXW1CA9",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-300.md"
+      ],
+      "depends_on": [
+        "01M8H0715EAH7TRTBRAJXW1CA9"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-300.md",
+      "artifact_id": "REQ-300"
+    },
+    {
+      "id": "01M8H0715EDRPBFVFGT4R34R8C",
+      "kind": "unit",
+      "title": "Act: implement fitToSize in fitSprites.ts",
+      "body": "Delivers R1: no fit script exists yet, so image-tool output cannot be brought to exact size, alpha and palette. Creates the new script file with the Image type and fitToSize.\n\n## Acceptance criteria\n- fitToSize reads PALETTE from src/lib/palette, not a copy of its values\n- Output length equals w*h*4\n- Source pixel index uses floor(x*srcW/w), floor(y*srcH/h)\n\n\n## Technical constraints\n- Do not import from src/art\n- New file: `game/frontend/scripts/fitSprites.ts`\n\n\n## Definition of done\n- fitToSize exported and behaves per R1\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the fit function with scaling, background removal and palette snap",
+      "description": "Delivers R1: no fit script exists yet, so image-tool output cannot be brought to exact size, alpha and palette. Creates the new script file with the Image type and fitToSize.",
+      "acceptance_criteria": [
+        "fitToSize reads PALETTE from src/lib/palette, not a copy of its values",
+        "Output length equals w*h*4",
+        "Source pixel index uses floor(x*srcW/w), floor(y*srcH/h)"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Do not import from src/art",
+        "New file: `game/frontend/scripts/fitSprites.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "fitToSize exported and behaves per R1"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8H0715EHRS2PD1WHJPT3RG3",
+      "links": [
+        "parent:01M8H0715EHRS2PD1WHJPT3RG3",
+        "artifact:.ai-dlc/units/UNIT-612.md"
+      ],
+      "depends_on": [
+        "01M8H0715EHRS2PD1WHJPT3RG3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-612.md",
+      "artifact_id": "UNIT-612",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: RgbaImage",
+          "lines": "new",
+          "action": "Create the file and export type RgbaImage = { width: number; height: number; data: Uint8Array } (RGBA, 4 bytes per pixel). Import PALETTE from ../src/lib/palette and encodePng, readPngSize from the existing modules in game/frontend/src/lib that export them (locate them there); import nothing from src/art.",
+          "code": "export type RgbaImage = { width: number; height: number; data: Uint8Array };",
+          "expected": "File compiles and exports RgbaImage."
+        },
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: fitToSize",
+          "lines": "new",
+          "action": "Export fitToSize(image, w, h): RgbaImage. Background colour = RGB of pixel (0,0). For each output (x,y) sample source (floor(x*image.width/w), floor(y*image.height/h)). If the sampled RGB equals the background, write alpha 0 (RGB 0). Otherwise snap RGB to the PALETTE entry with the smallest squared RGB distance (an exact PALETTE colour has distance 0 so stays unchanged) and write alpha 255. Convert PALETTE entries to RGB the way src/lib/palette represents them.",
+          "code": "export function fitToSize(image: RgbaImage, w: number, h: number): RgbaImage { /* nearest-neighbour + bg alpha 0 + palette snap */ }",
+          "expected": "fitToSize(img,16,16) returns a 16x16 image whose background pixels have alpha 0 and others alpha 255 with PALETTE colours."
+        }
+      ]
+    },
+    {
+      "id": "01M8H0715E8K2YDXRM3WY5XMJ0",
+      "kind": "unit",
+      "title": "Act: implement cutSheet and buildBoySheet",
+      "body": "Delivers R2: no code yet slices a generated sheet into the 13 frames or repacks them. Adds both functions to fitSprites.ts.\n\n## Acceptance criteria\n- Frames are read left to right so index order is idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12\n\n\n## Technical constraints\n- New file: `game/frontend/scripts/fitSprites.ts`\n\n\n## Definition of done\n- Both functions exported\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add sheet slicing and repacking",
+      "description": "Delivers R2: no code yet slices a generated sheet into the 13 frames or repacks them. Adds both functions to fitSprites.ts.",
+      "acceptance_criteria": [
+        "Frames are read left to right so index order is idle 0-1, walk-right 2-5, walk-left 6-9, interact 10-12"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/scripts/fitSprites.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both functions exported"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8H0715EBE4QED57E05JHZP5",
+      "links": [
+        "parent:01M8H0715EBE4QED57E05JHZP5",
+        "artifact:.ai-dlc/units/UNIT-613.md"
+      ],
+      "depends_on": [
+        "01M8H0715EBE4QED57E05JHZP5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-613.md",
+      "artifact_id": "UNIT-613",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: cutSheet",
+          "lines": "new",
+          "action": "Export cutSheet(sheet: RgbaImage, fw: number, fh: number): RgbaImage[]. If sheet.height !== fh, sheet.width % fw !== 0 or sheet.width/fw !== 13, throw new Error(`sheet ${sheet.width}x${sheet.height} is not a ${fw}x${fh} grid with 13 cells`). Otherwise copy each cell, left to right, into its own RgbaImage of fw x fh.",
+          "expected": "A 416x48 sheet gives 13 frames of 32x48; a 100x48 sheet throws an error containing '100x48'."
+        },
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: buildBoySheet",
+          "lines": "new",
+          "action": "Export buildBoySheet(frames: RgbaImage[]): { sheet: RgbaImage; frameWidth: 32; frameHeight: 48 }. Throw if frames.length !== 13 or any frame is not 32x48. Create a zeroed 416x48 RGBA sheet and copy frame i at x = i*32.",
+          "expected": "Returns a 416x48 sheet with frameWidth 32 and frameHeight 48; unused alpha stays 0."
+        }
+      ]
+    },
+    {
+      "id": "01M8H0715EDB6JP33ATTT3N04N",
+      "kind": "unit",
+      "title": "Act: add mergeManifest, runFitSprites and art:fit script",
+      "body": "Delivers R3: nothing writes fitted PNGs or manifest entries yet, and npm has no art:fit command. Adds the functions, a main entry and the package.json script.\n\n## Acceptance criteria\n- Clip frame lists: idle [0,1], walk-right [2,3,4,5], walk-left [6,7,8,9], interact [10,11,12]\n- Animations of an existing character:boy-sheet entry are kept on merge when the job gives none\n\n\n## Technical constraints\n- Do not import scripts/boyClips.ts or src/art\n- New file: `game/frontend/scripts/fitSprites.ts`\n- Code path: `game/frontend/package.json`\n\n\n## Definition of done\n- art:fit script present and CLI works through injected I/O\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "CLI that fits jobs and merges the manifest",
+      "description": "Delivers R3: nothing writes fitted PNGs or manifest entries yet, and npm has no art:fit command. Adds the functions, a main entry and the package.json script.",
+      "acceptance_criteria": [
+        "Clip frame lists: idle [0,1], walk-right [2,3,4,5], walk-left [6,7,8,9], interact [10,11,12]",
+        "Animations of an existing character:boy-sheet entry are kept on merge when the job gives none"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Do not import scripts/boyClips.ts or src/art",
+        "New file: `game/frontend/scripts/fitSprites.ts`",
+        "Code path: `game/frontend/package.json`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "art:fit script present and CLI works through injected I/O"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8H0715E0BXT962R6BZ31A4G",
+      "matched_feature_id": "01M8CKTPCZETQ4HJNQS6ZRKMG8",
+      "links": [
+        "parent:01M8H0715E0BXT962R6BZ31A4G",
+        "trace:01M8CKTPCZETQ4HJNQS6ZRKMG8",
+        "artifact:.ai-dlc/units/UNIT-614.md"
+      ],
+      "depends_on": [
+        "01M8H0715E0BXT962R6BZ31A4G"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-614.md",
+      "artifact_id": "UNIT-614",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: mergeManifest",
+          "lines": "new",
+          "action": "Export mergeManifest(manifest, entry) returning a new manifest whose assets replace the entry with the same id or append it. For id 'character:boy-sheet' the entry has type 'spritesheet', frameCount 13, frames {width:32,height:48} in the field shape the asset manifest schema in game/src/assets uses, and animations defined in this file as constants (idle [0,1], walk-right [2..5], walk-left [6..9], interact [10..12]); when replacing, keep the previous entry's animations if the new one has none.",
+          "expected": "Merging a sheet entry yields frameCount 13, 32x48 frame and four clips; other ids keep their entries."
+        },
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: runFitSprites",
+          "lines": "new",
+          "action": "Export async runFitSprites(jobs: {inputPath:string;outputPath:string;id:string;size:{width:number;height:number}}[], io: {readImage(p):Promise<RgbaImage>; writeFile(p,bytes):Promise<void>; readText(p):Promise<string>; writeText(p,s):Promise<void>}). For each job: read the image, fitToSize to job.size (for character:boy-sheet use cutSheet, fit each frame to 32x48, buildBoySheet), encodePng and write to game/public/assets/<outputPath>, then mergeManifest into game/public/assets/worlds/the-boys-room/manifest.json (path = outputPath, type image or spritesheet, dimensions = size) and write it back once at the end.",
+          "expected": "Each job writes one PNG under game/public/assets and the manifest gains its entry."
+        },
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: main",
+          "lines": "new",
+          "action": "Add a main that reads a JSON jobs file path from process.argv[2] and calls runFitSprites with Node fs-backed io and the PNG decoder available in src/lib; run it only when the file is the process entry.",
+          "expected": "npm run art:fit -- jobs.json fits and merges the listed jobs."
+        },
+        {
+          "file": "game/frontend/package.json",
+          "symbol": "scripts",
+          "lines": "new",
+          "action": "Add the script next to art:generate, run the same way (vite-node).",
+          "code": "\"art:fit\": \"vite-node scripts/fitSprites.ts\"",
+          "expected": "npm run art:fit invokes scripts/fitSprites.ts."
+        }
+      ]
+    },
+    {
+      "id": "01M8H0715EWPC3DH2VR04VH8TK",
+      "kind": "unit",
+      "title": "Verify: fitToSize size, alpha and palette unit tests",
+      "body": "Proves A1 with in-memory images only; no files or network.\n\n## Acceptance criteria\n- Output is exactly 16x16x4 bytes for a 40x24 input\n- Background pixels alpha 0, subject alpha 255\n- Every opaque output colour is in PALETTE; a PALETTE-coloured pixel is unchanged\n\n\n## Definition of done\n- Unit tests for fitToSize size, nearest-neighbour, background alpha and palette snap exist in game/frontend/tests/sprites.test.ts\n- The fitToSize tests pass with the vitest -t fitToSize command\n- Every acceptance criterion of this ticket is asserted by at least one named test using only in-memory images\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for R1",
+      "description": "Proves A1 with in-memory images only; no files or network.",
+      "acceptance_criteria": [
+        "Output is exactly 16x16x4 bytes for a 40x24 input",
+        "Background pixels alpha 0, subject alpha 255",
+        "Every opaque output colour is in PALETTE; a PALETTE-coloured pixel is unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests for fitToSize size, nearest-neighbour, background alpha and palette snap exist in game/frontend/tests/sprites.test.ts",
+        "The fitToSize tests pass with the vitest -t fitToSize command",
+        "Every acceptance criterion of this ticket is asserted by at least one named test using only in-memory images"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8H0715EDRPBFVFGT4R34R8C",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8H0715EDRPBFVFGT4R34R8C",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-615.md"
+      ],
+      "depends_on": [
+        "01M8H0715EDRPBFVFGT4R34R8C"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-615.md",
+      "artifact_id": "UNIT-615",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sprites.test.ts",
+          "symbol": "new: describe('fitToSize')",
+          "lines": "new",
+          "action": "Create the test file (this module has none). Add test 'outputs exact size': build a 40x24 RgbaImage in memory, call fitToSize(img,16,16), assert width 16, height 16, data.length 1024. Add test 'nearest neighbour': 2x2 image of four distinct PALETTE colours scaled to 4x4 gives 2x2 blocks of each colour.",
+          "command": "cd game/frontend && npx vitest run tests/sprites.test.ts -t fitToSize",
+          "expected": "Size and nearest-neighbour tests pass."
+        },
+        {
+          "file": "game/frontend/tests/sprites.test.ts",
+          "symbol": "fitToSize alpha and palette tests",
+          "lines": "new",
+          "action": "Add test 'background transparent': image with top-left colour #123456 background and a subject pixel of a PALETTE colour; assert background output alpha 0 and subject alpha 255. Add test 'palette snap': subject pixel one RGB step off a PALETTE colour becomes that PALETTE colour; a pixel exactly in PALETTE is unchanged; assert every opaque output colour is in PALETTE imported from src/lib/palette.",
+          "command": "cd game/frontend && npx vitest run tests/sprites.test.ts -t fitToSize",
+          "expected": "All fitToSize tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8H0715EKRK4EEK8AG94RHW2",
+      "kind": "unit",
+      "title": "Verify: cutSheet and buildBoySheet unit tests",
+      "body": "Proves A2 with in-memory sheets.\n\n## Acceptance criteria\n- 13 frames of 32x48 in marked order\n- Wrong-size sheet error names the size\n- Rebuilt sheet is 416x48 and round-trips frames\n\n\n## Definition of done\n- Unit tests for cutSheet frame count, size, order and wrong-size error exist in game/frontend/tests/sprites.test.ts\n- Unit tests for buildBoySheet round-trip and 12-frame rejection exist in the same file\n- The cutSheet and buildBoySheet tests pass with their vitest -t commands using only in-memory sheets\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for R2",
+      "description": "Proves A2 with in-memory sheets.",
+      "acceptance_criteria": [
+        "13 frames of 32x48 in marked order",
+        "Wrong-size sheet error names the size",
+        "Rebuilt sheet is 416x48 and round-trips frames"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests for cutSheet frame count, size, order and wrong-size error exist in game/frontend/tests/sprites.test.ts",
+        "Unit tests for buildBoySheet round-trip and 12-frame rejection exist in the same file",
+        "The cutSheet and buildBoySheet tests pass with their vitest -t commands using only in-memory sheets"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8H0715E8K2YDXRM3WY5XMJ0",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8H0715E8K2YDXRM3WY5XMJ0",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-616.md"
+      ],
+      "depends_on": [
+        "01M8H0715E8K2YDXRM3WY5XMJ0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-616.md",
+      "artifact_id": "UNIT-616",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sprites.test.ts",
+          "symbol": "new: describe('cutSheet')",
+          "lines": "new",
+          "action": "Extend the existing sprites.test.ts. Build a 416x48 sheet where cell i has red channel = i+1 at every pixel. Assert cutSheet(sheet,32,48) has length 13, each frame is 32x48 and frame i red equals i+1 (this fixes the idle 2, walk-right 4, walk-left 4, interact 3 order by index). Assert a 100x48 sheet throws with message matching /100x48/.",
+          "command": "cd game/frontend && npx vitest run tests/sprites.test.ts -t cutSheet",
+          "expected": "cutSheet tests pass."
+        },
+        {
+          "file": "game/frontend/tests/sprites.test.ts",
+          "symbol": "new: describe('buildBoySheet')",
+          "lines": "new",
+          "action": "Add test: buildBoySheet(cutSheet(sheet,32,48)) returns sheet 416x48 with frameWidth 32 and frameHeight 48 and data equal to the input sheet; buildBoySheet with 12 frames throws.",
+          "command": "cd game/frontend && npx vitest run tests/sprites.test.ts -t buildBoySheet",
+          "expected": "buildBoySheet tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8H0715EZW4MJA3HS8WB18QJ",
+      "kind": "unit",
+      "title": "Verify: runFitSprites and mergeManifest unit tests",
+      "body": "Proves A3 with in-memory fake I/O and no real filesystem.\n\n## Acceptance criteria\n- Each job writes a PNG under game/public/assets\n- Manifest gets id, path, type, dimensions; boy sheet keeps 13 frames, 32x48 and four clips\n- art:fit script exists in package.json\n\n\n## Definition of done\n- Unit tests for runFitSprites output paths, PNG signature and PNG sizes exist in game/frontend/tests/sprites.test.ts using a fake in-memory io\n- Unit tests for mergeManifest entries, boy sheet animations and the art:fit script exist in the same file\n- The runFitSprites and mergeManifest tests pass with their vitest -t commands without touching the real filesystem\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for R3 with fake I/O",
+      "description": "Proves A3 with in-memory fake I/O and no real filesystem.",
+      "acceptance_criteria": [
+        "Each job writes a PNG under game/public/assets",
+        "Manifest gets id, path, type, dimensions; boy sheet keeps 13 frames, 32x48 and four clips",
+        "art:fit script exists in package.json"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Unit tests for runFitSprites output paths, PNG signature and PNG sizes exist in game/frontend/tests/sprites.test.ts using a fake in-memory io",
+        "Unit tests for mergeManifest entries, boy sheet animations and the art:fit script exist in the same file",
+        "The runFitSprites and mergeManifest tests pass with their vitest -t commands without touching the real filesystem"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8H0715EDB6JP33ATTT3N04N",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8H0715EDB6JP33ATTT3N04N",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-617.md"
+      ],
+      "depends_on": [
+        "01M8H0715EDB6JP33ATTT3N04N"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-617.md",
+      "artifact_id": "UNIT-617",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sprites.test.ts",
+          "symbol": "new: describe('runFitSprites')",
+          "lines": "new",
+          "action": "Extend sprites.test.ts. Fake io with a Map for files; seed manifest.json with an object that parses against the manifest schema in game/src/assets (use that schema's parser to build the seed, not a hand-written payload). Run two jobs (an object 16x16 and character:boy-sheet from a 416x48 in-memory sheet). Assert written paths start with game/public/assets, written bytes start with the PNG signature, and readPngSize on them gives 16x16 and 416x48.",
+          "command": "cd game/frontend && npx vitest run tests/sprites.test.ts -t runFitSprites",
+          "expected": "runFitSprites tests pass."
+        },
+        {
+          "file": "game/frontend/tests/sprites.test.ts",
+          "symbol": "new: describe('mergeManifest')",
+          "lines": "new",
+          "action": "Assert the merged manifest parses with the schema in game/src/assets; the object entry has id, path, type 'image' and dimensions 16x16; character:boy-sheet has frameCount 13, 32x48 frames and animations idle, walk-left, walk-right, interact; re-merging with no animations keeps them. Assert game/frontend/package.json scripts['art:fit'] contains 'fitSprites'.",
+          "command": "cd game/frontend && npx vitest run tests/sprites.test.ts -t mergeManifest",
+          "expected": "mergeManifest tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8H0715EW4198517T9Q64WPQ",
+      "kind": "evidence",
+      "title": "Evidence: sprite fit unit test results",
+      "body": "Devion collects the unit test results of the Verify units as evidence for SG-1.1 to SG-1.3.\n\n## Acceptance criteria\n- V1, V2 and V3 test results are recorded as passing\n\n\n## Definition of done\n- Evidence attached from the Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of V1, V2, V3",
+      "description": "Devion collects the unit test results of the Verify units as evidence for SG-1.1 to SG-1.3.",
+      "acceptance_criteria": [
+        "V1, V2 and V3 test results are recorded as passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence attached from the Verify results"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8H0715EWPC3DH2VR04VH8TK",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8H0715EWPC3DH2VR04VH8TK",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-186.md"
+      ],
+      "depends_on": [
+        "01M8H0715EWPC3DH2VR04VH8TK",
+        "01M8H0715EKRK4EEK8AG94RHW2",
+        "01M8H0715EZW4MJA3HS8WB18QJ"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-186.md",
+      "artifact_id": "EVD-186"
+    }
+  ],
+  "created_at": "2026-11-28T11:56:25.810606+00:00",
+  "summary": "AI · 2 NEW · 9 UPDATE · 0 UNCHANGED · 9/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
