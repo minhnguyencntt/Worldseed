@@ -37,7 +37,8 @@ const SECRET_DOOR_FLAG = secretDoorFlagName();
 
 // Door and secret sounds follow the scene flag values before and after any action: open/close when
 // the door flag flips, secret-reveal when the secret flag becomes true; unchanged flags play nothing.
-export function playDoorSounds(before: GameState, after: GameState): void {
+export function playDoorSounds(before: GameState, after: GameState, soundEnabled: boolean): void {
+  if (!soundEnabled) return;
   const was = before.flags[DOOR_FLAG] === true;
   const now = after.flags[DOOR_FLAG] === true;
   if (!was && now) play('door-open');

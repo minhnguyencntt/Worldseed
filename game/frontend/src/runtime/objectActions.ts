@@ -28,11 +28,14 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
     ran = r.events.length > 0 || r.state !== prev;
     return r.state;
   });
-  if (ran) playActionSound(actionId, play, useUiStore.getState().soundEnabled);
+  const soundEnabled = useUiStore.getState().soundEnabled;
+  if (ran && soundEnabled) playActionSound(actionId, play, soundEnabled);
   const after = useGameStore.getState().state;
   if (before !== null && after !== null) {
-    playDoorSounds(before, after);
-    playOutcomeSounds(before, after, actionId, ran, play, useUiStore.getState().soundEnabled);
+    if (soundEnabled) {
+      playDoorSounds(before, after, soundEnabled);
+      playOutcomeSounds(before, after, actionId, ran, play, soundEnabled);
+    }
   }
   if (after !== null) {
     // Each say or show_text event appends one log entry, in event order; the story line follows the core dialogue.
