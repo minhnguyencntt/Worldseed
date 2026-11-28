@@ -4,6 +4,7 @@ import { useUiStore } from '../store/uiStore';
 import { world } from '../runtime/content';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
+import { StartOverDialog } from './StartOverDialog';
 import { surfaceColors, themePairs } from '../theme';
 import { HEADER_TEXT_MIN_PX } from './canvasRect';
 import { deriveSuggestState } from '../lib/suggestButtonState';
@@ -13,6 +14,7 @@ export interface HeaderOverlayProps {
   onSuggest?: () => void;
   suggestRef?: Ref<HTMLButtonElement>;
   worldTitle?: string;
+  onStartOver: () => void;
 }
 
 function Countdown({ endsAt }: { endsAt: string }) {
@@ -48,8 +50,9 @@ function headerPairStyle(id: string) {
   };
 }
 
-export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverlayProps) {
+export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }: HeaderOverlayProps) {
   const title = worldTitle ?? world.title;
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const headerText = headerPairStyle('header.text');
   const suggestButton = headerPairStyle('header.textAccent');
   const soundEnabled = useUiStore((s) => s.soundEnabled);
@@ -118,6 +121,12 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         <p id="suggest-reason" className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{suggest.reason}</p>
       )}
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
+        <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setConfirmOpen(true)} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Start over</span></Button>
+        <StartOverDialog
+          open={confirmOpen}
+          onCancel={() => setConfirmOpen(false)}
+          onConfirm={() => { setConfirmOpen(false); onStartOver(); }}
+        />
         <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound}>
           {soundEnabled ? <Volume2 aria-hidden="true" className="h-4 w-4" /> : <VolumeX aria-hidden="true" className="h-4 w-4" />}
         </Button>

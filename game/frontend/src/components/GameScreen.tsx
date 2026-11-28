@@ -20,6 +20,9 @@ export function GameScreen() {
         <HeaderOverlay
           onSuggest={() => setSheetOpen(true)}
           suggestRef={triggerRef}
+          onStartOver={() => {
+            // Start-over reset is wired in a later unit; the header only opens the confirmation.
+          }}
         />
       }
       scene={
