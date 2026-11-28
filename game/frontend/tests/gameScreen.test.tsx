@@ -62,7 +62,7 @@ describe('App to GameScreen composition', () => {
     fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(createGameMock).toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Suggest What Happens Next' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Suggest what happens next' })).toBeInTheDocument();
     expect(screen.getByLabelText('Dialogue')).toBeInTheDocument();
     expect(await screen.findByText('round-1')).toBeInTheDocument();
   });
