@@ -1,0 +1,767 @@
+{
+  "intent_id": "01M8J81ZHEESPC9CAAX9YHQS6R",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8J848PRSQ9XBK84108RWYV2",
+      "kind": "intent",
+      "title": "SG-1 · Run each action once with its own sound",
+      "body": "The running game shows Inspect adding 3 story lines and Push adding a stray Inspect line, because the pending walk's first action is re-run after the arrival already ran it. Fix the Phaser/React click path so performObjectAction runs once per click and each action plays its own sound once, with nothing playing while muted.\n\n## Acceptance criteria\n- One Inspect click, through the real input click path and the walk-arrival path, calls the sound manager play for sfx-inspect once and appends one storyLog line\n- Push, Search and Leave each play sfx-push, sfx-search, sfx-leave once with one story line; a search that finds an item also plays sfx-pickup once, and an empty search plays sfx-nothing-found once\n- Door open, door close and secret-door reveal play sfx-door-open, sfx-door-close, sfx-secret-reveal once each\n- performObjectAction is called once per click and arrivalActionRan stays the single guard; a non-Inspect click after a walk adds no Inspect line or sound\n- With soundEnabled false no action sound id is played; the tune pauses and after unmute exactly one tune-bedroom sound is playing\n- Existing tests that assert the old behaviour (bootScene, boyWalk, useGame, secretDoorPersistence, actionEntryPoints) are updated to the once-only behaviour\n\n\n## Technical constraints\n- Keep sfx-*.wav and tune-bedroom.wav under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged\n- Keep game/frontend/src/phaser/tuneGuard.ts and the one-copy tune loop\n- Keep the sound button, saved session format (soundEnabled), layout, art, walk and game flow\n- No changes to game/src game rules or backend; fix in the Phaser/React click path, not the core\n- Count sounds by what Phaser plays through the game's sound manager, never AudioBufferSourceNode.start\n- Verify uses unit tests with audio mocked\n\n\n## Definition of done\n- All acceptance criteria hold and are covered by Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One click runs one action once: one sound id, one story line, silent when muted",
+      "description": "The running game shows Inspect adding 3 story lines and Push adding a stray Inspect line, because the pending walk's first action is re-run after the arrival already ran it. Fix the Phaser/React click path so performObjectAction runs once per click and each action plays its own sound once, with nothing playing while muted.",
+      "acceptance_criteria": [
+        "One Inspect click, through the real input click path and the walk-arrival path, calls the sound manager play for sfx-inspect once and appends one storyLog line",
+        "Push, Search and Leave each play sfx-push, sfx-search, sfx-leave once with one story line; a search that finds an item also plays sfx-pickup once, and an empty search plays sfx-nothing-found once",
+        "Door open, door close and secret-door reveal play sfx-door-open, sfx-door-close, sfx-secret-reveal once each",
+        "performObjectAction is called once per click and arrivalActionRan stays the single guard; a non-Inspect click after a walk adds no Inspect line or sound",
+        "With soundEnabled false no action sound id is played; the tune pauses and after unmute exactly one tune-bedroom sound is playing",
+        "Existing tests that assert the old behaviour (bootScene, boyWalk, useGame, secretDoorPersistence, actionEntryPoints) are updated to the once-only behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep sfx-*.wav and tune-bedroom.wav under game/public/assets/worlds/the-boys-room/audio and their manifest ids unchanged",
+        "Keep game/frontend/src/phaser/tuneGuard.ts and the one-copy tune loop",
+        "Keep the sound button, saved session format (soundEnabled), layout, art, walk and game flow",
+        "No changes to game/src game rules or backend; fix in the Phaser/React click path, not the core",
+        "Count sounds by what Phaser plays through the game's sound manager, never AudioBufferSourceNode.start",
+        "Verify uses unit tests with audio mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All acceptance criteria hold and are covered by Verify units"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8J7RPC0CJ90T1DGHENFQ4K5",
+        "artifact:.ai-dlc/intent/INT-219.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-219.md",
+      "artifact_id": "INT-219"
+    },
+    {
+      "id": "01M8J848PRMD2Z2P07X3TZ2W2S",
+      "kind": "requirement",
+      "title": "One click runs the clicked action exactly once",
+      "body": "Today the walk's arrival runs the object's first action (Inspect), then a click on an action starts or completes another walk that runs Inspect again plus the clicked action. After this requirement only the clicked action runs, once, and arrivalActionRan is the sole guard.\n\n## Acceptance criteria\n- After a walk to an object, clicking Inspect appends exactly one more storyLog line and calls performObjectAction once for that click\n- Clicking Push, Search or Leave after a walk appends only that action's line and no Inspect line or sfx-inspect play\n- The arrival path runs the first action only when arrivalActionRan says it has not run for that pending walk\n\n\n## Technical constraints\n- Fix in Phaser/React click path, not game/src\n- Keep arrivalActionRan as the single guard\n\n\n## Definition of done\n- Both Act units delivered and their Verify units pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "No stray or repeated action on click or arrival",
+      "description": "Today the walk's arrival runs the object's first action (Inspect), then a click on an action starts or completes another walk that runs Inspect again plus the clicked action. After this requirement only the clicked action runs, once, and arrivalActionRan is the sole guard.",
+      "acceptance_criteria": [
+        "After a walk to an object, clicking Inspect appends exactly one more storyLog line and calls performObjectAction once for that click",
+        "Clicking Push, Search or Leave after a walk appends only that action's line and no Inspect line or sfx-inspect play",
+        "The arrival path runs the first action only when arrivalActionRan says it has not run for that pending walk"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Fix in Phaser/React click path, not game/src",
+        "Keep arrivalActionRan as the single guard"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both Act units delivered and their Verify units pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J848PRSQ9XBK84108RWYV2",
+      "matched_feature_id": "01M8CBPP0PEW28KQB3A1Z50WBA",
+      "links": [
+        "parent:01M8J848PRSQ9XBK84108RWYV2",
+        "trace:01M8CBPP0PEW28KQB3A1Z50WBA",
+        "artifact:.ai-dlc/requirements/REQ-417.md"
+      ],
+      "depends_on": [
+        "01M8J848PRSQ9XBK84108RWYV2"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-417.md",
+      "artifact_id": "REQ-417"
+    },
+    {
+      "id": "01M8J848PRP64G8VM2JQ2NDHVC",
+      "kind": "requirement",
+      "title": "Each action plays its own sound once and nothing plays while muted",
+      "body": "Each action run plays its own sound id once (inspect, push, search, leave, pickup, nothing-found, door open/close, secret reveal). With soundEnabled false no action sound plays, the tune pauses and unmute resumes exactly one tune-bedroom.\n\n## Acceptance criteria\n- Each action id plays its sound id from the manifest exactly once per run\n- With soundEnabled false no action sound id reaches the sound manager play\n- After mute then unmute exactly one tune-bedroom sound is playing, via tuneGuard setTuneEnabled\n\n\n## Technical constraints\n- Keep tuneGuard.ts and manifest ids unchanged\n\n\n## Definition of done\n- Both Act units delivered and their Verify units pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One sound id per action run, gated by soundEnabled",
+      "description": "Each action run plays its own sound id once (inspect, push, search, leave, pickup, nothing-found, door open/close, secret reveal). With soundEnabled false no action sound plays, the tune pauses and unmute resumes exactly one tune-bedroom.",
+      "acceptance_criteria": [
+        "Each action id plays its sound id from the manifest exactly once per run",
+        "With soundEnabled false no action sound id reaches the sound manager play",
+        "After mute then unmute exactly one tune-bedroom sound is playing, via tuneGuard setTuneEnabled"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep tuneGuard.ts and manifest ids unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both Act units delivered and their Verify units pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8J848PRSQ9XBK84108RWYV2",
+      "matched_feature_id": "01M8CBPP0P0A5CTBSSNE853N58",
+      "links": [
+        "parent:01M8J848PRSQ9XBK84108RWYV2",
+        "trace:01M8CBPP0P0A5CTBSSNE853N58",
+        "artifact:.ai-dlc/requirements/REQ-418.md"
+      ],
+      "depends_on": [
+        "01M8J848PRSQ9XBK84108RWYV2"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-418.md",
+      "artifact_id": "REQ-418"
+    },
+    {
+      "id": "01M8J848PRFJ35CGGS5EAZ7HBW",
+      "kind": "unit",
+      "title": "Act: arrival runs the first action only once and never after a clicked action",
+      "body": "Delivers REQ1 criteria 2 and 3: the pending walk's first action is re-run when an action is clicked because the pending record is not marked ran or cleared when an action click takes over. Make the arrival path consult arrivalActionRan and mark the record ran before calling performObjectAction.\n\n## Acceptance criteria\n- completeWalk calls performObjectAction at most once per pending walk record, guarded by arrivalActionRan\n- The BootScene arrival callback does not call performObjectAction when arrivalActionRan is true for the pending record\n- A walk or action click that supersedes a pending walk clears the pending record so its first action never runs\n\n\n## Technical constraints\n- Fix in Phaser path, not game/src\n- Keep arrivalActionRan the single guard\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Arrival runs the first action once; a later clicked action does not trigger it again\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Pending walk record is consumed so it cannot re-run Inspect",
+      "description": "Delivers REQ1 criteria 2 and 3: the pending walk's first action is re-run when an action is clicked because the pending record is not marked ran or cleared when an action click takes over. Make the arrival path consult arrivalActionRan and mark the record ran before calling performObjectAction.",
+      "acceptance_criteria": [
+        "completeWalk calls performObjectAction at most once per pending walk record, guarded by arrivalActionRan",
+        "The BootScene arrival callback does not call performObjectAction when arrivalActionRan is true for the pending record",
+        "A walk or action click that supersedes a pending walk clears the pending record so its first action never runs"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Fix in Phaser path, not game/src",
+        "Keep arrivalActionRan the single guard",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Arrival runs the first action once; a later clicked action does not trigger it again"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J848PRMD2Z2P07X3TZ2W2S",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8J848PRMD2Z2P07X3TZ2W2S",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-853.md"
+      ],
+      "depends_on": [
+        "01M8J848PRMD2Z2P07X3TZ2W2S"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-853.md",
+      "artifact_id": "UNIT-853",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "completeWalk",
+          "lines": "in symbol",
+          "action": "Read completeWalk and arrivalActionRan first. Before calling performObjectAction, return early when arrivalActionRan(pending) is true; otherwise mark the pending record as ran, then call performObjectAction exactly once with the object's first action id.",
+          "code": "if (arrivalActionRan(pending)) return; markRan(pending); performObjectAction(objectId, firstActionId)",
+          "expected": "A second arrival or echo for the same pending record runs no action"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "in symbol",
+          "action": "When a new walk starts (including a walk whose target equals the boy's x), call clearPendingWalk for the replaced record so the superseded record's first action is not run by the new arrival.",
+          "expected": "Clicking an action after arrival leaves no pending Inspect that can run again"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create (arrival callback)",
+          "lines": "in symbol",
+          "action": "In the onArrive callback passed to walkTo/startBoyWalk, call performObjectAction only if arrivalActionRan(pending) is false; remove any second call to performObjectAction that duplicates completeWalk.",
+          "expected": "Exactly one performObjectAction call per arrival"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PRTKB4MP0MXA1AH9H1",
+      "kind": "unit",
+      "title": "Act: overlay click and input click run one action and one walk",
+      "body": "Delivers REQ1 criterion 1: one INSPECT click gave 3 lines because the overlay click, the input objectClick event and the arrival each dispatched the action. Make the overlay action button call performObjectAction once and make input/useGame register each handler once.\n\n## Acceptance criteria\n- One click on an action button calls performObjectAction exactly once\n- An object pointer click starts one walk and emits objectClick once\n- useGame and PhaserHost register event-bus handlers once and unsubscribe on cleanup, so StrictMode double mount does not duplicate dispatch\n\n\n## Technical constraints\n- Keep layout, art, walk and game flow\n- No game/src changes\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/runtime/useGame.ts`\n- Code path: `game/frontend/src/components/PhaserHost.tsx`\n\n\n## Definition of done\n- The click path dispatches each action once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove duplicate dispatch in the click path",
+      "description": "Delivers REQ1 criterion 1: one INSPECT click gave 3 lines because the overlay click, the input objectClick event and the arrival each dispatched the action. Make the overlay action button call performObjectAction once and make input/useGame register each handler once.",
+      "acceptance_criteria": [
+        "One click on an action button calls performObjectAction exactly once",
+        "An object pointer click starts one walk and emits objectClick once",
+        "useGame and PhaserHost register event-bus handlers once and unsubscribe on cleanup, so StrictMode double mount does not duplicate dispatch"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep layout, art, walk and game flow",
+        "No game/src changes",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`",
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/runtime/useGame.ts`",
+        "Code path: `game/frontend/src/components/PhaserHost.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The click path dispatches each action once"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J848PRMD2Z2P07X3TZ2W2S",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8J848PRMD2Z2P07X3TZ2W2S",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-854.md"
+      ],
+      "depends_on": [
+        "01M8J848PRMD2Z2P07X3TZ2W2S"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-854.md",
+      "artifact_id": "UNIT-854",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay (action button onClick)",
+          "lines": "in symbol",
+          "action": "Read the handler. Make it call performObjectAction(objectId, actionId) once for the clicked action only, and remove any additional call or walkTo that re-triggers the object's first action.",
+          "expected": "One click gives one story line for that action"
+        },
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer (object pointerdown handler)",
+          "lines": "in symbol",
+          "action": "Ensure a pointer click on an object calls the walk driver and emits phaserToReact objectClick once, removing any second emit or walk start from the same event.",
+          "expected": "One objectClick and one walk per pointer click"
+        },
+        {
+          "file": "game/frontend/src/runtime/useGame.ts",
+          "symbol": "useGame (effect subscriptions)",
+          "lines": "in symbol",
+          "action": "Subscribe once per effect run and return the unsubscribe functions in the cleanup so a StrictMode remount leaves one active handler.",
+          "expected": "After mount, unmount, mount, one handler is active"
+        },
+        {
+          "file": "game/frontend/src/components/PhaserHost.tsx",
+          "symbol": "PhaserHost (effect)",
+          "lines": "in symbol",
+          "action": "Make the effect cleanup destroy the game and unsubscribe every bus handler it added, so a second mount does not add duplicates.",
+          "expected": "One bus subscription per handler after a double mount"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PRG5Y8TAX119ST4EPP",
+      "kind": "unit",
+      "title": "Act: each action run plays its own sound once",
+      "body": "Delivers REQ2 criterion 1: sounds were played twice because both the arrival and the click ran the action, and Push and Search play none of their own. Make performObjectAction play one sound per executed action and one outcome sound per outcome, only when runStep ran the action.\n\n## Acceptance criteria\n- performObjectAction plays playActionSound with sfx-inspect, sfx-push, sfx-search or sfx-leave once for the action id it ran\n- A search that adds an item plays sfx-pickup once; a search that adds none plays sfx-nothing-found once\n- A door open, close and secret reveal each play sfx-door-open, sfx-door-close, sfx-secret-reveal once via playDoorSounds\n- An action whose conditions fail plays no sound\n\n\n## Technical constraints\n- Sound ids are the manifest ids; no game/src changes\n- Code path: `game/frontend/src/runtime/objectActions.ts`\n- Code path: `game/frontend/src/runtime/actionSounds.ts`\n- Code path: `game/frontend/src/runtime/outcomeSounds.ts`\n- Code path: `game/frontend/src/runtime/soundActions.ts`\n\n\n## Definition of done\n- Each executed action yields its own sound exactly once\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "One play call per action, pickup, nothing-found and door outcome",
+      "description": "Delivers REQ2 criterion 1: sounds were played twice because both the arrival and the click ran the action, and Push and Search play none of their own. Make performObjectAction play one sound per executed action and one outcome sound per outcome, only when runStep ran the action.",
+      "acceptance_criteria": [
+        "performObjectAction plays playActionSound with sfx-inspect, sfx-push, sfx-search or sfx-leave once for the action id it ran",
+        "A search that adds an item plays sfx-pickup once; a search that adds none plays sfx-nothing-found once",
+        "A door open, close and secret reveal each play sfx-door-open, sfx-door-close, sfx-secret-reveal once via playDoorSounds",
+        "An action whose conditions fail plays no sound"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Sound ids are the manifest ids; no game/src changes",
+        "Code path: `game/frontend/src/runtime/objectActions.ts`",
+        "Code path: `game/frontend/src/runtime/actionSounds.ts`",
+        "Code path: `game/frontend/src/runtime/outcomeSounds.ts`",
+        "Code path: `game/frontend/src/runtime/soundActions.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Each executed action yields its own sound exactly once"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J848PRP64G8VM2JQ2NDHVC",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8J848PRP64G8VM2JQ2NDHVC",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-855.md"
+      ],
+      "depends_on": [
+        "01M8J848PRP64G8VM2JQ2NDHVC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-855.md",
+      "artifact_id": "UNIT-855",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/objectActions.ts",
+          "symbol": "performObjectAction",
+          "lines": "in symbol",
+          "action": "Read it. Call playActionSound(actionId) once only after runStep changed state, then playOutcomeSounds and playDoorSounds once each with the before and after states; remove any other play call for the same run.",
+          "expected": "One sound id per run; none when the action did not run"
+        },
+        {
+          "file": "game/frontend/src/runtime/actionSounds.ts",
+          "symbol": "playActionSound",
+          "lines": "in symbol",
+          "action": "Map inspect to sfx-inspect, push to sfx-push, search to sfx-search, leave to sfx-leave and call the sound manager play once; do nothing for any other id.",
+          "expected": "Push and Search now play their own ids"
+        },
+        {
+          "file": "game/frontend/src/runtime/outcomeSounds.ts",
+          "symbol": "playOutcomeSounds",
+          "lines": "in symbol",
+          "action": "For a search, play sfx-pickup once when the inventory grew, else sfx-nothing-found once; play neither for other actions.",
+          "expected": "One outcome sound per search"
+        },
+        {
+          "file": "game/frontend/src/runtime/soundActions.ts",
+          "symbol": "playDoorSounds",
+          "lines": "in symbol",
+          "action": "Play sfx-door-open when the door flag turns open, sfx-door-close when it turns closed, sfx-secret-reveal when the secret door is revealed, once each.",
+          "expected": "One door sound per change"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PRMWHKMJRTMFN6ZR57",
+      "kind": "unit",
+      "title": "Act: soundEnabled gates every play and the tune resumes once",
+      "body": "Delivers REQ2 criteria 2 and 3: nothing may play while soundEnabled is false and unmute must leave one tune-bedroom playing. Route every sfx play through one gate reading useUiStore soundEnabled and make the mute toggle call setTuneEnabled.\n\n## Acceptance criteria\n- sfx play does not call the sound manager when useUiStore soundEnabled is false\n- Setting soundEnabled false calls setTuneEnabled(false) which pauses the tune; setting it true resumes it\n- After unmute getAll('tune-bedroom') has exactly one playing sound\n\n\n## Technical constraints\n- Keep tuneGuard.ts unchanged; keep the saved soundEnabled field\n- Code path: `game/frontend/src/runtime/sfx.ts`\n- Code path: `game/frontend/src/store/uiStore.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Mute silences all action sounds; unmute resumes one tune\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Single mute gate for sfx, tune pauses and resumes",
+      "description": "Delivers REQ2 criteria 2 and 3: nothing may play while soundEnabled is false and unmute must leave one tune-bedroom playing. Route every sfx play through one gate reading useUiStore soundEnabled and make the mute toggle call setTuneEnabled.",
+      "acceptance_criteria": [
+        "sfx play does not call the sound manager when useUiStore soundEnabled is false",
+        "Setting soundEnabled false calls setTuneEnabled(false) which pauses the tune; setting it true resumes it",
+        "After unmute getAll('tune-bedroom') has exactly one playing sound"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep tuneGuard.ts unchanged; keep the saved soundEnabled field",
+        "Code path: `game/frontend/src/runtime/sfx.ts`",
+        "Code path: `game/frontend/src/store/uiStore.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Mute silences all action sounds; unmute resumes one tune"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8J848PRP64G8VM2JQ2NDHVC",
+      "matched_feature_id": "01M8HQ58NC3MYEFN31H0A0CS7E",
+      "links": [
+        "parent:01M8J848PRP64G8VM2JQ2NDHVC",
+        "trace:01M8HQ58NC3MYEFN31H0A0CS7E",
+        "artifact:.ai-dlc/units/UNIT-856.md"
+      ],
+      "depends_on": [
+        "01M8J848PRP64G8VM2JQ2NDHVC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-856.md",
+      "artifact_id": "UNIT-856",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/sfx.ts",
+          "symbol": "play",
+          "lines": "in symbol",
+          "action": "Return without calling the sound manager when useUiStore.getState().soundEnabled is false; otherwise call play once.",
+          "code": "if (!useUiStore.getState().soundEnabled) return;",
+          "expected": "No play call while muted"
+        },
+        {
+          "file": "game/frontend/src/store/uiStore.ts",
+          "symbol": "useUiStore (soundEnabled setter)",
+          "lines": "in symbol",
+          "action": "Read it and make the setter that changes soundEnabled the single place that notifies the scene, without adding a second notification for the same change.",
+          "expected": "One notification per toggle"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.onStateChange / sound toggle subscription",
+          "lines": "in symbol",
+          "action": "On a soundEnabled change call setTuneEnabled(scene.sound, enabled) once, and do not call startTuneOnce again on unmute.",
+          "expected": "Unmute resumes the existing tune; one tune-bedroom sound remains"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PRZB1XZ9PF5Y6993C0",
+      "kind": "unit",
+      "title": "Verify: arrival runs the first action once and not again",
+      "body": "Proves ACT1 with the real completeWalk and a spied performObjectAction.\n\n## Acceptance criteria\n- Arrival calls performObjectAction once\n- A repeated arrival for the same record calls it zero more times\n- Superseding a pending walk leaves no action to run\n\n\n## Definition of done\n- New and updated tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for boyWalk and BootScene arrival guard",
+      "description": "Proves ACT1 with the real completeWalk and a spied performObjectAction.",
+      "acceptance_criteria": [
+        "Arrival calls performObjectAction once",
+        "A repeated arrival for the same record calls it zero more times",
+        "Superseding a pending walk leaves no action to run"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "New and updated tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J848PRFJ35CGGS5EAZ7HBW",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J848PRFJ35CGGS5EAZ7HBW",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-857.md"
+      ],
+      "depends_on": [
+        "01M8J848PRFJ35CGGS5EAZ7HBW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-857.md",
+      "artifact_id": "UNIT-857",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: it('arrival runs the first action once and a repeat does not')",
+          "lines": "in symbol",
+          "action": "Using tests/helpers/fakeWalk.ts createFakeWalk, start a walk to an object, advance to arrival twice and assert the performObjectAction spy was called once with the first action id; update old assertions that expected two calls.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts",
+          "expected": "Test passes with one call"
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: it('a new walk clears the pending first action')",
+          "lines": "in symbol",
+          "action": "Start a walk, then start a second walk to the boy's own x before arrival; advance and assert performObjectAction was never called for the first record.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts",
+          "expected": "Zero calls from the superseded record"
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "new: it('arrival callback skips when arrivalActionRan')",
+          "lines": "in symbol",
+          "action": "Create the BootScene with a fake scene, trigger completeWalk and then the onArrive callback; assert one performObjectAction call; update assertions that expected the old double call.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts",
+          "expected": "Test passes with one call"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PRJ5BX8A5TJFDW7NWN",
+      "kind": "unit",
+      "title": "Verify: real click path adds one story line per click",
+      "body": "Proves ACT2 and REQ1 criteria without mocking performObjectAction or its entry points; only audio and the clock are mocked.\n\n## Acceptance criteria\n- Walk then click Inspect adds one line and one performObjectAction call\n- Click Push after a walk adds only the Push line\n- StrictMode mount registers one handler\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unmocked performObjectAction tests for Inspect and Push",
+      "description": "Proves ACT2 and REQ1 criteria without mocking performObjectAction or its entry points; only audio and the clock are mocked.",
+      "acceptance_criteria": [
+        "Walk then click Inspect adds one line and one performObjectAction call",
+        "Click Push after a walk adds only the Push line",
+        "StrictMode mount registers one handler"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J848PRTKB4MP0MXA1AH9H1",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J848PRTKB4MP0MXA1AH9H1",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-858.md"
+      ],
+      "depends_on": [
+        "01M8J848PRTKB4MP0MXA1AH9H1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-858.md",
+      "artifact_id": "UNIT-858",
+      "steps": [
+        {
+          "file": "game/frontend/tests/actionEntryPoints.test.ts",
+          "symbol": "new: it('Inspect click after a walk adds exactly one story line')",
+          "lines": "in symbol",
+          "action": "Render the real ObjectOverlay with the real runtime and the bedroom bookshelf, fake the walk to arrival, click Inspect, assert useSessionStore storyLog grew by one beyond the arrival line and the performObjectAction wrapper spy (calls through) counted one call for the click; update older assertions of the old counts.",
+          "command": "cd game/frontend && npx vitest run tests/actionEntryPoints.test.ts",
+          "expected": "storyLog length +1"
+        },
+        {
+          "file": "game/frontend/tests/actionEntryPoints.test.ts",
+          "symbol": "new: it('Push after a walk adds only the Push line')",
+          "lines": "in symbol",
+          "action": "After the same walk, click Push and assert the new storyLog line is the Push text and no line holds the Inspect text again.",
+          "command": "cd game/frontend && npx vitest run tests/actionEntryPoints.test.ts",
+          "expected": "One Push line, no Inspect repeat"
+        },
+        {
+          "file": "game/frontend/tests/useGame.test.tsx",
+          "symbol": "new: it('StrictMode mount keeps one bus handler')",
+          "lines": "in symbol",
+          "action": "Render the hook within React.StrictMode, emit objectClick once, assert the action handler ran once; update old assertions expecting repeats.",
+          "command": "cd game/frontend && npx vitest run tests/useGame.test.tsx",
+          "expected": "One handler call"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PR1FP6AWFB87J5FK65",
+      "kind": "unit",
+      "title": "Verify: each action plays its own sound id once",
+      "body": "Proves ACT3 with the Phaser sound manager mocked and sound ids taken from the manifest.\n\n## Acceptance criteria\n- inspect, push, search, leave each play their id once\n- Search found plays pickup once, empty search plays nothing-found once\n- Doors and secret reveal play once each\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with a fake sound manager for all action sounds",
+      "description": "Proves ACT3 with the Phaser sound manager mocked and sound ids taken from the manifest.",
+      "acceptance_criteria": [
+        "inspect, push, search, leave each play their id once",
+        "Search found plays pickup once, empty search plays nothing-found once",
+        "Doors and secret reveal play once each"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J848PRG5Y8TAX119ST4EPP",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J848PRG5Y8TAX119ST4EPP",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-859.md"
+      ],
+      "depends_on": [
+        "01M8J848PRG5Y8TAX119ST4EPP"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-859.md",
+      "artifact_id": "UNIT-859",
+      "steps": [
+        {
+          "file": "game/frontend/tests/actionSounds.test.ts",
+          "symbol": "new: it.each(['inspect','push','search','leave'])('plays its own sound once')",
+          "lines": "in symbol",
+          "action": "Mock runtime/sfx play; call performObjectAction for each action id; assert play called once with sfx-inspect, sfx-push, sfx-search, sfx-leave; confirm each id exists in the committed manifest.json.",
+          "command": "cd game/frontend && npx vitest run tests/actionSounds.test.ts",
+          "expected": "One play per id"
+        },
+        {
+          "file": "game/frontend/tests/outcomeSounds.test.ts",
+          "symbol": "new: it('search found plays pickup once, empty plays nothing-found once')",
+          "lines": "in symbol",
+          "action": "Call playOutcomeSounds with before/after states: inventory grew gives sfx-pickup once; unchanged gives sfx-nothing-found once.",
+          "command": "cd game/frontend && npx vitest run tests/outcomeSounds.test.ts",
+          "expected": "Exactly one outcome play"
+        },
+        {
+          "file": "game/frontend/tests/soundActions.test.ts",
+          "symbol": "new: it('door open, close and secret reveal play once each')",
+          "lines": "in symbol",
+          "action": "Call playDoorSounds for the open, close and reveal transitions and assert sfx-door-open, sfx-door-close, sfx-secret-reveal once each.",
+          "command": "cd game/frontend && npx vitest run tests/soundActions.test.ts",
+          "expected": "One play per transition"
+        },
+        {
+          "file": "game/frontend/tests/secretDoorPersistence.test.tsx",
+          "symbol": "existing secret door tests",
+          "lines": "in symbol",
+          "action": "Update assertions that expected the old sound or line counts to the once-only values.",
+          "command": "cd game/frontend && npx vitest run tests/secretDoorPersistence.test.tsx",
+          "expected": "Tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PRJT8SZHWRCGCV237P",
+      "kind": "unit",
+      "title": "Verify: muted plays nothing and unmute leaves one tune",
+      "body": "Proves ACT4 with a fake sound manager and a fake tune sound.\n\n## Acceptance criteria\n- No play while soundEnabled is false\n- Mute pauses and unmute resumes with one tune-bedroom playing\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Mute gate and tune resume unit tests",
+      "description": "Proves ACT4 with a fake sound manager and a fake tune sound.",
+      "acceptance_criteria": [
+        "No play while soundEnabled is false",
+        "Mute pauses and unmute resumes with one tune-bedroom playing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J848PRMWHKMJRTMFN6ZR57",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8J848PRMWHKMJRTMFN6ZR57",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-860.md"
+      ],
+      "depends_on": [
+        "01M8J848PRMWHKMJRTMFN6ZR57"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-860.md",
+      "artifact_id": "UNIT-860",
+      "steps": [
+        {
+          "file": "game/frontend/tests/sfx.test.ts",
+          "symbol": "new: it('does not play while soundEnabled is false')",
+          "lines": "in symbol",
+          "action": "Set useUiStore soundEnabled false, call play('sfx-inspect') and performObjectAction for each action id, assert the fake sound manager play was never called; then set true and assert one call.",
+          "command": "cd game/frontend && npx vitest run tests/sfx.test.ts",
+          "expected": "Zero calls while muted"
+        },
+        {
+          "file": "game/frontend/tests/bootSceneTune.test.ts",
+          "symbol": "new: it('mute pauses and unmute resumes one tune-bedroom')",
+          "lines": "in symbol",
+          "action": "With a fake sound manager, startTuneOnce, toggle soundEnabled false then true through the store, assert pause then resume calls and that getAll('tune-bedroom') holds one sound.",
+          "command": "cd game/frontend && npx vitest run tests/bootSceneTune.test.ts",
+          "expected": "One tune playing after unmute"
+        }
+      ]
+    },
+    {
+      "id": "01M8J848PRVTX8BTQAS788CEQW",
+      "kind": "evidence",
+      "title": "Evidence: SG-1 once-only actions and sounds",
+      "body": "Devion collects results from VER1 to VER4 for the intent's acceptance criteria.\n\n## Acceptance criteria\n- All Verify unit tests pass\n\n\n## Definition of done\n- Test results attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect results of the Verify unit tests",
+      "description": "Devion collects results from VER1 to VER4 for the intent's acceptance criteria.",
+      "acceptance_criteria": [
+        "All Verify unit tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8J848PRZB1XZ9PF5Y6993C0",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8J848PRZB1XZ9PF5Y6993C0",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-225.md"
+      ],
+      "depends_on": [
+        "01M8J848PRZB1XZ9PF5Y6993C0",
+        "01M8J848PRJ5BX8A5TJFDW7NWN",
+        "01M8J848PR1FP6AWFB87J5FK65",
+        "01M8J848PRJT8SZHWRCGCV237P"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-225.md",
+      "artifact_id": "EVD-225"
+    }
+  ],
+  "created_at": "2026-11-28T23:33:58.264241+00:00",
+  "summary": "AI · 1 NEW · 11 UPDATE · 0 UNCHANGED · 11/12 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
