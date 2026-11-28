@@ -135,3 +135,70 @@ describe('committed boy sheet (character:boy-sheet)', () => {
     }
   });
 });
+
+// Committed boy portrait (manifest id character:boy-portrait, BOY_PORTRAIT_SOURCE path): one 32x32 image.
+const PORTRAIT_PATH = resolve(
+  process.cwd(),
+  '..',
+  'public/assets/worlds/the-boys-room/characters/boy-portrait.png',
+);
+const PORTRAIT_SIZE = 32;
+
+const portrait: DecodedPng = decodePng(new Uint8Array(readFileSync(PORTRAIT_PATH)));
+
+function portraitAlpha(x: number, y: number): number {
+  return portrait.data[(y * portrait.width + x) * 4 + 3];
+}
+
+function portraitHex(x: number, y: number): string {
+  const i = (y * portrait.width + x) * 4;
+  return `#${[portrait.data[i], portrait.data[i + 1], portrait.data[i + 2]]
+    .map((v) => v.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+describe('committed boy portrait (character:boy-portrait)', () => {
+  it('is 32x32 with alpha 0 at all four corners, only PALETTE colours on opaque pixels, and the four cap and logo colours in the cap rows', () => {
+    expect(portrait.width).toBe(PORTRAIT_SIZE);
+    expect(portrait.height).toBe(PORTRAIT_SIZE);
+
+    const corners: Array<[string, number, number]> = [
+      ['top-left', 0, 0],
+      ['top-right', PORTRAIT_SIZE - 1, 0],
+      ['bottom-left', 0, PORTRAIT_SIZE - 1],
+      ['bottom-right', PORTRAIT_SIZE - 1, PORTRAIT_SIZE - 1],
+    ];
+    for (const [name, x, y] of corners) {
+      expect(portraitAlpha(x, y), `portrait ${name} corner alpha`).toBe(0);
+    }
+
+    let top = -1;
+    for (let y = 0; y < PORTRAIT_SIZE && top < 0; y++) {
+      for (let x = 0; x < PORTRAIT_SIZE; x++) {
+        if (portraitAlpha(x, y) !== 0) {
+          top = y;
+          break;
+        }
+      }
+    }
+    expect(top, 'portrait has an opaque row').toBeGreaterThanOrEqual(0);
+
+    for (let y = 0; y < PORTRAIT_SIZE; y++) {
+      for (let x = 0; x < PORTRAIT_SIZE; x++) {
+        if (portraitAlpha(x, y) === 0) continue;
+        const hex = portraitHex(x, y);
+        expect(PALETTE_SET.has(hex), `portrait (${x},${y}) colour ${hex}`).toBe(true);
+      }
+    }
+
+    const capFound = new Set<string>();
+    for (let y = top; y <= top + 9; y++) {
+      for (let x = 0; x < PORTRAIT_SIZE; x++) {
+        if (portraitAlpha(x, y) !== 0) capFound.add(portraitHex(x, y));
+      }
+    }
+    for (const colour of CAP_COLOURS) {
+      expect(capFound.has(colour), `portrait cap rows ${top}-${top + 9} contain ${colour}`).toBe(true);
+    }
+  });
+});
