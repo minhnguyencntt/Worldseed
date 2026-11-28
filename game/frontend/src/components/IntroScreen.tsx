@@ -9,6 +9,9 @@ export interface IntroScreenProps {
 /** Dark panel fill; contrast vs intro text/muted is ≥ 4.5. */
 const PANEL_BG = surfaceColors.intro.background;
 
+/** Dark root backdrop behind the panel; a different palette colour from PANEL_BG so the panel stands out. */
+const BACKDROP = surfaceColors.objectOverlay.background;
+
 /** Intro has no accent token; reuse the shared gold accent used elsewhere. */
 const BEGIN_ACCENT = surfaceColors.storyPanel.accent;
 const BEGIN_ACCENT_HOVER = '#FFE08A';
@@ -39,10 +42,21 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
   const introMuted = surfaceColors.intro.textMuted;
   return (
     <section
-      className="intro-screen sf-fullscreen-bg"
-      style={{ backgroundColor: intro.backgroundColor, color: intro.color }}
+      className="intro-screen"
+      style={{
+        height: '100vh',
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        boxSizing: 'border-box',
+        background: BACKDROP,
+        color: intro.color,
+      }}
     >
       <style>{`
+.intro-screen{height:100dvh !important}
 @media (min-width:1200px){.intro-lines{font-size:22px}}
 .intro-begin{
   display:block;
@@ -100,7 +114,18 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
           </header>
           <DialogPrimitive.Content
             className="sf-frame-parchment sf-dialog text-center fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-lg p-6 shadow-lg"
-            style={{ background: PANEL_BG, backgroundColor: PANEL_BG, color: intro.color }}
+            style={{
+              background: PANEL_BG,
+              backgroundColor: PANEL_BG,
+              color: intro.color,
+              border: `4px solid ${BEGIN_ACCENT}`,
+              boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+              padding: 24,
+              maxHeight: 'calc(100vh - 160px)',
+              overflow: 'hidden',
+              margin: 'auto 0',
+              maxWidth: '90vw',
+            }}
           >
             <DialogTitle className="sr-only" style={{ color: intro.color, fontFamily: fonts.display }}>
               Introduction
