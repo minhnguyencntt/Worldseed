@@ -232,6 +232,16 @@ describe('boy sheet idle and interact frames come from the new art', () => {
     expect(BOY_CLIPS.interact.frames.length).toBe(3);
   });
 
+  it('BOY_SHEET_CLIPS keeps idle 2, walk-right 4, walk-left 4 and interact 3 frames (REQ-273, UNIT-562)', () => {
+    // Given the bare frame lists in BOY_SHEET_CLIPS,
+    // when their lengths are read,
+    // then idle has 2, walk-right 4, walk-left 4 and interact 3 frame indices.
+    expect(BOY_SHEET_CLIPS.idle.length, 'BOY_SHEET_CLIPS idle length').toBe(2);
+    expect(BOY_SHEET_CLIPS['walk-right'].length, 'BOY_SHEET_CLIPS walk-right length').toBe(4);
+    expect(BOY_SHEET_CLIPS['walk-left'].length, 'BOY_SHEET_CLIPS walk-left length').toBe(4);
+    expect(BOY_SHEET_CLIPS.interact.length, 'BOY_SHEET_CLIPS interact length').toBe(3);
+  });
+
   it('sheet idle frames at the idle indices equal boyIdleFrames', () => {
     // Given the idle indices in BOY_SHEET_CLIPS and the idle grids from boyIdleFrames,
     // when the sheet frames at those indices are read,
