@@ -63,55 +63,111 @@ function deskGrid(): Grid {
 function computerGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.computer;
   const g = createGrid(w, h, 0);
-  // Monitor body with screen, neck and base.
-  fillRect(g, 0, 0, w, 24, rampIndex('parchment', 2));
-  outlineRect(g, 0, 0, w, 24, OUTLINE);
-  fillRect(g, 3, 3, w - 6, 16, rampIndex('moon', 3));
-  shadeLit(g, 3, 3, w - 6, 16);
-  fillRect(g, 12, 24, 6, 6, rampIndex('brass', 1));
-  fillRect(g, 6, 30, w - 12, h - 30, rampIndex('brass', 1));
+  // Monitor frame fills the sprite; screen and brass base sit inset — outline and shadeLit last.
+  fillRect(g, 0, 0, w, h, rampIndex('parchment', 2));
+  const screenX = 3;
+  const screenY = 3;
+  const screenW = w - 6;
+  const screenH = 16;
+  fillRect(g, screenX, screenY, screenW, screenH, rampIndex('moon', 3));
+  const neckX = 12;
+  const neckY = 24;
+  const neckW = 6;
+  const neckH = 6;
+  fillRect(g, neckX, neckY, neckW, neckH, rampIndex('brass', 2));
+  const baseX = 6;
+  const baseY = 30;
+  const baseW = w - 12;
+  const baseH = h - 30;
+  fillRect(g, baseX, baseY, baseW, baseH, rampIndex('brass', 1));
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  clearCorners(g);
+  // 1 px inset body, then screen / neck / base so left/top stay lighter.
+  shadeLit(g, 1, 1, w - 2, h - 2);
+  shadeLit(g, screenX, screenY, screenW, screenH);
+  shadeLit(g, neckX, neckY, neckW, neckH);
+  shadeLit(g, baseX, baseY, baseW, baseH);
   return g;
 }
 
 function lampGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.lamp;
   const g = createGrid(w, h, 0);
-  // Shade on top 10 rows, stem, then a wooden base.
-  fillRect(g, 0, 0, w, 10, rampIndex('lamp', 4));
-  shadeLit(g, 0, 0, w, 10);
-  outlineRect(g, 0, 0, w, 10, OUTLINE);
-  fillRect(g, 7, 10, 2, 12, rampIndex('brass', 2));
-  fillRect(g, 3, 22, 10, 4, rampIndex('wood', 2));
-  outlineRect(g, 3, 22, 10, 4, OUTLINE);
-  shadeLit(g, 3, 22, 10, 4);
+  // Lamp body fills the sprite; shade, stem and inset base sit on top — outline and shadeLit last.
+  fillRect(g, 0, 0, w, h, rampIndex('lamp', 3));
+  const shadeH = 10;
+  fillRect(g, 0, 0, w, shadeH, rampIndex('lamp', 4));
+  const stemX = 7;
+  const stemY = 10;
+  const stemW = 2;
+  const stemH = 12;
+  fillRect(g, stemX, stemY, stemW, stemH, rampIndex('brass', 2));
+  const baseX = 3;
+  const baseY = 22;
+  const baseW = 10;
+  const baseH = h - 22;
+  fillRect(g, baseX, baseY, baseW, baseH, rampIndex('wood', 2));
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  clearCorners(g);
+  // 1 px inset body, then shade and base so left/top stay lighter.
+  shadeLit(g, 1, 1, w - 2, h - 2);
+  shadeLit(g, 1, 1, w - 2, shadeH - 1);
+  shadeLit(g, baseX, baseY, baseW, baseH - 1);
   return g;
 }
 
 function plantGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.plant;
   const g = createGrid(w, h, 0);
-  // Foliage: moon 2 and moon 3 blocks with a dithered band between them.
-  fillRect(g, 3, 1, 14, 14, rampIndex('moon', 2));
-  fillRect(g, 1, 5, 18, 12, rampIndex('moon', 3));
+  // Foliage fills the sprite; pot sits inset so side columns stay one ramp — outline and shadeLit last.
+  fillRect(g, 0, 0, w, h, rampIndex('moon', 2));
+  const leavesX = 1;
+  const leavesY = 5;
+  const leavesW = w - 2;
+  const leavesH = 12;
+  fillRect(g, leavesX, leavesY, leavesW, leavesH, rampIndex('moon', 3));
   dither(g, 3, 13, 14, 7, rampIndex('moon', 3), rampIndex('moon', 2));
-  shadeLit(g, 1, 5, 18, 12);
-  // Pot.
-  fillRect(g, 5, 22, 10, h - 22, rampIndex('wood', 3));
-  outlineRect(g, 5, 22, 10, h - 22, OUTLINE);
-  shadeLit(g, 5, 22, 10, h - 22);
+  const potX = 2;
+  const potY = 22;
+  const potW = w - 4;
+  const potH = h - 22;
+  fillRect(g, potX, potY, potW, potH, rampIndex('wood', 3));
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  clearCorners(g);
+  // 1 px inset body, then leaves and pot so left/top stay lighter.
+  shadeLit(g, 1, 1, w - 2, h - 2);
+  shadeLit(g, leavesX, leavesY, leavesW, leavesH);
+  shadeLit(g, potX, potY, potW, potH - 1);
   return g;
 }
 
 function posterGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.poster;
   const g = createGrid(w, h, 0);
-  // Parchment sheet with a plum figure and a brass title bar.
+  // Parchment sheet with a plum figure and a brass title bar — outline and shadeLit last.
   fillRect(g, 0, 0, w, h, rampIndex('parchment', 4));
-  shadeLit(g, 0, 0, w, h);
-  outlineRect(g, 0, 0, w, h, rampIndex('wood', 1));
-  fillRect(g, 11, 6, 6, 5, rampIndex('plum', 3)); // head
-  fillRect(g, 8, 11, 12, 15, rampIndex('plum', 3)); // body
-  fillRect(g, 4, 29, 20, 3, rampIndex('brass', 4)); // title bar
+  const headX = 11;
+  const headY = 6;
+  const headW = 6;
+  const headH = 5;
+  fillRect(g, headX, headY, headW, headH, rampIndex('plum', 3));
+  const bodyX = 8;
+  const bodyY = 11;
+  const bodyW = 12;
+  const bodyH = 15;
+  fillRect(g, bodyX, bodyY, bodyW, bodyH, rampIndex('plum', 3));
+  const barX = 4;
+  const barY = 29;
+  const barW = 20;
+  const barH = 3;
+  fillRect(g, barX, barY, barW, barH, rampIndex('brass', 4));
+  outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE);
+  clearCorners(g);
+  // 1 px inset paper, then figure and title bar so left/top stay lighter.
+  shadeLit(g, 1, 1, w - 2, h - 2);
+  shadeLit(g, headX, headY, headW, headH);
+  shadeLit(g, bodyX, bodyY, bodyW, bodyH);
+  shadeLit(g, barX, barY, barW, barH);
   return g;
 }
 
