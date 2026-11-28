@@ -3,10 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseManifest, type AssetManifest } from '@game/assets/manifest';
 import { ART_SOURCES } from '../src/art/sources';
-import { generateAssets, mergeManifest, type ManifestEntry } from '../src/lib/generateAssets';
-import { BOY_CLIPS } from './boyClips';
-
-const BOY_SHEET_ID = 'character:boy-sheet';
+import { generateAssets, mergeManifest } from '../src/lib/generateAssets';
 
 // I/O is injected so the generator can be tested without touching the disk.
 export interface ArtIo {
@@ -50,20 +47,13 @@ export function createFsIo(paths: ArtPaths, fs: FsLike): ArtIo {
 // entries into the manifest. Output is deterministic: identical input gives identical bytes.
 export function runGenerateArt(io: ArtIo): void {
   const { files, entries } = generateAssets(ART_SOURCES);
-  // The sheet entry is built in generateAssets; stamp the four clips here so the
-  // written manifest carries BOY_CLIPS even when the source omits them.
-  const described = entries.map((entry): ManifestEntry =>
-    entry.id === BOY_SHEET_ID
-      ? { ...entry, animations: BOY_CLIPS as unknown as ManifestEntry['animations'] }
-      : entry,
-  );
 
   for (const file of files) {
     io.write(`${io.assetsRoot}/${file.path}`, file.bytes);
   }
 
   const current = JSON.parse(io.readText(io.manifestPath)) as AssetManifest;
-  const merged = mergeManifest(current, described);
+  const merged = mergeManifest(current, entries);
   const validated = parseManifest(merged);
   if (!validated.ok) {
     const details = validated.errors.map((e) => `${e.path}: ${e.message}`).join('; ');

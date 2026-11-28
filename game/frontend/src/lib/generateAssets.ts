@@ -1,5 +1,4 @@
 import { parseAsset, type AssetEntry } from '@game/assets/manifest';
-import { BOY_SHEET_SOURCE } from '../art/boy';
 import type { ArtSource } from '../art/sources';
 import type { Grid } from '../art/types';
 import { encodePng } from './pngEncode';
@@ -7,10 +6,7 @@ import { alphaGridToRgba, gridToRgba, TRANSPARENT_INDEX } from './gridToRgba';
 import { PALETTE } from './palette';
 import { buildSpriteSheet } from './spriteSheet';
 
-const BOY_SHEET_PNG = 'worlds/the-boys-room/characters/boy-sheet.png';
-
-// buildSpriteSheet requires equal frame sizes. Boy sheet frames are already one 32×48 cell;
-// shorter grids are padded up to the largest cell.
+// buildSpriteSheet requires equal frame sizes; shorter grids are padded up to the largest cell.
 function padGrid(grid: Grid, width: number, height: number): Grid {
   return Array.from({ length: height }, (_, y) =>
     Array.from({ length: width }, (_, x) => grid[y]?.[x] ?? TRANSPARENT_INDEX),
@@ -95,23 +91,7 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
     const dimensions = { width: sheet.width, height: sheet.height };
     files.push({ path: source.path, bytes: encodePng(sheet) });
 
-    if (source.id === BOY_SHEET_SOURCE.id) {
-      entries.push(
-        accept({
-          id: 'character:boy-sheet',
-          path: BOY_SHEET_PNG,
-          type: 'spritesheet',
-          dimensions,
-          frames: {
-            frameWidth: sheet.frameWidth,
-            frameHeight: sheet.frameHeight,
-            frameCount: sheet.frameCount,
-          },
-          ...(source.animations ? { animations: source.animations } : {}),
-          ...(source.origin ? { origin: source.origin } : {}),
-        }),
-      );
-    } else if (sheet.frameCount > 1) {
+    if (sheet.frameCount > 1) {
       entries.push(
         accept({
           id: source.id,
@@ -139,10 +119,6 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
         }),
       );
     }
-  }
-
-  if (!files.some((file) => file.path === BOY_SHEET_PNG)) {
-    files.push({ path: BOY_SHEET_PNG, bytes: encodePng(renderFrames(BOY_SHEET_SOURCE.frames ?? [], palette)) });
   }
 
   return { files, entries };

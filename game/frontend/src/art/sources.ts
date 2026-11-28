@@ -2,7 +2,6 @@
 // Each frame is a row-major grid of PALETTE indices (see src/lib/palette.ts).
 
 import type { ArtSource, Grid } from './types';
-import { BOY_SOURCES } from './boy';
 import { ROOM_SOURCES } from './roomSources';
 import { LIGHT_EFFECT_SOURCES } from './lightEffects';
 import { SCENE_EXTRA_SOURCES } from './sceneExtras';
@@ -57,7 +56,6 @@ export const ART_SOURCES: ArtSource[] = [
   },
   ...UI_FRAME_SOURCES,
   HOVER_FRAME_SOURCE,
-  ...BOY_SOURCES,
   ...ROOM_SOURCES,
   ...LIGHT_EFFECT_SOURCES,
   ...SCENE_EXTRA_SOURCES,
