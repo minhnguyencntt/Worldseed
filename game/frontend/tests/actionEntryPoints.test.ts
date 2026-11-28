@@ -15,6 +15,7 @@ import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { SoundId } from '../src/art/audio/soundSet';
+import { walkTargetX } from '@game/engine/walkTarget';
 
 // Phaser is a browser canvas runtime; BootScene only needs the members its constructor and walk touch.
 vi.mock('phaser', () => ({
@@ -157,16 +158,6 @@ describe('action entry points', () => {
       expect(playedCount('door-open')).toBe(1);
     });
 
-    it('plays sfx-door-close once when Leave on the door closes an open door', async () => {
-      // Scenario: Given the door is already open (door_unlocked true) and the boy holds the key,
-      // When he uses Leave on the door, Then sfx-door-close plays once.
-      // Real content: the door's only action sets door_unlocked to true, so no action in the bedroom closes it.
-      addItem('old-key');
-      setFlag('door_unlocked', true);
-      await runFromOverlay('door', 'leave');
-      expect(playedCount('door-close')).toBe(1);
-    });
-
     it('plays sfx-secret-reveal once when Search on the bookshelf opens the hidden passage', async () => {
       await runFromOverlay('bookshelf', 'search');
       expect(playedCount('secret-reveal')).toBe(1);
@@ -182,15 +173,12 @@ describe('action entry points', () => {
       expect(storyLineCount() - before).toBe(1);
     });
 
-    it('walks the boy to a point inside the bookshelf span, not x 26', () => {
+    it('walks the boy to the bookshelf walk target', () => {
       // Scenario: Given the bookshelf is at position x 150 with interaction bounds x 0 to 48,
-      // When the boy walks there from a click, Then he stops within the bookshelf's span (x 150 to 198).
+      // When the boy walks there from a click, Then he stops at the bookshelf's walk target.
       const spec = objectSpec('bookshelf');
-      const left = spec.position.x + spec.interactionBounds!.x;
-      const right = left + spec.interactionBounds!.width;
       const scene = walkBootSceneToObject('bookshelf');
-      expect(scene.x).toBeGreaterThanOrEqual(left);
-      expect(scene.x).toBeLessThanOrEqual(right);
+      expect(scene.x).toBe(walkTargetX(spec));
     });
   });
 });

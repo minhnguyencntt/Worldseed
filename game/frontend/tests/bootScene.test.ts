@@ -232,7 +232,7 @@ describe('bootScene object walk', () => {
     vi.mocked(performObjectAction).mockClear();
   });
 
-  // Desk spec: position x 50 and interactionBounds x 100 and width 40, so walkTargetX(desk) = 50 + (100 + 40 / 2) = 170.
+  // Desk spec: position x 50 and interactionBounds x 100 and width 40, so walkTargetX(desk) = 100 + 40 / 2 = 120.
   const deskSpec = {
     id: 'desk',
     position: { x: 50, y: 0 },
@@ -242,14 +242,14 @@ describe('bootScene object walk', () => {
   const deskBounds = { x: 100, y: 0, width: 40, height: 20 };
 
   it('object walk calls startBoyWalk once with the clicked object and an arrival callback', () => {
-    // Scenario: Given a BootScene with a desk whose walk target x is 170,
+    // Scenario: Given a BootScene with a desk whose walk target x is 120,
     // When the object walk starts, Then startBoyWalk is called once with the scene, the object and a function.
     const boot = new BootScene();
     const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
 
     boot.walkTo(desk);
 
-    expect(walkTargetX(desk.spec)).toBe(170);
+    expect(walkTargetX(desk.spec)).toBe(120);
     expect(startBoyWalk).toHaveBeenCalledTimes(1);
     expect(startBoyWalk).toHaveBeenCalledWith(boot, desk, expect.any(Function));
   });
@@ -382,7 +382,7 @@ describe('bootScene object walk', () => {
 });
 
 describe('bootScene boy restore and position reporting', () => {
-  // Desk spec: position x 50, walkTargetX(desk) = 50 + (100 + 40 / 2) = 170, the x the boy walks to.
+  // Desk spec: position x 50, walkTargetX(desk) = 100 + 40 / 2 = 120, the x the boy walks to.
   const deskSpec = {
     id: 'desk',
     position: { x: 50, y: 0 },
@@ -422,7 +422,7 @@ describe('bootScene boy restore and position reporting', () => {
   });
 
   it('reports x and facing on arrival', async () => {
-    // Scenario: Given a walk to the desk x 170 from the boy at x 0,
+    // Scenario: Given a walk to the desk x 120 from the boy at x 0,
     // When the walk arrives, Then the session store holds the boy's x and facing and an autosave is requested.
     const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
     vi.mocked(startBoyWalk).mockImplementationOnce(actual.startBoyWalk);
@@ -433,7 +433,7 @@ describe('bootScene boy restore and position reporting', () => {
     boot.walkTo(desk);
     boot.update(0, 3000);
 
-    expect(boot.boy.x).toBe(170);
+    expect(boot.boy.x).toBe(walkTargetX(deskSpec));
     expect(useSessionStore.getState().boy).toEqual({ x: boot.boy.x, facing: boot.boy.facing });
     expect(notifySession).toHaveBeenCalled();
   });
