@@ -529,21 +529,44 @@ describe('bootScene boy restore and position reporting', () => {
 describe('tune', () => {
   const TUNE_KEY = 'audio:tune-bedroom';
 
-  // Fake Phaser sound object: play and stop flip isPlaying the way Phaser's sound objects do.
-  type FakeTune = { key: string; isPlaying: boolean; play: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> };
+  // Fake Phaser sound object: play, stop, pause and resume flip isPlaying and isPaused the way Phaser's sound objects do.
+  type FakeTune = {
+    key: string;
+    isPlaying: boolean;
+    isPaused: boolean;
+    play: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+    pause: ReturnType<typeof vi.fn>;
+    resume: ReturnType<typeof vi.fn>;
+  };
   const makeTune = (key: string): FakeTune => {
     const tune: FakeTune = {
       key,
       isPlaying: false,
+      isPaused: false,
       play: vi.fn(),
       stop: vi.fn(),
+      pause: vi.fn(),
+      resume: vi.fn(),
     };
     tune.play.mockImplementation(() => {
       tune.isPlaying = true;
+      tune.isPaused = false;
       return tune;
     });
     tune.stop.mockImplementation(() => {
       tune.isPlaying = false;
+      tune.isPaused = false;
+      return tune;
+    });
+    tune.pause.mockImplementation(() => {
+      tune.isPlaying = false;
+      tune.isPaused = true;
+      return tune;
+    });
+    tune.resume.mockImplementation(() => {
+      tune.isPlaying = true;
+      tune.isPaused = false;
       return tune;
     });
     return tune;
@@ -651,9 +674,9 @@ describe('tune', () => {
     expect(soundManager.tunes.get(TUNE_KEY)).toBeUndefined();
   });
 
-  it('turning soundEnabled off while the tune plays stops it', () => {
+  it('turning soundEnabled off while the tune plays pauses that same instance', () => {
     // Scenario: Given the tune is playing after create,
-    // When soundEnabled is set to false, Then the tune is stopped.
+    // When soundEnabled is set to false, Then the same tune instance is paused, not stopped.
     useSessionStore.setState({ started: true });
     const soundManager = makeSoundManager();
     const boot = bootScene(soundManager);
@@ -663,7 +686,28 @@ describe('tune', () => {
 
     useUiStore.setState({ soundEnabled: false });
 
-    expect(tune?.stop).toHaveBeenCalledTimes(1);
+    expect(tune?.pause).toHaveBeenCalledTimes(1);
+    expect(tune?.stop).not.toHaveBeenCalled();
     expect(tune?.isPlaying).toBe(false);
+    expect(tune?.isPaused).toBe(true);
+  });
+
+  it('turning soundEnabled back on resumes the same tune instance and adds no new sound', () => {
+    // Scenario: Given the tune was started and then muted,
+    // When soundEnabled is set to true again, Then the same tune instance is resumed and no sound is added.
+    useSessionStore.setState({ started: true });
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+    boot.create();
+    const tune = soundManager.tunes.get(TUNE_KEY);
+    useUiStore.setState({ soundEnabled: false });
+
+    useUiStore.setState({ soundEnabled: true });
+
+    expect(soundManager.tunes.get(TUNE_KEY)).toBe(tune);
+    expect(tune?.resume).toHaveBeenCalledTimes(1);
+    expect(tune?.isPlaying).toBe(true);
+    expect(soundManager.add).toHaveBeenCalledTimes(1);
+    expect(tune?.play).toHaveBeenCalledTimes(1);
   });
 });

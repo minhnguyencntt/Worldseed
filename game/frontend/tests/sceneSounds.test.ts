@@ -5,6 +5,8 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import { ObjectOverlay } from '../src/components/ObjectOverlay';
 import { createInputLayer, type InputPlugin, type ScenePointerDown, type WalkDriver } from '../src/phaser/input';
 import { phaserToReact } from '../src/phaser/events';
+import { ARRIVAL_PX } from '../src/phaser/boyWalk';
+import { startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
 import { play } from '../src/runtime/sfx';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
@@ -13,7 +15,11 @@ import type { CanvasLayout } from '../src/lib/anchor';
 import { createFakeWalk } from './helpers/fakeWalk';
 
 // The sound effect module is the external boundary: every play() call the product makes is recorded here.
-vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
+// play keeps the real implementation behind a spy, so the muted test can check the audio backend itself.
+vi.mock('../src/runtime/sfx', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/sfx')>();
+  return { play: vi.fn(actual.play) };
+});
 
 const playMock = vi.mocked(play);
 
@@ -25,7 +31,46 @@ function countOf(id: string): number {
   return playedIds().filter((p) => p === id).length;
 }
 
-const FRAME_MS = 1000 / 60;
+// Fake tune sound for the shared sound manager: play flips isPlaying the way Phaser's sound objects do.
+interface SharedTune {
+  key: string;
+  isPlaying: boolean;
+  play: ReturnType<typeof vi.fn>;
+}
+
+function makeSharedTune(key: string): SharedTune {
+  const sound: SharedTune = { key, isPlaying: false, play: vi.fn() };
+  sound.play.mockImplementation(() => {
+    sound.isPlaying = true;
+    return sound;
+  });
+  return sound;
+}
+
+describe('room tune after a scene start and a scene restart', () => {
+  it('keeps one tune-bedroom instance, added once with loop true, after a scene start and after a scene restart', () => {
+    // Given sound is enabled and one sound manager is shared across the scene start and the restart
+    useUiStore.setState({ soundEnabled: true });
+    const tunes = new Map<string, SharedTune>();
+    const add = vi.fn((key: string, _config?: unknown) => {
+      const tune = makeSharedTune(key);
+      tunes.set(key, tune);
+      return tune;
+    });
+    const manager = { add, get: vi.fn((key: string) => tunes.get(key)) };
+
+    // When the scene starts (BEGIN) and then restarts, each run calls startTuneOnce on the shared manager
+    startTuneOnce(manager as never);
+    startTuneOnce(manager as never);
+
+    // Then the tune is added once with loop true, and that one instance is playing once
+    expect(add).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+    expect(tunes.get(TUNE_KEY)?.play).toHaveBeenCalledTimes(1);
+    expect(tunes.get(TUNE_KEY)?.isPlaying).toBe(true);
+  });
+});
+
 const WALK_TARGET_X = 1000;
 
 describe('step sounds', () => {
@@ -36,30 +81,69 @@ describe('step sounds', () => {
 
   afterEach(() => {
     useUiStore.setState({ soundEnabled: true });
+    vi.unstubAllGlobals();
   });
 
   // Given the boy at x 0 walking right toward a far target through the real advanceBoyWalk mover
-  it('advanceBoyWalk plays step-a then step-b alternately, once per step', () => {
+  it('step sounds alternate step-a and step-b, in order, while the boy walks', () => {
     const walk = createFakeWalk(0, () => {});
     walk.setTarget(WALK_TARGET_X);
 
-    // When the walk is advanced frame by frame until three step sounds have played (bounded by a frame cap)
-    for (let i = 0; i < 2000 && playMock.mock.calls.length < 3; i++) {
-      walk.update(FRAME_MS);
+    // When advanceBoyWalk moves the boy in half-second steps until three step sounds have played (bounded by a call cap)
+    for (let i = 0; i < 200 && playMock.mock.calls.length < 3; i++) {
+      walk.update(500);
     }
 
     // Then exactly three step sounds play, alternating a, b, a
-    expect(playMock.mock.calls.map((c) => c[0])).toEqual(['step-a', 'step-b', 'step-a']);
+    expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a']);
   });
 
-  it('advanceBoyWalk plays no step sound when soundEnabled is false', () => {
-    useUiStore.setState({ soundEnabled: false });
+  it('step sounds stop once the boy is within ARRIVAL_PX of the target', () => {
+    // Given a target 3 px from the boy, which is inside ARRIVAL_PX
+    const walk = createFakeWalk(0, () => {});
+    walk.setTarget(ARRIVAL_PX - 1);
+
+    // When the walk is advanced past arrival
+    for (let i = 0; i < 10; i++) walk.update(500);
+
+    // Then no step sound plays (arrival may still run the object's own action sound, which is not a step)
+    expect(playedIds().filter((id) => id.startsWith('step-'))).toEqual([]);
+  });
+
+  it('step sounds stop after cancelBoyWalk, even with the walk still pending', () => {
+    // Given a far walk that has already played its first step sound
     const walk = createFakeWalk(0, () => {});
     walk.setTarget(WALK_TARGET_X);
+    walk.update(500);
+    expect(playMock).toHaveBeenCalledTimes(1);
 
-    for (let i = 0; i < 2000; i++) walk.update(FRAME_MS);
+    // When the walk is cancelled and advanced again
+    walk.cancel();
+    const before = playMock.mock.calls.length;
+    for (let i = 0; i < 10; i++) walk.update(500);
 
+    // Then the play call count is unchanged
+    expect(playMock.mock.calls.length).toBe(before);
+  });
+
+  it('muted: no step sound or room tune reaches the audio backend when soundEnabled is false', () => {
+    // Given sound is muted and the audio backend (AudioContext and the shared sound manager) is spied
+    useUiStore.setState({ soundEnabled: false });
+    const audioContext = vi.fn();
+    vi.stubGlobal('AudioContext', audioContext);
+    const tune = { isPlaying: false, isPaused: false, play: vi.fn(), pause: vi.fn(), resume: vi.fn() };
+    const manager = { add: vi.fn(() => tune), get: vi.fn(() => undefined) };
+
+    // When a far walk runs and the room tune starts
+    const walk = createFakeWalk(0, () => {});
+    walk.setTarget(WALK_TARGET_X);
+    for (let i = 0; i < 10; i++) walk.update(500);
+    startTuneOnce(manager as unknown as Parameters<typeof startTuneOnce>[0]);
+
+    // Then nothing is played
     expect(playMock).not.toHaveBeenCalled();
+    expect(audioContext).not.toHaveBeenCalled();
+    expect(tune.play).not.toHaveBeenCalled();
   });
 });
 

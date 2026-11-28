@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
 import { performObjectAction } from '../src/runtime/objectActions';
+import { useUiStore } from '../src/store/uiStore';
 
 // Fake Phaser sound manager: every add() creates a new audio source. A source is active while it is playing.
 // The manager never plays audio; it only records how many sources were created and which of them play.
@@ -71,5 +72,108 @@ describe('room tune: one tune source', () => {
 
     // And no second tune source was ever created across the whole sequence
     expect(createdTuneSources()).toBe(1);
+  });
+});
+
+// Recording fake Phaser sound: add, play, stop, pause and resume are spies so each test can read the calls made.
+interface RecordingSound {
+  key: string;
+  isPlaying: boolean;
+  isPaused: boolean;
+  play: ReturnType<typeof vi.fn>;
+  stop: ReturnType<typeof vi.fn>;
+  pause: ReturnType<typeof vi.fn>;
+  resume: ReturnType<typeof vi.fn>;
+}
+
+function makeRecordingSound(key: string): RecordingSound {
+  const sound: RecordingSound = {
+    key,
+    isPlaying: false,
+    isPaused: false,
+    play: vi.fn(),
+    stop: vi.fn(),
+    pause: vi.fn(),
+    resume: vi.fn(),
+  };
+  sound.play.mockImplementation(() => {
+    sound.isPlaying = true;
+    sound.isPaused = false;
+    return sound;
+  });
+  sound.stop.mockImplementation(() => {
+    sound.isPlaying = false;
+    sound.isPaused = false;
+    return sound;
+  });
+  sound.pause.mockImplementation(() => {
+    sound.isPlaying = false;
+    sound.isPaused = true;
+    return sound;
+  });
+  sound.resume.mockImplementation(() => {
+    sound.isPlaying = true;
+    sound.isPaused = false;
+    return sound;
+  });
+  return sound;
+}
+
+// Recording fake sound manager: add creates a recorded sound, get returns the first sound with the key.
+function createRecordingSoundManager() {
+  const sounds: RecordingSound[] = [];
+  const manager = {
+    add: vi.fn((key: string, _config?: unknown) => {
+      const sound = makeRecordingSound(key);
+      sounds.push(sound);
+      return sound;
+    }),
+    get: vi.fn((key: string) => sounds.find((s) => s.key === key)),
+  };
+  return { manager, sounds };
+}
+
+describe('startTuneOnce with a recording sound manager', () => {
+  beforeEach(() => {
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  it('adds the tune-bedroom instance once with loop true when startTuneOnce is called twice with sound on', () => {
+    // Given sound is enabled and the sound manager holds no tune yet
+    const { manager, sounds } = createRecordingSoundManager();
+
+    // When startTuneOnce is called twice
+    startTuneOnce(manager as never);
+    startTuneOnce(manager as never);
+
+    // Then add was called once with the tune key and loop true
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(manager.add).toHaveBeenCalledWith(TUNE_KEY, expect.objectContaining({ loop: true }));
+    // And exactly one tune-bedroom instance exists and it is playing once
+    expect(sounds.filter((s) => s.key === TUNE_KEY)).toHaveLength(1);
+    expect(sounds[0].play).toHaveBeenCalledTimes(1);
+  });
+
+  it('pauses the same tune instance when muted and resumes that same instance when unmuted, adding no new sound', () => {
+    // Given the tune is started with sound on
+    const { manager, sounds } = createRecordingSoundManager();
+    const tune = startTuneOnce(manager as never);
+    expect(sounds[0].isPlaying).toBe(true);
+
+    // When sound is muted and startTuneOnce runs, Then the instance is paused and no longer playing
+    useUiStore.setState({ soundEnabled: false });
+    expect(startTuneOnce(manager as never)).toBe(tune);
+    expect(sounds[0].pause).toHaveBeenCalledTimes(1);
+    expect(sounds[0].isPlaying).toBe(false);
+
+    // When sound is unmuted and startTuneOnce runs, Then the same instance object is resumed
+    useUiStore.setState({ soundEnabled: true });
+    expect(startTuneOnce(manager as never)).toBe(tune);
+    expect(sounds[0].resume).toHaveBeenCalledTimes(1);
+    expect(sounds[0].isPlaying).toBe(true);
+
+    // And add was still called once, with no second sound created
+    expect(manager.add).toHaveBeenCalledTimes(1);
+    expect(sounds).toHaveLength(1);
   });
 });

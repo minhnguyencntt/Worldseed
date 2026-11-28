@@ -158,4 +158,18 @@ describe('createPreloader audio entries', () => {
     const sceneWithoutTune = makeSceneWithAudio();
     expect(() => createPreloader(sceneWithoutTune as never, emptyScene, manifest)).not.toThrow();
   });
+
+  it('starts no sound when the preloader runs, so the tune is started only by BootScene through startTuneOnce', () => {
+    // Given the committed manifest and a fake scene.sound that records every add and play call
+    const scene = makeSceneWithAudio();
+    const sound = { add: vi.fn(), play: vi.fn(), get: vi.fn() };
+    (scene as unknown as { sound: unknown }).sound = sound;
+
+    // When createPreloader runs with the fake loader
+    createPreloader(scene as never, emptyScene, committedManifest);
+
+    // Then the preloader adds no sound instance and plays nothing, the tune included
+    expect(sound.add).not.toHaveBeenCalled();
+    expect(sound.play).not.toHaveBeenCalled();
+  });
 });
