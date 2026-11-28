@@ -161,3 +161,25 @@ describe('action and outcome sounds follow soundEnabled', () => {
     ]);
   });
 });
+
+describe('new: door sounds once', () => {
+  beforeEach(() => {
+    playMock.mockClear();
+  });
+
+  it('door open, close and secret reveal play once each', () => {
+    const doorFlag = sceneDoorFlag();
+    const secretFlag = sceneSecretFlag();
+
+    playDoorSounds(stateWithFlag(doorFlag, false), stateWithFlag(doorFlag, true), true);
+    expect(playMock.mock.calls).toEqual([['door-open']]);
+
+    playMock.mockClear();
+    playDoorSounds(stateWithFlag(doorFlag, true), stateWithFlag(doorFlag, false), true);
+    expect(playMock.mock.calls).toEqual([['door-close']]);
+
+    playMock.mockClear();
+    playDoorSounds(stateWithFlag(secretFlag, false), stateWithFlag(secretFlag, true), true);
+    expect(playMock.mock.calls).toEqual([['secret-reveal']]);
+  });
+});

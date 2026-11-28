@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { StrictMode, createElement } from 'react';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useGame } from '../src/runtime/useGame';
@@ -7,6 +8,7 @@ import { SAVE_DELAY_MS, type Autosaver } from '../src/runtime/sessionAutosave';
 import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
 import { useSessionStore } from '../src/store/sessionStore';
 import { play } from '../src/runtime/sfx';
+import { phaserToReact } from '../src/phaser/events';
 
 // Sound is the external dependency; performObjectAction stays real but is wrapped so the test can count its calls.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
@@ -87,5 +89,17 @@ describe('useGame action runs once', () => {
     expect(performObjectAction).toHaveBeenCalledWith('bookshelf', 'inspect');
     expect(vi.mocked(play).mock.calls.filter(([sound]) => sound === 'inspect')).toHaveLength(1);
     expect(useSessionStore.getState().storyLog.length - before).toBe(1);
+  });
+
+  it('StrictMode mount keeps one bus handler', () => {
+    renderHook(() => useGame(), {
+      wrapper: ({ children }) => createElement(StrictMode, null, children),
+    });
+
+    act(() => {
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 0, y: 0, width: 1, height: 1 } });
+    });
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
   });
 });

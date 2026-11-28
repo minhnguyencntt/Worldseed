@@ -10,6 +10,7 @@ import { selectPendingWalk } from '../src/phaser/boyWalk';
 import { phaserToReact } from '../src/phaser/events';
 import { sceneSpec } from '../src/runtime/content';
 import { play } from '../src/runtime/sfx';
+import { performObjectAction } from '../src/runtime/objectActions';
 import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -44,6 +45,11 @@ vi.mock('phaser', () => ({
 
 // Sound is the external dependency: the mock records what would play, and the real action and outcome logic decides it.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
+// performObjectAction stays real; the wrapper only counts its calls.
+vi.mock('../src/runtime/objectActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/objectActions')>();
+  return { ...actual, performObjectAction: vi.fn(actual.performObjectAction) };
+});
 
 const START_LAYOUT = { left: 0, top: 0, zoom: 1, dpr: 1 };
 const OBJECT_BOUNDS = { x: 90, y: 35, width: 64, height: 48 };
@@ -63,6 +69,15 @@ function playedCount(id: SoundId): number {
 
 function storyLineCount(): number {
   return useSessionStore.getState().storyLog.length;
+}
+
+// The story lines an action's events write, read from the scene spec.
+function actionTexts(objectId: string, actionId: string): string[] {
+  const action = objectSpec(objectId).actions.find((a) => a.id === actionId);
+  if (!action) throw new Error(`${objectId} has no action ${actionId}`);
+  return (action.events ?? []).flatMap((e): string[] =>
+    (e.type === 'say' || e.type === 'show_text') && typeof e.text === 'string' ? [e.text] : [],
+  );
 }
 
 function addItem(item: string): void {
@@ -199,6 +214,33 @@ describe('action entry points', () => {
         cleanup();
         vi.mocked(play).mockClear();
       }
+    });
+  });
+
+  describe('walk then click', () => {
+    it('Inspect click after a walk adds exactly one story line', async () => {
+      const before = storyLineCount();
+      walkBootSceneToObject('bookshelf');
+      expect(storyLineCount() - before).toBe(1);
+      vi.mocked(performObjectAction).mockClear();
+      vi.mocked(play).mockClear();
+      await runFromOverlay('bookshelf', 'inspect');
+      expect(storyLineCount() - before).toBe(2);
+      expect(vi.mocked(performObjectAction)).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(performObjectAction)).toHaveBeenCalledWith('bookshelf', 'inspect');
+    });
+
+    it('Push after a walk adds only the Push line', async () => {
+      walkBootSceneToObject('bookshelf');
+      const afterArrival = storyLineCount();
+      vi.mocked(play).mockClear();
+      await runFromOverlay('bookshelf', 'push');
+      const added = useSessionStore.getState().storyLog.slice(afterArrival).map((e) => e.text);
+      expect(added).toHaveLength(1);
+      expect(added).toEqual(actionTexts('bookshelf', 'push'));
+      const inspectTexts = actionTexts('bookshelf', 'inspect');
+      expect(added.filter((text) => inspectTexts.includes(text))).toEqual([]);
+      expect(playedCount('inspect')).toBe(0);
     });
   });
 });

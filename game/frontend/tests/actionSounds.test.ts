@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { scene, world } from '../src/runtime/content';
@@ -161,5 +163,25 @@ describe('new: action sounds once', () => {
 
     expect(sink).toHaveBeenCalledTimes(1);
     expect(sink).toHaveBeenCalledWith('nothing-found');
+  });
+});
+
+// Each action's sound id is the manifest audio entry audio:sfx-<id>; the committed manifest must list it.
+describe('new: action sounds once', () => {
+  beforeEach(() => {
+    playMock.mockClear();
+    useGameStore.setState({ state: createInitialState(world, scene) });
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  it.each(ACTION_IDS)('Given the %s action, when it runs with sound on, then it plays its own sound once', (actionId) => {
+    const manifest = JSON.parse(
+      readFileSync(join(process.cwd(), '../public/assets/worlds/the-boys-room/manifest.json'), 'utf8'),
+    ) as { assets: { id: string }[] };
+    expect(manifest.assets.map((asset) => asset.id)).toContain(`audio:sfx-${actionId}`);
+
+    performObjectAction(OBJECT_ID, actionId);
+
+    expect(playMock.mock.calls.filter(([id]) => id === actionId)).toHaveLength(1);
   });
 });

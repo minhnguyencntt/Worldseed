@@ -91,3 +91,17 @@ describe('outcome sounds', () => {
     expect(play).not.toHaveBeenCalled();
   });
 });
+
+describe('new: outcome sounds once', () => {
+  it('search found plays pickup once, empty plays nothing-found once', () => {
+    const play = vi.fn();
+    const empty = stateWithInventory([]);
+
+    playOutcomeSounds(empty, stateWithInventory(['old-key']), 'search', true, play, true);
+    expect(play.mock.calls).toEqual([['pickup']]);
+
+    play.mockClear();
+    playOutcomeSounds(empty, empty, 'search', true, play, true);
+    expect(play.mock.calls).toEqual([['nothing-found']]);
+  });
+});
