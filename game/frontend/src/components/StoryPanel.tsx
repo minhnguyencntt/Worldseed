@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
 import { useSessionStore } from '../store/sessionStore';
@@ -10,9 +10,9 @@ import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
 import { play } from '../runtime/sfx';
+import { playTypewriterThrottled } from '../runtime/storySounds';
 import { surfaceColors } from '../theme';
 import { Button } from './ui/button';
-import { createTypewriterTick } from './storySounds';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
@@ -47,20 +47,12 @@ function storyPanelThemeStyles() {
   } as const;
 }
 
-// Ticks once each time a new story text appears, rate-limited by the typewriter tick.
+// Ticks once each time a new story text appears, rate-limited by playTypewriterThrottled (~12/s).
 function StoryTextTick({ text }: { text: string }) {
   const soundEnabled = useUiStore((s) => s.soundEnabled);
-  const tick = useMemo(
-    () => createTypewriterTick(play, () => performance.now(), soundEnabled),
-    [soundEnabled],
-  );
-  const tickRef = useRef(tick);
   useEffect(() => {
-    tickRef.current = tick;
-  }, [tick]);
-  useEffect(() => {
-    tickRef.current();
-  }, [text]);
+    playTypewriterThrottled(play, () => performance.now(), soundEnabled);
+  }, [text, soundEnabled]);
   return null;
 }
 
