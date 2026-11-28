@@ -1,7 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createFakeWalk } from './helpers/fakeWalk';
+import { play } from '../src/runtime/sfx';
+import { useUiStore } from '../src/store/uiStore';
 
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
+// The step sound is replaced at the module boundary: the walk requests it through play, which is mocked here.
+vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
 
 // BootScene's walk test replaces startBoyWalk with a spy that still runs the real mover, so the other
 // tests in this file keep exercising the real boyWalk.ts behaviour.
@@ -439,5 +443,83 @@ describe('BootScene.walkTo starts the walk through startBoyWalk', () => {
 
     expect(startBoyWalk).toHaveBeenCalledTimes(1);
     expect(startBoyWalk).toHaveBeenCalledWith(scene, target, expect.any(Function));
+  });
+});
+
+describe('boyWalk step sounds', () => {
+  beforeEach(() => {
+    vi.mocked(play).mockClear();
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  // The step ids requested through play so far, in call order.
+  const playedIds = () => vi.mocked(play).mock.calls.map(([id]) => id);
+
+  it('step ids alternate a b a', () => {
+    // Given a walk from x 0 to a far x 1000 with sound on,
+    // When 100 ms steps run until three step sounds are requested,
+    // Then the requested ids are step-a, step-b, step-a in that order.
+    const c = createFakeWalk(0, vi.fn());
+    c.setTarget(1000);
+    for (let i = 0; i < 1000 && playedIds().length < 3; i++) c.update(100);
+    expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a']);
+  });
+
+  it('no step after arrival or cancel', () => {
+    // Given a walk to x 100 with sound on, When the boy arrives within ARRIVAL_PX,
+    // Then three more advances request no step sound.
+    // Given a second walk cancelled mid-walk, When three more advances run, Then no step is requested,
+    // and a following walk's first id differs from the last id played before the cancel.
+    const arrived = createFakeWalk(0, vi.fn());
+    arrived.setTarget(100);
+    arrived.update(1000);
+    arrived.update(1000);
+    const atArrival = playedIds().length;
+    arrived.update(1000);
+    arrived.update(1000);
+    arrived.update(1000);
+    expect(playedIds().length).toBe(atArrival);
+
+    const cancelled = createFakeWalk(0, vi.fn());
+    cancelled.setTarget(1000);
+    cancelled.update(1000);
+    const atCancel = playedIds().length;
+    expect(atCancel).toBeGreaterThan(0);
+    const lastBeforeCancel = playedIds()[atCancel - 1];
+    cancelled.cancel();
+    cancelled.update(1000);
+    cancelled.update(1000);
+    cancelled.update(1000);
+    expect(playedIds().length).toBe(atCancel);
+
+    cancelled.setTarget(1000);
+    cancelled.update(1000);
+    expect(playedIds().length).toBeGreaterThan(atCancel);
+    expect(playedIds()[atCancel]).not.toBe(lastBeforeCancel);
+  });
+
+  it('muted walk plays no step and moves the same', () => {
+    // Given the same walk to x 1000 run with sound on and with sound off, using 100 ms steps,
+    // When the sound-on walk has requested three step sounds,
+    // Then the muted walk over the same number of steps requests zero step sounds and ends at the same x.
+    useUiStore.setState({ soundEnabled: true });
+    const loud = createFakeWalk(0, vi.fn());
+    loud.setTarget(1000);
+    let loudX = 0;
+    let updates = 0;
+    while (playedIds().length < 3 && updates < 1000) {
+      loudX = loud.update(100);
+      updates++;
+    }
+    expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a']);
+
+    vi.mocked(play).mockClear();
+    useUiStore.setState({ soundEnabled: false });
+    const quiet = createFakeWalk(0, vi.fn());
+    quiet.setTarget(1000);
+    let quietX = 0;
+    for (let i = 0; i < updates; i++) quietX = quiet.update(100);
+    expect(playedIds()).toHaveLength(0);
+    expect(quietX).toBe(loudX);
   });
 });
