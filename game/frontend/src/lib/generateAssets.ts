@@ -3,7 +3,7 @@ import { BOY_SHEET_SOURCE } from '../art/boy';
 import type { ArtSource } from '../art/sources';
 import type { Grid } from '../art/types';
 import { encodePng } from './pngEncode';
-import { gridToRgba, TRANSPARENT_INDEX } from './gridToRgba';
+import { alphaGridToRgba, gridToRgba, TRANSPARENT_INDEX } from './gridToRgba';
 import { PALETTE } from './palette';
 import { buildSpriteSheet } from './spriteSheet';
 
@@ -71,7 +71,27 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
   };
 
   for (const source of sources) {
-    const sheet = renderFrames(source.frames, palette);
+    if (source.alphaTexture) {
+      const rgba = alphaGridToRgba(source.alphaTexture.alpha, source.alphaTexture.color);
+      const dimensions = {
+        width: source.alphaTexture.alpha.width,
+        height: source.alphaTexture.alpha.height,
+      };
+      files.push({ path: source.path, bytes: encodePng(rgba) });
+      entries.push(
+        accept({
+          id: source.id,
+          path: source.path,
+          type: 'image',
+          dimensions,
+          ...(source.animations ? { animations: source.animations } : {}),
+          ...(source.origin ? { origin: source.origin } : {}),
+        }),
+      );
+      continue;
+    }
+
+    const sheet = renderFrames(source.frames ?? [], palette);
     const dimensions = { width: sheet.width, height: sheet.height };
     files.push({ path: source.path, bytes: encodePng(sheet) });
 
@@ -122,7 +142,7 @@ export function generateAssets(sources: readonly ArtSource[], palette: readonly 
   }
 
   if (!files.some((file) => file.path === BOY_SHEET_PNG)) {
-    files.push({ path: BOY_SHEET_PNG, bytes: encodePng(renderFrames(BOY_SHEET_SOURCE.frames, palette)) });
+    files.push({ path: BOY_SHEET_PNG, bytes: encodePng(renderFrames(BOY_SHEET_SOURCE.frames ?? [], palette)) });
   }
 
   return { files, entries };

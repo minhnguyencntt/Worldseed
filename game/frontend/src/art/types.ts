@@ -1,6 +1,7 @@
 // Shared art types: imported by the art modules so none of them needs to import sources.ts.
 
 import type { AnimationDef, Origin } from '@game/assets/manifest';
+import type { AlphaGrid } from './lightShapes';
 
 export type Grid = number[][];
 
@@ -10,7 +11,8 @@ export type FrameClip = { frames: number[] };
 export interface ArtSource {
   id: string;
   path: string;
-  frames: Grid[];
+  frames?: Grid[];
+  alphaTexture?: { alpha: AlphaGrid; color: string };
   animations?: Record<string, AnimationDef | number[] | FrameClip>;
   origin?: Origin;
 }
