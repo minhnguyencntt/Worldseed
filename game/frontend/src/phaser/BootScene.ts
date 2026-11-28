@@ -21,7 +21,7 @@ import {
 import { performObjectAction } from '../runtime/objectActions';
 import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
-import { startTuneOnce, TUNE_KEY } from './tuneGuard';
+import { setTuneEnabled, startTuneOnce, TUNE_KEY } from './tuneGuard';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
 
@@ -241,10 +241,13 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     startTuneOnce(manager);
   }
 
-  // Mute pauses the existing TUNE_KEY instance only while it plays; unmute resumes that same instance through startTuneOnce.
-  private stopTune(): void {
-    const tune = this.sound?.getAll(TUNE_KEY)[0];
-    if (tune?.isPlaying) tune.pause();
+  // Mute pauses the guard's tune; unmute resumes it (or adds and plays it once if none exists yet). Never stops or re-adds it.
+  private setTune(enabled: boolean): void {
+    const manager = this.sound;
+    if (!manager) return;
+    // A key that is not in the audio cache is skipped silently.
+    if (enabled && this.cache?.audio?.exists(TUNE_KEY) === false) return;
+    setTuneEnabled(manager, enabled);
   }
 
   // Store subscriptions that start the tune once BEGIN flips started, and stop or replay it with the sound toggle.
@@ -260,8 +263,9 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     const unsubscribeUi = useUiStore.subscribe((ui) => {
       const wasOn = soundOn;
       soundOn = ui.soundEnabled;
-      if (wasOn && !soundOn) this.stopTune();
-      else if (!wasOn && soundOn && useSessionStore.getState().started) this.startTune();
+      if (wasOn === soundOn) return;
+      // Unmute before BEGIN adds nothing: the tune starts only once started.
+      if (!soundOn || useSessionStore.getState().started) this.setTune(soundOn);
     });
     this.unsubscribeTune = (): void => {
       unsubscribeSession();
