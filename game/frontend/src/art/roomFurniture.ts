@@ -11,14 +11,39 @@ const OUTLINE = rampIndex('indigo', 0);
 function deskGrid(): Grid {
   const { width: w, height: h } = ROOM_ART_SIZES.desk;
   const g = createGrid(w, h, 0);
-  // Top slab (rows 0-5), front body, then legs at both ends.
-  fillRect(g, 0, 0, w, 6, rampIndex('wood', 4));
-  shadeLit(g, 0, 0, w, 6);
-  fillRect(g, 1, 6, w - 2, 18, rampIndex('wood', 3));
-  shadeLit(g, 1, 6, w - 2, 18);
-  fillRect(g, 4, 24, 4, h - 24, rampIndex('wood', 1));
-  fillRect(g, w - 8, 24, 4, h - 24, rampIndex('wood', 1));
+  // Top surface, drawer block with handles, then legs — outline and shadeLit last.
+  const topX = 0;
+  const topY = 0;
+  const topW = w;
+  const topH = 6;
+  fillRect(g, topX, topY, topW, topH, rampIndex('wood', 4));
+
+  const drawerX = 1;
+  const drawerY = 6;
+  const drawerW = w - 2;
+  const drawerH = 18;
+  fillRect(g, drawerX, drawerY, drawerW, drawerH, rampIndex('wood', 3));
+  // Two drawer fronts: vertical seam and brass handles.
+  fillRect(g, Math.floor(w / 2) - 1, drawerY + 1, 2, drawerH - 2, rampIndex('wood', 1));
+  fillRect(g, 16, 12, 10, 2, rampIndex('brass', 3));
+  fillRect(g, w - 26, 12, 10, 2, rampIndex('brass', 3));
+  fillRect(g, 16, 20, 10, 2, rampIndex('brass', 3));
+  fillRect(g, w - 26, 20, 10, 2, rampIndex('brass', 3));
+
+  const legW = 4;
+  const legY = 24;
+  const legH = h - 24;
+  const leftLegX = 4;
+  const rightLegX = w - 8;
+  fillRect(g, leftLegX, legY, legW, legH, rampIndex('wood', 1));
+  fillRect(g, rightLegX, legY, legW, legH, rampIndex('wood', 1));
+
   outlineRect(g, 0, 0, w, h, OUTLINE);
+  // shadeLit after the transparent outline so left/top edges stay lighter.
+  shadeLit(g, topX, topY, topW, topH);
+  shadeLit(g, drawerX, drawerY, drawerW, drawerH);
+  shadeLit(g, leftLegX, legY, legW, legH);
+  shadeLit(g, rightLegX, legY, legW, legH);
   return g;
 }
 
