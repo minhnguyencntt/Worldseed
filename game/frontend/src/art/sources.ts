@@ -8,6 +8,7 @@ import { LIGHT_EFFECT_SOURCES } from './lightEffects';
 import { SCENE_EXTRA_SOURCES } from './sceneExtras';
 import { ITEM_SOURCES } from './itemIcons';
 import { UI_FRAME_SOURCES } from './uiFrames';
+import { HOVER_FRAME_SOURCE } from './hoverFrame';
 
 export type { ArtSource };
 
@@ -55,6 +56,7 @@ export const ART_SOURCES: ArtSource[] = [
     frames: [rowsToGrid(HAND_CURSOR_ROWS)],
   },
   ...UI_FRAME_SOURCES,
+  HOVER_FRAME_SOURCE,
   ...BOY_SOURCES,
   ...ROOM_SOURCES,
   ...LIGHT_EFFECT_SOURCES,
