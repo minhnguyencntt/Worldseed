@@ -1,0 +1,452 @@
+{
+  "intent_id": "01M8GSKZ2V96HZB443B2XB2S05",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GSNNKFS4MM4EF821DDZZHK",
+      "kind": "intent",
+      "title": "SG-3.2 Register the light textures as sources and manifest entries",
+      "body": "Context: SG-3.1 added pure alpha grids in art/lightShapes.ts, but they are not in ART_SOURCES and the pipeline only writes opaque or fully transparent pixels. Desired behaviour: five effect textures (glow, shaft, door light, ambient tint, vignette) are generated as PNGs with partial alpha and each gets a manifest entry with dimensions. Why: SG-3.3 and SG-3.4 load and draw them instead of Phaser shapes.\n\n## Acceptance criteria\n- ART_SOURCES contains 5 effect sources whose paths are worlds/the-boys-room/effects/<name>.png.\n- generateAssets returns a manifest entry with dimensions (width, height from the effect size constants) for each of the 5 effect textures.\n- Existing tests that count sources or entries (generateAssets*, sceneArtSources, lightingContentPalette) are updated to the new counts.\n\n\n## Technical constraints\n- Hard: Keep the 480x270 resolution, the room layout and object ids; change nothing in game/src or the backend.\n- Hard: Light effects are generated sprite textures placed and sized by the existing effect spec; no Phaser shape objects.\n- Hard: npm run art:generate stays deterministic (twice gives identical files).\n- Hard: Existing tests that assert the old art or counts are updated to the new behaviour.\n- Known pre-existing failures unrelated to this focus are ignored by Act and Verify.\n\n\n## Definition of done\n- Both requirements are delivered with their Act and Verify units and the unit tests pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The 5 light textures become ART_SOURCES entries and generateAssets manifest entries under worlds/the-boys-room/effects/.",
+      "description": "Context: SG-3.1 added pure alpha grids in art/lightShapes.ts, but they are not in ART_SOURCES and the pipeline only writes opaque or fully transparent pixels. Desired behaviour: five effect textures (glow, shaft, door light, ambient tint, vignette) are generated as PNGs with partial alpha and each gets a manifest entry with dimensions. Why: SG-3.3 and SG-3.4 load and draw them instead of Phaser shapes.",
+      "acceptance_criteria": [
+        "ART_SOURCES contains 5 effect sources whose paths are worlds/the-boys-room/effects/<name>.png.",
+        "generateAssets returns a manifest entry with dimensions (width, height from the effect size constants) for each of the 5 effect textures.",
+        "Existing tests that count sources or entries (generateAssets*, sceneArtSources, lightingContentPalette) are updated to the new counts."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Hard: Keep the 480x270 resolution, the room layout and object ids; change nothing in game/src or the backend.",
+        "Hard: Light effects are generated sprite textures placed and sized by the existing effect spec; no Phaser shape objects.",
+        "Hard: npm run art:generate stays deterministic (twice gives identical files).",
+        "Hard: Existing tests that assert the old art or counts are updated to the new behaviour.",
+        "Known pre-existing failures unrelated to this focus are ignored by Act and Verify."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements are delivered with their Act and Verify units and the unit tests pass."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CZQ3TFGW32BAWADD7V2M4F",
+      "links": [
+        "trace:01M8CZQ3TFGW32BAWADD7V2M4F",
+        "artifact:.ai-dlc/intent/INT-175.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-175.md",
+      "artifact_id": "INT-175"
+    },
+    {
+      "id": "01M8GSNNKFPDDRG4YJRC1X58MC",
+      "kind": "requirement",
+      "title": "Pipeline renders alpha light textures into PNGs and manifest entries",
+      "body": "gridToRgba only produces alpha 0 or 255, so today an AlphaGrid from lightShapeGrid cannot become a PNG. This slice adds that rendering path without changing the output of existing sources.\n\n## Acceptance criteria\n- Given a source with an alpha texture, generateAssets returns a PNG whose per-pixel alpha equals the AlphaGrid alpha value and whose RGB equals the source colour.\n- The manifest entry for such a source has dimensions {width,height} equal to the AlphaGrid size and type image.\n- Existing sources render byte-identically to before.\n\n\n## Definition of done\n- Alpha-texture rendering is implemented in the art pipeline.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "generateAssets can render a source that carries an AlphaGrid and a colour, with partial alpha and dimensions in its entry.",
+      "description": "gridToRgba only produces alpha 0 or 255, so today an AlphaGrid from lightShapeGrid cannot become a PNG. This slice adds that rendering path without changing the output of existing sources.",
+      "acceptance_criteria": [
+        "Given a source with an alpha texture, generateAssets returns a PNG whose per-pixel alpha equals the AlphaGrid alpha value and whose RGB equals the source colour.",
+        "The manifest entry for such a source has dimensions {width,height} equal to the AlphaGrid size and type image.",
+        "Existing sources render byte-identically to before."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Alpha-texture rendering is implemented in the art pipeline."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GSNNKFS4MM4EF821DDZZHK",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8GSNNKFS4MM4EF821DDZZHK",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-291.md"
+      ],
+      "depends_on": [
+        "01M8GSNNKFS4MM4EF821DDZZHK"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-291.md",
+      "artifact_id": "REQ-291"
+    },
+    {
+      "id": "01M8GSNNKF2FK7FZC6YEHDQSNG",
+      "kind": "requirement",
+      "title": "ART_SOURCES lists the 5 effect textures under worlds/the-boys-room/effects/",
+      "body": "lightShapes.ts is pure and not registered anywhere. This slice defines the 5 effect sources with paths, sizes and colours and adds them to ART_SOURCES so art:generate writes them.\n\n## Acceptance criteria\n- ART_SOURCES contains exactly 5 more sources than before, with paths worlds/the-boys-room/effects/{glow,shaft,door-light,ambient-tint,vignette}.png.\n- Each effect source's size comes from the effect spec of the bedroom scene (game/src content effects), not a new value.\n- Glow and shaft alpha never exceeds 127 (LIGHT_ALPHA_STEPS max).\n\n\n## Definition of done\n- The 5 sources are exported from a new art module and spread into ART_SOURCES.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Five effect sources built from lightShapeGrid are part of ART_SOURCES.",
+      "description": "lightShapes.ts is pure and not registered anywhere. This slice defines the 5 effect sources with paths, sizes and colours and adds them to ART_SOURCES so art:generate writes them.",
+      "acceptance_criteria": [
+        "ART_SOURCES contains exactly 5 more sources than before, with paths worlds/the-boys-room/effects/{glow,shaft,door-light,ambient-tint,vignette}.png.",
+        "Each effect source's size comes from the effect spec of the bedroom scene (game/src content effects), not a new value.",
+        "Glow and shaft alpha never exceeds 127 (LIGHT_ALPHA_STEPS max)."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The 5 sources are exported from a new art module and spread into ART_SOURCES."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GSNNKFS4MM4EF821DDZZHK",
+      "matched_feature_id": "01M8CKTPCZYRF5GXB8X1WGJ14V",
+      "links": [
+        "parent:01M8GSNNKFS4MM4EF821DDZZHK",
+        "trace:01M8CKTPCZYRF5GXB8X1WGJ14V",
+        "artifact:.ai-dlc/requirements/REQ-292.md"
+      ],
+      "depends_on": [
+        "01M8GSNNKFS4MM4EF821DDZZHK"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-292.md",
+      "artifact_id": "REQ-292"
+    },
+    {
+      "id": "01M8GSNNKFS3J041YN5J1750XF",
+      "kind": "unit",
+      "title": "Act: render alpha light textures in generateAssets",
+      "body": "Delivers REQ1: today generateAssets only calls gridToRgba (alpha 0 or 255), so an AlphaGrid cannot be written as a PNG or get an entry. The change adds an optional alpha-texture field and a renderer.\n\n## Acceptance criteria\n- A source with `alphaTexture` renders RGBA where alpha = AlphaGrid.alpha[y][x] and RGB = the colour.\n- Its manifest entry has dimensions from the AlphaGrid.\n- Sources without `alphaTexture` are unchanged.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/art/types.ts`\n- Code path: `game/frontend/src/lib/gridToRgba.ts`\n- Code path: `game/frontend/src/lib/generateAssets.ts`\n\n\n## Definition of done\n- Alpha-texture sources render and produce entries; existing sources unchanged.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add alpha-texture source support to ArtSource, gridToRgba and generateAssets.",
+      "description": "Delivers REQ1: today generateAssets only calls gridToRgba (alpha 0 or 255), so an AlphaGrid cannot be written as a PNG or get an entry. The change adds an optional alpha-texture field and a renderer.",
+      "acceptance_criteria": [
+        "A source with `alphaTexture` renders RGBA where alpha = AlphaGrid.alpha[y][x] and RGB = the colour.",
+        "Its manifest entry has dimensions from the AlphaGrid.",
+        "Sources without `alphaTexture` are unchanged."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/art/types.ts`",
+        "Code path: `game/frontend/src/lib/gridToRgba.ts`",
+        "Code path: `game/frontend/src/lib/generateAssets.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Alpha-texture sources render and produce entries; existing sources unchanged."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GSNNKFPDDRG4YJRC1X58MC",
+      "matched_feature_id": "01M8BK60TZCP5BEF43WDN8HZRB",
+      "links": [
+        "parent:01M8GSNNKFPDDRG4YJRC1X58MC",
+        "trace:01M8BK60TZCP5BEF43WDN8HZRB",
+        "artifact:.ai-dlc/units/UNIT-598.md"
+      ],
+      "depends_on": [
+        "01M8GSNNKFPDDRG4YJRC1X58MC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-598.md",
+      "artifact_id": "UNIT-598",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/types.ts",
+          "symbol": "ArtSource",
+          "lines": "n/a - locate symbol",
+          "action": "Add optional field `alphaTexture?: { alpha: AlphaGrid; color: string }` (import type AlphaGrid from './lightShapes'). If ArtSource requires pixel grid or frames fields, make them optional so a texture source can omit them.",
+          "code": "alphaTexture?: { alpha: AlphaGrid; color: string }",
+          "expected": "An ArtSource carrying only an alpha texture type-checks."
+        },
+        {
+          "file": "game/frontend/src/lib/gridToRgba.ts",
+          "symbol": "new: alphaGridToRgba",
+          "lines": "new",
+          "action": "Export alphaGridToRgba(alpha: AlphaGrid, color: string): RgbaImage that parses the #rrggbb color and writes for every pixel RGB = color and A = alpha.alpha[y][x].",
+          "expected": "Returns an RgbaImage of alpha.width x alpha.height with the grid's alpha values."
+        },
+        {
+          "file": "game/frontend/src/lib/generateAssets.ts",
+          "symbol": "generateAssets",
+          "lines": "n/a - locate symbol",
+          "action": "When a source has alphaTexture, render it with alphaGridToRgba instead of gridToRgba, encode with encodePng, and emit a ManifestEntry of type image with dimensions {width, height} from the alpha grid. Leave the path for other sources untouched.",
+          "expected": "generateAssets returns a file and an entry with dimensions for each alphaTexture source."
+        }
+      ]
+    },
+    {
+      "id": "01M8GSNNKFAQ2FQB7JZVD0SWG3",
+      "kind": "unit",
+      "title": "Act: define and register the 5 effect sources",
+      "body": "Delivers REQ2: ART_SOURCES has no effect sources, so art:generate writes no light textures and generateAssets returns no effect entries. The new module builds 5 alpha-texture sources from lightShapeGrid.\n\n## Acceptance criteria\n- ART_SOURCES gains 5 effect sources under worlds/the-boys-room/effects/.\n- Sizes come from the bedroom scene effect spec; colours come from PALETTE ramps.\n- Glow and shaft peak alpha is at most 127.\n\n\n## Technical constraints\n- New file: `game/frontend/src/art/lightEffects.ts`\n- Code path: `game/frontend/src/art/sources.ts`\n\n\n## Definition of done\n- Effect sources are registered and generated by art:generate.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Create LIGHT_EFFECT_SOURCES and spread them into ART_SOURCES.",
+      "description": "Delivers REQ2: ART_SOURCES has no effect sources, so art:generate writes no light textures and generateAssets returns no effect entries. The new module builds 5 alpha-texture sources from lightShapeGrid.",
+      "acceptance_criteria": [
+        "ART_SOURCES gains 5 effect sources under worlds/the-boys-room/effects/.",
+        "Sizes come from the bedroom scene effect spec; colours come from PALETTE ramps.",
+        "Glow and shaft peak alpha is at most 127."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/src/art/lightEffects.ts`",
+        "Code path: `game/frontend/src/art/sources.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Effect sources are registered and generated by art:generate."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GSNNKF2FK7FZC6YEHDQSNG",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8GSNNKF2FK7FZC6YEHDQSNG",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-599.md"
+      ],
+      "depends_on": [
+        "01M8GSNNKF2FK7FZC6YEHDQSNG"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-599.md",
+      "artifact_id": "UNIT-599",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/lightEffects.ts",
+          "symbol": "new: LIGHT_EFFECT_SOURCES",
+          "lines": "new",
+          "action": "Read the bedroom scene `effects` spec (under game/src/content/worlds/the-boys-room/scenes) and the ramps in lib/palette.ts. Export EFFECT_SIZES (width,height per kind, copied from that spec) and LIGHT_EFFECT_SOURCES: ArtSource[] with 5 entries, one per LightKind, each using lightShapeGrid(kind, w, h) as alphaTexture.alpha, a hex colour from PALETTE_RAMPS, and path worlds/the-boys-room/effects/{glow,shaft,door-light,ambient-tint,vignette}.png with manifest id scene:effect-<name>. Use the same id/path/type fields the other sources use.",
+          "code": "export const LIGHT_EFFECT_SOURCES: ArtSource[] = [ /* glow, shaft, doorLight, ambientTint, vignette */ ]",
+          "expected": "Array of length 5 with the 5 paths."
+        },
+        {
+          "file": "game/frontend/src/art/sources.ts",
+          "symbol": "ART_SOURCES",
+          "lines": "n/a - locate symbol",
+          "action": "Import LIGHT_EFFECT_SOURCES and spread it into ART_SOURCES after ROOM_SOURCES.",
+          "code": "...ROOM_SOURCES, -> ...ROOM_SOURCES, ...LIGHT_EFFECT_SOURCES,",
+          "expected": "ART_SOURCES contains the 5 effect sources and generateAssets(ART_SOURCES, PALETTE) returns their entries."
+        }
+      ]
+    },
+    {
+      "id": "01M8GSNNKFHT48KW1CAJTKSYZM",
+      "kind": "unit",
+      "title": "Verify: alpha texture rendering and manifest entry",
+      "body": "Covers REQ1 criteria with in-memory sources only; no disk or app.\n\n## Acceptance criteria\n- Test asserts alpha and RGB of the rendered pixels equal the AlphaGrid and colour.\n- Test asserts the entry has dimensions equal to the grid size.\n- Test asserts an opaque-grid source output is unchanged.\n\n\n## Definition of done\n- Tests pass and cover all REQ1 criteria.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for alphaGridToRgba and generateAssets with an alpha-texture source.",
+      "description": "Covers REQ1 criteria with in-memory sources only; no disk or app.",
+      "acceptance_criteria": [
+        "Test asserts alpha and RGB of the rendered pixels equal the AlphaGrid and colour.",
+        "Test asserts the entry has dimensions equal to the grid size.",
+        "Test asserts an opaque-grid source output is unchanged."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass and cover all REQ1 criteria."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GSNNKFS3J041YN5J1750XF",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GSNNKFS3J041YN5J1750XF",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-600.md"
+      ],
+      "depends_on": [
+        "01M8GSNNKFS3J041YN5J1750XF"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-600.md",
+      "artifact_id": "UNIT-600",
+      "steps": [
+        {
+          "file": "game/frontend/tests/gridToRgba.test.ts",
+          "symbol": "new: alphaGridToRgba keeps alpha and colour",
+          "lines": "n/a - extend the existing gridToRgba test file (locate with glob)",
+          "action": "Add a test with a 2x2 AlphaGrid alpha [[0,32],[64,127]] and color '#ffffff'; assert data alpha bytes are 0,32,64,127 and RGB bytes are 255.",
+          "command": "cd game/frontend && npx vitest run tests/gridToRgba.test.ts",
+          "expected": "Test passes."
+        },
+        {
+          "file": "game/frontend/tests/generateAssets.test.ts",
+          "symbol": "new: alpha texture source yields entry with dimensions",
+          "lines": "n/a - extend the existing generateAssets test file (locate with glob generateAssets*)",
+          "action": "Call generateAssets with one source {path:'worlds/x/effects/t.png', alphaTexture:{alpha:{width:4,height:3,alpha:[[0,0,0,0],[0,127,0,0],[0,0,0,0]]},color:'#ffffff'}} and a palette; assert entries[0].dimensions equals {width:4,height:3} and readPngSize(files[0].bytes) equals 4x3. Also keep an existing opaque-source case asserting unchanged output.",
+          "command": "cd game/frontend && npx vitest run tests/generateAssets.test.ts",
+          "expected": "Tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8GSNNKFBS0YX0PA60EX1FNM",
+      "kind": "unit",
+      "title": "Verify: effect sources registered and counts updated",
+      "body": "Covers REQ2 and the intent criteria; updates existing count tests to the new numbers.\n\n## Acceptance criteria\n- ART_SOURCES has 5 sources with paths under worlds/the-boys-room/effects/.\n- generateAssets(ART_SOURCES, PALETTE) has an entry with dimensions per effect, matching EFFECT_SIZES.\n- Glow and shaft alpha max is at most 127.\n- Existing tests that assert the old counts are updated to the new ones.\n\n\n## Definition of done\n- Tests pass and every intent criterion maps to a test.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Tests that ART_SOURCES has the 5 effect sources with entries, and updated count assertions.",
+      "description": "Covers REQ2 and the intent criteria; updates existing count tests to the new numbers.",
+      "acceptance_criteria": [
+        "ART_SOURCES has 5 sources with paths under worlds/the-boys-room/effects/.",
+        "generateAssets(ART_SOURCES, PALETTE) has an entry with dimensions per effect, matching EFFECT_SIZES.",
+        "Glow and shaft alpha max is at most 127.",
+        "Existing tests that assert the old counts are updated to the new ones."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass and every intent criterion maps to a test."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GSNNKFAQ2FQB7JZVD0SWG3",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GSNNKFAQ2FQB7JZVD0SWG3",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-601.md"
+      ],
+      "depends_on": [
+        "01M8GSNNKFAQ2FQB7JZVD0SWG3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-601.md",
+      "artifact_id": "UNIT-601",
+      "steps": [
+        {
+          "file": "game/frontend/tests/generateAssets.test.ts",
+          "symbol": "new: effect entries for ART_SOURCES",
+          "lines": "n/a - extend the existing generateAssets test file (locate with glob generateAssets*)",
+          "action": "Add a test running generateAssets(ART_SOURCES, PALETTE); filter entries whose path starts with worlds/the-boys-room/effects/; assert 5 entries, each dimensions equals EFFECT_SIZES for its kind. Update any existing assertion that counts all sources or entries to the new total.",
+          "command": "cd game/frontend && npx vitest run tests/generateAssets.test.ts",
+          "expected": "Tests pass."
+        },
+        {
+          "file": "game/frontend/tests/sceneArtSources.test.ts",
+          "symbol": "new: ART_SOURCES effect paths",
+          "lines": "n/a - extend the existing sceneArtSources test file (locate with glob)",
+          "action": "Assert ART_SOURCES has exactly 5 sources with path prefix worlds/the-boys-room/effects/ and the expected 5 file names; update existing count assertions.",
+          "command": "cd game/frontend && npx vitest run tests/sceneArtSources.test.ts",
+          "expected": "Tests pass."
+        },
+        {
+          "file": "game/frontend/tests/lightingContentPalette.test.ts",
+          "symbol": "existing count assertions",
+          "lines": "n/a - locate with glob",
+          "action": "Update any assertion on source, entry or palette-use counts to include the 5 effect sources; add an assertion that LIGHT_EFFECT_SOURCES glow and shaft alpha grids have max value <= 127.",
+          "command": "cd game/frontend && npx vitest run tests/lightingContentPalette.test.ts",
+          "expected": "Tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8GSNNKFQ7J08V5SJZHPCHRQ",
+      "kind": "evidence",
+      "title": "Evidence: SG-3.2 light texture registration unit test results",
+      "body": "Devion collects results of the Verify units; no agent runs this ticket.\n\n## Acceptance criteria\n- Verify test results for VER1 and VER2 are recorded as passing.\n\n\n## Definition of done\n- Evidence attached from Verify results.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected unit test results for both Verify units.",
+      "description": "Devion collects results of the Verify units; no agent runs this ticket.",
+      "acceptance_criteria": [
+        "Verify test results for VER1 and VER2 are recorded as passing."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence attached from Verify results."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GSNNKFHT48KW1CAJTKSYZM",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GSNNKFHT48KW1CAJTKSYZM",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-181.md"
+      ],
+      "depends_on": [
+        "01M8GSNNKFHT48KW1CAJTKSYZM",
+        "01M8GSNNKFBS0YX0PA60EX1FNM"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-181.md",
+      "artifact_id": "EVD-181"
+    }
+  ],
+  "created_at": "2026-11-28T10:02:05.416438+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
