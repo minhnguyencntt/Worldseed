@@ -55,12 +55,12 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   readonly session: BoyWalkSession = createBoyWalkSession();
   private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
-  // Clicks: select records the object, setTarget records its walk x, start cancels any earlier walk then runs startBoyWalk (its arrival calls arrive).
+  // Clicks: select records the object, setTarget records its walk x, start runs startBoyWalk (its arrival calls arrive).
+  // A new start replaces the pending walk record, so any earlier walk's arrival is a no-op and motion follows the newest target.
   private readonly walkDriver: WalkDriver = {
     select: (id, bounds) => selectPendingWalk(this, id, bounds),
     setTarget: (x) => setPendingWalkX(this, x),
     start: (target, onArrive) => {
-      cancelBoyWalk(this.session);
       this.walkTo(target, onArrive);
     },
     arrive: (target) => this.arriveAt(target),
