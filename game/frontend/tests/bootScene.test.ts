@@ -872,3 +872,36 @@ describe('bootScene arrival callback skips the action once it ran', () => {
     vi.mocked(performObjectAction).mockImplementation(() => []);
   });
 });
+
+describe('bootScene arrival callback skips when arrivalActionRan (UNIT-857)', () => {
+  const deskSpecSkip = {
+    id: 'desk',
+    position: { x: 50, y: 0 },
+    interactionBounds: { x: 100, y: 0, width: 40, height: 20 },
+    actions: [{ id: 'inspect' }],
+  };
+  const deskBoundsSkip = { x: 100, y: 0, width: 40, height: 20 };
+
+  it('arrival callback skips when arrivalActionRan', async () => {
+    // Given the real startBoyWalk and a desk click whose walk is recorded,
+    // When the walk completes through update and the BootScene arrival callback is fired afterwards,
+    // Then performObjectAction is called exactly once, with desk and inspect.
+    const actualBoyWalk = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementationOnce(actualBoyWalk.startBoyWalk);
+    vi.mocked(performObjectAction).mockClear();
+    useGameStore.setState({ state: makeState() });
+
+    const boot = new BootScene();
+    const desk = { spec: deskSpecSkip, isFocused: false } as unknown as SceneObject;
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle: vi.fn() };
+    selectPendingWalk(boot, 'desk', deskBoundsSkip);
+
+    boot.walkTo(desk);
+    boot.update(0, 3000);
+    const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
+    onArrive();
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+  });
+});

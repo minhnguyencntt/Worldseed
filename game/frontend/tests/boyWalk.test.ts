@@ -659,3 +659,38 @@ describe('walk arrival runs the Inspect action once', () => {
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('arrival runs the first action once and not again (UNIT-857)', () => {
+  it('arrival runs the first action once and a repeat does not', () => {
+    // Given a walk to an object started with the createFakeWalk helper,
+    // When the boy arrives and arrival is advanced a second time,
+    // Then performObjectAction is called once with the object's first action id, and onArrive runs once.
+    vi.mocked(performObjectAction).mockClear();
+    const onArrive = vi.fn();
+    const walk = createFakeWalk(0, onArrive);
+    walk.setTarget(100);
+    walk.update(2000);
+    walk.update(2000);
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith('target', 'inspect');
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('a new walk clears the pending first action', () => {
+    // Given a walk to a desk at x 100 that is superseded by a walk to the boy's own x 0 before arrival,
+    // When both walks arrive and the superseded walk's arrival is reported,
+    // Then performObjectAction is never called for the superseded desk record, and only the new walk's onArrive runs.
+    vi.mocked(performObjectAction).mockClear();
+    const fake = fakeWalkScene(0);
+    const onArriveFirst = vi.fn();
+    const onArriveSecond = vi.fn();
+    startBoyWalk(fake.scene, fakeTarget(100), onArriveFirst);
+    const firstArrival = vi.mocked(fake.boy.walkTo).mock.calls[0][1];
+    startBoyWalk(fake.scene, 0, onArriveSecond);
+    fake.runUntilArrival();
+    firstArrival();
+    expect(performObjectAction).not.toHaveBeenCalled();
+    expect(onArriveFirst).not.toHaveBeenCalled();
+    expect(onArriveSecond).toHaveBeenCalledTimes(1);
+  });
+});
