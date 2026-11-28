@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getActiveNode } from '@game/systems/dialogue';
 import { useGameStore } from '../store/gameStore';
+import { useSessionStore } from '../store/sessionStore';
 import { buildInventorySlots, portraitPath } from '../lib/storyPanelData';
 import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPanelPlacement';
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
@@ -67,11 +68,20 @@ function StoryPanelHeader({
 }
 
 export function StoryPanel() {
-  const [expanded, setExpanded] = useState(true);
+  const panelCollapsed = useSessionStore((s) => s.panelCollapsed);
+  const expanded = !panelCollapsed;
+  const restoredStory = useSessionStore((s) => s.story);
   const placement = usePlacement();
   const state = useGameStore((s) => s.state);
   if (state === null) return null;
   const node = getActiveNode(state, scene);
+  // The restored session story wins when it has content; otherwise the active game-state node drives the panel.
+  const hasRestoredStory = restoredStory.speaker !== '' || restoredStory.line !== '';
+  const story = hasRestoredStory
+    ? { speaker: restoredStory.speaker, text: restoredStory.line, choices: restoredStory.choices }
+    : node
+      ? { speaker: node.speaker, text: node.text, choices: node.choices.map((c) => c.text) }
+      : null;
   const sceneTitle = scene.title;
   const activeDialogue = state.activeDialogue;
   const history = state.history;
@@ -94,15 +104,15 @@ export function StoryPanel() {
       <StoryPanelHeader
         title={sceneTitle}
         expanded={expanded}
-        onToggle={() => setExpanded((e) => !e)}
+        onToggle={() => useSessionStore.getState().setSession({ panelCollapsed: expanded })}
       />
       {expanded && (<div id='story-panel-body' className="flex flex-col gap-sf-3">
-      {node && (
+      {story && (
         <section className="dialogue sf-frame-parchment" aria-label="Dialogue">
           <div className="flex items-start gap-2">
-            {portraitPath(node.speaker) && (
+            {portraitPath(story.speaker) && (
               <img
-                src={portraitPath(node.speaker)}
+                src={portraitPath(story.speaker)}
                 width={32}
                 height={32}
                 alt=""
@@ -110,14 +120,14 @@ export function StoryPanel() {
               />
             )}
             <div className="narration" style={theme.narration}>
-              <h2 className="font-pixel narration-speaker" style={theme.secondary}>{node.speaker}</h2>
-              <p className="narration-body" style={theme.narration}>{node.text}</p>
+              <h2 className="font-pixel narration-speaker" style={theme.secondary}>{story.speaker}</h2>
+              <p className="narration-body" style={theme.narration}>{story.text}</p>
             </div>
           </div>
-          {activeDialogue !== null ? (
+          {hasRestoredStory || activeDialogue !== null ? (
             <div role="group" aria-label="Dialogue choices" className="flex flex-col gap-sf-2">
               <ul aria-label="Choices" className="flex flex-col gap-sf-2">
-                {node.choices.map((choice, index) => (
+                {story.choices.map((choice, index) => (
                   <li key={index}>
                     <Button
                       variant="frame"
@@ -125,7 +135,7 @@ export function StoryPanel() {
                       style={theme.choice}
                       onClick={() => chooseOption(index)}
                     >
-                      {choice.text}
+                      {choice}
                     </Button>
                   </li>
                 ))}

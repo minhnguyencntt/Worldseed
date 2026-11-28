@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { ApiError, getCurrentRound, type Round } from '../api/client';
 import { describeRoundError } from '../lib/roundError';
 import type { CanvasLayout } from '../lib/anchor';
+import { readSession } from '../runtime/sessionSnapshot';
 
 export type ModalId = 'contribution';
 
@@ -31,7 +32,7 @@ export const useUiStore = create<UiState>()((set) => ({
   toggleDrawer: () => set((s) => ({ drawerOpen: !s.drawerOpen })),
   openModal: (id) => set({ modal: id }),
   closeModal: () => set({ modal: null }),
-  soundEnabled: true,
+  soundEnabled: readSession()?.soundEnabled ?? true,
   settingsOpen: false,
   toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
   toggleSettings: () => set((s) => ({ settingsOpen: !s.settingsOpen })),

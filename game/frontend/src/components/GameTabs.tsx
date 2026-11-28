@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useGameStore } from '../store/gameStore';
+import { useSessionStore } from '../store/sessionStore';
 import { EventLogTab } from './EventLogTab';
 import { InventoryTab } from './InventoryTab';
 
@@ -9,10 +9,12 @@ type GameTabName = 'inventory' | 'log';
 // shared surface tokens (the same names StoryPanel uses). No colour literal lives here.
 const tabStyle = { color: 'var(--theme-text)', backgroundColor: 'var(--theme-surface)' } as const;
 
-// Holds the selected tab in local state and renders only the selected content.
-// Inventory and log data are read from the shared game store, as StoryPanel does.
+// The selected tab lives in the session store (openTab), so a reload opens on the saved tab.
+// Renders only the selected content. Inventory and log data are read from the shared game store.
 export function GameTabs() {
-  const [selected, setSelected] = useState<GameTabName>('inventory');
+  const openTab = useSessionStore((s) => s.openTab);
+  const selected: GameTabName = openTab === 'log' ? 'log' : 'inventory';
+  const selectTab = (tab: GameTabName) => useSessionStore.getState().setSession({ openTab: tab });
   const state = useGameStore((s) => s.state);
   const inventory = state?.inventory ?? [];
   const history = state?.history ?? [];
@@ -25,7 +27,7 @@ export function GameTabs() {
           id="inventory"
           aria-selected={selected === 'inventory'}
           style={tabStyle}
-          onClick={() => setSelected('inventory')}
+          onClick={() => selectTab('inventory')}
         >
           Inventory
         </button>
@@ -34,7 +36,7 @@ export function GameTabs() {
           id="log"
           aria-selected={selected === 'log'}
           style={tabStyle}
-          onClick={() => setSelected('log')}
+          onClick={() => selectTab('log')}
         >
           Log
         </button>
