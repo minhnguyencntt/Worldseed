@@ -1,0 +1,323 @@
+{
+  "intent_id": "01M8G2757JHD1F2ZVZNKPW1MK1",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8G28SP7H1F41P9BH4KFH1NW",
+      "kind": "intent",
+      "title": "Intent: SG-1.9 boyWalkScene walks the boy through boyWalk.ts",
+      "body": "Outcome lock for SG-1.9 of SG-1. The boyWalkScene helpers must start and cancel walks through the single mover in boyWalk.ts, and the test that covers them must drive live BootScene entry points.\n\n## Acceptance criteria\n- boyWalkScene.ts has no import from boyWalkController.ts\n- boyWalkTo in boyWalkScene.ts calls startBoyWalk once with the scene, the target and an arrival callback\n- boyWalkSelect in boyWalkScene.ts calls cancelBoyWalk once with the scene\n- No test under game/frontend/tests imports boyWalkScene\n\n\n## Definition of done\n- All acceptance criteria verified by unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "boyWalkScene.ts stops importing boyWalkController.ts and delegates its walk and select helpers to boyWalk.ts",
+      "description": "Outcome lock for SG-1.9 of SG-1. The boyWalkScene helpers must start and cancel walks through the single mover in boyWalk.ts, and the test that covers them must drive live BootScene entry points.",
+      "acceptance_criteria": [
+        "boyWalkScene.ts has no import from boyWalkController.ts",
+        "boyWalkTo in boyWalkScene.ts calls startBoyWalk once with the scene, the target and an arrival callback",
+        "boyWalkSelect in boyWalkScene.ts calls cancelBoyWalk once with the scene",
+        "No test under game/frontend/tests imports boyWalkScene"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All acceptance criteria verified by unit tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-157.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CZQ3TFGW32BAWADD7V2M4F",
+      "links": [
+        "trace:01M8CZQ3TFGW32BAWADD7V2M4F",
+        "artifact:.ai-dlc/intent/INT-157.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-157.md",
+      "artifact_id": "INT-157"
+    },
+    {
+      "id": "01M8G28SP7JMFN5GZX1BEC4VN5",
+      "kind": "requirement",
+      "title": "Requirement: boyWalkScene helpers walk the boy through boyWalk.ts",
+      "body": "Delivers the SG-1.9 done-when. Today boyWalkScene.ts still drives boyWalkController.ts, and tests/boyWalkScene.test.ts fails because it imports a module the helpers no longer serve. The helpers move onto boyWalk.ts and the test drives BootScene.\n\n## Acceptance criteria\n- boyWalkScene.ts has no import from boyWalkController.ts\n- boyWalkTo calls startBoyWalk once with the scene, the target and an arrival callback\n- boyWalkSelect calls cancelBoyWalk once with the scene\n- The 'boyWalkTo delegates' and 'boyWalkSelect delegates' cases in tests/boyWalkScene.test.ts pass\n\n\n## Definition of done\n- Act and Verify units for REQ-1 pass\n- No test imports boyWalkScene\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boyWalkTo and boyWalkSelect helpers call startBoyWalk and cancelBoyWalk from boyWalk.ts, with no controller involved",
+      "description": "Delivers the SG-1.9 done-when. Today boyWalkScene.ts still drives boyWalkController.ts, and tests/boyWalkScene.test.ts fails because it imports a module the helpers no longer serve. The helpers move onto boyWalk.ts and the test drives BootScene.",
+      "acceptance_criteria": [
+        "boyWalkScene.ts has no import from boyWalkController.ts",
+        "boyWalkTo calls startBoyWalk once with the scene, the target and an arrival callback",
+        "boyWalkSelect calls cancelBoyWalk once with the scene",
+        "The 'boyWalkTo delegates' and 'boyWalkSelect delegates' cases in tests/boyWalkScene.test.ts pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Act and Verify units for REQ-1 pass",
+        "No test imports boyWalkScene",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-263.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8G28SP7H1F41P9BH4KFH1NW",
+      "matched_feature_id": "01M8C341WM3PJGWRRDEYMF436A",
+      "links": [
+        "parent:01M8G28SP7H1F41P9BH4KFH1NW",
+        "trace:01M8C341WM3PJGWRRDEYMF436A",
+        "artifact:.ai-dlc/requirements/REQ-263.md"
+      ],
+      "depends_on": [
+        "01M8G28SP7H1F41P9BH4KFH1NW"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-263.md",
+      "artifact_id": "REQ-263"
+    },
+    {
+      "id": "01M8G28SP73BFKJ2WFYAPGN20F",
+      "kind": "unit",
+      "title": "Act: boyWalkScene helpers call startBoyWalk and cancelBoyWalk",
+      "body": "Delivers REQ-1 by making boyWalkTo and boyWalkSelect use the boyWalk.ts mover. Today they step boyWalkController.ts, so the boy's walk has a second mover. The file keeps its exported helper names.\n\n## Acceptance criteria\n- boyWalkScene.ts has no import from boyWalkController.ts\n- boyWalkTo calls startBoyWalk(scene, target, onArrive) once\n- boyWalkSelect calls cancelBoyWalk(scene) once\n\n\n## Scope\n- In scope: boyWalkScene.ts imports and the bodies of boyWalkTo, boyWalkSelect and the helpers that used the controller\n- Out of scope: boyWalkController.ts (removed in a later step)\n- Out of scope: boyWalk.ts internals\n- Preserve: the exported names boyWalkTo, boyWalkSelect, takeBoyArrival, boyX and boyFacing\n\n\n## Technical constraints\n- Exactly one mover writes boy.x: startBoyWalk in boyWalk.ts at WALK_SPEED = 60 px/s\n- Unit tests only\n- New file: `game/frontend/src/phaser/boyWalkScene.ts`\n\n\n## Definition of done\n- boyWalkScene.ts contains no reference to boyWalkController\n- The VERIFY unit for REQ-1 passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace the boyWalkController use in boyWalkScene.ts with calls to startBoyWalk and cancelBoyWalk from boyWalk.ts",
+      "description": "Delivers REQ-1 by making boyWalkTo and boyWalkSelect use the boyWalk.ts mover. Today they step boyWalkController.ts, so the boy's walk has a second mover. The file keeps its exported helper names.",
+      "acceptance_criteria": [
+        "boyWalkScene.ts has no import from boyWalkController.ts",
+        "boyWalkTo calls startBoyWalk(scene, target, onArrive) once",
+        "boyWalkSelect calls cancelBoyWalk(scene) once"
+      ],
+      "scope": {
+        "in_scope": [
+          "boyWalkScene.ts imports and the bodies of boyWalkTo, boyWalkSelect and the helpers that used the controller"
+        ],
+        "out_of_scope": [
+          "boyWalkController.ts (removed in a later step)",
+          "boyWalk.ts internals"
+        ],
+        "preserve": [
+          "the exported names boyWalkTo, boyWalkSelect, takeBoyArrival, boyX and boyFacing"
+        ]
+      },
+      "technical_constraints": [
+        "Exactly one mover writes boy.x: startBoyWalk in boyWalk.ts at WALK_SPEED = 60 px/s",
+        "Unit tests only",
+        "New file: `game/frontend/src/phaser/boyWalkScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalkScene.ts contains no reference to boyWalkController",
+        "The VERIFY unit for REQ-1 passes",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-541.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8G28SP7JMFN5GZX1BEC4VN5",
+      "matched_feature_id": "01M8CBPP0QVEWKZ5YDZYY4PEJH",
+      "links": [
+        "parent:01M8G28SP7JMFN5GZX1BEC4VN5",
+        "trace:01M8CBPP0QVEWKZ5YDZYY4PEJH",
+        "artifact:.ai-dlc/units/UNIT-541.md"
+      ],
+      "depends_on": [
+        "01M8G28SP7JMFN5GZX1BEC4VN5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-541.md",
+      "artifact_id": "UNIT-541",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "module imports",
+          "lines": "by symbol",
+          "action": "Delete the import from './boyWalkController' and add `import { startBoyWalk, cancelBoyWalk } from './boyWalk'`. Delete any type import from boyWalkController that the file uses.",
+          "code": "before: import { createBoyWalkController, BoyWalkController } from './boyWalkController' -> after: import { startBoyWalk, cancelBoyWalk } from './boyWalk'",
+          "expected": "boyWalkScene.ts has no reference to boyWalkController"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "BoyWalkSession",
+          "lines": "by symbol",
+          "action": "Remove the controller field from BoyWalkSession. Keep the scene field, which the walk helpers need.",
+          "expected": "BoyWalkSession no longer types a BoyWalkController value"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "boyWalkTo",
+          "lines": "by symbol",
+          "action": "Replace the controller setTarget and update calls with one call to startBoyWalk, passing the scene, the target x argument and the arrival callback argument.",
+          "code": "before: controller.setTarget(target); controller.update(...) -> after: startBoyWalk(session.scene, target, onArrive)",
+          "expected": "Calling boyWalkTo(session, 120, onArrive) invokes startBoyWalk once with the scene, 120 and onArrive, and boy.x is not assigned in this file"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "boyWalkSelect",
+          "lines": "by symbol",
+          "action": "Replace the controller cancel call with one call to cancelBoyWalk with the scene from the session.",
+          "code": "before: controller.setTarget(null) -> after: cancelBoyWalk(session.scene)",
+          "expected": "Calling boyWalkSelect(session) invokes cancelBoyWalk once with the scene"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalkScene.ts",
+          "symbol": "boyWalkUpdate and boyWalkSetTarget",
+          "lines": "by symbol",
+          "action": "Before changing them, check in game/frontend/src whether anything still calls them. If nothing does, delete both. If something does, change them to call only startBoyWalk or cancelBoyWalk, never a controller.",
+          "expected": "Neither function assigns boy.x or calls a controller method"
+        }
+      ]
+    },
+    {
+      "id": "01M8G28SP7T5BE7PM6XPW4K62S",
+      "kind": "unit",
+      "title": "Verify: boyWalkScene delegation through BootScene walk and select",
+      "body": "Proves ACT-1 with unit tests. The last check named tests/boyWalkScene.test.ts as the only test that imports boyWalkScene, so the two failing cases are rewritten to drive BootScene's walkTo and select path. The vi.mock of boyWalk.ts is kept as spies, with no real Phaser scene.\n\n## Acceptance criteria\n- walkTo on BootScene calls startBoyWalk once with the scene, target 120 and a function\n- The select path calls cancelBoyWalk once with the scene\n- No test imports boyWalkScene\n\n\n## Definition of done\n- Both cases pass\n- The grep check reports no import of boyWalkScene under game/frontend/tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Rewrite the two failing cases in tests/boyWalkScene.test.ts to drive BootScene and assert the boyWalk.ts spies",
+      "description": "Proves ACT-1 with unit tests. The last check named tests/boyWalkScene.test.ts as the only test that imports boyWalkScene, so the two failing cases are rewritten to drive BootScene's walkTo and select path. The vi.mock of boyWalk.ts is kept as spies, with no real Phaser scene.",
+      "acceptance_criteria": [
+        "walkTo on BootScene calls startBoyWalk once with the scene, target 120 and a function",
+        "The select path calls cancelBoyWalk once with the scene",
+        "No test imports boyWalkScene"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both cases pass",
+        "The grep check reports no import of boyWalkScene under game/frontend/tests",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-542.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8G28SP73BFKJ2WFYAPGN20F",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8G28SP73BFKJ2WFYAPGN20F",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-542.md"
+      ],
+      "depends_on": [
+        "01M8G28SP73BFKJ2WFYAPGN20F"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-542.md",
+      "artifact_id": "UNIT-542",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkScene.test.ts",
+          "symbol": "module imports and vi.mock('../src/phaser/boyWalk')",
+          "lines": "by symbol",
+          "action": "Remove the import of '../src/phaser/boyWalkScene'. Keep vi.mock('../src/phaser/boyWalk') and expose startBoyWalk and cancelBoyWalk as vi.fn spies. Import BootScene from '../src/phaser/BootScene'.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkScene.test.ts -t \"boyWalkTo delegates\"",
+          "expected": "The file no longer contains the string 'phaser/boyWalkScene'"
+        },
+        {
+          "file": "game/frontend/tests/boyWalkScene.test.ts",
+          "symbol": "test 'boyWalkTo delegates'",
+          "lines": "by symbol",
+          "action": "Build a BootScene with a fake scene and call its walkTo with target 120. Assert startBoyWalk was called exactly once with (scene, 120, expect.any(Function)).",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkScene.test.ts -t \"boyWalkTo delegates\"",
+          "expected": "The case passes; startBoyWalk spy has one call with the scene, 120 and a function"
+        },
+        {
+          "file": "game/frontend/tests/boyWalkScene.test.ts",
+          "symbol": "test 'boyWalkSelect delegates'",
+          "lines": "by symbol",
+          "action": "Drive the BootScene select path with the same fake scene. Assert cancelBoyWalk was called exactly once with that scene.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkScene.test.ts -t \"boyWalkSelect delegates\"",
+          "expected": "The case passes; cancelBoyWalk spy has one call with the scene"
+        },
+        {
+          "file": "game/frontend/tests/boyWalkScene.test.ts",
+          "symbol": "whole file",
+          "lines": "by symbol",
+          "action": "Run the whole file to confirm both cases pass together with no import of boyWalkScene.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkScene.test.ts && ! grep -rl \"boyWalkScene\" tests",
+          "expected": "All cases in the file pass and grep finds no match under tests"
+        }
+      ]
+    },
+    {
+      "id": "01M8G28SP7A1QT057N6321SNZK",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.9 boyWalkScene delegates to boyWalk.ts",
+      "body": "Collected from the VER-1 unit test results once the walk delegation is verified. Shows the two delegation cases pass and nothing under tests imports boyWalkScene.\n\n## Acceptance criteria\n- VER-1 results show both delegation cases passing\n\n\n## Definition of done\n- Evidence recorded from VER-1 results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Test results showing boyWalkScene helpers call startBoyWalk and cancelBoyWalk and no test imports boyWalkScene",
+      "description": "Collected from the VER-1 unit test results once the walk delegation is verified. Shows the two delegation cases pass and nothing under tests imports boyWalkScene.",
+      "acceptance_criteria": [
+        "VER-1 results show both delegation cases passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Evidence recorded from VER-1 results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-163.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8G28SP7T5BE7PM6XPW4K62S",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8G28SP7T5BE7PM6XPW4K62S",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-163.md"
+      ],
+      "depends_on": [
+        "01M8G28SP7T5BE7PM6XPW4K62S"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-163.md",
+      "artifact_id": "EVD-163"
+    }
+  ],
+  "created_at": "2026-11-28T03:13:06.345150+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
