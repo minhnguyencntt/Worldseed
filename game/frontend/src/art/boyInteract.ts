@@ -1,57 +1,50 @@
-// Interact frames for the boy sheet. Rest is the unlifted idle pose from boyFrame
-// (the same helper boyIdle.ts uses). Only the right arm — the arm boy.ts raises
-// when interacting — moves. Colours stay the palette indices already in that pose.
+// Interact frames: boyBodyFront plus a reaching right arm and the front cap overlay.
 
-import { boyFrame } from './boy';
-import { IDLE_POSE } from './boyIdle';
+import { BOY_INTERACT_ARM_REACH } from './boy';
+import { boyBodyFront, BODY_MATERIALS } from './boyBody';
+import { boyCapPixels } from './boyCap';
+import { PALETTE } from '../lib/palette';
 import type { Grid } from './types';
 
 export const BOY_INTERACT_FRAMES = [0, 1, 2] as const;
 
-// boy.ts idle step 0, bob 0: right arm at x 24, width 4, sleeve rows 19-29, hand rows 30-31.
+// Right arm on boyBodyFront: sleeve at x 24 w 4 rows 19-29, hand rows 30-31.
 const ARM_X = 24;
 const ARM_W = 4;
-const ARM_Y = 19;
-const ARM_H = 13;
+const SLEEVE_Y = 19;
+const SLEEVE_H = 11;
+const HAND_Y = 30;
+const HAND_H = 2;
 
-// Frame 0 lifts that arm. Frame 1 reaches it outward, away from the torso.
-const RAISE_ROWS = 2;
-const REACH_COLUMNS = 2;
-
-// Same empty cell boyFrame passes to createGrid. It is also rampIndex('indigo', 0).
-const EMPTY = 0;
-
-function restPose(): Grid {
-  return boyFrame(IDLE_POSE, 0);
+/** Palette index for a hex colour; grids store indices into PALETTE. */
+function indexOfHex(hex: string): number {
+  const i = PALETTE.indexOf(hex);
+  if (i < 0) throw new Error(`hex not in PALETTE: ${hex}`);
+  return i;
 }
 
-function moveArm(grid: Grid, dCol: number, dRow: number): Grid {
-  const out = grid.map((row) => row.slice());
-  const stamp: number[][] = [];
-  for (let dy = 0; dy < ARM_H; dy++) {
-    stamp.push(out[ARM_Y + dy].slice(ARM_X, ARM_X + ARM_W));
-    for (let dx = 0; dx < ARM_W; dx++) out[ARM_Y + dy][ARM_X + dx] = EMPTY;
+/** Draw `reach` extra columns of sleeve/skin to the right of the standing right arm. */
+function drawReachingArm(grid: Grid, reach: number): void {
+  if (reach <= 0) return;
+  const sleeve = BODY_MATERIALS.shirt[1];
+  const skin = BODY_MATERIALS.skin[1];
+  const startX = ARM_X + ARM_W;
+  for (let dx = 0; dx < reach; dx++) {
+    const x = startX + dx;
+    if (x >= grid[0].length) break;
+    for (let dy = 0; dy < SLEEVE_H; dy++) grid[SLEEVE_Y + dy][x] = sleeve;
+    for (let dy = 0; dy < HAND_H; dy++) grid[HAND_Y + dy][x] = skin;
   }
-  for (let dy = 0; dy < ARM_H; dy++) {
-    const y = ARM_Y + dy + dRow;
-    if (y < 0 || y >= out.length) continue;
-    for (let dx = 0; dx < ARM_W; dx++) {
-      const x = ARM_X + dx + dCol;
-      if (x < 0 || x >= out[y].length) continue;
-      out[y][x] = stamp[dy][dx];
-    }
-  }
-  return out;
 }
 
 export function boyInteractFrame(index: 0 | 1 | 2): Grid {
-  const rest = restPose();
-  if (index === 0) return moveArm(rest, 0, -RAISE_ROWS);
-  if (index === 1) return moveArm(rest, REACH_COLUMNS, 0);
-  return rest;
+  const grid = boyBodyFront();
+  drawReachingArm(grid, BOY_INTERACT_ARM_REACH[index]);
+  for (const p of boyCapPixels('front')) grid[p.y][p.x] = indexOfHex(p.color);
+  return grid;
 }
 
-// Three interact grids, indices 0-2, in sheet order.
+// Three interact grids, indices 0-2, in sheet order (reach grows each frame).
 export function boyInteractFrames(): Grid[] {
-  return BOY_INTERACT_FRAMES.map((index) => boyInteractFrame(index));
+  return [boyInteractFrame(0), boyInteractFrame(1), boyInteractFrame(2)];
 }
