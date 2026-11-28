@@ -49,11 +49,14 @@ export function GameLayout({
   if (placement.kind === 'docked') {
     return (
       <div className="relative h-screen w-full overflow-hidden bg-sf-ink-1">
-        <div className="flex h-full w-full flex-row">
+        <div
+          className="flex h-full w-full flex-row [&>*:not([data-testid=room-slot])]:w-[var(--docked-w)] [&>*:not([data-testid=room-slot])]:shrink-0 [&>*:not([data-testid=room-slot])]:max-w-full [&>*:not([data-testid=room-slot])]:overflow-visible"
+          style={{ ...themeVariables, ['--docked-w' as string]: `${DOCKED_PANEL_WIDTH_PX}px` }}
+        >
           <div data-testid="room-slot" className="flex-1 min-h-0 min-w-0">
             <main className="relative h-full w-full">{headerSlot}{scene}</main>
           </div>
-          {storyDialog}
+          {story}
         </div>
       </div>
     );
