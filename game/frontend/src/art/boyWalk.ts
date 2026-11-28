@@ -17,11 +17,13 @@ export const WALK_BOB = 1;
 
 // Trouser rows on boyBodySide / boyBodyFront (shadeRect3 y=34, h=9). Walk shifts only these.
 export const BOY_LEG_ROWS: number[] = [34, 35, 36, 37, 38, 39, 40, 41, 42];
-// Sleeve band rows (kept for walk-frame tests that assert arm motion between phases).
-export const BOY_ARM_ROWS: number[] = [13, 14, 15, 16, 17, 18, 19];
+// Side-view sleeve band on boyBodySide (shadeRect3 x=20 y=19 h=11). Walk swings these.
+export const BOY_ARM_ROWS: number[] = [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29];
 
 // Split between boyBodySide's two trouser columns (left leg x<17, right leg x>=17).
 const LEG_SPLIT_X = 17;
+// Left edge of the visible side-view sleeve (boyBodySide shadeRect3 x=20).
+const ARM_X_MIN = 20;
 
 const OFFSETS_8: ReadonlyArray<readonly [number, number]> = [
   [-1, -1], [0, -1], [1, -1],
@@ -84,8 +86,8 @@ function applyBob(grid: Grid, bob: number): void {
 }
 
 /**
- * Shift opaque pixels in BOY_LEG_ROWS: left leg by legLeft, right leg by legRight.
- * Then refresh BODY_OUTLINE so the 1 px outline stays on the moved legs.
+ * Shift opaque pixels in BOY_LEG_ROWS (left/right leg) and BOY_ARM_ROWS (visible sleeve).
+ * Then refresh BODY_OUTLINE so the 1 px outline stays on the moved limbs.
  */
 function legsShifted(body: Grid, o: WalkOffsets): Grid {
   const grid = body.map((row) => row.slice());
@@ -105,7 +107,21 @@ function legsShifted(body: Grid, o: WalkOffsets): Grid {
     grid[y] = newRow;
   }
 
-  // Re-outline after the shift so moved legs keep a 1 px BODY_OUTLINE edge.
+  // Swing the visible side-view sleeve by armRight (opposite the front leg). Torso columns stay.
+  for (const y of BOY_ARM_ROWS) {
+    const srcRow = grid[y].slice();
+    const newRow = srcRow.slice();
+    for (let x = ARM_X_MIN; x < w; x++) newRow[x] = TRANSPARENT_INDEX;
+    for (let x = ARM_X_MIN; x < w; x++) {
+      const v = srcRow[x];
+      if (v === TRANSPARENT_INDEX) continue;
+      const nx = x + o.armRight;
+      if (nx >= 0 && nx < w) newRow[nx] = v;
+    }
+    grid[y] = newRow;
+  }
+
+  // Re-outline after the shift so moved limbs keep a 1 px BODY_OUTLINE edge.
   const h = grid.length;
   const src = grid.map((row) => row.slice());
   for (let y = 0; y < h; y++) {
