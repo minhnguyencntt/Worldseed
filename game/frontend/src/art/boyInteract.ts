@@ -16,9 +16,10 @@ const SLEEVE_H = 11;
 const HAND_Y = 30;
 const HAND_H = 2;
 
-/** Palette index for a hex colour; grids store indices into PALETTE. */
+/** Palette index for a hex colour; grids store indices into PALETTE. Case-insensitive. */
 function indexOfHex(hex: string): number {
-  const i = PALETTE.indexOf(hex);
+  const want = hex.toLowerCase();
+  const i = PALETTE.findIndex((h) => h.toLowerCase() === want);
   if (i < 0) throw new Error(`hex not in PALETTE: ${hex}`);
   return i;
 }

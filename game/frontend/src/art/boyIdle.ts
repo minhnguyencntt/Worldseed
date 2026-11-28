@@ -15,9 +15,10 @@ export const IDLE_POSE: BoyPose = 'idle';
 // boyFrame draws legs from row 34 (fillRect y = 34). The torso outline ends on the row above.
 export const BODY_BOTTOM_ROW = 33;
 
-/** Palette index for a hex colour; grids store indices into PALETTE. */
+/** Palette index for a hex colour; grids store indices into PALETTE. Case-insensitive. */
 function indexOfHex(hex: string): number {
-  const i = PALETTE.indexOf(hex);
+  const want = hex.toLowerCase();
+  const i = PALETTE.findIndex((h) => h.toLowerCase() === want);
   if (i < 0) throw new Error(`hex not in PALETTE: ${hex}`);
   return i;
 }
