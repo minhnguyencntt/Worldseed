@@ -2,7 +2,7 @@
 // (see src/lib/palette.ts) built from draw.ts helpers at the size in ROOM_ART_SIZES.
 // Index 0 is the empty background.
 
-import type { ArtSource } from './sources';
+import type { FrameArtSource } from './types';
 import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
 import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 import { ROOM_ART_SIZES } from './roomSizes';
@@ -312,7 +312,7 @@ function windowGrid(): Grid {
   return g;
 }
 
-export const FURNITURE_SOURCES: ArtSource[] = [
+export const FURNITURE_SOURCES: FrameArtSource[] = [
   { id: 'room/desk', path: 'worlds/the-boys-room/room/desk.png', frames: [deskGrid()] },
   { id: 'room/computer', path: 'worlds/the-boys-room/room/computer.png', frames: [computerGrid()] },
   { id: 'room/lamp', path: 'worlds/the-boys-room/room/lamp.png', frames: [lampGrid()] },

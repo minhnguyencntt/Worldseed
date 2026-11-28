@@ -2,7 +2,7 @@
 // Each grid is row-major palette indices (see src/lib/palette.ts) built with the helpers in ./draw.
 // Window sprite lives in roomFurniture.ts (FURNITURE_SOURCES).
 
-import type { ArtSource } from './sources';
+import type { FrameArtSource } from './types';
 import { createGrid, dither, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
 import { ROOM_ART_SIZES } from './roomSizes';
 
@@ -103,7 +103,7 @@ function rugGrid(): Grid {
   return g;
 }
 
-export const BACKGROUND_SOURCES: ArtSource[] = [
+export const BACKGROUND_SOURCES: FrameArtSource[] = [
   {
     id: 'room/wall',
     path: 'worlds/the-boys-room/room/wall.png',

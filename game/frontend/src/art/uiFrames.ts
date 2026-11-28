@@ -2,7 +2,7 @@
 // while the edges and centre stretch. Built from palette ramps so art and UI share one palette.
 
 import type { PALETTE_RAMPS } from '../lib/palette';
-import type { ArtSource } from './sources';
+import type { FrameArtSource } from './types';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
 
 type RampName = keyof typeof PALETTE_RAMPS;
@@ -69,7 +69,7 @@ export const FRAME_KIT: FrameKitEntry[] = [
   { id: 'ui/frame-button-disabled', file: 'button-disabled', w: 24, h: 16, slice: 6, ramp: 'parchment', border: BORDER, lightStep: 3, darkStep: 2 },
 ];
 
-export const UI_FRAME_SOURCES: ArtSource[] = FRAME_KIT.map((f) => ({ id: f.id, path: `ui/frames/${f.file}.png`, frames: [buildFrameGrid(f)] }));
+export const UI_FRAME_SOURCES: FrameArtSource[] = FRAME_KIT.map((f) => ({ id: f.id, path: `ui/frames/${f.file}.png`, frames: [buildFrameGrid(f)] }));
 
 export interface FrameRule {
   imageRendering: 'pixelated';

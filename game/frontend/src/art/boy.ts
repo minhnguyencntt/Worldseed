@@ -1,7 +1,7 @@
 // Boy character art for worlds/the-boys-room: portrait grid built with the helpers in ./draw.
 // Each grid is row-major palette indices (see src/lib/palette.ts).
 
-import type { ArtSource, Grid } from './types';
+import type { FrameArtSource, Grid } from './types';
 import { BOY_CLIPS } from '../../scripts/boyClips';
 import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 import { PALETTE } from '../lib/palette';
@@ -56,7 +56,7 @@ export function boyPortraitGrid(): Grid {
   return grid;
 }
 
-export const BOY_PORTRAIT_SOURCE: ArtSource = {
+export const BOY_PORTRAIT_SOURCE: FrameArtSource = {
   id: 'character:boy-portrait',
   path: 'worlds/the-boys-room/characters/boy-portrait.png',
   frames: [boyPortraitGrid()],
@@ -129,7 +129,7 @@ function combinedBoySheetFrames(): Grid[] {
   return cachedSheetFrames;
 }
 
-export const BOY_SHEET_SOURCE: ArtSource = {
+export const BOY_SHEET_SOURCE: FrameArtSource = {
   id: 'character:boy-sheet',
   path: 'worlds/the-boys-room/characters/boy-sheet.png',
   get frames() {
@@ -140,6 +140,6 @@ export const BOY_SHEET_SOURCE: ArtSource = {
   origin: { x: 0.5, y: 1 },
 };
 
-export const BOY_SOURCES: ArtSource[] = [BOY_SHEET_SOURCE, BOY_PORTRAIT_SOURCE];
+export const BOY_SOURCES: FrameArtSource[] = [BOY_SHEET_SOURCE, BOY_PORTRAIT_SOURCE];
 
 export { boyIdleFrames, boyInteractFrame, boyInteractFrames };

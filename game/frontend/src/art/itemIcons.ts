@@ -1,7 +1,7 @@
 // Item icons for worlds/the-boys-room: six 16x16 inventory icons built from draw.ts helpers.
 // Each grid is a palette-index grid (see src/lib/palette.ts); index 0 is the background.
 
-import type { ArtSource } from './sources';
+import type { FrameArtSource } from './types';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
 import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 
@@ -94,7 +94,7 @@ function photoGrid(): Grid {
   return finishIcon(g);
 }
 
-export const ITEM_SOURCES: ArtSource[] = [
+export const ITEM_SOURCES: FrameArtSource[] = [
   { id: 'item/old-key', path: 'worlds/the-boys-room/items/old-key.png', frames: [oldKeyGrid()] },
   { id: 'item/note', path: 'worlds/the-boys-room/items/note.png', frames: [noteGrid()] },
   { id: 'item/book', path: 'worlds/the-boys-room/items/book.png', frames: [bookGrid()] },

@@ -1,7 +1,7 @@
 // Scene extras for worlds/the-boys-room: the open secret door and the dust mote effect.
 // Each grid is a palette-index grid (see src/lib/palette.ts) built from draw.ts helpers.
 
-import type { ArtSource } from './sources';
+import type { FrameArtSource } from './types';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeLit, type Grid } from './draw';
 import { TRANSPARENT_INDEX } from '../lib/gridToRgba';
 
@@ -50,7 +50,7 @@ function dustGrid(): Grid {
   return g;
 }
 
-export const SCENE_EXTRA_SOURCES: ArtSource[] = [
+export const SCENE_EXTRA_SOURCES: FrameArtSource[] = [
   { id: 'objects/secret-door-open', path: 'worlds/the-boys-room/objects/secret-door-open.png', frames: [secretDoorGrid()] },
   { id: 'effect:dust', path: 'worlds/the-boys-room/effects/dust.png', frames: [dustGrid()] },
 ];

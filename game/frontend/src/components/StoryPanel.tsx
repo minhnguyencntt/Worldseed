@@ -114,17 +114,20 @@ export function StoryPanel() {
           </div>
           {activeDialogue !== null ? (
             <div role="group" aria-label="Dialogue choices" className="flex flex-col gap-sf-2">
-              {node.choices.map((choice, index) => (
-                <Button
-                  key={index}
-                  variant="frame"
-                  className="w-full text-left p-sf-2"
-                  style={theme.choice}
-                  onClick={() => chooseOption(index)}
-                >
-                  {choice.text}
-                </Button>
-              ))}
+              <ul aria-label="Choices" className="flex flex-col gap-sf-2">
+                {node.choices.map((choice, index) => (
+                  <li key={index}>
+                    <Button
+                      variant="frame"
+                      className="w-full text-left p-sf-2"
+                      style={theme.choice}
+                      onClick={() => chooseOption(index)}
+                    >
+                      {choice.text}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
         </section>

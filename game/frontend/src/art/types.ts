@@ -16,3 +16,6 @@ export interface ArtSource {
   animations?: Record<string, AnimationDef | number[] | FrameClip>;
   origin?: Origin;
 }
+
+// Sources that carry palette-index frames. Alpha-texture sources (light effects) have no frames.
+export type FrameArtSource = ArtSource & { frames: Grid[] };
