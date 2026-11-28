@@ -111,9 +111,9 @@ describe('door sounds', () => {
     performObjectAction('door', 'leave');
 
     expect(useGameStore.getState().state?.flags.door_unlocked).toBe(true);
-    expect(playMock).toHaveBeenCalledTimes(1);
-    expect(playMock).toHaveBeenCalledWith('door-open');
-    expect(playMock).not.toHaveBeenCalledWith('door-close');
+    // The leave action also plays its own sfx-leave; only the door sounds are counted here.
+    const doorCalls = playMock.mock.calls.map((call) => call[0]).filter((id) => id.startsWith('door-'));
+    expect(doorCalls).toEqual(['door-open']);
   });
 });
 

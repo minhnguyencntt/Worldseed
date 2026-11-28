@@ -26,7 +26,9 @@ describe('object action sounds', () => {
   it.each(ACTION_IDS)('plays its own sound once when the %s action runs with sound on', (actionId) => {
     performObjectAction(OBJECT_ID, actionId);
 
-    expect(playMock).toHaveBeenCalledTimes(1);
+    // Outcome sounds (e.g. search's secret-reveal and nothing-found) may also play; only the action's own id counts here.
+    const actionCalls = playMock.mock.calls.filter(([id]) => id === actionId);
+    expect(actionCalls).toHaveLength(1);
     expect(playMock).toHaveBeenCalledWith(actionId);
   });
 
