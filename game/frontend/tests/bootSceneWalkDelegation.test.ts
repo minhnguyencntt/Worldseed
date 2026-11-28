@@ -2,8 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AssetManifest } from '@game/assets/manifest';
-import type { SceneObject } from '@game/entities/SceneObject';
-import { walkTargetX } from '@game/engine/walkTarget';
 import { BootScene } from '../src/phaser/BootScene';
 import { createCharacters, type Characters } from '../src/phaser/characters';
 import { startBoyWalk } from '../src/phaser/boyWalk';
@@ -65,15 +63,6 @@ const boySpec = {
   },
 } as unknown as CharacterSpec;
 
-// Object walk target whose walk x is 320: interaction bounds x 300 plus half of width 40.
-const deskSpec = {
-  id: 'desk',
-  position: { x: 300, y: 0 },
-  interactionBounds: { x: 300, y: 0, width: 40, height: 20 },
-  actions: [{ id: 'inspect' }],
-};
-const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
-
 // A boy sprite double with x 0; its chainable setters return the sprite as Phaser does.
 function makeSprite() {
   const sprite = {
@@ -97,8 +86,8 @@ describe('bootSceneWalkDelegation', () => {
   });
 
   it('BootScene.walkTo calls startBoyWalk with the target and onArrive and leaves boy.x unchanged', () => {
-    // Scenario: Given a BootScene at boy x 0 with a spied boy.x setter and a desk whose walk x is 320,
-    // When walkTo(desk, onArrive) is called, Then startBoyWalk is called once with (scene, desk, onArrive),
+    // Scenario: Given a BootScene at boy x 0 with a spied boy.x setter,
+    // When walkTo(320, onArrive) is called, Then startBoyWalk is called once with (scene, 320, onArrive),
     // and boy.x is still 0 with no write to it.
     const boot = new BootScene();
     const onArrive = vi.fn();
@@ -109,12 +98,11 @@ describe('bootSceneWalkDelegation', () => {
       set: (value: number) => { boyXWrites(value); boyX = value; },
       configurable: true,
     });
-    expect(walkTargetX(deskSpec)).toBe(320);
 
-    boot.walkTo(desk, onArrive);
+    boot.walkTo(320, onArrive);
 
     expect(startBoyWalk).toHaveBeenCalledTimes(1);
-    expect(startBoyWalk).toHaveBeenCalledWith(boot, desk, onArrive);
+    expect(startBoyWalk).toHaveBeenCalledWith(boot, 320, onArrive);
     expect(boot.boy.x).toBe(0);
     expect(boyXWrites).not.toHaveBeenCalled();
   });
