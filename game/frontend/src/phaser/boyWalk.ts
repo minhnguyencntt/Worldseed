@@ -8,6 +8,7 @@ import { play } from '../runtime/sfx';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
+import { createStepper, type Stepper } from './stepSounds';
 
 // The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
 export interface PendingWalkTarget {
@@ -97,11 +98,20 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   completeWalk(scene, record);
 }
 
-// Requests the step sound that differs from the last one requested; the session keeps that choice across walks.
+// One stepper per walk session, created on first use; a session literal without one still works.
+const steppers = new WeakMap<BoyWalkSession, Stepper>();
+function stepperOf(session: BoyWalkSession): Stepper {
+  let stepper = steppers.get(session);
+  if (!stepper) {
+    stepper = createStepper(play, () => useUiStore.getState().soundEnabled);
+    steppers.set(session, stepper);
+  }
+  return stepper;
+}
+
+// Requests the next footstep sound from the session's stepper.
 function requestStep(session: BoyWalkSession): void {
-  const next = session.lastStepId === 'step-a' ? 'step-b' : 'step-a';
-  session.lastStepId = next;
-  if (useUiStore.getState().soundEnabled) play(next);
+  stepperOf(session).step();
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
@@ -126,6 +136,7 @@ export function reportBoyPosition(scene: BoyWalkScene): void {
 
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
+  stepperOf(scene.session).stop();
   reportBoyPosition(scene);
   const pending = pendingWalkTarget.get(scene);
   // An arrival whose action already ran does not run it again; the arrival still completes.
@@ -180,15 +191,13 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
 // Each click-to-walk takes a new sequence number; a walk that completes after a later click or a cancel does nothing.
 export interface BoyWalkSession {
   seq: number;
-  // The step sound requested last; the next request plays the other one. Unset means the next request is step-a.
-  lastStepId?: 'step-a' | 'step-b';
 }
 
 export function createBoyWalkSession(): BoyWalkSession {
-  return { seq: 0, lastStepId: 'step-b' };
+  return { seq: 0 };
 }
 
-// Takes a sequence number so any walk still in flight becomes stale. lastStepId is kept, so the next walk alternates on.
+// Takes a sequence number so any walk still in flight becomes stale. The step alternation is not reset here.
 export function cancelBoyWalk(session: BoyWalkSession): void {
   session.seq++;
 }
