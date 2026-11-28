@@ -1,14 +1,23 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyEvent } from '@game/systems/events';
 import { useGameStore } from '../src/store/gameStore';
 import { useGame } from '../src/runtime/useGame';
+import { registerTestAutosaver, disposeTestAutosaver } from './helpers/testAutosaver';
 
 const SECRET_DOOR = 'secret-door-open';
 
 // Storage is faked by jsdom's localStorage; tests/setup.ts clears it and restores spies after each test.
 describe('secret door stays open', () => {
+  let autosaver: ReturnType<typeof registerTestAutosaver>;
+  beforeEach(() => {
+    autosaver = registerTestAutosaver();
+  });
+  afterEach(() => {
+    disposeTestAutosaver(autosaver);
+  });
+
   it('hides the open secret door before the bookshelf is searched', () => {
     // Given a fresh game with no saved state
     const { result } = renderHook(() => useGame());
@@ -62,6 +71,7 @@ describe('secret door stays open', () => {
     act(() => {
       first.result.current.act('bookshelf', 'search');
     });
+    autosaver.flush();
     first.unmount();
 
     // When the game is mounted again
