@@ -20,7 +20,10 @@ import {
   ARRIVAL_PX,
   WALK_SPEED_PX_PER_S,
   chooseWalkAnimation,
+  advanceBoyWalk,
+  cancelBoyWalk,
   clearPendingWalk,
+  createBoyWalkSession,
   startBoyWalk,
   stepBoyWalkX,
   stepWalk,
@@ -521,5 +524,91 @@ describe('boyWalk step sounds', () => {
     for (let i = 0; i < updates; i++) quietX = quiet.update(100);
     expect(playedIds()).toHaveLength(0);
     expect(quietX).toBe(loudX);
+  });
+
+  it('muted walk requests no step sound and moves the same', () => {
+    // Given the same three-step walk to x 1000 run twice, once with soundEnabled true and once false,
+    // When advanceBoyWalk runs three times (1000 ms each) and boy.x is collected after each advance,
+    // Then the muted run requests zero step sounds and its boy.x sequence equals the sound-on sequence.
+    const walkXs = (soundEnabled: boolean) => {
+      useUiStore.setState({ soundEnabled });
+      const fake = fakeWalkScene(0);
+      startBoyWalk(fake.scene, fakeTarget(1000), vi.fn());
+      const xs: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        advanceBoyWalk(fake.scene, 1);
+        xs.push(fake.boy.x);
+      }
+      return xs;
+    };
+
+    const loudXs = walkXs(true);
+    expect(playedIds().length).toBeGreaterThan(0);
+
+    vi.mocked(play).mockClear();
+    const mutedXs = walkXs(false);
+    expect(playedIds()).toHaveLength(0);
+    expect(mutedXs).toEqual(loudXs);
+  });
+});
+
+describe('boyWalk step sounds through the real startBoyWalk, advanceBoyWalk and cancelBoyWalk', () => {
+  beforeEach(() => {
+    vi.mocked(play).mockClear();
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  // The step ids requested through the sfx play function so far, in call order.
+  const playedIds = () => vi.mocked(play).mock.calls.map(([id]) => id);
+
+  // A fake boy scene with a real walk session; the walk is driven by the real advanceBoyWalk.
+  function walkScene(startX: number) {
+    const fake = fakeWalkScene(startX);
+    const scene: BoyWalkScene = { ...fake.scene, session: createBoyWalkSession() };
+    return { ...fake, scene };
+  }
+
+  it('step sounds alternate step-a, step-b, step-a over three steps', () => {
+    // Given a walk from x 0 to x 1000 with sound on, When advanceBoyWalk runs in 0.1 s steps until three step sounds are requested,
+    // Then the requested ids are step-a, step-b, step-a in that order.
+    const { scene } = walkScene(0);
+    startBoyWalk(scene, 1000, vi.fn());
+    for (let i = 0; i < 1000 && playedIds().length < 3; i++) advanceBoyWalk(scene, 0.1);
+    expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a']);
+  });
+
+  it('no step sound after arrival: three more advances once within ARRIVAL_PX request nothing', () => {
+    // Given a walk from x 0 to x 100 with sound on, When advanceBoyWalk runs until the boy is within ARRIVAL_PX of x 100,
+    // Then the step count is unchanged by three more advanceBoyWalk calls.
+    const { scene, boy } = walkScene(0);
+    startBoyWalk(scene, 100, vi.fn());
+    for (let i = 0; i < 1000 && Math.abs(100 - boy.x) > ARRIVAL_PX; i++) advanceBoyWalk(scene, 0.1);
+    expect(Math.abs(100 - boy.x)).toBeLessThanOrEqual(ARRIVAL_PX);
+    const atArrival = playedIds().length;
+    expect(atArrival).toBeGreaterThan(0);
+    advanceBoyWalk(scene, 0.1);
+    advanceBoyWalk(scene, 0.1);
+    advanceBoyWalk(scene, 0.1);
+    expect(playedIds().length).toBe(atArrival);
+  });
+
+  it('cancel stops steps and restart never repeats id: no step after cancelBoyWalk, and the next walk starts with the other id', () => {
+    // Given a walk to x 1000 with one step played, When cancelBoyWalk runs and advanceBoyWalk runs twice,
+    // Then the step count is unchanged; and a new walk's first step id differs from the last id played before the cancel.
+    const { scene } = walkScene(0);
+    startBoyWalk(scene, 1000, vi.fn());
+    advanceBoyWalk(scene, 0.5);
+    const atCancel = playedIds().length;
+    expect(atCancel).toBe(1);
+    const lastBeforeCancel = playedIds()[atCancel - 1];
+    cancelBoyWalk(scene.session);
+    advanceBoyWalk(scene, 0.5);
+    advanceBoyWalk(scene, 0.5);
+    expect(playedIds().length).toBe(atCancel);
+
+    startBoyWalk(scene, 1000, vi.fn());
+    advanceBoyWalk(scene, 0.5);
+    expect(playedIds().length).toBe(atCancel + 1);
+    expect(playedIds()[atCancel]).not.toBe(lastBeforeCancel);
   });
 });
