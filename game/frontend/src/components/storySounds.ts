@@ -28,6 +28,9 @@ export function createTypewriterTick(
 }
 
 // Plays the choice blip once for a picked dialogue choice; silent while sound is off.
-export function playChoiceSelect(play: (id: SoundId) => void, soundEnabled: boolean): void {
+export function playChoiceSelect(
+  play: (id: SoundId) => void = sfxPlay,
+  soundEnabled: boolean = true,
+): void {
   if (soundEnabled) play(CHOICE_SELECT);
 }
