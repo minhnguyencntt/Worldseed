@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  BOY_FIT_PALETTE,
   runFitSprites,
   type FitJob,
   type FitManifest,
@@ -93,5 +94,129 @@ describe('boy fit jobs (scripts/boy-fit-jobs.json) with stubbed io', () => {
 
     const mergedPortrait = merged.assets.find((a) => a.id === BOY_PORTRAIT_ID);
     expect(mergedPortrait, 'portrait entry kept in manifest').toBeDefined();
+  });
+});
+
+// Logo + cap colours from REQ-344 / UNIT-707. Cap rows are the top CAP_ROWS rows of each frame
+// (and of the portrait); the logo sits in the cap, above the face.
+const LOGO_COLOURS = ['#4f46e5', '#7c5cf6', '#f0814a'] as const;
+const CAP_ROWS = 16;
+const FRAME_COUNT = 13;
+const FRAME_W = 32;
+const FRAME_H = 48;
+const PORTRAIT_SIZE = 32;
+
+function readCommittedPng(repoRelative: string) {
+  return decodePng(new Uint8Array(readFileSync(resolve(REPO_ROOT, repoRelative)))) as RgbaImage;
+}
+
+function hexOf(data: Uint8Array, index: number): string {
+  const toHex = (n: number) => n.toString(16).padStart(2, '0');
+  return `#${toHex(data[index])}${toHex(data[index + 1])}${toHex(data[index + 2])}`;
+}
+
+/** Opaque colours found in rows [0, rows) of an image, lowercase hex. */
+function opaqueColoursInTopRows(image: RgbaImage, rows: number, x0 = 0, x1 = image.width): Set<string> {
+  const found = new Set<string>();
+  for (let y = 0; y < rows; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * image.width + x) * 4;
+      if (image.data[i + 3] === 0) continue;
+      found.add(hexOf(image.data, i));
+    }
+  }
+  return found;
+}
+
+function pixel(image: RgbaImage, x: number, y: number): [number, number, number, number] {
+  const i = (y * image.width + x) * 4;
+  return [image.data[i], image.data[i + 1], image.data[i + 2], image.data[i + 3]];
+}
+
+function frameOf(sheet: RgbaImage, index: number): RgbaImage {
+  const data = new Uint8Array(FRAME_W * FRAME_H * 4);
+  for (let y = 0; y < FRAME_H; y++) {
+    const start = (y * sheet.width + index * FRAME_W) * 4;
+    data.set(sheet.data.subarray(start, start + FRAME_W * 4), y * FRAME_W * 4);
+  }
+  return { width: FRAME_W, height: FRAME_H, data };
+}
+
+describe('boy logo colours and palette (committed PNGs, filesystem reads only)', () => {
+  it('keeps the three logo colours in the cap rows of every frame and the portrait', () => {
+    for (const colour of LOGO_COLOURS) {
+      expect(BOY_FIT_PALETTE.map((h) => h.toLowerCase()), `fit palette contains ${colour}`).toContain(colour);
+    }
+
+    const sheet = readCommittedPng(SHEET_OUT);
+    expect(sheet.width, 'sheet width').toBe(FRAME_W * FRAME_COUNT);
+    expect(sheet.height, 'sheet height').toBe(FRAME_H);
+
+    for (let i = 0; i < FRAME_COUNT; i++) {
+      const colours = opaqueColoursInTopRows(frameOf(sheet, i), CAP_ROWS);
+      for (const colour of LOGO_COLOURS) {
+        expect(colours.has(colour), `frame ${i} cap rows contain ${colour}`).toBe(true);
+      }
+    }
+
+    const portrait = readCommittedPng(PORTRAIT_OUT);
+    expect(portrait.width, 'portrait width').toBe(PORTRAIT_SIZE);
+    expect(portrait.height, 'portrait height').toBe(PORTRAIT_SIZE);
+    const portraitColours = opaqueColoursInTopRows(portrait, CAP_ROWS);
+    for (const colour of LOGO_COLOURS) {
+      expect(portraitColours.has(colour), `portrait cap rows contain ${colour}`).toBe(true);
+    }
+  });
+
+  it('keeps sheet, portrait and mirror structure unchanged', () => {
+    const manifest = JSON.parse(readFileSync(resolve(REPO_ROOT, MANIFEST_PATH), 'utf8')) as FitManifest;
+    const jobsList = jobs;
+
+    const sheet = readCommittedPng(SHEET_OUT);
+    expect(sheet.width / FRAME_W, 'sheet frame count').toBe(FRAME_COUNT);
+    expect(sheet.height, 'sheet frame height').toBe(FRAME_H);
+
+    for (let i = 0; i < FRAME_COUNT; i++) {
+      const frame = frameOf(sheet, i);
+      for (const [x, y] of [
+        [0, 0],
+        [FRAME_W - 1, 0],
+        [0, FRAME_H - 1],
+        [FRAME_W - 1, FRAME_H - 1],
+      ] as const) {
+        expect(pixel(frame, x, y)[3], `frame ${i} corner (${x},${y}) is transparent`).toBe(0);
+      }
+    }
+
+    // walk-left frames (6..9) must be the horizontal mirror of walk-right frames (2..5).
+    const walkRightIdx = [2, 3, 4, 5];
+    const walkLeftIdx = [6, 7, 8, 9];
+    walkLeftIdx.forEach((leftIndex, k) => {
+      const right = frameOf(sheet, walkRightIdx[k]);
+      const left = frameOf(sheet, leftIndex);
+      for (let y = 0; y < FRAME_H; y++) {
+        for (let x = 0; x < FRAME_W; x++) {
+          const mirrored = pixel(right, FRAME_W - 1 - x, y);
+          expect(pixel(left, x, y), `walk-left frame ${leftIndex} mirrors walk-right ${walkRightIdx[k]} at (${x},${y})`).toEqual(mirrored);
+        }
+      }
+    });
+
+    const portrait = readCommittedPng(PORTRAIT_OUT);
+    expect(portrait.width, 'portrait width').toBe(PORTRAIT_SIZE);
+    expect(portrait.height, 'portrait height').toBe(PORTRAIT_SIZE);
+
+    const sheetManifest = manifest.assets.find((a) => a.id === BOY_SHEET_ID);
+    const portraitManifest = manifest.assets.find((a) => a.id === BOY_PORTRAIT_ID);
+    expect(sheetManifest?.frames?.frameWidth, 'manifest sheet frameWidth').toBe(FRAME_W);
+    expect(sheetManifest?.frames?.frameHeight, 'manifest sheet frameHeight').toBe(FRAME_H);
+    expect(sheetManifest?.frames?.frameCount, 'manifest sheet frameCount').toBe(FRAME_COUNT);
+    expect(portraitManifest?.dimensions, 'manifest portrait dimensions').toEqual({ width: PORTRAIT_SIZE, height: PORTRAIT_SIZE });
+
+    const jobIds = jobsList.map((j) => j.id);
+    expect(jobIds, 'fit job ids present in manifest').toEqual(
+      expect.arrayContaining([BOY_SHEET_ID, BOY_PORTRAIT_ID]),
+    );
+    expect(manifest.assets.map((a) => a.id)).toEqual(expect.arrayContaining(jobIds));
   });
 });
