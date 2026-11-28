@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -230,9 +232,8 @@ describe('IntroScreen BEGIN button activation and styling', () => {
     // with the focus-visible outline at least 2px wide.
     render(<IntroScreen onBegin={vi.fn()} />);
 
-    const styleText = Array.from(document.querySelectorAll('style'))
-      .map((el) => el.textContent ?? '')
-      .join('\n');
+    // The BEGIN rules live in src/styles.css (the component no longer carries them in its <style> block).
+    const styleText = readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8');
 
     const baseRule = styleText.match(/\.intro-begin\s*\{([^}]*)\}/);
     expect(baseRule).not.toBeNull();
@@ -245,6 +246,85 @@ describe('IntroScreen BEGIN button activation and styling', () => {
     const focusRule = styleText.match(/\.intro-begin:focus-visible\s*\{([^}]*)\}/);
     expect(focusRule).not.toBeNull();
     const outline = focusRule![1].match(/outline:\s*(\d+)px/);
+    expect(outline).not.toBeNull();
+    expect(Number(outline![1])).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('BEGIN button', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('resolves its --intro-begin-bg and --intro-begin-border variables from an ancestor', () => {
+    // Given the IntroScreen is rendered inside a portal,
+    // when the BEGIN button's ancestors are walked upward,
+    // then at least one ancestor has a non-empty --intro-begin-bg and a non-empty --intro-begin-border.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const begin = screen.getByRole('button', { name: 'BEGIN' });
+
+    const ancestorValues = (name: string): string[] => {
+      const values: string[] = [];
+      for (let el: HTMLElement | null = begin; el; el = el.parentElement) {
+        values.push(getComputedStyle(el).getPropertyValue(name).trim());
+      }
+      return values;
+    };
+
+    expect(ancestorValues('--intro-begin-bg').some((value) => value !== '')).toBe(true);
+    expect(ancestorValues('--intro-begin-border').some((value) => value !== '')).toBe(true);
+  });
+
+  it('calls onBegin once each for click, Enter and Space', async () => {
+    // Given the IntroScreen is rendered with onBegin as a vi.fn(),
+    // when BEGIN is clicked, then focused and Enter is pressed, then focused and Space is pressed,
+    // then onBegin has been called exactly once after each step (1, 2, 3 in total).
+    const user = userEvent.setup();
+    const onBegin = vi.fn();
+    render(<IntroScreen onBegin={onBegin} />);
+    const begin = screen.getByRole('button', { name: 'BEGIN' });
+
+    await user.click(begin);
+    expect(onBegin).toHaveBeenCalledTimes(1);
+
+    begin.focus();
+    await user.keyboard('{Enter}');
+    expect(onBegin).toHaveBeenCalledTimes(2);
+
+    begin.focus();
+    await user.keyboard(' ');
+    expect(onBegin).toHaveBeenCalledTimes(3);
+  });
+
+  it('has min size, and hover, active and focus-visible rules that differ from the default', () => {
+    // Given src/styles.css is read,
+    // when the .intro-begin rules are parsed,
+    // then the base rule has min-width 160px and min-height 44px,
+    // the :hover, :active and :focus-visible rule bodies each differ from the base body,
+    // and the focus-visible outline is at least 2px wide.
+    const css = readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8');
+    const body = (selector: string): string | null => {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = css.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      return match ? match[1].replace(/\s+/g, ' ').trim() : null;
+    };
+
+    const base = body('.intro-begin');
+    expect(base).not.toBeNull();
+    expect(base).toMatch(/min-width:\s*160px/);
+    expect(base).toMatch(/min-height:\s*44px/);
+
+    const hover = body('.intro-begin:hover');
+    const active = body('.intro-begin:active');
+    const focus = body('.intro-begin:focus-visible');
+    expect(hover).not.toBeNull();
+    expect(active).not.toBeNull();
+    expect(focus).not.toBeNull();
+    expect(hover).not.toBe(base);
+    expect(active).not.toBe(base);
+    expect(focus).not.toBe(base);
+
+    const outline = focus!.match(/outline:\s*(\d+)px/);
     expect(outline).not.toBeNull();
     expect(Number(outline![1])).toBeGreaterThanOrEqual(2);
   });
