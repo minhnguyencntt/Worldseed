@@ -112,27 +112,11 @@ export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
   completeWalk(scene, record);
 }
 
-// The scene may carry the character layer. BootScene keeps it as a field; some doubles expose it as a getter.
-function charactersOf(scene: BoyWalkScene): Characters | null {
-  const found = (scene as BoyWalkScene & {
-    characters?: Characters | null | (() => Characters | null | undefined);
-  }).characters;
-  if (typeof found === 'function') return found() ?? null;
-  return found ?? null;
-}
-
-// chooseWalkAnimation returns idle inside ARRIVAL_PX. A walk still plays walk-left when the target is left, otherwise walk-right.
-function walkClipFor(boyX: number, targetX: number, facing: WalkFacing): 'walk-left' | 'walk-right' {
-  const clip = chooseWalkAnimation(boyX, targetX, facing);
-  if (clip.animation === 'walk-left') return 'walk-left';
-  if (clip.animation === 'walk-right') return 'walk-right';
-  return targetX < boyX ? 'walk-left' : 'walk-right';
-}
-
 // Scenes whose startBoyWalk is in progress. boy.walkTo reaches the character layer, whose walkTo calls startBoyWalk again.
 const startingWalk = new WeakSet<object>();
 
-// Facing and the walk clip are set before walkTo. Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
+// Facing is set before walkTo; the character layer plays the walk clip toward targetX from its walkTo.
+// Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
 // A numeric target is a world x with no object: arrival calls onArrive only, and no object action runs.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
   // A call made while this scene's walk is starting is the character layer's echo of that walk: the outer call owns it.
@@ -143,7 +127,6 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const boy = scene.boy;
     const boyX = boy.x;
     const facing = boy.facing;
-    charactersOf(scene)?.play('boy', walkClipFor(boyX, targetX, facing));
     boy.facing = resolveFacing(boyX, targetX, facing);
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
