@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { createElement } from 'react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialState } from '@game/state/gameState';
 import { serializeState } from '@game/state/persistence';
@@ -9,7 +12,13 @@ import { SESSION_KEY, buildSnapshot } from '../src/runtime/sessionSnapshot';
 import { SAVE_DELAY_MS, type Autosaver } from '../src/runtime/sessionAutosave';
 import { STORAGE_KEY } from '../src/runtime/storage';
 import { scene, world } from '../src/runtime/content';
+import { chooseOption } from '../src/runtime/chooseOption';
+import { StoryPanel } from '../src/components/StoryPanel';
+import { GameTabs } from '../src/components/GameTabs';
 import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
+
+// chooseOption touches the game runner; the restored UI only needs it as a click target, so it is a vi.fn.
+vi.mock('../src/runtime/chooseOption', () => ({ chooseOption: vi.fn() }));
 
 // The browser localStorage is the only external dependency: a Map-backed fake stands in for it.
 function createFakeLocalStorage() {

@@ -11,6 +11,9 @@ import { selectPendingWalk, startBoyWalk } from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { walkTargetX } from '@game/engine/walkTarget';
+import { useSessionStore } from '../src/store/sessionStore';
+import { createAutosaver, notifySession, SAVE_DELAY_MS, setActiveAutosaver } from '../src/runtime/sessionAutosave';
+import { writeSession, type SessionSnapshot } from '../src/runtime/sessionSnapshot';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,11 +24,27 @@ vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
   return { ...actual, startBoyWalk: vi.fn() };
 });
 
+// notifySession keeps its real behaviour and is a spy, so the arrival test can see that an autosave was requested.
+vi.mock('../src/runtime/sessionAutosave', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/sessionAutosave')>();
+  return { ...actual, notifySession: vi.fn(actual.notifySession) };
+});
+
+// writeSession is a fake storage write: no localStorage is touched, and the burst test counts its calls.
+vi.mock('../src/runtime/sessionSnapshot', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/sessionSnapshot')>();
+  return { ...actual, writeSession: vi.fn() };
+});
+
 // performObjectAction is a spy so the test can see whether the object's first action ran.
 vi.mock('../src/runtime/objectActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/runtime/objectActions')>();
   return { ...actual, performObjectAction: vi.fn(() => []) };
 });
+
+// Holds the play spy of every character:boy-sheet sprite the scene double creates. BootScene rebinds
+// play while createCharacters runs, so the original spy is captured at creation time.
+const boyPlaySpies = vi.hoisted(() => [] as Array<ReturnType<typeof vi.fn>>);
 
 // Phaser is a browser canvas runtime; the scene needs Scene.events, the game-object factories
 // used by effects and sprites, camera and scale, and the event-name constants.
@@ -33,7 +52,7 @@ vi.mock('phaser', () => {
   // Every fake game object returns itself from its chainable setters so Phaser call chains resolve.
   const fakeGameObject = (): Record<string, unknown> => {
     const obj: Record<string, unknown> = {};
-    for (const method of ['setOrigin', 'setDepth', 'setScale', 'setDisplaySize', 'setAlpha', 'setInteractive', 'setVisible', 'setTint', 'clearTint', 'on', 'removeAllListeners']) {
+    for (const method of ['setOrigin', 'setDepth', 'setScale', 'setDisplaySize', 'setAlpha', 'setInteractive', 'setVisible', 'setTint', 'clearTint', 'on', 'off', 'once', 'removeAllListeners', 'play']) {
       obj[method] = vi.fn(() => obj);
     }
     obj.destroy = vi.fn();
@@ -44,12 +63,17 @@ vi.mock('phaser', () => {
       Scene: class {
         events = { once: vi.fn() };
         tweens = { killAll: vi.fn() };
-        anims = { remove: vi.fn() };
-        textures = { remove: vi.fn() };
+        anims = { remove: vi.fn(), exists: vi.fn(() => false), create: vi.fn(), generateFrameNumbers: vi.fn(() => []) };
+        textures = { remove: vi.fn(), exists: vi.fn(() => true) };
         input = { keyboard: { on: vi.fn(), off: vi.fn() } };
         scale = { width: 320, height: 240 };
         cameras = { main: { off: vi.fn(), fadeIn: vi.fn() } };
         add = {
+          sprite: vi.fn((_x: number, _y: number, key: string) => {
+            const obj = fakeGameObject();
+            if (key === 'character:boy-sheet') boyPlaySpies.push(obj.play as ReturnType<typeof vi.fn>);
+            return obj;
+          }),
           rectangle: vi.fn(() => fakeGameObject()),
           image: vi.fn(() => fakeGameObject()),
           text: vi.fn(() => fakeGameObject()),
@@ -103,11 +127,41 @@ vi.mock('../src/runtime/content', (): {
       { type: 'ambientLight', color: '#202030', alpha: 0.3 },
       { type: 'transition', kind: 'fade', durationMs: 200 },
     ],
-  };
+    // The boy's default x is 150; a saved x must replace it on create.
+    characters: [
+      {
+        id: 'boy',
+        name: 'The Boy',
+        position: { x: 150, y: 140 },
+        scale: 1,
+        layer: 'characters',
+        animations: {
+          idle: { asset: 'character:boy-sheet', animation: 'idle' },
+          walk: { asset: 'character:boy-sheet', animation: 'walk-left' },
+          interact: { asset: 'character:boy-sheet', animation: 'interact' },
+        },
+      },
+    ],
+  } as unknown as SceneDef;
   const manifest: AssetManifest = {
     version: 1,
-    assets: [{ id: 'desk-img', path: 'desk.png', type: 'image' }],
-  };
+    assets: [
+      { id: 'desk-img', path: 'desk.png', type: 'image' },
+      {
+        id: 'character:boy-sheet',
+        path: 'boy-sheet.png',
+        type: 'spritesheet',
+        frames: { frameWidth: 32, frameHeight: 48, frameCount: 13 },
+        animations: {
+          idle: { frames: [0, 1], frameRate: 4, repeat: -1 },
+          'walk-right': { frames: [2, 3, 4, 5], frameRate: 8, repeat: -1 },
+          'walk-left': { frames: [6, 7, 8, 9], frameRate: 8, repeat: -1 },
+          interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
+        },
+        origin: { x: 0.5, y: 1 },
+      },
+    ],
+  } as unknown as AssetManifest;
   const sceneSpec = scene as unknown as SceneSpec;
   return { world, scene, manifest, sceneSpec };
 });
@@ -322,5 +376,99 @@ describe('bootScene object walk', () => {
 
     expect(performObjectAction).toHaveBeenCalledTimes(1);
     expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+  });
+});
+
+describe('bootScene boy restore and position reporting', () => {
+  // Desk spec: walkTargetX(desk) = 100 + 40 / 2 = 120, the x the boy walks to.
+  const deskSpec = {
+    id: 'desk',
+    position: { x: 50, y: 0 },
+    interactionBounds: { x: 100, y: 0, width: 40, height: 20 },
+    actions: [{ id: 'inspect' }],
+  };
+  const deskBounds = { x: 100, y: 0, width: 40, height: 20 };
+  const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+
+  // The boy sprite's original play spy, the first one created from character:boy-sheet.
+  const boyPlay = (): ReturnType<typeof vi.fn> => {
+    const spy = boyPlaySpies[0];
+    if (!spy) throw new Error('no sprite was added for character:boy-sheet');
+    return spy;
+  };
+
+  beforeEach(() => {
+    boyPlaySpies.length = 0;
+    vi.mocked(startBoyWalk).mockClear();
+    vi.mocked(notifySession).mockClear();
+    vi.mocked(writeSession).mockClear();
+    useSessionStore.getState().reset();
+    useGameStore.setState({ state: makeState() });
+  });
+
+  it('restores boy x and facing from the session store', () => {
+    // Scenario: Given a saved boy at x 123 facing left, When BootScene creates,
+    // Then the boy is at x 123, faces left, and his idle clip plays.
+    useSessionStore.setState({ boy: { x: 123, facing: 'left' } });
+    const boot = new BootScene();
+
+    boot.create();
+
+    expect(boot.boy.x).toBe(123);
+    expect(boot.boy.facing).toBe('left');
+    expect(boyPlay()).toHaveBeenCalledWith({ key: 'idle', repeat: -1 });
+  });
+
+  it('reports x and facing on arrival', async () => {
+    // Scenario: Given a walk to the desk x 120 from the boy at x 0,
+    // When the walk arrives, Then the session store holds the boy's x and facing and an autosave is requested.
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementationOnce(actual.startBoyWalk);
+    const boot = new BootScene();
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle: vi.fn() };
+    selectPendingWalk(boot, 'desk', deskBounds);
+
+    boot.walkTo(desk);
+    boot.update(0, 3000);
+
+    expect(boot.boy.x).toBe(120);
+    expect(useSessionStore.getState().boy).toEqual({ x: boot.boy.x, facing: boot.boy.facing });
+    expect(notifySession).toHaveBeenCalled();
+  });
+
+  it('writes the session once for three arrivals within the save window', async () => {
+    // Scenario: Given an autosaver with the real debounce, When three walks arrive within 5000 ms,
+    // Then nothing is written until SAVE_DELAY_MS after the last arrival, and then exactly once.
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.useFakeTimers();
+    const fakeTarget = { addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    const fakeDoc = { addEventListener: vi.fn(), removeEventListener: vi.fn(), visibilityState: 'visible' as const };
+    const autosaver = createAutosaver({
+      collect: () => ({ boy: useSessionStore.getState().boy }) as unknown as SessionSnapshot,
+      target: fakeTarget,
+      doc: fakeDoc,
+    });
+    setActiveAutosaver(autosaver);
+    try {
+      const boot = new BootScene();
+      (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle: vi.fn() };
+      for (let arrival = 0; arrival < 3; arrival++) {
+        vi.mocked(startBoyWalk).mockImplementationOnce(actual.startBoyWalk);
+        boot.walkTo(desk);
+        boot.update(0, 3000);
+        vi.advanceTimersByTime(1000);
+      }
+
+      expect(notifySession).toHaveBeenCalledTimes(3);
+      expect(writeSession).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(SAVE_DELAY_MS);
+
+      expect(writeSession).toHaveBeenCalledTimes(1);
+    } finally {
+      autosaver.dispose();
+      setActiveAutosaver(null);
+      vi.useRealTimers();
+    }
   });
 });
