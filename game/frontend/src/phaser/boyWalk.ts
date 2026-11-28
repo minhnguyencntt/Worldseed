@@ -140,10 +140,10 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
   stepperOf(scene.session).stop();
   reportBoyPosition(scene);
-  const pending = pendingWalkTarget.get(scene);
+  const pending = pendingOf(scene);
   // An arrival whose action already ran does not run it again; the arrival still completes.
-  const alreadyRan = pending !== undefined && arrivalActionRan(pending);
-  if (pending) actionRanFor.add(pending);
+  const alreadyRan = arrivalActionRan(pending);
+  actionRanFor.add(pending);
   if (!alreadyRan && record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
@@ -179,6 +179,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
     const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq, walked: 0 };
+    // The superseded record is dropped first, so its arrival (even one at the boy's own x) cannot run its first action.
+    pendingWalks.delete(scene);
     pendingWalks.set(scene, record);
     boy.walkTo(targetX, () => {
       // Only the pending record this walk wrote may run: a later start, a clear or a cancel makes this arrival a no-op.
