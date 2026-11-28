@@ -128,8 +128,10 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
   reportBoyPosition(scene);
   const pending = pendingWalkTarget.get(scene);
+  // An arrival whose action already ran does not run it again; the arrival still completes.
+  const alreadyRan = pending !== undefined && arrivalActionRan(pending);
   if (pending) actionRanFor.add(pending);
-  if (record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
+  if (!alreadyRan && record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
 }
