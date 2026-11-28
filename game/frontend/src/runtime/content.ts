@@ -1,5 +1,5 @@
 import { parse } from 'yaml';
-import type { SceneDef, WorldDef } from '@game/state/types';
+import type { ObjectDef, SceneDef, WorldDef } from '@game/state/types';
 import { sceneSchema, type SceneSpec } from '@game/content/schema';
 import manifestJson from '../../../public/assets/worlds/the-boys-room/manifest.json';
 import { parseManifest } from '@game/assets/manifest';
@@ -34,8 +34,24 @@ export const world: WorldDef = {
   flags: worldRaw.flags,
 };
 
-export const scene: SceneDef = parseYaml<SceneDef>('scenes/bedroom.yaml');
-export const sceneSpec: SceneSpec = sceneSchema.parse(parseYaml<unknown>('scenes/bedroom.yaml'));
+// Bedroom YAML always places every object; narrow so importers need no optional guards.
+type PositionedObject = ObjectDef & { position: { x: number; y: number } };
+type BedroomScene = Omit<SceneDef, 'objects'> & { objects: PositionedObject[] };
+type BedroomSceneSpec = SceneSpec & { characters: NonNullable<SceneSpec['characters']> };
+
+const bedroomRaw = parseYaml<SceneDef>('scenes/bedroom.yaml');
+for (const obj of bedroomRaw.objects) {
+  if (obj.position === undefined) {
+    throw new Error(`bedroom object ${obj.id} is missing position`);
+  }
+}
+export const scene: BedroomScene = bedroomRaw as BedroomScene;
+
+const bedroomSpec = sceneSchema.parse(parseYaml<unknown>('scenes/bedroom.yaml'));
+if (bedroomSpec.characters === undefined || bedroomSpec.characters.length === 0) {
+  throw new Error('bedroom scene is missing characters');
+}
+export const sceneSpec: BedroomSceneSpec = bedroomSpec as BedroomSceneSpec;
 
 const parsedManifest = parseManifest(manifestJson);
 if (!parsedManifest.ok) {
