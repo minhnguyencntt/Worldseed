@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import type Phaser from 'phaser';
 import { createPhaserEffectContext } from '../src/phaser/effectContext';
 import type { EffectSpec } from '@game/content/schema';
+import { layerDepth } from '@game/engine/layers';
 
 // Fake Phaser game object: every chainable setter returns the same object and destroy is a spy.
 type FakeObject = {
@@ -47,8 +48,11 @@ function makeFakeScene() {
   return { scene, created };
 }
 
-const DEPTH = 400;
-const resolveKey = vi.fn((id: string) => `${id}-key`);
+// Texture key stub: returns the id unchanged, so image calls carry the scene:effect-* keys.
+const resolveKey = vi.fn((id: string) => id);
+
+// The effects plan depth for the 'effects' layer (layers.ts), not a hand-picked number.
+const DEPTH = layerDepth('effects');
 
 function render(spec: EffectSpec) {
   const fake = makeFakeScene();
@@ -66,65 +70,68 @@ function renderAll(specs: EffectSpec[]) {
   return { ...fake, handles };
 }
 
-const AMBIENT = { type: 'ambientLight', color: '#112233', alpha: 0.25 } as EffectSpec;
+// Specs copied from the committed bedroom scene: game/src/content/worlds/the-boys-room/scenes/bedroom.yaml
+const AMBIENT = { type: 'ambientLight', color: '#fdd58a', alpha: 0.15 } as EffectSpec;
 const SHAFT = {
   type: 'moonlightShaft',
-  color: '#aabbcc',
-  alpha: 0.5,
-  area: { x: 10, y: 20, width: 30, height: 40 },
-} as EffectSpec;
-const DOOR = {
-  type: 'doorLight',
-  color: '#ffeeaa',
-  alpha: 0.4,
-  area: { x: 5, y: 6, width: 70, height: 80 },
+  color: '#cfe0f5',
+  alpha: 0.18,
+  area: { x: 60, y: 30, width: 90, height: 200 },
 } as EffectSpec;
 const GLOW = {
   type: 'lampGlow',
-  color: '#ffcc66',
-  alpha: 0.3,
-  x: 100,
-  y: 50,
-  radius: 24,
+  color: '#f9a84a',
+  alpha: 0.25,
+  x: 96,
+  y: 130,
+  radius: 48,
 } as EffectSpec;
-const VIGNETTE = { type: 'vignette', color: '#000000', alpha: 0.9 } as EffectSpec;
+const DOOR = {
+  type: 'doorLight',
+  color: '#fdd58a',
+  alpha: 0.5,
+  area: { x: 410, y: 162, width: 32, height: 2 },
+} as EffectSpec;
+const VIGNETTE = { type: 'vignette', color: '#0b0a1e', alpha: 0.45 } as EffectSpec;
+
+const FIVE_EFFECTS = [AMBIENT, SHAFT, GLOW, DOOR, VIGNETTE];
 
 describe('createPhaserEffectContext sprites', () => {
-  it('ambientLight: draws one tint sprite covering the scene at depth 400 and destroys it', () => {
+  it('ambientLight: draws one tint sprite covering the scene at the effects depth and destroys it', () => {
     const { scene, created, handle } = render(AMBIENT);
 
     expect(scene.add.image).toHaveBeenCalledTimes(1);
-    expect(scene.add.image).toHaveBeenCalledWith(0, 0, 'scene:effect-ambient-tint-key');
+    expect(scene.add.image).toHaveBeenCalledWith(0, 0, 'scene:effect-ambient-tint');
     expect(created[0].setDisplaySize).toHaveBeenCalledWith(480, 270);
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
-    expect(created[0].setAlpha).toHaveBeenCalledWith(0.25);
+    expect(created[0].setAlpha).toHaveBeenCalledWith(0.15);
 
     handle.destroy();
     expect(created[0].destroy).toHaveBeenCalledTimes(1);
   });
 
-  it('moonlightShaft: places a blended sprite at the authored area with depth 400 and destroys it', () => {
+  it('moonlightShaft: places a blended sprite at the authored area with the effects depth and destroys it', () => {
     const { scene, created, handle } = render(SHAFT);
 
     expect(scene.add.image).toHaveBeenCalledTimes(1);
-    expect(scene.add.image).toHaveBeenCalledWith(10, 20, 'scene:effect-shaft-key');
-    expect(created[0].setDisplaySize).toHaveBeenCalledWith(30, 40);
+    expect(scene.add.image).toHaveBeenCalledWith(60, 30, 'scene:effect-shaft');
+    expect(created[0].setDisplaySize).toHaveBeenCalledWith(90, 200);
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
-    expect(created[0].setAlpha).toHaveBeenCalledWith(0.5);
+    expect(created[0].setAlpha).toHaveBeenCalledWith(0.18);
     expect(created[0].setBlendMode).toHaveBeenCalledWith('ADD');
 
     handle.destroy();
     expect(created[0].destroy).toHaveBeenCalledTimes(1);
   });
 
-  it('doorLight: places a blended sprite at the authored area with depth 400 and destroys it', () => {
+  it('doorLight: places a blended sprite at the authored area with the effects depth and destroys it', () => {
     const { scene, created, handle } = render(DOOR);
 
     expect(scene.add.image).toHaveBeenCalledTimes(1);
-    expect(scene.add.image).toHaveBeenCalledWith(5, 6, 'scene:effect-door-light-key');
-    expect(created[0].setDisplaySize).toHaveBeenCalledWith(70, 80);
+    expect(scene.add.image).toHaveBeenCalledWith(410, 162, 'scene:effect-door-light');
+    expect(created[0].setDisplaySize).toHaveBeenCalledWith(32, 2);
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
-    expect(created[0].setAlpha).toHaveBeenCalledWith(0.4);
+    expect(created[0].setAlpha).toHaveBeenCalledWith(0.5);
     expect(created[0].setBlendMode).toHaveBeenCalledWith('ADD');
 
     handle.destroy();
@@ -135,24 +142,24 @@ describe('createPhaserEffectContext sprites', () => {
     const { scene, created, handle } = render(GLOW);
 
     expect(scene.add.image).toHaveBeenCalledTimes(1);
-    expect(scene.add.image).toHaveBeenCalledWith(100, 50, 'scene:effect-glow-key');
-    expect(created[0].setDisplaySize).toHaveBeenCalledWith(48, 48);
+    expect(scene.add.image).toHaveBeenCalledWith(96, 130, 'scene:effect-glow');
+    expect(created[0].setDisplaySize).toHaveBeenCalledWith(96, 96);
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
-    expect(created[0].setAlpha).toHaveBeenCalledWith(0.3);
+    expect(created[0].setAlpha).toHaveBeenCalledWith(0.25);
     expect(created[0].setBlendMode).toHaveBeenCalledWith('ADD');
 
     handle.destroy();
     expect(created[0].destroy).toHaveBeenCalledTimes(1);
   });
 
-  it('vignette: draws one vignette sprite covering the scene at depth 400 and destroys it', () => {
+  it('vignette: draws one vignette sprite covering the scene at the effects depth and destroys it', () => {
     const { scene, created, handle } = render(VIGNETTE);
 
     expect(scene.add.image).toHaveBeenCalledTimes(1);
-    expect(scene.add.image).toHaveBeenCalledWith(240, 135, 'scene:effect-vignette-key');
+    expect(scene.add.image).toHaveBeenCalledWith(240, 135, 'scene:effect-vignette');
     expect(created[0].setDisplaySize).toHaveBeenCalledWith(480, 270);
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
-    expect(created[0].setAlpha).toHaveBeenCalledWith(0.9);
+    expect(created[0].setAlpha).toHaveBeenCalledWith(0.45);
 
     handle.destroy();
     expect(created[0].destroy).toHaveBeenCalledTimes(1);
@@ -167,7 +174,7 @@ describe('createPhaserEffectContext sprites', () => {
     } as EffectSpec);
 
     expect(resolveKey).toHaveBeenCalledWith('dust');
-    expect(scene.add.particles).toHaveBeenCalledWith(1, 2, 'dust-key', expect.any(Object));
+    expect(scene.add.particles).toHaveBeenCalledWith(1, 2, 'dust', expect.any(Object));
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
 
     handle.destroy();
@@ -175,7 +182,7 @@ describe('createPhaserEffectContext sprites', () => {
   });
 
   it('creates no shape objects for effects', () => {
-    const { scene, handles } = renderAll([AMBIENT, SHAFT, DOOR, GLOW, VIGNETTE]);
+    const { scene, handles } = renderAll(FIVE_EFFECTS);
 
     expect(scene.add.rectangle).not.toHaveBeenCalled();
     expect(scene.add.circle).not.toHaveBeenCalled();
@@ -186,13 +193,13 @@ describe('createPhaserEffectContext sprites', () => {
   });
 
   it('places and layers each effect sprite from the spec', () => {
-    const { scene, created } = renderAll([AMBIENT, SHAFT, DOOR, GLOW, VIGNETTE]);
+    const { scene, created } = renderAll(FIVE_EFFECTS);
     const expected = [
-      { x: 0, y: 0, key: 'scene:effect-ambient-tint-key', w: 480, h: 270, alpha: 0.25 },
-      { x: 10, y: 20, key: 'scene:effect-shaft-key', w: 30, h: 40, alpha: 0.5 },
-      { x: 5, y: 6, key: 'scene:effect-door-light-key', w: 70, h: 80, alpha: 0.4 },
-      { x: 100, y: 50, key: 'scene:effect-glow-key', w: 48, h: 48, alpha: 0.3 },
-      { x: 240, y: 135, key: 'scene:effect-vignette-key', w: 480, h: 270, alpha: 0.9 },
+      { x: 0, y: 0, key: 'scene:effect-ambient-tint', w: 480, h: 270, alpha: 0.15 },
+      { x: 60, y: 30, key: 'scene:effect-shaft', w: 90, h: 200, alpha: 0.18 },
+      { x: 96, y: 130, key: 'scene:effect-glow', w: 96, h: 96, alpha: 0.25 },
+      { x: 410, y: 162, key: 'scene:effect-door-light', w: 32, h: 2, alpha: 0.5 },
+      { x: 240, y: 135, key: 'scene:effect-vignette', w: 480, h: 270, alpha: 0.45 },
     ];
 
     expected.forEach((e, i) => {
@@ -201,5 +208,40 @@ describe('createPhaserEffectContext sprites', () => {
       expect(created[i].setDepth).toHaveBeenCalledWith(DEPTH);
       expect(created[i].setAlpha).toHaveBeenCalledWith(e.alpha);
     });
+  });
+
+  it('effectContext adds sprites, never shapes', () => {
+    const { scene, created, handles } = renderAll(FIVE_EFFECTS);
+
+    // Shape factories are never called.
+    expect(scene.add.rectangle).toHaveBeenCalledTimes(0);
+    expect(scene.add.circle).toHaveBeenCalledTimes(0);
+    expect(scene.add.arc).toHaveBeenCalledTimes(0);
+    expect(scene.add.graphics).toHaveBeenCalledTimes(0);
+
+    // Each of the five effects adds exactly one image with its texture key.
+    expect(scene.add.image).toHaveBeenCalledTimes(5);
+    expect((scene.add.image.mock.calls as unknown[][]).map((c) => c[2])).toEqual([
+      'scene:effect-ambient-tint',
+      'scene:effect-shaft',
+      'scene:effect-glow',
+      'scene:effect-door-light',
+      'scene:effect-vignette',
+    ]);
+
+    // Display sizes equal the spec (or the scene size for full-screen effects).
+    expect(created.map((o) => o.setDisplaySize.mock.calls[0])).toEqual([
+      [480, 270],
+      [90, 200],
+      [96, 96],
+      [32, 2],
+      [480, 270],
+    ]);
+
+    // Each effect image is placed on the effects layer depth.
+    for (const o of created) {
+      expect(o.setDepth).toHaveBeenCalledWith(DEPTH);
+    }
+    expect(handles).toHaveLength(5);
   });
 });
