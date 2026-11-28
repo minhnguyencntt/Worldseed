@@ -28,7 +28,7 @@
 | comp-frontend-theme | `game/frontend/src/theme/` | colour tokens, contrast-checked text pairs, font stacks for overlays |
 | comp-frontend-layout | `game/frontend/src/layout/`, `game/frontend/src/ui-layout/` | pure layout: story panel placement, docked slots, object label anchor |
 | comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, boy walk and animation, transitions, event bus |
-| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts` | generates placeholder pixel art and manifest entries, including boy sheet clips, body grids and light-shape alpha grids and light-effect textures |
+| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts`, `game/frontend/scripts/fitSprites.ts` | generates placeholder pixel art and manifest entries, including boy sheet clips, body grids and light-shape alpha grids and light-effect textures, hover frame, and fits external images to palette sprites (`art:fit`) |
 | comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/{assertNoTrackedNodeModules,untrackNodeModules}.ts`, `context.md` | repo hygiene checks as tests |
 | comp-devion-records | `.devion/` | devion workflow JSON records; no product code reads them |
 
@@ -67,7 +67,7 @@
 Entry points per feature: `.context/features.md`.
 
 ## Scan meta
-- Head: `5b0f7dff9d3746ecde432442f1d796c4618d86ea`
+- Head: `91e54476aedf5ab1c8d8281d461a5636d0eac451`
 - Mode: delta
 
 ## Unknowns
@@ -83,6 +83,3 @@ Entry points per feature: `.context/features.md`.
 - Tracked tool output at HEAD: `backend/server`, `backend/tmp/`, `game/frontend/tmp-vite.log`, `.vite/vitest/results.json`. No code reads them.
 - Duplicate audio: `game/frontend/public/assets/worlds/the-boys-room/audio/ambient-room.wav` is byte-identical to the `game/public/assets/` copy. It is not served; Vite `publicDir` is `game/public`.
 - Orphans: `game/frontend/ContributionSheet.tsx` (imported by nothing, outside `tsconfig` include); `game/public/assets/characters/boy-sheet.png` (not in the manifest, which uses `worlds/the-boys-room/characters/boy-sheet.png`).
-
-## Scan meta
-- Tip: `5b0f7dff9d3746ecde432442f1d796c4618d86ea`
