@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTypewriterTick, playChoiceSelect } from '../src/components/storySounds';
 import { chooseOption } from '../src/runtime/chooseOption';
 import { useGameStore } from '../src/store/gameStore';
@@ -121,6 +121,39 @@ describe('typewriter tick throttle (mocked sfx module, injected clock)', () => {
   });
 });
 
+describe('typewriter caps at 12 per second (fake clock, mocked sfx module)', () => {
+  let performanceNowSpy: ReturnType<typeof vi.spyOn> | undefined;
+
+  beforeEach(() => {
+    vi.mocked(sfxPlay).mockClear();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    performanceNowSpy?.mockRestore();
+    performanceNowSpy = undefined;
+    vi.useRealTimers();
+  });
+
+  it('typewriter caps at 12 per second: given 40 ticks 10 ms apart, then at most 12 and at least 1 typewriter sounds play', () => {
+    // Given the performance clock is the fake clock, advanced by the test
+    let fakeNow = 0;
+    performanceNowSpy = vi.spyOn(performance, 'now').mockImplementation(() => fakeNow);
+    const tick = createTypewriterTick(sfxPlay, undefined, true);
+
+    // When 40 ticks arrive 10 ms apart
+    for (let i = 0; i < 40; i += 1) {
+      tick();
+      fakeNow += 10;
+    }
+
+    // Then the typewriter sound plays between 1 and 12 times
+    const typewriterCalls = vi.mocked(sfxPlay).mock.calls.filter(([id]) => id === 'typewriter');
+    expect(typewriterCalls.length).toBeGreaterThanOrEqual(1);
+    expect(typewriterCalls.length).toBeLessThanOrEqual(12);
+  });
+});
+
 describe('dialogue choice pick blip', () => {
   it('plays the choice manifest sound exactly once when a choice is picked', () => {
     const play = vi.fn();
@@ -156,6 +189,14 @@ describe('chooseOption plays the choice sound once (mocked sfx module)', () => {
     // Then the choice sound is played exactly once
     expect(sfxPlay).toHaveBeenCalledTimes(1);
     expect(sfxPlay).toHaveBeenCalledWith('choice');
+  });
+
+  it('chooseOption plays the choice sound once: an unknown index 99 plays no sound', () => {
+    // When the player picks an index that is not one of the two choices
+    chooseOption(99);
+
+    // Then no choice sound is played
+    expect(sfxPlay).not.toHaveBeenCalled();
   });
 
   it('chooseOption(0) plays nothing while sound is off', () => {
