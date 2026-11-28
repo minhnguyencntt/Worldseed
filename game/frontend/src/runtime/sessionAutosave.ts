@@ -72,3 +72,15 @@ export function createAutosaver({
 
   return { notify, flush, dispose };
 }
+
+let activeAutosaver: Autosaver | null = null;
+
+/** Registers the autosaver started by the app entry. Pass null to unregister. */
+export function setActiveAutosaver(autosaver: Autosaver | null): void {
+  activeAutosaver = autosaver;
+}
+
+/** Marks a session change on the registered autosaver. No-op when none is registered. */
+export function notifySession(): void {
+  activeAutosaver?.notify();
+}

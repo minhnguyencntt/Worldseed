@@ -2,7 +2,10 @@ import { create } from 'zustand';
 import { createInitialState } from '@game/state/gameState';
 import type { GameState } from '@game/state/types';
 import { scene, world } from '../runtime/content';
-import { readSaved, writeSaved } from '../runtime/storage';
+import { notifySession } from '../runtime/sessionAutosave';
+import { readSession } from '../runtime/sessionSnapshot';
+import { useSessionStore } from './sessionStore';
+import { useUiStore } from './uiStore';
 
 export interface GameStoreState {
   state: GameState | null;
@@ -16,8 +19,9 @@ export interface GameStoreState {
 /**
  * Shared game-state source of truth. `init` seeds the state once (no-op when already set);
  * `setState` applies an updater to the current non-null state (no-op before init).
- * `hydrate` replaces the state with the saved state or a fresh initial state. Every state
- * change written through `setState` or `hydrate` is persisted via runtime/storage.
+ * `hydrate` replaces the state with the saved session or a fresh initial state. Every state
+ * change made through `setState` notifies the session autosaver, which persists it after a
+ * quiet period or on page hide.
  */
 export const useGameStore = create<GameStoreState>()((set, get) => ({
   state: null,
@@ -29,7 +33,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
     }
     const next = updater(prev);
     set({ state: next });
-    writeSaved(next);
+    notifySession();
   },
   init: (s) => {
     if (get().state === null) {
@@ -37,9 +41,22 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
     }
   },
   hydrate: () => {
-    const next = readSaved() ?? createInitialState(world, scene);
-    set({ state: next });
-    writeSaved(next);
+    const session = readSession();
+    if (session === null) {
+      useSessionStore.getState().reset();
+      set({ state: createInitialState(world, scene) });
+      return;
+    }
+    useSessionStore.getState().setSession({
+      started: session.started,
+      boy: session.boy,
+      storyLog: session.storyLog,
+      story: session.story,
+      openTab: session.openTab,
+      panelCollapsed: session.panelCollapsed,
+    });
+    useUiStore.setState({ soundEnabled: session.soundEnabled });
+    set({ state: session.state });
   },
   setFocusedObject: (id) => {
     set({ focusedObjectId: id });
