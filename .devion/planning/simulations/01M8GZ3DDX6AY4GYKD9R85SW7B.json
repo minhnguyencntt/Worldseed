@@ -1,0 +1,433 @@
+{
+  "intent_id": "01M8GZ3DDX6AY4GYKD9R85SW7B",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GZ4S00Z9W856BVJ0BEXD5Y",
+      "kind": "intent",
+      "title": "SG-4.1 Generate the hover frame sprite",
+      "body": "Context: SG-4 needs a sprite hover cue, and SG-4.2 will show it. Result: `npm run art:generate` writes ui/hover-frame as a 1 px outline with a transparent centre and a manifest entry with dimensions. Why: the cue must come from a manifest sprite, not a Phaser shape.\n\n## Acceptance criteria\n- Given the generated ui/hover-frame grid, when the centre pixel is read, then its alpha is 0 (centre cell is TRANSPARENT_INDEX from gridToRgba).\n- Given the generated image, when each of the four edges is measured, then the outline is exactly 1 px thick on all four sides.\n- Given ART_SOURCES, when it is run through generateAssets, then it holds an entry with id ui/hover-frame and a manifest entry with dimensions equal to the grid size.\n\n\n## Technical constraints\n- Keep the 480x270 game resolution, room layout, object ids, positions and click areas.\n- Change nothing in game/src game rules or in the backend.\n- The hover cue is a sprite sized to the hovered object, never larger than it; no Phaser shapes or CSS-drawn borders.\n- The art pipeline produces all images; `npm run art:generate` writes every PNG and manifest entry, and running it twice gives identical files.\n- Verify uses unit tests only, including pixel tests on generated images.\n- Existing tests that assert the old art are updated to the new behaviour.\n\n\n## Definition of done\n- Hover frame sprite generated, registered and committed with its manifest entry\n- Unit tests for pixels and registration pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The art pipeline generates the 9-slice pixel outline sprite ui/hover-frame and lists it in the manifest.",
+      "description": "Context: SG-4 needs a sprite hover cue, and SG-4.2 will show it. Result: `npm run art:generate` writes ui/hover-frame as a 1 px outline with a transparent centre and a manifest entry with dimensions. Why: the cue must come from a manifest sprite, not a Phaser shape.",
+      "acceptance_criteria": [
+        "Given the generated ui/hover-frame grid, when the centre pixel is read, then its alpha is 0 (centre cell is TRANSPARENT_INDEX from gridToRgba).",
+        "Given the generated image, when each of the four edges is measured, then the outline is exactly 1 px thick on all four sides.",
+        "Given ART_SOURCES, when it is run through generateAssets, then it holds an entry with id ui/hover-frame and a manifest entry with dimensions equal to the grid size."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the 480x270 game resolution, room layout, object ids, positions and click areas.",
+        "Change nothing in game/src game rules or in the backend.",
+        "The hover cue is a sprite sized to the hovered object, never larger than it; no Phaser shapes or CSS-drawn borders.",
+        "The art pipeline produces all images; `npm run art:generate` writes every PNG and manifest entry, and running it twice gives identical files.",
+        "Verify uses unit tests only, including pixel tests on generated images.",
+        "Existing tests that assert the old art are updated to the new behaviour."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Hover frame sprite generated, registered and committed with its manifest entry",
+        "Unit tests for pixels and registration pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8GA68BVXD4WEFS7NM55B3BF",
+      "links": [
+        "trace:01M8GA68BVXD4WEFS7NM55B3BF",
+        "artifact:.ai-dlc/intent/INT-179.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-179.md",
+      "artifact_id": "INT-179"
+    },
+    {
+      "id": "01M8GZ4S00KECKE1JK2V4YHE77",
+      "kind": "requirement",
+      "title": "Hover frame 9-slice outline grid with transparent centre",
+      "body": "Add a new art module that builds the ui/hover-frame grid and its ArtSource. Today the pipeline has no hover frame sprite.\n\n## Acceptance criteria\n- Given the grid, when pixel (width/2, height/2) is read, then it equals TRANSPARENT_INDEX and gridToRgba gives alpha 0.\n- Given the grid, when row 0, the last row, column 0 and the last column are read, then every pixel is opaque and the pixels one step inside are transparent, so the outline is 1 px on all four sides.\n- Given the grid, then it is 16x16 and uses a palette index from PALETTE_RAMPS (lamp ramp).\n\n\n## Definition of done\n- hoverFrame module exports the grid and source\n- Pixel unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A pure grid builder returns a 1 px outline frame whose centre pixel is transparent.",
+      "description": "Add a new art module that builds the ui/hover-frame grid and its ArtSource. Today the pipeline has no hover frame sprite.",
+      "acceptance_criteria": [
+        "Given the grid, when pixel (width/2, height/2) is read, then it equals TRANSPARENT_INDEX and gridToRgba gives alpha 0.",
+        "Given the grid, when row 0, the last row, column 0 and the last column are read, then every pixel is opaque and the pixels one step inside are transparent, so the outline is 1 px on all four sides.",
+        "Given the grid, then it is 16x16 and uses a palette index from PALETTE_RAMPS (lamp ramp)."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "hoverFrame module exports the grid and source",
+        "Pixel unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GZ4S00Z9W856BVJ0BEXD5Y",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8GZ4S00Z9W856BVJ0BEXD5Y",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-296.md"
+      ],
+      "depends_on": [
+        "01M8GZ4S00Z9W856BVJ0BEXD5Y"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-296.md",
+      "artifact_id": "REQ-296"
+    },
+    {
+      "id": "01M8GZ4S00QMQ2D4915HXJK2D3",
+      "kind": "requirement",
+      "title": "Hover frame registered in ART_SOURCES with PNG and manifest entry",
+      "body": "Register the new source in ART_SOURCES and commit the generated PNG and manifest entry. Today ART_SOURCES does not list it, so no PNG or manifest entry exists.\n\n## Acceptance criteria\n- Given ART_SOURCES, when searched by id, then exactly one entry has id ui/hover-frame.\n- Given generateAssets(ART_SOURCES, PALETTE), when the result is read, then entries holds ui/hover-frame with dimensions 16x16 matching the grid and files holds its PNG, whose readPngSize is 16x16.\n- Given generateAssets is run twice, then the PNG bytes for ui/hover-frame are identical.\n\n\n## Definition of done\n- ART_SOURCES lists the source\n- PNG and manifest entry generated and committed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "ART_SOURCES contains ui/hover-frame so art:generate writes its PNG and manifest entry with dimensions.",
+      "description": "Register the new source in ART_SOURCES and commit the generated PNG and manifest entry. Today ART_SOURCES does not list it, so no PNG or manifest entry exists.",
+      "acceptance_criteria": [
+        "Given ART_SOURCES, when searched by id, then exactly one entry has id ui/hover-frame.",
+        "Given generateAssets(ART_SOURCES, PALETTE), when the result is read, then entries holds ui/hover-frame with dimensions 16x16 matching the grid and files holds its PNG, whose readPngSize is 16x16.",
+        "Given generateAssets is run twice, then the PNG bytes for ui/hover-frame are identical."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "ART_SOURCES lists the source",
+        "PNG and manifest entry generated and committed"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GZ4S00Z9W856BVJ0BEXD5Y",
+      "matched_feature_id": "01M8BVP58MAG2EWPA8QX60WTVB",
+      "links": [
+        "parent:01M8GZ4S00Z9W856BVJ0BEXD5Y",
+        "trace:01M8BVP58MAG2EWPA8QX60WTVB",
+        "artifact:.ai-dlc/requirements/REQ-297.md"
+      ],
+      "depends_on": [
+        "01M8GZ4S00Z9W856BVJ0BEXD5Y"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-297.md",
+      "artifact_id": "REQ-297"
+    },
+    {
+      "id": "01M8GZ4S00P45JNH1SPNFD6QD5",
+      "kind": "unit",
+      "title": "Act: build the hover frame grid and source",
+      "body": "Delivers REQ1: a 1 px outline with a transparent centre. The current code has no ui/hover-frame grid.\n\n## Acceptance criteria\n- Centre pixel is TRANSPARENT_INDEX, so alpha is 0.\n- Outline is 1 px on all four sides at a 16x16 size, coloured from the lamp ramp via rampIndex.\n\n\n## Technical constraints\n- New file: `game/frontend/src/art/hoverFrame.ts`\n\n\n## Definition of done\n- hoverFrameGrid and HOVER_FRAME_SOURCE exported\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Create art/hoverFrame.ts with the outline grid and its ArtSource.",
+      "description": "Delivers REQ1: a 1 px outline with a transparent centre. The current code has no ui/hover-frame grid.",
+      "acceptance_criteria": [
+        "Centre pixel is TRANSPARENT_INDEX, so alpha is 0.",
+        "Outline is 1 px on all four sides at a 16x16 size, coloured from the lamp ramp via rampIndex."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "New file: `game/frontend/src/art/hoverFrame.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "hoverFrameGrid and HOVER_FRAME_SOURCE exported"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GZ4S00KECKE1JK2V4YHE77",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8GZ4S00KECKE1JK2V4YHE77",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-608.md"
+      ],
+      "depends_on": [
+        "01M8GZ4S00KECKE1JK2V4YHE77"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-608.md",
+      "artifact_id": "UNIT-608",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/hoverFrame.ts",
+          "symbol": "new: hoverFrameGrid",
+          "lines": "new",
+          "action": "Read art/types.ts, art/draw.ts and a sibling source in art/uiFrames.ts (UI_FRAME_SOURCES) first. Create hoverFrameGrid(): Grid of 16x16 via createGrid filled with TRANSPARENT_INDEX, then set only the pixels with x==0, x==15, y==0 or y==15 to rampIndex('lamp', 4).",
+          "code": "export const HOVER_FRAME_SIZE = 16;\nexport function hoverFrameGrid(): Grid { const g = createGrid(16, 16); for (let i = 0; i < 16; i++) { g[0][i] = c; g[15][i] = c; g[i][0] = c; g[i][15] = c; } return g; }",
+          "expected": "hoverFrameGrid() returns a 16x16 grid whose border pixels are opaque and whose centre pixel (8,8) is transparent."
+        },
+        {
+          "file": "game/frontend/src/art/hoverFrame.ts",
+          "symbol": "new: HOVER_FRAME_SOURCE",
+          "lines": "new",
+          "action": "Export HOVER_FRAME_SOURCE: ArtSource with id 'ui/hover-frame', and the path convention of the sibling ui frame sources in UI_FRAME_SOURCES (ui/frames/hover-frame.png), and frames set to [hoverFrameGrid()], matching the field shape of those siblings.",
+          "expected": "HOVER_FRAME_SOURCE.id is 'ui/hover-frame' and generateAssets can render it."
+        }
+      ]
+    },
+    {
+      "id": "01M8GZ4S00F9KT2AHT52PN3V4E",
+      "kind": "unit",
+      "title": "Act: register hover frame in ART_SOURCES and generate assets",
+      "body": "Delivers REQ2: ART_SOURCES does not yet list ui/hover-frame, so art:generate writes no PNG or manifest entry for it.\n\n## Acceptance criteria\n- ART_SOURCES contains the ui/hover-frame source.\n- Running art:generate writes its PNG and a manifest entry with dimensions 16x16.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/art/sources.ts`\n- New file: `game/public/assets/ui/frames/hover-frame.png`\n- Code path: `game/public/assets/worlds/the-boys-room/manifest.json`\n\n\n## Definition of done\n- Source registered\n- PNG and manifest entry generated\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add HOVER_FRAME_SOURCE to ART_SOURCES and commit the generated PNG and manifest entry.",
+      "description": "Delivers REQ2: ART_SOURCES does not yet list ui/hover-frame, so art:generate writes no PNG or manifest entry for it.",
+      "acceptance_criteria": [
+        "ART_SOURCES contains the ui/hover-frame source.",
+        "Running art:generate writes its PNG and a manifest entry with dimensions 16x16."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/art/sources.ts`",
+        "New file: `game/public/assets/ui/frames/hover-frame.png`",
+        "Code path: `game/public/assets/worlds/the-boys-room/manifest.json`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Source registered",
+        "PNG and manifest entry generated"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GZ4S00QMQ2D4915HXJK2D3",
+      "matched_feature_id": "01M8C341WMNTV2JZPEBBQQ30QN",
+      "links": [
+        "parent:01M8GZ4S00QMQ2D4915HXJK2D3",
+        "trace:01M8C341WMNTV2JZPEBBQQ30QN",
+        "artifact:.ai-dlc/units/UNIT-609.md"
+      ],
+      "depends_on": [
+        "01M8GZ4S00QMQ2D4915HXJK2D3"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-609.md",
+      "artifact_id": "UNIT-609",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/sources.ts",
+          "symbol": "ART_SOURCES",
+          "lines": "ART_SOURCES array",
+          "action": "Import HOVER_FRAME_SOURCE from './hoverFrame' and add it to the ART_SOURCES array after UI_FRAME_SOURCES.",
+          "code": "...UI_FRAME_SOURCES, HOVER_FRAME_SOURCE, ...",
+          "expected": "ART_SOURCES includes id 'ui/hover-frame'."
+        },
+        {
+          "file": "game/public/assets/worlds/the-boys-room/manifest.json",
+          "symbol": "assets entry ui/hover-frame",
+          "lines": "new",
+          "action": "Run `cd game/frontend && npm run art:generate` once; it writes game/public/assets/ui/frames/hover-frame.png and merges the manifest entry. Do not hand-edit either file; keep both for commit.",
+          "expected": "manifest.json holds an image entry ui/hover-frame with dimensions 16x16, and the PNG exists."
+        }
+      ]
+    },
+    {
+      "id": "01M8GZ4S009GQ21GXXFNVD92FP",
+      "kind": "unit",
+      "title": "Verify: hover frame centre alpha and 1 px edges",
+      "body": "Proves ACT1 against REQ1 with unit tests that touch no filesystem or app.\n\n## Acceptance criteria\n- Test asserts centre alpha 0 and 1 px thickness on all four sides.\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Pixel tests on the hover frame grid.",
+      "description": "Proves ACT1 against REQ1 with unit tests that touch no filesystem or app.",
+      "acceptance_criteria": [
+        "Test asserts centre alpha 0 and 1 px thickness on all four sides."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GZ4S00P45JNH1SPNFD6QD5",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GZ4S00P45JNH1SPNFD6QD5",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-610.md"
+      ],
+      "depends_on": [
+        "01M8GZ4S00P45JNH1SPNFD6QD5"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-610.md",
+      "artifact_id": "UNIT-610",
+      "steps": [
+        {
+          "file": "game/frontend/tests/hoverFrame.test.ts",
+          "symbol": "new: centre pixel is transparent",
+          "lines": "new",
+          "action": "Create the test file. Convert hoverFrameGrid() with gridToRgba and assert the alpha byte of pixel (8,8) is 0.",
+          "command": "cd game/frontend && npx vitest run tests/hoverFrame.test.ts -t \"centre pixel\"",
+          "expected": "Test passes: alpha at (8,8) is 0."
+        },
+        {
+          "file": "game/frontend/tests/hoverFrame.test.ts",
+          "symbol": "new: outline is 1 px on all four sides",
+          "lines": "new",
+          "action": "From the gridToRgba alpha channel, assert every pixel of row 0, row 15, column 0 and column 15 has alpha 255 and every pixel of row 1, row 14, column 1 and column 14 (between the outline corners) has alpha 0.",
+          "command": "cd game/frontend && npx vitest run tests/hoverFrame.test.ts -t \"outline is 1 px\"",
+          "expected": "Test passes: edges are exactly 1 px thick."
+        }
+      ]
+    },
+    {
+      "id": "01M8GZ4S000FTFCP1YW7BDZJZ2",
+      "kind": "unit",
+      "title": "Verify: ART_SOURCES entry and manifest dimensions",
+      "body": "Proves ACT2 against REQ2 using the pure generateAssets with no filesystem.\n\n## Acceptance criteria\n- Test asserts the source, manifest entry dimensions, PNG size and deterministic bytes.\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests that ART_SOURCES registers ui/hover-frame and generateAssets yields its entry with dimensions.",
+      "description": "Proves ACT2 against REQ2 using the pure generateAssets with no filesystem.",
+      "acceptance_criteria": [
+        "Test asserts the source, manifest entry dimensions, PNG size and deterministic bytes."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GZ4S00F9KT2AHT52PN3V4E",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GZ4S00F9KT2AHT52PN3V4E",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-611.md"
+      ],
+      "depends_on": [
+        "01M8GZ4S00F9KT2AHT52PN3V4E"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-611.md",
+      "artifact_id": "UNIT-611",
+      "steps": [
+        {
+          "file": "game/frontend/tests/artSources.test.ts",
+          "symbol": "new: ART_SOURCES registers ui/hover-frame",
+          "lines": "new",
+          "action": "Extend this file if it exists, else create it. Assert ART_SOURCES.filter(s => s.id === 'ui/hover-frame') has length 1.",
+          "command": "cd game/frontend && npx vitest run tests/artSources.test.ts -t \"registers ui/hover-frame\"",
+          "expected": "Test passes."
+        },
+        {
+          "file": "game/frontend/tests/artSources.test.ts",
+          "symbol": "new: hover frame manifest entry has dimensions",
+          "lines": "new",
+          "action": "Call generateAssets(ART_SOURCES, PALETTE) twice. Assert entries has ui/hover-frame with dimensions {width:16,height:16}, readPngSize of its file bytes is 16x16, and both runs give identical bytes.",
+          "command": "cd game/frontend && npx vitest run tests/artSources.test.ts -t \"hover frame manifest\"",
+          "expected": "Test passes: dimensions 16x16 and identical bytes."
+        }
+      ]
+    },
+    {
+      "id": "01M8GZ4S002AEX0RVBHKQQY85R",
+      "kind": "evidence",
+      "title": "Evidence: hover frame sprite unit test results",
+      "body": "Devion collects the results of the two Verify units as evidence for SG-4.1.\n\n## Acceptance criteria\n- Both Verify units report passing tests.\n\n\n## Definition of done\n- Test results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collects the unit test results for the hover frame sprite and its registration.",
+      "description": "Devion collects the results of the two Verify units as evidence for SG-4.1.",
+      "acceptance_criteria": [
+        "Both Verify units report passing tests."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GZ4S009GQ21GXXFNVD92FP",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GZ4S009GQ21GXXFNVD92FP",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-185.md"
+      ],
+      "depends_on": [
+        "01M8GZ4S009GQ21GXXFNVD92FP",
+        "01M8GZ4S000FTFCP1YW7BDZJZ2"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-185.md",
+      "artifact_id": "EVD-185"
+    }
+  ],
+  "created_at": "2026-11-28T11:37:43.287070+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 5/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
