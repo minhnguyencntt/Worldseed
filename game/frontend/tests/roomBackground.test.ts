@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { PALETTE } from '../src/lib/palette';
 import { gridToRgba } from '../src/lib/gridToRgba';
 import { rampIndex } from '../src/art/draw';
-import { BACKGROUND_SOURCES } from '../src/art/roomBackground';
+import { BACKGROUND_SOURCES, BACKGROUND_REGION_ROWS } from '../src/art/roomBackground';
 import { ROOM_ART_SIZES } from '../src/art/roomSizes';
 
 const PALETTE_RGB = new Set(
@@ -85,5 +85,36 @@ describe('room background palette use', () => {
     const brassIndices = [0, 1, 2, 3, 4, 5].map((step) => rampIndex('brass', step));
     expect(indices.has(rampIndex('moon', 5))).toBe(true);
     expect(brassIndices.some((idx) => indices.has(idx))).toBe(true);
+  });
+});
+
+describe('room background regions shade', () => {
+  it.each(['wall', 'wainscot', 'floor', 'rug'] as const)(
+    'Given the %s region, when its rows are counted, then it uses at least three distinct palette indices',
+    (region) => {
+      const grid = sourceGrid(`room/${region}`);
+      const { y0, y1 } = BACKGROUND_REGION_ROWS[region];
+      const indices = new Set<number>();
+      for (let y = y0; y < y1; y++) {
+        for (const idx of grid[y]) indices.add(idx);
+      }
+      expect(indices.size, `${region} distinct indices`).toBeGreaterThanOrEqual(3);
+    },
+  );
+});
+
+describe('room background ids and sizes', () => {
+  it('keeps each BACKGROUND_SOURCES id and grid size equal to its ROOM_ART_SIZES entry', () => {
+    for (const source of BACKGROUND_SOURCES) {
+      const key = source.id.replace(/^room\//, '') as keyof typeof ROOM_ART_SIZES;
+      const size = ROOM_ART_SIZES[key];
+      expect(size, `${source.id} has a ROOM_ART_SIZES entry`).toBeDefined();
+      const grid = source.frames[0];
+      expect({ id: source.id, width: grid[0].length, height: grid.length }).toEqual({
+        id: `room/${key}`,
+        width: size.width,
+        height: size.height,
+      });
+    }
   });
 });
