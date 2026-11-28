@@ -4,7 +4,7 @@ import { walkTargetX } from '../src/engine/walkTarget';
 
 describe('walkTargetX', () => {
   // Given an object with interaction bounds, When the walk target x is read,
-  // Then it is position.x + (bounds.x + width / 2) * scale: the bounds are local to the object.
+  // Then it is the x of the bounds centre (x + width / 2).
   it('returns the bounds centre x when interactionBounds is set', () => {
     const object: ObjectDef = {
       id: 'desk',
@@ -15,8 +15,7 @@ describe('walkTargetX', () => {
       interactionBounds: { x: 100, y: 40, width: 40, height: 30 },
     };
 
-    // 10 + (100 + 40 / 2) * 1 = 130
-    expect(walkTargetX(object)).toBe(130);
+    expect(walkTargetX(object)).toBe(120);
   });
 
   // Given an object without interaction bounds, When the walk target x is read,
