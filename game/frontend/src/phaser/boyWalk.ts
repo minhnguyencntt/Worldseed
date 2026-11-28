@@ -29,8 +29,8 @@ export function arrivalActionRan(pending: PendingWalkTarget): boolean {
 
 // A numeric walk has no object: its record carries null ids, so arrival runs no object action.
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
-// walked is the distance covered since the last step sound; stepCount alternates step-a and step-b.
-interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number; walked: number; stepCount: number }
+// walked is the distance covered since the last step sound.
+interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number; walked: number }
 const STEP_DISTANCE_PX = 28;
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
@@ -87,13 +87,21 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   const movingOutsideArrival = Math.abs(record.targetX - oldX) > ARRIVAL_PX;
   boy.x = stepBoyWalkX(oldX, record.targetX, dtSeconds);
   if (movingOutsideArrival) record.walked += Math.abs(boy.x - oldX);
+  // No step is requested once the boy has arrived, and none while sound is muted; the position above moves either way.
+  const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
   while (record.walked >= STEP_DISTANCE_PX) {
     record.walked -= STEP_DISTANCE_PX;
-    if (useUiStore.getState().soundEnabled) play(record.stepCount % 2 === 0 ? 'step-a' : 'step-b');
-    record.stepCount++;
+    if (!arrived && useUiStore.getState().soundEnabled) requestStep(scene.session);
   }
-  if (pendingWalks.get(scene) !== record || Math.abs(record.targetX - boy.x) > ARRIVAL_PX) return;
+  if (pendingWalks.get(scene) !== record || !arrived) return;
   completeWalk(scene, record);
+}
+
+// Requests the step sound that differs from the last one requested; the session keeps that choice across walks.
+function requestStep(session: BoyWalkSession): void {
+  const next = session.lastStep === 'step-a' ? 'step-b' : 'step-a';
+  session.lastStep = next;
+  play(next);
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
@@ -155,7 +163,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq, walked: 0, stepCount: 0 };
+    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq, walked: 0 };
     pendingWalks.set(scene, record);
     boy.walkTo(targetX, () => {
       // Only the pending record this walk wrote may run: a later start, a clear or a cancel makes this arrival a no-op.
@@ -170,6 +178,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
 // Each click-to-walk takes a new sequence number; a walk that completes after a later click or a cancel does nothing.
 export interface BoyWalkSession {
   seq: number;
+  // The step sound requested last; the next request plays the other one. Unset means the next request is step-a.
+  lastStep?: 'step-a' | 'step-b';
 }
 
 export function createBoyWalkSession(): BoyWalkSession {
