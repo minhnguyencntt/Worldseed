@@ -1,0 +1,310 @@
+{
+  "intent_id": "01M8GN98QWBY99M115BTS6KEQS",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8GNASW0810QTBB99FJH1V2X",
+      "kind": "intent",
+      "title": "SG-2.4 · Redraw computer, lamp, plant and poster",
+      "body": "Context: the brain says these four furniture sprites already use shadeLit, but only desk, bookshelf and bed draw the opaque FURNITURE_OUTLINE ring and clear their 4 corners. Desired result: the four sprites keep their ids and ROOM_ART_SIZES sizes, have alpha 0 at all 4 corners, a 1 px outline and at least 3 shades lit from the top left.\n\n## Acceptance criteria\n- The sprites with the ids of the computer, lamp, plant and poster entries in ART_SOURCES keep their ids and the sizes in ROOM_ART_SIZES.\n- Each of the four sprites has alpha 0 at its 4 corners after gridToRgba, whose TRANSPARENT_INDEX maps to alpha 0.\n- Each has a 1 px outline coloured with FURNITURE_OUTLINE (rampIndex('hoodie',0)) and at least 3 other palette shades, lit with shadeLit (ROOM_LIGHT, top left).\n- Existing tests that assert the old pixels of these four sprites are updated to the new ones.\n\n\n## Technical constraints\n- Keep the 480x270 resolution, the room layout, object ids, positions and click areas.\n- Change nothing in game/src game rules or in the backend.\n- All sprites have transparent backgrounds; one palette and one light direction (top left).\n- The art pipeline produces all images: npm run art:generate is deterministic and the generated PNGs are committed.\n- Known pre-existing failures unrelated to these four sprites (tracked tool output, orphan files) are ignored by Act and Verify.\n\n\n## Definition of done\n- Computer, lamp, plant and poster sprites keep their ids and ROOM_ART_SIZES sizes.\n- Each of the four sprites has alpha 0 at all 4 corners and a 1 px FURNITURE_OUTLINE ring.\n- Each sprite uses at least 3 non-outline palette shades lit from the top left with shadeLit (ROOM_LIGHT).\n- Tests asserting the old pixels of these sprites are updated and pass.\n- npm run art:generate is deterministic and the regenerated PNGs are committed.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Computer, lamp, plant and poster become outlined, shaded pixel art with transparent corners at their current sizes",
+      "description": "Context: the brain says these four furniture sprites already use shadeLit, but only desk, bookshelf and bed draw the opaque FURNITURE_OUTLINE ring and clear their 4 corners. Desired result: the four sprites keep their ids and ROOM_ART_SIZES sizes, have alpha 0 at all 4 corners, a 1 px outline and at least 3 shades lit from the top left.",
+      "acceptance_criteria": [
+        "The sprites with the ids of the computer, lamp, plant and poster entries in ART_SOURCES keep their ids and the sizes in ROOM_ART_SIZES.",
+        "Each of the four sprites has alpha 0 at its 4 corners after gridToRgba, whose TRANSPARENT_INDEX maps to alpha 0.",
+        "Each has a 1 px outline coloured with FURNITURE_OUTLINE (rampIndex('hoodie',0)) and at least 3 other palette shades, lit with shadeLit (ROOM_LIGHT, top left).",
+        "Existing tests that assert the old pixels of these four sprites are updated to the new ones."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the 480x270 resolution, the room layout, object ids, positions and click areas.",
+        "Change nothing in game/src game rules or in the backend.",
+        "All sprites have transparent backgrounds; one palette and one light direction (top left).",
+        "The art pipeline produces all images: npm run art:generate is deterministic and the generated PNGs are committed.",
+        "Known pre-existing failures unrelated to these four sprites (tracked tool output, orphan files) are ignored by Act and Verify."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Computer, lamp, plant and poster sprites keep their ids and ROOM_ART_SIZES sizes.",
+        "Each of the four sprites has alpha 0 at all 4 corners and a 1 px FURNITURE_OUTLINE ring.",
+        "Each sprite uses at least 3 non-outline palette shades lit from the top left with shadeLit (ROOM_LIGHT).",
+        "Tests asserting the old pixels of these sprites are updated and pass.",
+        "npm run art:generate is deterministic and the regenerated PNGs are committed."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CZQ3TFGW32BAWADD7V2M4F",
+      "links": [
+        "trace:01M8CZQ3TFGW32BAWADD7V2M4F",
+        "artifact:.ai-dlc/intent/INT-171.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-171.md",
+      "artifact_id": "INT-171"
+    },
+    {
+      "id": "01M8GNASW05B1VPXB6C2KKF6AM",
+      "kind": "requirement",
+      "title": "Computer, lamp, plant and poster have an outline, 3+ shades and transparent corners",
+      "body": "The player sees the four objects as detailed pixel art that matches the already redrawn desk, bookshelf and bed. Sizes, ids and click areas do not change.\n\n## Acceptance criteria\n- Each of the four sprites has alpha 0 at its 4 corners.\n- Every opaque pixel on the sprite edge or next to a transparent pixel is the FURNITURE_OUTLINE index.\n- Each sprite has at least 3 distinct non-outline palette shades, with left or top body pixels lighter than right or bottom pixels of the same material (shadeLit, ROOM_LIGHT).\n- Sizes equal ROOM_ART_SIZES for each id.\n- Existing tests that assert the old pixels of these sprites are updated to the new behaviour.\n\n\n## Definition of done\n- All four sprites have alpha 0 at their 4 corners.\n- Every opaque edge pixel or pixel next to a transparent pixel is the FURNITURE_OUTLINE index.\n- Each sprite has at least 3 distinct non-outline shades, lighter on the left/top than on the right/bottom.\n- Sprite sizes equal ROOM_ART_SIZES for each id.\n- Old-pixel tests are updated and pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The four sprites are redrawn like desk, bookshelf and bed: opaque outline, shadeLit shading, cleared corners",
+      "description": "The player sees the four objects as detailed pixel art that matches the already redrawn desk, bookshelf and bed. Sizes, ids and click areas do not change.",
+      "acceptance_criteria": [
+        "Each of the four sprites has alpha 0 at its 4 corners.",
+        "Every opaque pixel on the sprite edge or next to a transparent pixel is the FURNITURE_OUTLINE index.",
+        "Each sprite has at least 3 distinct non-outline palette shades, with left or top body pixels lighter than right or bottom pixels of the same material (shadeLit, ROOM_LIGHT).",
+        "Sizes equal ROOM_ART_SIZES for each id.",
+        "Existing tests that assert the old pixels of these sprites are updated to the new behaviour."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four sprites have alpha 0 at their 4 corners.",
+        "Every opaque edge pixel or pixel next to a transparent pixel is the FURNITURE_OUTLINE index.",
+        "Each sprite has at least 3 distinct non-outline shades, lighter on the left/top than on the right/bottom.",
+        "Sprite sizes equal ROOM_ART_SIZES for each id.",
+        "Old-pixel tests are updated and pass."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8GNASW0810QTBB99FJH1V2X",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8GNASW0810QTBB99FJH1V2X",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-285.md"
+      ],
+      "depends_on": [
+        "01M8GNASW0810QTBB99FJH1V2X"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-285.md",
+      "artifact_id": "REQ-285"
+    },
+    {
+      "id": "01M8GNASW06DXMT9BV2WD40J02",
+      "kind": "unit",
+      "title": "Act: draw computer, lamp, plant and poster with outline, shadeLit shading and cleared corners",
+      "body": "Delivers REQ1: the four sprites are shaded with shadeLit but have no opaque FURNITURE_OUTLINE ring and their corners are not transparent, so the outline and corner criteria are not met. Run `npm run art:generate` from game/frontend afterwards so the committed PNGs match the grids.\n\n## Acceptance criteria\n- The computer, lamp, plant and poster grids have TRANSPARENT_INDEX at the 4 corners.\n- Each grid has a FURNITURE_OUTLINE ring around its drawn shape and at least 3 other shades from rampIndex ramps in PALETTE, shaded by shadeLit.\n- Grid sizes still come from ROOM_ART_SIZES.\n- Running art:generate twice gives identical files.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/art/roomFurniture.ts`\n\n\n## Definition of done\n- The four sprites meet the REQ1 criteria in game/frontend/src/art/roomFurniture.ts.\n- npm run art:generate was run and its PNG output is committed.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Apply the desk/bookshelf/bed outline and corner treatment to the four remaining furniture sprites",
+      "description": "Delivers REQ1: the four sprites are shaded with shadeLit but have no opaque FURNITURE_OUTLINE ring and their corners are not transparent, so the outline and corner criteria are not met. Run `npm run art:generate` from game/frontend afterwards so the committed PNGs match the grids.",
+      "acceptance_criteria": [
+        "The computer, lamp, plant and poster grids have TRANSPARENT_INDEX at the 4 corners.",
+        "Each grid has a FURNITURE_OUTLINE ring around its drawn shape and at least 3 other shades from rampIndex ramps in PALETTE, shaded by shadeLit.",
+        "Grid sizes still come from ROOM_ART_SIZES.",
+        "Running art:generate twice gives identical files."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/art/roomFurniture.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The four sprites meet the REQ1 criteria in game/frontend/src/art/roomFurniture.ts.",
+        "npm run art:generate was run and its PNG output is committed."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8GNASW05B1VPXB6C2KKF6AM",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8GNASW05B1VPXB6C2KKF6AM",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-585.md"
+      ],
+      "depends_on": [
+        "01M8GNASW05B1VPXB6C2KKF6AM"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-585.md",
+      "artifact_id": "UNIT-585",
+      "steps": [
+        {
+          "file": "game/frontend/src/art/roomFurniture.ts",
+          "symbol": "computer sprite builder in FURNITURE_SOURCES",
+          "lines": "new",
+          "action": "Follow the desk builder: draw the opaque FURNITURE_OUTLINE ring first, fill the 1px-inset body (monitor frame, screen, base) with at least 3 ramp shades, call shadeLit on the inset body and on each sub-part, then call clearCorners so the 4 corners become TRANSPARENT_INDEX. Keep the size from ROOM_ART_SIZES.",
+          "code": "outlineRect(g, 0, 0, w, h, FURNITURE_OUTLINE); /* inset body + shadeLit */ clearCorners(g);",
+          "expected": "The computer grid has an outline ring, 3+ shades and transparent corners."
+        },
+        {
+          "file": "game/frontend/src/art/roomFurniture.ts",
+          "symbol": "lamp sprite builder in FURNITURE_SOURCES",
+          "lines": "new",
+          "action": "Same treatment for the lamp: outline ring around the shade and stand, shaded shade and base via shadeLit with 3+ shades, then clearCorners. Keep the size from ROOM_ART_SIZES.",
+          "expected": "The lamp grid has an outline, 3+ shades and transparent corners."
+        },
+        {
+          "file": "game/frontend/src/art/roomFurniture.ts",
+          "symbol": "plant sprite builder in FURNITURE_SOURCES",
+          "lines": "new",
+          "action": "Same treatment for the plant: outline around pot and leaves, leaves and pot shaded via shadeLit with 3+ shades, then clearCorners. Keep the size from ROOM_ART_SIZES.",
+          "expected": "The plant grid has an outline, 3+ shades and transparent corners."
+        },
+        {
+          "file": "game/frontend/src/art/roomFurniture.ts",
+          "symbol": "poster sprite builder in FURNITURE_SOURCES",
+          "lines": "new",
+          "action": "Same treatment for the poster: outline ring, paper body and picture area with 3+ shades via shadeLit, then clearCorners. Keep the size from ROOM_ART_SIZES.",
+          "expected": "The poster grid has an outline, 3+ shades and transparent corners."
+        }
+      ]
+    },
+    {
+      "id": "01M8GNASW0JR2EKYEF386MTQ8Z",
+      "kind": "unit",
+      "title": "Verify: computer, lamp, plant and poster pixels via unit tests",
+      "body": "Pixel tests on the grids from ART_SOURCES, with no files, server or browser. They cover every REQ1 criterion.\n\n## Acceptance criteria\n- Corners of each of the four sprites are alpha 0 after gridToRgba.\n- Edge and transparent-neighbour opaque pixels are FURNITURE_OUTLINE.\n- At least 3 non-outline shades exist, and left or top pixels are lighter than right or bottom pixels of the same material.\n- Sizes equal ROOM_ART_SIZES.\n- Existing tests that assert the old pixels of these sprites are updated.\n\n\n## Technical constraints\n- Code path: `game/frontend/tests/roomFurniture.test.ts`\n\n\n## Definition of done\n- The new and updated tests pass with the filtered command.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests assert corners, outline, shades and light direction of the four sprites, and old pixel assertions are updated",
+      "description": "Pixel tests on the grids from ART_SOURCES, with no files, server or browser. They cover every REQ1 criterion.",
+      "acceptance_criteria": [
+        "Corners of each of the four sprites are alpha 0 after gridToRgba.",
+        "Edge and transparent-neighbour opaque pixels are FURNITURE_OUTLINE.",
+        "At least 3 non-outline shades exist, and left or top pixels are lighter than right or bottom pixels of the same material.",
+        "Sizes equal ROOM_ART_SIZES.",
+        "Existing tests that assert the old pixels of these sprites are updated."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/tests/roomFurniture.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The new and updated tests pass with the filtered command."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GNASW06DXMT9BV2WD40J02",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8GNASW06DXMT9BV2WD40J02",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-586.md"
+      ],
+      "depends_on": [
+        "01M8GNASW06DXMT9BV2WD40J02"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-586.md",
+      "artifact_id": "UNIT-586",
+      "steps": [
+        {
+          "file": "game/frontend/tests/roomFurniture.test.ts",
+          "symbol": "new: describe('computer, lamp, plant, poster pixels') in the existing roomFurniture test file",
+          "lines": "new",
+          "action": "Add a test.each over the four object ids taken from ART_SOURCES. Read each grid and assert: width and height equal ROOM_ART_SIZES[id]; the 4 corners are TRANSPARENT_INDEX and gridToRgba gives alpha 0 there; every opaque pixel on the edge or with a transparent 4-neighbour equals rampIndex('hoodie',0).",
+          "command": "cd game/frontend && npx vitest run tests/roomFurniture.test.ts -t \"computer, lamp, plant, poster\"",
+          "expected": "Corner, size and outline tests pass for the four ids."
+        },
+        {
+          "file": "game/frontend/tests/roomFurniture.test.ts",
+          "symbol": "new: shades and light direction tests in the same describe",
+          "lines": "new",
+          "action": "For each id assert at least 3 distinct opaque indices other than the outline index. For each id assert that on at least one row the leftmost non-outline opaque pixel has a higher ramp step than the rightmost non-outline opaque pixel of the same ramp, and on at least one column the topmost is higher than the bottommost (shadeLit, ROOM_LIGHT).",
+          "command": "cd game/frontend && npx vitest run tests/roomFurniture.test.ts -t \"computer, lamp, plant, poster\"",
+          "expected": "Shade count and top-left light tests pass."
+        },
+        {
+          "file": "game/frontend/tests/roomFurniture.test.ts",
+          "symbol": "existing tests that assert old computer, lamp, plant or poster pixels",
+          "lines": "new",
+          "action": "Find assertions on the old pixels of these four sprites in this file and update the expected values to the new grids.",
+          "command": "cd game/frontend && npx vitest run tests/roomFurniture.test.ts",
+          "expected": "The whole roomFurniture test file passes with no assertion on the old pixels."
+        }
+      ]
+    },
+    {
+      "id": "01M8GNASW0KS9KNTEWDTZ4NJY1",
+      "kind": "evidence",
+      "title": "Evidence: SG-2.4 pixel test results",
+      "body": "Devion collects the test results of VER1 as evidence that the four sprites meet the SG-2.4 criteria.\n\n## Acceptance criteria\n- The VER1 test results show the corner, outline, shade and light-direction tests passing.\n\n\n## Definition of done\n- Results of VER1 are attached.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the roomFurniture unit tests for the four sprites",
+      "description": "Devion collects the test results of VER1 as evidence that the four sprites meet the SG-2.4 criteria.",
+      "acceptance_criteria": [
+        "The VER1 test results show the corner, outline, shade and light-direction tests passing."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results of VER1 are attached."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8GNASW0JR2EKYEF386MTQ8Z",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8GNASW0JR2EKYEF386MTQ8Z",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-177.md"
+      ],
+      "depends_on": [
+        "01M8GNASW0JR2EKYEF386MTQ8Z"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-177.md",
+      "artifact_id": "EVD-177"
+    }
+  ],
+  "created_at": "2026-11-28T08:46:15.043010+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
