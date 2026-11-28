@@ -1,0 +1,481 @@
+{
+  "intent_id": "01M8FZH1MQ6T2SABAZGNJB7R4E",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8FZKXANWD0ZC1338VRRNDMD",
+      "kind": "intent",
+      "title": "SG-1.7 Remove boyWalkController.ts and the duplicate speed and arrival exports",
+      "body": "Delete boyWalkController.ts and remove createBoyWalkController, stepTowards and BoyWalkController from every module. Keep WALK_SPEED_PX_PER_S = 60 and ARRIVAL_PX = 4 only in boyWalk.ts, and make the three walk test files import only boyWalk.ts exports.\n\n## Acceptance criteria\n- boyWalkController.ts does not exist under game/frontend/src/phaser/\n- No module under game/frontend/src exports createBoyWalkController, stepTowards or BoyWalkController\n- WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4, each declared only in boyWalk.ts\n- phaserBoyWalkController.test.ts, boyWalkSpeedConstant.test.ts and boyWalkMover.test.ts are deleted or import only boyWalk.ts exports and assert 60 px/s and 4 px\n\n\n## Technical constraints\n- Known pre-existing failures, ignored by Act and Verify: the context-doc test 'The context-doc module list has no sourceSize entry' and quality gate REQ-256 fail because of context.md wording, which Devion writes from the brain.\n- Exactly one mover writes boy.x, at one walk speed constant.\n- Unit tests only; no Playwright, e2e or live app.\n\n\n## Definition of done\n- Every requirement below has its Act and Verify units passed\n- Evidence is collected from the Verify test results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One walk module remains: boyWalk.ts owns the walk, the speed and the arrival constants.",
+      "description": "Delete boyWalkController.ts and remove createBoyWalkController, stepTowards and BoyWalkController from every module. Keep WALK_SPEED_PX_PER_S = 60 and ARRIVAL_PX = 4 only in boyWalk.ts, and make the three walk test files import only boyWalk.ts exports.",
+      "acceptance_criteria": [
+        "boyWalkController.ts does not exist under game/frontend/src/phaser/",
+        "No module under game/frontend/src exports createBoyWalkController, stepTowards or BoyWalkController",
+        "WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4, each declared only in boyWalk.ts",
+        "phaserBoyWalkController.test.ts, boyWalkSpeedConstant.test.ts and boyWalkMover.test.ts are deleted or import only boyWalk.ts exports and assert 60 px/s and 4 px"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Known pre-existing failures, ignored by Act and Verify: the context-doc test 'The context-doc module list has no sourceSize entry' and quality gate REQ-256 fail because of context.md wording, which Devion writes from the brain.",
+        "Exactly one mover writes boy.x, at one walk speed constant.",
+        "Unit tests only; no Playwright, e2e or live app."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Every requirement below has its Act and Verify units passed",
+        "Evidence is collected from the Verify test results",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/intent/INT-152.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8EQ0XR67030FSXD8MS851ZJ",
+        "artifact:.ai-dlc/intent/INT-152.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-152.md",
+      "artifact_id": "INT-152"
+    },
+    {
+      "id": "01M8FZKXANERYFB5PN1TFBKY5N",
+      "kind": "requirement",
+      "title": "Requirement: The controller file and its exports are gone",
+      "body": "BootScene still holds a boyWalkController from boyWalkController.ts, so the duplicate mover and its exports remain. Deleting the file and rewiring BootScene to startBoyWalk and cancelBoyWalk meets the first bullet of the done-when.\n\n## Acceptance criteria\n- boyWalkController.ts is deleted from game/frontend/src/phaser/\n- BootScene.ts imports nothing from ./boyWalkController and holds no boyWalk controller field\n- Object click walk in BootScene calls startBoyWalk with the same arguments as before the change\n\n\n## Definition of done\n- Act and Verify units for this requirement pass\n- No file under game/frontend/src or game/frontend/tests names boyWalkController\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy walks through startBoyWalk alone, with no controller file or field.",
+      "description": "BootScene still holds a boyWalkController from boyWalkController.ts, so the duplicate mover and its exports remain. Deleting the file and rewiring BootScene to startBoyWalk and cancelBoyWalk meets the first bullet of the done-when.",
+      "acceptance_criteria": [
+        "boyWalkController.ts is deleted from game/frontend/src/phaser/",
+        "BootScene.ts imports nothing from ./boyWalkController and holds no boyWalk controller field",
+        "Object click walk in BootScene calls startBoyWalk with the same arguments as before the change"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Act and Verify units for this requirement pass",
+        "No file under game/frontend/src or game/frontend/tests names boyWalkController",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-257.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8FZKXANWD0ZC1338VRRNDMD",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8FZKXANWD0ZC1338VRRNDMD",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-257.md"
+      ],
+      "depends_on": [
+        "01M8FZKXANWD0ZC1338VRRNDMD"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-257.md",
+      "artifact_id": "REQ-257"
+    },
+    {
+      "id": "01M8FZKXAN4WPRZWCCCERQA9NH",
+      "kind": "requirement",
+      "title": "Requirement: One speed and arrival source in boyWalk.ts",
+      "body": "boyWalk.ts also keeps the duplicate createBoyWalkController and stepTowards, so the walk speed and arrival values are not a single source. Removing those exports and routing the walk math through the two constants meets the second bullet of the done-when.\n\n## Acceptance criteria\n- boyWalk.ts exports no createBoyWalkController and no stepTowards\n- WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4, each declared once in boyWalk.ts\n- stepBoyWalkX in boyWalk.ts moves the boy by WALK_SPEED_PX_PER_S per second and the arrival check uses ARRIVAL_PX\n\n\n## Definition of done\n- Act and Verify units for this requirement pass\n- boyWalk.ts is the only file that declares a walk speed or ARRIVAL_PX\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "WALK_SPEED_PX_PER_S = 60 and ARRIVAL_PX = 4 are declared once, in boyWalk.ts.",
+      "description": "boyWalk.ts also keeps the duplicate createBoyWalkController and stepTowards, so the walk speed and arrival values are not a single source. Removing those exports and routing the walk math through the two constants meets the second bullet of the done-when.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports no createBoyWalkController and no stepTowards",
+        "WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4, each declared once in boyWalk.ts",
+        "stepBoyWalkX in boyWalk.ts moves the boy by WALK_SPEED_PX_PER_S per second and the arrival check uses ARRIVAL_PX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Act and Verify units for this requirement pass",
+        "boyWalk.ts is the only file that declares a walk speed or ARRIVAL_PX",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/requirements/REQ-258.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8FZKXANWD0ZC1338VRRNDMD",
+      "matched_feature_id": "01M8CBPP0P0A5CTBSSNE853N58",
+      "links": [
+        "parent:01M8FZKXANWD0ZC1338VRRNDMD",
+        "trace:01M8CBPP0P0A5CTBSSNE853N58",
+        "artifact:.ai-dlc/requirements/REQ-258.md"
+      ],
+      "depends_on": [
+        "01M8FZKXANWD0ZC1338VRRNDMD"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-258.md",
+      "artifact_id": "REQ-258"
+    },
+    {
+      "id": "01M8FZKXAN9WG9RC5NTVN039AE",
+      "kind": "unit",
+      "title": "Act: Delete the controller file and rewire BootScene to startBoyWalk",
+      "body": "Delivers the first criterion by removing the controller that is the second mover. The current code cannot delete the file yet, because BootScene imports it and holds it in a boyWalk field.\n\n## Acceptance criteria\n- game/frontend/src/phaser/boyWalkController.ts is deleted\n- BootScene.ts has no import from ./boyWalkController and no boyWalk field\n- The object walk in BootScene calls startBoyWalk(this, target, onArrive)\n\n\n## Technical constraints\n- Exactly one mover writes boy.x.\n- Act changes implementation code only; tests are not changed here.\n- New file: `game/frontend/src/phaser/boyWalkController.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Both steps are applied\n- No file under game/frontend/src imports ./boyWalkController\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove the second walk mover from BootScene and delete boyWalkController.ts.",
+      "description": "Delivers the first criterion by removing the controller that is the second mover. The current code cannot delete the file yet, because BootScene imports it and holds it in a boyWalk field.",
+      "acceptance_criteria": [
+        "game/frontend/src/phaser/boyWalkController.ts is deleted",
+        "BootScene.ts has no import from ./boyWalkController and no boyWalk field",
+        "The object walk in BootScene calls startBoyWalk(this, target, onArrive)"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Exactly one mover writes boy.x.",
+        "Act changes implementation code only; tests are not changed here.",
+        "New file: `game/frontend/src/phaser/boyWalkController.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both steps are applied",
+        "No file under game/frontend/src imports ./boyWalkController",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-529.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8FZKXANERYFB5PN1TFBKY5N",
+      "matched_feature_id": "01M8C95JAS8F340ZWJH7NS9AD5",
+      "links": [
+        "parent:01M8FZKXANERYFB5PN1TFBKY5N",
+        "trace:01M8C95JAS8F340ZWJH7NS9AD5",
+        "artifact:.ai-dlc/units/UNIT-529.md"
+      ],
+      "depends_on": [
+        "01M8FZKXANERYFB5PN1TFBKY5N"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-529.md",
+      "artifact_id": "UNIT-529",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalkController.ts",
+          "symbol": "module boyWalkController",
+          "lines": "whole file",
+          "action": "Delete the file. This removes WALK_SPEED_PX_PER_S, ARRIVAL_PX, stepTowards, BoyWalkController and createBoyWalkController.",
+          "expected": "The file no longer exists and no module under game/frontend/src imports it."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene",
+          "lines": "by symbol",
+          "action": "Delete the import from './boyWalkController' and the boyWalk field. Replace every call on this.boyWalk (setTarget, update, cancel) with startBoyWalk(this, target, onArrive) or cancelBoyWalk(this) imported from './boyWalk', using the arguments the walk already passes.",
+          "code": "before: this.boyWalk = createBoyWalkController(); this.boyWalk.setTarget(x, onArrive) -> after: startBoyWalk(this, x, onArrive)",
+          "expected": "BootScene.ts names no boyWalkController and the object click walks through startBoyWalk only."
+        }
+      ]
+    },
+    {
+      "id": "01M8FZKXANRQJBAF6YJ7CJK47S",
+      "kind": "unit",
+      "title": "Act: Keep one speed and arrival constant in boyWalk.ts",
+      "body": "Delivers the second requirement by removing the duplicate createBoyWalkController and stepTowards exports, and by making the two constants the only values used by the walk math. The current file still exports those duplicates and may contain literal walk values.\n\n## Acceptance criteria\n- boyWalk.ts exports no createBoyWalkController and no stepTowards\n- WALK_SPEED_PX_PER_S = 60 and ARRIVAL_PX = 4 are the only declarations of those values\n- stepBoyWalkX uses WALK_SPEED_PX_PER_S and the arrival check uses ARRIVAL_PX\n\n\n## Technical constraints\n- Exactly one mover writes boy.x, at one walk speed constant.\n- Keep the kept mover's functions: startBoyWalk, cancelBoyWalk and stepBoyWalkX.\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- All four steps are applied\n- boyWalk.ts is the only file that declares a walk speed or ARRIVAL_PX\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make boyWalk.ts the single source of 60 px/s and 4 px and drop its duplicate controller exports.",
+      "description": "Delivers the second requirement by removing the duplicate createBoyWalkController and stepTowards exports, and by making the two constants the only values used by the walk math. The current file still exports those duplicates and may contain literal walk values.",
+      "acceptance_criteria": [
+        "boyWalk.ts exports no createBoyWalkController and no stepTowards",
+        "WALK_SPEED_PX_PER_S = 60 and ARRIVAL_PX = 4 are the only declarations of those values",
+        "stepBoyWalkX uses WALK_SPEED_PX_PER_S and the arrival check uses ARRIVAL_PX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Exactly one mover writes boy.x, at one walk speed constant.",
+        "Keep the kept mover's functions: startBoyWalk, cancelBoyWalk and stepBoyWalkX.",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four steps are applied",
+        "boyWalk.ts is the only file that declares a walk speed or ARRIVAL_PX",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-530.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8FZKXAN4WPRZWCCCERQA9NH",
+      "matched_feature_id": "01M8CBPP0PT7WMHZH3C8JY60JA",
+      "links": [
+        "parent:01M8FZKXAN4WPRZWCCCERQA9NH",
+        "trace:01M8CBPP0PT7WMHZH3C8JY60JA",
+        "artifact:.ai-dlc/units/UNIT-530.md"
+      ],
+      "depends_on": [
+        "01M8FZKXAN4WPRZWCCCERQA9NH"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-530.md",
+      "artifact_id": "UNIT-530",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "createBoyWalkController",
+          "lines": "by symbol",
+          "action": "Delete the exported function createBoyWalkController(startX, onArrive), its returned object and any type only it uses.",
+          "expected": "boyWalk.ts no longer exports createBoyWalkController."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "stepTowards",
+          "lines": "by symbol",
+          "action": "Delete the export and definition of stepTowards. The kept stepBoyWalkX is the only per-frame step.",
+          "expected": "No reference to stepTowards remains in boyWalk.ts."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "WALK_SPEED_PX_PER_S",
+          "lines": "by symbol",
+          "action": "Declare this export as the only walk speed constant, with value 60 px/s. Delete any other walk speed declaration in this file.",
+          "code": "export const WALK_SPEED_PX_PER_S = 60;",
+          "expected": "boyWalk.ts declares WALK_SPEED_PX_PER_S as 60."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "stepBoyWalkX",
+          "lines": "by symbol",
+          "action": "Replace any literal walk speed in stepBoyWalkX with WALK_SPEED_PX_PER_S and make it the only place boy.x is written. Also declare export const ARRIVAL_PX = 4; once, and make the arrival check compare the remaining distance with ARRIVAL_PX instead of a literal 4.",
+          "code": "before: literal 60 speed in the move -> after: boy.x moves by WALK_SPEED_PX_PER_S times the elapsed seconds toward the target",
+          "expected": "The boy moves at 60 px/s and stops within 4 px of the target, and the value 60 or 4 appears in the walk math only as the two exports."
+        }
+      ]
+    },
+    {
+      "id": "01M8FZKXANJF3H71AY3TMDMAJF",
+      "kind": "unit",
+      "title": "Verify: No test imports the removed controller",
+      "body": "Proves the controller is gone from the tests and that BootScene walks through startBoyWalk. It runs after the controller file is deleted and BootScene is rewired.\n\n## Acceptance criteria\n- phaserBoyWalkController.test.ts is deleted\n- No test file under game/frontend/tests names boyWalkController\n- A BootScene walk test asserts startBoyWalk is called with the same arguments as before\n\n\n## Definition of done\n- Both steps pass their commands\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Delete the controller test and move the BootScene walk tests to boyWalk.ts.",
+      "description": "Proves the controller is gone from the tests and that BootScene walks through startBoyWalk. It runs after the controller file is deleted and BootScene is rewired.",
+      "acceptance_criteria": [
+        "phaserBoyWalkController.test.ts is deleted",
+        "No test file under game/frontend/tests names boyWalkController",
+        "A BootScene walk test asserts startBoyWalk is called with the same arguments as before"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both steps pass their commands",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-531.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8FZKXAN9WG9RC5NTVN039AE",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8FZKXAN9WG9RC5NTVN039AE",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-531.md"
+      ],
+      "depends_on": [
+        "01M8FZKXAN9WG9RC5NTVN039AE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-531.md",
+      "artifact_id": "UNIT-531",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserBoyWalkController.test.ts",
+          "symbol": "module phaserBoyWalkController.test",
+          "lines": "whole file",
+          "action": "Delete the file, since it only tests the removed controller.",
+          "command": "test ! -e game/frontend/tests/phaserBoyWalkController.test.ts",
+          "expected": "The command exits 0 because the file no longer exists."
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "BootScene walk tests",
+          "lines": "by symbol",
+          "action": "For each test file that still names boyWalkController, replace its mock or import with vi.mock('../src/phaser/boyWalk') returning startBoyWalk and cancelBoyWalk as vi.fn(). Change the assertion to expect startBoyWalk toHaveBeenCalledWith the same scene, target and onArrive arguments.",
+          "command": "! grep -rl boyWalkController game/frontend/src game/frontend/tests",
+          "expected": "grep prints nothing, so no file under src or tests names boyWalkController, and the BootScene walk test passes with npm --prefix game/frontend exec vitest run tests/bootScene.test.ts."
+        }
+      ]
+    },
+    {
+      "id": "01M8FZKXAN4PH0748GRBD2GXHM",
+      "kind": "unit",
+      "title": "Verify: Walk tests import only boyWalk.ts exports and assert 60 px/s and 4 px",
+      "body": "Proves the single constants and that no removed export is still imported. It is unit tests only, with the Phaser scene faked.\n\n## Acceptance criteria\n- boyWalkSpeedConstant.test.ts asserts WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4 and that boyWalk exports no createBoyWalkController or stepTowards\n- boyWalkMover.test.ts asserts stepBoyWalkX moves the boy 60 px per second and stops within 4 px, and a second startBoyWalk never calls the earlier onArrive\n- phaserWalkArrivalAction.test.ts imports WALK_SPEED_PX_PER_S instead of WALK_SPEED\n\n\n## Definition of done\n- All four steps pass their commands\n- No walk test imports createBoyWalkController, stepTowards or WALK_SPEED\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Rewrite the three walk test files and the walk-arrival test to the kept API with the 60 px/s and 4 px values.",
+      "description": "Proves the single constants and that no removed export is still imported. It is unit tests only, with the Phaser scene faked.",
+      "acceptance_criteria": [
+        "boyWalkSpeedConstant.test.ts asserts WALK_SPEED_PX_PER_S is 60 and ARRIVAL_PX is 4 and that boyWalk exports no createBoyWalkController or stepTowards",
+        "boyWalkMover.test.ts asserts stepBoyWalkX moves the boy 60 px per second and stops within 4 px, and a second startBoyWalk never calls the earlier onArrive",
+        "phaserWalkArrivalAction.test.ts imports WALK_SPEED_PX_PER_S instead of WALK_SPEED"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four steps pass their commands",
+        "No walk test imports createBoyWalkController, stepTowards or WALK_SPEED",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/units/UNIT-532.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8FZKXANRQJBAF6YJ7CJK47S",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8FZKXANRQJBAF6YJ7CJK47S",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-532.md"
+      ],
+      "depends_on": [
+        "01M8FZKXANRQJBAF6YJ7CJK47S"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-532.md",
+      "artifact_id": "UNIT-532",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkSpeedConstant.test.ts",
+          "symbol": "new: rewritten boyWalkSpeedConstant suite",
+          "lines": "new",
+          "action": "Rewrite the file to import { WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk'. Assert WALK_SPEED_PX_PER_S toBe 60 and ARRIVAL_PX toBe 4. Import the module namespace and assert it does not contain keys createBoyWalkController or stepTowards.",
+          "command": "npm --prefix game/frontend exec vitest run tests/boyWalkSpeedConstant.test.ts",
+          "expected": "All tests pass."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkMover.test.ts",
+          "symbol": "new: rewritten boyWalkMover suite",
+          "lines": "new",
+          "action": "Rewrite the file to import only startBoyWalk, cancelBoyWalk, stepBoyWalkX, WALK_SPEED_PX_PER_S and ARRIVAL_PX from '../src/phaser/boyWalk'. Use a fake scene object with a boy sprite whose x is a number. Test one: stepBoyWalkX moves x by 60 px per elapsed second toward the target. Test two: from x 100 with target 200, stepping until arrival stops within 4 px. Test three: calling startBoyWalk twice, the first onArrive is never called.",
+          "command": "npm --prefix game/frontend exec vitest run tests/boyWalkMover.test.ts",
+          "expected": "All three tests pass."
+        },
+        {
+          "file": "game/frontend/tests/phaserWalkArrivalAction.test.ts",
+          "symbol": "walk arrival tests",
+          "lines": "by symbol",
+          "action": "Replace every WALK_SPEED import with WALK_SPEED_PX_PER_S and expect 60 px/s. Remove any test that calls createBoyWalkController or stepTowards, and keep the arrival tests that call startBoyWalk and cancelBoyWalk.",
+          "command": "npm --prefix game/frontend exec vitest run tests/phaserWalkArrivalAction.test.ts",
+          "expected": "All remaining tests pass and the file imports no removed name."
+        },
+        {
+          "file": "game/frontend/tests/boyWalkSpeedConstant.test.ts",
+          "symbol": "new: export-absence check",
+          "lines": "new",
+          "action": "In the same file, add a test that the boyWalk module namespace has no createBoyWalkController or stepTowards key and that its WALK_SPEED_PX_PER_S and ARRIVAL_PX are numbers 60 and 4.",
+          "command": "npm --prefix game/frontend exec vitest run tests/boyWalkSpeedConstant.test.ts",
+          "expected": "The new test passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8FZKXANVA38HHBJS1DZA0VS",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.7 controller removal and single walk constants",
+      "body": "Devion gathers the results of the controller and walk test units; no agent runs this ticket.\n\n## Acceptance criteria\n- The controller test and BootScene walk test results show no boyWalkController reference\n- The walk speed and arrival test results show 60 px/s and 4 px from boyWalk.ts only\n\n\n## Definition of done\n- Test results from both Verify units are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify test results that show the controller is gone and the constants live only in boyWalk.ts.",
+      "description": "Devion gathers the results of the controller and walk test units; no agent runs this ticket.",
+      "acceptance_criteria": [
+        "The controller test and BootScene walk test results show no boyWalkController reference",
+        "The walk speed and arrival test results show 60 px/s and 4 px from boyWalk.ts only"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results from both Verify units are attached",
+        "Write/update persistent AI-DLC artifact `.ai-dlc/evidence/EVD-158.md`"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8FZKXANJF3H71AY3TMDMAJF",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8FZKXANJF3H71AY3TMDMAJF",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-158.md"
+      ],
+      "depends_on": [
+        "01M8FZKXANJF3H71AY3TMDMAJF",
+        "01M8FZKXAN4PH0748GRBD2GXHM"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-158.md",
+      "artifact_id": "EVD-158"
+    }
+  ],
+  "created_at": "2026-11-28T02:26:44.794091+00:00",
+  "summary": "AI · 1 NEW · 7 UPDATE · 0 UNCHANGED · 8/8 Ready",
+  "ready_for_development": true,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
