@@ -10,9 +10,6 @@ export interface IntroScreenProps {
 /** Dark panel fill; contrast vs intro text/muted is ≥ 4.5. */
 const PANEL_BG = surfaceColors.intro.background;
 
-/** Dark root backdrop behind the panel; a different palette colour from PANEL_BG so the panel stands out. */
-const BACKDROP = surfaceColors.objectOverlay.background;
-
 /** Intro has no accent token; reuse the shared gold accent used elsewhere. */
 const BEGIN_ACCENT = surfaceColors.storyPanel.accent;
 /** Hover lifts the button to the light intro text token; active drops to the muted token. */
@@ -32,6 +29,7 @@ const BEGIN_VARIABLES = {
   '--intro-begin-border': BEGIN_BORDER,
   '--intro-begin-label': BEGIN_LABEL,
   '--intro-begin-focus': BEGIN_BORDER,
+  '--intro-panel-bg': PANEL_BG,
 } as CSSProperties;
 
 function introTextOnSurface() {
@@ -57,85 +55,93 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
   const introMuted = surfaceColors.intro.textMuted;
   return (
     <section
-      className="intro-screen"
+      className="intro-root"
       style={{
-        height: '100vh',
-        overflow: 'hidden',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'flex-start',
         boxSizing: 'border-box',
-        background: BACKDROP,
+        background: `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), ${surfaceColors.intro.background}`,
         color: intro.color,
+        position: 'relative',
+        width: '100%',
       }}
     >
-      <style>{`
-.intro-screen{height:100dvh !important}
-`}</style>
       <Dialog open onOpenChange={(next) => { if (!next) onBegin(); }}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="fixed inset-0" />
           <DialogPrimitive.Content
-            className="sf-frame-parchment sf-dialog text-center fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg rounded-lg p-6 shadow-lg"
+            className="fixed inset-0 z-50 flex items-center justify-center border-0 bg-transparent p-0 shadow-none outline-none"
             style={{
-              background: PANEL_BG,
-              backgroundColor: PANEL_BG,
               color: intro.color,
               ...BEGIN_VARIABLES,
-              border: `4px solid ${BEGIN_ACCENT}`,
-              boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
-              padding: 24,
-              maxHeight: 'calc(100vh - 160px)',
-              overflow: 'hidden',
-              margin: 'auto 0',
-              maxWidth: '90vw',
+              maxWidth: 'none',
+              maxHeight: 'none',
+              width: '100%',
+              transform: 'none',
             }}
           >
-            {/* The title lives inside the dialog: Radix sets aria-hidden on everything outside it. */}
-            <header style={{ textAlign: 'center', marginBottom: 16 }}>
+            <header
+              className="intro-title"
+              style={{
+                position: 'absolute',
+                top: 'clamp(24px, 6vh, 64px)',
+                left: 0,
+                right: 0,
+                textAlign: 'center',
+              }}
+            >
               <h1
                 style={{
                   fontFamily: fonts.display,
-                  fontSize: 32,
+                  fontSize: 'clamp(32px, 5vw, 56px)',
                   margin: 0,
                   color: intro.color,
                 }}
               >
                 STORYFORGE
               </h1>
-              <h2
+              <p
                 style={{
                   fontFamily: fonts.display,
-                  fontSize: 16,
-                  margin: '8px 0 0',
+                  fontSize: 20,
+                  marginTop: 8,
+                  marginBottom: 0,
                   color: introMuted,
                 }}
               >
                 The Boy's Room
-              </h2>
+              </p>
             </header>
-            <DialogTitle asChild>
-              <span className="sr-only" style={{ color: intro.color, fontFamily: fonts.display }}>
-                Introduction
-              </span>
-            </DialogTitle>
-            <DialogPrimitive.Description asChild>
-              <div
-                className="intro-lines"
-                style={{
-                  fontFamily: fonts.body,
-                  lineHeight: 1.4,
-                  color: intro.color,
-                }}
-              >
-                <p>Every great adventure begins with a question.</p>
-                <p>I'm just a boy in my room. I don't know what happens next.</p>
-                <p>You decide.</p>
-                <p>What should I do?</p>
-              </div>
-            </DialogPrimitive.Description>
-            <button type="button" className="intro-begin" onClick={onBegin}>BEGIN</button>
+            <div
+              className="intro-panel sf-frame-parchment sf-dialog text-center w-full max-w-lg rounded-lg p-6"
+              style={{
+                background: PANEL_BG,
+                backgroundColor: PANEL_BG,
+                color: intro.color,
+                padding: 24,
+                maxWidth: '90vw',
+              }}
+            >
+              <DialogTitle asChild>
+                <span className="sr-only" style={{ color: intro.color, fontFamily: fonts.display }}>
+                  Introduction
+                </span>
+              </DialogTitle>
+              <DialogPrimitive.Description asChild>
+                <div
+                  className="intro-lines"
+                  style={{
+                    fontFamily: fonts.body,
+                    lineHeight: 1.4,
+                    color: intro.color,
+                  }}
+                >
+                  <p>Every great adventure begins with a question.</p>
+                  <p>I'm just a boy in my room. I don't know what happens next.</p>
+                  <p>You decide.</p>
+                  <p>What should I do?</p>
+                </div>
+              </DialogPrimitive.Description>
+              <button type="button" className="intro-begin" onClick={onBegin}>BEGIN</button>
+            </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </Dialog>
