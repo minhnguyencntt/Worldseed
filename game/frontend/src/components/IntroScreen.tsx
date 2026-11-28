@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Dialog, DialogTitle } from './ui/dialog';
 import { surfaceColors, themePairs, fonts } from '../theme';
@@ -14,10 +15,24 @@ const BACKDROP = surfaceColors.objectOverlay.background;
 
 /** Intro has no accent token; reuse the shared gold accent used elsewhere. */
 const BEGIN_ACCENT = surfaceColors.storyPanel.accent;
-const BEGIN_ACCENT_HOVER = '#FFE08A';
-const BEGIN_ACCENT_ACTIVE = '#E6B84D';
+/** Hover lifts the button to the light intro text token; active drops to the muted token. */
+const BEGIN_ACCENT_HOVER = surfaceColors.intro.text;
+const BEGIN_ACCENT_ACTIVE = surfaceColors.intro.textMuted;
 const BEGIN_BORDER = surfaceColors.intro.text;
 const BEGIN_LABEL = surfaceColors.intro.background;
+
+/**
+ * BEGIN colours reach the stylesheet as CSS custom properties set from the theme tokens,
+ * so the style element itself carries no colour literal.
+ */
+const BEGIN_VARIABLES = {
+  '--intro-begin-bg': BEGIN_ACCENT,
+  '--intro-begin-hover': BEGIN_ACCENT_HOVER,
+  '--intro-begin-active': BEGIN_ACCENT_ACTIVE,
+  '--intro-begin-border': BEGIN_BORDER,
+  '--intro-begin-label': BEGIN_LABEL,
+  '--intro-begin-focus': BEGIN_BORDER,
+} as CSSProperties;
 
 function introTextOnSurface() {
   const pair = themePairs.find((entry) => entry.id === 'intro.text');
@@ -53,6 +68,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
         boxSizing: 'border-box',
         background: BACKDROP,
         color: intro.color,
+        ...BEGIN_VARIABLES,
       }}
     >
       <style>{`
@@ -65,14 +81,14 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
   min-height:44px;
   font-family:${fonts.display};
   cursor:pointer;
-  background:${BEGIN_ACCENT};
-  border:2px solid ${BEGIN_BORDER};
-  color:${BEGIN_LABEL};
+  background:var(--intro-begin-bg);
+  border:2px solid var(--intro-begin-border);
+  color:var(--intro-begin-label);
   text-transform:uppercase;
 }
-.intro-begin:hover{background:${BEGIN_ACCENT_HOVER}}
-.intro-begin:active{transform:translateY(2px);background:${BEGIN_ACCENT_ACTIVE}}
-.intro-begin:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.intro-begin:hover{background:var(--intro-begin-hover)}
+.intro-begin:active{transform:translateY(2px);background:var(--intro-begin-active)}
+.intro-begin:focus-visible{outline:3px solid var(--intro-begin-focus);outline-offset:3px}
 `}</style>
       <Dialog open onOpenChange={(next) => { if (!next) onBegin(); }}>
         <DialogPrimitive.Portal>
