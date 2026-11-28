@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { SceneDef } from '@game/state/types';
 import type { AssetEntry, AssetManifest } from '@game/assets/manifest';
-import { planPreload, resolveTextureKey } from '@game/engine/planPreload';
+import { planPreload } from '@game/engine/planPreload';
 
 export const FALLBACK_KEY = 'fallback:missing';
 
@@ -40,10 +40,23 @@ export function createPreloader(scene: Phaser.Scene, content: SceneDef, manifest
     }
   }
 
+  // Effect textures (light overlays + dust) are not always scene refs; load every effects/ entry by manifest id.
+  const EFFECT_PREFIX = 'worlds/the-boys-room/effects/';
+  const queuedSet = new Set(queued);
+  for (const entry of manifest.assets.filter((a: AssetEntry) => a.path.startsWith(EFFECT_PREFIX))) {
+    if (queuedSet.has(entry.id)) continue;
+    scene.load.image(entry.id, `assets/${entry.path}`);
+    queued.push(entry.id);
+    queuedSet.add(entry.id);
+  }
+
   return {
     // Maps an asset id to a loaded texture key, or the fallback for unknown or failed ids.
+    // Missing effect (and other) ids resolve to FALLBACK_KEY — never throw.
     resolveKey(id: string): string {
-      return failed.has(id) ? FALLBACK_KEY : resolveTextureKey(id, manifest, FALLBACK_KEY);
+      if (failed.has(id)) return FALLBACK_KEY;
+      const entry = manifest.assets.find((a: AssetEntry) => a.id === id);
+      return entry ? entry.id : FALLBACK_KEY;
     },
     dispose(): void {
       scene.load.off('loaderror', onLoadError);
