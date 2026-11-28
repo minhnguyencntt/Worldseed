@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { CharacterSpec } from '@game/content/schema';
 import type { AnimationDef, AssetManifest } from '@game/assets/manifest';
+import type { SceneObject } from '@game/entities/SceneObject';
 import { resolveCharacterAnimation } from '@game/engine/characterAnimation';
 import type { CharacterAnimationName } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
@@ -8,6 +9,7 @@ import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 import { BOY_CLIP_NAMES, BOY_SHEET_TEXTURE, bindBoySheetAnimations, type BoyClipName } from './boyAnimations';
 import { isInteractHeld, setInteractHold } from './boySprites';
+import { startBoyWalk, type BoyWalkScene } from './boyWalk';
 
 export type BoyAnimation = BoyClipName;
 
@@ -16,6 +18,7 @@ const BOY_ANIMATIONS: readonly BoyAnimation[] = BOY_CLIP_NAMES;
 export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
   play(target: string, name: BoyAnimation, onComplete?: () => void): void;
+  walkTo(target: SceneObject, onArrive: () => void): void;
   interactThenIdle(): void;
   dispose(): void;
 }
@@ -115,6 +118,12 @@ export function createCharacters(
     }
   };
 
+  // Object walk entry for the character layer: delegates to startBoyWalk, which owns boy.x and runs arrival. Does not write boy.x itself.
+  const walkTo = (target: SceneObject, onArrive: () => void): void => {
+    // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
+    startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive);
+  };
+
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.
   const interactAnimationKey = (): string => {
     const entry = map.get('boy');
@@ -131,6 +140,7 @@ export function createCharacters(
   const characters: Characters = {
     sprites,
     play: playCharacterAnimation,
+    walkTo,
     // Interact starts immediately. Idle is requested only from that clip's complete event.
     interactThenIdle(): void {
       setInteractHold(true);
