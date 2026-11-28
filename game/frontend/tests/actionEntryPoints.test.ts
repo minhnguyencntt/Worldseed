@@ -82,7 +82,10 @@ async function runFromOverlay(objectId: string, actionId: string): Promise<void>
   act(() => {
     phaserToReact.emit('objectClick', { id: objectId, bounds: OBJECT_BOUNDS });
   });
-  await user.click(screen.getByRole('button', { name: `${action.label} ${spec.name}` }));
+  // The overlay renders the available actions in spec order. The door has two actions labelled Leave, so when both
+  // are available the first rendered one (the spec's first matching action) is the one clicked.
+  const buttons = screen.getAllByRole('button', { name: `${action.label} ${spec.name}` });
+  await user.click(buttons[0]);
 }
 
 // Walks a real BootScene to the object (its first action) by stepping the real update loop; no characters are attached.
