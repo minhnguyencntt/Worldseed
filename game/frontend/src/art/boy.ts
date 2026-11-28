@@ -4,12 +4,13 @@
 import type { ArtSource } from './types';
 import { BOY_CLIPS } from '../../scripts/boyClips';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
-import { walkLeftFrame } from './boyWalk';
+import { walkLeftFrame, walkRightFrame } from './boyWalk';
 import { boyIdleFrames } from './boyIdle';
 import { boyInteractFrame, boyInteractFrames } from './boyInteract';
 
 export {
   walkLeftFrame,
+  walkRightFrame,
   walkOffsets,
   BOY_WALK_FRAMES,
   WALK_STRIDE,
@@ -66,8 +67,8 @@ export const IDLE_TORSO_HEAD_ROWS: readonly number[] = Array.from({ length: 19 }
 export const BOY_INTERACT_FRAME_COUNT = 3;
 export const BOY_INTERACT_ARM_REACH = [0, 1, 2] as const;
 
-// Idle returns the two body+cap breath frames. Walk-left is authored; walk-right is its mirror.
-// Interact indexes boyInteractFrames (body, cap, growing reach). No old figure is drawn here.
+// Idle returns the two body+cap breath frames. Walk-right is from side body+cap; walk-left
+// is still the placeholder until UNIT-560 mirrors walk-right. Interact from boyInteractFrames.
 export function boyFrame(pose: 'idle'): Grid[];
 export function boyFrame(pose: 'walk-left' | 'walk-right' | 'interact', step: number): Grid;
 export function boyFrame(
@@ -77,7 +78,7 @@ export function boyFrame(
   if (pose === 'idle') return boyIdleFrames();
   const phase = ((step ?? 0) % 4) as 0 | 1 | 2 | 3;
   if (pose === 'walk-left') return walkLeftFrame(phase);
-  if (pose === 'walk-right') return mirrorGrid(walkLeftFrame(phase));
+  if (pose === 'walk-right') return walkRightFrame(phase);
   if (pose === 'interact') {
     const frames = boyInteractFrames();
     const index = step ?? 0;
@@ -87,7 +88,7 @@ export function boyFrame(
     return frames[index];
   }
   // pose === 'walk' is not used by the sheet; walk clips use walk-left / walk-right.
-  return mirrorGrid(walkLeftFrame(phase));
+  return walkRightFrame(phase);
 }
 
 // Sheet index ranges: idle, walk-right, walk-left, then interact. The four ranges cover indices 0 through 12 once each.
