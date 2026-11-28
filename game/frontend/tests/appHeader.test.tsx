@@ -60,7 +60,8 @@ describe('App header round states', () => {
     fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
 
     expect(await screen.findByText(roundFixture.id)).toBeInTheDocument();
-    expect(screen.getByText(roundFixture.status)).toBeInTheDocument();
+    // roundFixture.status is 'OPEN'; the header shows its display label 'Open'.
+    expect(screen.getByText('Open')).toBeInTheDocument();
   });
 
   it('Given the round request fails, when the player begins, then the header shows an alert with the error message', async () => {

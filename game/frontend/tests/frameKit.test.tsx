@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as uiFrames from '../src/art/uiFrames';
 import { FRAME_KIT } from '../src/art/uiFrames';
@@ -82,11 +82,24 @@ describe('frame kit', () => {
     // and the Dialogue region is a sf-frame-parchment.
     useUiStore.setState({ drawerOpen: false, soundEnabled: true });
 
-    const layout = render(
-      <GameLayout header={<div>Header</div>} scene={<div>Scene</div>} story={<div>Story</div>} />,
-    );
-    expect(layout.getByTestId('story-dialog')).toHaveClass('sf-frame-panel');
-    layout.unmount();
+    // A phone-sized viewport puts GameLayout in its stacked branch, which renders the story-dialog wrapper.
+    const prevW = window.innerWidth;
+    const prevH = window.innerHeight;
+    window.innerWidth = 390;
+    window.innerHeight = 844;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    try {
+      const layout = render(
+        <GameLayout header={<div>Header</div>} scene={<div>Scene</div>} story={<div>Story</div>} />,
+      );
+      expect(layout.getByTestId('story-dialog')).toHaveClass('sf-frame-panel');
+      layout.unmount();
+    } finally {
+      window.innerWidth = prevW;
+      window.innerHeight = prevH;
+    }
 
     const header = render(<HeaderOverlay worldTitle="W" />);
     const bar = header.container.querySelector('header');

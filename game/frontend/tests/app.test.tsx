@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { phaserToReact } from '../src/phaser/events';
 import { useUiStore } from '../src/store/uiStore';
+import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
+import type { Autosaver } from '../src/runtime/sessionAutosave';
 
 // The real App is rendered with its real components. localStorage is jsdom's
 // and is cleared between tests by tests/setup.ts.
@@ -106,11 +108,19 @@ describe('App playing view', () => {
 });
 
 describe('App remount and saved state', () => {
+  let autosaver: Autosaver | null = null;
+
   beforeEach(() => {
     useUiStore.setState(useUiStore.getInitialState(), true);
     useUiStore.getState().setCanvasLayout({ left: 0, top: 0, zoom: 1, dpr: 1 });
   });
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    if (autosaver) {
+      disposeTestAutosaver(autosaver);
+      autosaver = null;
+    }
+  });
 
   function begin() {
     render(<App />);
@@ -118,11 +128,14 @@ describe('App remount and saved state', () => {
   }
 
   it('Given a played game is unmounted, when the App remounts and Begin is clicked, then history and the Inventory list are restored', () => {
+    // The real autosaver is registered as main.tsx does; its 5 s debounce is flushed before unmount.
+    autosaver = registerTestAutosaver();
     const first = render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
     act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
     fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
 
+    autosaver.flush();
     first.unmount();
     begin();
 

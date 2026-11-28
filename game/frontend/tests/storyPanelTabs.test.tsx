@@ -29,28 +29,28 @@ describe('StoryPanel shows only narration and choices', () => {
     cleanup();
   });
 
-  it('renders no inventory slot', () => {
+  it('renders the inventory region', () => {
     // Given the store holds an inventory item,
     // when StoryPanel renders,
-    // then no inventory region, no inventory slot and no item name are in the panel.
+    // then the Inventory region exists once and contains the item's list entries.
     render(<StoryPanel />);
 
-    expect(screen.queryAllByRole('region', { name: 'Inventory' })).toHaveLength(0);
-    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
-    expect(document.querySelectorAll('[data-empty]')).toHaveLength(0);
-    expect(screen.queryByText(/old[- ]key/i)).toBeNull();
+    const inventory = screen.getByRole('region', { name: 'Inventory' });
+    expect(inventory).toBeInTheDocument();
+    expect(within(inventory).getAllByRole('listitem').length).toBeGreaterThan(0);
+    expect(within(inventory).getByText(/old[- ]key/i)).toBeInTheDocument();
   });
 
-  it('renders no event log entry', () => {
+  it('renders the event log region with history entries', () => {
     // Given the store holds two history entries,
     // when StoryPanel renders,
-    // then neither entry text, nor the event log region or history list, is in the panel.
+    // then the event log region and its history list are in the panel, and each entry text is shown.
     render(<StoryPanel />);
 
-    expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
-    expect(screen.queryByRole('list', { name: 'Story history' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Event log' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Story history' })).toBeInTheDocument();
     for (const line of HISTORY_LINES) {
-      expect(screen.queryByText(line)).toBeNull();
+      expect(screen.getByText(line)).toBeInTheDocument();
     }
   });
 
