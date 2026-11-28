@@ -3,7 +3,7 @@ import { BOY_SHEET_SOURCE } from '../art/boy';
 import type { ArtSource } from '../art/sources';
 import type { Grid } from '../art/types';
 import { encodePng } from './pngEncode';
-import { gridToRgba } from './gridToRgba';
+import { gridToRgba, TRANSPARENT_INDEX } from './gridToRgba';
 import { PALETTE } from './palette';
 import { buildSpriteSheet } from './spriteSheet';
 
@@ -12,7 +12,9 @@ const BOY_SHEET_PNG = 'worlds/the-boys-room/characters/boy-sheet.png';
 // buildSpriteSheet requires equal frame sizes. Boy sheet frames are already one 32×48 cell;
 // shorter grids are padded up to the largest cell.
 function padGrid(grid: Grid, width: number, height: number): Grid {
-  return Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => grid[y]?.[x] ?? 0));
+  return Array.from({ length: height }, (_, y) =>
+    Array.from({ length: width }, (_, x) => grid[y]?.[x] ?? TRANSPARENT_INDEX),
+  );
 }
 
 function normalizeFrames(frames: readonly Grid[]): readonly Grid[] {

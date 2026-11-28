@@ -4,7 +4,16 @@
 import type { ArtSource } from './types';
 import { BOY_CLIPS } from '../../scripts/boyClips';
 import { createGrid, fillRect, outlineRect, rampIndex, shadeRect, type Grid } from './draw';
-import { walkLeftFrame, walkRightFrame } from './boyWalk';
+import {
+  walkLeftFrame,
+  walkRightFrame,
+  BOY_WALK_FRAMES,
+  walkOffsets,
+  WALK_STRIDE,
+  WALK_BOB,
+  BOY_LEG_ROWS,
+  BOY_ARM_ROWS,
+} from './boyWalk';
 import { boyIdleFrames } from './boyIdle';
 import { boyInteractFrame, boyInteractFrames } from './boyInteract';
 
@@ -17,7 +26,7 @@ export {
   WALK_BOB,
   BOY_LEG_ROWS,
   BOY_ARM_ROWS,
-} from './boyWalk';
+};
 
 const PORTRAIT_SIZE = 32;
 
@@ -99,7 +108,8 @@ export const BOY_SHEET_LAYOUT: Record<'walk-left' | 'walk-right' | 'idle' | 'int
   interact: [10, 11, 12],
 };
 
-// Cells 0-12 in BOY_SHEET_LAYOUT order: idle and interact from boyIdle/boyInteract, walk unchanged.
+// Cells 0-12 in BOY_SHEET_LAYOUT order: idle, walk-right, walk-left, interact.
+// No black base fill — frames already use TRANSPARENT_INDEX outside the boy.
 // Lazy so importers of this module finish first.
 let cachedSheetFrames: Grid[] | undefined;
 
@@ -107,8 +117,8 @@ function combinedBoySheetFrames(): Grid[] {
   if (cachedSheetFrames === undefined) {
     cachedSheetFrames = [
       ...boyIdleFrames(),
-      ...([0, 1, 2, 3] as const).map((step) => boyFrame('walk-right', step)),
-      ...([0, 1, 2, 3] as const).map((step) => boyFrame('walk-left', step)),
+      ...BOY_WALK_FRAMES['walk-right'],
+      ...BOY_WALK_FRAMES['walk-left'],
       ...boyInteractFrames(),
     ];
   }
