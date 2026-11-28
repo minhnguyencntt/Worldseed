@@ -14,7 +14,8 @@ export function chooseOption(index: number): void {
   const before = useGameStore.getState().state;
   const node = before === null ? undefined : getActiveNode(before, scene);
   const choice = node?.choices[index];
-  playChoiceSelect(play, useUiStore.getState().soundEnabled);
+  // An unknown index is not a pick: it plays no sound.
+  if (choice) playChoiceSelect(play, useUiStore.getState().soundEnabled);
   useGameStore.getState().setState((prev) => runStep({ scene }, prev, { type: 'choose', index }).state);
   const after = useGameStore.getState().state;
   if (node && choice && after !== null) {
