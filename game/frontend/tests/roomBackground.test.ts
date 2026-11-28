@@ -33,6 +33,20 @@ describe('room background grid sizes', () => {
   );
 });
 
+describe('background keeps size and distinct rows', () => {
+  it('keeps the room grid at its ROOM_ART_SIZES size', () => {
+    for (const source of BACKGROUND_SOURCES) {
+      const key = source.id.replace(/^room\//, '') as keyof typeof ROOM_ART_SIZES;
+      const size = ROOM_ART_SIZES[key];
+      const grid = source.frames[0];
+      expect(grid.length, `${source.id} height`).toBe(size.height);
+      for (const row of grid) {
+        expect(row.length, `${source.id} width`).toBe(size.width);
+      }
+    }
+  });
+});
+
 describe('room background palette use', () => {
   it.each(BACKGROUND_SOURCES.map((s) => s.id))(
     'uses only PALETTE colours and at least three distinct indices in %s',
