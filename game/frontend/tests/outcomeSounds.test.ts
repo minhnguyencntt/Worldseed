@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GameEvent } from '@game/state/types';
+import type { GameState } from '@game/state/types';
 import { playOutcomeSounds } from '../src/runtime/outcomeSounds';
 
 // The world manifest audio list is the source of truth for outcome sound ids.
@@ -9,18 +9,17 @@ vi.mock('../src/runtime/content', () => ({
     assets: [
       { id: 'audio:sfx-pickup', type: 'audio' },
       { id: 'audio:sfx-nothing-found', type: 'audio' },
+      { id: 'audio:sfx-door-open', type: 'audio' },
+      { id: 'audio:sfx-door-close', type: 'audio' },
       { id: 'audio:sfx-secret-reveal', type: 'audio' },
     ],
   },
 }));
 
-const addItemEvent = { type: 'add_item', item: 'key' } as unknown as GameEvent;
-const emptySearchEvents: GameEvent[] = [];
-const secretDoorRevealEvent = {
-  type: 'set_flag',
-  flag: 'secret_door_open',
-  value: true,
-} as unknown as GameEvent;
+// playOutcomeSounds only reads inventory; a partial state with the real GameState shape for that field.
+function stateWithInventory(inventory: string[]): GameState {
+  return { inventory } as unknown as GameState;
+}
 
 describe('outcome sounds', () => {
   let play: ReturnType<typeof vi.fn>;
@@ -29,39 +28,65 @@ describe('outcome sounds', () => {
     play = vi.fn();
   });
 
-  it('plays the pickup manifest id once when an add_item event occurs', () => {
-    // Given an add_item event and sound enabled
-    // When outcome sounds are played
-    playOutcomeSounds([addItemEvent], play, true);
-    // Then the pickup sound is played exactly once
+  it('plays pickup once when inventory gains an item', () => {
+    // Given inventory gains one id during a search action that ran
+    const before = stateWithInventory([]);
+    const after = stateWithInventory(['old-key']);
+    // When outcome sounds are played with sound enabled
+    playOutcomeSounds(before, after, 'search', true, play, true);
+    // Then only the pickup sound is played, exactly once
     expect(play).toHaveBeenCalledTimes(1);
     expect(play).toHaveBeenCalledWith('pickup');
+    expect(play).not.toHaveBeenCalledWith('nothing-found');
   });
 
-  it('plays the nothing-found manifest id once when a search result is empty', () => {
-    // Given an empty search result and sound enabled
-    // When outcome sounds are played
-    playOutcomeSounds(emptySearchEvents, play, true);
+  it('plays nothing-found only for an empty ran search', () => {
+    // Given identical before and after states (the search added nothing)
+    const same = stateWithInventory(['old-key']);
+    // When a search ran with sound enabled
+    playOutcomeSounds(same, same, 'search', true, play, true);
     // Then the nothing-found sound is played exactly once
     expect(play).toHaveBeenCalledTimes(1);
     expect(play).toHaveBeenCalledWith('nothing-found');
   });
 
-  it('plays the secret-reveal manifest id once when the secret door is revealed', () => {
-    // Given a secret door reveal event and sound enabled
-    // When outcome sounds are played
-    playOutcomeSounds([secretDoorRevealEvent], play, true);
-    // Then the secret reveal sound is played exactly once
-    expect(play).toHaveBeenCalledTimes(1);
-    expect(play).toHaveBeenCalledWith('secret-reveal');
+  it('plays nothing for a search that did not run', () => {
+    // Given identical before and after states and a search that did not run
+    const same = stateWithInventory([]);
+    // When outcome sounds are played for the search with ran false
+    playOutcomeSounds(same, same, 'search', false, play, true);
+    // Then play is never called
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it.each(['inspect', 'push', 'leave'])(
+    'never plays nothing-found for the %s action, even when it changes nothing',
+    (actionId) => {
+      // Given identical before and after states for a non-search action that ran
+      const same = stateWithInventory([]);
+      // When outcome sounds are played for that action with sound enabled
+      playOutcomeSounds(same, same, actionId, true, play, true);
+      // Then play is never called
+      expect(play).not.toHaveBeenCalled();
+    },
+  );
+
+  it('never plays nothing-found for a blocked action', () => {
+    // Given identical before and after states for a leave action that did not run (blocked)
+    const same = stateWithInventory([]);
+    // When outcome sounds are played for the blocked action
+    playOutcomeSounds(same, same, 'leave', false, play, true);
+    // Then play is never called
+    expect(play).not.toHaveBeenCalled();
   });
 
   it('plays no outcome sound when soundEnabled is false', () => {
-    // Given pickup, nothing-found and secret reveal outcomes while muted
+    // Given pickup and empty-search outcomes while muted
+    const empty = stateWithInventory([]);
+    const withKey = stateWithInventory(['old-key']);
     // When outcome sounds are played with soundEnabled false
-    playOutcomeSounds([addItemEvent], play, false);
-    playOutcomeSounds(emptySearchEvents, play, false);
-    playOutcomeSounds([secretDoorRevealEvent], play, false);
+    playOutcomeSounds(empty, withKey, 'search', true, play, false);
+    playOutcomeSounds(empty, empty, 'search', true, play, false);
     // Then play is never called
     expect(play).not.toHaveBeenCalled();
   });
