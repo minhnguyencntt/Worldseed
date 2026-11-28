@@ -5,25 +5,56 @@ import { rampIndex } from '../src/art/draw';
 import { FURNITURE_SOURCES } from '../src/art/roomFurniture';
 import { ROOM_ART_SIZES } from '../src/art/roomSizes';
 
+// Opaque dark outline index used by the bed, bookshelf and desk sprites (REQ-284).
+const FURNITURE_OUTLINE = rampIndex('hoodie', 0);
+
 function sourceGrid(id: string) {
   const source = FURNITURE_SOURCES.find((s) => s.id === id);
   if (!source) throw new Error(`missing furniture source ${id}`);
   return source.frames[0];
 }
 
-// Opaque means any non-background index; the outline colour is indigo step 0, which
-// shares index 0 with TRANSPARENT_INDEX, so the scan starts just inside the outline.
+// The 1 px outline ring is opaque now, so the scans skip the ring and start inside it.
 function firstOpaque(row: number[]): number {
-  const idx = row.find((v) => v !== TRANSPARENT_INDEX);
+  const idx = row.slice(1, -1).find((v) => v !== TRANSPARENT_INDEX);
   if (idx === undefined) throw new Error('row has no opaque pixel');
   return idx;
 }
 
 function lastOpaque(row: number[]): number {
-  for (let x = row.length - 1; x >= 0; x--) {
-    if (row[x] !== TRANSPARENT_INDEX) return row[x];
+  const inner = row.slice(1, -1);
+  for (let x = inner.length - 1; x >= 0; x--) {
+    if (inner[x] !== TRANSPARENT_INDEX) return inner[x];
   }
   throw new Error('row has no opaque pixel');
+}
+
+// Asserts the 1 px outline ring of a large furniture sprite (REQ-284): every ring cell
+// except the 4 corners is the opaque dark outline index and renders with alpha 255,
+// and the 4 corners stay TRANSPARENT_INDEX and render with alpha 0.
+function expectOpaqueOutlineRing(id: string, grid: number[][]) {
+  const h = grid.length;
+  const w = grid[0].length;
+  const img = gridToRgba(grid);
+  const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
+
+  const ring: [number, number][] = [];
+  for (let x = 1; x < w - 1; x++) {
+    ring.push([x, 0], [x, h - 1]);
+  }
+  for (let y = 1; y < h - 1; y++) {
+    ring.push([0, y], [w - 1, y]);
+  }
+  for (const [x, y] of ring) {
+    expect(grid[y][x], `${id} outline index at (${x},${y})`).toBe(FURNITURE_OUTLINE);
+    expect(grid[y][x], `${id} outline is opaque at (${x},${y})`).not.toBe(TRANSPARENT_INDEX);
+    expect(alphaAt(x, y), `${id} outline alpha at (${x},${y})`).toBe(255);
+  }
+
+  for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
+    expect(grid[y][x], `${id} corner index at (${x},${y})`).toBe(TRANSPARENT_INDEX);
+    expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
+  }
 }
 
 describe('furniture grid sizes', () => {
@@ -71,9 +102,7 @@ describe('furniture sources are lit from the top left', () => {
 });
 
 describe('bookshelf sprite criteria (REQ-282)', () => {
-  const OUTLINE_INDEX = rampIndex('indigo', 0);
-
-  it('bookshelf is outlined, 3+ shades, lit top-left, transparent corners, keeps size', () => {
+  it('bookshelf has an opaque dark outline ring, 3+ shades, lit top-left, transparent corners, keeps size', () => {
     const id = 'room/bookshelf';
     const size = ROOM_ART_SIZES.bookshelf;
     const grid = sourceGrid(id);
@@ -84,23 +113,10 @@ describe('bookshelf sprite criteria (REQ-282)', () => {
     expect(w, `${id} width`).toBe(size.width);
     expect(h, `${id} height`).toBe(size.height);
 
-    // Transparent corners, checked on the rendered RGBA output.
-    const img = gridToRgba(grid);
-    const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
-    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
-      expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
-    }
+    // Opaque outline ring, transparent corners (REQ-284).
+    expectOpaqueOutlineRing(id, grid);
 
-    // 1 px outline: every outer ring cell (corners excluded) is the outline index,
-    // and the ring just inside is opaque.
-    for (let x = 1; x < w - 1; x++) {
-      expect(grid[0][x], `${id} top outline at (${x},0)`).toBe(OUTLINE_INDEX);
-      expect(grid[h - 1][x], `${id} bottom outline at (${x},${h - 1})`).toBe(OUTLINE_INDEX);
-    }
-    for (let y = 1; y < h - 1; y++) {
-      expect(grid[y][0], `${id} left outline at (0,${y})`).toBe(OUTLINE_INDEX);
-      expect(grid[y][w - 1], `${id} right outline at (${w - 1},${y})`).toBe(OUTLINE_INDEX);
-    }
+    // The ring just inside is opaque.
     for (let x = 1; x < w - 1; x++) {
       expect(grid[1][x], `${id} inner top edge at (${x},1)`).not.toBe(TRANSPARENT_INDEX);
       expect(grid[h - 2][x], `${id} inner bottom edge at (${x},${h - 2})`).not.toBe(TRANSPARENT_INDEX);
@@ -132,9 +148,7 @@ describe('bookshelf sprite criteria (REQ-282)', () => {
 });
 
 describe('desk sprite criteria (REQ-283)', () => {
-  const OUTLINE_INDEX = rampIndex('indigo', 0);
-
-  it('desk is outlined, 3+ shades, lit top-left, transparent corners, keeps size', () => {
+  it('desk has an opaque dark outline ring, 3+ shades, lit top-left, transparent corners, keeps size', () => {
     const id = 'room/desk';
     const size = ROOM_ART_SIZES.desk;
     const grid = sourceGrid(id);
@@ -145,23 +159,9 @@ describe('desk sprite criteria (REQ-283)', () => {
     expect(w, `${id} width`).toBe(size.width);
     expect(h, `${id} height`).toBe(size.height);
 
-    // Transparent corners, checked on the rendered RGBA output.
-    const img = gridToRgba(grid);
-    const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
-    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
-      expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
-    }
+    // Opaque outline ring, transparent corners (REQ-284).
+    expectOpaqueOutlineRing(id, grid);
 
-    // 1 px outline: every outer ring cell (corners excluded) is the outline index,
-    // and the ring just inside is opaque.
-    for (let x = 1; x < w - 1; x++) {
-      expect(grid[0][x], `${id} top outline at (${x},0)`).toBe(OUTLINE_INDEX);
-      expect(grid[h - 1][x], `${id} bottom outline at (${x},${h - 1})`).toBe(OUTLINE_INDEX);
-    }
-    for (let y = 1; y < h - 1; y++) {
-      expect(grid[y][0], `${id} left outline at (0,${y})`).toBe(OUTLINE_INDEX);
-      expect(grid[y][w - 1], `${id} right outline at (${w - 1},${y})`).toBe(OUTLINE_INDEX);
-    }
     // The legs leave a transparent gap under the top, so the inner ring is not checked
     // as opaque; the outline ring above is the 1 px border.
 
@@ -196,9 +196,7 @@ describe('desk sprite criteria (REQ-283)', () => {
 });
 
 describe('bed sprite criteria (REQ-281)', () => {
-  const OUTLINE_INDEX = rampIndex('indigo', 0);
-
-  it('bed is outlined, 3+ shades, lit top-left, transparent corners, keeps size', () => {
+  it('bed has an opaque dark outline ring, 3+ shades, lit top-left, transparent corners, keeps size', () => {
     const id = 'room/bed';
     const size = ROOM_ART_SIZES.bed;
     const grid = sourceGrid(id);
@@ -209,22 +207,10 @@ describe('bed sprite criteria (REQ-281)', () => {
     expect(w, `${id} width`).toBe(size.width);
     expect(h, `${id} height`).toBe(size.height);
 
-    // Transparent corners, checked on the rendered RGBA output.
-    const img = gridToRgba(grid);
-    const alphaAt = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
-    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]]) {
-      expect(alphaAt(x, y), `${id} corner alpha at (${x},${y})`).toBe(0);
-    }
+    // Opaque outline ring, transparent corners (REQ-284).
+    expectOpaqueOutlineRing(id, grid);
 
-    // 1 px outline: every outer ring cell is the outline index, and the ring just inside is opaque.
-    for (let x = 0; x < w; x++) {
-      expect(grid[0][x], `${id} top outline at (${x},0)`).toBe(OUTLINE_INDEX);
-      expect(grid[h - 1][x], `${id} bottom outline at (${x},${h - 1})`).toBe(OUTLINE_INDEX);
-    }
-    for (let y = 0; y < h; y++) {
-      expect(grid[y][0], `${id} left outline at (0,${y})`).toBe(OUTLINE_INDEX);
-      expect(grid[y][w - 1], `${id} right outline at (${w - 1},${y})`).toBe(OUTLINE_INDEX);
-    }
+    // The ring just inside is opaque.
     for (let x = 1; x < w - 1; x++) {
       expect(grid[1][x], `${id} inner top edge at (${x},1)`).not.toBe(TRANSPARENT_INDEX);
       expect(grid[h - 2][x], `${id} inner bottom edge at (${x},${h - 2})`).not.toBe(TRANSPARENT_INDEX);
