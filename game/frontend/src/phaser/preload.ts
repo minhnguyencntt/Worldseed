@@ -50,6 +50,14 @@ export function createPreloader(scene: Phaser.Scene, content: SceneDef, manifest
     queuedSet.add(entry.id);
   }
 
+  // Audio (sfx + tune) is never a scene ref, so planPreload does not list it; load every audio entry by manifest id.
+  // Audio ids stay out of `queued`: dispose() only removes textures.
+  if (typeof scene.load.audio === 'function') {
+    for (const entry of manifest.assets.filter((a: AssetEntry) => a.type === 'audio')) {
+      scene.load.audio(entry.id, `assets/${entry.path}`);
+    }
+  }
+
   return {
     // Maps an asset id to a loaded texture key, or the fallback for unknown or failed ids.
     // Missing effect (and other) ids resolve to FALLBACK_KEY — never throw.
