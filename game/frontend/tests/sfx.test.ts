@@ -128,4 +128,33 @@ describe('muted_plays_nothing', () => {
     // Then no audio source is started for any of them
     expect(audioStarts).toHaveLength(0);
   });
+
+  it('does not play while soundEnabled is false: Given soundEnabled is false, when play and every object action run, then no audio source starts; when soundEnabled is true, then one starts', async () => {
+    const { play } = await import('../src/runtime/sfx');
+    const { performObjectAction } = await import('../src/runtime/objectActions');
+    const { useUiStore } = await import('../src/store/uiStore');
+    const { useGameStore } = await import('../src/store/gameStore');
+    const { createInitialState: createState } = await import('@game/state/gameState');
+    const { scene: liveScene, world: liveWorld } = await import('../src/runtime/content');
+
+    // Given a started game state and sound muted in useUiStore
+    useGameStore.setState({ state: createState(liveWorld, liveScene) });
+    useUiStore.setState({ soundEnabled: false });
+
+    // When play is called and every object action runs while muted
+    play('inspect');
+    for (const object of liveScene.objects) {
+      for (const action of object.actions) performObjectAction(object.id, action.id);
+    }
+
+    // Then no audio source is started
+    expect(audioStarts).toHaveLength(0);
+
+    // When sound is turned back on and one sound is played
+    useUiStore.setState({ soundEnabled: true });
+    play('inspect');
+
+    // Then exactly one audio source is started
+    expect(audioStarts).toHaveLength(1);
+  });
 });

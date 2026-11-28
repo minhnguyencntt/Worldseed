@@ -301,4 +301,27 @@ describe('BootScene tune', () => {
     expect(soundManager.getAll(TUNE_KEY).filter((sound) => sound.isPlaying)).toHaveLength(1);
     expect(soundManager.add.mock.calls.filter(([key]) => key === TUNE_KEY)).toHaveLength(1);
   });
+
+  it('mute pauses and unmute resumes one tune-bedroom: Given a started session with its tune playing, when soundEnabled is toggled off then on through the store, then pause is called before resume and getAll holds one playing tune-bedroom', () => {
+    const soundManager = makeSoundManager();
+    const boot = bootScene(soundManager);
+    boot.create();
+    useSessionStore.setState({ started: true });
+    const tune = soundManager.tunes.get(TUNE_KEY);
+    expect(tune?.isPlaying).toBe(true);
+
+    // Mute through the store: the tune is paused and not resumed.
+    useUiStore.getState().toggleSound();
+    expect(tune?.pause).toHaveBeenCalledTimes(1);
+    expect(tune?.resume).toHaveBeenCalledTimes(0);
+
+    // Unmute through the store: the tune is resumed after the pause.
+    useUiStore.getState().toggleSound();
+    expect(tune?.resume).toHaveBeenCalledTimes(1);
+    expect(tune?.pause.mock.invocationCallOrder[0]).toBeLessThan(tune?.resume.mock.invocationCallOrder[0] ?? 0);
+
+    // Exactly one tune-bedroom sound is playing and no second one was added.
+    expect(soundManager.getAll(TUNE_KEY).filter((sound) => sound.isPlaying)).toHaveLength(1);
+    expect(soundManager.add.mock.calls.filter(([key]) => key === TUNE_KEY)).toHaveLength(1);
+  });
 });
