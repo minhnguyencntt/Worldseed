@@ -119,11 +119,8 @@ export function createCharacters(
     }
   };
 
-  // Walk entry for the character layer. An object delegates to startBoyWalk, which owns boy.x and runs arrival.
-  // A numeric target is not a walk of its own: startBoyWalk runs through objects only, so this does nothing and
-  // never touches boy.x or calls onArrive.
+  // Walk entry for the character layer. Object or numeric targets delegate to startBoyWalk, which owns boy.x and runs arrival.
   const walkTo = (target: SceneObject | number, onArrive: () => void): void => {
-    if (typeof target === 'number') return;
     // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
     startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive);
   };

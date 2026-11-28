@@ -23,7 +23,8 @@ export function arrivalActionRan(pending: PendingWalkTarget): boolean {
   return actionRanFor.has(pending);
 }
 
-interface WalkRecord { objectId: string; actionId: string; targetX: number; onArrive: () => void }
+// A numeric walk has no object: its record carries null ids, so arrival runs no object action.
+interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -89,7 +90,7 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
   const pending = pendingWalkTarget.get(scene);
   if (pending) actionRanFor.add(pending);
-  performObjectAction(record.objectId, record.actionId);
+  if (record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
 }
@@ -119,16 +120,18 @@ function walkClipFor(boyX: number, targetX: number, facing: WalkFacing): 'walk-l
 }
 
 // Facing and the walk clip are set before walkTo. Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
-export function startBoyWalk(scene: BoyWalkScene, target: SceneObject, onArrive: () => void): void {
-  const targetX = walkTargetX(target.spec);
+// A numeric target is a world x with no object: arrival calls onArrive only, and no object action runs.
+export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
+  const targetX = typeof target === 'number' ? target : walkTargetX(target.spec);
   const boy = scene.boy;
   const boyX = boy.x;
   const facing = boy.facing;
   charactersOf(scene)?.play('boy', walkClipFor(boyX, targetX, facing));
   boy.facing = resolveFacing(boyX, targetX, facing);
-  const actionId = target.spec.actions?.[0]?.id ?? 'inspect';
+  const objectId = typeof target === 'number' ? null : target.spec.id;
+  const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
   // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-  const record: WalkRecord = { objectId: target.spec.id, actionId, targetX, onArrive };
+  const record: WalkRecord = { objectId, actionId, targetX, onArrive };
   pendingWalks.set(scene, record);
   boy.walkTo(targetX, () => {
     // Only the pending record this walk wrote may run: a later start or a clear makes this arrival a no-op.
