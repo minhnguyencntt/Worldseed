@@ -48,7 +48,7 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
     session.setStory(activeStory(after, scene));
   }
   notifySession();
-  reactToPhaser.emit('playAnimation', { target: 'boy', name: 'interact' });
+  if (ran) reactToPhaser.emit('playAnimation', { target: 'boy', name: 'interact' });
   const go = events.find((e) => e.type === 'goto_scene');
   if (go && go.type === 'goto_scene') reactToPhaser.emit('transitionTo', { sceneId: go.scene });
   return events;
