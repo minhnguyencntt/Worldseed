@@ -1,0 +1,449 @@
+{
+  "intent_id": "01M8H8SXW0F7C743RGET699G1A",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8H8VBN529SW8M2SK5MRKR2W",
+      "kind": "intent",
+      "title": "SG-2: Intro title screen passes the full-suite check",
+      "body": "The final full-suite check reported 141 failing tests or type errors; the list shown is truncated after 40, so 101 are unseen. Many of the listed ones begin with 'when the player begins' (appRound, appHeader, appHeaderSuggest, gameScreen, appContributionFocus) and depend on the intro's BEGIN control. The hard constraints limit product changes to game/frontend/src/components/IntroScreen.tsx and its styles, so failures in the backend, theme, canvasRect, layout, bootScene, gitignore and phaser tests are outside what product code may change here and are not planned as Act work. Their test expectations may only be updated where this goal intentionally changed behaviour.\n\n## Acceptance criteria\n- Given the intro screen, when the player clicks BEGIN or presses Enter or Space on it, then onBegin is called exactly once\n- Given a 800x600 or 1440x900 window, when the intro renders, then the title, text and BEGIN fit without scrolling and stay centred\n- Given the App flow tests that press BEGIN, when they run, then they reach the game screen and pass\n- Existing tests that assert the old intro behaviour are updated to the new one\n\n\n## Scope\n- In scope: game/frontend/src/components/IntroScreen.tsx and its styles\n- Out of scope: game/src\n- Out of scope: Phaser scene\n- Out of scope: backend\n- Out of scope: theme, layout and gitignore changes\n- Preserve: Intro text words\n- Preserve: onBegin flow\n- Preserve: Press Start 2P and VT323 fonts and the existing palette\n\n\n## Technical constraints\n- Change only game/frontend/src/components/IntroScreen.tsx and its styles; nothing in game/src, the Phaser scene or the backend\n- Keep the intro text words unchanged\n- Keep the BEGIN flow (onBegin) unchanged\n- Keep the existing pixel fonts and palette\n- Intro text contrast at least 4.5:1 against what is behind it\n- BEGIN at least 160x44 px, centred under the text, with hover, pressed and keyboard focus states; Enter or Space starts like a click\n- Background is a calm dark backdrop, not the raw wall texture tiled\n- Everything fits without scrolling and stays centred at 800x600 and 1440x900\n- Verify uses unit tests of the component; appearance is checked in the running game\n- Failures in backend, theme, canvasRect, layout and gitignore tests are outside the allowed files; Act does not change those areas\n\n\n## Definition of done\n- Both requirements are delivered with their Act and Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Epic",
+      "summary": "Make every flow that starts at the intro screen pass, within the intro-screen-only constraints",
+      "description": "The final full-suite check reported 141 failing tests or type errors; the list shown is truncated after 40, so 101 are unseen. Many of the listed ones begin with 'when the player begins' (appRound, appHeader, appHeaderSuggest, gameScreen, appContributionFocus) and depend on the intro's BEGIN control. The hard constraints limit product changes to game/frontend/src/components/IntroScreen.tsx and its styles, so failures in the backend, theme, canvasRect, layout, bootScene, gitignore and phaser tests are outside what product code may change here and are not planned as Act work. Their test expectations may only be updated where this goal intentionally changed behaviour.",
+      "acceptance_criteria": [
+        "Given the intro screen, when the player clicks BEGIN or presses Enter or Space on it, then onBegin is called exactly once",
+        "Given a 800x600 or 1440x900 window, when the intro renders, then the title, text and BEGIN fit without scrolling and stay centred",
+        "Given the App flow tests that press BEGIN, when they run, then they reach the game screen and pass",
+        "Existing tests that assert the old intro behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [
+          "game/frontend/src/components/IntroScreen.tsx and its styles"
+        ],
+        "out_of_scope": [
+          "game/src",
+          "Phaser scene",
+          "backend",
+          "theme, layout and gitignore changes"
+        ],
+        "preserve": [
+          "Intro text words",
+          "onBegin flow",
+          "Press Start 2P and VT323 fonts and the existing palette"
+        ]
+      },
+      "technical_constraints": [
+        "Change only game/frontend/src/components/IntroScreen.tsx and its styles; nothing in game/src, the Phaser scene or the backend",
+        "Keep the intro text words unchanged",
+        "Keep the BEGIN flow (onBegin) unchanged",
+        "Keep the existing pixel fonts and palette",
+        "Intro text contrast at least 4.5:1 against what is behind it",
+        "BEGIN at least 160x44 px, centred under the text, with hover, pressed and keyboard focus states; Enter or Space starts like a click",
+        "Background is a calm dark backdrop, not the raw wall texture tiled",
+        "Everything fits without scrolling and stays centred at 800x600 and 1440x900",
+        "Verify uses unit tests of the component; appearance is checked in the running game",
+        "Failures in backend, theme, canvasRect, layout and gitignore tests are outside the allowed files; Act does not change those areas"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both requirements are delivered with their Act and Verify units"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8BGXXSVNDYCBRHMZGP6XAHQ",
+      "links": [
+        "trace:01M8BGXXSVNDYCBRHMZGP6XAHQ",
+        "artifact:.ai-dlc/intent/INT-183.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-183.md",
+      "artifact_id": "INT-183"
+    },
+    {
+      "id": "01M8H8VBN5CD9AQRJ55TDT97CC",
+      "kind": "requirement",
+      "title": "Requirement: BEGIN is an accessible primary button that starts the game",
+      "body": "The App-flow tests find the BEGIN control and start the game through it. It must be a button named BEGIN, at least 160x44 px, centred under the text, with hover, pressed and focus-visible states, and Enter or Space calls onBegin once.\n\n## Acceptance criteria\n- The intro exposes one button with accessible name BEGIN, sized at least 160x44 px\n- Click, Enter and Space each call onBegin exactly once\n- The button shows hover, pressed and keyboard focus styles\n- The intro text words are unchanged\n\n\n## Definition of done\n- BEGIN behaviour verified by component unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "BEGIN is a real button with states, keyboard start and the existing onBegin",
+      "description": "The App-flow tests find the BEGIN control and start the game through it. It must be a button named BEGIN, at least 160x44 px, centred under the text, with hover, pressed and focus-visible states, and Enter or Space calls onBegin once.",
+      "acceptance_criteria": [
+        "The intro exposes one button with accessible name BEGIN, sized at least 160x44 px",
+        "Click, Enter and Space each call onBegin exactly once",
+        "The button shows hover, pressed and keyboard focus styles",
+        "The intro text words are unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "BEGIN behaviour verified by component unit tests"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8H8VBN529SW8M2SK5MRKR2W",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8H8VBN529SW8M2SK5MRKR2W",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-307.md"
+      ],
+      "depends_on": [
+        "01M8H8VBN529SW8M2SK5MRKR2W"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-307.md",
+      "artifact_id": "REQ-307"
+    },
+    {
+      "id": "01M8H8VBN5J8B9N8DDFAAYJ6B7",
+      "kind": "requirement",
+      "title": "Requirement: Intro is a readable title screen that fits at 800x600 and 1440x900",
+      "body": "The intro shows STORYFORGE large in Press Start 2P with 'The Boy's Room' below, the unchanged intro lines at contrast 4.5:1 or more, on a dark calm backdrop with a panel that stands out.\n\n## Acceptance criteria\n- Title STORYFORGE and subtitle The Boy's Room render above the intro lines\n- Intro text colour has contrast of at least 4.5:1 against the panel background\n- Root uses a dark colour backdrop, not the tiled wall texture\n- Root is 100vw x 100vh, overflow hidden, content centred\n\n\n## Definition of done\n- Layout verified by component unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Title, readable text and calm backdrop, centred without scrolling",
+      "description": "The intro shows STORYFORGE large in Press Start 2P with 'The Boy's Room' below, the unchanged intro lines at contrast 4.5:1 or more, on a dark calm backdrop with a panel that stands out.",
+      "acceptance_criteria": [
+        "Title STORYFORGE and subtitle The Boy's Room render above the intro lines",
+        "Intro text colour has contrast of at least 4.5:1 against the panel background",
+        "Root uses a dark colour backdrop, not the tiled wall texture",
+        "Root is 100vw x 100vh, overflow hidden, content centred"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Layout verified by component unit tests"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8H8VBN529SW8M2SK5MRKR2W",
+      "matched_feature_id": "01M8CZQ3TFGKY3WZYVSC7WYBQF",
+      "links": [
+        "parent:01M8H8VBN529SW8M2SK5MRKR2W",
+        "trace:01M8CZQ3TFGKY3WZYVSC7WYBQF",
+        "artifact:.ai-dlc/requirements/REQ-308.md"
+      ],
+      "depends_on": [
+        "01M8H8VBN529SW8M2SK5MRKR2W"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-308.md",
+      "artifact_id": "REQ-308"
+    },
+    {
+      "id": "01M8H8VBN5XCWDPVYC3YXDJ3X7",
+      "kind": "unit",
+      "title": "Act: IntroScreen BEGIN as a stateful primary button",
+      "body": "Delivers the BEGIN criteria of REQ1: today BEGIN is a tiny link-like control that lacks the required size, states and Space activation, which breaks flows that begin the game. Only IntroScreen.tsx changes.\n\n## Acceptance criteria\n- BEGIN is a <button type=button> with min-width 160px and min-height 44px, centred under the text\n- It reads its colours from the existing palette and has hover, active and focus-visible styles\n- Click, Enter and Space call the existing onBegin prop once, with no change to its signature\n\n\n## Technical constraints\n- Change only game/frontend/src/components/IntroScreen.tsx and its styles\n- Keep intro text words and onBegin flow unchanged\n- Keep Press Start 2P and VT323 fonts and the existing palette\n- Code path: `game/frontend/src/components/IntroScreen.tsx`\n\n\n## Definition of done\n- BEGIN button meets size, states and keyboard activation\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Render BEGIN as a button with size, states and keyboard activation",
+      "description": "Delivers the BEGIN criteria of REQ1: today BEGIN is a tiny link-like control that lacks the required size, states and Space activation, which breaks flows that begin the game. Only IntroScreen.tsx changes.",
+      "acceptance_criteria": [
+        "BEGIN is a <button type=button> with min-width 160px and min-height 44px, centred under the text",
+        "It reads its colours from the existing palette and has hover, active and focus-visible styles",
+        "Click, Enter and Space call the existing onBegin prop once, with no change to its signature"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change only game/frontend/src/components/IntroScreen.tsx and its styles",
+        "Keep intro text words and onBegin flow unchanged",
+        "Keep Press Start 2P and VT323 fonts and the existing palette",
+        "Code path: `game/frontend/src/components/IntroScreen.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "BEGIN button meets size, states and keyboard activation"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8H8VBN5CD9AQRJ55TDT97CC",
+      "matched_feature_id": "01M8BK60TZAY1X2GST645Z9DHE",
+      "links": [
+        "parent:01M8H8VBN5CD9AQRJ55TDT97CC",
+        "trace:01M8BK60TZAY1X2GST645Z9DHE",
+        "artifact:.ai-dlc/units/UNIT-631.md"
+      ],
+      "depends_on": [
+        "01M8H8VBN5CD9AQRJ55TDT97CC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-631.md",
+      "artifact_id": "UNIT-631",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "IntroScreen",
+          "lines": "BEGIN control block",
+          "action": "Replace the BEGIN link-like element with a native button of type button whose label is BEGIN, whose onClick calls the onBegin prop, with inline min-width 160px, min-height 44px, margin 0 auto and display block; native button gives Enter and Space activation.",
+          "code": "<button type=\"button\" onClick={onBegin} style={beginStyle(hover, pressed)}>BEGIN</button>",
+          "expected": "One BEGIN button is in the DOM and clicking it or pressing Enter or Space calls onBegin once"
+        },
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "IntroScreen",
+          "lines": "after BEGIN control block",
+          "action": "Add useState flags hover, pressed and focused set by onMouseEnter, onMouseLeave, onMouseDown, onMouseUp, onFocus and onBlur, and use them in beginStyle to change background, an inset shadow for pressed and a 3px outline for focus, using only colours already in the file's palette.",
+          "expected": "Hover, pressed and keyboard focus each change the button's inline style"
+        }
+      ]
+    },
+    {
+      "id": "01M8H8VBN5T921CJRPSTNR6W73",
+      "kind": "unit",
+      "title": "Act: IntroScreen title, readable panel and dark backdrop",
+      "body": "Delivers REQ2: today the wall texture fills the window and pale text sits in a small parchment box. Only IntroScreen.tsx changes.\n\n## Acceptance criteria\n- Title and subtitle render with Press Start 2P and VT323\n- Text colour against the panel background has contrast at least 4.5:1, using palette colours\n- Root has a dark background colour and no wall texture image, and fits 800x600 and 1440x900 without scroll\n\n\n## Technical constraints\n- Change only game/frontend/src/components/IntroScreen.tsx and its styles\n- Keep intro text words unchanged and the existing palette and fonts\n- Code path: `game/frontend/src/components/IntroScreen.tsx`\n\n\n## Definition of done\n- Intro matches the title-screen layout\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the title block, raise text contrast and replace the wall-texture background",
+      "description": "Delivers REQ2: today the wall texture fills the window and pale text sits in a small parchment box. Only IntroScreen.tsx changes.",
+      "acceptance_criteria": [
+        "Title and subtitle render with Press Start 2P and VT323",
+        "Text colour against the panel background has contrast at least 4.5:1, using palette colours",
+        "Root has a dark background colour and no wall texture image, and fits 800x600 and 1440x900 without scroll"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change only game/frontend/src/components/IntroScreen.tsx and its styles",
+        "Keep intro text words unchanged and the existing palette and fonts",
+        "Code path: `game/frontend/src/components/IntroScreen.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Intro matches the title-screen layout"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8H8VBN5J8B9N8DDFAAYJ6B7",
+      "matched_feature_id": "01M8BK60TZ5184WHZWYBST65P2",
+      "links": [
+        "parent:01M8H8VBN5J8B9N8DDFAAYJ6B7",
+        "trace:01M8BK60TZ5184WHZWYBST65P2",
+        "artifact:.ai-dlc/units/UNIT-632.md"
+      ],
+      "depends_on": [
+        "01M8H8VBN5J8B9N8DDFAAYJ6B7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-632.md",
+      "artifact_id": "UNIT-632",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "IntroScreen",
+          "lines": "root element and styles",
+          "action": "Set root style to width 100vw, height 100vh, overflow hidden, display flex, flexDirection column, alignItems center, justifyContent center, with a dark palette background colour and remove any backgroundImage or repeat of the wall texture.",
+          "expected": "The root has a dark colour background and never scrolls at 800x600 or 1440x900"
+        },
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "IntroScreen",
+          "lines": "before the intro lines",
+          "action": "Add an h1 STORYFORGE in Press Start 2P with fontSize clamp(28px,5vw,56px) and a p The Boy's Room under it; give the intro panel a maxWidth min(640px,90vw), a dark panel background and a border from the palette, and set the intro text colour to the lightest palette colour at fontSize at least 20px so contrast is at least 4.5:1.",
+          "expected": "Title, subtitle and readable panel render above BEGIN"
+        }
+      ]
+    },
+    {
+      "id": "01M8H8VBN5MZCPS9E20WYP6AN4",
+      "kind": "unit",
+      "title": "Verify: BEGIN button size, states and keyboard activation",
+      "body": "Covers the REQ1 criteria with mocked onBegin; extends the intro component test file, and re-runs the begin flows of the gameScreen test that reaches the game after BEGIN.\n\n## Acceptance criteria\n- Test asserts exactly one button named BEGIN with min-width 160px and min-height 44px\n- Test asserts click, Enter and Space each call a mocked onBegin once\n- Test asserts hover, pressed and focus change the button style\n- Existing tests that assert the old intro behaviour are updated to the new one\n\n\n## Definition of done\n- New and updated tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests of the intro BEGIN button and the App begin flow",
+      "description": "Covers the REQ1 criteria with mocked onBegin; extends the intro component test file, and re-runs the begin flows of the gameScreen test that reaches the game after BEGIN.",
+      "acceptance_criteria": [
+        "Test asserts exactly one button named BEGIN with min-width 160px and min-height 44px",
+        "Test asserts click, Enter and Space each call a mocked onBegin once",
+        "Test asserts hover, pressed and focus change the button style",
+        "Existing tests that assert the old intro behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "New and updated tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8H8VBN5XCWDPVYC3YXDJ3X7",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8H8VBN5XCWDPVYC3YXDJ3X7",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-633.md"
+      ],
+      "depends_on": [
+        "01M8H8VBN5XCWDPVYC3YXDJ3X7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-633.md",
+      "artifact_id": "UNIT-633",
+      "steps": [
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "new: IntroScreen BEGIN button",
+          "lines": "new",
+          "action": "Extend the existing intro test file for IntroScreen (create it only if none exists). Render <IntroScreen onBegin={vi.fn()} />; assert getByRole('button',{name:'BEGIN'}) has style min-width 160px and min-height 44px; fireEvent.click, keyDown Enter and keyDown Space each leave onBegin called once per action; fireEvent.mouseEnter, mouseDown and focus each change the style attribute.",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx",
+          "expected": "The BEGIN tests pass"
+        },
+        {
+          "file": "game/frontend/tests/gameScreen.test.tsx",
+          "symbol": "App to GameScreen composition > shows the intro then GameScreen after Begin",
+          "lines": "existing test",
+          "action": "Update the query that finds the begin control to getByRole('button',{name:'BEGIN'}) if it still uses the old link query; keep the other assertions.",
+          "command": "cd game/frontend && npx vitest run tests/gameScreen.test.tsx -t \"shows the intro then GameScreen\"",
+          "expected": "The test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8H8VBN5F72V0YS3Y3J6FXEN",
+      "kind": "unit",
+      "title": "Verify: intro title, contrast and backdrop",
+      "body": "Covers REQ2 criteria on the rendered component with no real browser.\n\n## Acceptance criteria\n- Test asserts STORYFORGE and The Boy's Room are rendered\n- Test asserts text colour contrast against the panel background is at least 4.5:1\n- Test asserts root has overflow hidden, 100vw by 100vh and no wall texture background image\n- Existing tests that assert the old intro behaviour are updated to the new one\n\n\n## Definition of done\n- Layout tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests of the intro layout styles",
+      "description": "Covers REQ2 criteria on the rendered component with no real browser.",
+      "acceptance_criteria": [
+        "Test asserts STORYFORGE and The Boy's Room are rendered",
+        "Test asserts text colour contrast against the panel background is at least 4.5:1",
+        "Test asserts root has overflow hidden, 100vw by 100vh and no wall texture background image",
+        "Existing tests that assert the old intro behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Layout tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8H8VBN5T921CJRPSTNR6W73",
+      "matched_feature_id": "01M8BVP58MWY68D2G5ANCFPXKM",
+      "links": [
+        "parent:01M8H8VBN5T921CJRPSTNR6W73",
+        "trace:01M8BVP58MWY68D2G5ANCFPXKM",
+        "artifact:.ai-dlc/units/UNIT-634.md"
+      ],
+      "depends_on": [
+        "01M8H8VBN5T921CJRPSTNR6W73"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-634.md",
+      "artifact_id": "UNIT-634",
+      "steps": [
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "IntroScreen layout",
+          "lines": "after the BEGIN tests",
+          "action": "Add tests: getByText('STORYFORGE') and getByText(\"The Boy's Room\") exist; compute the contrast ratio from the intro text element's colour and the panel's backgroundColor with the WCAG formula and expect at least 4.5; expect the root style overflow hidden, width 100vw, height 100vh and backgroundImage empty.",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx",
+          "expected": "The layout tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8H8VBN52F9MV8WR8WTAN74A",
+      "kind": "evidence",
+      "title": "Evidence: intro screen unit test results",
+      "body": "Devion collects the unit test results of the BEGIN button and layout Verify units.\n\n## Acceptance criteria\n- Both Verify units report passing tests\n\n\n## Definition of done\n- Results are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect results of the intro Verify units",
+      "description": "Devion collects the unit test results of the BEGIN button and layout Verify units.",
+      "acceptance_criteria": [
+        "Both Verify units report passing tests"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results are attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8H8VBN5MZCPS9E20WYP6AN4",
+      "matched_feature_id": "01M8BVP58MS4GH98GFT3QTH39R",
+      "links": [
+        "parent:01M8H8VBN5MZCPS9E20WYP6AN4",
+        "trace:01M8BVP58MS4GH98GFT3QTH39R",
+        "artifact:.ai-dlc/evidence/EVD-189.md"
+      ],
+      "depends_on": [
+        "01M8H8VBN5MZCPS9E20WYP6AN4",
+        "01M8H8VBN5F72V0YS3Y3J6FXEN"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-189.md",
+      "artifact_id": "EVD-189"
+    }
+  ],
+  "created_at": "2026-11-28T14:27:20.482611+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
