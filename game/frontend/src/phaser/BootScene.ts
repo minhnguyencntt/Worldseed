@@ -15,10 +15,11 @@ import { createCharacters, type Characters } from './characters';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import {
   advanceBoyWalk, arrivalActionRan, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk,
-  playArrivalInteract, selectPendingWalk, setBoyX, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld, type BoyWalkDeps,
-  type BoyWalkScene, type BoyWalkSession, type WalkFacing,
+  playArrivalInteract, reportBoyPosition, selectPendingWalk, setBoyX, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld,
+  type BoyWalkDeps, type BoyWalkScene, type BoyWalkSession, type WalkFacing,
 } from './boyWalk';
 import { performObjectAction } from '../runtime/objectActions';
+import { useSessionStore } from '../store/sessionStore';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
 
@@ -118,6 +119,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     setBoyX(this, scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0);
     this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver);
     this.characters = this.spawnCharacters(resolve);
+    this.restoreBoyFromSession();
     this.startBoyIdleAfterPreload();
     this.transitions = createTransitions(this);
     this.onStateChange();
@@ -130,6 +132,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
       }
       this.boySheetBuilt = null;
       this.tweens.killAll();
+      // A walk still in flight is stopped here, so its position is reported before the cancel.
+      reportBoyPosition(this);
       cancelBoyWalk(this.session);
       clearPendingWalk(this);
       this.inputLayer?.destroy();
@@ -147,6 +151,14 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
       this.preloader = null;
     });
     phaserToReact.emit('sceneReady', { sceneId: 'boot' });
+  }
+
+  // Places the boy at the saved x and facing from the session store. With no saved boy the default position stays.
+  private restoreBoyFromSession(): void {
+    const saved = useSessionStore.getState().boy;
+    if (!saved || !Number.isFinite(saved.x)) return;
+    setBoyX(this, saved.x);
+    this.boy.facing = saved.facing === 'left' ? 'left' : 'right';
   }
 
   // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.

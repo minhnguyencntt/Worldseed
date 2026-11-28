@@ -4,6 +4,8 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
 import { performObjectAction } from '../runtime/objectActions';
+import { notifySession } from '../runtime/sessionAutosave';
+import { useSessionStore } from '../store/sessionStore';
 
 // The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
 export interface PendingWalkTarget {
@@ -96,8 +98,15 @@ function isStale(scene: BoyWalkScene, record: WalkRecord): boolean {
   return record.seq !== scene.session.seq;
 }
 
+// Writes the boy's x and facing to the session store and schedules an autosave.
+export function reportBoyPosition(scene: BoyWalkScene): void {
+  useSessionStore.setState({ boy: { x: scene.boy.x, facing: scene.boy.facing } });
+  notifySession();
+}
+
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
+  reportBoyPosition(scene);
   const pending = pendingWalkTarget.get(scene);
   if (pending) actionRanFor.add(pending);
   if (record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
