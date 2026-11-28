@@ -137,7 +137,7 @@ export function ObjectOverlay() {
       >
         {object.actions.map((action, index) => (
           <Button
-            key={action.id}
+            key={`${action.id}-${index}`}
             ref={index === 0 ? firstButtonRef : undefined}
             variant="frame"
             style={theme.button}
