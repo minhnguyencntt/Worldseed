@@ -1,5 +1,6 @@
 import { useGameStore } from '../store/gameStore';
 import { useSessionStore } from '../store/sessionStore';
+import { notifySession } from '../runtime/sessionAutosave';
 import { EventLogTab } from './EventLogTab';
 import { InventoryTab } from './InventoryTab';
 
@@ -14,7 +15,10 @@ const tabStyle = { color: 'var(--theme-text)', backgroundColor: 'var(--theme-sur
 export function GameTabs() {
   const openTab = useSessionStore((s) => s.openTab);
   const selected: GameTabName = openTab === 'log' ? 'log' : 'inventory';
-  const selectTab = (tab: GameTabName) => useSessionStore.getState().setSession({ openTab: tab });
+  const selectTab = (tab: GameTabName) => {
+    useSessionStore.getState().setSession({ openTab: tab });
+    notifySession();
+  };
   const state = useGameStore((s) => s.state);
   const inventory = state?.inventory ?? [];
   const history = state?.history ?? [];

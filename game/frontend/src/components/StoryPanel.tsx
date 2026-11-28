@@ -7,6 +7,7 @@ import { storyPanelPlacement, type StoryPanelPlacement } from '../layout/storyPa
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
+import { notifySession } from '../runtime/sessionAutosave';
 import { surfaceColors } from '../theme';
 import { Button } from './ui/button';
 
@@ -104,7 +105,10 @@ export function StoryPanel() {
       <StoryPanelHeader
         title={sceneTitle}
         expanded={expanded}
-        onToggle={() => useSessionStore.getState().setSession({ panelCollapsed: expanded })}
+        onToggle={() => {
+          useSessionStore.getState().setSession({ panelCollapsed: expanded });
+          notifySession();
+        }}
       />
       {expanded && (<div id='story-panel-body' className="flex flex-col gap-sf-3">
       {story && (
