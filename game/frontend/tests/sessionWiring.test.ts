@@ -168,3 +168,132 @@ describe('useGameStore setState writes once after SAVE_DELAY_MS', () => {
     expect(saved.state.inventory).toEqual(['a', 'b', 'c']);
   });
 });
+
+describe('restored UI', () => {
+  let fake: ReturnType<typeof createFakeLocalStorage>;
+
+  // A v2 snapshot with the restored values from the spec: speaker Boy, line Hi, two choices,
+  // Log tab open, log a, b, c, panel collapsed, sound off.
+  function fullSnapshot() {
+    return buildSnapshot({
+      started: true,
+      boy: { x: 120, facing: 'left' },
+      storyLog: [
+        { speaker: 'Mum', text: 'a' },
+        { speaker: 'Mum', text: 'b' },
+        { speaker: 'Mum', text: 'c' },
+      ],
+      story: { speaker: 'Boy', line: 'Hi', choices: ['First choice', 'Second choice'] },
+      openTab: 'log',
+      panelCollapsed: true,
+      soundEnabled: false,
+      state: createInitialState(world, scene),
+    });
+  }
+
+  // Stores the value under the v2 key and hydrates the stores the way the app does at boot.
+  function hydrateFrom(raw: unknown): void {
+    fake.setItem(SESSION_KEY, JSON.stringify(raw));
+    useGameStore.getState().hydrate();
+  }
+
+  beforeEach(() => {
+    fake = createFakeLocalStorage();
+    vi.stubGlobal('localStorage', fake);
+    resetStores();
+    vi.mocked(chooseOption).mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('Given a snapshot with the panel collapsed, when the story panel renders, then the header offers Expand and the dialogue body is hidden', () => {
+    // Given the restored session has the panel collapsed
+    hydrateFrom(fullSnapshot());
+
+    // When the story panel renders
+    render(createElement(StoryPanel));
+
+    // Then the panel reports collapsed and its body is not shown
+    expect(useSessionStore.getState().panelCollapsed).toBe(true);
+    expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByLabelText('Dialogue')).toBeNull();
+  });
+
+  it('Given an expanded restored session, when the story panel renders, then it shows the speaker Boy, the line Hi and both choices', () => {
+    // Given the restored session with the panel expanded
+    hydrateFrom(fullSnapshot());
+    useSessionStore.getState().setSession({ panelCollapsed: false });
+
+    // When the story panel renders
+    render(createElement(StoryPanel));
+
+    // Then the speaker, line and both choices come from the restored session
+    const dialogue = screen.getByLabelText('Dialogue');
+    expect(within(dialogue).getByRole('heading', { name: 'Boy' })).toBeInTheDocument();
+    expect(within(dialogue).getByText('Hi')).toBeInTheDocument();
+    const choices = within(screen.getByRole('group', { name: 'Dialogue choices' })).getAllByRole('button');
+    expect(choices.map((b) => b.textContent)).toEqual(['First choice', 'Second choice']);
+  });
+
+  it('Given a restored choice, when the first choice is clicked, then chooseOption is called with 0', () => {
+    // Given the restored session with the panel expanded
+    hydrateFrom(fullSnapshot());
+    useSessionStore.getState().setSession({ panelCollapsed: false });
+    render(createElement(StoryPanel));
+
+    // When the first choice is clicked
+    fireEvent.click(screen.getByRole('button', { name: 'First choice' }));
+
+    // Then the dialogue continues through chooseOption with index 0
+    expect(chooseOption).toHaveBeenCalledTimes(1);
+    expect(chooseOption).toHaveBeenCalledWith(0);
+  });
+
+  it('Given a restored Log tab, when the tabs render, then the Log tab is selected and lists a, b, c in saved order', () => {
+    // Given the restored session opens on the Log tab
+    hydrateFrom(fullSnapshot());
+
+    // When the game tabs render
+    render(createElement(GameTabs));
+
+    // Then the Log tab is selected and its entries follow the saved order
+    expect(screen.getByRole('tab', { name: 'Log' })).toHaveAttribute('aria-selected', 'true');
+    const panel = screen.getByRole('tabpanel');
+    expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('Given a restored sound setting of off, when the session hydrates, then uiStore.soundEnabled is false', () => {
+    // Given the restored session has sound off
+    hydrateFrom(fullSnapshot());
+
+    // Then the shared UI store reflects the restored sound setting
+    expect(useUiStore.getState().soundEnabled).toBe(false);
+  });
+
+  it('Given a snapshot with only the core state, when the session hydrates and renders, then the defaults apply: Inventory tab, panel expanded, sound on, empty log and no restored dialogue', () => {
+    // Given a v2 snapshot that carries only the core state (every optional field is absent)
+    const core = createInitialState(world, scene);
+    hydrateFrom({ version: 2, state: core });
+
+    // When the stores are read and the tabs and panel render
+    expect(useSessionStore.getState().openTab).toBe('inventory');
+    expect(useSessionStore.getState().panelCollapsed).toBe(false);
+    expect(useSessionStore.getState().storyLog).toEqual([]);
+    expect(useSessionStore.getState().story).toEqual({ speaker: '', line: '', choices: [] });
+    expect(useUiStore.getState().soundEnabled).toBe(true);
+
+    render(createElement('div', null, createElement(StoryPanel), createElement(GameTabs)));
+
+    // Then the Inventory tab is selected, the panel shows its expanded body, and no restored dialogue is shown
+    // (the panel falls back to the active game-state node, so only the restored speaker, line and choices are checked as absent)
+    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('heading', { name: 'Boy' })).toBeNull();
+    expect(screen.queryByText('Hi')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'First choice' })).toBeNull();
+  });
+});
