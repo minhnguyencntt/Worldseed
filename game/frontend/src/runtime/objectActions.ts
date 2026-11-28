@@ -8,6 +8,7 @@ import { activeStory } from './activeStory';
 import { playActionSound } from './actionSounds';
 import { scene } from './content';
 import { notifySession } from './sessionAutosave';
+import { playOutcomeSounds } from './outcomeSounds';
 import { play } from './sfx';
 import { playDoorSounds } from './soundActions';
 
@@ -27,6 +28,7 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
   });
   const after = useGameStore.getState().state;
   if (before !== null && after !== null) playDoorSounds(before, after);
+  playOutcomeSounds(events, play, useUiStore.getState().soundEnabled);
   if (after !== null) {
     // Each say or show_text event appends one log entry, in event order; the story line follows the core dialogue.
     const session = useSessionStore.getState();
