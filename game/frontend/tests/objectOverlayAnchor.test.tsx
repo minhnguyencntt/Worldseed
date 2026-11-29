@@ -3,7 +3,7 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectOverlay } from '../src/components/ObjectOverlay';
 import { canvasRect, HEADER_HEIGHT, sheetHeightFor, storyPanelRect } from '../src/components/canvasRect';
-import { ROOM_H, ROOM_W } from '../src/layout/roomLayout';
+import { ROOM_H, ROOM_OBJECT_SIZES, ROOM_W, spriteBounds } from '../src/layout/roomLayout';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -20,10 +20,11 @@ const originalPosition = { ...bedSpec.position };
 const originalScale = bedSpec.scale;
 const originalBounds = bedSpec.interactionBounds ? { ...bedSpec.interactionBounds } : undefined;
 
-function pinBedBounds(bounds: { x: number; y: number; width: number; height: number }) {
-  bedSpec.position = { x: 0, y: 0 };
+// Pin only the bed's position and scale. ObjectOverlay derives the object rect from spriteBounds,
+// so the expected rect is derived from the same function, not from interactionBounds.
+function pinBedPosition(position: { x: number; y: number }) {
+  bedSpec.position = { ...position };
   bedSpec.scale = 1;
-  bedSpec.interactionBounds = { ...bounds };
 }
 
 // Canvas layout and expected anchor for a viewport, from the full-viewport pane geometry.
@@ -68,12 +69,8 @@ describe('ObjectOverlay anchors the label to the new pane geometry', () => {
     bedSpec.interactionBounds = originalBounds ? { ...originalBounds } : undefined;
   });
 
-  const checkBedFocusAnchor = (
-    W: number,
-    H: number,
-    bounds: { x: number; y: number; width: number; height: number },
-  ) => {
-      pinBedBounds(bounds);
+  const checkBedFocusAnchor = (W: number, H: number, position: { x: number; y: number }) => {
+      pinBedPosition(position);
       window.innerWidth = W;
       window.innerHeight = H;
       const { canvas, zoom, story } = geometry(W, H);
@@ -81,11 +78,13 @@ describe('ObjectOverlay anchors the label to the new pane geometry', () => {
       expect(canvas.height).toBe(ROOM_H * zoom);
       useUiStore.setState({ canvasLayout: { left: canvas.x, top: canvas.y, zoom, dpr: 1 } });
 
+      // Same source as ObjectOverlay: spriteBounds in room coordinates, scaled into the canvas.
+      const b = spriteBounds(bedSpec.position, { x: 0, y: 0 }, bedSpec.scale, ROOM_OBJECT_SIZES[bedSpec.asset]);
       const objectRect: Rect = {
-        x: canvas.x + bounds.x * zoom,
-        y: canvas.y + bounds.y * zoom,
-        width: bounds.width * zoom,
-        height: bounds.height * zoom,
+        x: canvas.x + b.x * zoom,
+        y: canvas.y + b.y * zoom,
+        width: b.width * zoom,
+        height: b.height * zoom,
       };
       const panel: Rect = { x: story.x - canvas.x, y: story.y - canvas.y, width: story.width, height: story.height };
       const expected = labelAnchor(objectRect, canvas, panel, LABEL_SIZE);
@@ -101,7 +100,7 @@ describe('ObjectOverlay anchors the label to the new pane geometry', () => {
   };
 
   it('given a 375x812 viewport, when the bed is focused, then the label and action group left and top equal labelAnchor in the canvasRect canvas', () =>
-    checkBedFocusAnchor(375, 812, { x: 200, y: 200, width: 80, height: 60 }));
+    checkBedFocusAnchor(375, 812, { x: 200, y: 200 }));
   it('given a 1440x900 viewport, when the bed is focused, then the label and action group left and top equal labelAnchor in the canvasRect canvas', () =>
-    checkBedFocusAnchor(1440, 900, { x: 100, y: 120, width: 80, height: 60 }));
+    checkBedFocusAnchor(1440, 900, { x: 100, y: 120 }));
 });

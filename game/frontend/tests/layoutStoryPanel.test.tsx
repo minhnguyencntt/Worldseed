@@ -29,6 +29,7 @@ function renderLayout(story: ReactNode) {
     <GameLayout
       scene={<div data-testid='room' />}
       story={story}
+      inventoryLog={<div data-testid='inventory-log' />}
     />,
   );
 }
