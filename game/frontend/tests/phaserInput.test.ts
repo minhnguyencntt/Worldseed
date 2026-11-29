@@ -1038,6 +1038,20 @@ describe('floor click clientX from the real pointer event (REQ-476)', () => {
     // Then walkToX is called zero times
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
   });
+
+  it('clearPendingWalk is scene bound: a floor click calls the walk driver clearPendingWalk exactly once', () => {
+    // Given a floor-only input layer whose walk driver exposes clearPendingWalk as a spy, on the game canvas
+    const input = fakeInputPlugin();
+    const walk = { ...fakeWalk(), clearPendingWalk: vi.fn() };
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+
+    // When the mouse taps the floor at client x 200
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(200, 60, 'mouse'));
+
+    // Then the walk driver clearPendingWalk is called exactly once, before the floor walk
+    expect(walk.clearPendingWalk).toHaveBeenCalledTimes(1);
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('floor click maps through the live canvas rect (REQ-482, UNIT-993)', () => {

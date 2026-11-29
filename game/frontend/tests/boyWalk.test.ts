@@ -1883,3 +1883,88 @@ describe('floor walk arrival (REQ-484, UNIT-995)', () => {
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('floor walk direction and exact stop (REQ-483)', () => {
+  const DT_S = 1 / 60;
+
+  // A fake scene: the boy at x with y 50 facing right, and a character layer that records its clip plays.
+  function sceneAt(x: number) {
+    const boy = { x, y: 50, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+    const characters = { play: vi.fn() };
+    const scene = {
+      boy,
+      session: createBoyWalkSession(),
+      stepper: createSpyStepper(),
+      characters,
+    } as unknown as BoyWalkScene;
+    return { scene, boy, characters };
+  }
+
+  // Advances the walk in DT_S steps until onArrive fires; returns the boy x before and after each step.
+  function walkUntilArrival(scene: BoyWalkScene, boy: { x: number }, onArrive: ReturnType<typeof vi.fn>): number[] {
+    const xs = [boy.x];
+    for (let i = 0; i < 5000 && onArrive.mock.calls.length === 0; i++) {
+      advanceBoyWalk(scene, DT_S);
+      xs.push(boy.x);
+    }
+    return xs;
+  }
+
+  it('floor walk direction: right click from x 230 to 385 moves each step by 0 < delta <= WALK_SPEED_PX_PER_S * dt and stops exactly on 385', () => {
+    // Given the boy at x 230 and y 50 facing right, When a floor walk to x 385 runs in 1/60 s steps until arrival,
+    const right = sceneAt(230);
+    const rightArrive = vi.fn();
+    startBoyWalk(right.scene, 385, rightArrive);
+    const rightXs = walkUntilArrival(right.scene, right.boy, rightArrive);
+
+    // Then every step moves right by more than 0 and at most WALK_SPEED_PX_PER_S * dt, boy.y stays 50,
+    for (let i = 1; i < rightXs.length; i++) {
+      const delta = rightXs[i] - rightXs[i - 1];
+      expect(delta).toBeGreaterThan(0);
+      expect(delta).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * DT_S + 1e-9);
+    }
+    expect(right.boy.x).toBe(385);
+    expect(right.boy.y).toBe(50);
+    // and arrival plays idle, facing right, which sessionStore.boy holds,
+    expect(right.characters.play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(right.boy.facing).toBe('right');
+    expect(useSessionStore.getState().boy).toEqual({ x: 385, facing: 'right' });
+    expect(rightArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('floor walk direction: left click from x 230 to 100 decreases x on every step and stops exactly on 100 facing left', () => {
+    // Given the boy at x 230 and y 50 facing right, When a floor walk to x 100 runs in 1/60 s steps until arrival,
+    const left = sceneAt(230);
+    const leftArrive = vi.fn();
+    startBoyWalk(left.scene, 100, leftArrive);
+    const leftXs = walkUntilArrival(left.scene, left.boy, leftArrive);
+
+    // Then every step moves left by more than 0 and at most WALK_SPEED_PX_PER_S * dt, boy.y stays 50,
+    for (let i = 1; i < leftXs.length; i++) {
+      const delta = leftXs[i - 1] - leftXs[i];
+      expect(delta).toBeGreaterThan(0);
+      expect(delta).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * DT_S + 1e-9);
+    }
+    expect(left.boy.x).toBe(100);
+    expect(left.boy.y).toBe(50);
+    // and arrival plays idle, facing left, which sessionStore.boy holds.
+    expect(left.characters.play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(left.boy.facing).toBe('left');
+    expect(useSessionStore.getState().boy).toEqual({ x: 100, facing: 'left' });
+    expect(leftArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('floor walk clamp: a target of 5000 ends exactly at FLOOR_MAX_X', () => {
+    // Given the boy at x 230 facing right, When a floor walk to x 5000 runs in 1/60 s steps until arrival,
+    const clamped = sceneAt(230);
+    const clampArrive = vi.fn();
+    startBoyWalk(clamped.scene, 5000, clampArrive);
+    const clampXs = walkUntilArrival(clamped.scene, clamped.boy, clampArrive);
+
+    // Then boy.x strictly increases on every step and stops exactly at FLOOR_MAX_X, with y unchanged
+    for (let i = 1; i < clampXs.length; i++) expect(clampXs[i]).toBeGreaterThan(clampXs[i - 1]);
+    expect(clamped.boy.x).toBe(FLOOR_MAX_X);
+    expect(clamped.boy.y).toBe(50);
+    expect(clampArrive).toHaveBeenCalledTimes(1);
+  });
+});

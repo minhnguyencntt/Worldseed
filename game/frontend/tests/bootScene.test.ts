@@ -7,7 +7,7 @@ import type { SceneDef, WorldDef } from '@game/state/types';
 import type { AssetManifest } from '@game/assets/manifest';
 import type { SceneSpec } from '@game/content/schema';
 import { scene, world } from '../src/runtime/content';
-import { ARRIVAL_PX, selectPendingWalk, startBoyWalk, WALK_SPEED_PX_PER_S } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, getPendingWalk, selectPendingWalk, setPendingWalkX, startBoyWalk, WALK_SPEED_PX_PER_S } from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { walkTargetX } from '@game/engine/walkTarget';
@@ -1352,5 +1352,49 @@ describe('REQ-480 sequential floor clicks', () => {
       expect(boot.boy.x).toBe(target);
       expect(boot.boy.x).not.toBe(startX);
     }
+  });
+
+  it('floor click clears pending object walk: a floor click at screen x 900 clears the pending record and walks the boy right toward about 385 without reaching 0', async () => {
+    // Given a created BootScene with the real startBoyWalk, the canvas rect (0, 107, 1120, 630),
+    // and a pending object walk set through setPendingWalkX with the boy at x 120
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    const handlers = new Map<string, (pointer: unknown, over: unknown[]) => void>();
+    const boot = new BootScene();
+    Object.assign(boot, {
+      game: {
+        canvas: {
+          getBoundingClientRect: () => ({ left: 0, top: 107, width: 1120, height: 630, right: 1120, bottom: 737, x: 0, y: 107 }),
+        },
+      },
+    });
+    Object.assign(boot.input, {
+      on: vi.fn((event: string, fn: (pointer: unknown, over: unknown[]) => void) => {
+        handlers.set(event, fn);
+      }),
+      off: vi.fn(),
+    });
+    boot.create();
+    boot.boy.x = 120;
+    selectPendingWalk(boot, 'desk', { x: 0, y: 0, width: 10, height: 10 });
+    setPendingWalkX(boot, 200);
+    expect(getPendingWalk(boot)).toBeDefined();
+
+    // When the mouse taps the floor at client x 900 (game x about 385.71)
+    const pointer = { worldX: 900, event: { clientX: 900, clientY: 400 } };
+    handlers.get('pointerdown')?.(pointer, []);
+    handlers.get('pointerup')?.(pointer, []);
+
+    // Then the scene's pending record is empty, and the boy moves right on every step toward about 385 and never reaches 0
+    expect(getPendingWalk(boot)).toBeUndefined();
+    const target = (900 / 1120) * 480;
+    let previous = boot.boy.x;
+    for (let i = 0; i < 300 && Math.abs(boot.boy.x - target) > 0.01; i++) {
+      boot.update(0, 100);
+      expect(boot.boy.x).toBeGreaterThan(previous);
+      expect(boot.boy.x).not.toBe(0);
+      previous = boot.boy.x;
+    }
+    expect(boot.boy.x).toBeCloseTo(target, 1);
   });
 });
