@@ -37,7 +37,7 @@ export const BOY_FIT_PALETTE: readonly string[] = (() => {
 
 const PALETTE_RGB: readonly Rgb[] = BOY_FIT_PALETTE.map(hexToRgb);
 
-const isLight = (r: number, g: number, b: number) => r > 220 && g > 220 && b > 220;
+const isPale = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b >= 200;
 
 function squaredDistance(a: Rgb, b: Rgb): number {
   const dr = a[0] - b[0];
@@ -202,11 +202,11 @@ export function fitToSize(
 }
 
 /**
- * Binarizes alpha (>= 128 → 255, else → fully transparent), then repeatedly clears light
- * pixels (RGB all > 220) that have at most 2 opaque neighbours or any fully transparent
- * 8-neighbour (or image edge). Each pass reads a snapshot of the previous pass so
- * scan order is irrelevant; repeats until a pass removes nothing (peels multi-layer
- * light clusters exposed by earlier removals).
+ * Binarizes alpha (>= 128 → 255, else → fully transparent), then repeatedly clears pale
+ * pixels (luminance 0.299*r+0.587*g+0.114*b >= 200) that have at most 2 opaque neighbours
+ * or any fully transparent 8-neighbour (or image edge). Each pass reads a snapshot of the
+ * previous pass so scan order is irrelevant; repeats until a pass removes nothing (peels
+ * multi-layer light clusters exposed by earlier removals).
  */
 export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   const { width, height } = img;
@@ -237,7 +237,7 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
         const r = snap[si];
         const g = snap[si + 1];
         const b = snap[si + 2];
-        if (!isLight(r, g, b)) continue;
+        if (!isPale(r, g, b)) continue;
 
         let opaqueNeighbours = 0;
         let hasTransparentNeighbour = false;
