@@ -309,3 +309,82 @@ describe('cleanStrayPixels sheet', () => {
     expect(outline, 'light pixels with a fully transparent 8-neighbour').toEqual([]);
   });
 });
+
+const PORTRAIT_JOB_ID = 'character:boy-portrait';
+const PORTRAIT_SIZE = 32;
+
+// Portrait file path, read from the portrait job in boy-fit-jobs.json.
+function portraitPath(): string {
+  const jobs = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'scripts', 'boy-fit-jobs.json'), 'utf8'),
+  ) as Array<{ id: string; outputPath: string }>;
+  const job = jobs.find((entry) => entry.id === PORTRAIT_JOB_ID);
+  if (!job) throw new Error(`no ${PORTRAIT_JOB_ID} job in boy-fit-jobs.json`);
+  return resolve(process.cwd(), '..', 'public/assets', job.outputPath);
+}
+
+describe('portrait matches idle', () => {
+  it('portrait matches idle palette and logo', () => {
+    const decoded = decodePng(new Uint8Array(readFileSync(portraitPath())));
+    expect(decoded.width).toBe(PORTRAIT_SIZE);
+    expect(decoded.height).toBe(PORTRAIT_SIZE);
+    const portrait: SheetFrame = {
+      width: decoded.width,
+      height: decoded.height,
+      data: decoded.data,
+    };
+
+    // Palette: every opaque colour used by the idle frame (frame 0 of the sheet).
+    const idle = sliceFrame(IDLE_FRAME);
+    const palette = new Set<string>();
+    for (let i = 0; i < idle.data.length; i += 4) {
+      if (idle.data[i + 3] === 255) {
+        palette.add(`${idle.data[i]},${idle.data[i + 1]},${idle.data[i + 2]}`);
+      }
+    }
+
+    const offPalette: string[] = [];
+    const badAlpha: string[] = [];
+    const outline: string[] = [];
+    for (let y = 0; y < portrait.height; y++) {
+      for (let x = 0; x < portrait.width; x++) {
+        const i = (y * portrait.width + x) * 4;
+        const a = portrait.data[i + 3];
+        if (a !== 0 && a !== 255) {
+          badAlpha.push(`(${x},${y}) alpha ${a}`);
+          continue;
+        }
+        if (a !== 255) continue;
+        const r = portrait.data[i];
+        const g = portrait.data[i + 1];
+        const b = portrait.data[i + 2];
+        if (!palette.has(`${r},${g},${b}`)) {
+          offPalette.push(`(${x},${y}) rgb ${r},${g},${b}`);
+        }
+        if (!(r > 220 && g > 220 && b > 220)) continue;
+        let transparentNeighbour = false;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= portrait.width || ny >= portrait.height) continue;
+            if (portrait.data[(ny * portrait.width + nx) * 4 + 3] === 0) transparentNeighbour = true;
+          }
+        }
+        if (transparentNeighbour) outline.push(`(${x},${y}) rgb ${r},${g},${b}`);
+      }
+    }
+    expect(offPalette, 'opaque portrait colours not in the idle palette').toEqual([]);
+    expect(badAlpha, 'portrait pixels with alpha other than 0 or 255').toEqual([]);
+    expect(outline, 'light portrait pixels with a fully transparent 8-neighbour').toEqual([]);
+
+    for (const [name, color] of Object.entries(LOGO_COLORS)) {
+      const count = colorCountInCap(portrait, color);
+      expect(
+        count,
+        `portrait ${name} cap pixels ${count}, need at least ${LOGO_MIN_PX}`,
+      ).toBeGreaterThanOrEqual(LOGO_MIN_PX);
+    }
+  });
+});
