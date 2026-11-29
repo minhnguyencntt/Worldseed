@@ -73,6 +73,11 @@ vi.mock('../src/runtime/objectActions', async (importOriginal) => {
 
 import { performObjectAction } from '../src/runtime/objectActions';
 
+// The sound manager is a fake: play is a spy, so the test can count the inspect sound requests.
+vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
+
+import { play } from '../src/runtime/sfx';
+
 describe('ObjectOverlay driven by events and stores', () => {
   let offsetWidthSpy: ReturnType<typeof vi.spyOn>;
   let offsetHeightSpy: ReturnType<typeof vi.spyOn>;
@@ -218,5 +223,59 @@ describe('ObjectOverlay driven by events and stores', () => {
     await user.click(screen.getByRole('button', { name: `${action.label} ${firstSpec.name}` }));
 
     expect(performObjectAction).toHaveBeenCalledWith(firstId, action.id);
+  });
+});
+
+// The bookshelf offers inspect, push, search and leave in the bundled bedroom, so one focused object covers all four picks.
+const BOOKSHELF_ID = 'bookshelf';
+const bookshelfSpec = sceneSpec.objects.find((o) => o.id === BOOKSHELF_ID)!;
+
+describe('ObjectOverlay one pick runs one action', () => {
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: START_LAYOUT, soundEnabled: true });
+    vi.mocked(performObjectAction).mockClear();
+    vi.mocked(play).mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  function renderBookshelfMenu() {
+    render(<ObjectOverlay />);
+    act(() => {
+      phaserToReact.emit('objectClick', { id: BOOKSHELF_ID, bounds: OBJECT_BOUNDS });
+    });
+  }
+
+  function actionButton(actionId: string) {
+    const action = bookshelfSpec.actions.find((a) => a.id === actionId)!;
+    return screen.getByRole('button', { name: `${action.label} ${bookshelfSpec.name}` });
+  }
+
+  it('clicking Inspect once runs performObjectAction once with inspect and plays one inspect sound', async () => {
+    const user = userEvent.setup();
+    renderBookshelfMenu();
+
+    await user.click(actionButton('inspect'));
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith(BOOKSHELF_ID, 'inspect');
+    expect(vi.mocked(play).mock.calls.filter(([id]) => id === 'inspect')).toHaveLength(1);
+  });
+
+  it.each(['push', 'search', 'leave'])('clicking %s once runs performObjectAction once with that id and no inspect call', async (actionId) => {
+    const user = userEvent.setup();
+    renderBookshelfMenu();
+
+    await user.click(actionButton(actionId));
+
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith(BOOKSHELF_ID, actionId);
+    expect(vi.mocked(performObjectAction).mock.calls.filter(([, id]) => id === 'inspect')).toHaveLength(0);
   });
 });
