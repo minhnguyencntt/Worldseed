@@ -113,7 +113,7 @@ describe('App transitionTo emission', () => {
     expect(emitSpy).not.toHaveBeenCalledWith('transitionTo', expect.anything());
   });
 
-  it('shows the object menu under the redo layout before a scene transition', async () => {
+  it('shows the Inspect Bookshelf menu under the redo layout before a scene transition', async () => {
     useUiStore.setState({ canvasLayout: { left: 40, top: 60, zoom: 2, dpr: 1 } });
     vi.mocked(runner.runStep).mockImplementation((_content, prev) => ({
       state: { ...prev, currentScene: 'hallway' },
@@ -125,7 +125,7 @@ describe('App transitionTo emission', () => {
       phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
     });
     const inspect = await screen.findByRole('button', { name: 'Inspect Bookshelf' });
-    expect(inspect).toBeInTheDocument();
+    expect(inspect).toBeTruthy();
     fireEvent.click(inspect);
 
     expect(emitSpy).toHaveBeenCalledWith('transitionTo', { sceneId: 'hallway' });

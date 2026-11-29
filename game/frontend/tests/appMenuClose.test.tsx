@@ -102,18 +102,17 @@ describe('App menuClose', () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  it('closes the Inspect Bookshelf menu with Escape under the redo layout', async () => {
+  it('closes the Inspect Bookshelf menu on Escape under the redo layout', async () => {
     useUiStore.setState({ canvasLayout: { left: 40, top: 60, zoom: 2, dpr: 1 } });
     begin();
 
     act(() => {
       phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
     });
-    expect(await screen.findByRole('button', { name: 'Inspect Bookshelf' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Inspect Bookshelf' })).toBeTruthy();
 
     act(() => {
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyDown(window, { key: 'Escape' });
     });
 
     expect(screen.queryByRole('button', { name: 'Inspect Bookshelf' })).toBeNull();

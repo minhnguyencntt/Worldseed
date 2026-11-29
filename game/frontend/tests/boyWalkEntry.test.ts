@@ -5,6 +5,7 @@ vi.mock('phaser', () => ({ default: {}, Scene: class {}, GameObjects: {} }));
 
 import * as walk from '../src/phaser/boyWalk';
 import { phaserToReact } from '../src/phaser/events';
+import { createSpyStepper } from './helpers/fakeWalk';
 
 // UNIT-414 (REQ-204): boyWalk.ts exposes exactly one walk start entry point.
 describe('boyWalk.ts walk start entry point', () => {
@@ -38,6 +39,27 @@ describe('startBoyWalk with four arguments', () => {
     expect(started).toHaveBeenCalled();
     expect(onArrive).toHaveBeenCalledTimes(1);
     expect(scene.boy.x).toBe(200);
+  });
+
+  it('startBoyWalk with four arguments starts the walk and fires onArrive on arrival', () => {
+    // Scenario: Given a fake scene with boy.x 100, When startBoyWalk gets scene, target 200, onArrive and targetY 220, Then the walk is pending and onArrive is not called; after advancing to arrival onArrive fires once.
+    const scene = {
+      boy: { x: 100, y: 200, facing: 'right' as const, walkTo: vi.fn() },
+      session: walk.createBoyWalkSession(),
+      stepper: createSpyStepper(),
+      characters: { play: vi.fn() },
+    } as unknown as walk.BoyWalkScene;
+    const onArrive = vi.fn();
+    const started = vi.fn();
+    const off = phaserToReact.on('walkStart', started);
+    walk.startBoyWalk(scene, 200, onArrive, 220);
+    off?.();
+    expect(started).toHaveBeenCalledTimes(1);
+    expect(scene.boy.walkTo).toHaveBeenCalled();
+    expect(onArrive).not.toHaveBeenCalled();
+    for (let i = 0; i < 20 && scene.boy.x !== 200; i++) walk.advanceBoyWalk(scene, 5);
+    expect(scene.boy.x).toBe(200);
+    expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
   it('clampFloorX holds the floor range', () => {

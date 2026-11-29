@@ -381,6 +381,48 @@ describe('ObjectOverlay one pick runs one action', () => {
   });
 });
 
+describe('ObjectOverlay menu wrapper clamp', () => {
+  const RECT_LAYOUT: CanvasLayout = { left: 30, top: 20, zoom: 2, dpr: 1 };
+
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: RECT_LAYOUT });
+  });
+
+  afterEach(async () => {
+    cleanup();
+    const actual = await vi.importActual<typeof import('../src/ui-layout/labelAnchor')>('../src/ui-layout/labelAnchor');
+    vi.mocked(labelAnchorModule.labelAnchor).mockImplementation(actual.labelAnchor);
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it('clamps the menu wrapper inside the canvas rect when the anchor lies outside it', () => {
+    const rect = { x: RECT_LAYOUT.left, y: RECT_LAYOUT.top };
+    const zoom = RECT_LAYOUT.zoom;
+    // Given a label anchor far beyond the right and bottom edge of the room rect
+    vi.mocked(labelAnchorModule.labelAnchor).mockReturnValue({
+      x: rect.x + ROOM_W * zoom + 500,
+      y: rect.y + ROOM_H * zoom + 500,
+    } as ReturnType<typeof labelAnchor>);
+
+    // When the bookshelf menu opens
+    const { container } = render(<ObjectOverlay />);
+    act(() => {
+      phaserToReact.emit('objectClick', { id: BOOKSHELF_ID, bounds: OBJECT_BOUNDS });
+    });
+
+    // Then the wrapper left/top stay inside the room rect
+    const wrapper = actionPanel(container)!;
+    expect(wrapper).not.toBeNull();
+    expect(parseFloat(wrapper.style.left)).toBeGreaterThanOrEqual(rect.x);
+    expect(parseFloat(wrapper.style.left)).toBeLessThanOrEqual(rect.x + ROOM_W * zoom);
+    expect(parseFloat(wrapper.style.top)).toBeGreaterThanOrEqual(rect.y);
+    expect(parseFloat(wrapper.style.top)).toBeLessThanOrEqual(rect.y + ROOM_H * zoom);
+  });
+});
+
 // REQ-453: the four UI roots carry data-ui-block so collectUiRects can find them and presses on them start no walk.
 describe('UI roots expose data-ui-block', () => {
   beforeEach(() => {
