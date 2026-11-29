@@ -35,12 +35,20 @@ describe('Phaser game config', () => {
     expect(config).toMatchObject({ width: 480, height: 270 });
   });
 
-  it('computes the min of the width and height ratios for a large viewport', () => {
-    expect(computeZoom({ width: 1000, height: 600 })).toBe(Math.min(1000 / GAME_WIDTH, 600 / GAME_HEIGHT));
+  it('computes a whole-number zoom for a large viewport', () => {
+    expect(computeZoom({ width: 1000, height: 600 })).toBe(2);
   });
 
-  it('computes the min of the width and height ratios for a tiny viewport', () => {
-    expect(computeZoom({ width: 10, height: 10 })).toBe(Math.min(10 / GAME_WIDTH, 10 / GAME_HEIGHT));
+  it('computes a zoom of 1 for a tiny viewport', () => {
+    expect(computeZoom({ width: 10, height: 10 })).toBe(1);
+  });
+
+  it('buildGameConfig(zoom) uses the whole number computeZoom returns for 960x540', () => {
+    const zoom = computeZoom({ width: 960, height: 540 });
+    expect(zoom).toBe(2);
+    const config = buildGameConfig(document.createElement('div'), [], zoom);
+    expect(config.scale).toMatchObject({ zoom: 2 });
+    expect(Number.isInteger((config.scale as { zoom: number }).zoom)).toBe(true);
   });
 
   it('Given createGame arguments, when buildGameConfig runs, then scale.mode is Phaser.Scale.FIT and autoCenter is Phaser.Scale.CENTER_BOTH', () => {

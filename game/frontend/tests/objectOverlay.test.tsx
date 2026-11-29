@@ -209,6 +209,16 @@ describe('ObjectOverlay driven by events and stores', () => {
     expect(rectsIntersect(labelRect, groupRect)).toBe(false);
   });
 
+  it('Given a hovered object, when the overlay renders, then its plaque is 32px wide', () => {
+    const { container } = render(<ObjectOverlay />);
+
+    act(() => {
+      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
+    });
+
+    expect(plaque(container)!.style.width).toBe('32px');
+  });
+
   it('shows the uppercased object name on the plaque after a hover event', () => {
     const { container } = render(<ObjectOverlay />);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath, URL } from 'node:url';
+import path from 'node:path';
 import { parse } from 'yaml';
 import {
   FLOOR_TOP_Y,
@@ -23,9 +23,7 @@ type Obj = {
   scale: number;
   interactionBounds?: Box;
 };
-const yamlPath = fileURLToPath(
-  new URL('../../../src/content/worlds/the-boys-room/scenes/bedroom.yaml', import.meta.url),
-);
+const yamlPath = path.resolve(__dirname, '../../../src/content/worlds/the-boys-room/scenes/bedroom.yaml');
 const scene = parse(readFileSync(yamlPath, 'utf8')) as { objects: Obj[] };
 const objects = scene.objects.filter((o) => o.id !== 'room-background' && o.id !== 'boy');
 const origin = { x: 0, y: 0 };

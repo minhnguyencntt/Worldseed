@@ -9,20 +9,25 @@ vi.mock('phaser', () => ({
   },
 }));
 
-import { GAME_HEIGHT, GAME_WIDTH, computeZoom } from '../src/phaser/config';
+import { computeZoom } from '../src/phaser/config';
+import { computeZoom as canvasComputeZoom } from '../src/components/canvasRect';
 
-describe('computeZoom takes a canvas rectangle and returns the min ratio', () => {
-  it('Given a 1280x800 rectangle, when computeZoom runs, then it returns the smaller of the width and height ratios', () => {
-    expect(computeZoom({ width: 1280, height: 800 })).toBe(Math.min(1280 / GAME_WIDTH, 800 / GAME_HEIGHT));
+describe('computeZoom returns a whole number', () => {
+  it('Given a 960x540 rectangle, when computeZoom runs, then it returns 2', () => {
+    expect(computeZoom({ width: 960, height: 540 })).toBe(2);
   });
 
-  it('Given a 320x800 rectangle where the width ratio is smaller, when computeZoom runs, then it returns the width ratio', () => {
-    expect(computeZoom({ width: 320, height: 800 })).toBe(Math.min(320 / GAME_WIDTH, 800 / GAME_HEIGHT));
-    expect(computeZoom({ width: 320, height: 800 })).toBe(320 / GAME_WIDTH);
+  it('Given a 1000x600 rectangle, when computeZoom runs, then it returns 2', () => {
+    expect(computeZoom({ width: 1000, height: 600 })).toBe(2);
   });
 
-  it('Given a 1280x200 rectangle where the height ratio is smaller, when computeZoom runs, then it returns the height ratio', () => {
-    expect(computeZoom({ width: 1280, height: 200 })).toBe(Math.min(1280 / GAME_WIDTH, 200 / GAME_HEIGHT));
-    expect(computeZoom({ width: 1280, height: 200 })).toBe(200 / GAME_HEIGHT);
+  it('Given a 400x200 rectangle below the native size, when computeZoom runs, then it returns 1', () => {
+    expect(computeZoom({ width: 400, height: 200 })).toBe(1);
+  });
+
+  it('Given any rectangle, when both computeZoom functions run, then phaser config and canvasRect agree', () => {
+    for (const r of [{ width: 960, height: 540 }, { width: 1000, height: 600 }, { width: 400, height: 200 }, { width: 1500, height: 300 }]) {
+      expect(computeZoom(r)).toBe(canvasComputeZoom(r));
+    }
   });
 });
