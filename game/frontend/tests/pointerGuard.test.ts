@@ -92,7 +92,7 @@ describe('collectUiRects ignores overlay root', () => {
     const rects = collectUiRects(document);
 
     // Then only the header rect is returned, so open floor is not over UI
-    expect(rects).toEqual([rectOf(0, 0, 1120, 40)]);
+    expect(rects.map((r) => [r.left, r.top, r.width, r.height])).toEqual([[0, 0, 1120, 40]]);
     expect(isOverUi(500, 300, rects)).toBe(false);
   });
 });

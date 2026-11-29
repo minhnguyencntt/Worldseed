@@ -10,6 +10,7 @@ import {
   type WalkDriver,
 } from '../src/phaser/input';
 import { GAME_HEIGHT, GAME_WIDTH } from '../src/phaser/config';
+import { TAP_THRESHOLD_PX } from '../src/phaser/pointerGuard';
 
 // Phaser is an external dependency: stubbed so importing config.ts does not load the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
@@ -187,5 +188,64 @@ describe('floor tap', () => {
     // Then walkToX is called exactly once with x 900 / 1120 * GAME_WIDTH
     expect(walk.walkToX).toHaveBeenCalledTimes(1);
     expect(walk.walkToX).toHaveBeenCalledWith((900 / 1120) * GAME_WIDTH);
+  });
+});
+
+describe('tap drag and UI press', () => {
+  let layer: InputLayer | null = null;
+  let header: HTMLElement | null = null;
+
+  beforeEach(() => {
+    layer = null;
+    header = null;
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+    header?.remove();
+  });
+
+  it('touch tap within TAP_THRESHOLD_PX walks once: a touch down and up 3 px apart calls walkToX once', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When a touch goes down at client (200, 60) and is released 3 px away at (203, 60)
+    press(input, pointerAt(200, 60, 'touch'), pointerAt(203, 60, 'touch'));
+
+    // Then walkToX is called exactly once
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
+
+  it('drag beyond TAP_THRESHOLD_PX never walks: a pointer released 20 px past the threshold calls walkToX zero times', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When the pointer goes down at client (100, 300) and is released at (100 + TAP_THRESHOLD_PX + 10, 300)
+    press(input, pointerAt(100, 300, 'mouse'), pointerAt(100 + TAP_THRESHOLD_PX + 10, 300, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+
+  it('pointer-down inside a data-ui-block header never walks: a press over the header calls walkToX zero times', () => {
+    // Given a header marked data-ui-block covering client x 0 to 480, y 0 to 40 in jsdom
+    header = document.createElement('header');
+    header.setAttribute('data-ui-block', '');
+    header.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 480, height: 40, right: 480, bottom: 40, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    document.body.appendChild(header);
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When the pointer is pressed and released over the header at client (200, 20)
+    press(input, pointerAt(200, 20, 'mouse'), pointerAt(200, 20, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
   });
 });
