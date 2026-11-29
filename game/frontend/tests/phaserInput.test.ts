@@ -315,6 +315,90 @@ describe('floor click maps through the canvas rect even when the target is an ov
   );
 });
 
+describe('floor click maps via canvas rect, not event target', () => {
+  let layer: InputLayer | null = null;
+
+  beforeEach(() => {
+    layer = null;
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+  });
+
+  // Canvas rects for the three viewport sizes: 800x600, 1440x900 (rect 0,107 1120x630) and 390x844.
+  const RECT_CASES = [
+    { name: '800x600', rect: { left: 0, top: 0, width: 800, height: 600 } },
+    { name: '1440x900', rect: { left: 0, top: 107, width: 1120, height: 630 } },
+    { name: '390x844', rect: { left: 14, top: 58, width: 390, height: 844 } },
+  ];
+
+  it.each(RECT_CASES)(
+    'Given the canvas rect at $name, when the floor is clicked at clientX 900 with a differing event target, then walkToX gets the canvas-rect x clamped to the floor',
+    ({ rect }) => {
+      // Given a game canvas at this rect and an event target whose rect differs
+      const gameCanvas = { getBoundingClientRect: () => rect };
+      const target = {
+        getBoundingClientRect: () => ({ left: 300, top: 40, width: 200, height: 100, right: 500, bottom: 140, x: 300, y: 40, toJSON: () => ({}) }),
+      };
+      const clientY = rect.top + rect.height / 2;
+      const input = fakeInputPlugin();
+      const walk = fakeWalk();
+      layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+      // When the mouse taps the floor at clientX 900 with the target element
+      const event = { clientX: 900, clientY, target, pointerType: 'mouse' } as ScenePointer['event'];
+      press(input, { worldX: 0, event }, { worldX: 0, event });
+
+      // Then walkToX is called once with screenToGame(900) on the canvas rect, clamped to the floor
+      const expected = clampFloorX(screenToGame(900, clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+      expect(walk.walkToX).toHaveBeenCalledTimes(1);
+      expect(walk.walkToX).toHaveBeenCalledWith(expected);
+    },
+  );
+});
+
+describe('floor tap start guards', () => {
+  let layer: InputLayer | null = null;
+
+  beforeEach(() => {
+    layer = null;
+    vi.mocked(isOverlayEcho).mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+    vi.mocked(isOverlayEcho).mockReturnValue(false);
+  });
+
+  it('Given no game canvas, when the floor is tapped, then no walk starts', () => {
+    // Given a floor-only input layer built with a null canvas
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, null);
+
+    // When the mouse taps the floor
+    press(input, pointerAt(300, 80, 'mouse'), pointerAt(300, 80, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+
+  it('Given an overlay echo is active, when the floor is tapped, then no walk starts', () => {
+    // Given a floor-only input layer with the game canvas, and an overlay echo in progress
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+    vi.mocked(isOverlayEcho).mockReturnValue(true);
+
+    // When the mouse taps the floor
+    press(input, pointerAt(300, 80, 'mouse'), pointerAt(300, 80, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+});
+
 describe('pointer to walk end to end', () => {
   let layer: InputLayer | null = null;
 

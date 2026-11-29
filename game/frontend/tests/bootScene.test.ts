@@ -20,6 +20,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TUNE_VOLUME } from '../src/phaser/tuneGuard';
 import { play } from '../src/runtime/sfx';
+import { createInputLayer } from '../src/phaser/input';
 
 // The sound manager is a fake: play is a spy, so the test can count the action sound requests.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
@@ -40,6 +41,12 @@ vi.mock('../src/runtime/sessionAutosave', async (importOriginal) => {
 vi.mock('../src/runtime/sessionSnapshot', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/runtime/sessionSnapshot')>();
   return { ...actual, writeSession: vi.fn() };
+});
+
+// createInputLayer is a spy so the test can see which canvas BootScene passes to the input layer.
+vi.mock('../src/phaser/input', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/phaser/input')>();
+  return { ...actual, createInputLayer: vi.fn(actual.createInputLayer) };
 });
 
 // performObjectAction is a spy so the test can see whether the object's first action ran.
@@ -267,6 +274,43 @@ describe('BootScene boy state hook', () => {
     onShutdown();
 
     expect((window as unknown as { __boyState?: unknown }).__boyState).toBeUndefined();
+  });
+});
+
+describe('BootScene __boyDebug hook', () => {
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(createInputLayer).mockClear();
+  });
+
+  afterEach(() => {
+    delete (window as unknown as { __boyDebug?: unknown }).__boyDebug;
+  });
+
+  it('Given a created BootScene, when it is created, then the input layer gets the real game canvas and window.__boyDebug returns the boy state', () => {
+    // Given a created BootScene whose boy is at x 300 facing right, playing the idle clip
+    const boot = new BootScene();
+    boot.create();
+    boot.boy.x = 300;
+    const sprite = (boot as unknown as { boySheetSprite(): { anims: unknown } | undefined }).boySheetSprite();
+    expect(sprite).toBeDefined();
+    if (sprite) sprite.anims = { currentAnim: { key: 'idle' } };
+
+    // Then createInputLayer receives the scene's game canvas, not null
+    const gameCanvas = boot.game.canvas;
+    expect(gameCanvas).toBeTruthy();
+    expect(vi.mocked(createInputLayer)).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+      gameCanvas,
+    );
+
+    // And window.__boyDebug() returns {x, y, facing, clip} of the boy
+    const debug = (window as unknown as { __boyDebug?: () => { x: number; y: unknown; facing: string; clip: string | undefined } }).__boyDebug;
+    expect(debug).toBeDefined();
+    expect(debug?.()).toEqual({ x: 300, y: sprite?.y, facing: 'right', clip: 'idle' });
   });
 });
 
