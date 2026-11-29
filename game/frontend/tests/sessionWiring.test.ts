@@ -14,7 +14,8 @@ import { STORAGE_KEY } from '../src/runtime/storage';
 import { scene, world } from '../src/runtime/content';
 import { chooseOption } from '../src/runtime/chooseOption';
 import { StoryPanel } from '../src/components/StoryPanel';
-import { GameTabs } from '../src/components/GameTabs';
+import { GameLayout } from '../src/components/GameLayout';
+import { INVENTORY_SLOT_COUNT } from '../src/lib/storyPanelData';
 import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
 
 // chooseOption touches the game runner; the restored UI only needs it as a click target, so it is a vi.fn.
@@ -254,16 +255,19 @@ describe('restored UI', () => {
   });
 
   it('Given a restored Log tab, when the tabs render, then the Log tab is selected and lists a, b, c in saved order', () => {
-    // Given the restored session opens on the Log tab
+    // Given the restored session opens on the Log tab, at the mobile width
     hydrateFrom(fullSnapshot());
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
 
-    // When the game tabs render
-    render(createElement(GameTabs));
+    // When the layout renders with its tabs and journal
+    render(createElement(GameLayout, { scene: createElement('div'), story: createElement('div') }));
 
-    // Then the Log tab is selected and its entries follow the saved order
-    expect(screen.getByRole('tab', { name: 'Log' })).toHaveAttribute('aria-selected', 'true');
-    const panel = screen.getByRole('tabpanel');
-    expect(within(panel).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['a', 'b', 'c']);
+    // Then the Journey log tab is selected and its rows list the entries newest first (the EventLogTab order),
+    // so the last saved entry c is on top; each row keeps its speaker prefix
+    expect(screen.getByRole('tab', { name: 'Journey log' })).toHaveAttribute('aria-selected', 'true');
+    const rows = within(screen.getByTestId('event-log')).getAllByTestId('event-row');
+    expect(rows.map((row) => row.querySelector('span')?.textContent)).toEqual(['Mum: c', 'Mum: b', 'Mum: a']);
   });
 
   it('Given a restored sound setting of off, when the session hydrates, then uiStore.soundEnabled is false', () => {
@@ -279,19 +283,24 @@ describe('restored UI', () => {
     const core = createInitialState(world, scene);
     hydrateFrom({ version: 2, state: core });
 
-    // When the stores are read and the tabs and panel render
+    // When the stores are read and the layout renders at the desktop width
     expect(useSessionStore.getState().openTab).toBe('inventory');
     expect(useSessionStore.getState().panelCollapsed).toBe(false);
     expect(useSessionStore.getState().storyLog).toEqual([]);
     expect(useSessionStore.getState().story).toEqual({ speaker: '', line: '', choices: [] });
     expect(useUiStore.getState().soundEnabled).toBe(true);
 
-    render(createElement('div', null, createElement(StoryPanel), createElement(GameTabs)));
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 });
+    render(createElement(GameLayout, { scene: createElement('div'), story: createElement(StoryPanel) }));
 
-    // Then the Inventory tab is selected, the panel shows its expanded body, and no restored dialogue is shown
+    // Then the Inventory tab is selected, the panel shows its expanded body, and the inventory shows empty slots
     // (the panel falls back to the active game-state node, so only the restored speaker, line and choices are checked as absent)
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute('aria-expanded', 'true');
+    const slots = screen.getAllByTestId('inventory-slot');
+    expect(slots).toHaveLength(INVENTORY_SLOT_COUNT);
+    for (const slot of slots) expect(slot).toHaveAttribute('data-empty', 'true');
     expect(screen.queryByRole('heading', { name: 'Boy' })).toBeNull();
     expect(screen.queryByText('Hi')).toBeNull();
     expect(screen.queryByRole('button', { name: 'First choice' })).toBeNull();

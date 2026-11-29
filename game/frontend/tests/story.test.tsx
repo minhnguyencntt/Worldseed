@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GameTabs } from '../src/components/GameTabs';
+import { InventoryTab } from '../src/components/InventoryTab';
 import { IntroScreen } from '../src/components/IntroScreen';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { INVENTORY_SLOT_COUNT, humaniseId } from '../src/lib/storyPanelData';
@@ -43,10 +43,10 @@ describe('intro copy and choices', () => {
     expect(useGameStore.getState().state?.activeDialogue).toBe('look-around');
   });
 
-  // The inventory slots are rendered by GameTabs (the Inventory tab of the story slot), not by StoryPanel.
+  // The inventory slots are rendered by InventoryTab (the Inventory tab of the story slot), not by StoryPanel.
   it('StoryPanel renders six empty inventory slots when the inventory is empty', () => {
     seed([]);
-    render(<GameTabs />);
+    render(<InventoryTab inventory={[]} />);
 
     const slots = within(screen.getByRole('list', { name: 'Inventory' })).getAllByRole('listitem');
     expect(slots).toHaveLength(INVENTORY_SLOT_COUNT);
@@ -58,7 +58,7 @@ describe('intro copy and choices', () => {
 
   it('StoryPanel lists the humanised item name in the first slot when the inventory holds "old-key"', () => {
     seed(['old-key']);
-    render(<GameTabs />);
+    render(<InventoryTab inventory={['old-key']} />);
 
     const slots = within(screen.getByRole('list', { name: 'Inventory' })).getAllByRole('listitem');
     expect(slots).toHaveLength(INVENTORY_SLOT_COUNT);

@@ -461,7 +461,7 @@ describe('UI roots expose data-ui-block', () => {
   });
 
   it('tabs_have_ui_block_marker: the game tabs roots carry data-ui-block="tabs"', () => {
-    const { container } = render(<GameTabs />);
+    const { container } = render(<GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />);
 
     expect(container.querySelector('[data-ui-block="tabs"]')).not.toBeNull();
   });

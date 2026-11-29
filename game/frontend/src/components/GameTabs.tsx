@@ -18,7 +18,7 @@ export interface GameTabsProps {
 // A row of tabs, each 44 px tall. The layout decides which tabs appear and what the active one shows.
 export function GameTabs({ tabs, active, onChange }: GameTabsProps) {
   return (
-    <div role="tablist" style={{ display: 'flex', gap: 8, minHeight: 44 }}>
+    <div role="tablist" data-ui-block="tabs" style={{ display: 'flex', gap: 8, minHeight: 44 }}>
       {tabs.map((t) => (
         <Button
           key={t}

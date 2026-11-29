@@ -160,7 +160,7 @@ describe('tabs', () => {
         createElement(GameLayout, {
           scene: createElement('div'),
           story: createElement('div'),
-          inventoryLog: createElement(GameTabs),
+          inventoryLog: createElement(GameTabs, { tabs: ['story', 'log', 'inventory'], active: 'inventory', onChange: () => {} }),
         }),
       );
       const pane = container.querySelector('[data-testid="inventory-log-pane"]') as HTMLElement | null;

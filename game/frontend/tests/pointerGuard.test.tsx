@@ -103,7 +103,7 @@ describe('collectUiRects on rendered GameLayout', () => {
         }
         story={
           <>
-            <GameTabs />
+            <GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />
             <StoryPanel />
           </>
         }
@@ -148,7 +148,7 @@ describe('collectUiRects on rendered GameLayout', () => {
         }
         story={
           <>
-            <GameTabs />
+            <GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />
             <StoryPanel />
           </>
         }
@@ -193,7 +193,7 @@ describe('UI press does not move the boy', () => {
         }
         story={
           <>
-            <GameTabs />
+            <GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />
             <StoryPanel />
           </>
         }
@@ -266,7 +266,7 @@ describe('data-ui-block elements cover only their own box', () => {
 
   it('GameTabs: only the tab bar carries data-ui-block, the tab panel does not', () => {
     // Given GameTabs rendered on its own
-    const { container } = render(<GameTabs />);
+    const { container } = render(<GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />);
 
     // When the data-ui-block elements are listed
     const marked = container.querySelectorAll('[data-ui-block]');
@@ -311,7 +311,7 @@ describe('bottom sheet at 390x844', () => {
         }
         story={
           <>
-            <GameTabs />
+            <GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />
             <StoryPanel />
           </>
         }

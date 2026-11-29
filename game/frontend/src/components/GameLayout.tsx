@@ -1,6 +1,8 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { themeVariables } from '../theme/cssVariables';
 import { useGameStore } from '../store/gameStore';
+import { useSessionStore } from '../store/sessionStore';
+import type { StoryLogEntry } from '../runtime/sessionSnapshot';
 import { HEADER_HEIGHT, PANE_BREAKPOINT_PX, sheetHeightFor, storyPanelRect, type Rect } from './canvasRect';
 import { EventLogTab, type JournalEvent } from './EventLogTab';
 import { GameTabs, type GameTabName } from './GameTabs';
@@ -17,9 +19,23 @@ const fillChildStyle: CSSProperties = { position: 'absolute', inset: 0, display:
 const MOBILE_TABS: readonly GameTabName[] = ['story', 'log', 'inventory'];
 const DESKTOP_TABS: readonly GameTabName[] = ['log', 'inventory'];
 
-// Stable fallbacks so the store selectors return the same reference while no game state exists.
-const NO_EVENTS: JournalEvent[] = [];
+// Stable fallback so the store selector returns the same reference while no game state exists.
 const NO_ITEMS: string[] = [];
+
+// Story history entries are not timed, so each one gets a timestamp from its position: later entries are newer.
+const LOG_EPOCH_MS = Date.UTC(2000, 0, 1);
+const LOG_STEP_MS = 1000;
+
+function toJournalEvents(storyLog: readonly StoryLogEntry[]): JournalEvent[] {
+  return storyLog.map((entry, index) => {
+    const isDialogue = entry.speaker.trim() !== '';
+    return {
+      kind: isDialogue ? 'dialogue' : 'action',
+      at: new Date(LOG_EPOCH_MS + index * LOG_STEP_MS).toISOString(),
+      text: isDialogue ? `${entry.speaker}: ${entry.text}` : entry.text,
+    };
+  });
+}
 
 // Pane rectangles come from canvasRect.ts. The scene keeps window coordinates (PhaserHost and the
 // object overlay place the canvas in window space), so it fills the window and the room pane is
@@ -38,8 +54,12 @@ export function GameLayout({
   inventoryLog?: ReactNode;
 }) {
   const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
-  const [active, setActive] = useState<GameTabName>('story');
-  const events = useGameStore((s) => (s.state as { events?: JournalEvent[] } | null)?.events ?? NO_EVENTS);
+  // A restored session that had the Log tab open starts there; otherwise the mobile layout opens on the story.
+  const [active, setActive] = useState<GameTabName>(() =>
+    useSessionStore.getState().openTab === 'log' ? 'log' : 'story',
+  );
+  const storyLog = useSessionStore((s) => s.storyLog);
+  const journalEvents = useMemo(() => toJournalEvents(storyLog), [storyLog]);
   const inventory = useGameStore((s) => s.state?.inventory ?? NO_ITEMS);
   useEffect(() => {
     const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
@@ -75,8 +95,8 @@ export function GameLayout({
     </div>
   );
 
-  // Desktop journal/inventory pane: the tab default is the journal; the story tab is not a desktop tab.
-  const desktopActive: GameTabName = active === 'inventory' ? 'inventory' : 'log';
+  // Desktop journal/inventory pane: the Journey log when it is active, otherwise the Inventory (the story tab is not a desktop tab).
+  const desktopActive: GameTabName = active === 'log' ? 'log' : 'inventory';
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-sf-ink-1" style={themeVariables}>
@@ -95,7 +115,7 @@ export function GameLayout({
             <div style={fillStyle}>
               <div style={fillChildStyle}>
                 {active === 'story' && storyDialog}
-                {active === 'log' && <EventLogTab events={events} />}
+                {active === 'log' && <EventLogTab events={journalEvents} />}
                 {active === 'inventory' && <InventoryTab inventory={inventory} />}
               </div>
             </div>
@@ -112,7 +132,7 @@ export function GameLayout({
           <GameTabs tabs={DESKTOP_TABS} active={desktopActive} onChange={setActive} />
           <div style={fillStyle}>
             <div style={fillChildStyle}>
-              {desktopActive === 'log' ? <EventLogTab events={events} /> : <InventoryTab inventory={inventory} />}
+              {desktopActive === 'log' ? <EventLogTab events={journalEvents} /> : <InventoryTab inventory={inventory} />}
             </div>
           </div>
         </div>
