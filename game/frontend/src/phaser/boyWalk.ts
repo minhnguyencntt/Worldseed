@@ -117,8 +117,13 @@ function isStale(scene: BoyWalkScene, record: WalkRecord): boolean {
 
 // Writes the boy's x and facing to the session store and schedules an autosave.
 export function reportBoyPosition(scene: BoyWalkScene): void {
-  useSessionStore.setState({ boy: { x: scene.boy.x, facing: scene.boy.facing } });
-  notifySession();
+  // Reporting is best effort: a store or autosave failure must never stop the walk from completing.
+  try {
+    useSessionStore.setState({ boy: { x: scene.boy.x, facing: scene.boy.facing } });
+    notifySession();
+  } catch {
+    // ignore
+  }
 }
 
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
