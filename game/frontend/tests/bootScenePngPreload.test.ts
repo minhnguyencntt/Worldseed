@@ -45,10 +45,10 @@ describe('BootScene PNG preload', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  it('loads the room wall PNG and the boy sprite sheet with their frame size', () => {
+  it('loads the room background PNG and the boy sprite sheet with their frame size', () => {
     boot.preload();
 
-    expect(image).toHaveBeenCalledWith('room/wall', 'assets/worlds/the-boys-room/room/wall.png');
+    expect(image).toHaveBeenCalledWith('room/background', 'assets/worlds/the-boys-room/room/background.png');
     expect(spritesheet).toHaveBeenCalledWith(
       'character:boy-sheet',
       'assets/worlds/the-boys-room/characters/boy-sheet.png',
