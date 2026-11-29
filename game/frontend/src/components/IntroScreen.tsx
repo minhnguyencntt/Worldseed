@@ -27,18 +27,25 @@ export const INTRO_BEGIN_PX = 44;
 /** Panel frame kind used for the intro panel (the game panel member of FrameKind). */
 export const INTRO_FRAME_KIND: FrameKind = 'panel';
 
-/** Geometry of the centred title and panel group for a viewport of vw by vh. */
+/** Geometry of the centred title, subtitle and panel column for a viewport of vw by vh. */
 export function introLayout(vw: number, vh: number) {
   const portraitAbove = vw < 768;
+  // Title scales with the window on the 8 px grid: ten glyphs must fit in the width minus 32 px.
+  const titlePx = Math.min(INTRO_TITLE_PX, Math.max(8, 8 * Math.floor((vw - 32) / 80)));
+  const subtitleBottomPx = titlePx + INTRO_TITLE_GAP_PX + INTRO_LINE_PX;
+  const panelTopPx = subtitleBottomPx + INTRO_TITLE_GAP_PX;
   const body = INTRO_LINES * INTRO_LINE_PX + INTRO_BEGIN_TOP_GAP_PX + INTRO_BEGIN_PX;
   const inner = portraitAbove
     ? INTRO_PORTRAIT_PX + INTRO_PORTRAIT_GAP_PX + body
     : Math.max(INTRO_PORTRAIT_PX, body);
   const panel = inner + 2 * INTRO_PANEL_PAD_PX;
-  const contentHeight = INTRO_TITLE_PX + INTRO_TITLE_GAP_PX + panel;
+  const contentHeight = titlePx + INTRO_TITLE_GAP_PX + INTRO_LINE_PX + INTRO_TITLE_GAP_PX + panel;
   const topGap = Math.floor((vh - contentHeight) / 2);
   const bottomGap = vh - contentHeight - topGap;
   return {
+    titlePx,
+    subtitleBottomPx,
+    panelTopPx,
     portraitAbove,
     contentHeight,
     topGap,
@@ -113,7 +120,8 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
   const [hover, setHover] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
-  const portraitAbove = introLayout(window.innerWidth, window.innerHeight).portraitAbove;
+  const layout = introLayout(window.innerWidth, window.innerHeight);
+  const portraitAbove = layout.portraitAbove;
   const portrait = (
     <img
       src={portraitPath('boy')}
@@ -164,8 +172,6 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               style={{
                 boxSizing: 'border-box',
                 width: '100%',
-                height: INTRO_TITLE_PX,
-                marginBottom: INTRO_TITLE_GAP_PX,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
@@ -175,7 +181,8 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               <h1
                 style={{
                   fontFamily: DISPLAY_FONT_FAMILY,
-                  fontSize: `${INTRO_TITLE_PX}px`,
+                  fontSize: `${layout.titlePx}px`,
+                  lineHeight: 1,
                   margin: 0,
                   color: intro.color,
                 }}
@@ -183,11 +190,13 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                 STORYFORGE
               </h1>
               <p
+                data-testid="intro-subtitle"
                 style={{
                   fontFamily: fonts.display,
                   fontSize: 20,
-                  marginTop: 8,
-                  marginBottom: 0,
+                  lineHeight: `${INTRO_LINE_PX}px`,
+                  marginTop: INTRO_TITLE_GAP_PX,
+                  marginBottom: INTRO_TITLE_GAP_PX,
                   color: introMuted,
                 }}
               >
@@ -196,6 +205,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
             </header>
             <Frame
               kind={INTRO_FRAME_KIND}
+              data-testid="intro-panel"
               className="intro-panel text-center rounded-lg"
               style={{
                 background: PANEL_BG,
@@ -219,6 +229,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                 <DialogPrimitive.Description asChild>
                   <div
                     className="intro-lines"
+                    data-testid="intro-body"
                     style={{
                       fontFamily: BODY_FONT_FAMILY,
                       fontSize: `${INTRO_BODY_PX}px`,
