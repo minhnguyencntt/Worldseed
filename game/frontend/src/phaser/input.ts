@@ -8,6 +8,8 @@ import { isOverlayEcho } from '../runtime/overlayEcho';
 import { play } from '../runtime/sfx';
 import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
+import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { screenToGame, type ScreenRect } from './pointerMapping';
 
 export interface InputKeyboard {
   on(event: 'keydown', fn: (e: KeyboardEvent) => void): unknown;
@@ -15,7 +17,13 @@ export interface InputKeyboard {
 }
 
 // Scene pointer event: the pointer's world x and the interactive objects under it (empty on the floor).
-export type ScenePointerDown = (pointer: { worldX: number }, currentlyOver: unknown[]) => void;
+// The DOM event carries the client position and the element it hit (the canvas).
+export interface ScenePointer {
+  worldX: number;
+  event?: { clientX: number; clientY: number; target?: unknown };
+}
+
+export type ScenePointerDown = (pointer: ScenePointer, currentlyOver: unknown[]) => void;
 
 export interface InputPlugin {
   keyboard?: InputKeyboard | null;
@@ -112,11 +120,20 @@ export function createInputLayer(
   const releasers: Array<() => void> = [];
   // Floor click: a pointerdown that hits no object plays click once, then walks the boy to the pointer's x.
   // A pointerdown on an object is left to that object's own interact handler.
+  // Game x under the pointer: the client position mapped through the canvas rect and the logical size.
+  // Falls back to the pointer's world x when no DOM event or canvas is attached.
+  const floorX = (pointer: ScenePointer): number => {
+    const dom = pointer.event;
+    const canvas = dom?.target as { getBoundingClientRect?: () => ScreenRect } | null | undefined;
+    if (!dom || !canvas?.getBoundingClientRect) return pointer.worldX;
+    const rect = canvas.getBoundingClientRect();
+    return screenToGame(dom.clientX, dom.clientY, rect, { width: GAME_WIDTH, height: GAME_HEIGHT }).x;
+  };
   const onFloorDown: ScenePointerDown = (pointer, currentlyOver) => {
     if (!active || !walk?.walkToX) return;
     if (currentlyOver.length > 0) return;
     playSfx('click');
-    walk.walkToX(pointer.worldX);
+    walk.walkToX(floorX(pointer));
   };
   input.on?.('pointerdown', onFloorDown);
   for (const o of objects) {
