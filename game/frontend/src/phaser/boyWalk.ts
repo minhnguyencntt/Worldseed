@@ -191,6 +191,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     // A floor walk also drops any interact hold left by an earlier object walk, so its arrival shows idle, not interact.
     if (typeof target === 'number') {
       clearPendingWalk(scene);
+      setPendingWalkX(scene, targetX);
       setInteractHold(false);
     } else {
       pendingWalks.delete(scene);
