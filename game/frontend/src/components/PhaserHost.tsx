@@ -1,36 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
 import { createGame } from '../phaser/createGame';
-import { computeZoom } from '../phaser/config';
+import { canvasRect, HEADER_HEIGHT } from './canvasRect';
 import { loadFonts } from '../theme/loadFonts';
 import { useUiStore } from '../store/uiStore';
-import { HEADER_HEIGHT } from './canvasRect';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
-import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
-import { ROOM_FRAME_BORDER_PX } from '../layout/roomLayout';
+import { ROOM_FRAME_BORDER_PX, ROOM_W } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
+import { panelFrame } from '../theme/frameStyle';
 
 export interface PhaserHostProps {
   scenes?: Phaser.Types.Scenes.SceneType[];
 }
 
-// Full room slot (before frame border). Matches the pre-frame canvasRect slot so the
-// host fills the room area; canvasRect.ts then centres the integer-zoomed canvas inside.
+const HOST_FRAME_INSET_PX = ROOM_FRAME_BORDER_PX + panelFrame.borderWidthPx;
+
 function computeSlot() {
   const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
-  const sheetHeight = placement.kind === 'docked' ? 0 : placement.expandedHeight;
-  const availableHeight = Math.max(0, viewportHeight - HEADER_HEIGHT);
-  if (placement.kind === 'docked') {
-    return {
-      width: Math.max(0, viewportWidth - DOCKED_PANEL_WIDTH_PX),
-      height: availableHeight,
-    };
-  }
+  const rect = canvasRect({
+    viewportWidth,
+    viewportHeight,
+    headerHeight: HEADER_HEIGHT,
+    placement: placement.kind,
+    sheetHeight: placement.kind === 'docked' ? 0 : placement.expandedHeight,
+  });
   return {
-    width: viewportWidth,
-    height: Math.max(0, availableHeight - sheetHeight),
+    left: rect.x - HOST_FRAME_INSET_PX,
+    top: rect.y - HOST_FRAME_INSET_PX,
+    width: rect.width + 2 * HOST_FRAME_INSET_PX,
+    height: rect.height + 2 * HOST_FRAME_INSET_PX,
   };
 }
 
@@ -58,10 +58,7 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     const canWatchDpr = typeof window.matchMedia === 'function';
 
     const currentZoom = () => {
-      const raw = computeZoom({
-        width: Math.max(0, slotEl.clientWidth - 2 * ROOM_FRAME_BORDER_PX),
-        height: Math.max(0, slotEl.clientHeight - 2 * ROOM_FRAME_BORDER_PX),
-      });
+      const raw = Math.round(Math.max(0, container.clientWidth) / ROOM_W);
       return Number.isFinite(raw) ? raw : 1;
     };
 
@@ -126,8 +123,13 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
   return (
     <div
       ref={slotRef}
-      className="h-full w-full"
-      style={{ width: `${slot.width}px`, height: `${slot.height}px` }}
+      className="absolute"
+      style={{
+        left: `${slot.left}px`,
+        top: `${slot.top}px`,
+        width: `${slot.width}px`,
+        height: `${slot.height}px`,
+      }}
       data-testid="phaser-host"
     >
       <Frame

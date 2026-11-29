@@ -1,5 +1,5 @@
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
-import { ROOM_FRAME_BORDER_PX } from '../layout/roomLayout';
+import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../layout/roomLayout';
 
 export type StoryPanelPlacement = 'docked' | 'bottom-sheet';
 export interface Rect { x: number; y: number; width: number; height: number; }
@@ -8,9 +8,9 @@ const DOCKED_PANEL_WIDTH = DOCKED_PANEL_WIDTH_PX;
 export const HEADER_HEIGHT = 56;
 export const HEADER_TEXT_MIN_PX = 14;
 
-// Same game size as phaser/config (kept local so this module stays Phaser-free).
-const GAME_WIDTH = 480;
-const GAME_HEIGHT = 270;
+export function computeZoom(rect: { width: number; height: number }): number {
+  return Math.max(1, Math.floor(Math.min(rect.width / ROOM_W, rect.height / ROOM_H)));
+}
 
 // Canvas rectangle for the room: starts under the header (headerHeight); docked placement gives up the
 // panel's width on the right, bottom-sheet placement gives up the sheet's height at the bottom.
@@ -27,12 +27,9 @@ export function canvasRect(input: CanvasRectInput): Rect {
 
   const innerWidth = Math.max(0, slotWidth - 2 * ROOM_FRAME_BORDER_PX);
   const innerHeight = Math.max(0, slotHeight - 2 * ROOM_FRAME_BORDER_PX);
-  const zoom = Math.max(
-    1,
-    Math.floor(Math.min(innerWidth / GAME_WIDTH, innerHeight / GAME_HEIGHT)),
-  );
-  const width = GAME_WIDTH * zoom;
-  const height = GAME_HEIGHT * zoom;
+  const zoom = computeZoom({ width: innerWidth, height: innerHeight });
+  const width = ROOM_W * zoom;
+  const height = ROOM_H * zoom;
   return {
     x: slotX + ROOM_FRAME_BORDER_PX + (innerWidth - width) / 2,
     y: slotY + ROOM_FRAME_BORDER_PX + (innerHeight - height) / 2,
