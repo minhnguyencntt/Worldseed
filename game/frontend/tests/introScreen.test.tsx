@@ -944,3 +944,64 @@ describe('UNIT-020 intro body size, line height, fontGrid multiple and title fon
     expect(toHexColour(h1.style.color)).toBe(toHexColour(surfaceColors.intro.text));
   });
 });
+
+const FIT_SIZES: Array<[number, number]> = [[360, 640], [375, 812], [800, 1000], [1024, 768], [1440, 900], [1920, 1080]];
+
+describe('UNIT-022 Begin screen title, subtitle, text size and group fit', () => {
+  const origW = window.innerWidth;
+  const origH = window.innerHeight;
+  afterEach(() => {
+    cleanup();
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: origW });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: origH });
+  });
+
+  it('test title fits the window at each width', () => {
+    // Given widths 360 to 1920 at height 900, when introLayout runs,
+    // then titlePx is a multiple of 8, at most 96 and ten glyphs fit in the width minus 32.
+    for (const vw of [360, 375, 800, 1024, 1440, 1920]) {
+      const l = introLayout(vw, 900);
+      expect(l.titlePx % 8).toBe(0);
+      expect(l.titlePx).toBeLessThanOrEqual(96);
+      expect(l.titlePx * 10).toBeLessThanOrEqual(vw - 32);
+    }
+  });
+
+  it('test subtitle sits above the panel', () => {
+    // Given the six tested sizes, when introLayout runs, then the subtitle bottom is at or above the panel top.
+    for (const [vw, vh] of FIT_SIZES) {
+      const l = introLayout(vw, vh);
+      expect(l.subtitleBottomPx).toBeLessThanOrEqual(l.panelTopPx);
+    }
+  });
+
+  it('test intro body text size and line height', () => {
+    // Given each window width, when IntroScreen renders, then intro-body has font size >= 16px and line height >= 24px.
+    for (const [vw, vh] of [[360, 900], [375, 900], [800, 900], [1024, 900], [1440, 900], [1920, 900]]) {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: vw });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: vh });
+      render(<IntroScreen onBegin={vi.fn()} />);
+      const el = screen.getByTestId('intro-body');
+      expect(parseFloat(el.style.fontSize)).toBeGreaterThanOrEqual(16);
+      expect(parseFloat(el.style.lineHeight)).toBeGreaterThanOrEqual(24);
+      cleanup();
+    }
+  });
+
+  it('test title, subtitle and panel group fits the height', () => {
+    // Given the six tested sizes, when introLayout runs, then contentHeight is at most the window height.
+    for (const [vw, vh] of FIT_SIZES) {
+      expect(introLayout(vw, vh).contentHeight).toBeLessThanOrEqual(vh);
+    }
+  });
+
+  it('test wording, portrait, BEGIN and frame kept', () => {
+    // Given the IntroScreen is rendered, then title, subtitle, BEGIN and the boy portrait show and the frame kind is panel.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    expect(screen.getByText('STORYFORGE')).toBeTruthy();
+    expect(screen.getByText("The Boy's Room")).toBeTruthy();
+    expect(screen.getByText('BEGIN')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'The boy' })).toBeTruthy();
+    expect(INTRO_FRAME_KIND).toBe('panel');
+  });
+});
