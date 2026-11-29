@@ -7,7 +7,7 @@ export interface Rect { x: number; y: number; width: number; height: number; }
 export interface CanvasRectInput { viewportWidth: number; viewportHeight: number; headerHeight: number; placement: StoryPanelPlacement; sheetHeight: number; }
 const DOCKED_PANEL_WIDTH = DOCKED_PANEL_WIDTH_PX;
 export const HEADER_HEIGHT = 56;
-export const HEADER_TEXT_MIN_PX = fontSizes.body.sm;
+export const HEADER_TEXT_MIN_PX = fontSizes.display.sm;
 
 export function computeZoom(rect: { width: number; height: number }): number {
   return Math.max(1, Math.floor(Math.min(rect.width / ROOM_W, rect.height / ROOM_H)));
