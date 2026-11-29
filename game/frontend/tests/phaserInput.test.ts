@@ -1288,7 +1288,7 @@ describe('floor click maps through canvas rect, clamps, and obeys tap, drag and 
       press(input, floorPointer(clientX, clientY, foreign), floorPointer(clientX, clientY, foreign));
 
       // Then walkToX is called exactly once with the canvas-mapped x, clamped by clampFloorX
-      const mapped = screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT);
+      const mapped = screenToGame(clientX, clientY, canvasFromRect(rect).getBoundingClientRect(), GAME_WIDTH, GAME_HEIGHT);
       expect(mapped).not.toBeNull();
       expect(walk.walkToX).toHaveBeenCalledTimes(1);
       expect(walk.walkToX).toHaveBeenCalledWith(clampFloorX(mapped!.x));
