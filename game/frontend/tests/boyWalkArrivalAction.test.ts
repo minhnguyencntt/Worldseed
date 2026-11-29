@@ -27,11 +27,11 @@ beforeEach(() => {
 });
 
 describe('boyWalk arrival action', () => {
-  it('runs the action once on arrival before interact', () => {
+  it('runs no action on arrival; the arrival animation still plays interact', () => {
     // Scenario: Given a walk from x 0 to the bed at x 60 at 60 px per second,
-    // When the clock reaches 0.5 s, Then performObjectAction has zero calls.
-    // Scenario: When the clock reaches 1 s, Then performObjectAction is called once with the object id,
-    // and it is called before the animation is set to 'interact'.
+    // When the clock reaches 1 s and the boy arrives, Then performObjectAction has zero calls,
+    // and the arrival callback still sets the animation to 'interact'.
+    // Arrival no longer runs the object action; the ObjectOverlay button is the only caller (see boyWalk.ts).
     const setAnimation = vi.fn();
     let walkTick: ((dtMs: number) => void) | null = null;
 
@@ -59,12 +59,7 @@ describe('boyWalk arrival action', () => {
     expect(performObjectAction).toHaveBeenCalledTimes(0);
 
     advanceClock(500, tick);
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(performObjectAction).mock.calls[0][0]).toBe('bed');
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
     expect(setAnimation).toHaveBeenCalledWith('interact');
-
-    const actionOrder = vi.mocked(performObjectAction).mock.invocationCallOrder[0];
-    const interactOrder = setAnimation.mock.invocationCallOrder[0];
-    expect(actionOrder).toBeLessThan(interactOrder);
   });
 });

@@ -349,8 +349,8 @@ describe('action and outcome sounds once', () => {
     ['leave', ['leave']],
     ['search', ['search', 'secret-reveal', 'nothing-found']],
   ] as const)(
-    'Given a walk to the bookshelf whose action is %s, when the boy arrives, then sfx %s plays once and arrival adds no further action sound',
-    (actionId, expected) => {
+    'Given a walk to the bookshelf whose action is %s, when the boy arrives, then no action sound plays (expected %s comes only from the button)',
+    (actionId) => {
       const onArrive = vi.fn();
       const target = {
         spec: { id: 'bookshelf', position: { x: 300, y: 0 }, actions: [{ id: actionId }] },
@@ -366,7 +366,7 @@ describe('action and outcome sounds once', () => {
       advanceBoyWalk(walkScene, 10);
 
       expect(onArrive).toHaveBeenCalledTimes(1);
-      expect(playedIds().filter(NON_STEP)).toEqual([...expected]);
+      expect(playedIds().filter(NON_STEP)).toEqual([]);
     },
   );
 

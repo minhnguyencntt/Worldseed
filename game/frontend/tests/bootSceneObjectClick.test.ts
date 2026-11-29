@@ -159,10 +159,10 @@ describe('bootSceneObjectClick', () => {
     expect(performObjectAction).toHaveBeenCalledTimes(0);
   });
 
-  it('test objectClick runs the action once when the boy reaches the target x', () => {
+  it('test objectClick runs no action when the boy reaches the target x', () => {
     // Scenario: Given the click on 'bed' started the walk, When the mocked walk reaches x 120 and its arrival fires,
-    // Then performObjectAction has 0 calls right after the click, exactly 1 call with 'bed' and 'inspect' after arrival,
-    // and still exactly 1 call after advancing a further frame.
+    // Then performObjectAction has 0 calls at arrival and still 0 calls after advancing a further frame;
+    // the object action runs only from the ObjectOverlay button.
     bed.click();
     expect(performObjectAction, 'calls right after click').toHaveBeenCalledTimes(0);
 
@@ -170,11 +170,10 @@ describe('bootSceneObjectClick', () => {
     boot.boy.x = TARGET_X;
     storedOnArrive()();
 
-    expect(performObjectAction, 'calls at arrival').toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('bed', 'inspect');
+    expect(performObjectAction, 'calls at arrival').toHaveBeenCalledTimes(0);
 
-    // A further frame must not run the action again.
+    // A further frame must not run the action either.
     frame();
-    expect(performObjectAction, 'calls after advancing further').toHaveBeenCalledTimes(1);
+    expect(performObjectAction, 'calls after advancing further').toHaveBeenCalledTimes(0);
   });
 });

@@ -181,11 +181,12 @@ describe('action entry points', () => {
   });
 
   describe('walk arrival', () => {
-    it('plays sfx-inspect once and adds one story line when the boy arrives at the bookshelf', () => {
+    it('plays no sfx-inspect and adds no story line when the boy arrives at the bookshelf', () => {
+      // Arrival no longer runs the object action; the action sound and story line come from the ObjectOverlay button.
       const before = storyLineCount();
       walkBootSceneToObject('bookshelf');
-      expect(playedCount('inspect')).toBe(1);
-      expect(storyLineCount() - before).toBe(1);
+      expect(playedCount('inspect')).toBe(0);
+      expect(storyLineCount() - before).toBe(0);
     });
 
     it('walks the boy to the bookshelf walk target', () => {
@@ -221,11 +222,11 @@ describe('action entry points', () => {
     it('Inspect click after a walk adds exactly one story line', async () => {
       const before = storyLineCount();
       walkBootSceneToObject('bookshelf');
-      expect(storyLineCount() - before).toBe(1);
+      expect(storyLineCount() - before).toBe(0);
       vi.mocked(performObjectAction).mockClear();
       vi.mocked(play).mockClear();
       await runFromOverlay('bookshelf', 'inspect');
-      expect(storyLineCount() - before).toBe(2);
+      expect(storyLineCount() - before).toBe(1);
       expect(vi.mocked(performObjectAction)).toHaveBeenCalledTimes(1);
       expect(vi.mocked(performObjectAction)).toHaveBeenCalledWith('bookshelf', 'inspect');
     });

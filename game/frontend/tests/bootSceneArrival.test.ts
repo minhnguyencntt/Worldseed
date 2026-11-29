@@ -138,7 +138,8 @@ describe('bootSceneArrival', () => {
     expect(startBoyWalkSpy()).toHaveBeenCalledWith(boot, target, expect.any(Function));
   });
 
-  it('arrival_runs_action_then_interact_then_idle: Given the arrival callback with no action yet run, When it fires, Then the action runs once, then interact, then idle', () => {
+  it('arrival_runs_no_action_then_interact_then_idle: Given an object walk, When the boy arrives, Then no action runs and only interact then idle play', () => {
+    // Arrival no longer runs the object action; the ObjectOverlay button is the only caller (see boyWalk.ts).
     const { walkDriver, target } = setUpScene();
     clickObject(walkDriver, target);
 
@@ -146,8 +147,7 @@ describe('bootSceneArrival', () => {
     const onArrive = startBoyWalkSpy().mock.calls[0]![2] as () => void;
     onArrive();
 
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('lamp', 'inspect');
-    expect(log).toEqual(['action:lamp:inspect', 'interact', 'idle']);
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
+    expect(log).toEqual(['interact', 'idle']);
   });
 });
