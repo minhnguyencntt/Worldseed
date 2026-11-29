@@ -22,7 +22,8 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
   let events: GameEvent[] = [];
   const before = useGameStore.getState().state;
   // The action ran only when it exists and its conditions pass (the same checks runStep makes); blocked or unknown actions play no sound.
-  const act = before === null ? undefined : scene.objects.find((o) => o.id === objectId)?.actions.find((a) => a.id === actionId && evaluateAll(before, a.conditions));
+  const object = scene.objects.find((o) => o.id === objectId);
+  const act = before === null ? undefined : object?.actions.find((a) => a.id === actionId && evaluateAll(before, a.conditions));
   const ran = act !== undefined;
   useGameStore.getState().setState((prev) => {
     const r = runStep({ scene }, prev, { type: 'action', objectId, actionId });
@@ -41,10 +42,13 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
   if (after !== null) {
     // Each say or show_text event appends one log entry, in event order; the story line follows the core dialogue.
     const session = useSessionStore.getState();
+    let appended = 0;
     for (const e of events) {
-      if (e.type === 'say') session.appendStory({ speaker: e.character, text: e.text });
-      else if (e.type === 'show_text') session.appendStory({ speaker: '', text: e.text });
+      if (e.type === 'say') { session.appendStory({ speaker: e.character, text: e.text }); appended++; }
+      else if (e.type === 'show_text') { session.appendStory({ speaker: '', text: e.text }); appended++; }
     }
+    // When the action ran but its events gave no say or show_text line, append one fallback line so each pick adds exactly one line.
+    if (ran && appended === 0 && object && act) session.appendStory({ speaker: '', text: `${object.name}: ${act.label}` });
     session.setStory(activeStory(after, scene));
   }
   notifySession();
