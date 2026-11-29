@@ -1863,3 +1863,23 @@ describe('REQ-480 retarget, steady speed and same-spot click', () => {
     expect(onArrive).not.toHaveBeenCalled();
   });
 });
+
+describe('floor walk arrival (REQ-484, UNIT-995)', () => {
+  it('floor walk plays no interact: only walk-right then idle are played and no object action runs', () => {
+    // Given a boy at x 0 with a characters double whose play calls are recorded, and a numeric floor walk to x 100,
+    // When the walk runs to arrival,
+    // Then the played clips are exactly walk-right then idle, and performObjectAction is never called.
+    const fake = fakeWalkScene(0);
+    const play = vi.fn();
+    const scene = { ...fake.scene, characters: { play } } as unknown as BoyWalkScene;
+    vi.mocked(performObjectAction).mockClear();
+
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 100, onArrive);
+    fake.runUntilArrival();
+
+    expect(play.mock.calls.map(([, name]) => name)).toEqual(['walk-right', 'idle']);
+    expect(performObjectAction).not.toHaveBeenCalled();
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+});

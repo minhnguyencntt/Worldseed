@@ -1039,3 +1039,108 @@ describe('floor click clientX from the real pointer event (REQ-476)', () => {
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
   });
 });
+
+describe('floor click maps through the live canvas rect (REQ-482, UNIT-993)', () => {
+  let layer: InputLayer | null = null;
+
+  beforeEach(() => {
+    layer = null;
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+  });
+
+  it('floor click maps through canvas rect: clientX 900 on the 1120x630 canvas at offset (0, 107) walks to about 385 even when the event target has another rect', () => {
+    // Given a game canvas at left 0, top 107, width 1120, height 630
+    const gameCanvas = {
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 107,
+        width: 1120,
+        height: 630,
+        right: 1120,
+        bottom: 737,
+        x: 0,
+        y: 107,
+        toJSON: () => ({}),
+      }),
+    };
+    // And an overlay event target whose rect differs from the canvas rect
+    const overlayTarget = {
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 0,
+        width: 800,
+        height: 600,
+        right: 800,
+        bottom: 600,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }),
+    };
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+    // When the mouse presses and releases on the floor at client (900, 400) with the overlay as event target
+    const event = { clientX: 900, clientY: 400, target: overlayTarget, pointerType: 'mouse' } as ScenePointer['event'];
+    press(input, { worldX: 0, event }, { worldX: 0, event });
+
+    // Then walkToX is called once with an x within 2 of 385
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(Math.abs(walk.walkToX.mock.calls[0][0] - 385)).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('floor mapping at three canvas sizes (REQ-482, UNIT-993)', () => {
+  let layer: InputLayer | null = null;
+
+  // Canvas sizes with offsets; each click is placed at 80% across the canvas width.
+  const SIZES = [
+    { name: '800x600', left: 0, top: 0, width: 800, height: 600 },
+    { name: '1440x900', left: 0, top: 107, width: 1440, height: 900 },
+    { name: '390x844', left: 12, top: 40, width: 390, height: 844 },
+  ];
+
+  beforeEach(() => {
+    layer = null;
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+  });
+
+  it.each(SIZES)('three canvas sizes: $name maps the floor click through the canvas rect and clamps with clampFloorX', (size) => {
+    // Given a game canvas at the size's offset and size, and a floor-only input layer built with it
+    const rect = {
+      left: size.left,
+      top: size.top,
+      width: size.width,
+      height: size.height,
+      right: size.left + size.width,
+      bottom: size.top + size.height,
+      x: size.left,
+      y: size.top,
+      toJSON: () => ({}),
+    };
+    const gameCanvas = { getBoundingClientRect: () => rect };
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+    // When the mouse taps the floor at 80% across the canvas, with an overlay div as event target
+    const clientX = size.left + size.width * 0.8;
+    const clientY = size.top + size.height / 2;
+    const overlay = document.createElement('div');
+    const event = { clientX, clientY, target: overlay, pointerType: 'mouse' } as ScenePointer['event'];
+    press(input, { worldX: 0, event }, { worldX: 0, event });
+
+    // Then walkToX is called once with screenToGame(clientX, rect, zoom) clamped by clampFloorX
+    const mapped = screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT);
+    expect(mapped).not.toBeNull();
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(walk.walkToX).toHaveBeenCalledWith(clampFloorX(mapped!.x));
+  });
+});
