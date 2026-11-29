@@ -32,7 +32,7 @@ function stepperOf(scene: BoyWalkScene): Stepper {
 }
 
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
-interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number }
+interface WalkRecord { objectId: string | null; targetX: number; onArrive: () => void; seq: number }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -182,11 +182,10 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const characters = scene.characters;
     if (!walkingSameWay && characters && typeof characters.play === 'function') characters.play('boy', targetX < boyX ? 'walk-left' : 'walk-right');
     const objectId = typeof target === 'number' ? null : target.spec.id;
-    const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Every start, including one made while a walk is in flight, takes a new sequence number: the earlier walk becomes stale.
     cancelBoyWalk(scene.session);
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
+    const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
     scene.session.stop = (): void => stepperOf(scene).stop();
     // Each walk that actually starts gets its own record; a numeric target within ARRIVAL_PX of the boy never gets here (see the ARRIVAL_PX guard above).
