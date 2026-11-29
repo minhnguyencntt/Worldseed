@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { parse } from 'yaml';
+import bedroomYaml from '../../../src/content/worlds/the-boys-room/scenes/bedroom.yaml?raw';
 import {
   FLOOR_TOP_Y,
   FLOOR_BOTTOM_Y,
@@ -23,8 +22,7 @@ type Obj = {
   scale: number;
   interactionBounds?: Box;
 };
-const yamlPath = path.resolve(__dirname, '../../../src/content/worlds/the-boys-room/scenes/bedroom.yaml');
-const scene = parse(readFileSync(yamlPath, 'utf8')) as { objects: Obj[] };
+const scene = parse(bedroomYaml) as { objects: Obj[] };
 const objects = scene.objects.filter((o) => o.id !== 'room-background' && o.id !== 'boy');
 const origin = { x: 0, y: 0 };
 const boxOf = (o: Obj): Box => spriteBounds(o.position, origin, o.scale, ROOM_OBJECT_SIZES[o.asset]);

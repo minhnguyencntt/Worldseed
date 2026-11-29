@@ -121,7 +121,7 @@ describe('App theme root', () => {
     }
   });
 
-  it('root carries exactly the 24 theme variables', () => {
+  it('App root carries the exact 24 theme variables', () => {
     // Given the App is rendered
     const { container } = render(<App />);
     const root = container.firstElementChild as HTMLElement;

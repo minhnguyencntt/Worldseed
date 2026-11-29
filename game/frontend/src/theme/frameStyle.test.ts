@@ -58,6 +58,28 @@ describe('frame border and shared states', () => {
     },
   );
 
+  it('panelFrame and buttonStates resolve to palette colours with ink1 border', () => {
+    const values = paletteValues();
+    expect(framePanel.borderDark).toBe('#241b33');
+    expect(palette.ink1).toBe('#241b33');
+    const colours = [
+      framePanel.borderLight,
+      framePanel.borderDark,
+      ...(['hover', 'focus', 'pressed'] as const).flatMap((k) => [
+        frameButtons[k].background,
+        frameButtons[k].color,
+        frameButtons[k].outline,
+      ]),
+    ];
+    for (const v of colours) {
+      expect(v).not.toBe('');
+      expect(values).toContain(v);
+    }
+    expect(framePanel.innerShadow).not.toBe('');
+    for (const v of Object.values(frameCssVariables())) expect(v).not.toBe('');
+    expect(frameCssVariables()['--frame-border-dark']).toBe('#241b33');
+  });
+
   it('panel frame and buttons use palette colours', () => {
     const values = paletteValues();
     expect(framePanel.borderDark).toBe('#241b33');

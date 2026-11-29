@@ -78,3 +78,28 @@ describe('header text size sources', () => {
     }
   });
 });
+
+describe('HeaderOverlay rendered sizes sit on the font grid', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('header sizes finite grid multiples', () => {
+    // Given a loaded round
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useUiStore.setState({ roundLoading: false, round: roundFixture, roundError: undefined });
+    const { container } = render(<HeaderOverlay />);
+
+    // When the header is rendered, then each text size is finite, >= min and a multiple of fontGrid
+    const els = textElements(container);
+    expect(els.length).toBeGreaterThan(0);
+    for (const el of els) {
+      const size = parseFloat(el.style.fontSize);
+      expect(Number.isFinite(size)).toBe(true);
+      expect(size).toBeGreaterThanOrEqual(HEADER_TEXT_MIN_PX);
+      expect(size % fontGrid.display).toBe(0);
+    }
+    expect(Number.isFinite(HEADER_TEXT_MIN_PX)).toBe(true);
+    expect(HEADER_TEXT_MIN_PX % fontGrid.display).toBe(0);
+  });
+});
