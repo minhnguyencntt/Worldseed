@@ -349,24 +349,31 @@ async function fitBoySheet(
   return buildBoySheet(frames).sheet;
 }
 
+/** Fit one job image: boy sheet (with interact overrides) or sized+cleaned still. */
+async function fitJobImage(
+  job: FitJob,
+  image: Parameters<typeof fitBoySheet>[0],
+  io: FitSpritesIo,
+): Promise<RgbaImage> {
+  if (job.id === BOY_SHEET_ID) {
+    const overrides: Array<{ frame: number; image: RgbaImage }> = [];
+    for (const e of job.animations?.interact ?? []) {
+      if (typeof e === 'object') {
+        overrides.push({ frame: e.frame, image: await io.readImage(e.inputPath) });
+      }
+    }
+    return fitBoySheet(image, overrides);
+  }
+  return cleanStrayPixels(fitToSize(image, job.size.width, job.size.height));
+}
+
 /** Fit each job, write PNGs under game/public/assets, merge manifest once at the end. */
 export async function runFitSprites(jobs: FitJob[], io: FitSpritesIo): Promise<void> {
   let manifest = JSON.parse(await io.readText(MANIFEST_PATH)) as FitManifest;
 
   for (const job of jobs) {
     const image = await io.readImage(job.inputPath);
-    let fitted: RgbaImage;
-    if (job.id === BOY_SHEET_ID) {
-      const overrides: Array<{ frame: number; image: RgbaImage }> = [];
-      for (const e of job.animations?.interact ?? []) {
-        if (typeof e === 'object') {
-          overrides.push({ frame: e.frame, image: await io.readImage(e.inputPath) });
-        }
-      }
-      fitted = await fitBoySheet(image, overrides);
-    } else {
-      fitted = cleanStrayPixels(fitToSize(image, job.size.width, job.size.height));
-    }
+    const fitted = await fitJobImage(job, image, io);
     const outPath = `${ASSETS_ROOT}/${job.outputPath}`;
     // encodePng types data as Uint8ClampedArray; fitted buffers are Uint8Array with the same layout.
     await io.writeFile(
