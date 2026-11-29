@@ -151,12 +151,13 @@ describe('title and layout', () => {
     // Given the IntroScreen is rendered,
     // when the title header that wraps the h1 is inspected,
     // then it is not absolutely anchored (the content is one centred flex column),
-    // and it spans the full width at 96px high with its text centred.
+    // Header height ends at the subtitle bottom computed by introLayout.
+    // and it spans the full width with its text centred.
     render(<IntroScreen onBegin={vi.fn()} />);
     const header = screen.getByRole('heading', { level: 1 }).parentElement as HTMLElement;
     expect(header.style.top).toBe('');
     expect(header.style.width).toBe('100%');
-    expect(header.style.height).toBe('96px');
+    expect(header.style.height).toBe(`${introLayout(window.innerWidth, window.innerHeight).subtitleBottomPx}px`);
     expect(header.style.textAlign).toBe('center');
   });
 
