@@ -33,30 +33,20 @@ import { play } from '../runtime/sfx';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { createSceneBuild } from './buildScene';
 import { restoreBoyFromSession } from './BootScene';
-import { FLOOR_MIN_X, FLOOR_MAX_X, reportBoyPosition } from './boyWalk';
-import { FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../layout/roomLayout';
 import { useSessionStore } from '../store/sessionStore';
 import { buildGameConfig } from './config';
 import { planPreload } from '@game/engine/planPreload';
 import { scene, sceneSpec, manifest } from '../runtime/content';
 import {
-  SIDE_GAP_PX,
-  sideStopX,
-  startBoyWalk,
-  advanceBoyWalk,
-  getPendingWalk,
-  createBoyWalkSession,
-  clampFloorX,
-  clampFloorY,
+  FLOOR_MIN_X, FLOOR_MAX_X, reportBoyPosition, SIDE_GAP_PX, sideStopX,
+  startBoyWalk, advanceBoyWalk, getPendingWalk, createBoyWalkSession,
+  clampFloorX, clampFloorY, nearestFloorPoint, WALK_SPEED_PX_PER_S,
   type BoyWalkScene,
 } from './boyWalk';
-import { spriteBounds, baseY, ROOM_OBJECT_SIZES, ROOM_W, ROOM_H } from '../layout/roomLayout';
-import { labelAnchor } from '../ui-layout/labelAnchor';
 import {
-  clampFloorY, nearestFloorPoint, FLOOR_MAX_X, WALK_SPEED_PX_PER_S,
-  startBoyWalk, advanceBoyWalk, createBoyWalkSession, type BoyWalkScene,
-} from './boyWalk';
-import { ROOM_W, FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../layout/roomLayout';
+  FLOOR_TOP_Y, FLOOR_BOTTOM_Y, spriteBounds, baseY, ROOM_OBJECT_SIZES, ROOM_W, ROOM_H,
+} from '../layout/roomLayout';
+import { labelAnchor } from '../ui-layout/labelAnchor';
 
 const OLD_IDS = [
   'room/wall',

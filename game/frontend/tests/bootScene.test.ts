@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { TUNE_VOLUME } from '../src/phaser/tuneGuard';
 import { play } from '../src/runtime/sfx';
 import { createInputLayer } from '../src/phaser/input';
+import { FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../src/layout/roomLayout';
 
 // The sound manager is a fake: play is a spy, so the test can count the action sound requests.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
@@ -1018,7 +1019,7 @@ describe('BootScene floor click walks the boy toward the clicked x', () => {
     // Scenario: Given a created BootScene with the canvas rect (0, 107, 1120, 630), the boy at x 120 and the real startBoyWalk,
     // When a floor tap is made at screen x 900 through the input layer and update runs frame by frame,
     // Then the walk target is the mapped game x about 386, x increases on every frame until it reaches the target,
-    // y is unchanged, walk-right is played with facing right, and idle is played on arrival.
+    // y walks toward the clamped band y, walk-right is played with facing right, and idle is played on arrival.
     const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
     vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
     const handlers = new Map<string, (pointer: unknown, over: unknown[]) => void>();
@@ -1044,7 +1045,7 @@ describe('BootScene floor click walks the boy toward the clicked x', () => {
     expect(boyPlay).toBeDefined();
     boyPlay?.mockClear();
 
-    const pointer = { worldX: 900, event: { clientX: 900, clientY: 400 } };
+    const pointer = { worldX: 900, event: { clientX: 900, clientY: 600 } };
     handlers.get('pointerdown')?.(pointer, []);
     handlers.get('pointerup')?.(pointer, []);
 
@@ -1060,7 +1061,8 @@ describe('BootScene floor click walks the boy toward the clicked x', () => {
     }
     expect(boot.boy.x).toBe(target);
     for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThan(xs[i - 1]);
-    expect(boySprite?.y).toBe(yBefore);
+    expect(boySprite?.y).toBeGreaterThanOrEqual(FLOOR_TOP_Y);
+    expect(boySprite?.y).toBeLessThanOrEqual(FLOOR_BOTTOM_Y);
     expect(boot.facing).toBe('right');
     expect(boyPlay?.mock.calls.at(-1)?.[0]).toBe('idle');
   });
@@ -1107,7 +1109,7 @@ describe('__boyDebug reports walk state', () => {
     });
 
     // When a floor tap is made at client x 700 (game x 300) through the input layer
-    const pointer = { worldX: 700, event: { clientX: 700, clientY: 400 } };
+    const pointer = { worldX: 700, event: { clientX: 700, clientY: 600 } };
     handlers.get('pointerdown')?.(pointer, []);
     handlers.get('pointerup')?.(pointer, []);
 
@@ -1339,7 +1341,7 @@ describe('REQ-480 sequential floor clicks', () => {
     ];
     for (const { clientX, expected } of clicks) {
       const callsBefore = vi.mocked(startBoyWalk).mock.calls.length;
-      const pointer = { worldX: clientX, event: { clientX, clientY: 400 } };
+      const pointer = { worldX: clientX, event: { clientX, clientY: 600 } };
       handlers.get('pointerdown')?.(pointer, []);
       handlers.get('pointerup')?.(pointer, []);
 
@@ -1383,7 +1385,7 @@ describe('REQ-480 sequential floor clicks', () => {
     expect(getPendingWalk(boot)).toBeDefined();
 
     // When the mouse taps the floor at client x 900 (game x about 385.71)
-    const pointer = { worldX: 900, event: { clientX: 900, clientY: 400 } };
+    const pointer = { worldX: 900, event: { clientX: 900, clientY: 600 } };
     handlers.get('pointerdown')?.(pointer, []);
     handlers.get('pointerup')?.(pointer, []);
 
