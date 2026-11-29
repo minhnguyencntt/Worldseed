@@ -17,6 +17,10 @@ export interface PhaserToReactEvents {
   sceneReady: { sceneId: string };
   focusChange: { id: string | null };
   menuClose: EmptyPayload;
+  // A walk starts for an object click (id) or a floor click (id null); a retarget emits it again.
+  walkStart: { id: string | null };
+  // The pending walk arrived or was cancelled.
+  walkEnd: EmptyPayload;
 }
 
 export interface ReactToPhaserEvents {

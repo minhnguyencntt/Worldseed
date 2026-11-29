@@ -17,9 +17,20 @@ export function useActiveObject(): ActiveObject {
   const focusedObjectId = useGameStore((s) => s.focusedObjectId);
   // The menuClose handler reads the active id as of the last render, so it can tell whether a menu was open.
   const activeIdRef = useRef<string | null>(null);
+  // True from a walk start until its arrival or cancel: hover over the object does not open its menu mid-walk.
+  const walkPending = useRef(false);
 
   useEffect(() => {
-    const offHover = phaserToReact.on('objectHover', ({ id }) => setHoverId(id));
+    const offWalkStart = phaserToReact.on('walkStart', () => {
+      walkPending.current = true;
+    });
+    const offWalkEnd = phaserToReact.on('walkEnd', () => {
+      walkPending.current = false;
+    });
+    const offHover = phaserToReact.on('objectHover', ({ id }) => {
+      if (walkPending.current) return;
+      setHoverId(id);
+    });
     const offClick = phaserToReact.on('objectClick', ({ id }) => setSelectedId(id));
     // menu-close plays once per Escape while the menu is open, and never when muted.
     const offClose = phaserToReact.on('menuClose', () => {
@@ -27,6 +38,8 @@ export function useActiveObject(): ActiveObject {
       setSelectedId(null);
     });
     return () => {
+      offWalkStart();
+      offWalkEnd();
       offHover();
       offClick();
       offClose();

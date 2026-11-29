@@ -1,7 +1,7 @@
 import { resolveFacing } from '@game/engine/characterAnimation';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
-import type { ObjectBounds } from './events';
+import { phaserToReact, type ObjectBounds } from './events';
 import { setInteractHold } from './boySprites';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
@@ -148,6 +148,8 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   // Only the record still pending for this scene completes, and only once: a superseded walk's arrival does nothing.
   if (pendingWalks.get(scene) !== record) return;
   pendingWalks.delete(scene);
+  // The walk has arrived: listeners clear their pending state before onArrive sets focus.
+  phaserToReact.emit('walkEnd', {});
   stepperOf(scene).stop();
   scene.boy.x = record.targetX;
   // An object walk ends turned toward the object. A floor walk idles here; an object walk leaves its clip to onArrive (interact, then idle). No object action runs here.
@@ -190,6 +192,7 @@ export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
   if (record.arriveFacing) scene.boy.facing = record.arriveFacing;
   scene.characters?.play('boy', 'idle');
   reportBoyPosition(scene);
+  phaserToReact.emit('walkEnd', {});
   clearPendingWalk(scene);
 }
 
@@ -243,6 +246,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
       pendingWalks.delete(scene);
     }
     pendingWalks.set(scene, record);
+    // Emitted before walkTo, so an arrival that runs during walkTo comes after the start.
+    phaserToReact.emit('walkStart', { id: objectId });
     boy.walkTo(targetX, () => {
       // Only the pending record this walk wrote may run: a later start, a clear or a cancel makes this arrival a no-op.
       if (pendingWalks.get(scene) !== record || isStale(scene, record)) return;
@@ -267,6 +272,7 @@ export function createBoyWalkSession(): BoyWalkSession {
 // Takes a sequence number so any walk still in flight becomes stale, and runs the stop callback that stops the steps.
 export function cancelBoyWalk(session: BoyWalkSession): void {
   session.seq++;
+  phaserToReact.emit('walkEnd', {});
   session.stop?.();
 }
 
