@@ -139,6 +139,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
         width: '100vw',
         height: '100dvh',
         overflow: 'hidden',
+        overflowY: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -172,7 +173,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               style={{
                 boxSizing: 'border-box',
                 width: '100%',
-                height: INTRO_TITLE_PX,
+                height: layout.subtitleBottomPx,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
@@ -234,7 +235,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                     data-testid="intro-body"
                     style={{
                       fontFamily: BODY_FONT_FAMILY,
-                      fontSize: `${INTRO_BODY_PX}px`,
+                      fontSize: `${fontSizes.introBody}px`,
                       lineHeight: `${INTRO_LINE_PX}px`,
                       color: intro.color,
                       marginBottom: INTRO_BEGIN_TOP_GAP_PX,
