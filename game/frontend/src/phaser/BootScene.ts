@@ -97,7 +97,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.boy.facing = value;
   }
 
-  // Walk entry: startBoyWalk moves the boy to walkTargetX(object) or to a world x. Object arrival runs the action once (in completeWalk), then interact, then idle. Without an onArrive, an object's arrival goes to arriveAt; a numeric walk has no object to arrive at.
+  // Walk entry: startBoyWalk moves the boy to walkTargetX(object) or to a world x. Object arrival runs no action (the action runs once, on the overlay pick), then interact, then idle. Without an onArrive, an object's arrival goes to arriveAt; a numeric walk has no object to arrive at.
   walkTo(target: SceneObject | number, onArrive?: () => void): void {
     const fallback = typeof target === 'number' ? (): void => {} : (): void => this.arriveAt(target);
     startBoyWalk(this, target, onArrive ?? fallback);
