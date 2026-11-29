@@ -333,11 +333,11 @@ function fitBoySheet(image: RgbaImage): RgbaImage {
       `boy sheet width ${image.width} is not divisible by ${BOY_CELL_COUNT}`,
     );
   }
-  const frames = cutSheet(image, cellWidth, image.height);
-  const fitted = frames.map((frame) =>
+  let frames = cutSheet(image, cellWidth, image.height).map((frame) =>
     fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT),
   );
-  return buildBoySheet(fitted).sheet;
+  frames = frames.map(cleanStrayPixels);
+  return buildBoySheet(frames).sheet;
 }
 
 /** Fit each job, write PNGs under game/public/assets, merge manifest once at the end. */
@@ -346,10 +346,13 @@ export async function runFitSprites(jobs: FitJob[], io: FitSpritesIo): Promise<v
 
   for (const job of jobs) {
     const image = await io.readImage(job.inputPath);
-    const fitted =
+    let fitted =
       job.id === BOY_SHEET_ID
         ? fitBoySheet(image)
         : fitToSize(image, job.size.width, job.size.height);
+    if (job.id !== BOY_SHEET_ID) {
+      fitted = cleanStrayPixels(fitted);
+    }
     const outPath = `${ASSETS_ROOT}/${job.outputPath}`;
     // encodePng types data as Uint8ClampedArray; fitted buffers are Uint8Array with the same layout.
     await io.writeFile(
