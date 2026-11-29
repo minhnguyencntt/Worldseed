@@ -25,14 +25,26 @@ export const ROOM_OBJECT_SIZES: Record<string, { width: number; height: number }
 /** Axis-aligned box in room space (sprite / interaction bounds). */
 export type Box = { x: number; y: number; width: number; height: number };
 
+/** Drawn sprite rect when origin point o sits at position p. */
+export function spriteBounds(
+  p: { x: number; y: number },
+  o: { x: number; y: number },
+  scale: number,
+  s: { width: number; height: number },
+): Box {
+  const w = s.width * scale;
+  const h = s.height * scale;
+  return { x: p.x - o.x * w, y: p.y - o.y * h, width: w, height: h };
+}
+
 /** Bottom edge of a box — used as rendered depth for room objects. */
 export const baseY = (b: Box): number => b.y + b.height;
 
 /** Boy feet y in room space (origin at feet). Matches bedroom character position.y. */
 export const BOY_FEET_Y = 240;
 
-/** Top of the floor band (room y); rug depth stays below boyDepth(FLOOR_TOP_Y). */
-export const FLOOR_TOP_Y = 190;
+/** Top of the floor band (room y). */
+export const FLOOR_TOP_Y = 140;
 
-/** Bottom of the floor / room (room y); overlays sit above this. */
-export const FLOOR_BOTTOM_Y = 270;
+/** Bottom of the floor band (room y). */
+export const FLOOR_BOTTOM_Y = 264;
