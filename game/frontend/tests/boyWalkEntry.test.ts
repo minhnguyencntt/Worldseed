@@ -21,7 +21,7 @@ describe('boyWalk.ts walk start entry point', () => {
 });
 
 describe('startBoyWalk with four arguments', () => {
-  it('startBoyWalk with four arguments starts and arrives', () => {
+  it('startBoyWalk with all four arguments starts the walk and fires onArrive', () => {
     // Scenario: Given a fake scene with boy.x 100, When startBoyWalk gets scene, target 200, onArrive and targetY and the walk advances 5 s, Then walkStart is emitted and onArrive fires once.
     const scene = {
       boy: { x: 100, y: 200, facing: 'right' as const, walkTo: vi.fn() },

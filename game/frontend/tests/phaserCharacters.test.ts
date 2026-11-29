@@ -5,6 +5,7 @@ import type { AssetManifest } from '@game/assets/manifest';
 import type { InputLayer } from '../src/phaser/input';
 import { createCharacters, type BoyAnimation, type Characters } from '../src/phaser/characters';
 import { reactToPhaser } from '../src/phaser/events';
+import { clampFloorX, FLOOR_MIN_X } from '../src/phaser/boyWalk';
 import { FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../src/layout/roomLayout';
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
@@ -122,7 +123,7 @@ describe('spawn', () => {
 });
 
 describe('boy placement', () => {
-  it('boy is placed at (150, 140) inside the floor band', () => {
+  it('places the boy at x 150 with feet y inside the floor band', () => {
     // Given a scene with the boy spec
     // When createCharacters runs
     const { scene } = setup();
@@ -134,6 +135,11 @@ describe('boy placement', () => {
     // And y lies inside the floor band
     expect(y).toBeGreaterThanOrEqual(FLOOR_TOP_Y);
     expect(y).toBeLessThanOrEqual(FLOOR_BOTTOM_Y);
+  });
+
+  it('clamps a saved boy x of -50 to FLOOR_MIN_X', () => {
+    // Given a saved boy x of -50, When clampFloorX runs, Then it is FLOOR_MIN_X
+    expect(clampFloorX(-50)).toBe(FLOOR_MIN_X);
   });
 });
 
