@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SceneObject } from '@game/entities/SceneObject';
+import { walkTargetX } from '@game/engine/walkTarget';
 import {
   createInputLayer,
   type InputLayer,
@@ -1407,5 +1408,78 @@ describe('overlay echo starts no floor walk', () => {
     // Then no floor walk starts and boy.x is unchanged
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
     expect(boyX).toBe(GAME_WIDTH / 2);
+  });
+});
+
+describe('object tap mid-walk', () => {
+  let layer: InputLayer | null = null;
+
+  afterEach(() => {
+    layer?.destroy();
+    layer = null;
+  });
+
+  // A fake scene object: fire() plays a tap on it through the onInteract listener the input layer registered.
+  function fakeObject(id: string, bounds: { x: number; y: number; width: number; height: number }) {
+    let listener: ((e: { objectId: string; actions: unknown[] }) => void) | null = null;
+    return {
+      spec: { id, position: { x: bounds.x, y: bounds.y }, interactionBounds: bounds },
+      isFocused: false,
+      onInteract: (cb: (e: { objectId: string; actions: unknown[] }) => void) => {
+        listener = cb;
+      },
+      onHoverChange: vi.fn(),
+      handleKey: vi.fn(),
+      focus: vi.fn(),
+      blur: vi.fn(),
+      getBounds: () => ({ x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }),
+      fire: (): void => {
+        listener?.({ objectId: id, actions: [] });
+      },
+    };
+  }
+
+  it('object tap during a walk retargets and only the last arrival fires', () => {
+    // Given a boy at x 0 standing idle, a real boy walk over a fake scene, and two objects A and B
+    const boy: BoyWalkScene['boy'] = { x: 0, facing: 'right', walkTo: vi.fn() };
+    const scene: BoyWalkScene = {
+      boy,
+      session: createBoyWalkSession(),
+      characters: { play: vi.fn() } as unknown as BoyWalkScene['characters'],
+    };
+    const arrive = vi.fn();
+    const walk: WalkDriver = {
+      setTarget: vi.fn(),
+      start: (target, onArrive) => startBoyWalk(scene, target, onArrive),
+      arrive,
+    };
+    const objectA = fakeObject('object-a', { x: 200, y: 0, width: 40, height: 40 });
+    const objectB = fakeObject('object-b', { x: 400, y: 0, width: 40, height: 40 });
+    const input = fakeInputPlugin();
+    layer = createInputLayer(input.plugin, [objectA, objectB] as unknown as SceneObject[], undefined, walk, canvas);
+
+    // When object A is tapped and the walk advances two steps
+    objectA.fire();
+    advanceBoyWalk(scene, 0.5);
+    advanceBoyWalk(scene, 0.5);
+    const xAtRetarget = boy.x;
+
+    // Then the boy is mid-walk toward A's side stop
+    expect(xAtRetarget).toBeGreaterThan(0);
+    expect(xAtRetarget).toBeLessThan(walkTargetX(objectA.spec));
+
+    // When object B is tapped mid-walk
+    objectB.fire();
+
+    // Then the tap does not move boy.x
+    expect(boy.x).toBe(xAtRetarget);
+
+    // When the walk runs until the boy arrives
+    for (let i = 0; i < 200; i++) advanceBoyWalk(scene, 0.1);
+
+    // Then the boy ends at B's side stop and only B's arrival fires
+    expect(boy.x).toBe(walkTargetX(objectB.spec));
+    expect(arrive).toHaveBeenCalledTimes(1);
+    expect(arrive).toHaveBeenCalledWith(objectB);
   });
 });

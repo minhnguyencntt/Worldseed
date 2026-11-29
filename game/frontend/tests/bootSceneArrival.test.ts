@@ -157,4 +157,19 @@ describe('bootSceneArrival', () => {
     expect(performObjectAction).toHaveBeenCalledTimes(0);
     expect(log).toEqual(['interact', 'idle']);
   });
+
+  it('arrival runs no action, adds no story line and plays no sound: Given an object walk, When the boy arrives, Then performObjectAction is not called, the story log length is unchanged and play is not called', () => {
+    useSessionStore.setState({ storyLog: [] });
+    const { walkDriver, target } = setUpScene();
+    const storyLogBefore = useSessionStore.getState().storyLog.length;
+    clickObject(walkDriver, target);
+
+    // The captured third argument of the startBoyWalk call is the arrival callback; fire it.
+    const onArrive = startBoyWalkSpy().mock.calls[0]![2] as () => void;
+    onArrive();
+
+    expect(performObjectAction).not.toHaveBeenCalled();
+    expect(useSessionStore.getState().storyLog.length).toBe(storyLogBefore);
+    expect(play).not.toHaveBeenCalled();
+  });
 });
