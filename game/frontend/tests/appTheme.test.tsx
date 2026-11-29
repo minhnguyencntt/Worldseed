@@ -2,20 +2,13 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
-import { surfaceColors } from '../src/theme';
+import { themeVariables } from '../src/theme/cssVariables';
+import { frameCssVariables } from '../src/theme/frameStyle';
 
-// Every theme variable the App root must set before the four surfaces render (REQ-SG15-3).
-// Values come from the theme barrel.
-const expectedVariables: Record<string, string | undefined> = {
-  '--theme-surface': surfaceColors.storyPanel.background,
-  '--theme-surfaceRaised': surfaceColors.header.background,
-  '--theme-text': surfaceColors.storyPanel.text,
-  '--theme-textMuted': surfaceColors.storyPanel.textMuted,
-  '--theme-accent': surfaceColors.storyPanel.accent,
-  '--theme-accentText': surfaceColors.storyPanel.accentText,
-  '--theme-object-overlay-surface': surfaceColors.objectOverlay.background,
-  '--theme-object-overlay-text': surfaceColors.objectOverlay.text,
-  '--theme-object-overlay-text-accent': surfaceColors.objectOverlay.textAccent,
+// Every theme variable the App root must set: themeVariables plus frameCssVariables().
+const expectedVariables: Record<string, string> = {
+  ...(Object.fromEntries(Object.entries(themeVariables)) as Record<string, string>),
+  ...frameCssVariables(),
 };
 
 // Shared log: each surface probe records the --theme-text value its nearest styled ancestor
@@ -128,24 +121,21 @@ describe('App theme root', () => {
     }
   });
 
-  it('root carries nine theme variables', () => {
+  it('root carries exactly the 24 theme variables', () => {
     // Given the App is rendered
     const { container } = render(<App />);
     const root = container.firstElementChild as HTMLElement;
-
-    // Then the root is the contents wrapper
     expect(root.className).toBe('contents');
 
-    // And its inline style holds exactly the nine theme variables
+    // Then its inline style holds exactly the 24 names and values
     const keys = Object.keys(expectedVariables);
-    expect(keys).toHaveLength(9);
-    expect(root.style.length).toBe(9);
-
-    // And each variable equals the theme barrel token value
+    expect(keys).toHaveLength(24);
+    expect(root.style.length).toBe(24);
+    const actual = Array.from({ length: root.style.length }, (_, i) => root.style.item(i)).sort();
+    expect(actual).toEqual([...keys].sort());
     for (const key of keys) {
-      const expected = expectedVariables[key];
-      expect(expected, `barrel token for ${key}`).toBeDefined();
-      expect(root.style.getPropertyValue(key)).toBe(expected);
+      expect(expectedVariables[key], `value for ${key}`).toBeTruthy();
+      expect(root.style.getPropertyValue(key)).toBe(expectedVariables[key]);
     }
   });
 });

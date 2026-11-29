@@ -10,12 +10,13 @@ import { StartOverDialog } from '../src/components/StartOverDialog';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
+import { fonts } from '../src/theme/fonts';
 
 // Phaser is an external dependency: stubbed so no component import loads the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
 
-const DISPLAY = 'Press Start 2P';
-const BODY = 'VT323';
+const DISPLAY = fonts.display;
+const BODY = fonts.body;
 
 function family(el: Element): string {
   return (el as HTMLElement).style.fontFamily;
@@ -107,5 +108,15 @@ describe('components apply bundled font families', () => {
     const all = Array.from(dialog.querySelectorAll('*'));
     expect(all.some((el) => family(el).includes(DISPLAY) && /Start over\?/.test(el.textContent ?? ''))).toBe(true);
     expect(all.some((el) => family(el).includes(BODY))).toBe(true);
+  });
+
+  it('display and body stacks', () => {
+    // Given the intro screen is rendered
+    render(<IntroScreen onBegin={() => {}} />);
+
+    // Then the BEGIN button font-family equals fonts.display and some text equals fonts.body
+    expect(family(screen.getByRole('button', { name: 'BEGIN' }))).toBe(fonts.display);
+    const bodyEls = Array.from(document.body.querySelectorAll('*')).filter((el) => family(el) === fonts.body);
+    expect(bodyEls.length).toBeGreaterThan(0);
   });
 });

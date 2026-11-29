@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { render, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { panelFrame, buttonStates, palette } from './index';
+import { panelFrame as framePanel, buttonStates as frameButtons, frameCssVariables } from './frameStyle';
 import { Button, type ButtonVariant } from '../components/ui/button';
 import { Frame, type FrameKind } from '../components/ui/Frame';
 
@@ -56,4 +57,28 @@ describe('frame border and shared states', () => {
       for (const v of stateTokenValues()) expect(text).toContain(v.toLowerCase());
     },
   );
+
+  it('panel frame and buttons use palette colours', () => {
+    const values = paletteValues();
+    expect(framePanel.borderDark).toBe('#241b33');
+    const all = [
+      framePanel.borderLight,
+      framePanel.borderDark,
+      framePanel.innerShadow,
+      ...Object.values(frameButtons.hover),
+      ...Object.values(frameButtons.focus),
+      ...Object.values(frameButtons.pressed),
+      ...Object.values(frameCssVariables()),
+    ];
+    for (const v of all) {
+      expect(v).toBeTruthy();
+      expect(v).not.toBe('');
+    }
+    for (const v of [framePanel.borderLight, framePanel.borderDark]) expect(values).toContain(v);
+    for (const k of ['hover', 'focus', 'pressed'] as const) {
+      expect(values).toContain(frameButtons[k].background);
+      expect(values).toContain(frameButtons[k].color);
+      expect(values).toContain(frameButtons[k].outline);
+    }
+  });
 });

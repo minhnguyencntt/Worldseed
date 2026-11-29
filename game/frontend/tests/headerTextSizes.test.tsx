@@ -4,6 +4,7 @@ import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { HEADER_TEXT_MIN_PX } from '../src/components/canvasRect';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
+import { fontGrid, fontSizes } from '../src/theme/fonts';
 
 // All network calls are mocked: the round store's loader must never reach a real server.
 vi.mock('../src/api/client');
@@ -65,5 +66,15 @@ describe('HeaderOverlay text sizes', () => {
     const els = textElements(container);
     expect(els.length).toBeGreaterThan(0);
     for (const el of els) expect(parseFloat(el.style.fontSize)).toBeGreaterThanOrEqual(HEADER_TEXT_MIN_PX);
+  });
+});
+
+describe('header text size sources', () => {
+  it('header text sizes are finite multiples of the font grid', () => {
+    const sizes = [HEADER_TEXT_MIN_PX, ...Object.values(fontSizes.body)];
+    for (const size of sizes) {
+      expect(Number.isFinite(size)).toBe(true);
+      expect(size % fontGrid.body).toBe(0);
+    }
   });
 });
