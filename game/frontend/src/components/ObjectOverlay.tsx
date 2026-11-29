@@ -8,11 +8,12 @@ import { markOverlayAction } from '../runtime/overlayEcho';
 import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
-import { actionGroupRect, anchorFor } from '../lib/anchor';
+import { actionGroupRect } from '../lib/anchor';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
-import { storyPanelRect } from './canvasRect';
+import { storyPanelRect, HEADER_HEIGHT } from './canvasRect';
+import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 import { fonts, fontSizes } from '../theme';
 
@@ -66,32 +67,20 @@ export function ObjectOverlay() {
   const view = getSceneView(state, scene);
   const object = view.find((o) => o.id === activeId);
   const spec = sceneSpec.objects.find((o) => o.id === activeId);
-  if (!object || !spec || !spec.interactionBounds) return null;
+  if (!object || !spec) return null;
 
-  const anchor = anchorFor({
-    position: spec.position,
-    bounds: spec.interactionBounds,
-    scale: spec.scale,
-    zoom: layout.zoom,
-    offset: { left: layout.left, top: layout.top },
-    dpr: layout.dpr,
-  });
-  if (!anchor) return null;
-  const objectWidth = spec.interactionBounds.width * spec.scale * (layout.zoom / layout.dpr);
-  const objectRect: Rect = {
-    x: anchor.top.x - objectWidth / 2,
-    y: anchor.top.y,
-    width: objectWidth,
-    height: anchor.bottom.y - anchor.top.y,
-  };
-  const canvasRect: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
-  // Same placement GameLayout computes. The header overlays the room, and the sheet
+  // The integer-zoom canvas rect the room is drawn in, and the object's sprite bounds scaled into it.
+  const z = layout.zoom / layout.dpr;
+  const canvasRect: Rect = { x: layout.left, y: layout.top, width: ROOM_W * z, height: ROOM_H * z };
+  const b = spriteBounds(spec.position, { x: 0, y: 0 }, spec.scale, ROOM_OBJECT_SIZES[spec.asset]);
+  const objectRect: Rect = { x: layout.left + b.x * z, y: layout.top + b.y * z, width: b.width * z, height: b.height * z };
+  // Same placement GameLayout computes, with the same header height GameLayout uses. The sheet
   // starts expanded — GameLayout does not read a collapsed flag.
   const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
   const panelInViewport = storyPanelRect({
     viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
-    headerHeight: 0,
+    headerHeight: HEADER_HEIGHT,
     placement: placement.kind,
     sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
   });
