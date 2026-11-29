@@ -7,6 +7,7 @@ import {
   type BoyWalkScene,
   type WalkFacing,
 } from '../src/phaser/boyWalk';
+import { createStepper } from '../src/phaser/stepSounds';
 
 // Phaser is mocked: boyWalk.ts only type-imports it at this level, so the mock keeps any runtime import inert.
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
@@ -35,7 +36,7 @@ function makeFakeBoyScene(startX: number) {
     },
     walkTo,
   };
-  const scene: BoyWalkScene = { boy, session: { seq: 0 } };
+  const scene: BoyWalkScene = { boy, session: { seq: 0 }, stepper: createStepper() };
   return {
     scene,
     x: xSpy,

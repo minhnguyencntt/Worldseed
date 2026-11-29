@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoyWalkDeps, BoyWalkScene, BoyWalkSession } from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
+import { createStepper } from '../src/phaser/stepSounds';
 
 // Phaser is mocked: boyWalk.ts only reaches the engine through its sprite helpers, so the mock keeps that import inert.
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
@@ -28,6 +29,7 @@ function fakeBoyWalkScene(init: { boyX: number }): FakeBoyWalkScene {
       walkTo: (_toX: number, _onArrive: () => void) => {},
     } as BoyWalkDeps,
     session: { seq: 0 } as BoyWalkSession,
+    stepper: createStepper(),
     update(deltaMs: number) {
       advanceBoyWalk(scene, deltaMs / 1000);
     },

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoyWalkScene, BoyWalkDeps } from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
+import { createStepper } from '../src/phaser/stepSounds';
 
 // Phaser is mocked: boyWalk.ts only type-imports it, so the mock keeps any runtime import inert.
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
@@ -42,7 +43,7 @@ describe('boyWalk arrival action', () => {
         walkTick = (dtMs) => advanceBoyWalk(scene, dtMs / 1000);
       },
     };
-    const scene = { boy, session: { seq: 0 } } as unknown as BoyWalkScene;
+    const scene = { boy, session: { seq: 0 }, stepper: createStepper() } as unknown as BoyWalkScene;
     const bed = { spec: { id: 'bed', position: { x: 60 } } } as unknown as SceneObject;
 
     // The arrival callback sets the animation; the action must already have run when it does.

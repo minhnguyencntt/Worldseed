@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import * as boyWalk from '../src/phaser/boyWalk';
 import { startBoyWalk, cancelBoyWalk, advanceBoyWalk, WALK_SPEED_PX_PER_S, ARRIVAL_PX } from '../src/phaser/boyWalk';
 import type { SceneObject } from '@game/entities/SceneObject';
+import { createStepper } from '../src/phaser/stepSounds';
 
 // Arrival applies the object action; the store and content are external to the walk, so the action runner is a fake.
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn(() => []) }));
@@ -23,7 +24,7 @@ function fakeWalkScene(startX: number) {
       tween = { fromX: boy.x, toX, startMs: now, durationMs, onArrive };
     }),
   };
-  const scene: WalkScene = { boy, session: { seq: 0 } };
+  const scene: WalkScene = { boy, session: { seq: 0 }, stepper: createStepper() };
   // Advances the fake clock by ms and moves the boy along the active tween; completion fires once.
   function advance(ms: number) {
     now += ms;
@@ -84,7 +85,7 @@ function clockWalkScene(startX: number) {
     facing: 'right' as 'left' | 'right',
     walkTo: vi.fn((_toX: number, _onArrive: () => void) => undefined),
   };
-  const scene: WalkScene = { boy, session: { seq: 0 } };
+  const scene: WalkScene = { boy, session: { seq: 0 }, stepper: createStepper() };
   function tick(ms: number) {
     advanceBoyWalk(scene, ms / 1000);
   }

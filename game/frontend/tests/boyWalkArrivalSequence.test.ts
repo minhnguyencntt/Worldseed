@@ -9,6 +9,7 @@ import {
   type BoyWalkScene,
 } from '../src/phaser/boyWalk';
 import type { Characters } from '../src/phaser/characters';
+import { createStepper } from '../src/phaser/stepSounds';
 
 // Phaser is mocked: boyWalk.ts only type-imports it, so the mock keeps any runtime import inert.
 vi.mock('phaser', () => ({ default: { Scene: class {} } }));
@@ -64,7 +65,7 @@ function makeFakeWalkScene(startX: number) {
     idleAfterInteract?.();
     idleAfterInteract = null;
   };
-  const scene = { boy, session: { seq: 0 }, characters } as unknown as BoyWalkScene;
+  const scene = { boy, session: { seq: 0 }, characters, stepper: createStepper() } as unknown as BoyWalkScene;
 
   // Advances the fake clock one tick at a time until the most recent walk reports arrival (the boy is within ARRIVAL_PX).
   const runUntilArrival = (): void => {

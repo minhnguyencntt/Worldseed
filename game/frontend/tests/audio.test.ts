@@ -18,6 +18,7 @@ import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from '../src/phaser/tuneGuard';
 import { advanceBoyWalk, createBoyWalkSession, startBoyWalk, type BoyWalkScene } from '../src/phaser/boyWalk';
+import { createStepper } from '../src/phaser/stepSounds';
 import { createInitialState } from '@game/state/gameState';
 import { scene as bedroomScene, world } from '../src/runtime/content';
 import { performObjectAction } from '../src/runtime/objectActions';
@@ -204,6 +205,7 @@ describe('one tune and step alternation', () => {
       boy: { x: 0, facing: 'right', walkTo },
       session: createBoyWalkSession(),
       characters: null,
+      stepper: createStepper(),
     };
     startBoyWalk(scene, 300, onArrive);
     renderMock.mockClear();
@@ -357,6 +359,7 @@ describe('action and outcome sounds once', () => {
         boy: { x: 0, facing: 'right', walkTo: vi.fn() },
         session: createBoyWalkSession(),
         characters: null,
+        stepper: createStepper(),
       };
 
       startBoyWalk(walkScene, target, onArrive);
