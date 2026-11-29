@@ -1,27 +1,46 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { themeVariables } from '../theme/cssVariables';
+import { useGameStore } from '../store/gameStore';
 import { HEADER_HEIGHT, PANE_BREAKPOINT_PX, sheetHeightFor, storyPanelRect, type Rect } from './canvasRect';
+import { EventLogTab, type JournalEvent } from './EventLogTab';
+import { GameTabs, type GameTabName } from './GameTabs';
+import { InventoryTab } from './InventoryTab';
 
 function paneStyle(r: Rect) {
   return { position: 'absolute' as const, left: r.x, top: r.y, width: r.width, height: r.height };
 }
 
+// Fills the space left under a tab bar; the child is absolutely positioned so a scrolling list inside it has a height.
+const fillStyle: CSSProperties = { position: 'relative', flex: 1, minHeight: 0 };
+const fillChildStyle: CSSProperties = { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' };
+
+const MOBILE_TABS: readonly GameTabName[] = ['story', 'log', 'inventory'];
+const DESKTOP_TABS: readonly GameTabName[] = ['log', 'inventory'];
+
+// Stable fallbacks so the store selectors return the same reference while no game state exists.
+const NO_EVENTS: JournalEvent[] = [];
+const NO_ITEMS: string[] = [];
+
 // Pane rectangles come from canvasRect.ts. The scene keeps window coordinates (PhaserHost and the
 // object overlay place the canvas in window space), so it fills the window and the room pane is
 // the canvas rect inside it. Header on top; story and inventory/log panes in the side column at
-// 768 px and wider; below 768 px only the story pane shows under the room, full width.
+// 768 px and wider; below 768 px one pane at a time shows under the room, full width, chosen by tabs.
+// The `inventoryLog` prop is no longer rendered: the layout supplies the journal and inventory itself.
 export function GameLayout({
   header,
   scene,
   story,
-  inventoryLog,
 }: {
   header?: ReactNode;
   scene: ReactNode;
   story: ReactNode;
+  /** @deprecated Ignored. The journal and inventory tabs are rendered by the layout. */
   inventoryLog?: ReactNode;
 }) {
   const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  const [active, setActive] = useState<GameTabName>('story');
+  const events = useGameStore((s) => (s.state as { events?: JournalEvent[] } | null)?.events ?? NO_EVENTS);
+  const inventory = useGameStore((s) => s.state?.inventory ?? NO_ITEMS);
   useEffect(() => {
     const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
     window.addEventListener('resize', onResize);
@@ -37,6 +56,28 @@ export function GameLayout({
     sheetHeight: sheetHeightFor(viewportWidth, viewportHeight),
   });
 
+  const storyDialog = (
+    <div
+      data-testid="story-dialog"
+      className="sf-dialog sf-frame-panel mx-auto"
+      style={{
+        ...themeVariables,
+        width: '100%',
+        height: '100%',
+        maxWidth: '100%',
+        maxHeight: 'none',
+        overflow: 'auto',
+        padding: 0,
+        border: 'none',
+      }}
+    >
+      {story}
+    </div>
+  );
+
+  // Desktop journal/inventory pane: the tab default is the journal; the story tab is not a desktop tab.
+  const desktopActive: GameTabName = active === 'inventory' ? 'inventory' : 'log';
+
   return (
     <div className="relative h-screen w-full overflow-hidden bg-sf-ink-1" style={themeVariables}>
       <main className="absolute inset-0">{scene}</main>
@@ -48,26 +89,32 @@ export function GameLayout({
         {header}
       </div>
       <div data-testid="story-pane" style={paneStyle(panes.story)}>
-        <div
-          data-testid="story-dialog"
-          className="sf-dialog sf-frame-panel mx-auto"
-          style={{
-            ...themeVariables,
-            width: '100%',
-            height: '100%',
-            maxWidth: '100%',
-            maxHeight: 'none',
-            overflow: 'auto',
-            padding: 0,
-            border: 'none',
-          }}
-        >
-          {story}
-        </div>
+        {mobile ? (
+          <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <GameTabs tabs={MOBILE_TABS} active={active} onChange={setActive} />
+            <div style={fillStyle}>
+              <div style={fillChildStyle}>
+                {active === 'story' && storyDialog}
+                {active === 'log' && <EventLogTab events={events} />}
+                {active === 'inventory' && <InventoryTab inventory={inventory} />}
+              </div>
+            </div>
+          </div>
+        ) : (
+          storyDialog
+        )}
       </div>
-      {!mobile && inventoryLog !== undefined && (
-        <div data-testid="inventory-log-pane" style={paneStyle(panes.inventory)}>
-          {inventoryLog}
+      {!mobile && (
+        <div
+          data-testid="inventory-log-pane"
+          style={{ ...paneStyle(panes.inventory), display: 'flex', flexDirection: 'column' }}
+        >
+          <GameTabs tabs={DESKTOP_TABS} active={desktopActive} onChange={setActive} />
+          <div style={fillStyle}>
+            <div style={fillChildStyle}>
+              {desktopActive === 'log' ? <EventLogTab events={events} /> : <InventoryTab inventory={inventory} />}
+            </div>
+          </div>
         </div>
       )}
     </div>

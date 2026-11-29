@@ -3,7 +3,6 @@ import { BootScene } from '../phaser/BootScene';
 import { useUiStore } from '../store/uiStore';
 import { ContributionSheet } from './ContributionSheet';
 import { GameLayout } from './GameLayout';
-import { GameTabs } from './GameTabs';
 import { HeaderOverlay } from './HeaderOverlay';
 import { ObjectOverlay } from './ObjectOverlay';
 import { PhaserHost } from './PhaserHost';
@@ -39,7 +38,6 @@ export function GameScreen() {
         </>
       }
       story={<StoryPanel />}
-      inventoryLog={<GameTabs />}
     />
   );
 }
