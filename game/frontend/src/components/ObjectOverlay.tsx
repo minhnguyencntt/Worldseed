@@ -143,7 +143,7 @@ export function ObjectOverlay() {
             variant="frame"
             style={theme.button}
             aria-label={`${action.label} ${object.name}`}
-            onClick={() => { markOverlayAction(); performObjectAction(object.id, action.id); }}
+            onClick={(e) => { e.stopPropagation(); markOverlayAction(); performObjectAction(object.id, action.id); }}
           >
             {action.label.toUpperCase()}
           </Button>
