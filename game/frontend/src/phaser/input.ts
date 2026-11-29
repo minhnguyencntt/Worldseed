@@ -4,7 +4,7 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import type { SoundId } from '../art/audio/soundSet';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
-import { isOverlayEcho } from '../runtime/objectActions';
+import { isOverlayEcho } from '../runtime/overlayEcho';
 import { play } from '../runtime/sfx';
 import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
