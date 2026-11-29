@@ -183,8 +183,8 @@ export function StoryPanel() {
                 className="font-pixel narration-speaker"
                 style={{
                   ...bodyText,
-                  color: theme.secondary.color,
-                  backgroundColor: theme.panel.backgroundColor,
+                  color: surfaceColors.storyPanel.textMuted,
+                  backgroundColor: surfaceColors.storyPanel.background,
                 }}
               >
                 {story.speaker}
