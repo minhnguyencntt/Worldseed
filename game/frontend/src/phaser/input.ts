@@ -121,7 +121,7 @@ export function createInputLayer(
   // One gated entry point for every input-layer sound: nothing plays while muted.
   const playSfx = (id: SoundId): void => {
     if (!useUiStore.getState().soundEnabled) return;
-    play(id);
+    try { play(id); } catch { /* audio must never break input */ }
   };
 
   // The object currently under the pointer, so a hover sound plays once per newly hovered object.
