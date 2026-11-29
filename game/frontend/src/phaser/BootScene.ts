@@ -135,6 +135,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.transitions = createTransitions(this);
     this.onStateChange();
     playSceneTransition(createPhaserEffectContext(this, resolve), scene);
+    this.exposeBoyStateHook();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (this.onBoyPreloadComplete) {
         const loader = this.load;
@@ -142,6 +143,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
         this.onBoyPreloadComplete = null;
       }
       this.boySheetBuilt = null;
+      this.removeBoyStateHook();
       this.tweens.killAll();
       // A walk still in flight is stopped here, so its position is reported before the cancel.
       reportBoyPosition(this);
@@ -165,6 +167,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     });
     // Destroy releases the store subscriptions too, so a destroyed scene reacts to no later store change.
     this.events.once(Phaser.Scenes.Events.DESTROY, () => {
+      this.removeBoyStateHook();
       this.unsubscribe?.();
       this.unsubscribe = null;
       this.unsubscribeTune?.();
@@ -173,6 +176,24 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.subscribeTune();
     if (useSessionStore.getState().started && useUiStore.getState().soundEnabled) this.startTune();
     phaserToReact.emit('sceneReady', { sceneId: 'boot' });
+  }
+
+  // Dev and test builds only: a read-only window.__boyState with the boy's x, y, facing and animation key, for live checks.
+  private exposeBoyStateHook(): void {
+    if (!(import.meta.env.DEV || import.meta.env.MODE === 'test')) return;
+    const scene = this;
+    Object.defineProperty(window, '__boyState', {
+      configurable: true,
+      get: () => {
+        const sprite = scene.boySheetSprite();
+        return { x: scene.boy.x, y: sprite?.y, facing: scene.boy.facing, anim: sprite?.anims.currentAnim?.key };
+      },
+    });
+  }
+
+  // Removes the window.__boyState hook on shutdown and destroy.
+  private removeBoyStateHook(): void {
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
   }
 
   // Places the boy at the saved x and facing from the session store. With no saved boy the default position stays.
