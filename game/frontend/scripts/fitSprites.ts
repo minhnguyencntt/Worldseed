@@ -544,6 +544,7 @@ async function fitJobImage(
     return fitBoySheet(image, overrides, logoOverlays);
   }
   // Still jobs (e.g. portrait): optional first logoOverlays entry stamps the cap logo before snap.
+  // stampCapLogo then writes indigo/violet/orange into cap rows top+2..top+3 (same as sheet frames).
   let stillOverlay: LogoOverlayPlace | undefined;
   const stillLogo = job.logoOverlays?.[0];
   if (stillLogo !== undefined) {
@@ -553,7 +554,9 @@ async function fitJobImage(
       size: stillLogo.size !== undefined ? { ...stillLogo.size } : undefined,
     };
   }
-  return cleanStrayPixels(fitToSize(image, job.size.width, job.size.height, stillOverlay));
+  return stampCapLogo(
+    cleanStrayPixels(fitToSize(image, job.size.width, job.size.height, stillOverlay)),
+  );
 }
 
 /** Fit each job, write PNGs under game/public/assets, merge manifest once at the end. */
