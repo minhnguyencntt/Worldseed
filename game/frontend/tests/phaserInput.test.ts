@@ -283,7 +283,7 @@ describe('tap walks once, drag walks never', () => {
     vi.mocked(isOverlayEcho).mockReturnValue(false);
   });
 
-  it('tap walks once, drag walks never: a press released within TAP_THRESHOLD_PX walks once, and an overlay echo of that tap starts no second walk', () => {
+  it('tap walks once, drag walks never: a press released within TAP_THRESHOLD_PX walks once, and an overlay echo does not suppress the next floor tap (REQ-478)', () => {
     // Given a floor-only input layer with a walk driver and a fake input plugin
     const input = fakeInputPlugin();
     const walk = fakeWalk();
@@ -297,8 +297,8 @@ describe('tap walks once, drag walks never', () => {
     vi.mocked(isOverlayEcho).mockReturnValue(true);
     press(input, pointerAt(200, 60, 'mouse'), pointerAt(200 + TAP_THRESHOLD_PX, 60, 'mouse'));
 
-    // Then walkToX is still called exactly once
-    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    // Then the echoed floor tap is a valid floor click, so it starts its own walk (isOverlayEcho guards object clicks only)
+    expect(walk.walkToX).toHaveBeenCalledTimes(2);
   });
 
   it('tap walks once, drag walks never: a press released TAP_THRESHOLD_PX + 1 px away walks zero times', () => {
@@ -460,7 +460,7 @@ describe('floor tap start guards', () => {
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
   });
 
-  it('Given an overlay echo is active, when the floor is tapped, then no walk starts', () => {
+  it('Given an overlay echo is active, when the floor is tapped, then the floor click still starts one walk (REQ-478)', () => {
     // Given a floor-only input layer with the game canvas, and an overlay echo in progress
     const input = fakeInputPlugin();
     const walk = fakeWalk();
@@ -470,8 +470,9 @@ describe('floor tap start guards', () => {
     // When the mouse taps the floor
     press(input, pointerAt(300, 80, 'mouse'), pointerAt(300, 80, 'mouse'));
 
-    // Then walkToX is never called
-    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+    // Then walkToX is called once with x 150: an overlay echo does not suppress a floor click
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(walk.walkToX).toHaveBeenCalledWith(150);
   });
 });
 
