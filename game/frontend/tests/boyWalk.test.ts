@@ -2113,7 +2113,9 @@ describe('side stop, facing and idle on arrival (REQ-497)', () => {
   // UNIT-1020 step 1: the side stop sits at most 8 px (SIDE_GAP_PX) from the area edge nearest the boy.
   const MAX_SIDE_GAP_PX = 8;
   type SideStopFn = (object: Parameters<typeof startBoyWalk>[1], boyX: number) => number;
-  const sideStopX = (boyWalkModule as unknown as { sideStopX?: SideStopFn }).sideStopX as SideStopFn;
+  // Resolved on each call, so a missing export fails only the side-stop test, not the whole file.
+  const sideStopX = (object: Parameters<typeof startBoyWalk>[1], boyX: number): number =>
+    (boyWalkModule as unknown as { sideStopX: SideStopFn }).sideStopX(object, boyX);
   const object = {
     spec: { id: 'desk', position: { x: 50, y: 0 }, interactionBounds: AREA, actions: [{ id: 'inspect' }] },
   } as unknown as Parameters<typeof startBoyWalk>[1];
@@ -2133,8 +2135,6 @@ describe('side stop, facing and idle on arrival (REQ-497)', () => {
     // Given the object's click area at x 100 to 140, When the boy starts left of it (x 0) or right of it (x 300) and walks until arrival,
     // Then boy.x equals sideStopX for his start x, stays within 8 px of the near edge and outside the area,
     // faces right when stopped on the left and left when stopped on the right, and the last clip played is idle.
-    expect(typeof sideStopX, 'sideStopX exported from boyWalk.ts').toBe('function');
-
     const left = walkUntilArrival(0);
     expect(left.onArrive, 'left arrival').toHaveBeenCalledTimes(1);
     expect(left.boy.x, 'left stop x').toBe(sideStopX(object, 0));
