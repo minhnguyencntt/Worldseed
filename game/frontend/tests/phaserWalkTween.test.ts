@@ -84,7 +84,7 @@ const manifest = {
   ],
 } as unknown as AssetManifest;
 
-// The boy is spawned at x 40, so the boy's x before the walk is 40.
+// The boy spec places him at x 40, but characters spawns the boy at its floor x (150), so tests read his x before the walk.
 const boySpec: CharacterSpec = {
   id: 'boy',
   name: 'The Boy',
@@ -111,7 +111,7 @@ const desk = {
 
 const created: Characters[] = [];
 
-// Builds the characters for a scene with the boy at x 40 and records them for teardown.
+// Builds the characters for a scene with the boy at its spawn x and records them for teardown.
 function setup() {
   const { scene, sprites } = makeScene();
   const input = { bindCharacter: vi.fn() };
@@ -136,8 +136,8 @@ afterEach(() => {
 });
 
 describe('characters walkTo delegates to startBoyWalk', () => {
-  it('Given the boy at x 40, When walkTo is called with a target and onArrive, Then startBoyWalk is called once with the scene, the target and onArrive', () => {
-    // Given the characters for a scene whose boy sprite is at x 40
+  it('Given the boy at its spawn x, When walkTo is called with a target and onArrive, Then startBoyWalk is called once with the scene, the target and onArrive', () => {
+    // Given the characters for a scene whose boy sprite is at its spawn x
     const { scene, characters } = setup();
     const onArrive = vi.fn();
     // When walkTo is called with the desk and an arrival callback
@@ -147,15 +147,15 @@ describe('characters walkTo delegates to startBoyWalk', () => {
     expect(startBoyWalk).toHaveBeenCalledWith(scene, desk, onArrive, undefined);
   });
 
-  it('Given the boy at x 40, When walkTo is called, Then the boy sprite keeps x 40 and no boy tween is added by characters', () => {
-    // Given the characters for a scene whose boy sprite is at x 40
+  it('Given the boy at its spawn x, When walkTo is called, Then the boy sprite keeps its x and no boy tween is added by characters', () => {
+    // Given the characters for a scene whose boy sprite is at its spawn x
     const { scene, sprites, characters } = setup();
     const boy = sprites[0]!;
-    expect(boy.x).toBe(40);
+    const startX = boy.x;
     // When walkTo is called with the desk and an arrival callback
     (characters as unknown as CharacterWalk).walkTo(desk, vi.fn());
-    // Then the boy sprite x is still 40 and characters adds no tween on the boy
-    expect(boy.x).toBe(40);
+    // Then the boy sprite x is unchanged from its spawn x and characters adds no tween on the boy
+    expect(boy.x).toBe(startX);
     expect(scene.tweens.add).not.toHaveBeenCalled();
   });
 });

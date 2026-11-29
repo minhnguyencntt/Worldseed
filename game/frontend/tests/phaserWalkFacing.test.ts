@@ -97,7 +97,7 @@ const manifest = {
   ],
 } as unknown as AssetManifest;
 
-// The boy is spawned at x 40, so the boy's x before the walk is 40.
+// The boy spec places him at x 40, but characters spawns the boy at its floor x (150), so tests read his x before the walk.
 const boySpec: CharacterSpec = {
   id: 'boy',
   name: 'The Boy',
@@ -128,7 +128,7 @@ const objectAt = (x: number): SceneObject =>
 
 const created: Characters[] = [];
 
-// Builds the characters for a scene with the boy at x 40 and records them for teardown.
+// Builds the characters for a scene with the boy at its spawn x and records them for teardown.
 function setup() {
   const log: CallLog = { entries: [] };
   const { scene, sprites } = makeScene(log);
@@ -156,18 +156,19 @@ afterEach(() => {
 });
 
 describe('characters walkTo leaves facing and the walk clip to startBoyWalk', () => {
-  it('Given the boy at x 40, When walkTo is called with the desk, Then characters plays no walk clip itself', () => {
-    // Given the characters for a scene whose boy sprite is at x 40
+  it('Given the boy at its spawn x, When walkTo is called with the desk, Then characters plays no walk clip itself', () => {
+    // Given the characters for a scene whose boy sprite is at its spawn x
     const { characters, log, sprites } = setup();
-    expect(sprites[0]!.x).toBe(40);
+    const startX = sprites[0]!.x;
     // When walkTo is called with the desk and an arrival callback
     (characters as unknown as CharacterWalk).walkTo(desk, vi.fn());
-    // Then no play call is made by characters: startBoyWalk owns the walk clip and the facing before the first step
+    // Then the boy's x is unchanged by characters, and no play call is made by characters: startBoyWalk owns the walk clip and the facing before the first step
+    expect(sprites[0]!.x).toBe(startX);
     expect(log.entries).toEqual([]);
   });
 
-  it('Given the boy at x 40, When walkTo is called toward a target left of him and then one right of him, Then each call is handed to startBoyWalk with its own callback', () => {
-    // Given the characters for a scene whose boy sprite is at x 40
+  it('Given the boy at its spawn x, When walkTo is called toward a target left of him and then one right of him, Then each call is handed to startBoyWalk with its own callback', () => {
+    // Given the characters for a scene whose boy sprite is at its spawn x
     const { characters } = setup();
     const leftOnArrive = vi.fn();
     const rightOnArrive = vi.fn();
@@ -182,8 +183,8 @@ describe('characters walkTo leaves facing and the walk clip to startBoyWalk', ()
     expect(vi.mocked(startBoyWalk).mock.calls[1]).toEqual([expect.anything(), rightTarget, rightOnArrive, undefined]);
   });
 
-  it('Given the boy at x 40, When walkTo is called, Then characters adds no tween on the boy and arrival is not run by characters', () => {
-    // Given the characters for a scene whose boy sprite is at x 40
+  it('Given the boy at its spawn x, When walkTo is called, Then characters adds no tween on the boy and arrival is not run by characters', () => {
+    // Given the characters for a scene whose boy sprite is at its spawn x
     const { scene, characters } = setup();
     const onArrive = vi.fn();
     // When walkTo is called with the desk and the arrival callback
@@ -193,8 +194,8 @@ describe('characters walkTo leaves facing and the walk clip to startBoyWalk', ()
     expect(onArrive).not.toHaveBeenCalled();
   });
 
-  it('Given the boy at x 40, When walkTo is called with a target at x 40, Then the call is still delegated to startBoyWalk', () => {
-    // Given the characters for a scene whose boy sprite is at x 40, and a target whose walk x is 40
+  it('Given the boy at its spawn x, When walkTo is called with a target at x 40, Then the call is still delegated to startBoyWalk', () => {
+    // Given the characters for a scene whose boy sprite is at its spawn x, and a target whose walk x is 40
     const { characters, log } = setup();
     // When walkTo is called with that target
     (characters as unknown as CharacterWalk).walkTo(objectAt(40), vi.fn());
