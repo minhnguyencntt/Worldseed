@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
 import { createGame } from '../phaser/createGame';
-import { computeZoom } from '../phaser/config';
-import { canvasRect, HEADER_HEIGHT } from './canvasRect';
+import { canvasRect, computeZoom, HEADER_HEIGHT } from './canvasRect';
 import { loadFonts } from '../theme/loadFonts';
 import { useUiStore } from '../store/uiStore';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
@@ -49,6 +48,7 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     const slotEl = slotRef.current;
     if (!container || !slotEl) return;
 
+    let cancelled = false;
     let observer: ResizeObserver | null = null;
     let removeResizeFallback: (() => void) | null = null;
     let dprQuery: MediaQueryList | null = null;
@@ -61,7 +61,12 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
 
     const reportLayout = () => {
       const r = container.getBoundingClientRect();
-      useUiStore.getState().setCanvasLayout({ left: r.left, top: r.top, zoom: currentZoom(), dpr: window.devicePixelRatio });
+      useUiStore.getState().setCanvasLayout({
+        left: r.left + ROOM_FRAME_BORDER_PX,
+        top: r.top + ROOM_FRAME_BORDER_PX,
+        zoom: currentZoom(),
+        dpr: window.devicePixelRatio,
+      });
     };
 
     const applyZoom = () => {
@@ -87,11 +92,11 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       watchDpr();
     };
 
-    void loadFonts();
-    if (gameRef.current === null) {
+    void loadFonts().then(() => {
+      if (cancelled || gameRef.current) return;
       gameRef.current = createGame(container, scenes ?? [], currentZoom());
-    }
-    reportLayout();
+      reportLayout();
+    });
     if (typeof ResizeObserver === 'function') {
       observer = new ResizeObserver(applyZoom);
       observer.observe(slotEl);
@@ -102,6 +107,7 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     watchDpr();
 
     return () => {
+      cancelled = true;
       observer?.disconnect();
       removeResizeFallback?.();
       unwatchDpr();
