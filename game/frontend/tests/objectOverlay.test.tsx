@@ -2,6 +2,10 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectOverlay } from '../src/components/ObjectOverlay';
+import { HeaderOverlay } from '../src/components/HeaderOverlay';
+import { StoryPanel } from '../src/components/StoryPanel';
+import { GameTabs } from '../src/components/GameTabs';
+import { roundFixture } from './fixtures/api';
 import { actionGroupRect, anchorFor, type CanvasLayout } from '../src/lib/anchor';
 import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
@@ -288,5 +292,49 @@ describe('ObjectOverlay one pick runs one action', () => {
     expect(performObjectAction).toHaveBeenCalledTimes(1);
     expect(performObjectAction).toHaveBeenCalledWith(BOOKSHELF_ID, actionId);
     expect(vi.mocked(performObjectAction).mock.calls.filter(([, id]) => id === 'inspect')).toHaveLength(0);
+  });
+});
+
+// REQ-453: the four UI roots carry data-ui-block so collectUiRects can find them and presses on them start no walk.
+describe('UI roots expose data-ui-block', () => {
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: START_LAYOUT });
+  });
+
+  afterEach(() => {
+    cleanup();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it('action_menu_has_ui_block_marker: the open object action menu carries data-ui-block="menu"', () => {
+    const { container } = render(<ObjectOverlay />);
+    act(() => {
+      phaserToReact.emit('objectClick', { id: firstId, bounds: OBJECT_BOUNDS });
+    });
+
+    expect(container.querySelector('[data-ui-block="menu"]')).not.toBeNull();
+  });
+
+  it('header_has_ui_block_marker: the header root carries data-ui-block="header"', () => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useUiStore.setState({ roundLoading: false, round: roundFixture, roundError: undefined });
+    const { container } = render(<HeaderOverlay />);
+
+    expect(container.querySelector('[data-ui-block="header"]')).not.toBeNull();
+  });
+
+  it('story_panel_has_ui_block_marker: the story panel root carries data-ui-block="story"', () => {
+    const { container } = render(<StoryPanel />);
+
+    expect(container.querySelector('[data-ui-block="story"]')).not.toBeNull();
+  });
+
+  it('tabs_have_ui_block_marker: the game tabs roots carry data-ui-block="tabs"', () => {
+    const { container } = render(<GameTabs />);
+
+    expect(container.querySelector('[data-ui-block="tabs"]')).not.toBeNull();
   });
 });
