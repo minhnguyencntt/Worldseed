@@ -172,3 +172,32 @@ describe('HeaderOverlay Start over opens the dialog without reset', () => {
     expect(startOver).not.toHaveBeenCalled();
   });
 });
+
+function kitImage(el: HTMLElement): string {
+  return el.style.borderImageSource || el.style.getPropertyValue('border-image-source') || el.getAttribute('style') || '';
+}
+
+describe('HeaderMenu button images', () => {
+  beforeEach(() => {
+    setViewport(375, 812);
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useUiStore.setState({ roundLoading: false, round: roundFixture, roundError: undefined });
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('HeaderMenu trigger renders UI kit button images per state', async () => {
+    // Given 375 px wide and the menu closed
+    render(<HeaderOverlay />);
+    const user = userEvent.setup();
+    const trigger = screen.getByRole('button', { name: 'Menu' });
+    // Then the trigger shows the normal image
+    expect(kitImage(trigger)).toContain('/assets/ui/button-normal.png');
+    // When the trigger is clicked and the menu opens
+    await user.click(trigger);
+    // Then it shows the pressed image
+    expect(kitImage(screen.getByRole('button', { name: 'Menu' }))).toContain('/assets/ui/button-pressed.png');
+  });
+});

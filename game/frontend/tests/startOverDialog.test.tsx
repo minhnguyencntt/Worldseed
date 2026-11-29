@@ -9,6 +9,8 @@ import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
 
+vi.mock('../src/runtime/startOver', () => ({ startOver: vi.fn() }));
+
 afterEach(() => {
   cleanup();
 });
@@ -54,5 +56,33 @@ describe('StartOverDialog confirm and cancel', () => {
     expect(startOver).toHaveBeenCalledTimes(0);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(JSON.stringify(useGameStore.getState().state)).toBe(before);
+  });
+});
+
+function kitImage(el: HTMLElement): string {
+  return el.style.borderImageSource || el.style.getPropertyValue('border-image-source') || el.getAttribute('style') || '';
+}
+
+describe('StartOverDialog UI kit buttons', () => {
+  it('confirm and cancel render UI kit button images and only confirm resets', async () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    const { rerender } = render(<StartOverDialog open onCancel={onCancel} onConfirm={onConfirm} />);
+    const user = userEvent.setup();
+    const confirm = screen.getByRole('button', { name: 'Start over' });
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(kitImage(confirm)).toContain('/assets/ui/button-normal.png');
+    expect(kitImage(cancel)).toContain('/assets/ui/button-normal.png');
+
+    // A disabled confirm shows the disabled image (prop name: confirmDisabled)
+    const Dlg = StartOverDialog as unknown as (p: Record<string, unknown>) => JSX.Element;
+    rerender(<Dlg open onCancel={onCancel} onConfirm={onConfirm} confirmDisabled />);
+    expect(kitImage(screen.getByRole('button', { name: 'Start over' }))).toContain('/assets/ui/button-disabled.png');
+    rerender(<StartOverDialog open onCancel={onCancel} onConfirm={onConfirm} />);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 });

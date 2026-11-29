@@ -92,6 +92,16 @@ describe('mobile stacking', () => {
   });
 });
 
+describe('header offset', () => {
+  it('pane top sits HEADER_HEIGHT below the header at 375x812 and 1440x900', () => {
+    for (const [W, H] of [[375, 812], [1440, 900]]) {
+      expect(roomPane(W, H).y, `W=${W}`).toBe(HEADER_HEIGHT);
+      expect(canvasRect(input(W, H)).y, `W=${W}`).toBeGreaterThanOrEqual(HEADER_HEIGHT);
+      expect(sidePanes(W, H).story.y, `W=${W}`).toBeGreaterThanOrEqual(HEADER_HEIGHT);
+    }
+  });
+});
+
 describe('computeZoom', () => {
   it('computeZoom returns the largest whole scale that fits both dimensions', () => {
     expect(ROOM_W).toBe(480);
