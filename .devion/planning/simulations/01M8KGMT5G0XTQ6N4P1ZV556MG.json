@@ -1,0 +1,269 @@
+{
+  "intent_id": "01M8KGMT5G0XTQ6N4P1ZV556MG",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8KGNNC9WN94JSRGBCA0AHGR",
+      "kind": "intent",
+      "title": "SG-1 · Bundle pixel fonts and one palette across all UI",
+      "body": "Fonts, palette, frames and Phaser font gating are already on disk. The last check found only the crisp rendering criterion unproven: styles.css must set font-smooth none and image-rendering: pixelated, and a test must prove it.\n\n## Acceptance criteria\n- game/frontend/src/styles.css sets font-smooth none, with the webkit and moz equivalents, on overlay text\n- game/frontend/src/styles.css sets image-rendering: pixelated on pixel assets (sprites, portraits, inventory icons)\n- A unit test reads the stylesheet and asserts both settings\n\n\n## Scope\n- In scope: Crisp rendering rules in styles.css\n- In scope: One unit test reading styles.css\n- Out of scope: Fonts, palette, frames, Phaser text styles: already done, do not rebuild\n- Preserve: Game flow, story, actions and sounds\n- Preserve: Session format worldseed:session:v2\n- Preserve: WALK_SPEED_PX_PER_S = 60 and boy clips\n- Preserve: game/src and backend unchanged\n\n\n## Technical constraints\n- Text keeps contrast of at least 4.5:1 on its panel\n- Verify uses unit tests with Phaser mocked\n\n\n## Definition of done\n- Crisp rendering criterion is proven by a passing test\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Fix the one unmet point of SG-1: show that crisp text and image rendering is applied to the overlays",
+      "description": "Fonts, palette, frames and Phaser font gating are already on disk. The last check found only the crisp rendering criterion unproven: styles.css must set font-smooth none and image-rendering: pixelated, and a test must prove it.",
+      "acceptance_criteria": [
+        "game/frontend/src/styles.css sets font-smooth none, with the webkit and moz equivalents, on overlay text",
+        "game/frontend/src/styles.css sets image-rendering: pixelated on pixel assets (sprites, portraits, inventory icons)",
+        "A unit test reads the stylesheet and asserts both settings"
+      ],
+      "scope": {
+        "in_scope": [
+          "Crisp rendering rules in styles.css",
+          "One unit test reading styles.css"
+        ],
+        "out_of_scope": [
+          "Fonts, palette, frames, Phaser text styles: already done, do not rebuild"
+        ],
+        "preserve": [
+          "Game flow, story, actions and sounds",
+          "Session format worldseed:session:v2",
+          "WALK_SPEED_PX_PER_S = 60 and boy clips",
+          "game/src and backend unchanged"
+        ]
+      },
+      "technical_constraints": [
+        "Text keeps contrast of at least 4.5:1 on its panel",
+        "Verify uses unit tests with Phaser mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Crisp rendering criterion is proven by a passing test"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8KE0ZEWYT3X7VN4XQ4BW0A8",
+        "artifact:.ai-dlc/intent/INT-252.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-252.md",
+      "artifact_id": "INT-252"
+    },
+    {
+      "id": "01M8KGNNC9245VAFGAEW3JCA74",
+      "kind": "requirement",
+      "title": "Overlays render text and pixel images crisp",
+      "body": "The player sees overlay text with no font smoothing and sprites, portraits and inventory icons with nearest-neighbour sampling. The rules live in the global stylesheet game/frontend/src/styles.css.\n\n## Acceptance criteria\n- Given the overlays render, when styles.css loads, then overlay text has font-smooth never/none plus -webkit-font-smoothing: none and the -moz-osx-font-smoothing equivalent\n- Given pixel assets render (img, canvas), when styles.css loads, then they have image-rendering: pixelated\n- Existing tests that assert the old stylesheet content, if any, are updated to the new one\n\n\n## Definition of done\n- Both settings are present in styles.css and covered by a test\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "styles.css applies no-smoothing text and pixelated images to the overlays",
+      "description": "The player sees overlay text with no font smoothing and sprites, portraits and inventory icons with nearest-neighbour sampling. The rules live in the global stylesheet game/frontend/src/styles.css.",
+      "acceptance_criteria": [
+        "Given the overlays render, when styles.css loads, then overlay text has font-smooth never/none plus -webkit-font-smoothing: none and the -moz-osx-font-smoothing equivalent",
+        "Given pixel assets render (img, canvas), when styles.css loads, then they have image-rendering: pixelated",
+        "Existing tests that assert the old stylesheet content, if any, are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both settings are present in styles.css and covered by a test"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8KGNNC9WN94JSRGBCA0AHGR",
+      "matched_feature_id": "01M8BK60TYQQW4P6AX3BZHJ6R0",
+      "links": [
+        "parent:01M8KGNNC9WN94JSRGBCA0AHGR",
+        "trace:01M8BK60TYQQW4P6AX3BZHJ6R0",
+        "artifact:.ai-dlc/requirements/REQ-510.md"
+      ],
+      "depends_on": [
+        "01M8KGNNC9WN94JSRGBCA0AHGR"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-510.md",
+      "artifact_id": "REQ-510"
+    },
+    {
+      "id": "01M8KGNNC96WPKTZQJ0RWYGKSX",
+      "kind": "unit",
+      "title": "Act: crisp text and pixelated images rules in styles.css",
+      "body": "Delivers REQ-1 criteria 1 and 2: the last check could not find font-smooth none or image-rendering: pixelated applied to the overlays and pixel assets in styles.css. Read styles.css first and keep every existing rule; add only the missing declarations below.\n\n## Acceptance criteria\n- Overlay text selectors set font-smooth: never, -webkit-font-smoothing: none and -moz-osx-font-smoothing: grayscale\n- img and canvas selectors set image-rendering: pixelated\n\n\n## Technical constraints\n- Crisp pixel fonts, no blur; text contrast at least 4.5:1 stays\n- Code path: `game/frontend/src/styles.css`\n\n\n## Definition of done\n- styles.css contains both rules\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the crisp rendering rules to the global stylesheet",
+      "description": "Delivers REQ-1 criteria 1 and 2: the last check could not find font-smooth none or image-rendering: pixelated applied to the overlays and pixel assets in styles.css. Read styles.css first and keep every existing rule; add only the missing declarations below.",
+      "acceptance_criteria": [
+        "Overlay text selectors set font-smooth: never, -webkit-font-smoothing: none and -moz-osx-font-smoothing: grayscale",
+        "img and canvas selectors set image-rendering: pixelated"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Crisp pixel fonts, no blur; text contrast at least 4.5:1 stays",
+        "Code path: `game/frontend/src/styles.css`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "styles.css contains both rules"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8KGNNC9245VAFGAEW3JCA74",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8KGNNC9245VAFGAEW3JCA74",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-1046.md"
+      ],
+      "depends_on": [
+        "01M8KGNNC9245VAFGAEW3JCA74"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1046.md",
+      "artifact_id": "UNIT-1046",
+      "steps": [
+        {
+          "file": "game/frontend/src/styles.css",
+          "symbol": "new: crisp text rule",
+          "lines": "new",
+          "action": "Add (or complete, if a block with these selectors already exists, so each declaration appears exactly once) a rule for body, [data-ui-block], [role=\"dialog\"], button with the three font smoothing declarations.",
+          "code": "body, [data-ui-block], [role=\"dialog\"], button {\n  font-smooth: never;\n  -webkit-font-smoothing: none;\n  -moz-osx-font-smoothing: grayscale;\n}",
+          "expected": "Overlay text (header, story panel, tabs, action menu, dialog, buttons) is drawn without font smoothing."
+        },
+        {
+          "file": "game/frontend/src/styles.css",
+          "symbol": "new: crisp image rule",
+          "lines": "new",
+          "action": "Add (or complete) a rule for img, canvas with image-rendering: pixelated, and the -webkit-optimize-contrast fallback line before it, so sprites, portraits and inventory icons use nearest-neighbour sampling.",
+          "code": "img, canvas {\n  image-rendering: -webkit-optimize-contrast;\n  image-rendering: pixelated;\n}",
+          "expected": "Pixel assets render with hard edges."
+        }
+      ]
+    },
+    {
+      "id": "01M8KGNNC9QY6KTEQJ3KNB17JR",
+      "kind": "unit",
+      "title": "Verify: styles.css sets crisp text and pixelated images",
+      "body": "Proves REQ-1 criteria 1 and 2 by reading styles.css from disk with node fs (no browser, no Phaser). It is written first and fails until ACT-1 is done.\n\n## Acceptance criteria\n- Test fails if styles.css lacks font-smooth never, -webkit-font-smoothing: none, -moz-osx-font-smoothing or image-rendering: pixelated\n\n\n## Definition of done\n- Both tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test reads the stylesheet and asserts both settings",
+      "description": "Proves REQ-1 criteria 1 and 2 by reading styles.css from disk with node fs (no browser, no Phaser). It is written first and fails until ACT-1 is done.",
+      "acceptance_criteria": [
+        "Test fails if styles.css lacks font-smooth never, -webkit-font-smoothing: none, -moz-osx-font-smoothing or image-rendering: pixelated"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KGNNC96WPKTZQJ0RWYGKSX",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8KGNNC96WPKTZQJ0RWYGKSX",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1047.md"
+      ],
+      "depends_on": [
+        "01M8KGNNC96WPKTZQJ0RWYGKSX"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1047.md",
+      "artifact_id": "UNIT-1047",
+      "steps": [
+        {
+          "file": "game/frontend/tests/crispRendering.test.ts",
+          "symbol": "new: crisp rendering stylesheet test",
+          "lines": "new",
+          "action": "Create the file with vitest. Read game/frontend/src/styles.css with readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8'). Test 'overlay text disables font smoothing': assert the css matches /font-smooth:\\s*(never|none)/, /-webkit-font-smoothing:\\s*none/ and /-moz-osx-font-smoothing:\\s*grayscale/, and that the text rule's selector list contains [data-ui-block]. Test 'pixel assets use pixelated sampling': assert it matches /(img|canvas)[^{]*\\{[^}]*image-rendering:\\s*pixelated/.",
+          "code": "import { readFileSync } from 'node:fs';\nimport { resolve } from 'node:path';\nimport { describe, it, expect } from 'vitest';\nconst css = readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8');",
+          "command": "cd game/frontend && npx vitest run tests/crispRendering.test.ts",
+          "expected": "Both tests pass after ACT-1."
+        }
+      ]
+    },
+    {
+      "id": "01M8KGNNC9KS1HSYVF9ZPZ4VHP",
+      "kind": "evidence",
+      "title": "Evidence: crisp rendering test results",
+      "body": "Devion collects the passing crispRendering test results as evidence for the crisp rendering criterion.\n\n## Acceptance criteria\n- crispRendering.test.ts passes\n\n\n## Definition of done\n- Test output attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the crisp rendering unit tests",
+      "description": "Devion collects the passing crispRendering test results as evidence for the crisp rendering criterion.",
+      "acceptance_criteria": [
+        "crispRendering.test.ts passes"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test output attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KGNNC9QY6KTEQJ3KNB17JR",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8KGNNC9QY6KTEQJ3KNB17JR",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-258.md"
+      ],
+      "depends_on": [
+        "01M8KGNNC9QY6KTEQJ3KNB17JR"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-258.md",
+      "artifact_id": "EVD-258"
+    }
+  ],
+  "created_at": "2026-11-29T11:22:31.335520+00:00",
+  "summary": "AI · 1 NEW · 4 UPDATE · 0 UNCHANGED · 3/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
