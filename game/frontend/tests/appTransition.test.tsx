@@ -41,6 +41,7 @@ vi.mock('@game/systems/runner', async (importOriginal) => {
 import App from '../src/App';
 import { reactToPhaser, phaserToReact } from '../src/phaser/events';
 import * as runner from '@game/systems/runner';
+import { useUiStore } from '../src/store/uiStore';
 
 class FakeResizeObserver {
   observe() {}
@@ -110,5 +111,23 @@ describe('App transitionTo emission', () => {
 
     expect(emitSpy).toHaveBeenCalledWith('playAnimation', { target: 'boy', name: 'interact' });
     expect(emitSpy).not.toHaveBeenCalledWith('transitionTo', expect.anything());
+  });
+
+  it('menu opens in the redo layout before a scene transition', async () => {
+    useUiStore.setState({ canvasLayout: { left: 4, top: 4, zoom: 2, dpr: 1 } });
+    vi.mocked(runner.runStep).mockImplementation((_content, prev) => ({
+      state: { ...prev, currentScene: 'hallway' },
+      events: [{ type: 'goto_scene', scene: 'hallway' }],
+    }));
+    begin();
+
+    act(() => {
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
+    });
+    const inspect = await screen.findByRole('button', { name: 'Inspect Bookshelf' });
+    expect(inspect).toBeInTheDocument();
+    fireEvent.click(inspect);
+
+    expect(emitSpy).toHaveBeenCalledWith('transitionTo', { sceneId: 'hallway' });
   });
 });

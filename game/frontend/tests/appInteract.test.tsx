@@ -32,6 +32,7 @@ vi.mock('phaser', () => ({
 
 import App from '../src/App';
 import { phaserToReact, reactToPhaser } from '../src/phaser/events';
+import { useUiStore } from '../src/store/uiStore';
 
 class FakeResizeObserver {
   observe() {}
@@ -63,5 +64,17 @@ describe('App interact animation emission', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Inspect Bookshelf' }));
 
     expect(emitSpy).toHaveBeenCalledWith('playAnimation', { target: 'boy', name: 'interact' });
+  });
+
+  it('selecting the bookshelf shows Inspect Bookshelf in the redo layout', async () => {
+    useUiStore.setState({ canvasLayout: { left: 4, top: 4, zoom: 2, dpr: 1 } });
+
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    act(() => {
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
+    });
+
+    expect(await screen.findByRole('button', { name: 'Inspect Bookshelf' })).toBeInTheDocument();
   });
 });

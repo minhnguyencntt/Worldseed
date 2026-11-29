@@ -32,6 +32,7 @@ vi.mock('phaser', () => ({
 
 import App from '../src/App';
 import { phaserToReact } from '../src/phaser/events';
+import { useUiStore } from '../src/store/uiStore';
 
 class FakeResizeObserver {
   observe() {}
@@ -99,5 +100,22 @@ describe('App menuClose', () => {
     });
 
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('menu closes with Escape in the redo layout', async () => {
+    useUiStore.setState({ canvasLayout: { left: 4, top: 4, zoom: 2, dpr: 1 } });
+    begin();
+
+    act(() => {
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
+    });
+    expect(await screen.findByRole('button', { name: 'Inspect Bookshelf' })).toBeInTheDocument();
+
+    act(() => {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.keyDown(window, { key: 'Escape' });
+    });
+
+    expect(screen.queryByRole('button', { name: 'Inspect Bookshelf' })).toBeNull();
   });
 });

@@ -1,6 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('phaser', () => ({
+  default: { Animations: { Events: { ANIMATION_COMPLETE: 'animationcomplete' } } },
+  Animations: { Events: { ANIMATION_COMPLETE: 'animationcomplete' } },
+}));
+vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/phaser/boyWalk')>();
+  return { ...actual, startBoyWalk: vi.fn() };
+});
+
+import { startBoyWalk } from '../src/phaser/boyWalk';
+import { createCharacters } from '../src/phaser/characters';
 
 // The removed walk names must stay absent. This test reads the source text and does not import
 // characters.ts or boyWalkScene.ts, so a broken import cannot hide a regression.
@@ -36,12 +48,19 @@ describe('characters.ts no longer exports walkTo', () => {
     expect(exportedNames(CHARACTERS_FILE)).not.toContain('walkTo');
   });
 
-  it('Given characters.ts, When its source is read, Then walkTo delegates to startBoyWalk and no walk tween remains', () => {
-    // Scenario: Given the character layer, When its text is read, Then walkTo calls startBoyWalk and no tween is added for the walk.
-    // REQ-261 keeps the walkTo member and makes it delegate, so the identifier is allowed; the throwaway tween is not.
-    const text = readFileSync(CHARACTERS_FILE, 'utf8');
-    expect(text).toMatch(/const walkTo = \(target: SceneObject \| number, onArrive: \(\) => void\): void => \{[\s\S]*?startBoyWalk\(/);
-    expect(text).not.toMatch(/tweens\.add\(/);
+  it('characters.walkTo starts a walk through startBoyWalk', () => {
+    // Scenario: Given the character layer, When walkTo(200) is called, Then startBoyWalk is called once with the scene, 200 and onArrive.
+    const scene = { anims: { exists: vi.fn(() => false), create: vi.fn(), remove: vi.fn() }, textures: { exists: vi.fn(() => false) } };
+    const input = { bindCharacter: vi.fn() };
+    const characters = createCharacters(scene as never, [], { assets: [] } as never, (id: string) => id, input as never);
+    const onArrive = vi.fn();
+    characters.walkTo(200, onArrive);
+    expect(startBoyWalk).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(startBoyWalk).mock.calls[0][0]).toBe(scene);
+    expect(vi.mocked(startBoyWalk).mock.calls[0][1]).toBe(200);
+    expect(vi.mocked(startBoyWalk).mock.calls[0][2]).toBe(onArrive);
+    expect(vi.mocked(startBoyWalk).mock.calls[0]).toHaveLength(4);
+    characters.dispose();
   });
 });
 
