@@ -172,6 +172,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               style={{
                 boxSizing: 'border-box',
                 width: '100%',
+                height: INTRO_TITLE_PX,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',

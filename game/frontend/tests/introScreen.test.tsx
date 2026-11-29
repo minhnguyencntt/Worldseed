@@ -654,7 +654,7 @@ describe('IntroScreen layout', () => {
     expect(root).not.toBeNull();
     expect(root.style.overflow).toBe('hidden');
     expect(root.style.width).toBe('100vw');
-    expect(root.style.height).toBe('100vh');
+    expect(root.style.height).toBe('100dvh');
     expect(root.style.backgroundImage).toBe('');
   });
 });
