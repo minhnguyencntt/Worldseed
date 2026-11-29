@@ -1260,20 +1260,24 @@ describe('REQ-468 walk direction, speed and arrival', () => {
     expect(boy.facing).toBe(facing);
   });
 
-  it.each([50, 500])('speed: each step moves the boy WALK_SPEED_PX_PER_S * dt for a %i px walk, and the arrival step lands exactly on the target', (distance) => {
-    // Given the boy at x 0 and a walk to x distance, When advanceBoyWalk runs with dt 1/60 s,
+  it.each([
+    { distance: 50, startX: 0, target: 50 },
+    // The floor clamps targets to 0..480, so the 500 px walk starts off the floor at -250 and ends at 250.
+    { distance: 500, startX: -250, target: 250 },
+  ])('speed: each step moves the boy WALK_SPEED_PX_PER_S * dt for a $distance px walk, and the arrival step lands exactly on the target', ({ startX, target }) => {
+    // Given the boy at startX and a walk to target (a walk of distance px), When advanceBoyWalk runs with dt 1/60 s,
     // Then every step that does not arrive moves WALK_SPEED_PX_PER_S * dt px, and the arrival step sets x to the target.
-    const { scene, boy } = yWalkScene(0);
-    startBoyWalk(scene, distance, vi.fn());
+    const { scene, boy } = yWalkScene(startX);
+    startBoyWalk(scene, target, vi.fn());
     const perStep = WALK_SPEED_PX_PER_S * FRAME_S;
     let steps = 0;
-    while (boy.x !== distance && steps < 5000) {
+    while (boy.x !== target && steps < 5000) {
       const before = boy.x;
       advanceBoyWalk(scene, FRAME_S);
       steps++;
-      if (boy.x !== distance) expect(boy.x - before).toBeCloseTo(perStep, 9);
+      if (boy.x !== target) expect(boy.x - before).toBeCloseTo(perStep, 9);
     }
-    expect(boy.x).toBe(distance);
+    expect(boy.x).toBe(target);
     expect(steps).toBeGreaterThan(0);
   });
 });
