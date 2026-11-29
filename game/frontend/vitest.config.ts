@@ -16,6 +16,8 @@ export default defineConfig({
       'tests/**/*.test.{ts,tsx}',
       'src/theme/**/*.test.{ts,tsx}',
       'src/art/boyManifest.test.ts',
+      'src/components/canvasRect.test.ts',
+      'src/phaser/roomScene.test.ts',
     ],
   },
 });
