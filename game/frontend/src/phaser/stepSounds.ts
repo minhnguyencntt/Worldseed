@@ -5,7 +5,12 @@ import { play } from '../runtime/sfx';
 // Walking time per footstep: the 28 px step distance at the 60 px/s walk speed used in boyWalk.ts.
 export const STEP_INTERVAL_S = 28 / 60;
 
-export interface Stepper { advance(dtSeconds: number): void; reset(): void }
+export interface Stepper {
+  /** Accumulate walking time; plays the next step sound once per whole STEP_INTERVAL_S. */
+  advance(dtSeconds: number): void;
+  /** Drop accumulated time and restart the alternation at step-a. */
+  reset(): void;
+}
 
 // Footstep alternation: each whole STEP_INTERVAL_S of accumulated walking time plays the next step sound, and reset() restarts at step-a.
 // Plays go through runtime/sfx play; while sound is off nothing is played.
