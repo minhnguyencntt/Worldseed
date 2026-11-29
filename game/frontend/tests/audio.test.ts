@@ -322,6 +322,12 @@ describe('story sounds and mute', () => {
 describe('action and outcome sounds once', () => {
   // The action path (performObjectAction) and the walk path (startBoyWalk arrival) both run the real product code.
   const NON_STEP = (id: string) => !id.startsWith('step-');
+  const ACTION_SOUNDS: ReadonlyArray<[string, string[]]> = [
+    ['inspect', ['inspect']],
+    ['push', ['push']],
+    ['leave', ['leave']],
+    ['search', ['search', 'secret-reveal', 'nothing-found']],
+  ];
 
   beforeEach(() => {
     renderMock.mockClear();
@@ -329,12 +335,7 @@ describe('action and outcome sounds once', () => {
     useGameStore.setState({ state: createInitialState(world, bedroomScene) });
   });
 
-  it.each([
-    ['inspect', ['inspect']],
-    ['push', ['push']],
-    ['leave', ['leave']],
-    ['search', ['search', 'secret-reveal', 'nothing-found']],
-  ] as const)(
+  it.each(ACTION_SOUNDS)(
     'Given the bookshelf, when %s runs, then sfx %s plays exactly once with its outcomes',
     (actionId, expected) => {
       performObjectAction('bookshelf', actionId);
@@ -343,12 +344,7 @@ describe('action and outcome sounds once', () => {
     },
   );
 
-  it.each([
-    ['inspect', ['inspect']],
-    ['push', ['push']],
-    ['leave', ['leave']],
-    ['search', ['search', 'secret-reveal', 'nothing-found']],
-  ] as const)(
+  it.each(ACTION_SOUNDS)(
     'Given a walk to the bookshelf whose action is %s, when the boy arrives, then no action sound plays (expected %s comes only from the button)',
     (actionId) => {
       const onArrive = vi.fn();
