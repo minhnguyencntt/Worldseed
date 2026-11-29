@@ -11,6 +11,7 @@ export default defineConfig({
     },
   },
   server: {
+    allowedHosts: ['.ts.net'],
     fs: {
       allow: ['..'],
     },
