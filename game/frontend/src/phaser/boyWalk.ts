@@ -174,7 +174,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Every start, including one made while a walk is in flight, takes a new sequence number: the earlier walk becomes stale.
-    scene.session.seq++;
+    cancelBoyWalk(scene.session);
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
     const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
