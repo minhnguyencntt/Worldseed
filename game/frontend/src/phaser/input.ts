@@ -4,6 +4,7 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import type { SoundId } from '../art/audio/soundSet';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
+import { isOverlayEcho } from '../runtime/objectActions';
 import { play } from '../runtime/sfx';
 import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
@@ -121,6 +122,7 @@ export function createInputLayer(
   for (const o of objects) {
     o.onInteract(() => {
       if (!active) return;
+      if (isOverlayEcho()) return;
       playSfx('click');
       // Walk to the object's x and start walking; objectClick is emitted on arrival (SG-3.3).
       walk?.select?.(o.spec.id, boundsOf(o, camera));

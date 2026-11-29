@@ -4,7 +4,7 @@ import { useActiveObject } from '../lib/useActiveObject';
 import { phaserToReact } from '../phaser/events';
 import { handleMenuKey } from '../phaser/menuKeys';
 import { scene, sceneSpec } from '../runtime/content';
-import { performObjectAction } from '../runtime/objectActions';
+import { markOverlayAction, performObjectAction } from '../runtime/objectActions';
 import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
@@ -142,7 +142,7 @@ export function ObjectOverlay() {
             variant="frame"
             style={theme.button}
             aria-label={`${action.label} ${object.name}`}
-            onClick={() => performObjectAction(object.id, action.id)}
+            onClick={() => { markOverlayAction(); performObjectAction(object.id, action.id); }}
           >
             {action.label.toUpperCase()}
           </Button>
