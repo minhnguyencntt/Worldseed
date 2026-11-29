@@ -1,0 +1,468 @@
+{
+  "intent_id": "01M8JHH9EJFC5VFSE3T3DNSARE",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8JHK8218W34V4PMGKMW6T4N",
+      "kind": "intent",
+      "title": "Intent: stray-pixel cleanup and binary alpha in the boy fit",
+      "body": "Context: the art:fit step snaps external boy images to 32x48 frames and a 32x32 portrait, but partial alpha and isolated pale pixels remain on the outline. Desired behaviour: fitSprites binarizes alpha and removes isolated light pixels for both jobs. Why: goal requirement 3, a clean outline in every frame and in the portrait.\n\n## Acceptance criteria\n- After runFitSprites, every pixel of every sheet frame and of the portrait has alpha 0 or 255\n- A light pixel (luminance above BOY_FIT_PALETTE #090A0F) with at most 2 opaque neighbours of 8 that touches transparent space becomes alpha 0; one with 3 or more opaque neighbours is unchanged\n- character:boy-sheet (13 frames of 32x48) and character:boy-portrait (32x32) are both cleaned in runFitSprites\n- Corner pixels stay transparent, BOY_FIT_PALETTE colours stay unchanged, and walk-left frames 6-9 mirror walk-right frames 2-5 pixel for pixel\n- Existing fitSprites tests that assert the old fit output on partial-alpha or isolated light pixels are updated to the new behaviour\n\n\n## Scope\n- In scope: fitSprites.ts cleanup and alpha binarization\n- In scope: regenerating the boy PNGs with npm run art:fit\n- Out of scope: interact frames and cap logo regeneration\n- Out of scope: game/src, backend, room, UI, animation timings\n- Preserve: frame size 32x48, 13 frames, frame order, clip names, manifest ids\n\n\n## Technical constraints\n- Change only the boy images and the art:fit configuration (fitSprites.ts for the cleanup step); no changes to game/src or the backend\n- Verification is unit tests only, under game/frontend/tests/\n- Known pre-existing failures unrelated to fitSprites are ignored by Act and Verify\n\n\n## Definition of done\n- All requirements delivered with their Act and Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The boy fit leaves only fully opaque or fully transparent pixels and no stray light pixels in the sheet and portrait.",
+      "description": "Context: the art:fit step snaps external boy images to 32x48 frames and a 32x32 portrait, but partial alpha and isolated pale pixels remain on the outline. Desired behaviour: fitSprites binarizes alpha and removes isolated light pixels for both jobs. Why: goal requirement 3, a clean outline in every frame and in the portrait.",
+      "acceptance_criteria": [
+        "After runFitSprites, every pixel of every sheet frame and of the portrait has alpha 0 or 255",
+        "A light pixel (luminance above BOY_FIT_PALETTE #090A0F) with at most 2 opaque neighbours of 8 that touches transparent space becomes alpha 0; one with 3 or more opaque neighbours is unchanged",
+        "character:boy-sheet (13 frames of 32x48) and character:boy-portrait (32x32) are both cleaned in runFitSprites",
+        "Corner pixels stay transparent, BOY_FIT_PALETTE colours stay unchanged, and walk-left frames 6-9 mirror walk-right frames 2-5 pixel for pixel",
+        "Existing fitSprites tests that assert the old fit output on partial-alpha or isolated light pixels are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [
+          "fitSprites.ts cleanup and alpha binarization",
+          "regenerating the boy PNGs with npm run art:fit"
+        ],
+        "out_of_scope": [
+          "interact frames and cap logo regeneration",
+          "game/src, backend, room, UI, animation timings"
+        ],
+        "preserve": [
+          "frame size 32x48, 13 frames, frame order, clip names, manifest ids"
+        ]
+      },
+      "technical_constraints": [
+        "Change only the boy images and the art:fit configuration (fitSprites.ts for the cleanup step); no changes to game/src or the backend",
+        "Verification is unit tests only, under game/frontend/tests/",
+        "Known pre-existing failures unrelated to fitSprites are ignored by Act and Verify"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All requirements delivered with their Act and Verify units"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8CZQ3TFGW32BAWADD7V2M4F",
+      "links": [
+        "trace:01M8CZQ3TFGW32BAWADD7V2M4F",
+        "artifact:.ai-dlc/intent/INT-226.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-226.md",
+      "artifact_id": "INT-226"
+    },
+    {
+      "id": "01M8JHK821BBAYK822XPSV0GJN",
+      "kind": "requirement",
+      "title": "Requirement: pure cleanup that binarizes alpha and removes isolated light pixels",
+      "body": "fitSprites.ts has no cleanup step today, so partial alpha and isolated light pixels survive the fit. Add a pure function on RgbaImage that does both.\n\n## Acceptance criteria\n- A source pixel with alpha 128 or above becomes 255 and below 128 becomes 0, never a partial value\n- A light pixel with luminance above the outline's (computed from the #090A0F entry of BOY_FIT_PALETTE), at most 2 opaque neighbours of 8 and a transparent neighbour or image edge becomes alpha 0\n- A light pixel with 3 or more opaque neighbours is kept unchanged\n- Transparent corners remain transparent and the RGB of kept pixels is unchanged\n\n\n## Definition of done\n- Cleanup function exported from fitSprites.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A pure function turns every pixel opaque or transparent and clears isolated light pixels, leaving body pixels untouched.",
+      "description": "fitSprites.ts has no cleanup step today, so partial alpha and isolated light pixels survive the fit. Add a pure function on RgbaImage that does both.",
+      "acceptance_criteria": [
+        "A source pixel with alpha 128 or above becomes 255 and below 128 becomes 0, never a partial value",
+        "A light pixel with luminance above the outline's (computed from the #090A0F entry of BOY_FIT_PALETTE), at most 2 opaque neighbours of 8 and a transparent neighbour or image edge becomes alpha 0",
+        "A light pixel with 3 or more opaque neighbours is kept unchanged",
+        "Transparent corners remain transparent and the RGB of kept pixels is unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Cleanup function exported from fitSprites.ts"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JHK8218W34V4PMGKMW6T4N",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8JHK8218W34V4PMGKMW6T4N",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-435.md"
+      ],
+      "depends_on": [
+        "01M8JHK8218W34V4PMGKMW6T4N"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-435.md",
+      "artifact_id": "REQ-435"
+    },
+    {
+      "id": "01M8JHK821KQ6ATZ1XR98QS0SC",
+      "kind": "requirement",
+      "title": "Requirement: boy sheet and portrait are cleaned inside runFitSprites",
+      "body": "The cleanup must be reached from the real art:fit entry point for character:boy-sheet and character:boy-portrait. Cleaning runs per frame because frames abut in the sheet, and before buildBoySheet mirrors walk-right into walk-left.\n\n## Acceptance criteria\n- runFitSprites writes sheet frames and a portrait in which every pixel has alpha 0 or 255 and no isolated light pixel remains\n- Each of the 13 frames is cleaned separately, so neighbours in adjacent frames are not counted\n- buildBoySheet still overwrites frames 6-9 with horizontal mirrors of frames 2-5 after cleanup\n- BOY_FIT_PALETTE colours and the 4 transparent corners of each frame are unchanged\n- Existing tests that assert the old fit output on partial-alpha or isolated light pixels are updated to the new behaviour\n\n\n## Definition of done\n- Both jobs cleaned in runFitSprites\n- Boy PNGs regenerated by npm run art:fit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "runFitSprites cleans every sheet frame before the walk-left mirror and the portrait, and the written PNGs are regenerated.",
+      "description": "The cleanup must be reached from the real art:fit entry point for character:boy-sheet and character:boy-portrait. Cleaning runs per frame because frames abut in the sheet, and before buildBoySheet mirrors walk-right into walk-left.",
+      "acceptance_criteria": [
+        "runFitSprites writes sheet frames and a portrait in which every pixel has alpha 0 or 255 and no isolated light pixel remains",
+        "Each of the 13 frames is cleaned separately, so neighbours in adjacent frames are not counted",
+        "buildBoySheet still overwrites frames 6-9 with horizontal mirrors of frames 2-5 after cleanup",
+        "BOY_FIT_PALETTE colours and the 4 transparent corners of each frame are unchanged",
+        "Existing tests that assert the old fit output on partial-alpha or isolated light pixels are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both jobs cleaned in runFitSprites",
+        "Boy PNGs regenerated by npm run art:fit"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JHK8218W34V4PMGKMW6T4N",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8JHK8218W34V4PMGKMW6T4N",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-436.md"
+      ],
+      "depends_on": [
+        "01M8JHK8218W34V4PMGKMW6T4N"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-436.md",
+      "artifact_id": "REQ-436"
+    },
+    {
+      "id": "01M8JHK821XQH6JHT4DV58Q9C7",
+      "kind": "unit",
+      "title": "Act: add cleanStrayPixels with alpha binarization to fitSprites",
+      "body": "Delivers REQ1 criteria: fitSprites.ts has no alpha binarization or stray-pixel removal today, so partial alpha and isolated light pixels pass through the fit.\n\n## Acceptance criteria\n- Alpha below 128 becomes 0 and 128 or above becomes 255\n- Isolated light pixels (luminance above the outline's, at most 2 opaque neighbours, touching transparent space) become alpha 0; pixels with 3 or more opaque neighbours are unchanged\n- Outline luminance is read from the #090A0F entry of BOY_FIT_PALETTE, not a literal\n\n\n## Technical constraints\n- Code path: `game/frontend/scripts/fitSprites.ts`\n\n\n## Definition of done\n- cleanStrayPixels(img: RgbaImage): RgbaImage exported and pure\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add the pure cleanup function that binarizes alpha and clears isolated light pixels.",
+      "description": "Delivers REQ1 criteria: fitSprites.ts has no alpha binarization or stray-pixel removal today, so partial alpha and isolated light pixels pass through the fit.",
+      "acceptance_criteria": [
+        "Alpha below 128 becomes 0 and 128 or above becomes 255",
+        "Isolated light pixels (luminance above the outline's, at most 2 opaque neighbours, touching transparent space) become alpha 0; pixels with 3 or more opaque neighbours are unchanged",
+        "Outline luminance is read from the #090A0F entry of BOY_FIT_PALETTE, not a literal"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/scripts/fitSprites.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "cleanStrayPixels(img: RgbaImage): RgbaImage exported and pure"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JHK821BBAYK822XPSV0GJN",
+      "matched_feature_id": "01M8HNPFE7B68QA3G100BCY674",
+      "links": [
+        "parent:01M8JHK821BBAYK822XPSV0GJN",
+        "trace:01M8HNPFE7B68QA3G100BCY674",
+        "artifact:.ai-dlc/units/UNIT-893.md"
+      ],
+      "depends_on": [
+        "01M8JHK821BBAYK822XPSV0GJN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-893.md",
+      "artifact_id": "UNIT-893",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: luminance",
+          "lines": "new",
+          "action": "Add a helper luminance(r,g,b) returning 0.2126*r+0.7152*g+0.0722*b, and a constant OUTLINE_LUMINANCE computed by calling it on the RGB of the #090A0F entry of BOY_FIT_PALETTE.",
+          "code": "const luminance = (r:number,g:number,b:number) => 0.2126*r + 0.7152*g + 0.0722*b;",
+          "expected": "OUTLINE_LUMINANCE is about 9.6, derived from BOY_FIT_PALETTE"
+        },
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "new: cleanStrayPixels",
+          "lines": "new",
+          "action": "Export cleanStrayPixels(img: RgbaImage): RgbaImage. Pass 1: copy the data and set alpha to 255 where alpha >= 128, else set the pixel to 0,0,0,0. Pass 2: from that binarized snapshot, for each opaque pixel with luminance > OUTLINE_LUMINANCE, count opaque neighbours of its 8 (out-of-bounds counts as not opaque) and note whether any neighbour is transparent or out of bounds. If opaque count <= 2 and a transparent neighbour exists, write 0,0,0,0 to the output. Decide from the snapshot only, so the result does not depend on scan order.",
+          "expected": "Returns a new RgbaImage with only alpha 0 or 255, isolated light pixels cleared, all other pixels' RGB unchanged"
+        }
+      ]
+    },
+    {
+      "id": "01M8JHK8217MGWAPZZFY2SB9A8",
+      "kind": "unit",
+      "title": "Act: run cleanup in runFitSprites for sheet frames and portrait, regenerate PNGs",
+      "body": "Delivers REQ2 criteria: runFitSprites currently writes fitToSize output uncleaned, so the written PNGs keep partial alpha and stray light pixels.\n\n## Acceptance criteria\n- Each of the 13 frames from cutSheet is passed through cleanStrayPixels before buildBoySheet runs\n- The boy-portrait fit output is passed through cleanStrayPixels before it is encoded\n- buildBoySheet still overwrites frames 6-9 with mirrors of frames 2-5 after cleanup\n\n\n## Technical constraints\n- Code path: `game/frontend/scripts/fitSprites.ts`\n- Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`\n\n\n## Definition of done\n- Both jobs cleaned in runFitSprites\n- boy-sheet.png and the portrait PNG rewritten by npm run art:fit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Wire cleanStrayPixels into both boy jobs before the walk-left mirror and rewrite the PNGs.",
+      "description": "Delivers REQ2 criteria: runFitSprites currently writes fitToSize output uncleaned, so the written PNGs keep partial alpha and stray light pixels.",
+      "acceptance_criteria": [
+        "Each of the 13 frames from cutSheet is passed through cleanStrayPixels before buildBoySheet runs",
+        "The boy-portrait fit output is passed through cleanStrayPixels before it is encoded",
+        "buildBoySheet still overwrites frames 6-9 with mirrors of frames 2-5 after cleanup"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/scripts/fitSprites.ts`",
+        "Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Both jobs cleaned in runFitSprites",
+        "boy-sheet.png and the portrait PNG rewritten by npm run art:fit"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JHK821KQ6ATZ1XR98QS0SC",
+      "matched_feature_id": "01M8HNPFE7BCY2MD7ERX57R1GB",
+      "links": [
+        "parent:01M8JHK821KQ6ATZ1XR98QS0SC",
+        "trace:01M8HNPFE7BCY2MD7ERX57R1GB",
+        "artifact:.ai-dlc/units/UNIT-894.md"
+      ],
+      "depends_on": [
+        "01M8JHK821KQ6ATZ1XR98QS0SC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-894.md",
+      "artifact_id": "UNIT-894",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "runFitSprites",
+          "lines": "character:boy-sheet branch",
+          "action": "After cutSheet returns the 13 fitted frames and before they are given to buildBoySheet, map each frame through cleanStrayPixels so the mirror of walk-left runs on cleaned walk-right frames.",
+          "code": "frames = frames.map(cleanStrayPixels)  // before buildBoySheet(frames)",
+          "expected": "Sheet frames contain only alpha 0 or 255, and walk-left 6-9 equal the mirrors of the cleaned walk-right 2-5"
+        },
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "runFitSprites",
+          "lines": "character:boy-portrait branch",
+          "action": "Pass the fitToSize result of the 32x32 portrait through cleanStrayPixels before encodePng.",
+          "code": "image = cleanStrayPixels(image)  // before encodePng(image)",
+          "expected": "The portrait PNG written has only alpha 0 or 255 and no isolated light pixels"
+        },
+        {
+          "file": "game/public/assets/worlds/the-boys-room/characters/boy-sheet.png",
+          "symbol": "new: regenerated boy-sheet.png and portrait PNG",
+          "lines": "new",
+          "action": "From game/frontend run `npm run art:fit scripts/boy-fit-jobs.json` so the sheet and the portrait named in that job file are rewritten with the cleanup applied and the manifest is merged once.",
+          "expected": "The sheet is 416x48 and the portrait 32x32, both with clean alpha"
+        }
+      ]
+    },
+    {
+      "id": "01M8JHK821QDBGKKKCNX363S9V",
+      "kind": "unit",
+      "title": "Verify: cleanStrayPixels binarizes alpha and removes only isolated light pixels",
+      "body": "Covers REQ1 criteria in the existing fitSprites test file with synthetic RgbaImage inputs; nothing is read from disk.\n\n## Acceptance criteria\n- Alpha 128 becomes 255 and 127 becomes 0, never a partial value\n- An isolated light pixel with 2 opaque neighbours touching transparent space becomes alpha 0\n- A light pixel with 3 or more opaque neighbours is unchanged, and the colours of kept pixels equal BOY_FIT_PALETTE entries\n- Transparent corners stay transparent\n\n\n## Definition of done\n- The cleanStrayPixels alpha binarization test passes with 128 mapped to 255 and 127 mapped to 0\n- The isolated light pixel test passes: the isolated pixel becomes alpha 0, the body light pixel is unchanged and all 4 corners stay alpha 0\n- The command npx vitest run tests/fitSprites.test.ts -t cleanStrayPixels exits with code 0\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the pure cleanup function.",
+      "description": "Covers REQ1 criteria in the existing fitSprites test file with synthetic RgbaImage inputs; nothing is read from disk.",
+      "acceptance_criteria": [
+        "Alpha 128 becomes 255 and 127 becomes 0, never a partial value",
+        "An isolated light pixel with 2 opaque neighbours touching transparent space becomes alpha 0",
+        "A light pixel with 3 or more opaque neighbours is unchanged, and the colours of kept pixels equal BOY_FIT_PALETTE entries",
+        "Transparent corners stay transparent"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The cleanStrayPixels alpha binarization test passes with 128 mapped to 255 and 127 mapped to 0",
+        "The isolated light pixel test passes: the isolated pixel becomes alpha 0, the body light pixel is unchanged and all 4 corners stay alpha 0",
+        "The command npx vitest run tests/fitSprites.test.ts -t cleanStrayPixels exits with code 0"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JHK821XQH6JHT4DV58Q9C7",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JHK821XQH6JHT4DV58Q9C7",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-895.md"
+      ],
+      "depends_on": [
+        "01M8JHK821XQH6JHT4DV58Q9C7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-895.md",
+      "artifact_id": "UNIT-895",
+      "steps": [
+        {
+          "file": "game/frontend/tests/fitSprites.test.ts",
+          "symbol": "new: describe cleanStrayPixels alpha",
+          "lines": "new",
+          "action": "Extend the existing fitSprites test file. Build a 4x4 RgbaImage with pixels of alpha 128, 127, 255 and 0; call cleanStrayPixels and assert every output alpha is 0 or 255, with 128 mapped to 255 and 127 to 0.",
+          "command": "cd game/frontend && npx vitest run tests/fitSprites.test.ts -t cleanStrayPixels",
+          "expected": "Alpha binarization test passes"
+        },
+        {
+          "file": "game/frontend/tests/fitSprites.test.ts",
+          "symbol": "new: it removes isolated light pixel, keeps body light pixel",
+          "lines": "new",
+          "action": "Build a 5x5 image with an opaque light pixel (255,255,255) that has 1 opaque neighbour and transparent space around it, and another light pixel inside a 3x3 block of #4f46e5 pixels. Assert the first becomes alpha 0, the second keeps its RGBA, and all 4 corners stay alpha 0.",
+          "command": "cd game/frontend && npx vitest run tests/fitSprites.test.ts -t cleanStrayPixels",
+          "expected": "Isolated pixel cleared, body pixel unchanged, corners transparent"
+        }
+      ]
+    },
+    {
+      "id": "01M8JHK821HFW3Z2T3XB3V2QQS",
+      "kind": "unit",
+      "title": "Verify: runFitSprites cleans sheet frames and portrait, mirror kept",
+      "body": "Covers REQ2 criteria with an injected fake FitSpritesIo and in-memory source images containing alpha 128 and isolated light pixels; no real files are touched.\n\n## Acceptance criteria\n- Decoded written sheet frames and portrait have only alpha 0 or 255 and no isolated light pixel\n- Frames 6-9 equal the horizontal mirrors of frames 2-5 pixel for pixel\n- Each of the 13 frames is 32x48 with 4 transparent corners, and the palette colours are unchanged\n- Existing tests asserting the old fit output on partial-alpha or isolated light pixels are updated to the new behaviour\n\n\n## Definition of done\n- The runFitSprites test passes: decoded sheet and portrait have only alpha 0 or 255, no isolated light pixel, 13 frames of 32x48 with transparent corners and a 32x32 portrait\n- The mirror test passes: frames 6-9 equal the horizontal mirrors of frames 2-5\n- Existing fitSprites assertions on old partial-alpha or isolated-pixel output are updated and the whole file passes with npx vitest run tests/fitSprites.test.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests that runFitSprites with a fake io writes clean PNGs and keeps walk-left a mirror of walk-right.",
+      "description": "Covers REQ2 criteria with an injected fake FitSpritesIo and in-memory source images containing alpha 128 and isolated light pixels; no real files are touched.",
+      "acceptance_criteria": [
+        "Decoded written sheet frames and portrait have only alpha 0 or 255 and no isolated light pixel",
+        "Frames 6-9 equal the horizontal mirrors of frames 2-5 pixel for pixel",
+        "Each of the 13 frames is 32x48 with 4 transparent corners, and the palette colours are unchanged",
+        "Existing tests asserting the old fit output on partial-alpha or isolated light pixels are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The runFitSprites test passes: decoded sheet and portrait have only alpha 0 or 255, no isolated light pixel, 13 frames of 32x48 with transparent corners and a 32x32 portrait",
+        "The mirror test passes: frames 6-9 equal the horizontal mirrors of frames 2-5",
+        "Existing fitSprites assertions on old partial-alpha or isolated-pixel output are updated and the whole file passes with npx vitest run tests/fitSprites.test.ts"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JHK8217MGWAPZZFY2SB9A8",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JHK8217MGWAPZZFY2SB9A8",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-896.md"
+      ],
+      "depends_on": [
+        "01M8JHK8217MGWAPZZFY2SB9A8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-896.md",
+      "artifact_id": "UNIT-896",
+      "steps": [
+        {
+          "file": "game/frontend/tests/fitSprites.test.ts",
+          "symbol": "new: it cleans sheet and portrait in runFitSprites",
+          "lines": "new",
+          "action": "Use the existing fake FitSpritesIo helper of this file. Feed a sheet source and a portrait source seeded with alpha-128 pixels and one isolated light pixel per frame. Decode the written PNGs with decodePng and assert: all alpha is 0 or 255, no isolated light pixel remains, 13 frames of 32x48 have transparent corners, and the portrait is 32x32.",
+          "command": "cd game/frontend && npx vitest run tests/fitSprites.test.ts -t runFitSprites",
+          "expected": "Both outputs are clean"
+        },
+        {
+          "file": "game/frontend/tests/fitSprites.test.ts",
+          "symbol": "new: it keeps walk-left a mirror of walk-right after cleanup",
+          "lines": "new",
+          "action": "On the decoded written sheet, assert that frame 6+i equals the horizontal mirror of frame 2+i for i in 0..3, comparing all RGBA values.",
+          "command": "cd game/frontend && npx vitest run tests/fitSprites.test.ts -t mirror",
+          "expected": "Mirror test passes"
+        },
+        {
+          "file": "game/frontend/tests/fitSprites.test.ts",
+          "symbol": "existing fitSprites tests",
+          "lines": "existing",
+          "action": "Update every existing assertion on fit output that expected partial alpha or an isolated light pixel to expect alpha 0 or 255 and the cleared pixel.",
+          "command": "cd game/frontend && npx vitest run tests/fitSprites.test.ts",
+          "expected": "The whole fitSprites test file passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8JHK821C8TX6W1RRH1PVB8K",
+      "kind": "evidence",
+      "title": "Evidence: fitSprites cleanup unit test results",
+      "body": "Devion collects the results of the fitSprites unit tests from both Verify units as evidence for the clean-outline criteria.\n\n## Acceptance criteria\n- Both Verify units report passing tests\n\n\n## Definition of done\n- Test results attached from VER1 and VER2\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the Verify unit tests for the boy fit cleanup.",
+      "description": "Devion collects the results of the fitSprites unit tests from both Verify units as evidence for the clean-outline criteria.",
+      "acceptance_criteria": [
+        "Both Verify units report passing tests"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results attached from VER1 and VER2"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JHK821QDBGKKKCNX363S9V",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8JHK821QDBGKKKCNX363S9V",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-232.md"
+      ],
+      "depends_on": [
+        "01M8JHK821QDBGKKKCNX363S9V",
+        "01M8JHK821HFW3Z2T3XB3V2QQS"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-232.md",
+      "artifact_id": "EVD-232"
+    }
+  ],
+  "created_at": "2026-11-29T02:19:26.335781+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
