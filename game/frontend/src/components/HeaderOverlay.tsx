@@ -159,7 +159,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         color: headerText.color,
       }}
     >
-      <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
+      {!mobile ? <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span> : null}
       <div
         className="min-w-0 flex flex-col justify-center"
         style={{
