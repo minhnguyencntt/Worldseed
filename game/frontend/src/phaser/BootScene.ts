@@ -252,7 +252,10 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     const id = target.spec.id;
     const pending = getPendingWalk(this);
     if (!pending || pending.id !== id) return;
-    if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
+    if (!this.onBoyArrive(id)) return;
+    // Focus the arrived object so ObjectOverlay opens its action menu once; the action itself runs only on a pick.
+    useGameStore.getState().setFocusedObject(id);
+    playArrivalInteract(this.characters);
   }
 
   // Arrival: clears the pending walk and emits objectClick. Returns false when stale.

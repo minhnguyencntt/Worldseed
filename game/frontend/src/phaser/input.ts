@@ -160,11 +160,12 @@ export function createInputLayer(
     floorDown = { ...point, blocked: overUi || currentlyOver.length > 0 };
   };
   // A tap that began on the floor walks the boy once; drags and presses that began over UI or an object do not.
-  // isOverlayEcho is not checked here: it guards object clicks only, so a floor tap after an overlay action still walks.
+  // The Phaser echo of an overlay tap (within OVERLAY_ECHO_MS of markOverlayAction) starts no floor walk.
   const onFloorUp: ScenePointerUp = (pointer) => {
     const down = floorDown;
     // Always clear the press record on pointerup, whether the tap is accepted or rejected.
     floorDown = null;
+    if (isOverlayEcho()) return;
     if (!active || !walk?.walkToX || !down || down.blocked) return;
     const up = clientPoint(pointer);
     if (!isTap(down, up)) return;
