@@ -6,10 +6,10 @@ import type { CSSProperties } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { INTRO_FRAME_KIND, IntroScreen, introLayout } from '../src/components/IntroScreen';
+import { INTRO_BODY_PX, INTRO_FRAME_KIND, INTRO_LINE_PX, INTRO_TITLE_PX, IntroScreen, introLayout } from '../src/components/IntroScreen';
 import { Frame } from '../src/components/ui/Frame';
 import { portraitPath } from '../src/lib/storyPanelData';
-import { fonts, surfaceColors } from '../src/theme';
+import { fontGrid, fonts, surfaceColors, themePairs } from '../src/theme';
 import { contrastRatio } from '../src/theme/contrast';
 
 vi.mock('../src/components/ui/Frame', () => ({
@@ -226,7 +226,8 @@ describe('IntroScreen title and readable intro lines', () => {
     const lines = document.querySelector<HTMLElement>('.intro-lines');
     expect(lines).not.toBeNull();
     expect(lines!.style.fontFamily).toContain(normaliseFontFamily(fonts.body));
-    expect(parseFloat(lines!.style.fontSize)).toBeGreaterThanOrEqual(20);
+    expect(parseFloat(lines!.style.fontSize)).toBe(INTRO_BODY_PX);
+    expect(parseFloat(lines!.style.lineHeight)).toBe(INTRO_LINE_PX);
 
     const css = readStylesheet();
     expect(fontSizeIn(introLinesBaseBody(css))).toBe('20px');
@@ -253,7 +254,8 @@ describe('intro lines', () => {
     render(<IntroScreen onBegin={vi.fn()} />);
     const lines = document.querySelector<HTMLElement>('.intro-lines');
     expect(lines).not.toBeNull();
-    expect(parseFloat(lines!.style.fontSize)).toBeGreaterThanOrEqual(20);
+    expect(parseFloat(lines!.style.fontSize)).toBe(INTRO_BODY_PX);
+    expect(parseFloat(lines!.style.lineHeight)).toBe(INTRO_LINE_PX);
     expect(lines!.style.fontFamily).toContain(normaliseFontFamily(fonts.body));
   });
 
@@ -695,5 +697,78 @@ describe('introLayout, Frame and portrait', () => {
     const img = screen.getByRole('img', { name: 'The boy' });
     expect(img).toHaveAttribute('src', portraitPath('character:boy'));
     expect(introPanel()).toContainElement(img);
+  });
+});
+
+describe('IntroScreen type, line height and contrast', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function bodyEl(): HTMLElement {
+    const el = document.querySelector<HTMLElement>('.intro-lines');
+    if (!el) throw new Error('intro body text is not rendered');
+    return el;
+  }
+
+  it('intro body text is VT323 at 16px or more on the font grid', () => {
+    // Given the IntroScreen is rendered, when the body text element is inspected,
+    // then it uses VT323 at 16px or more, a whole multiple of fontGrid.body.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const style = getComputedStyle(bodyEl());
+    expect(style.fontFamily).toContain(normaliseFontFamily(fonts.body));
+    expect(style.fontFamily).toContain('VT323');
+    const size = parseFloat(style.fontSize);
+    expect(size).toBeGreaterThanOrEqual(16);
+    expect(size % fontGrid.body).toBe(0);
+    expect(INTRO_BODY_PX).toBe(size);
+  });
+
+  it('intro body line height is at least 1.5 times font size', () => {
+    // Given the IntroScreen is rendered, when the body text line height is read,
+    // then it is at least 1.5x the font size and INTRO_LINE_PX is at least 24.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const style = getComputedStyle(bodyEl());
+    expect(parseFloat(style.lineHeight)).toBeGreaterThanOrEqual(1.5 * parseFloat(style.fontSize));
+    expect(INTRO_LINE_PX).toBeGreaterThanOrEqual(24);
+  });
+
+  it('title keeps Press Start 2P at INTRO_TITLE_PX', () => {
+    // Given the IntroScreen is rendered, when the title is inspected,
+    // then it uses Press Start 2P and the title block keeps its INTRO_TITLE_PX height.
+    // (INTRO_TITLE_PX is the title block height; the h1 itself uses a clamp() size.)
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(getComputedStyle(h1).fontFamily).toContain('Press Start 2P');
+    const header = h1.closest('header') as HTMLElement;
+    expect(parseFloat(header.style.height)).toBe(INTRO_TITLE_PX);
+  });
+
+  it('body text contrast is at least 4.5 and registered in themePairs', () => {
+    // Given the IntroScreen is rendered, when body colour and panel background are read,
+    // then their contrast is at least 4.5 and themePairs has an entry for that pair.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const body = toHexColour(getComputedStyle(bodyEl()).color);
+    const panel = toHexColour(introPanel().style.backgroundColor);
+    expect(contrastRatio(body, panel)).toBeGreaterThanOrEqual(4.5);
+    const registered = themePairs.some(
+      (pair) =>
+        toHexColour(surfaceColors[pair.surface][pair.text as keyof typeof surfaceColors.intro]) === body &&
+        toHexColour(surfaceColors[pair.surface][pair.background as keyof typeof surfaceColors.intro]) === panel,
+    );
+    expect(registered).toBe(true);
+  });
+
+  it('title and BEGIN label contrast is at least 4.5', () => {
+    // Given the IntroScreen is rendered, when title and BEGIN label colours are read against their backgrounds,
+    // then each ratio is at least 4.5.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const panelBg = toHexColour(introPanel().style.backgroundColor);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(contrastRatio(toHexColour(getComputedStyle(h1).color), panelBg)).toBeGreaterThanOrEqual(4.5);
+    const begin = screen.getByRole('button', { name: /begin/i });
+    const beginStyle = getComputedStyle(begin);
+    const beginBg = toHexColour(beginStyle.backgroundColor);
+    expect(contrastRatio(toHexColour(beginStyle.color), beginBg)).toBeGreaterThanOrEqual(4.5);
   });
 });
