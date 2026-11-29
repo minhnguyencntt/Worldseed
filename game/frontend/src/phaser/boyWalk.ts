@@ -3,7 +3,6 @@ import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
-import { performObjectAction } from '../runtime/objectActions';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
@@ -89,13 +88,12 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
     return;
   }
   const boy = scene.boy;
-  // Arrival is decided from the position before the move, so a single call never moves more than the step or the arrival tolerance.
-  if (Math.abs(record.targetX - boy.x) <= ARRIVAL_PX) {
-    boy.x = record.targetX;
+  // Every call moves at most one step. stepBoyWalkX returns the target exactly when the step reaches it, so arrival is the only snap.
+  boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
+  if (boy.x === record.targetX) {
     completeWalk(scene, record);
     return;
   }
-  boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
   // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing.
   stepperOf(scene).tick(dtSeconds);
 }
@@ -131,7 +129,6 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
     if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
   }
   reportBoyPosition(scene);
-  if (record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
 }
@@ -153,7 +150,7 @@ const startingWalk = new WeakSet<object>();
 
 // Facing is set and the walk clip is played before walkTo, so the clip is requested before the first boy.x write.
 // Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
-// A numeric target is a world x with no object: arrival calls onArrive only and no object action runs. An object target runs its first action once on arrival, in completeWalk.
+// A numeric target is a world x with no object: arrival calls onArrive only and no object action runs. An object target arrives like a numeric one: arrival runs no object action (the ObjectOverlay button is the only caller).
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
   // A non-finite numeric target (NaN, Infinity) starts no walk and changes no state.
   if (typeof target === 'number' && !Number.isFinite(target)) return;
