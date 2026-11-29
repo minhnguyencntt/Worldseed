@@ -1,0 +1,59 @@
+import { createElement } from 'react';
+import { render, cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { panelFrame, buttonStates, palette } from './index';
+import { Button, type ButtonVariant } from '../components/ui/button';
+import { Frame, type FrameKind } from '../components/ui/Frame';
+
+afterEach(cleanup);
+
+const paletteValues = (): string[] => {
+  const walk = (v: unknown): string[] =>
+    typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(walk) : [];
+  return walk(palette as unknown);
+};
+
+const stateTokenValues = (): string[] => {
+  const out: string[] = [];
+  for (const k of ['hover', 'focus', 'pressed'] as const) {
+    for (const v of Object.values(buttonStates[k])) out.push(String(v));
+  }
+  return out;
+};
+
+const styleText = (el: Element): string => (el.getAttribute('style') ?? '').replace(/\s+/g, ' ').toLowerCase();
+
+describe('frame border and shared states', () => {
+  it('panelFrame has a 2 px border with distinct palette colours', () => {
+    expect(panelFrame.borderWidthPx).toBe(2);
+    const values = paletteValues();
+    expect(values).toContain(panelFrame.borderLight);
+    expect(values).toContain(panelFrame.borderDark);
+    expect(panelFrame.borderLight).not.toBe(panelFrame.borderDark);
+    expect(panelFrame.innerShadow).toContain('inset');
+  });
+
+  it('buttonStates defines hover, focus and pressed tokens', () => {
+    for (const k of ['hover', 'focus', 'pressed'] as const) {
+      expect(Object.keys(buttonStates[k]).sort()).toEqual(['background', 'color', 'outline', 'transform']);
+    }
+  });
+
+  it.each(['default', 'ghost'] as ButtonVariant[])('Button %s variant carries the shared state tokens', (variant) => {
+    const { container } = render(createElement(Button, { variant }, 'x'));
+    const text = styleText(container.firstElementChild!);
+    for (const v of stateTokenValues()) expect(text).toContain(v.toLowerCase());
+  });
+
+  it.each(['bar', 'panel', 'plaque', 'parchment', 'slot'] as FrameKind[])(
+    'Frame %s applies the panelFrame border and shared state tokens',
+    (kind) => {
+      const { container } = render(createElement(Frame, { kind }, 'x'));
+      const el = container.firstElementChild as HTMLElement;
+      expect(el.style.borderTopWidth).toBe(`${panelFrame.borderWidthPx}px`);
+      expect(el.style.borderRadius).toMatch(/^0(px)?$/);
+      const text = styleText(el);
+      for (const v of stateTokenValues()) expect(text).toContain(v.toLowerCase());
+    },
+  );
+});
