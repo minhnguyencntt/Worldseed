@@ -28,7 +28,7 @@
 | comp-frontend-theme | `game/frontend/src/theme/` | colour tokens, contrast-checked text pairs, font stacks for overlays |
 | comp-frontend-layout | `game/frontend/src/layout/`, `game/frontend/src/ui-layout/` | pure layout: story panel placement, docked slots, object label anchor |
 | comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, boy walk and animation, transitions, event bus |
-| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts`, `game/frontend/scripts/fitSprites.ts` | generates placeholder pixel art and manifest entries, including boy sheet clips, body grids and light-shape alpha grids and light-effect textures, hover frame, and fits external images to palette sprites (`art:fit`) |
+| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/fitSprites.ts`, `game/frontend/scripts/boy-fit-jobs.json`, `game/frontend/scripts/boy-source/` | generates placeholder pixel art and manifest entries, light-shape alpha grids and light-effect textures, hover frame, and fits external images (boy sheet, portrait) to palette sprites (`art:fit`) |
 | comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/{assertNoTrackedNodeModules,untrackNodeModules}.ts`, `context.md` | repo hygiene checks as tests |
 | comp-devion-records | `.devion/` | devion workflow JSON records; no product code reads them |
 
@@ -67,7 +67,7 @@
 Entry points per feature: `.context/features.md`.
 
 ## Scan meta
-- Head: `ab6d2461a27c492dd1db80ad0b8f7feafd27a193`
+- Head: `6ba8a81e9ec8ec28aedd3558bcb9fabfc2d6384b`
 - Mode: delta
 
 ## Unknowns
