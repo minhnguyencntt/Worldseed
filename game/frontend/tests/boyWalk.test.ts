@@ -1545,7 +1545,7 @@ describe('REQ-468 walk direction, speed and arrival', () => {
     { label: 'left to 100', startX: 300, target: 100, direction: -1, clip: 'walk-left', facing: 'left' },
     { label: 'right beyond FLOOR_MAX_X', startX: 400, target: 900, direction: 1, clip: 'walk-right', facing: 'right' },
     { label: 'left beyond FLOOR_MIN_X', startX: 100, target: -50, direction: -1, clip: 'walk-left', facing: 'left' },
-  ])('walks $label monotonically, keeps y, stops exactly at the clamped target and idles facing the walk', ({ startX, target, direction, clip, facing }) => {
+  ])('walks $label monotonically, keeps y, stops exactly on the target and idles facing the walk',({ startX, target, direction, clip, facing }) => {
     // Given the boy at startX with y 50 and a walk to target,
     // When the walk runs with 1/60 s steps until it arrives,
     // Then x moves strictly in the walk direction every step, y never changes, the final x equals target,
@@ -1802,7 +1802,7 @@ describe('floor click walkToX through real startBoyWalk and characters (UNIT-979
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
-  it('floor click walkToX -50 from x=230 clamps to FLOOR_MIN_X and walks left through real startBoyWalk and characters', () => {
+  it('floor click walkToX -50 from x=230 walks exactly to -50 and walks left through real startBoyWalk and characters', () => {
     // Given the boy at x 230 and a pending object walk with its x set to 200,
     const { scene, boy, characters } = realWalkScene(230);
     vi.mocked(performObjectAction).mockClear();
@@ -1813,7 +1813,7 @@ describe('floor click walkToX through real startBoyWalk and characters (UNIT-979
     // When the character layer walks the boy to floor x -50 and the walk is advanced in 1/60 s steps,
     const onArrive = vi.fn();
     characters.walkTo(-50, onArrive);
-    const finalX = clampFloorX(-50);
+    const finalX = -50;
     let previous = boy.x;
     let steps = 0;
     while (boy.x !== finalX && steps < 5000) {
@@ -1825,8 +1825,8 @@ describe('floor click walkToX through real startBoyWalk and characters (UNIT-979
     }
 
     // and the boy ends at FLOOR_MIN_X, plays walk-left, and no object action or pending walk remains.
-    expect(finalX).toBe(FLOOR_MIN_X);
-    expect(boy.x).toBe(FLOOR_MIN_X);
+    expect(finalX).toBe(-50);
+    expect(boy.x).toBe(-50);
     // The walk start requests the walk-left clip; arrival then plays idle.
     expect(playSpy.mock.calls[0]).toEqual(['boy', 'walk-left']);
     expect(playSpy).toHaveBeenLastCalledWith('boy', 'idle');
@@ -2007,16 +2007,16 @@ describe('floor walk direction and exact stop (REQ-483)', () => {
     expect(leftArrive).toHaveBeenCalledTimes(1);
   });
 
-  it('floor walk clamp: a target of 5000 ends exactly at FLOOR_MAX_X', () => {
+  it('floor walk to 5000 is not clamped: boy.x ends exactly at 5000', () => {
     // Given the boy at x 230 facing right, When a floor walk to x 5000 runs in 1/60 s steps until arrival,
     const clamped = sceneAt(230);
     const clampArrive = vi.fn();
     startBoyWalk(clamped.scene, 5000, clampArrive);
     const clampXs = walkUntilArrival(clamped.scene, clamped.boy, clampArrive);
 
-    // Then boy.x strictly increases on every step and stops exactly at FLOOR_MAX_X, with y unchanged
+    // Then boy.x strictly increases on every step and stops exactly at 5000, with y unchanged
     for (let i = 1; i < clampXs.length; i++) expect(clampXs[i]).toBeGreaterThan(clampXs[i - 1]);
-    expect(clamped.boy.x).toBe(FLOOR_MAX_X);
+    expect(clamped.boy.x).toBe(5000);
     expect(clamped.boy.y).toBe(50);
     expect(clampArrive).toHaveBeenCalledTimes(1);
   });
