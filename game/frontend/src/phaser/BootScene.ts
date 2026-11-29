@@ -68,7 +68,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     setTarget: (x) => setPendingWalkX(this, x),
     // Floor click: a numeric walk has no object to arrive at.
     walkToX: (x) => {
-      this.walkTo(x);
+      // startBoyWalk rejects a non-finite x and runs no action on arrival.
+      startBoyWalk(this, x, (): void => {});
     },
     start: (target, onArrive) => {
       this.walkTo(target, onArrive);

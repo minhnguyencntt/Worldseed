@@ -149,6 +149,8 @@ const startingWalk = new WeakSet<object>();
 // Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
 // A numeric target is a world x with no object: arrival calls onArrive only. Arrival at an object runs no object action.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
+  // A non-finite numeric target (NaN, Infinity) starts no walk and changes no state.
+  if (typeof target === 'number' && !Number.isFinite(target)) return;
   // A call made while this scene's walk is starting is the character layer's echo of that walk: the outer call owns it.
   if (startingWalk.has(scene)) return;
   startingWalk.add(scene);
