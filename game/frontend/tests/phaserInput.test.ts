@@ -23,7 +23,7 @@ import {
   type WalkFacing,
 } from '../src/phaser/boyWalk';
 import { notifySession } from '../src/runtime/sessionAutosave';
-import { isOverlayEcho } from '../src/runtime/overlayEcho';
+import { isOverlayEcho, markOverlayAction } from '../src/runtime/overlayEcho';
 import { useSessionStore } from '../src/store/sessionStore';
 
 // The session autosave is mocked at its boundary: the test only checks that the walk end asks for a save.
@@ -1138,6 +1138,45 @@ describe('floor click maps through the live canvas rect (REQ-482, UNIT-993)', ()
   });
 });
 
+describe('UI rect blocking at 390x844', () => {
+  afterEach(() => {
+    uiRects.rects = null;
+  });
+
+  it('press inside a UI rect starts no walk and leaves boy.x unchanged: presses on the header and the bottom sheet walk nothing, and a tap on clear floor walks once', () => {
+    // Given the header and the bottom-sheet story panel returned by collectUiRects, and a boy at mid-floor
+    uiRects.rects = [
+      { left: 0, top: 0, width: 390, height: 48 },
+      { left: 0, top: 500, width: 390, height: 344 },
+    ];
+    const boy = { x: GAME_WIDTH / 2 };
+    const walk = fakeWalk();
+    walk.walkToX.mockImplementation((x: number) => {
+      boy.x = x;
+    });
+    const input = fakeInputPlugin();
+    const layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+
+    try {
+      // When a tap is pressed and released inside the header, then inside the bottom sheet
+      press(input, pointerAt(100, 20, 'mouse'), pointerAt(100, 20, 'mouse'));
+      press(input, pointerAt(100, 600, 'mouse'), pointerAt(100, 600, 'mouse'));
+
+      // Then no walk starts and boy.x is unchanged
+      expect(walk.walkToX).toHaveBeenCalledTimes(0);
+      expect(boy.x).toBe(GAME_WIDTH / 2);
+
+      // When a tap is pressed and released on clear floor outside those rects
+      press(input, pointerAt(300, 300, 'mouse'), pointerAt(300, 300, 'mouse'));
+
+      // Then exactly one walk starts
+      expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    } finally {
+      layer.destroy();
+    }
+  });
+});
+
 describe('floor mapping at three canvas sizes (REQ-482, UNIT-993)', () => {
   let layer: InputLayer | null = null;
 
@@ -1186,5 +1225,41 @@ describe('floor mapping at three canvas sizes (REQ-482, UNIT-993)', () => {
     expect(mapped).not.toBeNull();
     expect(walk.walkToX).toHaveBeenCalledTimes(1);
     expect(walk.walkToX).toHaveBeenCalledWith(clampFloorX(mapped!.x));
+  });
+});
+
+describe('overlay echo starts no floor walk', () => {
+  let layer: InputLayer | null = null;
+
+  afterEach(() => {
+    layer?.destroy();
+    layer = null;
+    vi.mocked(isOverlayEcho).mockReturnValue(false);
+  });
+
+  it('overlay echo pointerup starts no floor walk: after an overlay action, a floor tap within TAP_THRESHOLD_PX walks nothing and boy.x stays mid-floor', async () => {
+    // Given the real overlay echo guard is in effect (an overlay action was just taken)
+    const realOverlayEcho = await vi.importActual<typeof import('../src/runtime/overlayEcho')>('../src/runtime/overlayEcho');
+    vi.mocked(isOverlayEcho).mockImplementation(realOverlayEcho.isOverlayEcho);
+    markOverlayAction();
+
+    // And a floor-only input layer whose walk driver tracks boy.x, the boy standing at mid-floor
+    const input = fakeInputPlugin();
+    let boyX = GAME_WIDTH / 2;
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX: vi.fn((x: number) => {
+        boyX = x;
+      }),
+    };
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+
+    // When the Phaser echo of the overlay tap is a floor down and up within TAP_THRESHOLD_PX
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(200 + TAP_THRESHOLD_PX, 60, 'mouse'));
+
+    // Then no floor walk starts and boy.x is unchanged
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+    expect(boyX).toBe(GAME_WIDTH / 2);
   });
 });

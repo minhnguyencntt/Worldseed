@@ -415,3 +415,39 @@ describe('UI roots expose data-ui-block', () => {
     expect(container.querySelector('[data-ui-block="tabs"]')).not.toBeNull();
   });
 });
+
+describe('focused object opens the action menu', () => {
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: START_LAYOUT });
+    vi.mocked(performObjectAction).mockClear();
+  });
+
+  // Vitest runs without globals, so RTL does not clean up on its own; unmount between tests so queries see one overlay.
+  afterEach(() => {
+    cleanup();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it('focused object renders the action menu and a pick runs the action once', async () => {
+    // Given the bookshelf (it offers Inspect in the bundled scene) is set as the focused object
+    const user = userEvent.setup();
+    render(<ObjectOverlay />);
+    act(() => {
+      useGameStore.getState().setFocusedObject(BOOKSHELF_ID);
+    });
+
+    // Then the action menu is rendered
+    expect(screen.getByRole('menu')).toBeTruthy();
+
+    // When Inspect is picked from the menu
+    const inspect = bookshelfSpec.actions.find((a) => a.id === 'inspect')!;
+    await user.click(screen.getByRole('button', { name: `${inspect.label} ${bookshelfSpec.name}` }));
+
+    // Then performObjectAction runs exactly once with the bookshelf and inspect
+    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledWith(BOOKSHELF_ID, 'inspect');
+  });
+});
