@@ -1,5 +1,17 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectUiRects, isOverUi, isTap, TAP_THRESHOLD_PX } from '../src/phaser/pointerGuard';
+import { createInputLayer, type InputPlugin, type ScenePointer, type ScenePointerDown, type ScenePointerUp, type WalkDriver } from '../src/phaser/input';
+
+// The session autosave is mocked at its boundary: the input layer is only checked for walks.
+vi.mock('../src/runtime/sessionAutosave', () => ({ notifySession: vi.fn() }));
+
+// Phaser is an external dependency: stubbed so importing the input layer does not load the real engine in jsdom.
+vi.mock('phaser', () => ({ default: {} }));
+
+// The events bus is mocked at its boundary; the press-blocking path does not depend on its output.
+vi.mock('../src/phaser/events', () => ({
+  phaserToReact: { emit: vi.fn(), on: vi.fn(), off: vi.fn(), clear: vi.fn() },
+}));
 
 // A DOMRect-shaped object for stubbing getBoundingClientRect in jsdom.
 function rectOf(left: number, top: number, width: number, height: number): DOMRect {
@@ -94,5 +106,83 @@ describe('collectUiRects ignores overlay root', () => {
     // Then only the header rect is returned, so open floor is not over UI
     expect(rects.map((r) => [r.left, r.top, r.width, r.height])).toEqual([[0, 0, 1120, 40]]);
     expect(isOverUi(500, 300, rects)).toBe(false);
+  });
+});
+
+// A scene pointer at a client point, labelled as a mouse press.
+function pointerAt(clientX: number, clientY: number): ScenePointer {
+  return {
+    worldX: clientX,
+    event: { clientX, clientY, target: document.body, pointerType: 'mouse' } as ScenePointer['event'],
+  };
+}
+
+// A fake input plugin that records the pointerdown and pointerup handlers so the test can fire them.
+function fakeInputPlugin() {
+  const handlers: { pointerdown: ScenePointerDown[]; pointerup: ScenePointerUp[] } = { pointerdown: [], pointerup: [] };
+  const plugin = {
+    keyboard: { on: vi.fn(), off: vi.fn() },
+    on: (event: 'pointerdown' | 'pointerup', fn: ScenePointerDown | ScenePointerUp) => {
+      if (event === 'pointerdown') handlers.pointerdown.push(fn as ScenePointerDown);
+      else handlers.pointerup.push(fn as ScenePointerUp);
+    },
+    off: vi.fn(),
+  } as unknown as InputPlugin;
+  return {
+    plugin,
+    press: (down: ScenePointer, up: ScenePointer) => {
+      for (const fn of handlers.pointerdown) fn(down, []);
+      for (const fn of handlers.pointerup) fn(up, []);
+    },
+  };
+}
+
+describe('press on UI starts no walk', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('press inside header, story panel, tabs or action menu rect starts no walk: each press is over UI and boy.x stays put', () => {
+    // Given a 1120x630 canvas with a header, story panel, tabs and action menu marked data-ui-block
+    addStubbed('canvas', rectOf(0, 0, 1120, 630));
+    addStubbed('header', rectOf(0, 0, 1120, 40), { 'data-ui-block': '' });
+    addStubbed('section', rectOf(0, 470, 1120, 80), { 'data-ui-block': '' });
+    addStubbed('nav', rectOf(0, 430, 1120, 30), { 'data-ui-block': '' });
+    addStubbed('menu', rectOf(900, 200, 200, 120), { 'data-ui-block': '' });
+    const rects = collectUiRects(document);
+
+    // And a boy at x 100 and a floor input layer whose walk driver moves the boy to any x it is given
+    const boy = { x: 100 };
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX: vi.fn((x: number) => {
+        boy.x = x;
+      }),
+    };
+    const input = fakeInputPlugin();
+    const layer = createInputLayer(input.plugin, [], undefined, walk);
+
+    // The press points, one inside each UI rect
+    const presses: Array<[string, number, number]> = [
+      ['header', 500, 20],
+      ['story panel', 500, 500],
+      ['tabs', 500, 440],
+      ['action menu', 950, 260],
+    ];
+
+    try {
+      for (const [name, x, y] of presses) {
+        // When a tap is pressed and released inside that UI rect
+        input.press(pointerAt(x, y), pointerAt(x, y));
+
+        // Then the point is over UI, and the input layer starts no walk and leaves boy.x unchanged
+        expect(isOverUi(x, y, rects), name).toBe(true);
+        expect(walk.walkToX, name).toHaveBeenCalledTimes(0);
+        expect(boy.x, name).toBe(100);
+      }
+    } finally {
+      layer.destroy();
+    }
   });
 });

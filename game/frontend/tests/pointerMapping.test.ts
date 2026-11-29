@@ -104,3 +104,22 @@ describe('screenToGame maps a screen point to the game point under it at every s
     });
   }
 });
+
+// UNIT-963 / REQ-467: the floor click x uses the canvas rect left and the zoom (rect width over the logical width).
+const CLICK_RECTS = [
+  { name: '800x600 zoom 1 offset (0,0)', rect: { left: 0, top: 0, width: 800, height: 600 } },
+  { name: '1440x900 offset (12,64)', rect: { left: 12, top: 64, width: 1440, height: 900 } },
+  { name: '390x844 offset (14,58)', rect: { left: 14, top: 58, width: 390, height: 844 } },
+];
+
+describe('screenToGame uses rect left and zoom at three sizes', () => {
+  it.each(CLICK_RECTS)('screenToGame uses rect left and zoom for $name', ({ rect }) => {
+    // Given the canvas rect at this size, and a zoom equal to its width over the logical game width
+    const zoom = rect.width / GAME_WIDTH;
+    // When a pointer is at client x 900
+    const game = screenToGame(900, rect.top + rect.height / 4, rect, GAME_WIDTH, GAME_HEIGHT);
+    // Then the game x is (900 - rect.left) / zoom, which lies within the game width when the pointer is over the canvas
+    expect(game.x).toBeCloseTo((900 - rect.left) / zoom, 6);
+    if (900 <= rect.left + rect.width) expect(game.x).toBeLessThanOrEqual(GAME_WIDTH);
+  });
+});

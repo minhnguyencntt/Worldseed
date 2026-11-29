@@ -11,8 +11,10 @@ import {
 } from '../src/phaser/input';
 import { GAME_HEIGHT, GAME_WIDTH } from '../src/phaser/config';
 import { TAP_THRESHOLD_PX } from '../src/phaser/pointerGuard';
+import { screenToGame } from '../src/phaser/pointerMapping';
 import {
   advanceBoyWalk,
+  clampFloorX,
   createBoyWalkSession,
   startBoyWalk,
   type BoyWalkScene,
@@ -174,6 +176,25 @@ describe('floor tap', () => {
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
   });
 
+  it('tap starts one walk, drag starts none: a press released within TAP_THRESHOLD_PX walks once, a longer press never walks', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When the pointer is pressed at client (200, 60) and released TAP_THRESHOLD_PX away (a tap)
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(200 + TAP_THRESHOLD_PX, 60, 'mouse'));
+
+    // Then walkToX is called exactly once
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+
+    // When the pointer is pressed at client (200, 60) and released 30 px away (a drag, beyond TAP_THRESHOLD_PX)
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(230, 60, 'mouse'));
+
+    // Then walkToX is still called only once: the drag starts no walk
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
+
   it('floor pointer-up maps once', () => {
     // Given a 1120x630 canvas at offset (0, 107) and a floor-only input layer with a walk driver
     const offsetCanvas = {
@@ -231,6 +252,60 @@ describe('floor tap', () => {
     expect(walk.walkToX.mock.calls[0][0]).toBeCloseTo(900 / (1120 / GAME_WIDTH), 6);
     expect(walk.walkToX.mock.calls[0][0]).toBeCloseTo(386, 0);
   });
+});
+
+describe('floor click maps through the canvas rect even when the target is an overlay', () => {
+  let layer: InputLayer | null = null;
+
+  beforeEach(() => {
+    layer = null;
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+  });
+
+  // Canvas rects for the three viewport sizes; the zoom is the rect width over the logical game width.
+  const CANVAS_CASES = [
+    { name: '800x600', rect: { left: 0, top: 0, width: 800, height: 600 } },
+    { name: '1440x900 offset (12,64)', rect: { left: 12, top: 64, width: 1440, height: 900 } },
+    { name: '390x844 offset (14,58)', rect: { left: 14, top: 58, width: 390, height: 844 } },
+  ];
+
+  it.each(CANVAS_CASES)(
+    'canvas rect at $name: an overlay target maps the click to the same clamped x as the canvas target',
+    ({ rect }) => {
+      // Given the game canvas rect for this size, and an overlay element whose rect is different
+      const zoom = rect.width / GAME_WIDTH;
+      const gameCanvas = { getBoundingClientRect: () => rect };
+      const overlayRect = { left: 0, top: 0, width: GAME_WIDTH, height: GAME_HEIGHT };
+      const overlay = { getBoundingClientRect: () => overlayRect };
+      const clientY = rect.top + rect.height / 4;
+      const expected = clampFloorX(screenToGame(900, clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+      expect(expected).toBeCloseTo(clampFloorX((900 - rect.left) / zoom), 6);
+
+      // When the mouse taps the floor at clientX 900 and the event target is the overlay
+      const input = fakeInputPlugin();
+      const walk = fakeWalk();
+      layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+      const overlayEvent = { clientX: 900, clientY, target: overlay, pointerType: 'mouse' } as ScenePointer['event'];
+      press(input, { worldX: 0, event: overlayEvent }, { worldX: 0, event: overlayEvent });
+
+      // Then walkToX is called once with the clamped canvas-rect mapping
+      expect(walk.walkToX).toHaveBeenCalledTimes(1);
+      expect(walk.walkToX).toHaveBeenCalledWith(expected);
+
+      // And the same tap with the canvas as target walks to the same x
+      layer.destroy();
+      const canvasInput = fakeInputPlugin();
+      const canvasWalk = fakeWalk();
+      layer = createInputLayer(canvasInput.plugin, [] as unknown as SceneObject[], undefined, canvasWalk, gameCanvas);
+      const canvasEvent = { clientX: 900, clientY, target: gameCanvas, pointerType: 'mouse' } as ScenePointer['event'];
+      press(canvasInput, { worldX: 0, event: canvasEvent }, { worldX: 0, event: canvasEvent });
+      expect(canvasWalk.walkToX).toHaveBeenCalledTimes(1);
+      expect(canvasWalk.walkToX).toHaveBeenCalledWith(expected);
+    },
+  );
 });
 
 describe('pointer to walk end to end', () => {

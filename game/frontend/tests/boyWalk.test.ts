@@ -1215,3 +1215,65 @@ describe('retarget and same-spot', () => {
     }
   });
 });
+
+// A scene whose boy also carries a y, so the test can check that the walk never changes it.
+function yWalkScene(startX: number) {
+  const boy = { x: startX, y: 50, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+  const play = vi.fn();
+  const scene: BoyWalkScene = {
+    boy,
+    session: { seq: 0 },
+    stepper: createSpyStepper(),
+    characters: { play } as unknown as BoyWalkScene['characters'],
+  };
+  return { scene, boy, play };
+}
+
+describe('REQ-468 walk direction, speed and arrival', () => {
+  const FRAME_S = 1 / 60;
+
+  it.each([
+    { label: 'right to 300', startX: 100, target: 300, direction: 1, clip: 'walk-right', facing: 'right' },
+    { label: 'left to 100', startX: 300, target: 100, direction: -1, clip: 'walk-left', facing: 'left' },
+    { label: 'right beyond FLOOR_MAX_X', startX: 400, target: 900, direction: 1, clip: 'walk-right', facing: 'right' },
+    { label: 'left beyond FLOOR_MIN_X', startX: 100, target: -50, direction: -1, clip: 'walk-left', facing: 'left' },
+  ])('walks $label monotonically, keeps y, stops exactly at the clamped target and idles facing the walk', ({ startX, target, direction, clip, facing }) => {
+    // Given the boy at startX with y 50 and a walk to target (clamped to the floor),
+    // When the walk runs with 1/60 s steps until it arrives,
+    // Then x moves strictly in the walk direction every step, y never changes, the final x equals clampFloorX(target),
+    // the walk clip matches the direction, and on arrival idle is played with facing equal to the walked direction.
+    const { scene, boy, play } = yWalkScene(startX);
+    const expectedEnd = clampFloorX(target);
+    startBoyWalk(scene, target, vi.fn());
+    expect(play).toHaveBeenLastCalledWith('boy', clip);
+    expect(boy.facing).toBe(facing);
+
+    let prev = boy.x;
+    for (let i = 0; i < 5000 && boy.x !== expectedEnd; i++) {
+      advanceBoyWalk(scene, FRAME_S);
+      expect(boy.y).toBe(50);
+      if (boy.x !== prev) expect(Math.sign(boy.x - prev)).toBe(direction);
+      prev = boy.x;
+    }
+    expect(boy.x).toBe(expectedEnd);
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(boy.facing).toBe(facing);
+  });
+
+  it.each([50, 500])('speed: each step moves the boy WALK_SPEED_PX_PER_S * dt for a %i px walk, and the arrival step lands exactly on the target', (distance) => {
+    // Given the boy at x 0 and a walk to x distance, When advanceBoyWalk runs with dt 1/60 s,
+    // Then every step that does not arrive moves WALK_SPEED_PX_PER_S * dt px, and the arrival step sets x to the target.
+    const { scene, boy } = yWalkScene(0);
+    startBoyWalk(scene, distance, vi.fn());
+    const perStep = WALK_SPEED_PX_PER_S * FRAME_S;
+    let steps = 0;
+    while (boy.x !== distance && steps < 5000) {
+      const before = boy.x;
+      advanceBoyWalk(scene, FRAME_S);
+      steps++;
+      if (boy.x !== distance) expect(boy.x - before).toBeCloseTo(perStep, 9);
+    }
+    expect(boy.x).toBe(distance);
+    expect(steps).toBeGreaterThan(0);
+  });
+});

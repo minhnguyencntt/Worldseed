@@ -7,7 +7,7 @@ import type { SceneDef, WorldDef } from '@game/state/types';
 import type { AssetManifest } from '@game/assets/manifest';
 import type { SceneSpec } from '@game/content/schema';
 import { scene, world } from '../src/runtime/content';
-import { selectPendingWalk, startBoyWalk } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, selectPendingWalk, startBoyWalk, WALK_SPEED_PX_PER_S } from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { walkTargetX } from '@game/engine/walkTarget';
@@ -1017,5 +1017,66 @@ describe('BootScene floor click walks the boy toward the clicked x', () => {
     expect(boySprite?.y).toBe(yBefore);
     expect(boot.facing).toBe('right');
     expect(boyPlay?.mock.calls.at(-1)?.[0]).toBe('idle');
+  });
+});
+
+describe('REQ-468 BootScene retarget and same-spot walk', () => {
+  const FRAME_MS = 1000 / 60;
+
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(startBoyWalk).mockReset();
+  });
+
+  afterEach(() => {
+    vi.mocked(startBoyWalk).mockReset();
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
+  });
+
+  // Creates a BootScene that runs the real startBoyWalk, with a character-layer double that records clip plays.
+  async function createWalkingBoot(startX: number) {
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    const boot = new BootScene();
+    boot.create();
+    const play = vi.fn();
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play, interactThenIdle: vi.fn() };
+    boot.boy.x = startX;
+    boot.boy.facing = 'right';
+    return { boot, play };
+  }
+
+  it('retarget mid-walk has no jump: the next step after a retarget moves at most WALK_SPEED_PX_PER_S * dt and the walk ends at the new target', async () => {
+    // Given a BootScene walking the boy right toward x 400 from x 100 and five 1/60 s frames have run,
+    // When walkTo retargets to x 50 (left of the boy) and one frame runs,
+    // Then that step moves the boy at most WALK_SPEED_PX_PER_S * dt px, and repeated frames end exactly at x 50.
+    const { boot, play } = await createWalkingBoot(100);
+    boot.walkTo(400);
+    for (let i = 0; i < 5; i++) boot.update(0, FRAME_MS);
+    const before = boot.boy.x;
+
+    boot.walkTo(50);
+    expect(boot.boy.x).toBe(before);
+    boot.update(0, FRAME_MS);
+    expect(Math.abs(boot.boy.x - before)).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * (1 / 60) + 1e-9);
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+    expect(boot.facing).toBe('left');
+
+    for (let i = 0; i < 1000 && boot.boy.x !== 50; i++) boot.update(0, FRAME_MS);
+    expect(boot.boy.x).toBe(50);
+  });
+
+  it('same-spot click starts no walk: a click within ARRIVAL_PX of boy.x changes neither animation nor boy.x', async () => {
+    // Given a BootScene with the boy idle at x 200 facing left,
+    // When walkTo is called with x 200 + ARRIVAL_PX (within the arrival tolerance),
+    // Then no clip is played, boy.x stays 200 and facing stays left.
+    const { boot, play } = await createWalkingBoot(200);
+    boot.facing = 'left';
+    play.mockClear();
+
+    boot.walkTo(200 + ARRIVAL_PX);
+    expect(play).not.toHaveBeenCalled();
+    expect(boot.boy.x).toBe(200);
+    expect(boot.facing).toBe('left');
   });
 });
