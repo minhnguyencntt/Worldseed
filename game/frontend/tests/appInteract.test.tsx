@@ -33,6 +33,7 @@ vi.mock('phaser', () => ({
 import App from '../src/App';
 import { phaserToReact, reactToPhaser } from '../src/phaser/events';
 import { useUiStore } from '../src/store/uiStore';
+import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../src/layout/roomLayout';
 
 class FakeResizeObserver {
   observe() {}
@@ -66,8 +67,8 @@ describe('App interact animation emission', () => {
     expect(emitSpy).toHaveBeenCalledWith('playAnimation', { target: 'boy', name: 'interact' });
   });
 
-  it('selecting the bookshelf shows Inspect Bookshelf in the redo layout', async () => {
-    useUiStore.setState({ canvasLayout: { left: 4, top: 4, zoom: 2, dpr: 1 } });
+  it('shows Inspect Bookshelf inside the framed room under the redo layout', async () => {
+    useUiStore.setState({ canvasLayout: { left: 40, top: 60, zoom: 2, dpr: 1 } });
 
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
@@ -75,6 +76,14 @@ describe('App interact animation emission', () => {
       phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } });
     });
 
-    expect(await screen.findByRole('button', { name: 'Inspect Bookshelf' })).toBeInTheDocument();
+    const button = await screen.findByRole('button', { name: 'Inspect Bookshelf' });
+    expect(button).toBeInTheDocument();
+    const wrapper = button.parentElement as HTMLElement;
+    const left = parseFloat(wrapper.style.left);
+    const top = parseFloat(wrapper.style.top);
+    expect(left).toBeGreaterThanOrEqual(40 + ROOM_FRAME_BORDER_PX);
+    expect(left).toBeLessThanOrEqual(40 + ROOM_W * 2);
+    expect(top).toBeGreaterThanOrEqual(60 + ROOM_FRAME_BORDER_PX);
+    expect(top).toBeLessThanOrEqual(60 + ROOM_H * 2);
   });
 });

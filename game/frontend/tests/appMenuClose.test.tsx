@@ -102,8 +102,8 @@ describe('App menuClose', () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  it('menu closes with Escape in the redo layout', async () => {
-    useUiStore.setState({ canvasLayout: { left: 4, top: 4, zoom: 2, dpr: 1 } });
+  it('closes the Inspect Bookshelf menu with Escape under the redo layout', async () => {
+    useUiStore.setState({ canvasLayout: { left: 40, top: 60, zoom: 2, dpr: 1 } });
     begin();
 
     act(() => {

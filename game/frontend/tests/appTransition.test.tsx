@@ -113,8 +113,8 @@ describe('App transitionTo emission', () => {
     expect(emitSpy).not.toHaveBeenCalledWith('transitionTo', expect.anything());
   });
 
-  it('menu opens in the redo layout before a scene transition', async () => {
-    useUiStore.setState({ canvasLayout: { left: 4, top: 4, zoom: 2, dpr: 1 } });
+  it('shows the object menu under the redo layout before a scene transition', async () => {
+    useUiStore.setState({ canvasLayout: { left: 40, top: 60, zoom: 2, dpr: 1 } });
     vi.mocked(runner.runStep).mockImplementation((_content, prev) => ({
       state: { ...prev, currentScene: 'hallway' },
       events: [{ type: 'goto_scene', scene: 'hallway' }],

@@ -8,10 +8,11 @@ import { GameTabs } from '../src/components/GameTabs';
 import { roundFixture } from './fixtures/api';
 import { actionGroupRect, type CanvasLayout } from '../src/lib/anchor';
 import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
+import * as labelAnchorModule from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
 import { storyPanelPlacement } from '../src/layout/storyPanelPlacement';
 import { storyPanelRect, HEADER_HEIGHT } from '../src/components/canvasRect';
-import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../src/layout/roomLayout';
+import { ROOM_FRAME_BORDER_PX, ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../src/layout/roomLayout';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -77,6 +78,11 @@ function plaque(container: HTMLElement) {
 function actionPanel(container: HTMLElement) {
   return container.querySelector<HTMLElement>('[data-testid="object-actions"]');
 }
+
+vi.mock('../src/ui-layout/labelAnchor', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/ui-layout/labelAnchor')>();
+  return { ...actual, labelAnchor: vi.fn(actual.labelAnchor) };
+});
 
 // Only the action runner is spied on, the real implementation still runs, so the bridge is exercised end to end.
 vi.mock('../src/runtime/objectActions', async (importOriginal) => {
@@ -452,5 +458,36 @@ describe('focused object opens the action menu', () => {
     // Then performObjectAction runs exactly once with the bookshelf and inspect
     expect(performObjectAction).toHaveBeenCalledTimes(1);
     expect(performObjectAction).toHaveBeenCalledWith(BOOKSHELF_ID, 'inspect');
+  });
+});
+
+describe('ObjectOverlay wrapper clamp', () => {
+  const REDO_LAYOUT: CanvasLayout = { left: 40, top: 60, zoom: 2, dpr: 1 };
+
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: REDO_LAYOUT });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.mocked(labelAnchorModule.labelAnchor).mockReset();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it('clamps the overlay wrapper to the room rect for an anchor outside the room', () => {
+    const actual = vi.mocked(labelAnchorModule.labelAnchor).getMockImplementation()!;
+    vi.mocked(labelAnchorModule.labelAnchor).mockReturnValue({ x: 100000, y: 100000 });
+    render(<ObjectOverlay />);
+    act(() => {
+      phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: OBJECT_BOUNDS });
+    });
+    const wrapper = screen.getByRole('button', { name: 'Inspect Bookshelf' }).parentElement as HTMLElement;
+    expect(wrapper.style.left).toBe(`${REDO_LAYOUT.left + ROOM_W * REDO_LAYOUT.zoom}px`);
+    expect(wrapper.style.top).toBe(`${REDO_LAYOUT.top + ROOM_H * REDO_LAYOUT.zoom}px`);
+    expect(ROOM_FRAME_BORDER_PX).toBeGreaterThanOrEqual(0);
+    void actual;
   });
 });
