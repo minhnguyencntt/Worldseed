@@ -166,6 +166,7 @@ export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
   if (!record || record.objectId !== id || isStale(scene, record)) return;
   // Arrival ends exactly on the target and shows idle; facing stays as set at start. No object action runs here.
   scene.boy.x = record.targetX;
+  if (record.arriveFacing) scene.boy.facing = record.arriveFacing;
   scene.characters?.play('boy', 'idle');
   reportBoyPosition(scene);
   clearPendingWalk(scene);
