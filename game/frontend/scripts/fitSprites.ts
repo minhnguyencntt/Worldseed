@@ -68,21 +68,126 @@ function snapToPalette(r: number, g: number, b: number): Rgb {
   return best;
 }
 
-/** Nearest-neighbour resize, background (top-left) → alpha 0, others snap to BOY_FIT_PALETTE. */
-export function fitToSize(image: RgbaImage, w: number, h: number): RgbaImage {
-  const bgR = image.data[0];
-  const bgG = image.data[1];
-  const bgB = image.data[2];
-  const out = new Uint8Array(w * h * 4);
+export type LogoOverlayPlace = {
+  image: RgbaImage;
+  /** Top-left of the logo patch on the fitted (w×h) frame, before palette snap. */
+  anchor: { x: number; y: number };
+  /** Fitted logo size in pixels; defaults to 12×12 (cap-front stamp). */
+  size?: { width: number; height: number };
+};
 
+/** Nearest-neighbour sample of `image` into an opaque RGB buffer (no alpha / no snap). */
+function nearestResizeRgb(image: RgbaImage, w: number, h: number): Uint8Array {
+  const out = new Uint8Array(w * h * 3);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const sx = Math.floor((x * image.width) / w);
       const sy = Math.floor((y * image.height) / h);
       const si = (sy * image.width + sx) * 4;
-      const r = image.data[si];
-      const g = image.data[si + 1];
-      const b = image.data[si + 2];
+      const oi = (y * w + x) * 3;
+      out[oi] = image.data[si];
+      out[oi + 1] = image.data[si + 1];
+      out[oi + 2] = image.data[si + 2];
+    }
+  }
+  return out;
+}
+
+/** Crop `image` to pixels that differ from its top-left RGB (logo plate on a flat bg). */
+function cropAwayBackground(image: RgbaImage): RgbaImage {
+  const bgR = image.data[0];
+  const bgG = image.data[1];
+  const bgB = image.data[2];
+  let minX = image.width;
+  let minY = image.height;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const i = (y * image.width + x) * 4;
+      if (
+        image.data[i] === bgR &&
+        image.data[i + 1] === bgG &&
+        image.data[i + 2] === bgB
+      ) {
+        continue;
+      }
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return image;
+  const width = maxX - minX + 1;
+  const height = maxY - minY + 1;
+  const data = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const si = ((minY + y) * image.width + (minX + x)) * 4;
+      data.set(image.data.subarray(si, si + 4), (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}
+
+/**
+ * Paste a logo onto a resized RGB buffer at `anchor`, using the overlay's top-left RGB as
+ * transparent. Runs before palette snap so logo colours go through snapToPalette.
+ */
+function compositeLogoRgb(
+  rgb: Uint8Array,
+  w: number,
+  h: number,
+  overlay: LogoOverlayPlace,
+): void {
+  const lw = overlay.size?.width ?? 12;
+  const lh = overlay.size?.height ?? 12;
+  const cropped = cropAwayBackground(overlay.image);
+  const stamp = nearestResizeRgb(cropped, lw, lh);
+  const bgR = overlay.image.data[0];
+  const bgG = overlay.image.data[1];
+  const bgB = overlay.image.data[2];
+  const ax = overlay.anchor.x;
+  const ay = overlay.anchor.y;
+  for (let y = 0; y < lh; y++) {
+    for (let x = 0; x < lw; x++) {
+      const dx = ax + x;
+      const dy = ay + y;
+      if (dx < 0 || dy < 0 || dx >= w || dy >= h) continue;
+      const si = (y * lw + x) * 3;
+      const r = stamp[si];
+      const g = stamp[si + 1];
+      const b = stamp[si + 2];
+      if (r === bgR && g === bgG && b === bgB) continue;
+      const di = (dy * w + dx) * 3;
+      rgb[di] = r;
+      rgb[di + 1] = g;
+      rgb[di + 2] = b;
+    }
+  }
+}
+
+/** Nearest-neighbour resize, optional logo overlay, background (top-left) → alpha 0, others snap to BOY_FIT_PALETTE. */
+export function fitToSize(
+  image: RgbaImage,
+  w: number,
+  h: number,
+  logoOverlay?: LogoOverlayPlace,
+): RgbaImage {
+  const bgR = image.data[0];
+  const bgG = image.data[1];
+  const bgB = image.data[2];
+  const rgb = nearestResizeRgb(image, w, h);
+  if (logoOverlay !== undefined) compositeLogoRgb(rgb, w, h, logoOverlay);
+
+  const out = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const si = (y * w + x) * 3;
+      const r = rgb[si];
+      const g = rgb[si + 1];
+      const b = rgb[si + 2];
       const oi = (y * w + x) * 4;
 
       if (r === bgR && g === bgG && b === bgB) {
@@ -274,12 +379,22 @@ export type FitManifest = {
   assets: FitManifestAsset[];
 };
 
+/** Cap-front logo stamp for a sheet frame; composited in fitToSize before the palette snap. */
+export type FitLogoOverlay = {
+  frame: number;
+  path: string;
+  anchor: { x: number; y: number };
+  size?: { width: number; height: number };
+};
+
 export type FitJob = {
   inputPath: string;
   outputPath: string;
   id: string;
   size: { width: number; height: number };
   animations?: Record<string, Array<number | { frame: number; inputPath: string }>>;
+  /** Per-frame logo stamps (e.g. walk frames that lost a logo colour). Walk-left is mirrored from walk-right. */
+  logoOverlays?: FitLogoOverlay[];
 };
 
 export type FitSpritesIo = {
@@ -330,6 +445,7 @@ export function mergeManifest(manifest: FitManifest, entry: FitManifestAsset): F
 async function fitBoySheet(
   image: RgbaImage,
   overrides: Array<{ frame: number; image: RgbaImage }> = [],
+  logoOverlays: Array<{ frame: number; place: LogoOverlayPlace }> = [],
 ): Promise<RgbaImage> {
   const cellWidth = image.width / BOY_CELL_COUNT;
   if (!Number.isInteger(cellWidth)) {
@@ -337,19 +453,25 @@ async function fitBoySheet(
       `boy sheet width ${image.width} is not divisible by ${BOY_CELL_COUNT}`,
     );
   }
-  let frames = cutSheet(image, cellWidth, image.height).map((frame) =>
-    fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT),
+  const overlayByFrame = new Map(logoOverlays.map((o) => [o.frame, o.place]));
+  let frames = cutSheet(image, cellWidth, image.height).map((frame, i) =>
+    fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT, overlayByFrame.get(i)),
   );
   frames = frames.map(cleanStrayPixels);
   for (const o of overrides) {
     frames[o.frame] = cleanStrayPixels(
-      fitToSize(o.image, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT),
+      fitToSize(
+        o.image,
+        BOY_FRAME_WIDTH,
+        BOY_FRAME_HEIGHT,
+        overlayByFrame.get(o.frame),
+      ),
     );
   }
   return buildBoySheet(frames).sheet;
 }
 
-/** Fit one job image: boy sheet (with interact overrides) or sized+cleaned still. */
+/** Fit one job image: boy sheet (with interact overrides + logo overlays) or sized+cleaned still. */
 async function fitJobImage(
   job: FitJob,
   image: Parameters<typeof fitBoySheet>[0],
@@ -362,7 +484,18 @@ async function fitJobImage(
         overrides.push({ frame: e.frame, image: await io.readImage(e.inputPath) });
       }
     }
-    return fitBoySheet(image, overrides);
+    const logoOverlays: Array<{ frame: number; place: LogoOverlayPlace }> = [];
+    for (const entry of job.logoOverlays ?? []) {
+      logoOverlays.push({
+        frame: entry.frame,
+        place: {
+          image: await io.readImage(entry.path),
+          anchor: { ...entry.anchor },
+          size: entry.size !== undefined ? { ...entry.size } : undefined,
+        },
+      });
+    }
+    return fitBoySheet(image, overrides, logoOverlays);
   }
   return cleanStrayPixels(fitToSize(image, job.size.width, job.size.height));
 }
