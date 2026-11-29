@@ -8,26 +8,30 @@ afterEach(() => {
   cleanup();
 });
 
-const cases: Array<[ButtonState, string]> = [
-  ['normal', 'button-normal.png'],
-  ['pressed', 'button-pressed.png'],
-  ['disabled', 'button-disabled.png'],
-];
+function assertNineSlice(state: ButtonState, file: string) {
+  render(<Button state={state}>Start over</Button>);
+  const el = screen.getByRole('button');
+  const entry = UI_KIT_SPEC.find((e) => e.name === file.replace('.png', ''))!;
+  expect(entry).toBeDefined();
+
+  expect(el.style.borderImageSource).toContain(file);
+  expect(el.style.borderImageSlice).toContain(String(entry.border.top));
+  expect(el.style.minWidth).toBe('44px');
+  expect(el.getAttribute('data-state')).toBe(state);
+}
 
 describe('Button image states', () => {
-  for (const [state, file] of cases) {
-    it(`state ${state} renders ${file} as nine-slice with slice from UI_KIT_SPEC and minWidth 44`, () => {
-      render(<Button state={state}>Start over</Button>);
-      const el = screen.getByRole('button');
-      const entry = UI_KIT_SPEC.find((e) => e.name === file.replace('.png', ''))!;
-      expect(entry).toBeDefined();
+  it('state normal renders button-normal.png as nine-slice with slice from UI_KIT_SPEC and minWidth 44', () => {
+    assertNineSlice('normal', 'button-normal.png');
+  });
 
-      expect(el.style.borderImageSource).toContain(file);
-      expect(el.style.borderImageSlice).toContain(String(entry.border.top));
-      expect(el.style.minWidth).toBe('44px');
-      expect(el.getAttribute('data-state')).toBe(state);
-    });
-  }
+  it('state pressed renders button-pressed.png as nine-slice with slice from UI_KIT_SPEC and minWidth 44', () => {
+    assertNineSlice('pressed', 'button-pressed.png');
+  });
+
+  it('state disabled renders button-disabled.png as nine-slice with slice from UI_KIT_SPEC and minWidth 44', () => {
+    assertNineSlice('disabled', 'button-disabled.png');
+  });
 
   it('disabled state sets the disabled attribute and shows the disabled image', () => {
     render(<Button state="disabled">Start over</Button>);
