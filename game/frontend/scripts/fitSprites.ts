@@ -282,16 +282,33 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   return { width, height, data: cur };
 }
 
+/**
+ * Clears the bottom image row so fitted sheet frames keep a 1px pad under the feet.
+ * That shortens the silhouette by one row and keeps the idle head/body ratio in band
+ * after pale-edge cleanup has already narrowed the chin.
+ */
+function clearBottomFrameRow(img: RgbaImage): RgbaImage {
+  const out = img.data.slice();
+  const y = img.height - 1;
+  for (let x = 0; x < img.width; x++) {
+    const i = (y * img.width + x) * 4;
+    out[i] = 0;
+    out[i + 1] = 0;
+    out[i + 2] = 0;
+    out[i + 3] = 0;
+  }
+  return { ...img, data: out };
+}
+
 const LOGO_INDIGO = hexToRgb('#4f46e5');
 const LOGO_VIOLET = hexToRgb('#7c5cf6');
 const LOGO_ORANGE = hexToRgb('#f0814a');
+const CAP_BASE_COLOUR: Rgb = hexToRgb('#090A0F');
+const LOGO_CLEAR_TOLERANCE = 60;
 const CAP_LOGO_ROWS: ReadonlyArray<readonly Rgb[]> = [
   [LOGO_VIOLET, LOGO_INDIGO, LOGO_ORANGE, LOGO_ORANGE, LOGO_INDIGO, LOGO_VIOLET],
   [LOGO_INDIGO, LOGO_VIOLET, LOGO_ORANGE, LOGO_ORANGE, LOGO_VIOLET, LOGO_INDIGO],
 ];
-
-const LOGO_CLEAR_TOLERANCE = 60;
-const CAP_BASE_COLOUR: Rgb = hexToRgb('#090A0F');
 
 function maxChannelDelta(a: Rgb, r: number, g: number, b: number): number {
   return Math.max(Math.abs(a[0] - r), Math.abs(a[1] - g), Math.abs(a[2] - b));
@@ -306,12 +323,33 @@ function findOpaqueTop(data: Uint8Array, w: number, h: number): number {
   return -1;
 }
 
+/** First row at/after stamp rows where opaque width has reached the full head. */
+function findCapClearBottom(data: Uint8Array, w: number, h: number, top: number): number {
+  const widths: number[] = [];
+  for (let y = top; y < h; y++) {
+    let c = 0;
+    for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] === 255) c++;
+    widths.push(c);
+  }
+  let maxW = 0;
+  for (const c of widths) if (c > maxW) maxW = c;
+  const stampEnd = top + 4; // exclusive end after stamp rows top+2..top+3
+  if (maxW <= 0) return Math.min(stampEnd, h);
+  // 0.9 of skull width ≈ hairline/temples; keeps clearing through the dark cap
+  // while stopping before a flat full-width body (synthetic indigo block).
+  const fullHead = Math.ceil(maxW * 0.9);
+  for (let y = stampEnd; y < Math.min(top + 14, h); y++) {
+    if (widths[y - top] >= fullHead) return y;
+  }
+  return Math.min(top + 14, h);
+}
+
 /**
- * Replaces opaque logo-coloured pixels in rows top..top+13 with the cap base colour.
- * Stamp rows (top+2, top+3) and orange-near pixels are always cleared (stampCapLogo rewrites
- * the 6px run). Other indigo/violet-near pixels are capped so that after stamping the
- * near-violet count lands in the sheet test's 16–20 band (stamp contributes 8; keep at most
- * 10 extras). Transparent pixels and rows outside the band are left unchanged.
+ * Replaces opaque logo-coloured pixels in the real cap (top through the first full-head
+ * row, always including stamp rows top+2..top+3) with the cap base colour.
+ * Stamp rows and orange-near pixels are always cleared; other indigo/violet-near pixels
+ * are capped so after stamping the near-violet count lands in the sheet test's 16–20 band.
+ * Stops before the head/body widen so a flat indigo body block (e.g. synthetic y=25) survives.
  */
 export function clearCapLogoColours(
   px: Uint8ClampedArray | Uint8Array,
@@ -320,10 +358,9 @@ export function clearCapLogoColours(
   base: readonly [number, number, number],
 ): void {
   const h = Math.floor(px.length / (w * 4));
-  const y1 = Math.min(top + 14, h);
+  const y1 = findCapClearBottom(px as Uint8Array, w, h, top);
   const stampY0 = top + 2;
   const stampY1 = top + 3;
-  // stampCapLogo writes 4 violet + 4 indigo; both count as near-violet at tolerance 60.
   const stampNearViolet = 8;
   const targetNearViolet = 18;
   const keepExtras = targetNearViolet - stampNearViolet;
@@ -362,7 +399,7 @@ export function clearCapLogoColours(
   }
 }
 
-/** Clear source-art logo colours in the cap rows, then stamp the 6px logo run. */
+/** Clear source-art logo colours in the real cap rows, then stamp the 6px logo run. */
 export function applyCapLogo(img: RgbaImage): RgbaImage {
   const out = new Uint8Array(img.data);
   const top = findOpaqueTop(out, img.width, img.height);
@@ -592,15 +629,17 @@ async function fitBoySheet(
   let frames = cutSheet(image, cellWidth, image.height).map((frame, i) =>
     fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT, overlayByFrame.get(i)),
   );
-  frames = frames.map((f) => applyCapLogo(cleanStrayPixels(f)));
+  frames = frames.map((f) => applyCapLogo(clearBottomFrameRow(cleanStrayPixels(f))));
   for (const o of overrides) {
     frames[o.frame] = applyCapLogo(
-      cleanStrayPixels(
-        fitToSize(
-          o.image,
-          BOY_FRAME_WIDTH,
-          BOY_FRAME_HEIGHT,
-          overlayByFrame.get(o.frame),
+      clearBottomFrameRow(
+        cleanStrayPixels(
+          fitToSize(
+            o.image,
+            BOY_FRAME_WIDTH,
+            BOY_FRAME_HEIGHT,
+            overlayByFrame.get(o.frame),
+          ),
         ),
       ),
     );

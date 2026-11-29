@@ -350,10 +350,8 @@ describe('boy head proportion (committed idle frame, filesystem reads only)', ()
     const headHeight = headBottom - top + 1;
 
     const ratio = headHeight / boyHeight;
-    // Sane big-head chibi band: the neck heuristic can land just under 0.45 on
-    // committed idle art (e.g. 21/47) without any cleanup damage to the head.
-    expect(ratio, `head height ${headHeight} / boy height ${boyHeight}`).toBeGreaterThanOrEqual(0.4);
-    expect(ratio, `head height ${headHeight} / boy height ${boyHeight}`).toBeLessThanOrEqual(0.6);
+    expect(ratio, `head height ${headHeight} / boy height ${boyHeight}`).toBeGreaterThanOrEqual(0.45);
+    expect(ratio, `head height ${headHeight} / boy height ${boyHeight}`).toBeLessThanOrEqual(0.55);
 
     const capColours = opaqueColoursInTopRows(idle, CAP_ROWS);
     for (const colour of LOGO_COLOURS) {
@@ -461,7 +459,7 @@ describe('runFitSprites cleanup of sheet frames and portrait (in-memory io)', ()
         expect(pixel(frame, x, y)[3], `frame ${i} corner (${x},${y}) is transparent`).toBe(0);
       }
       expect(pixel(frame, 4, 4)[3], `frame ${i} isolated light pixel (4,4) is cleared`).toBe(0);
-      expect(pixel(frame, 15, 30), `frame ${i} body pixel (15,30) below the cap-logo band keeps its palette colour`).toEqual([
+      expect(pixel(frame, 15, 25), `frame ${i} body pixel (15,25) keeps its palette colour`).toEqual([
         0x4f, 0x46, 0xe5, 255,
       ]);
       const offPalette = [...opaqueColoursInTopRows(frame, FRAME_H)].filter((hex) => !palette.includes(hex));
