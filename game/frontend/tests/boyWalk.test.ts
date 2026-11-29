@@ -25,7 +25,10 @@ vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 import { BootScene } from '../src/phaser/BootScene';
 import {
   ARRIVAL_PX,
+  FLOOR_MAX_X,
+  FLOOR_MIN_X,
   WALK_SPEED_PX_PER_S,
+  clampFloorX,
   chooseWalkAnimation,
   advanceBoyWalk,
   cancelBoyWalk,
@@ -860,5 +863,70 @@ describe('arrival runs no action (UNIT-917)', () => {
     expect(boy.x).toBe(expectedX);
     expect(onArrive).toHaveBeenCalledTimes(1);
     expect(walks[0].toX).toBe(expectedX);
+  });
+});
+
+describe('floor target', () => {
+  it('floor_walk_300_increases_x_keeps_y: a floor target of 300 from x 100 raises x each step until 300 and never changes y', () => {
+    // Given the boy at x 100 and y 50, When a floor target x 300 is started and advanced in fixed 0.1 s steps,
+    // Then x increases on every step until it equals 300, stops there, and y stays 50.
+    const fake = fakeWalkScene(100);
+    const boy = fake.boy as typeof fake.boy & { y: number };
+    boy.y = 50;
+    startBoyWalk(fake.scene, 300, vi.fn());
+    const xs: number[] = [boy.x];
+    for (let i = 0; i < 1000 && boy.x !== 300; i++) {
+      advanceBoyWalk(fake.scene, 0.1);
+      xs.push(boy.x);
+    }
+    expect(boy.x).toBe(300);
+    for (let i = 1; i < xs.length; i++) {
+      expect(xs[i]).toBeGreaterThan(xs[i - 1]);
+    }
+    advanceBoyWalk(fake.scene, 0.1);
+    expect(boy.x).toBe(300);
+    expect(boy.y).toBe(50);
+  });
+
+  it('floor_walk_clamps_to_edges: targets -50 and 5000 walk the boy to the clamped floor edges 0 and 480', () => {
+    // Given clampFloorX bounds FLOOR_MIN_X and FLOOR_MAX_X, When a target of -50 is started from x 100,
+    // Then the walk aims at FLOOR_MIN_X and the boy ends there; and a target of 5000 ends at FLOOR_MAX_X.
+    expect(clampFloorX(-50)).toBe(FLOOR_MIN_X);
+    expect(clampFloorX(5000)).toBe(FLOOR_MAX_X);
+
+    const low = fakeWalkScene(100);
+    startBoyWalk(low.scene, -50, vi.fn());
+    expect(low.walk.toX).toBe(FLOOR_MIN_X);
+    for (let i = 0; i < 1000 && low.boy.x !== FLOOR_MIN_X; i++) advanceBoyWalk(low.scene, 0.1);
+    expect(low.boy.x).toBe(FLOOR_MIN_X);
+
+    const high = fakeWalkScene(100);
+    startBoyWalk(high.scene, 5000, vi.fn());
+    expect(high.walk.toX).toBe(FLOOR_MAX_X);
+    for (let i = 0; i < 1000 && high.boy.x !== FLOOR_MAX_X; i++) advanceBoyWalk(high.scene, 0.1);
+    expect(high.boy.x).toBe(FLOOR_MAX_X);
+  });
+
+  it('floor_walk_same_spot_noop: a target within ARRIVAL_PX of the boy changes no session, pending walk, facing, animation or walk', () => {
+    // Given the boy at x 100 facing left, When a floor target x 103 (ARRIVAL_PX - 1 away) is started,
+    // Then no walk starts and session seq, pending walk, facing and the stepper and walkTo calls are unchanged.
+    const fake = fakeWalkScene(100);
+    fake.boy.facing = 'left';
+    const boy = fake.boy as typeof fake.boy & { y: number };
+    boy.y = 50;
+    const pendingBefore = getPendingWalk(fake.scene);
+    const seqBefore = fake.scene.session.seq;
+
+    startBoyWalk(fake.scene, 100 + ARRIVAL_PX - 1, vi.fn());
+
+    expect(fake.boy.walkTo).not.toHaveBeenCalled();
+    expect(fake.scene.session.seq).toBe(seqBefore);
+    expect(getPendingWalk(fake.scene)).toBe(pendingBefore);
+    expect(fake.boy.facing).toBe('left');
+    expect(fake.boy.x).toBe(100);
+    expect(boy.y).toBe(50);
+    expect(fake.stepper.tick).not.toHaveBeenCalled();
+    expect(fake.stepper.advance).not.toHaveBeenCalled();
+    expect(fake.stepper.reset).not.toHaveBeenCalled();
   });
 });
