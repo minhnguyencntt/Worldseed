@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   BOY_FIT_PALETTE,
+  cleanStrayPixels,
   runFitSprites,
   type FitJob,
   type FitManifest,
@@ -94,6 +95,88 @@ describe('boy fit jobs (scripts/boy-fit-jobs.json) with stubbed io', () => {
 
     const mergedPortrait = merged.assets.find((a) => a.id === BOY_PORTRAIT_ID);
     expect(mergedPortrait, 'portrait entry kept in manifest').toBeDefined();
+  });
+});
+
+// Synthetic in-memory images for cleanStrayPixels (REQ-435 / UNIT-895). Nothing is read from disk.
+function syntheticImage(
+  width: number,
+  height: number,
+  pixelAt: (x: number, y: number) => [number, number, number, number],
+): RgbaImage {
+  const data = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      data.set(pixelAt(x, y), (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}
+
+describe('cleanStrayPixels alpha', () => {
+  it('binarizes alpha so 128 becomes 255 and 127 becomes 0, never a partial value', () => {
+    // Pixel i (row-major) gets alpha ALPHAS[i % 4]. RGB is black: luminance 0, never a light pixel.
+    const ALPHAS = [128, 127, 255, 0];
+    const EXPECTED_ALPHA = [255, 0, 255, 0];
+    const input = syntheticImage(4, 4, (x, y) => [0, 0, 0, ALPHAS[(y * 4 + x) % 4]]);
+
+    const out = cleanStrayPixels(input);
+
+    expect(out.width, 'output width').toBe(4);
+    expect(out.height, 'output height').toBe(4);
+    for (let i = 0; i < 16; i++) {
+      const alpha = out.data[i * 4 + 3];
+      expect([0, 255], `pixel ${i} alpha is binary`).toContain(alpha);
+      expect(alpha, `pixel ${i} alpha from ${ALPHAS[i % 4]}`).toBe(EXPECTED_ALPHA[i % 4]);
+    }
+  });
+});
+
+describe('cleanStrayPixels isolated light pixels', () => {
+  it('clears an isolated light pixel with one opaque neighbour, keeps a light body pixel inside a #4f46e5 block, and keeps all 4 corners transparent', () => {
+    // 5x5 layout (x across, y down):
+    //  - (2,0) light (255,255,255) with one opaque neighbour (2,1) of outline colour and transparent space around it.
+    //  - 3x3 block of #4f46e5 at x 1..3, y 2..4, with a light (255,255,255) centre at (2,3).
+    //  - all other pixels transparent, so the four corners are transparent.
+    const BLOCK = '#4f46e5';
+    const OUTLINE = '#090a0f';
+    const LIGHT = [255, 255, 255, 255] as const;
+    const toRgb = (hex: string): [number, number, number] => [
+      parseInt(hex.slice(1, 3), 16),
+      parseInt(hex.slice(3, 5), 16),
+      parseInt(hex.slice(5, 7), 16),
+    ];
+    const palette = BOY_FIT_PALETTE.map((h) => h.toLowerCase());
+    expect(palette, 'palette has block colour').toContain(BLOCK);
+    expect(palette, 'palette has outline colour').toContain(OUTLINE);
+
+    const input = syntheticImage(5, 5, (x, y) => {
+      if (x === 2 && y === 0) return [...LIGHT];
+      if (x === 2 && y === 1) return [...toRgb(OUTLINE), 255];
+      if (x === 2 && y === 3) return [...LIGHT];
+      if (x >= 1 && x <= 3 && y >= 2 && y <= 4) return [...toRgb(BLOCK), 255];
+      return [0, 0, 0, 0];
+    });
+
+    const out = cleanStrayPixels(input);
+
+    expect(pixel(out, 2, 0), 'isolated light pixel at (2,0) is cleared').toEqual([0, 0, 0, 0]);
+    expect(pixel(out, 2, 3), 'body light pixel at (2,3) is unchanged').toEqual(LIGHT);
+    for (let x = 1; x <= 3; x++) {
+      for (let y = 2; y <= 4; y++) {
+        if (x === 2 && y === 3) continue;
+        expect(pixel(out, x, y), `block pixel (${x},${y}) is unchanged`).toEqual([...toRgb(BLOCK), 255]);
+      }
+    }
+    expect(pixel(out, 2, 1), `outline pixel (2,1) is unchanged`).toEqual([...toRgb(OUTLINE), 255]);
+    for (const [x, y] of [
+      [0, 0],
+      [4, 0],
+      [0, 4],
+      [4, 4],
+    ] as const) {
+      expect(pixel(out, x, y)[3], `corner (${x},${y}) stays transparent`).toBe(0);
+    }
   });
 });
 
