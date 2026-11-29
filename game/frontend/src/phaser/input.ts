@@ -10,7 +10,7 @@ import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { screenToGame, type ScreenRect } from './pointerMapping';
-import { clampFloorX } from './boyWalk';
+import { clampFloorX, clearPendingWalk, type BoyWalkScene } from './boyWalk';
 import { collectUiRects, isOverUi, isTap } from './pointerGuard';
 
 export interface InputKeyboard {
@@ -51,6 +51,8 @@ export interface WalkDriver {
   setTarget(x: number): void;
   // Optional: walks the boy to a floor x (a floor click has no object to arrive at).
   walkToX?(x: number): void;
+  // Optional: clears any pending object walk before a floor walk starts (bound to the scene).
+  clearPendingWalk?(): void;
   // Starts the walk to the clicked object; onArrive runs once when the boy arrives.
   start(target: SceneObject, onArrive: () => void): void;
   // Runs the arrival for a clicked object: its action, then interact.
@@ -170,6 +172,9 @@ export function createInputLayer(
     if (isOverUi(up.x, up.y, collectUiRects(document))) return;
     const x = floorX(pointer);
     if (x === null) return;
+    // Clear any pending object walk before the floor walk starts (also when walkToX early-returns).
+    if (walk.clearPendingWalk) walk.clearPendingWalk();
+    else clearPendingWalk(walk as unknown as BoyWalkScene);
     walk.walkToX(x);
     try { playSfx('click'); } catch { /* audio must never break a walk */ }
   };
