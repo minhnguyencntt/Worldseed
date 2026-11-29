@@ -1105,6 +1105,7 @@ describe('numeric floor walk', () => {
     expect(boy.x).toBe(100);
     expect(play).toHaveBeenCalledWith('boy', 'walk-left');
     expect(boy.facing).toBe('left');
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
   });
 
   it('clamps out-of-floor numeric targets: -500 ends at FLOOR_MIN_X and 5000 ends at FLOOR_MAX_X', () => {
@@ -1120,6 +1121,24 @@ describe('numeric floor walk', () => {
     startBoyWalk(high.scene, 5000, vi.fn());
     for (let i = 0; i < 1000 && high.boy.x !== FLOOR_MAX_X; i++) advanceBoyWalk(high.scene, 0.1);
     expect(high.boy.x).toBe(FLOOR_MAX_X);
+  });
+
+  it('a click after an edge-clamped walk still starts a walk: after reaching FLOOR_MAX_X a target of 200 walks back left', () => {
+    // Given the boy walks to an out-of-floor target of 5000, which clamps to FLOOR_MAX_X and arrives there,
+    // When a later numeric target of 200 is started,
+    // Then walk-left is played, facing is left, and the boy walks to 200 and arrives once.
+    const { scene, boy, play } = numericWalkScene(100);
+    startBoyWalk(scene, 5000, vi.fn());
+    for (let i = 0; i < 1000 && boy.x !== FLOOR_MAX_X; i++) advanceBoyWalk(scene, 0.1);
+    expect(boy.x).toBe(FLOOR_MAX_X);
+    play.mockClear();
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 200, onArrive);
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+    expect(boy.facing).toBe('left');
+    for (let i = 0; i < 1000 && boy.x !== 200; i++) advanceBoyWalk(scene, 0.1);
+    expect(boy.x).toBe(200);
+    expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
   it('moves WALK_SPEED_PX_PER_S * 0.1 in one 0.1 s step for targets 50 px and 400 px away', () => {

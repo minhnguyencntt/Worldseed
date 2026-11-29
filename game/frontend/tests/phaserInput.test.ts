@@ -179,7 +179,7 @@ describe('floor tap', () => {
     };
     const input = fakeInputPlugin();
     const walk = fakeWalk();
-    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, offsetCanvas);
 
     // When the mouse taps empty floor at DOM client (900, 400); Phaser's own worldX is not the mapped value
     const event = { clientX: 900, clientY: 400, target: offsetCanvas, pointerType: 'mouse' } as ScenePointer['event'];
@@ -188,6 +188,36 @@ describe('floor tap', () => {
     // Then walkToX is called exactly once with x 900 / 1120 * GAME_WIDTH
     expect(walk.walkToX).toHaveBeenCalledTimes(1);
     expect(walk.walkToX).toHaveBeenCalledWith((900 / 1120) * GAME_WIDTH);
+  });
+
+  it('floorX ignores event.target: a press whose target is an overlay div maps through the game canvas rect to x about 386', () => {
+    // Given the game canvas rect at offset (0, 107) with size 1120x630, and a floor-only input layer built with that canvas
+    const gameCanvas = {
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 107,
+        width: 1120,
+        height: 630,
+        right: 1120,
+        bottom: 737,
+        x: 0,
+        y: 107,
+        toJSON: () => ({}),
+      }),
+    };
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+    // When the mouse presses and releases on the floor at screen x 900, and the event target is an overlay div
+    const overlay = document.createElement('div');
+    const event = { clientX: 900, clientY: 400, target: overlay, pointerType: 'mouse' } as ScenePointer['event'];
+    press(input, { worldX: 0, event }, { worldX: 0, event });
+
+    // Then the walk driver receives x about 386, which is 900 / (1120 / GAME_WIDTH)
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(walk.walkToX.mock.calls[0][0]).toBeCloseTo(900 / (1120 / GAME_WIDTH), 6);
+    expect(walk.walkToX.mock.calls[0][0]).toBeCloseTo(386, 0);
   });
 });
 

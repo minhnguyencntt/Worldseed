@@ -40,6 +40,31 @@ describe('screenToGame maps a pointer back to the game point under it', () => {
   }
 });
 
+// UNIT-944 / REQ-458: the nine combinations of three viewport sizes and three zooms, each with a non-zero rect offset.
+// The canvas rect is GAME_WIDTH*zoom by GAME_HEIGHT*zoom; the mapped x is (client - rect.left) / zoom.
+const NINE_COMBINATIONS = VIEWPORTS.flatMap((vp) => ZOOMS.map((zoom) => ({ name: vp.name, zoom })));
+
+describe('screenToGame returns the point under the pointer for nine size and zoom combinations', () => {
+  it.each(NINE_COMBINATIONS)(
+    'maps a pointer to the game point under it at viewport $name with zoom $zoom',
+    ({ zoom }) => {
+      // Given the canvas rect at this zoom, placed at a non-zero offset
+      const rect = { left: LEFT, top: TOP, width: GAME_WIDTH * zoom, height: GAME_HEIGHT * zoom };
+      // When the pointer is at a screen position inside the canvas
+      const gameX = 123.5;
+      const gameY = 67.25;
+      const clientX = LEFT + gameX * zoom;
+      const clientY = TOP + gameY * zoom;
+      const game = screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT);
+      // Then the mapped game point is (client - rect.left) / zoom, which is the game point under the pointer
+      expect(game.x).toBeCloseTo((clientX - rect.left) / zoom, 6);
+      expect(game.y).toBeCloseTo((clientY - rect.top) / zoom, 6);
+      expect(game.x).toBeCloseTo(gameX, 6);
+      expect(game.y).toBeCloseTo(gameY, 6);
+    },
+  );
+});
+
 // UNIT-937 / REQ-454: the walk target x is the game point under the pointer at every canvas size,
 // zoom and offset, from the canvas's current bounding rect only.
 const RECT_CASES = [
