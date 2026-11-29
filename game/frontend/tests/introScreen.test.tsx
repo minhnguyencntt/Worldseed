@@ -11,6 +11,7 @@ import { Frame } from '../src/components/ui/Frame';
 import { portraitPath } from '../src/lib/storyPanelData';
 import { fontGrid, fonts, surfaceColors, themePairs } from '../src/theme';
 import { contrastRatio } from '../src/theme/contrast';
+import { tokensToCssVars } from '../src/lib/tokens';
 
 vi.mock('../src/components/ui/Frame', () => ({
   Frame: vi.fn(({ kind, className, style, children }: { kind?: unknown; className?: string; style?: CSSProperties; children?: unknown }) => (
@@ -27,6 +28,12 @@ function normaliseFontFamily(value: string): string {
   const probe = document.createElement('div');
   probe.style.fontFamily = value;
   return probe.style.fontFamily;
+}
+
+// Replaces var(--name) references with the token value; unknown names are left unchanged.
+const tokenMap = tokensToCssVars();
+function resolveVar(value: string): string {
+  return value.replace(/var\((--[\w-]+)\)/g, (match, name: string) => tokenMap[name] ?? match);
 }
 
 // Converts a CSS colour (hex or rgb()) to the #RRGGBB form contrastRatio expects.
@@ -819,7 +826,7 @@ describe('intro body type and title font from the stylesheet', () => {
     expect(INTRO_LINE_PX).toBeGreaterThanOrEqual(1.5 * INTRO_BODY_PX);
     const family = base!.match(/font-family:\s*([^;]+);/)?.[1].trim();
     expect(family).toBeDefined();
-    expect(normaliseFontFamily(family!)).toBe(normaliseFontFamily(fonts.body));
+    expect(normaliseFontFamily(resolveVar(family!))).toBe(normaliseFontFamily(fonts.body));
   });
 
   it('intro title keeps display font', () => {
