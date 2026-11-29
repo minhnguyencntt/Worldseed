@@ -8,10 +8,12 @@ export function StartOverDialog({
   open,
   onCancel,
   onConfirm,
+  confirmDisabled,
 }: {
   open: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  confirmDisabled?: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onCancel(); }}>
@@ -34,7 +36,7 @@ export function StartOverDialog({
             <Button
               type="button"
               variant="gold"
-              state="normal"
+              state={confirmDisabled ? 'disabled' : 'normal'}
               onClick={() => {
                 startOver();
                 onConfirm();
