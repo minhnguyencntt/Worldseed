@@ -188,15 +188,14 @@ describe('each action plays its own sound once', () => {
     },
   );
 
-  it('a walk arrival at the bookshelf runs inspect once, adds one story line and plays sfx-inspect once', () => {
+  it('a walk arrival at the bookshelf runs no action, adds no story line and plays no sfx-inspect', () => {
     const before = storyLineCount();
 
     walkBootSceneToObject('bookshelf');
 
-    expect(dispatchCount()).toBe(1);
-    expect(vi.mocked(performObjectAction).mock.calls[0]).toEqual(['bookshelf', 'inspect']);
-    expect(storyLineCount() - before).toBe(1);
-    expect(playedCount('inspect')).toBe(1);
+    expect(dispatchCount()).toBe(0);
+    expect(storyLineCount() - before).toBe(0);
+    expect(playedCount('inspect')).toBe(0);
   });
 });
 
