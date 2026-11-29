@@ -1,0 +1,354 @@
+{
+  "intent_id": "01M8M5PM95N0YBY3ZXA2V9GVNA",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8M5S9B7PHDJ7KHBFKRJ6RCR",
+      "kind": "intent",
+      "title": "SG-1 Centre the intro group with the frame and portrait",
+      "body": "The Begin screen has a large empty gap above a plain line-bordered panel. This intent centres the title and panel as one group, draws the panel through the Frame component and adds the boy's existing portrait, without changing wording, BEGIN behaviour or the palette.\n\n## Acceptance criteria\n- At window width 1024 px and height 640 px, the title and intro panel form one group whose top and bottom gaps to the viewport edges differ by at most 8 px.\n- introLayout(vw, 640) in components/IntroScreen.tsx, for widths 360, 390, 768, 1024, 1440 and 1920 px, returns a contentHeight at most 640 and a beginTopGap of at least 16 px.\n- The intro panel is drawn through the ui/Frame component with the existing game panel or parchment frame kind, and no CSS line border is used for the panel.\n- The boy's portrait (character:boy, resolved with portraitPath) is rendered inside the panel beside the text when portraitAbove is false and above the text when portraitAbove is true; introLayout(360, 640).portraitAbove and introLayout(390, 640).portraitAbove are true and introLayout(768, 640).portraitAbove is false.\n- Existing tests that assert the old intro layout are updated to the new one.\n\n\n## Scope\n- In scope: IntroScreen layout, panel frame and portrait\n- Out of scope: Font size, line height, text contrast, BEGIN height and focus ring (other sub-goals)\n- Preserve: Intro wording\n- Preserve: BEGIN click and Enter behaviour\n- Preserve: Palette tokens and bundled fonts\n- Preserve: In-game screens\n\n\n## Technical constraints\n- Do not generate new art: reuse the existing game frame and the boy's existing pixel portrait\n- The page background stays one colour from the palette\n- Known pre-existing failures: the suites removed in commit 9fbeff92 and any other failing suites outside the intro test file; Act and Verify ignore them\n\n\n## Definition of done\n- All five criteria pass in unit tests\n- Existing intro tests updated to the new layout\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Centre the title and intro panel as one group, draw the panel with the game frame and show the boy's portrait",
+      "description": "The Begin screen has a large empty gap above a plain line-bordered panel. This intent centres the title and panel as one group, draws the panel through the Frame component and adds the boy's existing portrait, without changing wording, BEGIN behaviour or the palette.",
+      "acceptance_criteria": [
+        "At window width 1024 px and height 640 px, the title and intro panel form one group whose top and bottom gaps to the viewport edges differ by at most 8 px.",
+        "introLayout(vw, 640) in components/IntroScreen.tsx, for widths 360, 390, 768, 1024, 1440 and 1920 px, returns a contentHeight at most 640 and a beginTopGap of at least 16 px.",
+        "The intro panel is drawn through the ui/Frame component with the existing game panel or parchment frame kind, and no CSS line border is used for the panel.",
+        "The boy's portrait (character:boy, resolved with portraitPath) is rendered inside the panel beside the text when portraitAbove is false and above the text when portraitAbove is true; introLayout(360, 640).portraitAbove and introLayout(390, 640).portraitAbove are true and introLayout(768, 640).portraitAbove is false.",
+        "Existing tests that assert the old intro layout are updated to the new one."
+      ],
+      "scope": {
+        "in_scope": [
+          "IntroScreen layout, panel frame and portrait"
+        ],
+        "out_of_scope": [
+          "Font size, line height, text contrast, BEGIN height and focus ring (other sub-goals)"
+        ],
+        "preserve": [
+          "Intro wording",
+          "BEGIN click and Enter behaviour",
+          "Palette tokens and bundled fonts",
+          "In-game screens"
+        ]
+      },
+      "technical_constraints": [
+        "Do not generate new art: reuse the existing game frame and the boy's existing pixel portrait",
+        "The page background stays one colour from the palette",
+        "Known pre-existing failures: the suites removed in commit 9fbeff92 and any other failing suites outside the intro test file; Act and Verify ignore them"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All five criteria pass in unit tests",
+        "Existing intro tests updated to the new layout"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "artifact:.ai-dlc/intent/INT-003.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-003.md",
+      "artifact_id": "INT-003"
+    },
+    {
+      "id": "01M8M5S9B7N5JX1953QJ7VH8BS",
+      "kind": "requirement",
+      "title": "Intro group is centred and framed with the boy portrait",
+      "body": "Today the title and the bordered panel sit apart with a large empty gap. introLayout becomes the source of the group geometry, the panel is drawn through Frame and the boy's portrait sits beside the text (above it when narrow).\n\n## Acceptance criteria\n- At 1024 by 640 the title and panel group has top and bottom gaps differing by at most 8 px.\n- introLayout(vw, 640) returns contentHeight at most 640 for widths 360, 390, 768, 1024, 1440 and 1920.\n- introLayout(vw, 640) returns beginTopGap of at least 16 px at those widths.\n- The intro panel renders through ui/Frame with the game panel or parchment kind and no CSS line border.\n- The boy's portrait renders inside the panel, beside the text, and above it when portraitAbove is true (true at 360 and 390, false at 768).\n\n\n## Definition of done\n- Tests for each criterion pass after the Act\n- No CSS line border on the intro panel\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Intro title and panel fit one centred group at all six widths, with a framed panel and portrait",
+      "description": "Today the title and the bordered panel sit apart with a large empty gap. introLayout becomes the source of the group geometry, the panel is drawn through Frame and the boy's portrait sits beside the text (above it when narrow).",
+      "acceptance_criteria": [
+        "At 1024 by 640 the title and panel group has top and bottom gaps differing by at most 8 px.",
+        "introLayout(vw, 640) returns contentHeight at most 640 for widths 360, 390, 768, 1024, 1440 and 1920.",
+        "introLayout(vw, 640) returns beginTopGap of at least 16 px at those widths.",
+        "The intro panel renders through ui/Frame with the game panel or parchment kind and no CSS line border.",
+        "The boy's portrait renders inside the panel, beside the text, and above it when portraitAbove is true (true at 360 and 390, false at 768)."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests for each criterion pass after the Act",
+        "No CSS line border on the intro panel"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8M5S9B7PHDJ7KHBFKRJ6RCR",
+      "links": [
+        "parent:01M8M5S9B7PHDJ7KHBFKRJ6RCR",
+        "artifact:.ai-dlc/requirements/REQ-003.md"
+      ],
+      "depends_on": [
+        "01M8M5S9B7PHDJ7KHBFKRJ6RCR"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-003.md",
+      "artifact_id": "REQ-003"
+    },
+    {
+      "id": "01M8M5S9B78TJKE9ZDB6YMEK39",
+      "kind": "unit",
+      "title": "Act: centre the intro group, frame the panel and add the portrait",
+      "body": "Delivers the layout, frame and portrait criteria. Today IntroScreen has no introLayout export, uses a CSS border and shows no portrait. Only IntroScreen.tsx changes; wording, BEGIN handler and palette stay as they are.\n\n## Acceptance criteria\n- introLayout(1024, 640) returns topGap and bottomGap within 8 px of each other.\n- The intro panel is rendered through Frame with INTRO_FRAME_KIND and has no border style.\n- The portrait img with src portraitPath('character:boy') is inside the panel.\n\n\n## Technical constraints\n- Keep the intro wording, BEGIN behaviour, palette tokens and bundled fonts\n- Do not generate new art; use the existing frame and the boy's existing portrait\n- Code path: `game/frontend/src/components/IntroScreen.tsx`\n\n\n## Definition of done\n- Verify unit tests pass\n- BEGIN still starts the game on click and on Enter\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Add introLayout, draw the panel with Frame and render the boy portrait in IntroScreen",
+      "description": "Delivers the layout, frame and portrait criteria. Today IntroScreen has no introLayout export, uses a CSS border and shows no portrait. Only IntroScreen.tsx changes; wording, BEGIN handler and palette stay as they are.",
+      "acceptance_criteria": [
+        "introLayout(1024, 640) returns topGap and bottomGap within 8 px of each other.",
+        "The intro panel is rendered through Frame with INTRO_FRAME_KIND and has no border style.",
+        "The portrait img with src portraitPath('character:boy') is inside the panel."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the intro wording, BEGIN behaviour, palette tokens and bundled fonts",
+        "Do not generate new art; use the existing frame and the boy's existing portrait",
+        "Code path: `game/frontend/src/components/IntroScreen.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify unit tests pass",
+        "BEGIN still starts the game on click and on Enter"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8M5S9B7N5JX1953QJ7VH8BS",
+      "links": [
+        "parent:01M8M5S9B7N5JX1953QJ7VH8BS",
+        "artifact:.ai-dlc/units/UNIT-005.md"
+      ],
+      "depends_on": [
+        "01M8M5S9B7N5JX1953QJ7VH8BS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-005.md",
+      "artifact_id": "UNIT-005",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "new: introLayout",
+          "lines": "new",
+          "action": "Export introLayout(vw: number, vh: number) returning { portraitAbove, contentHeight, topGap, bottomGap, beginTopGap }. Export constants INTRO_TITLE_PX = 96, INTRO_TITLE_GAP_PX = 24, INTRO_PANEL_PAD_PX = 24, INTRO_PORTRAIT_PX = 128, INTRO_PORTRAIT_GAP_PX = 16, INTRO_LINES = 4, INTRO_LINE_PX = 24, INTRO_BEGIN_TOP_GAP_PX = 24, INTRO_BEGIN_PX = 44. Set portraitAbove = vw < 768, body = INTRO_LINES * INTRO_LINE_PX + INTRO_BEGIN_TOP_GAP_PX + INTRO_BEGIN_PX, inner = portraitAbove ? INTRO_PORTRAIT_PX + INTRO_PORTRAIT_GAP_PX + body : max(INTRO_PORTRAIT_PX, body), panel = inner + 2 * INTRO_PANEL_PAD_PX, contentHeight = INTRO_TITLE_PX + INTRO_TITLE_GAP_PX + panel, topGap = floor((vh - contentHeight) / 2), bottomGap = vh - contentHeight - topGap, beginTopGap = INTRO_BEGIN_TOP_GAP_PX.",
+          "code": "introLayout(1024, 640) -> contentHeight 332, topGap 154, bottomGap 154; introLayout(360, 640) -> portraitAbove true, contentHeight 476",
+          "expected": "introLayout(1024, 640) gives contentHeight 332, topGap 154, bottomGap 154; introLayout(360, 640) gives portraitAbove true and contentHeight 476."
+        },
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "new: INTRO_FRAME_KIND",
+          "lines": "new",
+          "action": "Export INTRO_FRAME_KIND typed as FrameKind, set to the member of the FrameKind union in ui/Frame.tsx that is the game panel frame; use the parchment member only if no panel member exists. Import Frame and FrameKind from ./ui/Frame.",
+          "code": "export const INTRO_FRAME_KIND: FrameKind = '<game panel member of FrameKind>';",
+          "expected": "INTRO_FRAME_KIND is a valid FrameKind member and is the kind the intro panel passes to Frame."
+        },
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "IntroScreen",
+          "lines": "current IntroScreen return JSX (locate by symbol)",
+          "action": "Make the root a full-height flex column with justify-content center and align-items center. Put the title above the panel with INTRO_TITLE_GAP_PX between them, and make the title block INTRO_TITLE_PX tall. Remove the panel's CSS border, wrap the panel in <Frame kind={INTRO_FRAME_KIND}> with padding INTRO_PANEL_PAD_PX, and set the panel width to min(calc(100vw - 32px), 640px).",
+          "code": "before: <div style={{border: '1px solid ...'}}>...</div> -> after: <Frame kind={INTRO_FRAME_KIND} style={{padding: INTRO_PANEL_PAD_PX, width: 'min(calc(100vw - 32px), 640px)'}}>...</Frame>",
+          "expected": "The panel renders through Frame with no border style, and the title and panel are centred vertically."
+        },
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "IntroScreen",
+          "lines": "current panel content JSX inside the Frame (locate by symbol)",
+          "action": "Render the portrait as <img src={portraitPath('character:boy')} alt='The boy' width={128} height={128} style={{imageRendering: 'pixelated', objectFit: 'contain'}} />, importing portraitPath from ../lib/storyPanelData. Place it in a row before the text column when portraitAbove is false, and above the text column in a column layout when portraitAbove is true, where portraitAbove = introLayout(window.innerWidth, window.innerHeight).portraitAbove.",
+          "code": "portraitAbove ? <column>{portrait}{text}</column> : <row>{portrait}{text}</row>",
+          "expected": "The boy's portrait sits inside the panel beside the text on wide screens and above it below 768 px."
+        },
+        {
+          "file": "game/frontend/src/components/IntroScreen.tsx",
+          "symbol": "IntroScreen",
+          "lines": "current BEGIN button JSX (locate by symbol)",
+          "action": "Set the BEGIN button's marginTop to INTRO_BEGIN_TOP_GAP_PX. Do not change BEGIN's size, its onClick handler or the Enter key handler.",
+          "code": "before: <Button onClick={begin}>BEGIN</Button> -> after: <Button onClick={begin} style={{marginTop: INTRO_BEGIN_TOP_GAP_PX}}>BEGIN</Button>",
+          "expected": "BEGIN has a 24 px top margin below the last text line and still starts the game on click and on Enter."
+        }
+      ]
+    },
+    {
+      "id": "01M8M5S9B7C01FPSWY6EQRN93T",
+      "kind": "unit",
+      "title": "Verify: intro layout, frame and portrait unit tests",
+      "body": "Writes the tests first from the five criteria, in the intro test file, with Frame mocked and no browser or server. The tests fail until the Act lands.\n\n## Acceptance criteria\n- Each of the five intent criteria has at least one unit test.\n- Existing intro tests that assert the old layout are updated to the new values.\n\n\n## Technical constraints\n- No network, no server and no browser; Frame is mocked only inside the intro test file\n\n\n## Definition of done\n- Each criterion has one named test in the intro test file\n- Existing intro assertions updated to the new layout\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Write failing unit tests for introLayout, the Frame wrapper and the portrait before the Act",
+      "description": "Writes the tests first from the five criteria, in the intro test file, with Frame mocked and no browser or server. The tests fail until the Act lands.",
+      "acceptance_criteria": [
+        "Each of the five intent criteria has at least one unit test.",
+        "Existing intro tests that assert the old layout are updated to the new values."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "No network, no server and no browser; Frame is mocked only inside the intro test file"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Each criterion has one named test in the intro test file",
+        "Existing intro assertions updated to the new layout"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8M5S9B78TJKE9ZDB6YMEK39",
+      "matched_feature_id": "01M8M3T7PHA075N7ZZDGJXF8PE",
+      "links": [
+        "parent:01M8M5S9B7N5JX1953QJ7VH8BS",
+        "trace:01M8M3T7PHA075N7ZZDGJXF8PE",
+        "artifact:.ai-dlc/units/UNIT-006.md"
+      ],
+      "depends_on": [
+        "01M8M5S9B78TJKE9ZDB6YMEK39"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-006.md",
+      "artifact_id": "UNIT-006",
+      "steps": [
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "new: describe introLayout keeps content within 640",
+          "lines": "new",
+          "action": "Import introLayout from ../src/components/IntroScreen. If a test file under game/frontend/tests/ already imports IntroScreen, put these cases there instead of creating this file. Add test 'keeps the content within 640 px at six widths' that, for each width in [360, 390, 768, 1024, 1440, 1920], asserts introLayout(width, 640).contentHeight is at most 640.",
+          "code": "for (const w of [360, 390, 768, 1024, 1440, 1920]) expect(introLayout(w, 640).contentHeight).toBeLessThanOrEqual(640)",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx -t 'keeps the content within 640 px at six widths'",
+          "expected": "The test passes after the Act; before the Act it fails because introLayout is not exported."
+        },
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "new: test leaves at least 16 px above BEGIN",
+          "lines": "new",
+          "action": "Add test 'leaves at least 16 px above BEGIN at six widths' that, for each width in [360, 390, 768, 1024, 1440, 1920], asserts introLayout(width, 640).beginTopGap is at least 16.",
+          "code": "for (const w of [360, 390, 768, 1024, 1440, 1920]) expect(introLayout(w, 640).beginTopGap).toBeGreaterThanOrEqual(16)",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx -t 'leaves at least 16 px above BEGIN'",
+          "expected": "The test passes after the Act with beginTopGap 24 at every width."
+        },
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "new: test centres the title and panel group at 1024 by 640",
+          "lines": "new",
+          "action": "Add test 'centres the title and panel group at 1024 by 640' asserting Math.abs(introLayout(1024, 640).topGap - introLayout(1024, 640).bottomGap) is at most 8.",
+          "code": "const l = introLayout(1024, 640); expect(Math.abs(l.topGap - l.bottomGap)).toBeLessThanOrEqual(8)",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx -t 'centres the title and panel group'",
+          "expected": "The test passes after the Act with topGap 154 and bottomGap 154."
+        },
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "new: test puts the portrait above the text below 768 px",
+          "lines": "new",
+          "action": "Add test 'puts the portrait above the text below 768 px' asserting portraitAbove is true for introLayout(360, 640) and introLayout(390, 640), and false for introLayout(768, 640).",
+          "code": "expect(introLayout(360, 640).portraitAbove).toBe(true); expect(introLayout(390, 640).portraitAbove).toBe(true); expect(introLayout(768, 640).portraitAbove).toBe(false)",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx -t 'puts the portrait above the text'",
+          "expected": "The test passes after the Act."
+        },
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "new: test draws the intro panel through Frame",
+          "lines": "new",
+          "action": "Mock ../src/components/ui/Frame with vi.mock so it renders its children in a div and records its props. Render IntroScreen with its existing props and a vi.fn() BEGIN handler. Add test 'draws the intro panel through Frame with the panel kind and no CSS border' asserting the Frame mock received kind equal to INTRO_FRAME_KIND and that the panel element's inline style has no border property.",
+          "code": "vi.mock('../src/components/ui/Frame', () => ({ Frame: vi.fn(({ children }) => <div>{children}</div>) }))",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx -t 'draws the intro panel through Frame'",
+          "expected": "The test passes after the Act and fails before it."
+        },
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "new: test shows the boy portrait inside the intro panel",
+          "lines": "new",
+          "action": "Render IntroScreen with its existing props. Add test 'shows the boy portrait inside the intro panel' asserting getByRole('img', {name: 'The boy'}) has src equal to portraitPath('character:boy'), imported from ../src/lib/storyPanelData.",
+          "code": "expect(screen.getByRole('img', {name: 'The boy'})).toHaveAttribute('src', portraitPath('character:boy'))",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx -t 'shows the boy portrait'",
+          "expected": "The test passes after the Act and fails before it because no portrait is rendered."
+        },
+        {
+          "file": "game/frontend/tests/introScreen.test.tsx",
+          "symbol": "existing intro layout assertions",
+          "lines": "existing assertions that reference IntroScreen in game/frontend/tests/ (locate by import)",
+          "action": "Change every existing assertion about the old intro layout (the old border or the old gap above the panel) to the new layout values from introLayout. Do not keep unchanged old values.",
+          "command": "cd game/frontend && npx vitest run tests/introScreen.test.tsx",
+          "expected": "All intro tests pass after the Act."
+        }
+      ]
+    },
+    {
+      "id": "01M8M5S9B7W6YJDFYM5BZYCJ28",
+      "kind": "evidence",
+      "title": "Evidence: SG-1 intro centring, frame and portrait tests pass",
+      "body": "Devion collects the results from the Verify unit's tests; no agent runs this ticket. It shows each Done-when criterion with the test that proves it.\n\n## Acceptance criteria\n- Each of the five SG-1 criteria is backed by a passing unit test in the intro test file.\n\n\n## Definition of done\n- Verify test results attached for all five criteria\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collect the Verify results for the five SG-1 intro criteria",
+      "description": "Devion collects the results from the Verify unit's tests; no agent runs this ticket. It shows each Done-when criterion with the test that proves it.",
+      "acceptance_criteria": [
+        "Each of the five SG-1 criteria is backed by a passing unit test in the intro test file."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify test results attached for all five criteria"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8M5S9B7C01FPSWY6EQRN93T",
+      "matched_feature_id": "01M8M3T7PHZY62JZCJRKCWTW39",
+      "links": [
+        "parent:01M8M5S9B7C01FPSWY6EQRN93T",
+        "trace:01M8M3T7PHZY62JZCJRKCWTW39",
+        "artifact:.ai-dlc/evidence/EVD-003.md"
+      ],
+      "depends_on": [
+        "01M8M5S9B7C01FPSWY6EQRN93T"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-003.md",
+      "artifact_id": "EVD-003"
+    }
+  ],
+  "created_at": "2026-11-29T17:31:30.026237+00:00",
+  "summary": "AI · 3 NEW · 2 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "haiku",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
