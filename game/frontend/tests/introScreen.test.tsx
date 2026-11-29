@@ -753,8 +753,8 @@ describe('IntroScreen type, line height and contrast', () => {
     expect(contrastRatio(body, panel)).toBeGreaterThanOrEqual(4.5);
     const registered = themePairs.some(
       (pair) =>
-        toHexColour(surfaceColors[pair.surface][pair.text as keyof typeof surfaceColors.intro]) === body &&
-        toHexColour(surfaceColors[pair.surface][pair.background as keyof typeof surfaceColors.intro]) === panel,
+        toHexColour((surfaceColors[pair.surface] as Record<string, string>)[pair.text]) === body &&
+        toHexColour((surfaceColors[pair.surface] as Record<string, string>)[pair.background]) === panel,
     );
     expect(registered).toBe(true);
   });
