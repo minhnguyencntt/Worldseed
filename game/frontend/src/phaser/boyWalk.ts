@@ -154,8 +154,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
   startingWalk.add(scene);
   try {
     const targetX = typeof target === 'number' ? clampFloorX(target) : walkTargetX(target.spec);
-    // A numeric target on the boy's own x (within 1px) starts no walk and changes no state.
-    if (typeof target === 'number' && Math.abs(targetX - scene.boy.x) < 1) return;
+    // A numeric target within ARRIVAL_PX of the boy's x (the same tolerance advanceBoyWalk uses for arrival) starts no walk and changes no state.
+    if (typeof target === 'number' && Math.abs(targetX - scene.boy.x) <= ARRIVAL_PX) return;
     const boy = scene.boy;
     const boyX = boy.x;
     const facing = boy.facing;
@@ -170,7 +170,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
     scene.session.stop = (): void => stepperOf(scene).stop();
-    // Each walk that actually starts gets its own record; a same-spot numeric target never gets here (see the ARRIVAL_PX guard above).
+    // Each walk that actually starts gets its own record; a numeric target within ARRIVAL_PX of the boy never gets here (see the ARRIVAL_PX guard above).
     // The superseded record is dropped first, so its arrival cannot run its first action.
     pendingWalks.delete(scene);
     pendingWalks.set(scene, record);
