@@ -93,10 +93,10 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     },
     setTarget: (x) => setPendingWalkX(this, x),
     // Floor click: a numeric walk has no object to arrive at.
-    walkToX: (x) => {
+    walkToX: (x, y) => {
       this.lastWalkToX = x;
-      // startBoyWalk rejects a non-finite x and runs no action on arrival.
-      startBoyWalk(this, x, (): void => {});
+      // startBoyWalk rejects a non-finite x and runs no action on arrival; y is the feet y inside the floor band.
+      startBoyWalk(this, x, (): void => {}, y);
     },
     // Floor click cancels any pending object arrival before walkToX (including ARRIVAL_PX no-ops).
     clearPendingWalk: () => {

@@ -10,7 +10,8 @@ import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { screenToGame, type ScreenRect } from './pointerMapping';
-import { clampFloorX } from './boyWalk';
+import { clampFloorX, clampFloorY } from './boyWalk';
+import { FLOOR_TOP_Y } from '../layout/roomLayout';
 import { collectUiRects, isOverUi, isTap } from './pointerGuard';
 
 export interface InputKeyboard {
@@ -49,8 +50,8 @@ export interface WalkDriver {
   // Optional: told the clicked object id and its canvas bounds before the target is set, so arrival can report both.
   select?(id: string, bounds: ObjectBounds): void;
   setTarget(x: number): void;
-  // Optional: walks the boy to a floor x (a floor click has no object to arrive at).
-  walkToX?(x: number): void;
+  // Optional: walks the boy to a floor x and feet y (a floor click has no object to arrive at).
+  walkToX?(x: number, y?: number): void;
   // Optional: clears any pending object walk before a floor walk starts (bound to the scene).
   clearPendingWalk?(): void;
   // Starts the walk to the clicked object; onArrive runs once when the boy arrives.
@@ -129,10 +130,10 @@ export function createInputLayer(
 
   let active = true;
   const releasers: Array<() => void> = [];
-  // Game x under the pointer: the client position mapped through the canvas rect and the logical size.
+  // Game point under the pointer: the client position mapped through the canvas rect and the logical size.
   // Never reads the event target or the pointer's world x.
   // Returns null when no DOM event, no canvas or no finite client position is attached, so no walk starts.
-  const floorX = (pointer: ScenePointer): number | null => {
+  const floorPoint = (pointer: ScenePointer): { x: number; y: number } | null => {
     const dom = pointer.event;
     if (!dom) return null;
     const rect = gameCanvas?.getBoundingClientRect();
@@ -141,7 +142,7 @@ export function createInputLayer(
     const cy = dom.clientY ?? dom.changedTouches?.[0]?.clientY ?? NaN;
     const game = screenToGame(cx, cy, rect, GAME_WIDTH, GAME_HEIGHT);
     if (game === null) return null;
-    return clampFloorX(game.x);
+    return { x: game.x, y: game.y };
   };
   // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
   const clientPoint = (pointer: ScenePointer): { x: number; y: number } => ({
@@ -171,11 +172,13 @@ export function createInputLayer(
     if (!isTap(down, up)) return;
     // Re-collect the UI rects at release: the layout may have changed since the press.
     if (isOverUi(up.x, up.y, collectUiRects(document))) return;
-    const x = floorX(pointer);
-    if (x === null) return;
+    const point = floorPoint(pointer);
+    if (point === null) return;
+    // A tap above the floor band (a wall) starts no walk and plays no click.
+    if (point.y < FLOOR_TOP_Y) return;
     // Clear any pending object walk before the floor walk starts (also when walkToX early-returns).
     walk.clearPendingWalk?.();
-    walk.walkToX(x);
+    walk.walkToX(clampFloorX(point.x), clampFloorY(point.y));
     try { playSfx('click'); } catch { /* audio must never break a walk */ }
   };
   // A release outside the canvas ends the press too: it clears floorDown so a stale press cannot block the next tap.

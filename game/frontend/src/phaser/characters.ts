@@ -21,7 +21,7 @@ export interface Characters {
   sprites: Phaser.GameObjects.Sprite[];
   play(target: string, name: BoyAnimation, onComplete?: () => void): void;
   // A SceneObject starts the object walk through startBoyWalk; a number is the boy's walk to that x, timed for arrival.
-  walkTo(target: SceneObject | number, onArrive: () => void): void;
+  walkTo(target: SceneObject | number, onArrive: () => void, y?: number): void;
   interactThenIdle(): void;
   dispose(): void;
 }
@@ -127,10 +127,10 @@ export function createCharacters(
   };
 
   // Walk entry for the character layer. Both targets delegate to startBoyWalk, which plays the walk clip, owns boy.x and runs arrival.
-  const walkTo = (target: SceneObject | number, onArrive: () => void): void => {
+  const walkTo = (target: SceneObject | number, onArrive: () => void, y?: number): void => {
     // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
     // When BootScene's walk is already starting, this call is its echo and startBoyWalk returns at once.
-    startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive);
+    startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive, y);
   };
 
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.
