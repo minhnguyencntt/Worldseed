@@ -120,6 +120,11 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   if (pendingWalks.get(scene) !== record) return;
   pendingWalks.delete(scene);
   stepperOf(scene).stop();
+  if (record.objectId === null) {
+    scene.boy.x = record.targetX;
+    const characters = scene.characters;
+    if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
+  }
   reportBoyPosition(scene);
   record.onArrive();
   clearPendingWalk(scene);
