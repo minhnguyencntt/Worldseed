@@ -37,6 +37,7 @@ export const BOY_FIT_PALETTE: readonly string[] = (() => {
 
 const PALETTE_RGB: readonly Rgb[] = BOY_FIT_PALETTE.map(hexToRgb);
 
+const isLight = (r: number, g: number, b: number) => r > 220 && g > 220 && b > 220;
 const isPale = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b >= 200;
 
 function squaredDistance(a: Rgb, b: Rgb): number {
@@ -202,12 +203,13 @@ export function fitToSize(
 }
 
 /**
- * Binarizes alpha (>= 128 → 255, else → fully transparent), then repeatedly clears pale
- * pixels (luminance 0.299*r+0.587*g+0.114*b >= 200) that have at most 2 opaque neighbours,
- * or that have any transparent in-bounds neighbour, and always clears the off-palette pale
- * colour 207,224,245. Pale pixels with a transparent neighbour are cleared; dark edge pixels
- * next to transparency are kept. Each pass reads a snapshot of the previous pass so scan
- * order is irrelevant; repeats until a pass removes nothing (peels multi-layer light clusters
+ * Binarizes alpha (>= 128 → 255, else → fully transparent), then repeatedly clears:
+ * - light pixels (RGB channels all > 220) with at most 2 opaque 8-neighbours, and
+ * - pale pixels (luminance 0.299*r+0.587*g+0.114*b >= 200) that have any transparent
+ *   8-neighbour (out-of-bounds counts as transparent / image edge).
+ * Always clears the off-palette pale colour 207,224,245. Dark edge pixels next to
+ * transparency are kept. Each pass reads a snapshot of the previous pass so scan order
+ * is irrelevant; repeats until a pass removes nothing (peels multi-layer light clusters
  * exposed by earlier removals).
  */
 export function cleanStrayPixels(img: RgbaImage): RgbaImage {
@@ -239,24 +241,32 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
         const r = snap[si];
         const g = snap[si + 1];
         const b = snap[si + 2];
-        if (!isPale(r, g, b)) continue;
+        const light = isLight(r, g, b);
+        const pale = isPale(r, g, b);
+        if (!light && !pale) continue;
 
         let opaqueNeighbours = 0;
-        let transparentNeighbours = 0;
+        let hasTransparentNeighbour = x === 0 || y === 0 || x === width - 1 || y === height - 1;
         for (let dy = -1; dy <= 1; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
             if (dx === 0 && dy === 0) continue;
             const nx = x + dx;
             const ny = y + dy;
-            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
+              hasTransparentNeighbour = true;
+              continue;
+            }
             if (snap[(ny * width + nx) * 4 + 3] === 255) opaqueNeighbours++;
-            else transparentNeighbours++;
+            else hasTransparentNeighbour = true;
           }
         }
 
         const offPalettePale = r === 207 && g === 224 && b === 245;
-        const pale = isPale(r, g, b);
-        if (offPalettePale || opaqueNeighbours <= 2 || (pale && transparentNeighbours > 0)) {
+        if (
+          offPalettePale ||
+          (light && opaqueNeighbours <= 2) ||
+          (pale && hasTransparentNeighbour)
+        ) {
           out[si] = 0;
           out[si + 1] = 0;
           out[si + 2] = 0;
