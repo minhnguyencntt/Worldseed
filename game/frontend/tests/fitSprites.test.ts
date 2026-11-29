@@ -34,6 +34,12 @@ function sourceImages(): Map<string, RgbaImage> {
   for (const job of jobs) {
     const bytes = new Uint8Array(readFileSync(resolve(REPO_ROOT, job.inputPath)));
     images.set(job.inputPath, decodePng(bytes) as RgbaImage);
+    for (const e of job.animations?.interact ?? []) {
+      if (typeof e === 'object') {
+        const eb = new Uint8Array(readFileSync(resolve(REPO_ROOT, e.inputPath)));
+        images.set(e.inputPath, decodePng(eb) as RgbaImage);
+      }
+    }
   }
   return images;
 }
@@ -410,6 +416,11 @@ async function runFitSpritesInMemory(): Promise<{ sheet: RgbaImage; portrait: Rg
         ? fitSourceImage(FRAME_W * FRAME_COUNT, FRAME_H, FRAME_W)
         : fitSourceImage(PORTRAIT_SIZE, PORTRAIT_SIZE, PORTRAIT_SIZE),
     );
+    for (const e of job.animations?.interact ?? []) {
+      if (typeof e === 'object') {
+        images.set(e.inputPath, fitSourceImage(FRAME_W, FRAME_H, FRAME_W));
+      }
+    }
   }
   const io = stubbedIo(images, startingManifestText);
   await runFitSprites(jobs, io);
