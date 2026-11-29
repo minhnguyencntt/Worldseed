@@ -22,6 +22,7 @@ import { performObjectAction } from '../runtime/objectActions';
 import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from './tuneGuard';
+import { createStepper, type Stepper } from './stepSounds';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
 
@@ -57,6 +58,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     };
   })();
   readonly session: BoyWalkSession = createBoyWalkSession();
+  // Footsteps play only through advanceBoyWalk; this stepper is created once and reset on arrival and cancel.
+  readonly stepper: Stepper = createStepper();
   private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
   // Clicks: select records the object, setTarget records its walk x, start runs startBoyWalk (its arrival calls arrive).

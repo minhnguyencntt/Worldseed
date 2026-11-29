@@ -6,7 +6,7 @@ import type { ObjectBounds } from './events';
 import { performObjectAction } from '../runtime/objectActions';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
-import { createStepper, STEP_INTERVAL_S, type Stepper } from './stepSounds';
+import type { Stepper } from './stepSounds';
 
 // The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
 export interface PendingWalkTarget {
@@ -28,9 +28,7 @@ export function arrivalActionRan(pending: PendingWalkTarget): boolean {
 
 // A numeric walk has no object: its record carries null ids, so arrival runs no object action.
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
-// walked is the distance covered since the last step sound.
-interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number; walked: number }
-const STEP_DISTANCE_PX = 28;
+interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -82,36 +80,14 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
     return;
   }
   const boy = scene.boy;
-  const oldX = boy.x;
-  const movingOutsideArrival = Math.abs(record.targetX - oldX) > ARRIVAL_PX;
-  boy.x = stepBoyWalkX(oldX, record.targetX, dtSeconds);
-  if (movingOutsideArrival) record.walked += Math.abs(boy.x - oldX);
-  // No step is requested once the boy has arrived; while sound is muted the step is tracked but not played. The position above moves either way.
+  boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
+  // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing. The position above moves either way.
   const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
-  while (record.walked >= STEP_DISTANCE_PX) {
-    record.walked -= STEP_DISTANCE_PX;
-    if (!arrived) requestStep(scene.session);
-  }
+  if (!arrived) scene.stepper.advance(dtSeconds);
   if (pendingWalks.get(scene) !== record || !arrived) return;
   // The arrival tolerance decides when the walk completes; the boy still ends exactly on the target.
   boy.x = record.targetX;
   completeWalk(scene, record);
-}
-
-// One stepper per walk session, created on first use; a session literal without one still works.
-const steppers = new WeakMap<BoyWalkSession, Stepper>();
-function stepperOf(session: BoyWalkSession): Stepper {
-  let stepper = steppers.get(session);
-  if (!stepper) {
-    stepper = createStepper();
-    steppers.set(session, stepper);
-  }
-  return stepper;
-}
-
-// Requests the next footstep sound from the session's stepper.
-function requestStep(session: BoyWalkSession): void {
-  stepperOf(session).advance(STEP_INTERVAL_S);
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
@@ -136,7 +112,7 @@ export function reportBoyPosition(scene: BoyWalkScene): void {
 
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
-  stepperOf(scene.session).reset();
+  scene.stepper.reset();
   reportBoyPosition(scene);
   const pending = pendingOf(scene);
   // An arrival whose action already ran does not run it again; the arrival still completes.
@@ -149,6 +125,7 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
 
 // Called by the scene's update when the boy reaches the pending object's x: completes that walk, if it is still pending.
 export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
+  scene.stepper.reset();
   const record = pendingWalks.get(scene);
   if (!record || record.objectId !== id || isStale(scene, record)) return;
   completeWalk(scene, record);
@@ -176,7 +153,9 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq, walked: 0 };
+    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
+    // A cancel stops the steps and resets the alternation through this callback.
+    scene.session.stop = (): void => scene.stepper.reset();
     // The superseded record is dropped first, so its arrival (even one at the boy's own x) cannot run its first action.
     pendingWalks.delete(scene);
     pendingWalks.set(scene, record);
@@ -193,21 +172,26 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
 // Each click-to-walk takes a new sequence number; a walk that completes after a later click or a cancel does nothing.
 export interface BoyWalkSession {
   seq: number;
+  // Set by startBoyWalk: resets the step alternation when a walk is cancelled.
+  stop?: () => void;
 }
 
 export function createBoyWalkSession(): BoyWalkSession {
   return { seq: 0 };
 }
 
-// Takes a sequence number so any walk still in flight becomes stale. The step alternation is not reset here.
+// Takes a sequence number so any walk still in flight becomes stale, and runs the stop callback that stops the steps.
 export function cancelBoyWalk(session: BoyWalkSession): void {
   session.seq++;
+  session.stop?.();
 }
 
-// The scene as the boy walk needs it: the boy and the walk session.
+// The scene as the boy walk needs it: the boy, the walk session and the footstep stepper.
 export interface BoyWalkScene {
   readonly boy: BoyWalkDeps;
   readonly session: BoyWalkSession;
+  // Advanced by advanceBoyWalk while a walk is moving; reset on arrival and cancel.
+  readonly stepper: Stepper;
   // The character layer that plays the walk clip; a scene without one walks with no clip.
   readonly characters?: Pick<Characters, 'play'> | null;
 }
