@@ -1,4 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ObjectOverlay } from './ObjectOverlay';
+import { sceneSpec } from '../runtime/content';
+import { useGameStore } from '../store/gameStore';
+import { useUiStore } from '../store/uiStore';
+import { labelAnchor } from '../ui-layout/labelAnchor';
+import { storyPanelPlacement } from '../layout/storyPanelPlacement';
+import { ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
+import { storyPanelRect } from './canvasRect';
+
+vi.mock('phaser', () => ({ default: {} }));
+
 import { canvasRect, computeZoom, HEADER_HEIGHT } from './canvasRect';
 import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../layout/roomLayout';
 import { dockedSlots } from '../layout/storyPanelLayout';
@@ -74,5 +87,50 @@ describe('canvasRect inside the room slot', () => {
     expect(rect.y - room.y).toBe(ROOM_FRAME_BORDER_PX);
     expect(room.x + room.w - (rect.x + rect.width)).toBe(ROOM_FRAME_BORDER_PX);
     expect(room.y + room.h - (rect.y + rect.height)).toBe(ROOM_FRAME_BORDER_PX);
+  });
+});
+
+describe('overlay rect', () => {
+  afterEach(() => {
+    cleanup();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+    vi.restoreAllMocks();
+  });
+
+  it('object overlay rect equals spriteBounds times zoom', () => {
+    window.innerWidth = 1280;
+    window.innerHeight = 720;
+    const LABEL = { width: 96, height: 24 };
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute('data-testid') === 'object-label' ? LABEL.width : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute('data-testid') === 'object-label' ? LABEL.height : 0;
+    });
+    const rect = canvasRect({ viewportWidth: 1280, viewportHeight: 720, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 0 });
+    const zoom = rect.width / ROOM_W;
+    expect(Number.isInteger(zoom)).toBe(true);
+    useGameStore.getState().hydrate();
+    useUiStore.setState({ canvasLayout: { left: rect.x, top: rect.y, zoom, dpr: 1 } });
+    const bedSpec = sceneSpec.objects.find((o) => o.id === 'bed')!;
+    const b = spriteBounds(bedSpec.position, { x: 0, y: 0 }, bedSpec.scale, ROOM_OBJECT_SIZES['objects/bed']);
+    const objectRect = { x: rect.x + b.x * zoom, y: rect.y + b.y * zoom, width: b.width * zoom, height: b.height * zoom };
+    const placement = storyPanelPlacement(1280, 720);
+    const panel = storyPanelRect({
+      viewportWidth: 1280,
+      viewportHeight: 720,
+      headerHeight: HEADER_HEIGHT,
+      placement: placement.kind,
+      sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
+    });
+    const expected = labelAnchor(objectRect, rect, { ...panel, x: panel.x - rect.x, y: panel.y - rect.y }, LABEL);
+    render(createElement(ObjectOverlay));
+    act(() => {
+      useGameStore.getState().setFocusedObject('bed');
+    });
+    const label = screen.getByTestId('object-label');
+    expect(label.style.left).toBe(`${expected.x}px`);
+    expect(label.style.top).toBe(`${expected.y}px`);
   });
 });
