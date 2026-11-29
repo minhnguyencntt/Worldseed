@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { HEADER_CONTROL_MIN_PX, PANE_GAP } from './canvasRect';
+import { bodyTextStyle } from '../theme/fonts';
+import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX, PANE_GAP } from './canvasRect';
 import { Button } from './ui/button';
 
 export function HeaderMenu({ items }: { items: { label: string; onSelect: () => void }[] }) {
   const [open, setOpen] = useState(false);
+  const itemLabelStyle = { ...bodyTextStyle, fontSize: HEADER_TEXT_MIN_PX } as const;
   return (
     <div className="relative shrink-0">
       <Button
@@ -30,7 +32,7 @@ export function HeaderMenu({ items }: { items: { label: string; onSelect: () => 
               type="button"
               variant="frame"
               state="normal"
-              style={{ minHeight: HEADER_CONTROL_MIN_PX, height: HEADER_CONTROL_MIN_PX }}
+              style={{ minHeight: HEADER_CONTROL_MIN_PX, height: HEADER_CONTROL_MIN_PX, ...itemLabelStyle }}
               onClick={() => {
                 item.onSelect();
                 setOpen(false);

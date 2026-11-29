@@ -23,6 +23,7 @@ export const themePairs: readonly ThemePair[] = [
   { id: 'objectOverlay.textAccent', surface: 'objectOverlay', text: 'textAccent', background: 'background' },
   { id: 'dialogue-text-on-card', surface: 'storyPanel', text: 'text', background: 'background' },
   { id: 'speaker-name-on-background', surface: 'storyPanel', text: 'textMuted', background: 'background' },
+  { id: 'journal-text-on-background', surface: 'storyPanel', text: 'text', background: 'background' },
 ];
 
 export function pairsBelowContrast(pairs: readonly ThemePair[], min = 4.5): string[] {

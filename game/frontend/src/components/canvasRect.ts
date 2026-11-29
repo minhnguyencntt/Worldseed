@@ -8,7 +8,7 @@ export interface Rect { x: number; y: number; width: number; height: number; }
 export interface CanvasRectInput { viewportWidth: number; viewportHeight: number; headerHeight: number; placement: StoryPanelPlacement; sheetHeight: number; }
 export interface StoryAndInventoryRects { story: Rect; inventory: Rect; }
 export const HEADER_HEIGHT = 56;
-export const HEADER_TEXT_MIN_PX = fontSizes.display.sm;
+export const HEADER_TEXT_MIN_PX = fontSizes.display.md;
 export const HEADER_CONTROL_MIN_PX = 44;
 export const HEADER_EDGE_PX = 8;
 export const HEADER_SUGGEST_MIN_PX = 96;

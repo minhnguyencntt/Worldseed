@@ -7,6 +7,7 @@ import { Frame } from './ui/Frame';
 import { HeaderMenu } from './HeaderMenu';
 import { StartOverDialog } from './StartOverDialog';
 import { fonts, surfaceColors, themePairs } from '../theme';
+import { bodyTextStyle } from '../theme/fonts';
 import {
   HEADER_CONTROL_MIN_PX,
   HEADER_EDGE_PX,
@@ -96,12 +97,14 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     onSuggest?.();
   };
 
+  const ordinaryLabelStyle = { ...bodyTextStyle, fontSize: HEADER_TEXT_MIN_PX } as const;
+
   const roundStatus = error ? (
     <>
       <span data-testid="round-pill" data-state="error" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
         <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Round unavailable: {error}</span>
       </span>
-      <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display }}><span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Retry</span></Button>
+      <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, ...ordinaryLabelStyle }}><span style={ordinaryLabelStyle}>Retry</span></Button>
     </>
   ) : loading ? (
     <span data-testid="round-pill" data-state="loading" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
@@ -110,7 +113,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
       <span data-testid="round-pill" data-state="ready" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
         <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
         <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
-        <span data-status={round.status} style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{roundStatusLabel(round.status)}</span>
+        <span data-status={round.status} style={ordinaryLabelStyle}>{roundStatusLabel(round.status)}</span>
       </span>
       {round.status === 'OPEN' ? (
         <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
@@ -133,8 +136,8 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     </Button>
   );
   const startOverButton = (
-    <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setStartOverOpen(true)} style={{ ...controlStyle, color: suggestButton.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display }}>
-      <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Start over</span>
+    <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setStartOverOpen(true)} style={{ ...controlStyle, color: suggestButton.color, backgroundColor: headerText.backgroundColor, ...ordinaryLabelStyle }}>
+      <span style={ordinaryLabelStyle}>Start over</span>
     </Button>
   );
 
@@ -199,8 +202,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
           minWidth: HEADER_SUGGEST_MIN_PX,
           backgroundColor: suggestButton.backgroundColor,
           color: suggestButton.color,
-          fontFamily: fonts.display,
-          fontSize: HEADER_TEXT_MIN_PX,
+          ...ordinaryLabelStyle,
         }}
       >
         Suggest what happens next

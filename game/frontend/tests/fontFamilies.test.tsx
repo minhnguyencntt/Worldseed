@@ -52,18 +52,18 @@ describe('components apply bundled font families', () => {
     expect(bodyEls.length).toBeGreaterThan(0);
   });
 
-  it('HeaderOverlay: header buttons and status use the display font', () => {
-    // Given the header is rendered with a ready round
+  it('HeaderOverlay: logo and title use display; Suggest, Start over and round status use body', () => {
+    // Given the header is rendered with a ready round at desktop width so Start over is inline
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
     const { container } = render(<HeaderOverlay onStartOver={() => {}} worldTitle="World" />);
 
-    // Then the buttons and the status label use Press Start 2P
-    const buttons = screen.getAllByRole('button');
-    expect(buttons.length).toBeGreaterThan(0);
-    for (const b of buttons) {
-      const own = family(b);
-      const inner = Array.from(b.querySelectorAll('*')).some((el) => family(el).includes(DISPLAY));
-      expect(own.includes(DISPLAY) || inner).toBe(true);
-    }
+    // Then the logo and world title keep Press Start 2P
+    expect(family(screen.getByText('StoryForge'))).toContain(DISPLAY);
+    expect(family(screen.getByTestId('header-world-name'))).toContain(DISPLAY);
+    // And ordinary labels use VT323
+    expect(family(screen.getByRole('button', { name: 'Suggest what happens next' }))).toContain(BODY);
+    expect(family(screen.getByRole('button', { name: 'Start over' }))).toContain(BODY);
+    expect(family(screen.getByText('Open'))).toContain(BODY);
     const display = Array.from(container.querySelectorAll('*')).filter((el) => family(el).includes(DISPLAY));
     expect(display.length).toBeGreaterThan(0);
   });
