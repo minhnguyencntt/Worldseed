@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
 import { createGame } from '../phaser/createGame';
+import { computeZoom } from '../phaser/config';
 import { canvasRect, HEADER_HEIGHT } from './canvasRect';
 import { loadFonts } from '../theme/loadFonts';
 import { useUiStore } from '../store/uiStore';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
-import { ROOM_FRAME_BORDER_PX, ROOM_W } from '../layout/roomLayout';
+import { ROOM_FRAME_BORDER_PX } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 
 export interface PhaserHostProps {
@@ -48,15 +49,14 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     const slotEl = slotRef.current;
     if (!container || !slotEl) return;
 
-    let cancelled = false;
     let observer: ResizeObserver | null = null;
     let removeResizeFallback: (() => void) | null = null;
     let dprQuery: MediaQueryList | null = null;
     const canWatchDpr = typeof window.matchMedia === 'function';
 
     const currentZoom = () => {
-      const raw = Math.round(Math.max(0, container.clientWidth) / ROOM_W);
-      return Number.isFinite(raw) ? raw : 1;
+      const z = computeZoom({ width: Math.max(0, container.clientWidth), height: Math.max(0, container.clientHeight) });
+      return Number.isFinite(z) && z >= 1 ? z : 1;
     };
 
     const reportLayout = () => {
@@ -87,27 +87,21 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       watchDpr();
     };
 
-    void (async () => {
-      await loadFonts();
-      if (cancelled || !containerRef.current) return;
-
-      if (gameRef.current === null) {
-        gameRef.current = createGame(container, scenes ?? [], currentZoom());
-      }
-      reportLayout();
-
-      if (typeof ResizeObserver === 'function') {
-        observer = new ResizeObserver(applyZoom);
-        observer.observe(slotEl);
-      } else {
-        window.addEventListener('resize', applyZoom);
-        removeResizeFallback = () => window.removeEventListener('resize', applyZoom);
-      }
-      watchDpr();
-    })();
+    void loadFonts();
+    if (gameRef.current === null) {
+      gameRef.current = createGame(container, scenes ?? [], currentZoom());
+    }
+    reportLayout();
+    if (typeof ResizeObserver === 'function') {
+      observer = new ResizeObserver(applyZoom);
+      observer.observe(slotEl);
+    } else {
+      window.addEventListener('resize', applyZoom);
+      removeResizeFallback = () => window.removeEventListener('resize', applyZoom);
+    }
+    watchDpr();
 
     return () => {
-      cancelled = true;
       observer?.disconnect();
       removeResizeFallback?.();
       unwatchDpr();
