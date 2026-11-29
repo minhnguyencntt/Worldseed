@@ -5,7 +5,7 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import { resolveCharacterAnimation } from '@game/engine/characterAnimation';
 import type { CharacterAnimationName } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
-import { BOY_FEET_Y } from '../layout/roomLayout';
+import { FLOOR_TOP_Y } from '../layout/roomLayout';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 import { BOY_CLIP_NAMES, BOY_SHEET_TEXTURE, bindBoySheetAnimations, type BoyClipName } from './boyAnimations';
@@ -66,10 +66,12 @@ export function createCharacters(
     const idleKey = ensureAnim(idle.asset, idle.animation);
     const interactKey = ensureAnim(interact.asset, interact.animation);
 
-    // Boy origin is at the feet (typically 0.5, 1); feet y drives depth sorting.
-    const y = spec.id === 'boy' ? BOY_FEET_Y : spec.position.y;
+    // Boy starts at (150, FLOOR_TOP_Y) on the floor band; its y drives depth sorting through applyBoyDepth.
+    const isBoy = spec.id === 'boy';
+    const x = isBoy ? 150 : spec.position.x;
+    const y = isBoy ? FLOOR_TOP_Y : spec.position.y;
     const sprite = scene.add
-      .sprite(spec.position.x, y, idleKey ? idle.asset : resolveKey(idle.asset))
+      .sprite(x, y, idleKey ? idle.asset : resolveKey(idle.asset))
       .setOrigin(origin.x, origin.y)
       .setScale(spec.scale)
       .setDepth(layerDepth(spec.layer));
