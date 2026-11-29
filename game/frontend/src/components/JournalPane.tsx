@@ -60,7 +60,7 @@ export function JournalPane({ events }: JournalPaneProps) {
             >
               <img src={ICON[e.kind]} alt="" width={24} height={24} />
               <span style={{ flex: 1, ...bodyTextStyle }}>{e.text}</span>
-              <time dateTime={e.at}>{fmt(e.at)}</time>
+              <time dateTime={e.at} style={bodyTextStyle}>{fmt(e.at)}</time>
             </li>
           ))}
         </ul>
