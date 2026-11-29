@@ -50,7 +50,7 @@ function storyPanelThemeStyles() {
   } as const;
 }
 
-// Reveals story text one character at a time and ticks the typewriter while shown length is below the line.
+// Renders the full story line at once; the typewriter only drives a sound tick, one per character.
 function StoryLineReveal({
   text,
   style,
@@ -59,7 +59,6 @@ function StoryLineReveal({
   style: CSSProperties;
 }) {
   const soundEnabled = useUiStore((s) => s.soundEnabled);
-  const [shown, setShown] = useState(0);
   const tickRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -67,18 +66,16 @@ function StoryLineReveal({
   }, [soundEnabled]);
 
   useEffect(() => {
-    setShown(0);
     if (text.length === 0) return;
-    let revealed = 0;
+    let ticks = 0;
     const id = window.setInterval(() => {
-      if (revealed >= text.length) {
+      if (ticks >= text.length) {
         window.clearInterval(id);
         return;
       }
       tickRef.current();
-      revealed += 1;
-      setShown(revealed);
-      if (revealed >= text.length) {
+      ticks += 1;
+      if (ticks >= text.length) {
         window.clearInterval(id);
       }
     }, REVEAL_INTERVAL_MS);
@@ -87,7 +84,7 @@ function StoryLineReveal({
 
   return (
     <p className="narration-body" style={style}>
-      {text.slice(0, shown)}
+      {text}
     </p>
   );
 }
