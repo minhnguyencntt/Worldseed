@@ -1,0 +1,585 @@
+{
+  "intent_id": "01M8JZNSH6R6QBYVGZFCHWZWA7",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8JZQ99WKT4A7MXCGSA60TN9",
+      "kind": "intent",
+      "title": "SG-1 Floor clicks walk the boy to the point under the pointer",
+      "body": "A floor click must map through the game canvas's own rect, never pointer.event.target's rect. The boy walks toward the clamped target at WALK_SPEED_PX_PER_S, retargets mid-walk, ignores same-spot clicks, and a tap starts one walk while a drag or a press on the UI starts none.\n\n## Acceptance criteria\n- A floor click at clientX=900 maps to a game x via the canvas rect and zoom, with the same result whether the event target is the canvas or an overlay, at 800x600, 1440x900 and 390x844\n- Direction, clamp to FLOOR_MIN_X..FLOOR_MAX_X, constant y, stop exactly at the clamped target, walk-left/walk-right clips, idle facing the travel direction\n- Speed is WALK_SPEED_PX_PER_S * dt per step for any distance; retargeting has no jump; a click within ARRIVAL_PX starts no walk\n- A tap within TAP_THRESHOLD_PX starts one walk, a drag starts none, and a press inside the header, story panel, tabs or action menu starts none\n- Existing tests that assert the old event-target mapping or old walk behaviour are updated to the new behaviour\n\n\n## Technical constraints\n- Keep the room, art, layout, object click areas, the action menu and its actions (Inspect, Push, Search, Leave), the story flow, the sounds and the saved session format\n- Keep the walk clips (idle, walk-left, walk-right, interact) and WALK_SPEED_PX_PER_S\n- No changes to game/src game rules or to the backend\n- Floor clicks are always mapped through the game canvas's own rect, never pointer.event.target's rect\n- Unit tests run with Phaser mocked\n- Position and facing fit sessionStore.boy {x, facing}\n\n\n## Definition of done\n- All requirements delivered with their Act and Verify units\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Floor clicks and taps walk the boy toward the point under the pointer at a steady speed, mapped through the game canvas rect.",
+      "description": "A floor click must map through the game canvas's own rect, never pointer.event.target's rect. The boy walks toward the clamped target at WALK_SPEED_PX_PER_S, retargets mid-walk, ignores same-spot clicks, and a tap starts one walk while a drag or a press on the UI starts none.",
+      "acceptance_criteria": [
+        "A floor click at clientX=900 maps to a game x via the canvas rect and zoom, with the same result whether the event target is the canvas or an overlay, at 800x600, 1440x900 and 390x844",
+        "Direction, clamp to FLOOR_MIN_X..FLOOR_MAX_X, constant y, stop exactly at the clamped target, walk-left/walk-right clips, idle facing the travel direction",
+        "Speed is WALK_SPEED_PX_PER_S * dt per step for any distance; retargeting has no jump; a click within ARRIVAL_PX starts no walk",
+        "A tap within TAP_THRESHOLD_PX starts one walk, a drag starts none, and a press inside the header, story panel, tabs or action menu starts none",
+        "Existing tests that assert the old event-target mapping or old walk behaviour are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the room, art, layout, object click areas, the action menu and its actions (Inspect, Push, Search, Leave), the story flow, the sounds and the saved session format",
+        "Keep the walk clips (idle, walk-left, walk-right, interact) and WALK_SPEED_PX_PER_S",
+        "No changes to game/src game rules or to the backend",
+        "Floor clicks are always mapped through the game canvas's own rect, never pointer.event.target's rect",
+        "Unit tests run with Phaser mocked",
+        "Position and facing fit sessionStore.boy {x, facing}"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All requirements delivered with their Act and Verify units"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8JAZKZ4207MX5G6EYQAAJKN",
+      "links": [
+        "trace:01M8JAZKZ4207MX5G6EYQAAJKN",
+        "artifact:.ai-dlc/intent/INT-237.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-237.md",
+      "artifact_id": "INT-237"
+    },
+    {
+      "id": "01M8JZQ99WZ475CK5YDWF4Y8ZN",
+      "kind": "requirement",
+      "title": "Floor click maps through the canvas rect to a clamped game x",
+      "body": "input.ts must convert clientX to game x with screenToGame using the game canvas rect and zoom, then clamp with clampFloorX and call the walk driver.\n\n## Acceptance criteria\n- Given a click at clientX=900 and a canvas rect and zoom, when the event target is an overlay with a different rect, then the walk target equals screenToGame computed from the canvas rect and zoom, clamped by clampFloorX (FLOOR_MIN_X..FLOOR_MAX_X)\n- The mapping holds at 800x600, 1440x900 and 390x844 canvas sizes and offsets\n\n\n## Definition of done\n- Floor click target comes only from the canvas rect\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The point under the pointer becomes the boy's walk target regardless of the event target.",
+      "description": "input.ts must convert clientX to game x with screenToGame using the game canvas rect and zoom, then clamp with clampFloorX and call the walk driver.",
+      "acceptance_criteria": [
+        "Given a click at clientX=900 and a canvas rect and zoom, when the event target is an overlay with a different rect, then the walk target equals screenToGame computed from the canvas rect and zoom, clamped by clampFloorX (FLOOR_MIN_X..FLOOR_MAX_X)",
+        "The mapping holds at 800x600, 1440x900 and 390x844 canvas sizes and offsets"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Floor click target comes only from the canvas rect"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JZQ99WKT4A7MXCGSA60TN9",
+      "matched_feature_id": "01M8CBPP0PEW28KQB3A1Z50WBA",
+      "links": [
+        "parent:01M8JZQ99WKT4A7MXCGSA60TN9",
+        "trace:01M8CBPP0PEW28KQB3A1Z50WBA",
+        "artifact:.ai-dlc/requirements/REQ-467.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99WKT4A7MXCGSA60TN9"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-467.md",
+      "artifact_id": "REQ-467"
+    },
+    {
+      "id": "01M8JZQ99W7F2MMW9P542Y30BW",
+      "kind": "requirement",
+      "title": "Boy walks toward the target at one steady speed and retargets without a jump",
+      "body": "boyWalk.ts advanceBoyWalk is the only boy.x mover; it must move toward the target every step, keep y, stop exactly at the target and honour retargeting and ARRIVAL_PX.\n\n## Acceptance criteria\n- boy.x increases every step for a target to the right and decreases for a target to the left, never reversing; boy.y never changes; the boy stops exactly at the clamped target\n- Clip is walk-right or walk-left by direction; on arrival idle plays with facing equal to the direction walked\n- boy.x advances by WALK_SPEED_PX_PER_S * dt per step for 50 px and 500 px walks\n- A second click replaces the target with |delta x| <= WALK_SPEED_PX_PER_S * dt on the next step; a click within ARRIVAL_PX of boy.x changes neither animation nor boy.x\n\n\n## Definition of done\n- Walk behaviour meets the criteria through the BootScene entry point\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Direction, animation, facing, speed, retargeting and same-spot behaviour of the walk.",
+      "description": "boyWalk.ts advanceBoyWalk is the only boy.x mover; it must move toward the target every step, keep y, stop exactly at the target and honour retargeting and ARRIVAL_PX.",
+      "acceptance_criteria": [
+        "boy.x increases every step for a target to the right and decreases for a target to the left, never reversing; boy.y never changes; the boy stops exactly at the clamped target",
+        "Clip is walk-right or walk-left by direction; on arrival idle plays with facing equal to the direction walked",
+        "boy.x advances by WALK_SPEED_PX_PER_S * dt per step for 50 px and 500 px walks",
+        "A second click replaces the target with |delta x| <= WALK_SPEED_PX_PER_S * dt on the next step; a click within ARRIVAL_PX of boy.x changes neither animation nor boy.x"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Walk behaviour meets the criteria through the BootScene entry point"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JZQ99WKT4A7MXCGSA60TN9",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8JZQ99WKT4A7MXCGSA60TN9",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-468.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99WKT4A7MXCGSA60TN9"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-468.md",
+      "artifact_id": "REQ-468"
+    },
+    {
+      "id": "01M8JZQ99WXCZC412M0DH0NPN9",
+      "kind": "requirement",
+      "title": "Tap starts one walk; drag and UI presses start none",
+      "body": "The input layer uses isTap with TAP_THRESHOLD_PX and isOverUi with collectUiRects so only a tap on the open floor starts a walk.\n\n## Acceptance criteria\n- Pointer-down and up within TAP_THRESHOLD_PX starts exactly one walk; a drag farther than TAP_THRESHOLD_PX starts none\n- A press inside the header, story panel, tabs or action menu rect starts no walk and leaves boy.x unchanged\n\n\n## Definition of done\n- Tap, drag and UI press behave as specified through createInputLayer\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Pointer input distinguishes tap from drag and ignores presses on UI.",
+      "description": "The input layer uses isTap with TAP_THRESHOLD_PX and isOverUi with collectUiRects so only a tap on the open floor starts a walk.",
+      "acceptance_criteria": [
+        "Pointer-down and up within TAP_THRESHOLD_PX starts exactly one walk; a drag farther than TAP_THRESHOLD_PX starts none",
+        "A press inside the header, story panel, tabs or action menu rect starts no walk and leaves boy.x unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tap, drag and UI press behave as specified through createInputLayer"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JZQ99WKT4A7MXCGSA60TN9",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8JZQ99WKT4A7MXCGSA60TN9",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-469.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99WKT4A7MXCGSA60TN9"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-469.md",
+      "artifact_id": "REQ-469"
+    },
+    {
+      "id": "01M8JZQ99WQRH2YNXPK7Q2MA5V",
+      "kind": "unit",
+      "title": "Act: Map floor clicks through the canvas rect in the input layer",
+      "body": "Delivers R1: the old floorX read pointer.event.target.getBoundingClientRect(), so an overlay target shifts the mapped x. Read input.ts first; if it already maps through the canvas rect, change nothing and report 'Already done:'.\n\n## Acceptance criteria\n- The floor walk target is screenToGame(clientX, canvas rect, zoom) clamped by clampFloorX, independent of event.target\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/phaser/pointerMapping.ts`\n\n\n## Definition of done\n- input.ts never reads event.target rect for floor clicks\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make floorX use screenToGame with the canvas rect and zoom.",
+      "description": "Delivers R1: the old floorX read pointer.event.target.getBoundingClientRect(), so an overlay target shifts the mapped x. Read input.ts first; if it already maps through the canvas rect, change nothing and report 'Already done:'.",
+      "acceptance_criteria": [
+        "The floor walk target is screenToGame(clientX, canvas rect, zoom) clamped by clampFloorX, independent of event.target"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/phaser/pointerMapping.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "input.ts never reads event.target rect for floor clicks"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JZQ99WZ475CK5YDWF4Y8ZN",
+      "matched_feature_id": "01M8BMC0A5H48EN04NB26MA6SV",
+      "links": [
+        "parent:01M8JZQ99WZ475CK5YDWF4Y8ZN",
+        "trace:01M8BMC0A5H48EN04NB26MA6SV",
+        "artifact:.ai-dlc/units/UNIT-960.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99WZ475CK5YDWF4Y8ZN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-960.md",
+      "artifact_id": "UNIT-960",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer",
+          "lines": "new",
+          "action": "In the floor click path, read clientX from the pointer event, take the rect and zoom from the game canvas (the Phaser game canvas element), compute game x with screenToGame from pointerMapping.ts, clamp with clampFloorX, and pass it to the WalkDriver walkToX. Remove any use of pointer.event.target getBoundingClientRect.",
+          "code": "const x = clampFloorX(screenToGame(clientX, canvasRect, zoom))",
+          "expected": "A floor click at clientX=900 yields the same walk target whatever the event target is"
+        }
+      ]
+    },
+    {
+      "id": "01M8JZQ99W2KCNX294D3JQZ1JB",
+      "kind": "unit",
+      "title": "Act: Steady directed walk with retargeting and same-spot guard",
+      "body": "Delivers R2: current boyWalk behaviour must never reverse, jump or stick. Read boyWalk.ts and BootScene.ts first; if the criteria already hold, change nothing and report 'Already done:'.\n\n## Acceptance criteria\n- boy.x moves by WALK_SPEED_PX_PER_S * dt toward the clamped target each step and stops exactly on it with y unchanged\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Direction, animation, facing, retarget and same-spot rules hold\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make advanceBoyWalk move straight toward the target at WALK_SPEED_PX_PER_S.",
+      "description": "Delivers R2: current boyWalk behaviour must never reverse, jump or stick. Read boyWalk.ts and BootScene.ts first; if the criteria already hold, change nothing and report 'Already done:'.",
+      "acceptance_criteria": [
+        "boy.x moves by WALK_SPEED_PX_PER_S * dt toward the clamped target each step and stops exactly on it with y unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Direction, animation, facing, retarget and same-spot rules hold"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JZQ99W7F2MMW9P542Y30BW",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JZQ99W7F2MMW9P542Y30BW",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-961.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99W7F2MMW9P542Y30BW"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-961.md",
+      "artifact_id": "UNIT-961",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "new",
+          "action": "For a numeric target, clamp with clampFloorX; if |target - boy.x| <= ARRIVAL_PX return without changing animation or boy.x; otherwise set facing, play walk-left or walk-right by sign(target - boy.x), and replace any pending target from the current boy.x.",
+          "expected": "A click within ARRIVAL_PX changes nothing; a second click retargets from the current x"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "advanceBoyWalk",
+          "lines": "new",
+          "action": "Each step move boy.x by min(WALK_SPEED_PX_PER_S * dt, remaining) toward the target, never touch boy.y; on reaching the target set boy.x exactly to it, play idle and keep facing equal to the walked direction.",
+          "expected": "Steady speed for 50 px and 500 px walks, exact stop, idle with facing on arrival"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.walkTo",
+          "lines": "new",
+          "action": "Ensure the floor click walkToX calls startBoyWalk with the numeric x and that update calls advanceBoyWalk with dt in seconds.",
+          "expected": "Scene update drives the walk through the same module"
+        }
+      ]
+    },
+    {
+      "id": "01M8JZQ99W3TQBN966W3GMEBK9",
+      "kind": "unit",
+      "title": "Act: Tap-only walks and UI press blocking in the input layer",
+      "body": "Delivers R3: a drag or a UI press must not start a walk. Read input.ts and pointerGuard.ts first; if already gated, change nothing and report 'Already done:'.\n\n## Acceptance criteria\n- Only a pointer-down/up pair within TAP_THRESHOLD_PX outside collectUiRects starts a walk\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/phaser/pointerGuard.ts`\n\n\n## Definition of done\n- Drag and UI presses start no walk\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Gate floor walks by isTap and isOverUi.",
+      "description": "Delivers R3: a drag or a UI press must not start a walk. Read input.ts and pointerGuard.ts first; if already gated, change nothing and report 'Already done:'.",
+      "acceptance_criteria": [
+        "Only a pointer-down/up pair within TAP_THRESHOLD_PX outside collectUiRects starts a walk"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/phaser/pointerGuard.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Drag and UI presses start no walk"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JZQ99WXCZC412M0DH0NPN9",
+      "matched_feature_id": "01M8BMC0A5SCJNZBPJ1FMVV07T",
+      "links": [
+        "parent:01M8JZQ99WXCZC412M0DH0NPN9",
+        "trace:01M8BMC0A5SCJNZBPJ1FMVV07T",
+        "artifact:.ai-dlc/units/UNIT-962.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99WXCZC412M0DH0NPN9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-962.md",
+      "artifact_id": "UNIT-962",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer",
+          "lines": "new",
+          "action": "Record the pointer-down position; on pointer-up call walkToX only if isTap(down, up) is true and isOverUi(down, collectUiRects()) is false for the press position; otherwise return without changing boy.x.",
+          "expected": "One walk per tap, none for a drag or a UI press"
+        }
+      ]
+    },
+    {
+      "id": "01M8JZQ99WN1R2Y5WK5XJW7PA7",
+      "kind": "unit",
+      "title": "Verify: Floor click mapping ignores the event target at three sizes",
+      "body": "Written first from R1; fails until A1 is done. Phaser and DOM rects are mocked.\n\n## Acceptance criteria\n- Mapping equals the canvas-rect result with an overlay target at 800x600, 1440x900, 390x844\n\n\n## Definition of done\n- New tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for canvas-rect mapping.",
+      "description": "Written first from R1; fails until A1 is done. Phaser and DOM rects are mocked.",
+      "acceptance_criteria": [
+        "Mapping equals the canvas-rect result with an overlay target at 800x600, 1440x900, 390x844"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "New tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JZQ99WQRH2YNXPK7Q2MA5V",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JZQ99WQRH2YNXPK7Q2MA5V",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-963.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99WQRH2YNXPK7Q2MA5V"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-963.md",
+      "artifact_id": "UNIT-963",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserInput.test.ts",
+          "symbol": "new: floor click maps through the canvas rect even when the target is an overlay",
+          "lines": "new",
+          "action": "Add a test with a mock canvas rect and zoom for each of 800x600, 1440x900 (offset) and 390x844; fire a pointer up at clientX=900 with event.target being an element whose getBoundingClientRect returns a different rect; assert the walkToX argument equals clampFloorX(screenToGame(900, canvasRect, zoom)) and is the same as with the canvas as target. Update existing assertions in this file that expect the event-target mapping.",
+          "command": "cd game/frontend && npx vitest run tests/phaserInput.test.ts -t \"canvas rect\"",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/pointerMapping.test.ts",
+          "symbol": "new: screenToGame uses rect left and zoom at three sizes",
+          "lines": "new",
+          "action": "Add a case calling screenToGame(900, rect, zoom) for the three canvas rect and zoom combos and assert (900 - rect.left) / zoom within the game width.",
+          "command": "cd game/frontend && npx vitest run tests/pointerMapping.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8JZQ99W0CAE0NXXFE8C3SKT",
+      "kind": "unit",
+      "title": "Verify: Walk direction, speed, retarget and same-spot",
+      "body": "Written first from R2; fail until A2 is done.\n\n## Acceptance criteria\n- Each Done-when walk criterion has one test\n\n\n## Definition of done\n- New tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for the walk behaviour with Phaser mocked.",
+      "description": "Written first from R2; fail until A2 is done.",
+      "acceptance_criteria": [
+        "Each Done-when walk criterion has one test"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "New tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JZQ99W2KCNX294D3JQZ1JB",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JZQ99W2KCNX294D3JQZ1JB",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-964.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99W2KCNX294D3JQZ1JB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-964.md",
+      "artifact_id": "UNIT-964",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: walks right and left monotonically, clamps, keeps y and stops exactly",
+          "lines": "new",
+          "action": "Use a mock BoyWalkScene; start walks to a target right and a target left of boy.x (and one beyond FLOOR_MAX_X and FLOOR_MIN_X); step advanceBoyWalk with dt=1/60; assert monotonic x, constant y, final x equals clampFloorX(target), clips walk-right/walk-left, then idle with matching facing. Update old-behaviour assertions in this file.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"monotonically\"",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: speed is WALK_SPEED_PX_PER_S * dt for 50 px and 500 px",
+          "lines": "new",
+          "action": "Assert each step delta equals WALK_SPEED_PX_PER_S * dt for both distances.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"speed\"",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "new: retarget mid-walk has no jump and same-spot click starts no walk",
+          "lines": "new",
+          "action": "Through BootScene with Phaser mocked, click a far target, step a few times, click a new target; assert the next step |delta x| <= WALK_SPEED_PX_PER_S * dt and the walk ends at the new target; click within ARRIVAL_PX of boy.x and assert no animation change and unchanged boy.x. Update old-behaviour assertions.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts -t \"retarget\"",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8JZQ99WTWP3SK05QC5QW4YB",
+      "kind": "unit",
+      "title": "Verify: Tap versus drag and UI press blocking",
+      "body": "Written first from R3; fail until A3 is done.\n\n## Acceptance criteria\n- Tap starts one walk, drag none, UI rect press none\n\n\n## Definition of done\n- New tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for tap, drag and UI presses.",
+      "description": "Written first from R3; fail until A3 is done.",
+      "acceptance_criteria": [
+        "Tap starts one walk, drag none, UI rect press none"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "New tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JZQ99W3TQBN966W3GMEBK9",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JZQ99W3TQBN966W3GMEBK9",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-965.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99W3TQBN966W3GMEBK9"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-965.md",
+      "artifact_id": "UNIT-965",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserInput.test.ts",
+          "symbol": "new: tap starts one walk, drag starts none",
+          "lines": "new",
+          "action": "Fire down and up within TAP_THRESHOLD_PX and assert walkToX called once; fire down and up farther than TAP_THRESHOLD_PX apart and assert not called.",
+          "command": "cd game/frontend && npx vitest run tests/phaserInput.test.ts -t \"tap starts one walk\"",
+          "expected": "Test passes"
+        },
+        {
+          "file": "game/frontend/tests/pointerGuard.test.ts",
+          "symbol": "new: press inside header, story panel, tabs or action menu rect starts no walk",
+          "lines": "new",
+          "action": "Mock rects for header, story panel, tabs and action menu; for a press inside each assert isOverUi is true and the input layer leaves boy.x unchanged. Update old pointerGuard assertions.",
+          "command": "cd game/frontend && npx vitest run tests/pointerGuard.test.ts",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8JZQ99W2FMN2GAXF3RKFZMP",
+      "kind": "evidence",
+      "title": "Evidence: SG-1 unit test results",
+      "body": "Devion collects the test results of V1, V2 and V3.\n\n## Acceptance criteria\n- All Verify unit tests pass\n\n\n## Definition of done\n- Results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the Verify units.",
+      "description": "Devion collects the test results of V1, V2 and V3.",
+      "acceptance_criteria": [
+        "All Verify unit tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JZQ99WN1R2Y5WK5XJW7PA7",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8JZQ99WN1R2Y5WK5XJW7PA7",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-243.md"
+      ],
+      "depends_on": [
+        "01M8JZQ99WN1R2Y5WK5XJW7PA7",
+        "01M8JZQ99W0CAE0NXXFE8C3SKT",
+        "01M8JZQ99WTWP3SK05QC5QW4YB"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-243.md",
+      "artifact_id": "EVD-243"
+    }
+  ],
+  "created_at": "2026-11-29T06:26:18.765723+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 4/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
