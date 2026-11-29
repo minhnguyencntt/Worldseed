@@ -15,7 +15,7 @@ export default defineConfig({
     include: [
       'tests/**/*.test.{ts,tsx}',
       'src/theme/**/*.test.{ts,tsx}',
-      'src/art/boyManifest.test.ts',
+      'src/art/**/*.test.{ts,tsx}',
       'src/layout/**/*.test.{ts,tsx}',
       'src/components/**/*.test.{ts,tsx}',
       'src/phaser/**/*.test.{ts,tsx}',
