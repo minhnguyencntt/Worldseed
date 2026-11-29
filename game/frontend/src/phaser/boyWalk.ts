@@ -89,9 +89,12 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
     return;
   }
   const boy = scene.boy;
-  // Every call moves at most one step. The boy has arrived only when a step lands exactly on the target, so the last step is never longer than WALK_SPEED_PX_PER_S * dt.
+  // Every call moves at most one step.
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
-  const arrived = boy.x === record.targetX;
+  // Floor walk: exact stop only, so the last step is never longer than WALK_SPEED_PX_PER_S * dt. Object walk: within ARRIVAL_PX after the step (covers dt = 0).
+  const arrived = record.objectId === null
+    ? boy.x === record.targetX
+    : Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
   // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing.
   if (!arrived) stepperOf(scene).tick(dtSeconds);
   if (pendingWalks.get(scene) !== record || !arrived) return;
