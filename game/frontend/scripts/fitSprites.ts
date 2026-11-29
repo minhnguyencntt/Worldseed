@@ -493,7 +493,17 @@ async function fitJobImage(
     }
     return fitBoySheet(image, overrides, logoOverlays);
   }
-  return cleanStrayPixels(fitToSize(image, job.size.width, job.size.height));
+  // Still jobs (e.g. portrait): optional first logoOverlays entry stamps the cap logo before snap.
+  let stillOverlay: LogoOverlayPlace | undefined;
+  const stillLogo = job.logoOverlays?.[0];
+  if (stillLogo !== undefined) {
+    stillOverlay = {
+      image: await io.readImage(stillLogo.path),
+      anchor: { ...stillLogo.anchor },
+      size: stillLogo.size !== undefined ? { ...stillLogo.size } : undefined,
+    };
+  }
+  return cleanStrayPixels(fitToSize(image, job.size.width, job.size.height, stillOverlay));
 }
 
 /** Fit each job, write PNGs under game/public/assets, merge manifest once at the end. */
