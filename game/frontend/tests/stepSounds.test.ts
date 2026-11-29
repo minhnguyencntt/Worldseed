@@ -4,7 +4,7 @@ import { play } from '../src/runtime/sfx';
 import { useUiStore } from '../src/store/uiStore';
 
 // Unit test for UNIT-869 (REQ-422): footstep sounds alternate step-a and step-b per step interval of walking time,
-// restart at step-a after stop(), and stay silent while muted. The sfx play is a spy wrapping the real play; the sound manager
+// reset to step-a, and stay silent while muted. The sfx play is a spy wrapping the real play; the sound manager
 // (AudioContext) is a fake at the sound boundary. The stepper under test is the real product code.
 vi.mock('../src/runtime/sfx', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/runtime/sfx')>();
@@ -39,46 +39,46 @@ describe('stepper alternation', () => {
     vi.unstubAllGlobals();
   });
 
-  it('alternates step-a, step-b, step-a over three step intervals (Given a stepper, When tick(STEP_INTERVAL_S) is called three times, Then it plays step-a, step-b, step-a in order)', () => {
+  it('alternates step-a, step-b, step-a over three step intervals (Given a stepper, When advance(STEP_INTERVAL_S) is called three times, Then it plays step-a, step-b, step-a in order)', () => {
     const stepper = createStepper();
 
-    stepper.tick(STEP_INTERVAL_S);
-    stepper.tick(STEP_INTERVAL_S);
-    stepper.tick(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
 
     expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a']);
   });
 
-  it('restarts at step-a after stop (Given two steps were played, When stop() is called and tick(STEP_INTERVAL_S) is called once, Then the last play is step-a)', () => {
+  it('restarts at step-a after reset (Given two steps were played, When reset() is called and advance(STEP_INTERVAL_S) is called once, Then the last play is step-a)', () => {
     const stepper = createStepper();
 
-    stepper.tick(STEP_INTERVAL_S);
-    stepper.tick(STEP_INTERVAL_S);
-    stepper.stop();
-    stepper.tick(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
+    stepper.reset();
+    stepper.advance(STEP_INTERVAL_S);
 
     expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a']);
     expect(playedIds().at(-1)).toBe('step-a');
   });
 
-  it('plays nothing for less than one step interval (Given a stepper that was stopped, When tick is called with less than STEP_INTERVAL_S, Then no sound plays)', () => {
+  it('plays nothing for less than one step interval (Given a stepper that was reset, When advance is called with less than STEP_INTERVAL_S, Then no sound plays)', () => {
     const stepper = createStepper();
 
-    stepper.tick(STEP_INTERVAL_S);
-    stepper.stop();
+    stepper.advance(STEP_INTERVAL_S);
+    stepper.reset();
     vi.mocked(play).mockClear();
-    stepper.tick(STEP_INTERVAL_S / 2);
+    stepper.advance(STEP_INTERVAL_S / 2);
 
     expect(play).not.toHaveBeenCalled();
   });
 
-  it('plays no sound through the sound manager while muted (Given soundEnabled is false, When tick(STEP_INTERVAL_S) is called three times, Then the sound manager is never asked to start a source)', () => {
+  it('plays no sound through the sound manager while muted (Given soundEnabled is false, When advance(STEP_INTERVAL_S) is called three times, Then the sound manager is never asked to start a source)', () => {
     useUiStore.setState({ soundEnabled: false });
     const stepper = createStepper();
 
-    stepper.tick(STEP_INTERVAL_S);
-    stepper.tick(STEP_INTERVAL_S);
-    stepper.tick(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
+    stepper.advance(STEP_INTERVAL_S);
 
     expect(createBufferSource).not.toHaveBeenCalled();
   });

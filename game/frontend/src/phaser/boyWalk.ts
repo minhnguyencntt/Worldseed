@@ -96,7 +96,7 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
   // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing. The position above moves either way.
   const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
-  if (!arrived) stepperOf(scene).tick(dtSeconds);
+  if (!arrived) stepperOf(scene).advance(dtSeconds);
   if (pendingWalks.get(scene) !== record || !arrived) return;
   // The arrival tolerance decides when the walk completes; the boy still ends exactly on the target.
   boy.x = record.targetX;
@@ -125,7 +125,7 @@ export function reportBoyPosition(scene: BoyWalkScene): void {
 
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
-  stepperOf(scene).stop();
+  stepperOf(scene).reset();
   reportBoyPosition(scene);
   const pending = pendingOf(scene);
   // An arrival whose action already ran does not run it again; the arrival still completes.
@@ -138,7 +138,7 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
 
 // Called by the scene's update when the boy reaches the pending object's x: completes that walk, if it is still pending.
 export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
-  stepperOf(scene).stop();
+  stepperOf(scene).reset();
   const record = pendingWalks.get(scene);
   if (!record || record.objectId !== id || isStale(scene, record)) return;
   completeWalk(scene, record);
@@ -168,7 +168,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
     const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
-    scene.session.stop = (): void => stepperOf(scene).stop();
+    scene.session.stop = (): void => stepperOf(scene).reset();
     // The superseded record is dropped first, so its arrival (even one at the boy's own x) cannot run its first action.
     pendingWalks.delete(scene);
     pendingWalks.set(scene, record);
