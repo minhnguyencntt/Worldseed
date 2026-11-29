@@ -160,4 +160,32 @@ describe('floor tap', () => {
     // Then walkToX is never called
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
   });
+
+  it('floor pointer-up maps once', () => {
+    // Given a 1120x630 canvas at offset (0, 107) and a floor-only input layer with a walk driver
+    const offsetCanvas = {
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 107,
+        width: 1120,
+        height: 630,
+        right: 1120,
+        bottom: 737,
+        x: 0,
+        y: 107,
+        toJSON: () => ({}),
+      }),
+    };
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When the mouse taps empty floor at DOM client (900, 400); Phaser's own worldX is not the mapped value
+    const event = { clientX: 900, clientY: 400, target: offsetCanvas, pointerType: 'mouse' } as ScenePointer['event'];
+    press(input, { worldX: 0, event }, { worldX: 0, event });
+
+    // Then walkToX is called exactly once with x 900 / 1120 * GAME_WIDTH
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(walk.walkToX).toHaveBeenCalledWith((900 / 1120) * GAME_WIDTH);
+  });
 });
