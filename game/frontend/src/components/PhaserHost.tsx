@@ -4,40 +4,52 @@ import { createGame } from '../phaser/createGame';
 import { computeZoom } from '../phaser/config';
 import { loadFonts } from '../theme/loadFonts';
 import { useUiStore } from '../store/uiStore';
-import { canvasRect } from './canvasRect';
+import { HEADER_HEIGHT } from './canvasRect';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
+import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
+import { ROOM_FRAME_BORDER_PX } from '../layout/roomLayout';
+import { Frame } from './ui/Frame';
 
 export interface PhaserHostProps {
   scenes?: Phaser.Types.Scenes.SceneType[];
 }
 
-// GameLayout passes no header height (the header is an overlay at top-0), and the
-// story panel starts expanded, so its expanded height is the sheet the canvas gives up.
-function computeRect() {
+// Full room slot (before frame border). Matches the pre-frame canvasRect slot so the
+// host fills the room area; canvasRect.ts then centres the integer-zoomed canvas inside.
+function computeSlot() {
   const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
-  return canvasRect({
-    viewportWidth: window.innerWidth,
-    viewportHeight: window.innerHeight,
-    headerHeight: 0,
-    placement: placement.kind === 'docked' ? 'docked' : 'bottom-sheet',
-    sheetHeight: placement.kind === 'docked' ? 0 : placement.expandedHeight,
-  });
+  const viewportWidth = window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const sheetHeight = placement.kind === 'docked' ? 0 : placement.expandedHeight;
+  const availableHeight = Math.max(0, viewportHeight - HEADER_HEIGHT);
+  if (placement.kind === 'docked') {
+    return {
+      width: Math.max(0, viewportWidth - DOCKED_PANEL_WIDTH_PX),
+      height: availableHeight,
+    };
+  }
+  return {
+    width: viewportWidth,
+    height: Math.max(0, availableHeight - sheetHeight),
+  };
 }
 
 export function PhaserHost({ scenes }: PhaserHostProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
-  const [rect, setRect] = useState(() => computeRect());
+  const [slot, setSlot] = useState(() => computeSlot());
 
   useEffect(() => {
-    const onResize = () => setRect(computeRect());
+    const onResize = () => setSlot(computeSlot());
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    const slotEl = slotRef.current;
+    if (!container || !slotEl) return;
 
     let cancelled = false;
     let observer: ResizeObserver | null = null;
@@ -45,7 +57,10 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     const canWatchDpr = typeof window.matchMedia === 'function';
 
     const currentZoom = () => {
-      const raw = computeZoom({ width: container.clientWidth, height: container.clientHeight });
+      const raw = computeZoom({
+        width: Math.max(0, slotEl.clientWidth - 2 * ROOM_FRAME_BORDER_PX),
+        height: Math.max(0, slotEl.clientHeight - 2 * ROOM_FRAME_BORDER_PX),
+      });
       return Number.isFinite(raw) ? raw : 1;
     };
 
@@ -87,7 +102,7 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       reportLayout();
 
       observer = new ResizeObserver(applyZoom);
-      observer.observe(container);
+      observer.observe(slotEl);
       watchDpr();
     })();
 
@@ -103,10 +118,19 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
 
   return (
     <div
-      ref={containerRef}
+      ref={slotRef}
       className="h-full w-full"
-      style={{ width: `${rect.width}px`, height: `${rect.height}px` }}
+      style={{ width: `${slot.width}px`, height: `${slot.height}px` }}
       data-testid="phaser-host"
-    />
+    >
+      <Frame
+        kind="panel"
+        data-room-frame
+        className="box-border h-full w-full"
+        style={{ padding: ROOM_FRAME_BORDER_PX }}
+      >
+        <div ref={containerRef} className="h-full w-full" />
+      </Frame>
+    </div>
   );
 }

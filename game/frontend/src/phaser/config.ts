@@ -4,7 +4,7 @@ export const GAME_WIDTH = 480;
 export const GAME_HEIGHT = 270;
 
 export function computeZoom(rect: { width: number; height: number }): number {
-  return Math.min(rect.width / GAME_WIDTH, rect.height / GAME_HEIGHT);
+  return Math.max(1, Math.floor(Math.min(rect.width / GAME_WIDTH, rect.height / GAME_HEIGHT)));
 }
 
 export function buildGameConfig(

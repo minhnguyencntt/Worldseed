@@ -1,4 +1,5 @@
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
+import { ROOM_FRAME_BORDER_PX } from '../layout/roomLayout';
 
 export type StoryPanelPlacement = 'docked' | 'bottom-sheet';
 export interface Rect { x: number; y: number; width: number; height: number; }
@@ -7,15 +8,37 @@ const DOCKED_PANEL_WIDTH = DOCKED_PANEL_WIDTH_PX;
 export const HEADER_HEIGHT = 56;
 export const HEADER_TEXT_MIN_PX = 14;
 
+// Same game size as phaser/config (kept local so this module stays Phaser-free).
+const GAME_WIDTH = 480;
+const GAME_HEIGHT = 270;
+
 // Canvas rectangle for the room: starts under the header (HEADER_HEIGHT); docked placement gives up the
 // panel's width on the right, bottom-sheet placement gives up the sheet's height at the bottom.
+// Returns GAME_WIDTH*zoom by GAME_HEIGHT*zoom centred in the slot inside the frame border.
 export function canvasRect(input: CanvasRectInput): Rect {
   const { viewportWidth, viewportHeight, placement, sheetHeight } = input;
   const availableHeight = Math.max(0, viewportHeight - HEADER_HEIGHT);
-  if (placement === 'docked') {
-    return { x: 0, y: HEADER_HEIGHT, width: Math.max(0, viewportWidth - DOCKED_PANEL_WIDTH), height: availableHeight };
-  }
-  return { x: 0, y: HEADER_HEIGHT, width: viewportWidth, height: Math.max(0, availableHeight - sheetHeight) };
+  const slotX = 0;
+  const slotY = HEADER_HEIGHT;
+  const slotWidth =
+    placement === 'docked' ? Math.max(0, viewportWidth - DOCKED_PANEL_WIDTH) : viewportWidth;
+  const slotHeight =
+    placement === 'docked' ? availableHeight : Math.max(0, availableHeight - sheetHeight);
+
+  const innerWidth = Math.max(0, slotWidth - 2 * ROOM_FRAME_BORDER_PX);
+  const innerHeight = Math.max(0, slotHeight - 2 * ROOM_FRAME_BORDER_PX);
+  const zoom = Math.max(
+    1,
+    Math.floor(Math.min(innerWidth / GAME_WIDTH, innerHeight / GAME_HEIGHT)),
+  );
+  const width = GAME_WIDTH * zoom;
+  const height = GAME_HEIGHT * zoom;
+  return {
+    x: slotX + ROOM_FRAME_BORDER_PX + (innerWidth - width) / 2,
+    y: slotY + ROOM_FRAME_BORDER_PX + (innerHeight - height) / 2,
+    width,
+    height,
+  };
 }
 
 // Story panel rectangle for the same inputs: docked is the right-hand column under the
