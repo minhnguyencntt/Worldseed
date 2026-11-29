@@ -202,65 +202,74 @@ export function fitToSize(
 }
 
 /**
- * Binarizes alpha (>= 128 → 255, else → fully transparent), then clears light pixels
- * (RGB all > 220) that have at most 2 opaque neighbours or any fully transparent 8-neighbour
- * (or image edge). Decisions read the binarized snapshot only, so scan order is irrelevant.
+ * Binarizes alpha (>= 128 → 255, else → fully transparent), then repeatedly clears light
+ * pixels (RGB all > 220) that have at most 2 opaque neighbours or any fully transparent
+ * 8-neighbour (or image edge). Each pass reads a snapshot of the previous pass so
+ * scan order is irrelevant; repeats until a pass removes nothing (peels multi-layer
+ * light clusters exposed by earlier removals).
  */
 export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   const { width, height } = img;
-  const snap = new Uint8Array(img.data.length);
+  let cur = new Uint8Array(img.data.length);
   for (let i = 0; i < width * height; i++) {
     const si = i * 4;
     if (img.data[si + 3] >= 128) {
-      snap[si] = img.data[si];
-      snap[si + 1] = img.data[si + 1];
-      snap[si + 2] = img.data[si + 2];
-      snap[si + 3] = 255;
+      cur[si] = img.data[si];
+      cur[si + 1] = img.data[si + 1];
+      cur[si + 2] = img.data[si + 2];
+      cur[si + 3] = 255;
     } else {
-      snap[si] = 0;
-      snap[si + 1] = 0;
-      snap[si + 2] = 0;
-      snap[si + 3] = 0;
+      cur[si] = 0;
+      cur[si + 1] = 0;
+      cur[si + 2] = 0;
+      cur[si + 3] = 0;
     }
   }
 
-  const out = snap.slice();
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const si = (y * width + x) * 4;
-      if (snap[si + 3] !== 255) continue;
-      const r = snap[si];
-      const g = snap[si + 1];
-      const b = snap[si + 2];
-      if (!isLight(r, g, b)) continue;
+  for (;;) {
+    const snap = cur.slice();
+    const out = cur.slice();
+    let removed = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const si = (y * width + x) * 4;
+        if (snap[si + 3] !== 255) continue;
+        const r = snap[si];
+        const g = snap[si + 1];
+        const b = snap[si + 2];
+        if (!isLight(r, g, b)) continue;
 
-      let opaqueNeighbours = 0;
-      let hasTransparentNeighbour = false;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if (dx === 0 && dy === 0) continue;
-          const nx = x + dx;
-          const ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
-            hasTransparentNeighbour = true;
-          } else if (snap[(ny * width + nx) * 4 + 3] === 255) {
-            opaqueNeighbours++;
-          } else {
-            hasTransparentNeighbour = true;
+        let opaqueNeighbours = 0;
+        let hasTransparentNeighbour = false;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
+              hasTransparentNeighbour = true;
+            } else if (snap[(ny * width + nx) * 4 + 3] === 255) {
+              opaqueNeighbours++;
+            } else {
+              hasTransparentNeighbour = true;
+            }
           }
         }
-      }
 
-      if (opaqueNeighbours <= 2 || hasTransparentNeighbour) {
-        out[si] = 0;
-        out[si + 1] = 0;
-        out[si + 2] = 0;
-        out[si + 3] = 0;
+        if (opaqueNeighbours <= 2 || hasTransparentNeighbour) {
+          out[si] = 0;
+          out[si + 1] = 0;
+          out[si + 2] = 0;
+          out[si + 3] = 0;
+          removed++;
+        }
       }
     }
+    cur = out;
+    if (removed === 0) break;
   }
 
-  return { width, height, data: out };
+  return { width, height, data: cur };
 }
 
 const LOGO_INDIGO = hexToRgb('#4f46e5');
