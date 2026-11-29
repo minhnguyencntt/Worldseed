@@ -844,6 +844,83 @@ describe('floor click maps through the game canvas rect at three viewports (UNIT
   );
 });
 
+describe('sequential floor clicks start a walk (REQ-478)', () => {
+  let layer: InputLayer | null = null;
+  let elements: HTMLElement[] = [];
+
+  const rectAt = (left: number, top: number, width: number, height: number): DOMRect =>
+    ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+
+  beforeEach(() => {
+    layer = null;
+    elements = [];
+    vi.mocked(isOverlayEcho).mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+    for (const el of elements) el.remove();
+  });
+
+  it('floor clicks at 900,600 then 900,680 then 900,600 each start one walk after an arrival at x=0', () => {
+    // Given a 1120x630 game canvas at offset (0, 107) and a full-canvas overlay marked data-ui-block over it
+    const canvasEl = document.createElement('canvas');
+    canvasEl.getBoundingClientRect = () => rectAt(0, 107, 1120, 630);
+    const overlay = document.createElement('div');
+    overlay.setAttribute('data-ui-block', '');
+    overlay.getBoundingClientRect = () => rectAt(0, 107, 1120, 630);
+    document.body.append(canvasEl, overlay);
+    elements = [canvasEl, overlay];
+    const gameCanvas = { getBoundingClientRect: () => rectAt(0, 107, 1120, 630) };
+
+    // And a boy at x 0 and idle, walked for real by startBoyWalk; each walk arrives at once
+    const boy: BoyWalkScene['boy'] = {
+      x: 0,
+      facing: 'right',
+      walkTo: vi.fn((toX: number, onArrive: () => void) => {
+        boy.x = toX;
+        onArrive();
+      }),
+    };
+    const scene: BoyWalkScene = {
+      boy,
+      session: createBoyWalkSession(),
+      characters: { play: vi.fn() } as unknown as BoyWalkScene['characters'],
+    };
+    const walkToX = vi.fn((x: number) => startBoyWalk(scene, x, () => {}));
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX,
+    };
+    const input = fakeInputPlugin();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+    const eventAt = (clientX: number, clientY: number): ScenePointer['event'] =>
+      ({ clientX, clientY, target: overlay, pointerType: 'mouse' }) as ScenePointer['event'];
+    const expectedX = (900 / 1120) * GAME_WIDTH;
+
+    // When the boy is back at x 0 and the floor is clicked at 900,600
+    boy.x = 0;
+    press(input, { worldX: 0, event: eventAt(900, 600) }, { worldX: 0, event: eventAt(900, 600) });
+
+    // And a pointerdown at 900,680 arrives with no matching pointerup, then the boy is back at x 0 and 900,680 is clicked
+    input.pointerDown({ worldX: 0, event: eventAt(900, 680) }, []);
+    boy.x = 0;
+    press(input, { worldX: 0, event: eventAt(900, 680) }, { worldX: 0, event: eventAt(900, 680) });
+
+    // And the boy is back at x 0 and 900,600 is clicked again
+    boy.x = 0;
+    press(input, { worldX: 0, event: eventAt(900, 600) }, { worldX: 0, event: eventAt(900, 600) });
+
+    // Then walkToX is called once per click with about 385, and three walks start
+    expect(walkToX).toHaveBeenCalledTimes(3);
+    for (const call of walkToX.mock.calls) {
+      expect(call[0]).toBeCloseTo(expectedX, 6);
+    }
+    expect(boy.walkTo).toHaveBeenCalledTimes(3);
+  });
+});
+
 describe('floor click clientX from the real pointer event (REQ-476)', () => {
   let layer: InputLayer | null = null;
 

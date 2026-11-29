@@ -21,8 +21,11 @@ vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
   return { ...actual, startBoyWalk: vi.fn(actual.startBoyWalk) };
 });
 // Phaser is replaced at the module boundary: BootScene only needs Phaser.Scene as a base class.
-vi.mock('phaser', () => ({ default: { Scene: class {} } }));
+vi.mock('phaser', () => ({
+  default: { Scene: class {}, Animations: { Events: { ANIMATION_COMPLETE: 'animationcomplete' } } },
+}));
 import { BootScene } from '../src/phaser/BootScene';
+import { createCharacters } from '../src/phaser/characters';
 import {
   ARRIVAL_PX,
   FLOOR_MAX_X,
@@ -1564,5 +1567,144 @@ describe('REQ-471 numeric walks: direction, steady speed and retarget (UNIT-970)
     expect(boy.x).toBe(100);
     expect(boy.facing).toBe('left');
     expect(onArrive).not.toHaveBeenCalled();
+  });
+});
+
+// Floor click walks through the real startBoyWalk and the real createCharacters. Only Phaser is faked: the
+// scene double builds the boy sprite, and the same scene object is the BoyWalkScene that startBoyWalk reads.
+describe('floor click walkToX through real startBoyWalk and characters (UNIT-979)', () => {
+  const DT_S = 1 / 60;
+  const FLOOR_SPECS = [
+    {
+      id: 'boy',
+      name: 'The Boy',
+      position: { x: 150, y: 140 },
+      scale: 1,
+      layer: 'characters',
+      animations: {
+        idle: { asset: 'character:boy-sheet', animation: 'idle' },
+        walk: { asset: 'character:boy-sheet', animation: 'walk-left' },
+        interact: { asset: 'character:boy-sheet', animation: 'interact' },
+      },
+    },
+  ] as unknown as Parameters<typeof createCharacters>[1];
+  const FLOOR_MANIFEST = {
+    version: 1,
+    assets: [
+      {
+        id: 'character:boy-sheet',
+        path: 'boy-sheet.png',
+        type: 'spritesheet',
+        frames: { frameWidth: 32, frameHeight: 48, frameCount: 13 },
+        animations: {
+          idle: { frames: [0, 1], frameRate: 4, repeat: -1 },
+          'walk-right': { frames: [2, 3, 4, 5], frameRate: 8, repeat: -1 },
+          'walk-left': { frames: [6, 7, 8, 9], frameRate: 8, repeat: -1 },
+          interact: { frames: [10, 11, 12], frameRate: 8, repeat: 0 },
+        },
+        origin: { x: 0.5, y: 1 },
+      },
+    ],
+  } as unknown as Parameters<typeof createCharacters>[2];
+
+  // A Phaser-shaped scene double at boy x startX. The boy's walkTo is a no-op: advanceBoyWalk drives the walk.
+  function realWalkScene(startX: number) {
+    const makeSprite = (): Record<string, unknown> => {
+      const obj: Record<string, unknown> = {};
+      for (const method of ['setOrigin', 'setScale', 'setDepth', 'setInteractive', 'play', 'once', 'removeAllListeners']) {
+        obj[method] = vi.fn(() => obj);
+      }
+      obj.destroy = vi.fn();
+      return obj;
+    };
+    const boy = { x: startX, y: 240, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+    const scene = {
+      boy,
+      session: { seq: 0 },
+      stepper: createSpyStepper(),
+      characters: null as ReturnType<typeof createCharacters> | null,
+      add: { sprite: vi.fn(() => makeSprite()) },
+      textures: { exists: vi.fn(() => true), remove: vi.fn() },
+      anims: { exists: vi.fn(() => false), create: vi.fn(), generateFrameNumbers: vi.fn(() => []), remove: vi.fn() },
+    };
+    const characters = createCharacters(
+      scene as unknown as Parameters<typeof createCharacters>[0],
+      FLOOR_SPECS,
+      FLOOR_MANIFEST,
+      (id: string) => id,
+      { bindCharacter: vi.fn() } as unknown as Parameters<typeof createCharacters>[4],
+    );
+    scene.characters = characters;
+    return { scene: scene as unknown as BoyWalkScene, boy, characters };
+  }
+
+  it('floor click walkToX 385 from x=230 walks right to the clamped target via real startBoyWalk and characters', () => {
+    // Given the boy at x 230 and a pending object walk with its x set to 200,
+    const { scene, boy, characters } = realWalkScene(230);
+    vi.mocked(performObjectAction).mockClear();
+    selectPendingWalk(scene, 'fake-object', { x: 0, y: 0, width: 10, height: 10 });
+    setPendingWalkX(scene, 200);
+    expect(getPendingWalk(scene)).toBeDefined();
+    const playSpy = vi.spyOn(characters, 'play');
+
+    // When the character layer walks the boy to floor x 385 and the walk is advanced in 1/60 s steps,
+    const onArrive = vi.fn();
+    characters.walkTo(385, onArrive);
+    const finalX = clampFloorX(385);
+    let previous = boy.x;
+    let steps = 0;
+    while (boy.x !== finalX && steps < 5000) {
+      advanceBoyWalk(scene, DT_S);
+      // Then boy.x never decreases on the way to the target,
+      expect(boy.x).toBeGreaterThanOrEqual(previous);
+      previous = boy.x;
+      steps++;
+    }
+
+    // and the boy ends at the clamped target, plays walk-right, and the pending walk is cleared,
+    expect(boy.x).toBe(finalX);
+    expect(finalX).toBe(385);
+    // The walk start requests the walk-right clip; arrival then plays idle.
+    expect(playSpy.mock.calls[0]).toEqual(['boy', 'walk-right']);
+    expect(playSpy).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(boy.facing).toBe('right');
+    expect(getPendingWalk(scene)).toBeUndefined();
+    // no object action runs, and the arrival callback runs once.
+    expect(performObjectAction).not.toHaveBeenCalled();
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('floor click walkToX -50 from x=230 clamps to FLOOR_MIN_X and walks left through real startBoyWalk and characters', () => {
+    // Given the boy at x 230 and a pending object walk with its x set to 200,
+    const { scene, boy, characters } = realWalkScene(230);
+    vi.mocked(performObjectAction).mockClear();
+    selectPendingWalk(scene, 'fake-object', { x: 0, y: 0, width: 10, height: 10 });
+    setPendingWalkX(scene, 200);
+    const playSpy = vi.spyOn(characters, 'play');
+
+    // When the character layer walks the boy to floor x -50 and the walk is advanced in 1/60 s steps,
+    const onArrive = vi.fn();
+    characters.walkTo(-50, onArrive);
+    const finalX = clampFloorX(-50);
+    let previous = boy.x;
+    let steps = 0;
+    while (boy.x !== finalX && steps < 5000) {
+      advanceBoyWalk(scene, DT_S);
+      // Then boy.x never increases on the way to the clamped target,
+      expect(boy.x).toBeLessThanOrEqual(previous);
+      previous = boy.x;
+      steps++;
+    }
+
+    // and the boy ends at FLOOR_MIN_X, plays walk-left, and no object action or pending walk remains.
+    expect(finalX).toBe(FLOOR_MIN_X);
+    expect(boy.x).toBe(FLOOR_MIN_X);
+    // The walk start requests the walk-left clip; arrival then plays idle.
+    expect(playSpy.mock.calls[0]).toEqual(['boy', 'walk-left']);
+    expect(playSpy).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(boy.facing).toBe('left');
+    expect(getPendingWalk(scene)).toBeUndefined();
+    expect(performObjectAction).not.toHaveBeenCalled();
+    expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
