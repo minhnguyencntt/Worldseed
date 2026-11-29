@@ -956,3 +956,66 @@ describe('bootScene arriveAt runs no action and adds no story line', () => {
     expect(useSessionStore.getState().storyLog.length).toBe(logBefore);
   });
 });
+
+describe('BootScene floor click walks the boy toward the clicked x', () => {
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(startBoyWalk).mockClear();
+  });
+
+  afterEach(() => {
+    vi.mocked(startBoyWalk).mockReset();
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
+  });
+
+  it('a floor tap right of the boy walks him right: x rises every frame to the mapped x, walk-right, facing right, then idle', async () => {
+    // Scenario: Given a created BootScene with the canvas rect (0, 107, 1120, 630), the boy at x 120 and the real startBoyWalk,
+    // When a floor tap is made at screen x 900 through the input layer and update runs frame by frame,
+    // Then the walk target is the mapped game x about 386, x increases on every frame until it reaches the target,
+    // y is unchanged, walk-right is played with facing right, and idle is played on arrival.
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    const handlers = new Map<string, (pointer: unknown, over: unknown[]) => void>();
+    const boot = new BootScene();
+    Object.assign(boot, {
+      game: {
+        canvas: {
+          getBoundingClientRect: () => ({ left: 0, top: 107, width: 1120, height: 630, right: 1120, bottom: 737, x: 0, y: 107 }),
+        },
+      },
+    });
+    Object.assign(boot.input, {
+      on: vi.fn((event: string, fn: (pointer: unknown, over: unknown[]) => void) => {
+        handlers.set(event, fn);
+      }),
+      off: vi.fn(),
+    });
+    boot.create();
+    boot.boy.x = 120;
+    const boySprite = (boot as unknown as { boySheetSprite(): { y: number } | undefined }).boySheetSprite();
+    const yBefore = boySprite?.y;
+    const boyPlay = boyPlaySpies.at(-1);
+    expect(boyPlay).toBeDefined();
+    boyPlay?.mockClear();
+
+    const pointer = { worldX: 900, event: { clientX: 900, clientY: 400 } };
+    handlers.get('pointerdown')?.(pointer, []);
+    handlers.get('pointerup')?.(pointer, []);
+
+    const target = vi.mocked(startBoyWalk).mock.calls[0]?.[1] as number;
+    expect(target).toBeCloseTo(386, 0);
+    expect(boot.facing).toBe('right');
+    expect(boyPlay?.mock.calls.map((call) => call[0])).toContain('walk-right');
+
+    const xs: number[] = [boot.boy.x];
+    for (let i = 0; i < 300 && boot.boy.x !== target; i++) {
+      boot.update(0, 100);
+      xs.push(boot.boy.x);
+    }
+    expect(boot.boy.x).toBe(target);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThan(xs[i - 1]);
+    expect(boySprite?.y).toBe(yBefore);
+    expect(boot.facing).toBe('right');
+    expect(boyPlay?.mock.calls.at(-1)?.[0]).toBe('idle');
+  });
+});

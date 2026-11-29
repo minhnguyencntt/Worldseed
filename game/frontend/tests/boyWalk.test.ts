@@ -1196,4 +1196,22 @@ describe('retarget and same-spot', () => {
     expect(boy.x).toBe(200);
     expect(scene.session.seq).toBe(0);
   });
+
+  it('a non-finite target (NaN or Infinity) starts no walk, changes no x, facing, clip or session seq', () => {
+    // Given the boy idle at x 200 with facing 'left' and session seq 0,
+    // When startBoyWalk is called with NaN and then with Infinity,
+    // Then no clip is played, no walk is requested, facing stays 'left', x stays 200, session.seq stays 0 and onArrive never runs.
+    for (const target of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      const { scene, boy, play } = retargetScene(200);
+      boy.facing = 'left';
+      const onArrive = vi.fn();
+      startBoyWalk(scene, target, onArrive);
+      expect(play).not.toHaveBeenCalled();
+      expect(boy.walkTo).not.toHaveBeenCalled();
+      expect(boy.facing).toBe('left');
+      expect(boy.x).toBe(200);
+      expect(scene.session.seq).toBe(0);
+      expect(onArrive).not.toHaveBeenCalled();
+    }
+  });
 });
