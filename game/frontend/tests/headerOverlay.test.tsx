@@ -203,10 +203,54 @@ describe('HeaderMenu button images', () => {
   });
 });
 
-const VIEWPORTS: Array<[number, number]> = [[375, 812], [1440, 900]];
-
 async function openMenuIfPhone(width: number) {
   if (width < 768) await userEvent.setup().click(screen.getByRole('button', { name: 'Menu' }));
+}
+
+async function checkHeaderLabels16(w: number, h: number) {
+  // Given an OPEN round at this viewport
+  setViewport(w, h);
+  useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
+  render(<HeaderOverlay />);
+  await openMenuIfPhone(w);
+  // Then each label computes to 16px
+  const labels = [
+    screen.getByText('StoryForge'),
+    screen.getByTestId('round-pill'),
+    screen.getByRole('timer'),
+    screen.getByRole('button', { name: 'Suggest what happens next' }),
+    screen.getByRole('button', { name: 'Start over' }),
+  ];
+  for (const el of labels) expect(getComputedStyle(el).fontSize).toBe('16px');
+}
+
+function checkRetry16(w: number, h: number) {
+  // Given a round error so Retry shows
+  setViewport(w, h);
+  useUiStore.setState({ roundLoading: false, round: undefined, roundError: 'boom' });
+  render(<HeaderOverlay />);
+  expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontSize).toBe('16px');
+}
+
+async function checkBodyFont(w: number, h: number) {
+  setViewport(w, h);
+  useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
+  const { unmount } = render(<HeaderOverlay />);
+  await openMenuIfPhone(w);
+  const status = screen.getByText('Open');
+  for (const el of [
+    screen.getByRole('button', { name: 'Suggest what happens next' }),
+    screen.getByRole('button', { name: 'Start over' }),
+    status,
+  ]) {
+    expect(getComputedStyle(el).fontFamily).toBe(bodyTextStyle.fontFamily);
+  }
+  unmount();
+
+  // Retry shows only in the error state
+  useUiStore.setState({ round: undefined, roundError: 'boom' });
+  render(<HeaderOverlay />);
+  expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontFamily).toBe(bodyTextStyle.fontFamily);
 }
 
 describe('header_labels_are_16px', () => {
@@ -217,30 +261,10 @@ describe('header_labels_are_16px', () => {
     cleanup();
   });
 
-  it.each(VIEWPORTS)('header_labels_are_16px: logo, round pill, countdown, Suggest, Start over compute to 16px at %ix%i', async (w, h) => {
-    // Given an OPEN round at this viewport
-    setViewport(w, h);
-    useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
-    render(<HeaderOverlay />);
-    await openMenuIfPhone(w);
-    // Then each label computes to 16px
-    const labels = [
-      screen.getByText('StoryForge'),
-      screen.getByTestId('round-pill'),
-      screen.getByRole('timer'),
-      screen.getByRole('button', { name: 'Suggest what happens next' }),
-      screen.getByRole('button', { name: 'Start over' }),
-    ];
-    for (const el of labels) expect(getComputedStyle(el).fontSize).toBe('16px');
-  });
-
-  it.each(VIEWPORTS)('header_labels_are_16px: Retry computes to 16px at %ix%i', (w, h) => {
-    // Given a round error so Retry shows
-    setViewport(w, h);
-    useUiStore.setState({ roundLoading: false, round: undefined, roundError: 'boom' });
-    render(<HeaderOverlay />);
-    expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontSize).toBe('16px');
-  });
+  it('header_labels_are_16px: logo, round pill, countdown, Suggest, Start over compute to 16px at 375x812', () => checkHeaderLabels16(375, 812));
+  it('header_labels_are_16px: logo, round pill, countdown, Suggest, Start over compute to 16px at 1440x900', () => checkHeaderLabels16(1440, 900));
+  it('header_labels_are_16px: Retry computes to 16px at 375x812', () => checkRetry16(375, 812));
+  it('header_labels_are_16px: Retry computes to 16px at 1440x900', () => checkRetry16(1440, 900));
 });
 
 describe('ordinary_labels_use_body_font', () => {
@@ -251,24 +275,6 @@ describe('ordinary_labels_use_body_font', () => {
     cleanup();
   });
 
-  it.each(VIEWPORTS)('ordinary_labels_use_body_font: Suggest, Start over, round status and Retry use the body font at %ix%i', async (w, h) => {
-    setViewport(w, h);
-    useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
-    const { unmount } = render(<HeaderOverlay />);
-    await openMenuIfPhone(w);
-    const status = screen.getByText('Open');
-    for (const el of [
-      screen.getByRole('button', { name: 'Suggest what happens next' }),
-      screen.getByRole('button', { name: 'Start over' }),
-      status,
-    ]) {
-      expect(getComputedStyle(el).fontFamily).toBe(bodyTextStyle.fontFamily);
-    }
-    unmount();
-
-    // Retry shows only in the error state
-    useUiStore.setState({ round: undefined, roundError: 'boom' });
-    render(<HeaderOverlay />);
-    expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontFamily).toBe(bodyTextStyle.fontFamily);
-  });
+  it('ordinary_labels_use_body_font: Suggest, Start over, round status and Retry use the body font at 375x812', () => checkBodyFont(375, 812));
+  it('ordinary_labels_use_body_font: Suggest, Start over, round status and Retry use the body font at 1440x900', () => checkBodyFont(1440, 900));
 });
