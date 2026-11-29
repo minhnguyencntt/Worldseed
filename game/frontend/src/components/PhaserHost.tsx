@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
 import { createGame } from '../phaser/createGame';
-import { canvasRect, computeZoom, HEADER_HEIGHT } from './canvasRect';
+import { canvasRect, computeZoom, HEADER_HEIGHT, sheetHeightFor } from './canvasRect';
 import { loadFonts } from '../theme/loadFonts';
 import { useUiStore } from '../store/uiStore';
-import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { ROOM_FRAME_BORDER_PX } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 
@@ -13,15 +12,14 @@ export interface PhaserHostProps {
 }
 
 function computeSlot() {
-  const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
   const rect = canvasRect({
     viewportWidth,
     viewportHeight,
     headerHeight: HEADER_HEIGHT,
-    placement: placement.kind,
-    sheetHeight: placement.kind === 'docked' ? 0 : placement.expandedHeight,
+    placement: viewportWidth >= 768 ? 'docked' : 'bottom-sheet',
+    sheetHeight: sheetHeightFor(viewportWidth, viewportHeight),
   });
   return {
     left: rect.x - ROOM_FRAME_BORDER_PX,

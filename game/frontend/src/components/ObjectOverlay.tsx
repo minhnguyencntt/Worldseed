@@ -9,10 +9,9 @@ import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
 import { actionGroupRect } from '../lib/anchor';
-import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
-import { storyPanelRect, HEADER_HEIGHT } from './canvasRect';
+import { storyPanelRect, sheetHeightFor, HEADER_HEIGHT } from './canvasRect';
 import { ROOM_W, ROOM_H, ROOM_FRAME_BORDER_PX, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 import { fonts, fontSizes } from '../theme';
@@ -80,16 +79,14 @@ export function ObjectOverlay() {
   const canvasRect: Rect = { x: layout.left, y: layout.top, width: ROOM_W * z, height: ROOM_H * z };
   const b = spriteBounds(spec.position, { x: 0, y: 0 }, spec.scale, ROOM_OBJECT_SIZES[spec.asset]);
   const objectRect: Rect = { x: layout.left + b.x * z, y: layout.top + b.y * z, width: b.width * z, height: b.height * z };
-  // Same placement GameLayout computes, with the same header height GameLayout uses. The sheet
-  // starts expanded — GameLayout does not read a collapsed flag.
-  const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
+  // Same pane rectangles GameLayout uses, with the same header height. The sheet starts expanded.
   const panelInViewport = storyPanelRect({
     viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
     headerHeight: HEADER_HEIGHT,
-    placement: placement.kind,
-    sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
-  });
+    placement: window.innerWidth >= 768 ? 'docked' : 'bottom-sheet',
+    sheetHeight: sheetHeightFor(window.innerWidth, window.innerHeight),
+  }).story;
   const storyPanelInCanvas: Rect = {
     x: panelInViewport.x - canvasRect.x,
     y: panelInViewport.y - canvasRect.y,

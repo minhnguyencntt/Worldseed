@@ -38,12 +38,8 @@ export function GameScreen() {
           />
         </>
       }
-      story={
-        <>
-          <GameTabs />
-          <StoryPanel />
-        </>
-      }
+      story={<StoryPanel />}
+      inventoryLog={<GameTabs />}
     />
   );
 }

@@ -25,7 +25,7 @@ export function GameTabs() {
 
   return (
     <>
-      <div role="tablist" data-ui-block="tabs">
+      <div role="tablist" data-ui-block="tabs" style={{ position: 'static' }}>
         <button
           role="tab"
           id="inventory"
