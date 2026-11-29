@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getSceneView } from '@game/engine/scene';
 import { useActiveObject } from '../lib/useActiveObject';
-import { phaserToReact } from '../phaser/events';
 import { handleMenuKey } from '../phaser/menuKeys';
 import { scene, sceneSpec } from '../runtime/content';
 import { performObjectAction } from '../runtime/objectActions';
@@ -60,13 +59,6 @@ export function ObjectOverlay() {
     if (isOpen && !menuOpenRef.current && useUiStore.getState().soundEnabled) play('menu-open');
     menuOpenRef.current = isOpen;
   }, [activeId]);
-  // menu-close plays once per Escape (menuClose) while the menu is open. The keyboard path already emits menuClose via handleMenuKey, so the panel's onKeyDown does not play it.
-  useEffect(() => {
-    const off = phaserToReact.on('menuClose', () => {
-      if (menuOpenRef.current && useUiStore.getState().soundEnabled) play('menu-close');
-    });
-    return off;
-  }, []);
 
   if (state === null || !activeId || !layout) return null;
 

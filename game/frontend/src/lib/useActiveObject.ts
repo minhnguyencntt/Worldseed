@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { phaserToReact } from '../phaser/events';
+import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
+import { useUiStore } from '../store/uiStore';
 
 export interface ActiveObject {
   activeId: string | null;
@@ -13,11 +15,17 @@ export function useActiveObject(): ActiveObject {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const focusedObjectId = useGameStore((s) => s.focusedObjectId);
+  // The menuClose handler reads the active id as of the last render, so it can tell whether a menu was open.
+  const activeIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     const offHover = phaserToReact.on('objectHover', ({ id }) => setHoverId(id));
     const offClick = phaserToReact.on('objectClick', ({ id }) => setSelectedId(id));
-    const offClose = phaserToReact.on('menuClose', () => setSelectedId(null));
+    // menu-close plays once per Escape while the menu is open, and never when muted.
+    const offClose = phaserToReact.on('menuClose', () => {
+      if (activeIdRef.current !== null && useUiStore.getState().soundEnabled) play('menu-close');
+      setSelectedId(null);
+    });
     return () => {
       offHover();
       offClick();
@@ -26,6 +34,7 @@ export function useActiveObject(): ActiveObject {
   }, []);
 
   const activeId = hoverId ?? focusedObjectId ?? selectedId ?? null;
+  activeIdRef.current = activeId;
   const focusFirst = focusedObjectId !== null && activeId === focusedObjectId;
   return { activeId, focusFirst };
 }
