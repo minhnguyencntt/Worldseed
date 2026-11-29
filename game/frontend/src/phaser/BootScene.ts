@@ -130,7 +130,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     const resolve = (id: string): string => this.resolveKey(id);
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
     setBoyX(this, scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0);
-    this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver, this.game?.canvas ?? this.sys.game.canvas);
+    this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver, this.game?.canvas ?? this.sys?.game?.canvas ?? null);
     this.characters = this.spawnCharacters(resolve);
     installBoyDebugHook(this, window);
     this.restoreBoyFromSession();
