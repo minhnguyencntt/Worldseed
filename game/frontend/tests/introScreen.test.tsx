@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { CSSProperties } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +13,11 @@ import { fonts, surfaceColors } from '../src/theme';
 import { contrastRatio } from '../src/theme/contrast';
 
 vi.mock('../src/components/ui/Frame', () => ({
-  Frame: vi.fn(({ children }: { children?: unknown }) => <div data-testid="frame">{children as never}</div>),
+  Frame: vi.fn(({ kind, className, style, children }: { kind?: unknown; className?: string; style?: CSSProperties; children?: unknown }) => (
+    <div data-testid="frame" data-frame={kind as string} className={className} style={style}>
+      {children as never}
+    </div>
+  )),
 }));
 
 const SIX_WIDTHS = [360, 390, 768, 1024, 1440, 1920];
