@@ -164,8 +164,8 @@ export function createInputLayer(
     if (isOverUi(up.x, up.y, collectUiRects(document))) return;
     const x = floorX(pointer);
     if (x === null) return;
-    playSfx('click');
     walk.walkToX(x);
+    try { playSfx('click'); } catch { /* audio must never break a walk */ }
   };
   // A release outside the canvas ends the press too: it clears floorDown so a stale press cannot block the next tap.
   const onFloorUpOutside: ScenePointerUp = () => {

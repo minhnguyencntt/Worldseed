@@ -8,12 +8,16 @@ let context: AudioContext | null = null;
 export function play(id: SoundId): void {
   if (!useUiStore.getState().soundEnabled) return;
   if (typeof AudioContext === 'undefined') return;
-  context ??= new AudioContext();
-  const samples = renderSound(id);
-  const buffer = context.createBuffer(1, samples.length, SAMPLE_RATE);
-  buffer.getChannelData(0).set(samples);
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  source.connect(context.destination);
-  source.start();
+  try {
+    context ??= new AudioContext();
+    const samples = renderSound(id);
+    const buffer = context.createBuffer(1, samples.length, SAMPLE_RATE);
+    buffer.getChannelData(0).set(samples);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.start();
+  } catch {
+    // Sound is best effort: a failing audio context must never break gameplay.
+  }
 }
