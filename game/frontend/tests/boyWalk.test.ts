@@ -27,6 +27,7 @@ import { BootScene } from '../src/phaser/BootScene';
 import { createCharacters } from '../src/phaser/characters';
 import {
   ARRIVAL_PX,
+  SIDE_GAP_PX,
   FLOOR_MAX_X,
   FLOOR_MIN_X,
   WALK_SPEED_PX_PER_S,
@@ -2152,5 +2153,53 @@ describe('side stop, facing and idle on arrival (REQ-497)', () => {
     expect(Math.abs(right.boy.x - (AREA.x + AREA.width)), 'right gap to edge').toBeLessThanOrEqual(MAX_SIDE_GAP_PX);
     expect(right.boy.facing, 'right facing').toBe('left');
     expect(right.play.mock.calls.at(-1), 'right last clip').toEqual(['boy', 'idle']);
+  });
+});
+
+describe('UNIT-1031 stop point, facing and idle beside an object (REQ-501)', () => {
+  // A fake object whose click area is [x, x + width]; startBoyWalk reads spec.id, spec.position and spec.interactionBounds.
+  function objectWithArea(x: number, width: number) {
+    return {
+      spec: { id: 'stop-object', position: { x, y: 0 }, interactionBounds: { x, y: 0, width, height: 40 } },
+    } as unknown as Parameters<typeof startBoyWalk>[1];
+  }
+
+  // Starts the object walk from startX and steps advanceBoyWalk by 0.1 s until onArrive fires; clip plays are recorded.
+  function walkBesideObject(startX: number, object: Parameters<typeof startBoyWalk>[1]) {
+    const fake = fakeWalkScene(startX);
+    const play = vi.fn();
+    const scene: BoyWalkScene = { ...fake.scene, characters: { play } as unknown as BoyWalkScene['characters'] };
+    const onArrive = vi.fn();
+    startBoyWalk(scene, object, onArrive);
+    for (let i = 0; i < 1000 && onArrive.mock.calls.length === 0; i++) advanceBoyWalk(scene, 0.1);
+    return { boy: fake.boy, play, onArrive };
+  }
+
+  it('stops on the left side of a right-hand object facing right', () => {
+    // Given an object whose click area spans x 200 to 240, to the right of the boy at x 0,
+    // When startBoyWalk targets the object and the boy walks until arrival,
+    // Then onArrive runs once, boy.x is at or left of 200 and within SIDE_GAP_PX of it,
+    // boy.facing is 'right', and the last clip played is idle.
+    const left = 200;
+    const run = walkBesideObject(0, objectWithArea(left, 40));
+    expect(run.onArrive, 'arrival').toHaveBeenCalledTimes(1);
+    expect(run.boy.x, 'stop x is left of the click area').toBeLessThanOrEqual(left);
+    expect(left - run.boy.x, 'stop gap to left edge').toBeLessThanOrEqual(SIDE_GAP_PX);
+    expect(run.boy.facing, 'facing').toBe('right');
+    expect(run.play.mock.calls.at(-1), 'last clip').toEqual(['boy', 'idle']);
+  });
+
+  it('stops on the right side of a left-hand object facing left', () => {
+    // Given an object whose click area spans x 100 to 140, to the left of the boy at x 300,
+    // When startBoyWalk targets the object and the boy walks until arrival,
+    // Then onArrive runs once, boy.x is at or right of 140 and within SIDE_GAP_PX of it,
+    // boy.facing is 'left', and the last clip played is idle.
+    const right = 140;
+    const run = walkBesideObject(300, objectWithArea(100, right - 100));
+    expect(run.onArrive, 'arrival').toHaveBeenCalledTimes(1);
+    expect(run.boy.x, 'stop x is right of the click area').toBeGreaterThanOrEqual(right);
+    expect(run.boy.x - right, 'stop gap to right edge').toBeLessThanOrEqual(SIDE_GAP_PX);
+    expect(run.boy.facing, 'facing').toBe('left');
+    expect(run.play.mock.calls.at(-1), 'last clip').toEqual(['boy', 'idle']);
   });
 });

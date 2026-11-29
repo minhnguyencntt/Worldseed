@@ -279,3 +279,33 @@ describe('muted clicks play nothing', () => {
   });
 
 });
+
+// Step 1 of UNIT-1033: each of the four object actions, picked once on a mocked object, adds one story line and plays one sound.
+describe('each object action adds one story line and one sound per pick', () => {
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useUiStore.setState({ canvasLayout: START_LAYOUT, soundEnabled: true });
+    useSessionStore.setState({ storyLog: [] });
+    vi.mocked(play).mockClear();
+    vi.mocked(performObjectAction).mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it.each(['inspect', 'push', 'search', 'leave'])(
+    'each of inspect, push, search, leave adds one line and one sound: %s',
+    (actionId) => {
+      const sound = PICKS.find((p) => p.actionId === actionId)!.sound;
+      const before = storyLineCount();
+
+      performObjectAction('bookshelf', actionId);
+
+      expect(storyLineCount() - before).toBe(1);
+      expect(vi.mocked(play)).toHaveBeenCalledTimes(1);
+      expect(playedCount(sound)).toBe(1);
+    },
+  );
+});
