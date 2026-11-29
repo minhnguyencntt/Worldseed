@@ -1,6 +1,21 @@
 import Phaser from 'phaser';
 import type { RenderContext, RenderHandle, RenderSpriteSpec } from '@game/engine/renderContext';
+import type { Box } from '../layout/roomLayout';
+import { applyObjectDepth } from './depthSort';
 import { displayTextStyle } from './textStyles';
+
+function depthBoundsFor(spec: RenderSpriteSpec, image: Phaser.GameObjects.Image): Box {
+  const b = spec.bounds;
+  if (b) {
+    return {
+      x: spec.x + b.x * spec.scale,
+      y: spec.y + b.y * spec.scale,
+      width: b.width * spec.scale,
+      height: b.height * spec.scale,
+    };
+  }
+  return { x: spec.x, y: spec.y, width: image.displayWidth, height: image.displayHeight };
+}
 
 // Phaser-backed implementation of the engine's RenderContext for scene objects.
 export function createPhaserRenderContext(
@@ -12,8 +27,9 @@ export function createPhaserRenderContext(
       const image = scene.add
         .image(spec.x, spec.y, resolveKey(spec.key))
         .setOrigin(0)
-        .setScale(spec.scale)
-        .setDepth(spec.depth);
+        .setScale(spec.scale);
+      const bounds = depthBoundsFor(spec, image);
+      applyObjectDepth(image, spec.key, bounds);
       if (spec.bounds) {
         const { x, y, width, height } = spec.bounds;
         image.setInteractive(new Phaser.Geom.Rectangle(x, y, width, height), Phaser.Geom.Rectangle.Contains);
@@ -24,7 +40,7 @@ export function createPhaserRenderContext(
 
       const label = scene.add
         .text(spec.x, spec.y - 12, spec.label ?? '', { ...displayTextStyle, backgroundColor: '#000000' })
-        .setDepth(spec.depth + 1)
+        .setDepth(image.depth + 1)
         .setVisible(false);
 
       let hoverCb: ((over: boolean) => void) | undefined;

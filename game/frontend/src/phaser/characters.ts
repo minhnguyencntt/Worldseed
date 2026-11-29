@@ -5,10 +5,12 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import { resolveCharacterAnimation } from '@game/engine/characterAnimation';
 import type { CharacterAnimationName } from '@game/engine/characterAnimation';
 import { layerDepth } from '@game/engine/layers';
+import { BOY_FEET_Y } from '../layout/roomLayout';
 import type { InputLayer } from './input';
 import { reactToPhaser, type Unsubscribe } from './events';
 import { BOY_CLIP_NAMES, BOY_SHEET_TEXTURE, bindBoySheetAnimations, type BoyClipName } from './boyAnimations';
 import { isInteractHeld, setInteractHold } from './boySprites';
+import { applyBoyDepth } from './depthSort';
 import { startBoyWalk, type BoyWalkScene } from './boyWalk';
 
 export type BoyAnimation = BoyClipName;
@@ -69,6 +71,11 @@ export function createCharacters(
       .setOrigin(origin.x, origin.y)
       .setScale(spec.scale)
       .setDepth(layerDepth(spec.layer));
+    // Boy origin is at the feet (typically 0.5, 1); feet y drives depth sorting.
+    if (spec.id === 'boy') {
+      sprite.setY(BOY_FEET_Y);
+      applyBoyDepth(sprite);
+    }
     if (idleKey) sprite.play(idleKey);
     // Idle starts once the sheet clips are registered, under the manifest name.
     if (spec.id === 'boy' && boySheet.boySheetReady) sprite.play('idle');

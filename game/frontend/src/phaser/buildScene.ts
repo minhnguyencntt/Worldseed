@@ -5,6 +5,7 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import type { EffectHandle } from '@game/engine/renderContext';
 import { buildEffects, destroyEffects } from '@game/engine/buildEffects';
 import { buildScene as buildEngineScene } from '@game/engine/buildScene';
+import { OVERLAY_DEPTH_MIN } from '../layout/roomDepth';
 import { createPhaserEffectContext } from './effectContext';
 import { createPhaserRenderContext } from './renderContext';
 
@@ -24,7 +25,13 @@ export function createSceneBuild(
   spec: SceneSpec,
 ): SceneBuild {
   const ctx = createPhaserEffectContext(scene, resolveKey);
+  // Light effects stay above every base-y object and the boy.
+  const createEffect = ctx.createEffect.bind(ctx);
+  ctx.createEffect = (effectSpec) =>
+    createEffect({ ...effectSpec, depth: Math.max(effectSpec.depth, OVERLAY_DEPTH_MIN) });
   const effects = buildEffects(ctx, content);
+  // Object sprites get base-y depth inside createPhaserRenderContext via applyObjectDepth
+  // (no object-creation loop remains in this file; engine SceneObject creates sprites).
   const objects = buildEngineScene(createPhaserRenderContext(scene, resolveKey), spec);
 
   return {

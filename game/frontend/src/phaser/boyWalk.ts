@@ -3,6 +3,7 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import { phaserToReact, type ObjectBounds } from './events';
 import { setInteractHold } from './boySprites';
+import { applyBoyDepth } from './depthSort';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
@@ -120,7 +121,12 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
-export function setBoyX(scene: BoyWalkScene, x: number): void { scene.boy.x = x; }
+export function setBoyX(scene: BoyWalkScene, x: number): void {
+  scene.boy.x = x;
+  // Depth follows feet y; BootScene exposes the sheet sprite used for setDepth.
+  const sprite = (scene as BoyWalkScene & { boySheetSprite?: () => { y: number; setDepth: (d: number) => unknown } | undefined }).boySheetSprite?.();
+  if (sprite) applyBoyDepth(sprite);
+}
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
 export interface BoyWalkDeps {
   x: number;
