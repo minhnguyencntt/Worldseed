@@ -22,7 +22,7 @@ export interface InputKeyboard {
 // The DOM event carries the client position and the element it hit (the canvas).
 export interface ScenePointer {
   worldX: number;
-  event?: { clientX?: number; clientY: number; target?: unknown; changedTouches?: ArrayLike<{ clientX: number }> };
+  event?: { clientX?: number; clientY: number; target?: unknown; changedTouches?: ArrayLike<{ clientX: number; clientY: number }> };
 }
 
 export type ScenePointerDown = (pointer: ScenePointer, currentlyOver: unknown[]) => void;
@@ -128,15 +128,18 @@ export function createInputLayer(
   let active = true;
   const releasers: Array<() => void> = [];
   // Game x under the pointer: the client position mapped through the canvas rect and the logical size.
-  // Falls back to the pointer's world x when no DOM event or canvas is attached.
-  // Returns null when no canvas is attached, so no walk starts.
+  // Never reads the event target or the pointer's world x.
+  // Returns null when no DOM event, no canvas or no finite client position is attached, so no walk starts.
   const floorX = (pointer: ScenePointer): number | null => {
     const dom = pointer.event;
-    if (!dom) return pointer.worldX;
+    if (!dom) return null;
     const rect = gameCanvas?.getBoundingClientRect();
     if (!rect) return null;
-    const clientX = dom.clientX ?? dom.changedTouches?.[0]?.clientX ?? pointer.worldX;
-    return clampFloorX(screenToGame(clientX, dom.clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+    const cx = dom.clientX ?? dom.changedTouches?.[0]?.clientX ?? NaN;
+    const cy = dom.clientY ?? dom.changedTouches?.[0]?.clientY ?? NaN;
+    const game = screenToGame(cx, cy, rect, GAME_WIDTH, GAME_HEIGHT);
+    if (game === null) return null;
+    return clampFloorX(game.x);
   };
   // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
   const clientPoint = (pointer: ScenePointer): { x: number; y: number } => ({
