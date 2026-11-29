@@ -60,6 +60,12 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
         const sprite = scene.boySheetSprite();
         if (sprite) sprite.x = value;
       },
+      // Feet y is the sprite's y (its origin is at the feet); boyWalk.ts writes it through writeBoyY.
+      get y() { return scene.boySheetSprite()?.y; },
+      set y(value: number | undefined) {
+        const sprite = scene.boySheetSprite();
+        if (sprite && value !== undefined) sprite.y = value;
+      },
       facing: 'right' as WalkFacing,
       // The character layer receives the walk; its numeric path re-enters startBoyWalk, which returns at once for this walk.
       // boy.x still moves only in advanceBoyWalk, so this forward is not a second mover.

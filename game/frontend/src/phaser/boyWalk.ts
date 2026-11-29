@@ -7,13 +7,14 @@ import { applyBoyDepth } from './depthSort';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
-import { FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../layout/roomLayout';
+import { ROOM_W, FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../layout/roomLayout';
 
-// The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
+// The pending walk target: the clicked object id and its canvas bounds, plus the walk target x and feet y.
 export interface PendingWalkTarget {
   id: string | null;
   bounds: ObjectBounds | null;
   x: number;
+  y?: number;
 }
 
 // Keyed by the scene's BoyWalkScene object, so only this module reads or writes a scene's pending target.
@@ -34,7 +35,8 @@ function stepperOf(scene: BoyWalkScene): Stepper {
 
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
 // arriveFacing is set for an object walk: the facing the boy takes on arrival, turned toward the object.
-interface WalkRecord { objectId: string | null; targetX: number; onArrive: () => void; seq: number; arriveFacing?: WalkFacing }
+// targetY is the feet y a numeric walk ends on; undefined for an object walk, which keeps its y.
+interface WalkRecord { objectId: string | null; targetX: number; targetY?: number; onArrive: () => void; seq: number; arriveFacing?: WalkFacing }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -53,8 +55,10 @@ export function selectPendingWalk(scene: BoyWalkScene, id: string, bounds: Objec
   pending.bounds = bounds;
 }
 
-export function setPendingWalkX(scene: BoyWalkScene, x: number): void {
-  pendingOf(scene).x = x;
+export function setPendingWalkX(scene: BoyWalkScene, x: number, y?: number): void {
+  const pending = pendingOf(scene);
+  pending.x = x;
+  if (y !== undefined) pending.y = clampFloorY(y);
 }
 export function getPendingWalk(scene: BoyWalkScene): PendingWalkTarget | undefined {
   return pendingWalkTarget.get(scene);
@@ -71,12 +75,16 @@ export const WALK_SPEED_PX_PER_S = 60; // px per second
 export const ARRIVAL_PX = 4;
 // The walkable floor's x range: the room spans the 480px canvas.
 export const FLOOR_MIN_X = 0;
-export const FLOOR_MAX_X = 480;
+export const FLOOR_MAX_X = ROOM_W;
 export const clampFloorX = (x: number): number => Math.min(FLOOR_MAX_X, Math.max(FLOOR_MIN_X, x));
-// The nearest floor point to (x, y): x clamped to the walkable range, y clamped to the roomLayout floor band. Null when x or y is not finite.
+// The walkable feet y band, from the roomLayout floor band.
+export const FLOOR_MIN_Y = FLOOR_TOP_Y;
+export const FLOOR_MAX_Y = FLOOR_BOTTOM_Y;
+export const clampFloorY = (y: number): number => Math.min(Math.max(y, FLOOR_MIN_Y), FLOOR_MAX_Y);
+// The nearest floor point to (x, y): x clamped to the walkable range, y clamped to the floor band. Null when x or y is not finite.
 export function nearestFloorPoint(x: number, y: number): { x: number; y: number } | null {
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-  return { x: clampFloorX(x), y: Math.min(FLOOR_BOTTOM_Y, Math.max(FLOOR_TOP_Y, y)) };
+  return { x: clampFloorX(x), y: clampFloorY(y) };
 }
 // The gap between an object's click area and the boy's side stop.
 export const SIDE_GAP_PX = 6;
@@ -115,7 +123,18 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   }
   const boy = scene.boy;
   // Every call moves at most one step.
+  const remainingDxBeforeStep = Math.abs(record.targetX - boy.x);
+  const prevX = boy.x;
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
+  // Feet y moves the same fraction of its remaining distance as x moved of its remaining distance, so both arrive together.
+  if (record.targetY !== undefined) {
+    if (boy.x === record.targetX) {
+      writeBoyY(scene, record.targetY);
+    } else if (remainingDxBeforeStep > 0) {
+      const yNow = boy.y ?? record.targetY;
+      writeBoyY(scene, yNow + ((record.targetY - yNow) * Math.abs(boy.x - prevX)) / remainingDxBeforeStep);
+    }
+  }
   // Floor walk: exact stop only, so the last step is never longer than WALK_SPEED_PX_PER_S * dt. Object walk: within ARRIVAL_PX after the step (covers dt = 0).
   const arrived = record.objectId === null
     ? boy.x === record.targetX
@@ -124,6 +143,13 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   if (!arrived) stepperOf(scene).tick(dtSeconds);
   if (pendingWalks.get(scene) !== record || !arrived) return;
   completeWalk(scene, record);
+}
+
+// The only feet y write during a walk: sets boy.y and re-applies the boy's depth from it.
+function writeBoyY(scene: BoyWalkScene, y: number): void {
+  scene.boy.y = y;
+  const sprite = (scene as BoyWalkScene & { boySheetSprite?: () => { y: number; setDepth: (d: number) => unknown } | undefined }).boySheetSprite?.();
+  if (sprite) applyBoyDepth(sprite);
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
@@ -136,6 +162,8 @@ export function setBoyX(scene: BoyWalkScene, x: number): void {
 // The boy as the walk needs him: his x and facing, and a walk to a target x that calls back on arrival.
 export interface BoyWalkDeps {
   x: number;
+  // Feet y; a walk to a numeric target moves it inside the floor band.
+  y?: number;
   facing: WalkFacing;
   walkTo(toX: number, onArrive: () => void): void;
 }
@@ -164,6 +192,7 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   phaserToReact.emit('walkEnd', {});
   stepperOf(scene).stop();
   scene.boy.x = record.targetX;
+  if (record.targetY !== undefined) writeBoyY(scene, record.targetY);
   // An object walk ends turned toward the object. A floor walk idles here; an object walk leaves its clip to onArrive (interact, then idle). No object action runs here.
   if (record.arriveFacing) scene.boy.facing = record.arriveFacing;
   if (record.objectId === null) {
@@ -214,7 +243,7 @@ const startingWalk = new WeakSet<object>();
 // Facing is set and the walk clip is played before walkTo, so the clip is requested before the first boy.x write.
 // Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
 // A numeric target is a world x with no object: arrival calls onArrive only and no object action runs. An object target arrives like a numeric one: arrival runs no object action (the ObjectOverlay button is the only caller).
-export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
+export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void, targetY?: number): void {
   // A non-finite numeric target (NaN, Infinity) starts no walk and changes no state.
   if (typeof target === 'number' && !Number.isFinite(target)) return;
   // A call made while this scene's walk is starting is the character layer's echo of that walk: the outer call owns it.
@@ -229,6 +258,9 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const boy = scene.boy;
     const boyX = boy.x;
     const facing = boy.facing;
+    // A numeric walk ends on the feet y clamped to the band; with no y given it keeps the boy's current y.
+    const feetFrom = targetY ?? boy.y;
+    const feetY = typeof target === 'number' && feetFrom !== undefined ? clampFloorY(feetFrom) : undefined;
     boy.facing = resolveFacing(boyX, targetX, facing);
     // A target left of the boy plays walk-left; any other target, including one at his x, plays walk-right.
     // A live walk in the same direction is already playing its clip, so the clip is played only when the direction changes.
@@ -244,7 +276,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     // An object walk arrives facing the object: right when stopped left of its click area, left when stopped right of it.
     const arriveFacing: WalkFacing | undefined = typeof target === 'number' ? undefined
       : targetX < objectAreaOf(target).left ? 'right' : 'left';
-    const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq, arriveFacing };
+    const record: WalkRecord = { objectId, targetX, targetY: feetY, onArrive, seq: scene.session.seq, arriveFacing };
     // A cancel stops the steps and resets the alternation through this callback.
     scene.session.stop = (): void => stepperOf(scene).stop();
     // Each walk that actually starts gets its own record; a numeric target within ARRIVAL_PX of the boy never gets here (see the ARRIVAL_PX guard above).
