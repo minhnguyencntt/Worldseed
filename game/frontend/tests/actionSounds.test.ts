@@ -10,6 +10,7 @@ import { playDoorSounds } from '../src/runtime/soundActions';
 import { play } from '../src/runtime/sfx';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
+import { useSessionStore } from '../src/store/sessionStore';
 
 // The effect play function is the external dependency (Web Audio); it is mocked so the tests only
 // observe which action sound ids are requested. The object action path itself is real.
@@ -183,5 +184,21 @@ describe('new: action sounds once', () => {
     performObjectAction(OBJECT_ID, actionId);
 
     expect(playMock.mock.calls.filter(([id]) => id === actionId)).toHaveLength(1);
+  });
+});
+
+// Each click adds exactly one story line for the inspect action, read from the session story log.
+describe('new: action story line once', () => {
+  beforeEach(() => {
+    playMock.mockClear();
+    useGameStore.setState({ state: createInitialState(world, scene) });
+    useUiStore.setState({ soundEnabled: true });
+    useSessionStore.setState({ storyLog: [] });
+  });
+
+  it('Given the bookshelf, when Inspect runs once, then the story log gains exactly one line', () => {
+    performObjectAction(OBJECT_ID, 'inspect');
+
+    expect(useSessionStore.getState().storyLog).toHaveLength(1);
   });
 });
