@@ -230,7 +230,8 @@ describe('IntroScreen title and readable intro lines', () => {
     expect(parseFloat(lines!.style.lineHeight)).toBe(INTRO_LINE_PX);
 
     const css = readStylesheet();
-    expect(fontSizeIn(introLinesBaseBody(css))).toBe('20px');
+    expect(fontSizeIn(introLinesBaseBody(css))).toBe('16px');
+    expect(introLinesBaseBody(css)).toMatch(/line-height:\s*24px/);
     expect(fontSizeIn(introLinesWideRule(css)?.body)).toBe('22px');
 
     const panel = introPanel();
@@ -259,11 +260,13 @@ describe('intro lines', () => {
     expect(lines!.style.fontFamily).toContain(normaliseFontFamily(fonts.body));
   });
 
-  it('stylesheet gives the .intro-lines base rule a 20px font-size', () => {
+  it('stylesheet gives the .intro-lines base rule a 16px font-size and 24px line height', () => {
     // Given src/styles.css is read,
     // when the top-level .intro-lines rule is parsed,
-    // then its font-size is 20px.
-    expect(fontSizeIn(introLinesBaseBody(readStylesheet()))).toBe('20px');
+    // then its font-size is 16px and its line-height is 24px.
+    const base = introLinesBaseBody(readStylesheet());
+    expect(fontSizeIn(base)).toBe('16px');
+    expect(base).toMatch(/line-height:\s*24px/);
   });
 
   it('stylesheet sets 22px for .intro-lines inside @media (min-width: 1200px), after the base rule', () => {
@@ -770,5 +773,35 @@ describe('IntroScreen type, line height and contrast', () => {
     const beginStyle = getComputedStyle(begin);
     const beginBg = toHexColour(beginStyle.backgroundColor);
     expect(contrastRatio(toHexColour(beginStyle.color), beginBg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('intro body type and title font from the stylesheet', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('intro body text uses body font on pixel grid with 1.5 line height', () => {
+    // Given the intro constants and styles.css,
+    // when the .intro-lines base rule is read,
+    // then body is at least 16px on fontGrid.body, line height is at least 1.5x, and the family is fonts.body.
+    const base = introLinesBaseBody(readStylesheet());
+    expect(base).toBeDefined();
+    expect(INTRO_BODY_PX).toBeGreaterThanOrEqual(16);
+    expect(INTRO_BODY_PX % fontGrid.body).toBe(0);
+    expect(INTRO_LINE_PX).toBeGreaterThanOrEqual(1.5 * INTRO_BODY_PX);
+    const family = base!.match(/font-family:\s*([^;]+);/)?.[1].trim();
+    expect(family).toBeDefined();
+    expect(normaliseFontFamily(family!)).toBe(normaliseFontFamily(fonts.body));
+  });
+
+  it('intro title keeps display font', () => {
+    // Given the IntroScreen is rendered,
+    // when the title is inspected,
+    // then it uses fonts.display and INTRO_TITLE_PX is still 96.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
+    expect(INTRO_TITLE_PX).toBe(96);
   });
 });

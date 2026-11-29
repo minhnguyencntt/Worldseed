@@ -5,8 +5,8 @@ import { contrastRatio } from './contrast';
 import { themeVariables } from './cssVariables';
 
 describe('themePairs covers every surface text pair', () => {
-  it('lists the ten surface pairs', () => {
-    expect(themePairs.map((pair) => pair.id)).toEqual([
+  it('lists the original surface pairs', () => {
+    expect(themePairs.map((pair) => pair.id)).toEqual(expect.arrayContaining([
       'intro.text',
       'intro.textMuted',
       'intro-body-on-panel',
@@ -17,7 +17,7 @@ describe('themePairs covers every surface text pair', () => {
       'storyPanel.accentText',
       'objectOverlay.text',
       'objectOverlay.textAccent',
-    ]);
+    ]));
 
     for (const pair of themePairs) {
       const surface = surfaceColors[pair.surface];
@@ -49,4 +49,17 @@ describe('theme colours come from the palette', () => {
       expect(values, `${name} is a palette entry`).toContain(value);
     }
   });
+});
+
+describe('intro pairs contrast', () => {
+  for (const id of ['intro-body', 'intro-title', 'begin-label']) {
+    it(`${id} is registered and reaches 4.5:1`, () => {
+      const pair = themePairs.find((p) => p.id === id);
+      expect(pair, `${id} is registered in themePairs`).toBeDefined();
+      const surface = surfaceColors[pair!.surface] as Record<string, string>;
+      const text = surface[pair!.text] ?? pair!.text;
+      const background = surface[pair!.background] ?? pair!.background;
+      expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
