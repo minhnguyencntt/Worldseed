@@ -843,3 +843,66 @@ describe('floor click maps through the game canvas rect at three viewports (UNIT
     },
   );
 });
+
+describe('floor click clientX from the real pointer event (REQ-476)', () => {
+  let layer: InputLayer | null = null;
+
+  beforeEach(() => {
+    layer = null;
+    vi.mocked(isOverlayEcho).mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+    layer = null;
+  });
+
+  it('maps floor click clientX through the canvas rect at 1440x900, 800x600 and 390x844', () => {
+    // Given the game canvas rect at each of the three sizes, and an overlay element whose rect differs from the canvas
+    const sizes = [
+      { name: '1440x900', rect: { left: 0, top: 107, width: 1120, height: 630 } },
+      { name: '800x600', rect: { left: 0, top: 137, width: 480, height: 270 } },
+      { name: '390x844', rect: { left: 0, top: 58, width: 390, height: 844 } },
+    ];
+    const overlayEl = {
+      getBoundingClientRect: () => ({ left: 300, top: 0, width: 200, height: 100, right: 500, bottom: 100, x: 300, y: 0, toJSON: () => ({}) }),
+    };
+
+    for (const size of sizes) {
+      const gameCanvas = { getBoundingClientRect: () => size.rect };
+      const expected = clampFloorX(screenToGame(900, 600, size.rect, GAME_WIDTH, GAME_HEIGHT).x);
+
+      for (const target of [overlayEl, gameCanvas]) {
+        // When the mouse taps the floor at client (900, 600) with the given event target
+        const input = fakeInputPlugin();
+        const walk = fakeWalk();
+        const current = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+        layer = current;
+        const event = { clientX: 900, clientY: 600, target, pointerType: 'mouse' } as ScenePointer['event'];
+        press(input, { worldX: 0, event }, { worldX: 0, event });
+
+        // Then walkToX is called exactly once with the x mapped through the canvas rect
+        expect(walk.walkToX, size.name).toHaveBeenCalledTimes(1);
+        const x = walk.walkToX.mock.calls[0][0] as number;
+        expect(x, size.name).toBeCloseTo(expected, 6);
+        if (size.name === '1440x900') expect(Math.abs(x - 385)).toBeLessThanOrEqual(1);
+        current.destroy();
+        layer = null;
+      }
+    }
+  });
+
+  it('starts no walk when the pointer event has no finite clientX', () => {
+    // Given a floor input layer on the game canvas, and a pointer event whose clientX is undefined with pointer.x 0
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+    const event = { clientX: undefined, clientY: 400, target: canvas, pointerType: 'mouse' } as unknown as ScenePointer['event'];
+
+    // When the pointer is pressed and released on the floor with that event
+    press(input, { worldX: 0, event }, { worldX: 0, event });
+
+    // Then walkToX is called zero times
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+});

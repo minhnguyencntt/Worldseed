@@ -241,3 +241,25 @@ describe('collectUiRects reads the current layout', () => {
     expect(second.map((r) => [r.left, r.top, r.width, r.height])).toEqual([[0, 100, 1120, 60]]);
   });
 });
+
+describe('isOverUi with a full-canvas overlay', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('isOverUi ignores a full-canvas overlay and still blocks the header rect', () => {
+    // Given a 1120x630 canvas at offset (0, 107), a header and a story panel marked data-ui-block,
+    // and a full-size overlay marked data-ui-block covering the canvas
+    addStubbed('canvas', rectOf(0, 107, 1120, 630));
+    addStubbed('div', rectOf(0, 107, 1120, 630), { 'data-ui-block': '' });
+    addStubbed('header', rectOf(0, 107, 1120, 40), { 'data-ui-block': '' });
+    addStubbed('section', rectOf(0, 500, 1120, 80), { 'data-ui-block': '' });
+
+    // When the UI rects are collected from the document
+    const rects = collectUiRects(document);
+
+    // Then the open floor point 900,600 is not over UI, and a point inside the header is over UI
+    expect(isOverUi(900, 600, rects)).toBe(false);
+    expect(isOverUi(500, 120, rects)).toBe(true);
+  });
+});
