@@ -1237,3 +1237,60 @@ describe('BootScene restore and echo guard leave no stale floor target (UNIT-975
     expect(boot.boy.x).toBe(50);
   });
 });
+
+describe('floor walkTo from BootScene keeps the mapped x (UNIT-979)', () => {
+  const FRAME_MS = 1000 / 60;
+
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(startBoyWalk).mockReset();
+    useSessionStore.getState().reset();
+  });
+
+  afterEach(() => {
+    vi.mocked(startBoyWalk).mockReset();
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
+    delete (window as unknown as { __boyDebug?: unknown }).__boyDebug;
+  });
+
+  it('floor walkTo from BootScene keeps the mapped x and the echo does not start a second walk', async () => {
+    // Given a BootScene with the boy at x 230 running the real startBoyWalk,
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    useSessionStore.setState({ boy: { x: 230, facing: 'right' } });
+    const boot = new BootScene();
+    boot.create();
+    expect(boot.boy.x).toBe(230);
+
+    // and a character layer whose walkTo echoes back into BootScene.walkTo, counting each echo
+    const play = vi.fn();
+    const echoWalkTo = vi.fn((toX: number) => {
+      boot.walkTo(toX);
+    });
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play, interactThenIdle: vi.fn(), walkTo: echoWalkTo };
+
+    // When a floor walk to x 385 is started once from BootScene
+    boot.walkTo(385);
+
+    // Then the echo ran once and returned at once: exactly one walk-right clip request starts the walk
+    expect(echoWalkTo).toHaveBeenCalledTimes(1);
+    expect(echoWalkTo).toHaveBeenCalledWith(385, expect.any(Function));
+    expect(play.mock.calls.filter((call: unknown[]) => call[1] === 'walk-right')).toHaveLength(1);
+
+    // And the boy moves right toward 385 and ends exactly on it, never on the echo's target
+    let previous = boot.boy.x;
+    for (let i = 0; i < 1000 && boot.boy.x !== 385; i++) {
+      boot.update(0, FRAME_MS);
+      expect(boot.boy.x).toBeGreaterThanOrEqual(previous);
+      previous = boot.boy.x;
+    }
+    expect(boot.boy.x).toBe(385);
+    expect(echoWalkTo).toHaveBeenCalledTimes(1);
+
+    // And the debug state reports the walk target 385 as lastWalkToX
+    const debug = (window as unknown as {
+      __boyDebug?: () => { x: number; lastWalkToX?: number };
+    }).__boyDebug;
+    expect(debug?.().lastWalkToX).toBe(385);
+  });
+});
