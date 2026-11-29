@@ -278,6 +278,11 @@ describe('story sounds and mute', () => {
     useUiStore.getState().toggleSound();
     expect(useUiStore.getState().soundEnabled).toBe(false);
 
+    // And the saved session holds soundEnabled false right after the toggle, before Start over resets it
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as { soundEnabled?: unknown } | null;
+    expect(saved).not.toBeNull();
+    expect(saved?.soundEnabled).toBe(false);
+
     // When the typewriter, a choice and a Start over confirm all happen
     vi.useFakeTimers();
     const start = Date.now();
@@ -293,11 +298,6 @@ describe('story sounds and mute', () => {
     // Then no sound plays at all
     expect(renderMock).not.toHaveBeenCalled();
     expect(startedSources).toHaveLength(0);
-
-    // And the saved session holds soundEnabled false
-    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as { soundEnabled?: unknown } | null;
-    expect(saved).not.toBeNull();
-    expect(saved?.soundEnabled).toBe(false);
   });
 
   it('toggles aria-pressed and the saved soundEnabled when the sound button is clicked', () => {

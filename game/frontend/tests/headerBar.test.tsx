@@ -66,10 +66,13 @@ describe('header bar', () => {
       within(header).getByRole('button', { name: /suggest/i }),
       within(header).getByRole('button', { name: 'Menu' }),
     ];
-    for (const control of controls) {
-      expect(control.style.minWidth).toBe('44px');
-      expect(control.style.minHeight).toBe('44px');
-    }
+    const [suggest, menu] = controls;
+    // Menu stays exactly 44 x 44
+    expect(menu.style.minWidth).toBe('44px');
+    expect(menu.style.minHeight).toBe('44px');
+    // Suggest keeps a 44px height and a min width of at least 44px (it is wider on purpose)
+    expect(suggest.style.minHeight).toBe('44px');
+    expect(Number.parseInt(suggest.style.minWidth, 10)).toBeGreaterThanOrEqual(44);
     fireEvent.click(within(header).getByRole('button', { name: 'Menu' }));
     for (const name of [/sound/i, /settings/i, /start over/i]) {
       const control = screen.getByRole('button', { name });

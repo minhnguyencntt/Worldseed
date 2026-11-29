@@ -47,7 +47,9 @@ describe('HeaderOverlay one line layout at 375px', () => {
 
     // When the header row is inspected through its class contract
     const name = screen.getByTestId('header-world-name');
-    const row = name.parentElement!;
+    const row = screen.getByTestId('header-bar');
+    const titleBlock = name.parentElement!;
+    expect(titleBlock).not.toBeNull();
 
     // Then the row keeps its children on one line and clips overflow
     expect(row.classList).toContain('flex-nowrap');
@@ -58,7 +60,7 @@ describe('HeaderOverlay one line layout at 375px', () => {
     expect(Array.from(name.classList)).toEqual(expect.arrayContaining(['truncate', 'whitespace-nowrap', 'min-w-0']));
 
     // And every other child of the row refuses to shrink and does not wrap its text
-    const others = Array.from(row.children).filter((child) => child !== name);
+    const others = Array.from(row.children).filter((child) => child !== titleBlock);
     expect(others.length).toBeGreaterThan(0);
     for (const child of others) {
       expect(child.className).toMatch(/shrink-0/);
