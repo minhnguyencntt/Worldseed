@@ -1,6 +1,7 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type CSSProperties } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cn } from '../../lib/utils';
+import { buttonStateVars } from '../../theme/frameStyle';
 
 export type ButtonVariant = 'default' | 'ghost' | 'frame' | 'gold';
 export type ButtonState = 'normal' | 'hover' | 'pressed' | 'disabled';
@@ -32,7 +33,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       {...(asChild ? {} : { type })}
       className={cn(variantClasses[variant], className)}
-      style={style}
+      style={{ ...(buttonStateVars as CSSProperties), ...style }}
       {...props}
       {...frameProps}
     />

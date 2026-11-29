@@ -7,6 +7,7 @@ export async function loadFonts(): Promise<void> {
     style.textContent = fontFaceCss;
     document.head.appendChild(style);
   }
+  if (!document.fonts) return;
   await Promise.all([
     document.fonts.load('16px "Press Start 2P"'),
     document.fonts.load('16px VT323'),

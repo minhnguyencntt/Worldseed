@@ -6,7 +6,6 @@ import { useUiStore } from './store/uiStore';
 import { useSessionStore } from './store/sessionStore';
 import { useGame } from './runtime/useGame';
 import { themeVariables } from './theme/cssVariables';
-import { frameCssVariables } from './theme/frameStyle';
 
 export { describeRoundError } from './lib/roundError';
 
@@ -23,7 +22,7 @@ export default function App() {
   // One wrapper for both states so the surfaces never remount when the intro hands over to the game.
   // display: contents keeps the wrapper out of the layout.
   return (
-    <div className="contents" style={{ ...themeVariables, ...frameCssVariables() }}>
+    <div className="contents" style={themeVariables}>
       {started ? (
         <GameScreen />
       ) : (
