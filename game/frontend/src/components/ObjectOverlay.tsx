@@ -129,6 +129,7 @@ export function ObjectOverlay() {
         kind="panel"
         className="fixed z-20 flex gap-2 p-2"
         style={{ left: groupRect.x, top: groupRect.y, ...theme.panel }}
+        role="menu"
         data-testid="object-actions"
         data-ui-block="menu"
         onKeyDown={(e) => {
