@@ -1,0 +1,778 @@
+{
+  "intent_id": "01M8KXT3PV4XBPBD64A3DNSWQE",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8KXW4H2JAJCP2MZW8FSZH4A",
+      "kind": "intent",
+      "title": "SG-2: Fix game creation, canvas layout reporting, menu and boy walk",
+      "body": "Game creation, canvas layout reporting, the Inspect Bookshelf menu, boy placement and the walk entry must match the room UI redo and the tests. Fix exactly the unmet points: the pointerGuard host test and the Escape-closes-menu test.\n\n## Acceptance criteria\n- PhaserHost calls createGame once after the mocked loadFonts resolves, and once under StrictMode double mount\n- PhaserHost reports canvasLayout {left, top, zoom, dpr} to uiStore with left/top offset by ROOM_FRAME_BORDER_PX and an integer zoom from computeZoom\n- isTap and isOverUi keep their behaviour (TAP_THRESHOLD_PX = 10, [data-ui-block])\n- After objectClick on the bookshelf, a button named 'Inspect Bookshelf' shows, and Escape on document and window removes it\n- createCharacters places the boy at x 150 and y 140 (FLOOR_TOP_Y, inside FLOOR_TOP_Y..FLOOR_BOTTOM_Y)\n- startBoyWalk is called with its real signature, onArrive fires on arrival, characters.walkTo goes through startBoyWalk, and clampFloorX still clamps saved x to FLOOR_MIN_X..FLOOR_MAX_X with the save format unchanged\n\n\n## Technical constraints\n- Keep pixel fonts, theme tokens, game frames, three-quarter room layout, camera, whole-number zoom, framed canvas and floor band walking\n- Keep game flow, story, actions, sounds and save format unchanged\n- Never delete a test to make it pass unless the code it tests was removed on purpose; never weaken an assertion to a trivial one\n- Known pre-existing failures (54 tests failing before the redo) are not part of this goal; Act and Verify ignore them\n- No other test file in game/frontend may start failing\n\n\n## Definition of done\n- The listed test files pass and no other game/frontend test file starts failing\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Bring 14 frontend test files back in line with the room UI redo, fixing the code where the redo regressed behaviour.",
+      "description": "Game creation, canvas layout reporting, the Inspect Bookshelf menu, boy placement and the walk entry must match the room UI redo and the tests. Fix exactly the unmet points: the pointerGuard host test and the Escape-closes-menu test.",
+      "acceptance_criteria": [
+        "PhaserHost calls createGame once after the mocked loadFonts resolves, and once under StrictMode double mount",
+        "PhaserHost reports canvasLayout {left, top, zoom, dpr} to uiStore with left/top offset by ROOM_FRAME_BORDER_PX and an integer zoom from computeZoom",
+        "isTap and isOverUi keep their behaviour (TAP_THRESHOLD_PX = 10, [data-ui-block])",
+        "After objectClick on the bookshelf, a button named 'Inspect Bookshelf' shows, and Escape on document and window removes it",
+        "createCharacters places the boy at x 150 and y 140 (FLOOR_TOP_Y, inside FLOOR_TOP_Y..FLOOR_BOTTOM_Y)",
+        "startBoyWalk is called with its real signature, onArrive fires on arrival, characters.walkTo goes through startBoyWalk, and clampFloorX still clamps saved x to FLOOR_MIN_X..FLOOR_MAX_X with the save format unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep pixel fonts, theme tokens, game frames, three-quarter room layout, camera, whole-number zoom, framed canvas and floor band walking",
+        "Keep game flow, story, actions, sounds and save format unchanged",
+        "Never delete a test to make it pass unless the code it tests was removed on purpose; never weaken an assertion to a trivial one",
+        "Known pre-existing failures (54 tests failing before the redo) are not part of this goal; Act and Verify ignore them",
+        "No other test file in game/frontend may start failing"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The listed test files pass and no other game/frontend test file starts failing"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8JAZKZ4207MX5G6EYQAAJKN",
+      "links": [
+        "trace:01M8JAZKZ4207MX5G6EYQAAJKN",
+        "artifact:.ai-dlc/intent/INT-261.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-261.md",
+      "artifact_id": "INT-261"
+    },
+    {
+      "id": "01M8KXW4H2WZV6YTRPZAX26MM8",
+      "kind": "requirement",
+      "title": "Requirement: PhaserHost creates the game once and reports the framed canvas layout",
+      "body": "The host, App, GameScreen and pointerGuard tests mock loadFonts and the Frame wrapper, so createGame must be reached. pointerGuard's 'pointer guard works with a game created by the host' must pass.\n\n## Acceptance criteria\n- createGame is called exactly once after loadFonts resolves, and once under StrictMode double mount\n- uiStore.canvasLayout gets {left, top, zoom, dpr}, with left/top offset by ROOM_FRAME_BORDER_PX from the Frame content and zoom from computeZoom\n- isTap and isOverUi assertions are unchanged and pass with the host-created game\n\n\n## Definition of done\n- The 7 listed test files for this requirement pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "createGame runs once after fonts load and uiStore.canvasLayout holds the framed canvas rect.",
+      "description": "The host, App, GameScreen and pointerGuard tests mock loadFonts and the Frame wrapper, so createGame must be reached. pointerGuard's 'pointer guard works with a game created by the host' must pass.",
+      "acceptance_criteria": [
+        "createGame is called exactly once after loadFonts resolves, and once under StrictMode double mount",
+        "uiStore.canvasLayout gets {left, top, zoom, dpr}, with left/top offset by ROOM_FRAME_BORDER_PX from the Frame content and zoom from computeZoom",
+        "isTap and isOverUi assertions are unchanged and pass with the host-created game"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The 7 listed test files for this requirement pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8KXW4H2JAJCP2MZW8FSZH4A",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8KXW4H2JAJCP2MZW8FSZH4A",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-537.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2JAJCP2MZW8FSZH4A"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-537.md",
+      "artifact_id": "REQ-537"
+    },
+    {
+      "id": "01M8KXW4H2YBEW3F75GW3TZP10",
+      "kind": "requirement",
+      "title": "Requirement: Inspect Bookshelf menu opens and closes in the redo layout",
+      "body": "The App tests use the redo layout (canvas rect, zoom) so the object is selectable. Escape must reset selected, hover and focused state.\n\n## Acceptance criteria\n- After objectClick on the bookshelf a button named 'Inspect Bookshelf' is shown within the room\n- Escape sent to document and window removes the button, and useActiveObject's keydown handler plays menu-close once\n\n\n## Definition of done\n- appInteract, appMenuClose and appTransition pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Selecting the bookshelf shows 'Inspect Bookshelf' and Escape removes it.",
+      "description": "The App tests use the redo layout (canvas rect, zoom) so the object is selectable. Escape must reset selected, hover and focused state.",
+      "acceptance_criteria": [
+        "After objectClick on the bookshelf a button named 'Inspect Bookshelf' is shown within the room",
+        "Escape sent to document and window removes the button, and useActiveObject's keydown handler plays menu-close once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "appInteract, appMenuClose and appTransition pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8KXW4H2JAJCP2MZW8FSZH4A",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8KXW4H2JAJCP2MZW8FSZH4A",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-538.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2JAJCP2MZW8FSZH4A"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-538.md",
+      "artifact_id": "REQ-538"
+    },
+    {
+      "id": "01M8KXW4H2K5RYDY5Y6KHRNGX0",
+      "kind": "requirement",
+      "title": "Requirement: Boy is placed at (150, 140) on the floor band",
+      "body": "The redo may have moved the boy by mistake. y 140 equals FLOOR_TOP_Y, inside the floor band.\n\n## Acceptance criteria\n- createCharacters places the boy at x 150 and y 140, which lies in FLOOR_TOP_Y..FLOOR_BOTTOM_Y\n\n\n## Definition of done\n- phaserCharacters test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "createCharacters puts the boy at x 150, y 140.",
+      "description": "The redo may have moved the boy by mistake. y 140 equals FLOOR_TOP_Y, inside the floor band.",
+      "acceptance_criteria": [
+        "createCharacters places the boy at x 150 and y 140, which lies in FLOOR_TOP_Y..FLOOR_BOTTOM_Y"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "phaserCharacters test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8KXW4H2JAJCP2MZW8FSZH4A",
+      "matched_feature_id": "01M8HNPFE72VS91BNPRRVZYP58",
+      "links": [
+        "parent:01M8KXW4H2JAJCP2MZW8FSZH4A",
+        "trace:01M8HNPFE72VS91BNPRRVZYP58",
+        "artifact:.ai-dlc/requirements/REQ-539.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2JAJCP2MZW8FSZH4A"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-539.md",
+      "artifact_id": "REQ-539"
+    },
+    {
+      "id": "01M8KXW4H2AQPMD43HXTCAEPAY",
+      "kind": "requirement",
+      "title": "Requirement: Walk entry works with its 4-parameter shape",
+      "body": "boyWalkEntry and boyWalkNoLegacyImports assert the old shape. The walk must start, onArrive must fire, and saved x must stay clamped.\n\n## Acceptance criteria\n- startBoyWalk called with all four arguments starts the walk and onArrive fires on arrival\n- characters.walkTo starts a walk through startBoyWalk\n- clampFloorX clamps saved boy x to FLOOR_MIN_X..FLOOR_MAX_X; the save format is unchanged\n\n\n## Definition of done\n- boyWalkEntry and boyWalkNoLegacyImports pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "startBoyWalk and characters.walkTo agree with the tests on the real signature.",
+      "description": "boyWalkEntry and boyWalkNoLegacyImports assert the old shape. The walk must start, onArrive must fire, and saved x must stay clamped.",
+      "acceptance_criteria": [
+        "startBoyWalk called with all four arguments starts the walk and onArrive fires on arrival",
+        "characters.walkTo starts a walk through startBoyWalk",
+        "clampFloorX clamps saved boy x to FLOOR_MIN_X..FLOOR_MAX_X; the save format is unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalkEntry and boyWalkNoLegacyImports pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8KXW4H2JAJCP2MZW8FSZH4A",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8KXW4H2JAJCP2MZW8FSZH4A",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-540.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2JAJCP2MZW8FSZH4A"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-540.md",
+      "artifact_id": "REQ-540"
+    },
+    {
+      "id": "01M8KXW4H2F60DTEXP0XEVXJ6A",
+      "kind": "unit",
+      "title": "Act: PhaserHost single createGame after loadFonts and canvas layout report",
+      "body": "Delivers R1: tests see createGame called 0 times and no canvasLayout. Fix whatever in PhaserHost blocks createGame after loadFonts (effect cleanup, double-mount guard) and the layout report.\n\n## Acceptance criteria\n- createGame is called once after loadFonts resolves, once under StrictMode\n- uiStore.canvasLayout is set to {left, top, zoom, dpr} with left/top offset by ROOM_FRAME_BORDER_PX and zoom from computeZoom\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Code path: `game/frontend/src/components/PhaserHost.tsx`\n\n\n## Definition of done\n- PhaserHost creates the game once and reports the layout\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make PhaserHost reach createGame once and report the framed layout.",
+      "description": "Delivers R1: tests see createGame called 0 times and no canvasLayout. Fix whatever in PhaserHost blocks createGame after loadFonts (effect cleanup, double-mount guard) and the layout report.",
+      "acceptance_criteria": [
+        "createGame is called once after loadFonts resolves, once under StrictMode",
+        "uiStore.canvasLayout is set to {left, top, zoom, dpr} with left/top offset by ROOM_FRAME_BORDER_PX and zoom from computeZoom",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/components/PhaserHost.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "PhaserHost creates the game once and reports the layout"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8KXW4H2WZV6YTRPZAX26MM8",
+      "matched_feature_id": "01M8BMC0A5H48EN04NB26MA6SV",
+      "links": [
+        "parent:01M8KXW4H2WZV6YTRPZAX26MM8",
+        "trace:01M8BMC0A5H48EN04NB26MA6SV",
+        "artifact:.ai-dlc/units/UNIT-1102.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2WZV6YTRPZAX26MM8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1102.md",
+      "artifact_id": "UNIT-1102",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/PhaserHost.tsx",
+          "symbol": "PhaserHost",
+          "lines": "L1-L200",
+          "action": "Read the component. In the mount effect, await loadFonts() then call createGame(parent, scenes, zoom) exactly once, guarded by a cancelled flag cleared in the cleanup and a ref holding the created game, so StrictMode's second mount destroys the first game and creates one live game. Pass the parent as the element inside the ui/Frame content, not the frame.",
+          "code": "let cancelled = false; loadFonts().then(() => { if (cancelled || gameRef.current) return; gameRef.current = createGame(parentRef.current!, scenes, zoom); }); return () => { cancelled = true; gameRef.current?.destroy(true); gameRef.current = null; };",
+          "expected": "createGame is called once after loadFonts resolves, and one live game exists after StrictMode double mount"
+        },
+        {
+          "file": "game/frontend/src/components/PhaserHost.tsx",
+          "symbol": "PhaserHost layout report",
+          "lines": "L1-L200",
+          "action": "Compute the canvas rect from the parent's getBoundingClientRect() and write uiStore.setCanvasLayout({left: rect.left + ROOM_FRAME_BORDER_PX, top: rect.top + ROOM_FRAME_BORDER_PX, zoom: computeZoom(...), dpr: window.devicePixelRatio}) after the game is created and on resize. Import ROOM_FRAME_BORDER_PX from layout/roomLayout and computeZoom from components/canvasRect.",
+          "code": "useUiStore.getState().canvasLayout = { left: rect.left + ROOM_FRAME_BORDER_PX, top: rect.top + ROOM_FRAME_BORDER_PX, zoom, dpr }",
+          "expected": "uiStore.canvasLayout holds left/top inside the framed canvas and an integer zoom"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2JMR502XCGC3APAWC",
+      "kind": "unit",
+      "title": "Act: Escape closes the object menu through useActiveObject",
+      "body": "Delivers R2: appMenuClose 'menu closes with Escape in the redo layout' fails because the 'Inspect Bookshelf' button stays after Escape. Fix useActiveObject so the window keydown listener registers and menuClose clears all three states.\n\n## Acceptance criteria\n- Escape on document or window clears selected, hover and focusedObjectId so the button disappears\n- menu-close plays once per Escape\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Code path: `game/frontend/src/lib/useActiveObject.ts`\n\n\n## Definition of done\n- Escape closes the menu in the redo layout\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make Escape reset selected, hover and focused state.",
+      "description": "Delivers R2: appMenuClose 'menu closes with Escape in the redo layout' fails because the 'Inspect Bookshelf' button stays after Escape. Fix useActiveObject so the window keydown listener registers and menuClose clears all three states.",
+      "acceptance_criteria": [
+        "Escape on document or window clears selected, hover and focusedObjectId so the button disappears",
+        "menu-close plays once per Escape",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/lib/useActiveObject.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Escape closes the menu in the redo layout"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8KXW4H2YBEW3F75GW3TZP10",
+      "matched_feature_id": "01M8BK60TZPVP0MS9HEAZAX8ME",
+      "links": [
+        "parent:01M8KXW4H2YBEW3F75GW3TZP10",
+        "trace:01M8BK60TZPVP0MS9HEAZAX8ME",
+        "artifact:.ai-dlc/units/UNIT-1103.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2YBEW3F75GW3TZP10"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1103.md",
+      "artifact_id": "UNIT-1103",
+      "steps": [
+        {
+          "file": "game/frontend/src/lib/useActiveObject.ts",
+          "symbol": "useActiveObject",
+          "lines": "L1-L120",
+          "action": "Read the hook. Register the keydown listener on window inside useEffect with a cleanup, and make the Escape branch call setSelected(null), setHover(null), useGameStore.getState().setFocusedObject(null) and play menu-close once. Handle Escape events dispatched on document, which bubble to window.",
+          "code": "const onKey = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; setSelected(null); setHover(null); useGameStore.getState().setFocusedObject(null); sfx.play('menu-close'); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);",
+          "expected": "Escape removes the 'Inspect Bookshelf' menu and plays menu-close once"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2F50R85N9ZH8NMQ2W",
+      "kind": "unit",
+      "title": "Act: createCharacters places the boy at (150, 140)",
+      "body": "Delivers R3: the redo moved the boy off (150, 140). Set the placement so it lies inside the floor band.\n\n## Acceptance criteria\n- createCharacters places the boy at x 150, y 140 (FLOOR_TOP_Y)\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- Boy placement is (150, 140)\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Restore the boy's start position.",
+      "description": "Delivers R3: the redo moved the boy off (150, 140). Set the placement so it lies inside the floor band.",
+      "acceptance_criteria": [
+        "createCharacters places the boy at x 150, y 140 (FLOOR_TOP_Y)",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Boy placement is (150, 140)"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8KXW4H2K5RYDY5Y6KHRNGX0",
+      "matched_feature_id": "01M8CZQ3TFMTJ90NP4QHYR3EEQ",
+      "links": [
+        "parent:01M8KXW4H2K5RYDY5Y6KHRNGX0",
+        "trace:01M8CZQ3TFMTJ90NP4QHYR3EEQ",
+        "artifact:.ai-dlc/units/UNIT-1104.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2K5RYDY5Y6KHRNGX0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1104.md",
+      "artifact_id": "UNIT-1104",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "createCharacters",
+          "lines": "L1-L150",
+          "action": "Read where the boy sprite is created. Replace the start position with x 150 and y FLOOR_TOP_Y (140), importing FLOOR_TOP_Y from layout/roomLayout, and keep the depth set through applyBoyDepth.",
+          "code": "scene.add.sprite(150, FLOOR_TOP_Y, BOY_SHEET_TEXTURE)",
+          "expected": "The boy is created at x 150, y 140"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2Z28BPZ3BDPDXTSE8",
+      "kind": "unit",
+      "title": "Act: characters.walkTo goes through the 4-parameter startBoyWalk",
+      "body": "Delivers R4: boyWalkEntry and boyWalkNoLegacyImports fail because characters.walkTo and the entry do not match the 4-parameter shape. Read the real startBoyWalk signature and pass all four arguments from walkTo.\n\n## Acceptance criteria\n- characters.walkTo calls startBoyWalk with all its arguments\n- onArrive fires on arrival\n- clampFloorX still clamps x to FLOOR_MIN_X..FLOOR_MAX_X; the save format is unchanged\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/characters.ts`\n\n\n## Definition of done\n- Walk entry is consistent across boyWalk.ts and characters.ts\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make walkTo and startBoyWalk agree with the new entry shape.",
+      "description": "Delivers R4: boyWalkEntry and boyWalkNoLegacyImports fail because characters.walkTo and the entry do not match the 4-parameter shape. Read the real startBoyWalk signature and pass all four arguments from walkTo.",
+      "acceptance_criteria": [
+        "characters.walkTo calls startBoyWalk with all its arguments",
+        "onArrive fires on arrival",
+        "clampFloorX still clamps x to FLOOR_MIN_X..FLOOR_MAX_X; the save format is unchanged",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/characters.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Walk entry is consistent across boyWalk.ts and characters.ts"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8KXW4H2AQPMD43HXTCAEPAY",
+      "matched_feature_id": "01M8K02J2KZC0CR6Q8Y5Z3HVEZ",
+      "links": [
+        "parent:01M8KXW4H2AQPMD43HXTCAEPAY",
+        "trace:01M8K02J2KZC0CR6Q8Y5Z3HVEZ",
+        "artifact:.ai-dlc/units/UNIT-1105.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2AQPMD43HXTCAEPAY"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1105.md",
+      "artifact_id": "UNIT-1105",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "L1-L400",
+          "action": "Read the signature. Keep object targets going through clampFloorX(sideStopX(object, boy.x)), numeric targets through clampFloorX, and invoke onArrive when arriveWalkAt completes. Fix any parameter the entry ignores so the 4th argument is honoured.",
+          "expected": "The walk starts with all four arguments and onArrive fires on arrival"
+        },
+        {
+          "file": "game/frontend/src/phaser/characters.ts",
+          "symbol": "walkTo",
+          "lines": "L1-L150",
+          "action": "Change walkTo to call startBoyWalk with the full argument list (scene, target, onArrive and the fourth parameter) and not any legacy walk module.",
+          "expected": "characters.walkTo starts a walk through startBoyWalk"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2SEXFYQRV4Y8VN7EB",
+      "kind": "unit",
+      "title": "Verify: PhaserHost creation, layout reporting and pointerGuard with host game",
+      "body": "Written before A1 from the spec, mocking loadFonts, Frame and Phaser's createGame. Fixes the pointerGuard setup (collectUiRects stubs, body reset) when that causes the failure.\n\n## Acceptance criteria\n- createGame is called once after loadFonts resolves and once under StrictMode\n- canvasLayout has left/top offset by ROOM_FRAME_BORDER_PX and an integer zoom\n- isTap (under TAP_THRESHOLD_PX = 10) and isOverUi ([data-ui-block] at 50,50) assertions are unchanged and pass\n\n\n## Definition of done\n- The 7 test files pass without weakened assertions\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with mocked loadFonts and Frame prove R1.",
+      "description": "Written before A1 from the spec, mocking loadFonts, Frame and Phaser's createGame. Fixes the pointerGuard setup (collectUiRects stubs, body reset) when that causes the failure.",
+      "acceptance_criteria": [
+        "createGame is called once after loadFonts resolves and once under StrictMode",
+        "canvasLayout has left/top offset by ROOM_FRAME_BORDER_PX and an integer zoom",
+        "isTap (under TAP_THRESHOLD_PX = 10) and isOverUi ([data-ui-block] at 50,50) assertions are unchanged and pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The 7 test files pass without weakened assertions"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KXW4H2F60DTEXP0XEVXJ6A",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8KXW4H2F60DTEXP0XEVXJ6A",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1106.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2F60DTEXP0XEVXJ6A"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1106.md",
+      "artifact_id": "UNIT-1106",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserHost.test.tsx",
+          "symbol": "PhaserHost creates game once after loadFonts",
+          "lines": "new",
+          "action": "Add the test: vi.mock('../src/theme/fonts') so loadFonts resolves, vi.mock('../src/components/ui/Frame') to render children, vi.mock('../src/phaser/createGame'); render <PhaserHost/>, await waitFor, expect(createGame).toHaveBeenCalledTimes(1).",
+          "command": "cd game/frontend && npx vitest run tests/phaserHost.test.tsx",
+          "expected": "createGame called once"
+        },
+        {
+          "file": "game/frontend/tests/phaserHostLayout.test.tsx",
+          "symbol": "reports canvasLayout offset by frame border",
+          "lines": "new",
+          "action": "Add the test: stub the parent getBoundingClientRect to {left: 100, top: 50}; after createGame is called, expect useUiStore.getState().canvasLayout.left to equal 100 + ROOM_FRAME_BORDER_PX, top 50 + ROOM_FRAME_BORDER_PX, Number.isInteger(zoom) and dpr to equal window.devicePixelRatio.",
+          "command": "cd game/frontend && npx vitest run tests/phaserHostLayout.test.tsx",
+          "expected": "canvasLayout assertions pass"
+        },
+        {
+          "file": "game/frontend/tests/phaserRenderContext.test.ts",
+          "symbol": "render context sees reported canvas layout",
+          "lines": "new",
+          "action": "Add the test: render the mocked host, then assert the layout from useUiStore equals the values the render context reads (left, top, zoom, dpr).",
+          "command": "cd game/frontend && npx vitest run tests/phaserRenderContext.test.ts",
+          "expected": "layout fields match"
+        },
+        {
+          "file": "game/frontend/tests/phaserHostStrictMode.test.tsx",
+          "symbol": "StrictMode double mount calls createGame once live",
+          "lines": "new",
+          "action": "Add the test: render <React.StrictMode><PhaserHost/></React.StrictMode> with mocked loadFonts and Frame, await waitFor, and expect createGame toHaveBeenCalledTimes(1) and no second live game.",
+          "command": "cd game/frontend && npx vitest run tests/phaserHostStrictMode.test.tsx",
+          "expected": "one createGame call under StrictMode"
+        },
+        {
+          "file": "game/frontend/tests/appPhaserHost.test.tsx",
+          "symbol": "App mounts host with mocked loadFonts and Frame",
+          "lines": "new",
+          "action": "Add vi.mock for loadFonts and ui/Frame to the setup, begin the game in App, and expect the createGame spy toHaveBeenCalledTimes(1).",
+          "command": "cd game/frontend && npx vitest run tests/appPhaserHost.test.tsx",
+          "expected": "spy called once"
+        },
+        {
+          "file": "game/frontend/tests/gameScreen.test.tsx",
+          "symbol": "GameScreen creates game with mocked loadFonts and Frame",
+          "lines": "new",
+          "action": "Add the same mocks and expect the createGame spy toHaveBeenCalledTimes(1) after rendering <GameScreen/>.",
+          "command": "cd game/frontend && npx vitest run tests/gameScreen.test.tsx",
+          "expected": "spy called once"
+        },
+        {
+          "file": "game/frontend/tests/pointerGuard.test.ts",
+          "symbol": "pointer guard works with a game created by the host",
+          "lines": "new",
+          "action": "Fix the setup of the existing test: mock loadFonts and Frame, render PhaserHost, await createGame being called once, and make sure the body is not reset after rendering. Build the [data-ui-block] element after the render and compute isOverUi(50, 50, collectUiRects(document)) with real getBoundingClientRect stubs covering 50,50; keep the isTap (under 10 px) and isOverUi assertions unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/pointerGuard.test.ts",
+          "expected": "createGame called once; isTap true under 10 px; isOverUi true over the [data-ui-block] rect"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2JZ1C8X007S77NF5H",
+      "kind": "unit",
+      "title": "Verify: Inspect Bookshelf menu opens and Escape closes it",
+      "body": "Written before A2, using the redo layout (canvas rect, zoom set in uiStore) with mocked Phaser and sfx. Wraps keydown dispatches in act.\n\n## Acceptance criteria\n- After objectClick on the bookshelf, getByRole('button', {name: 'Inspect Bookshelf'}) exists\n- After Escape on document and window the button is gone\n\n\n## Definition of done\n- appInteract, appMenuClose and appTransition pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with the redo layout prove R2.",
+      "description": "Written before A2, using the redo layout (canvas rect, zoom set in uiStore) with mocked Phaser and sfx. Wraps keydown dispatches in act.",
+      "acceptance_criteria": [
+        "After objectClick on the bookshelf, getByRole('button', {name: 'Inspect Bookshelf'}) exists",
+        "After Escape on document and window the button is gone"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "appInteract, appMenuClose and appTransition pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KXW4H2JMR502XCGC3APAWC",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8KXW4H2JMR502XCGC3APAWC",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1107.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2JMR502XCGC3APAWC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1107.md",
+      "artifact_id": "UNIT-1107",
+      "steps": [
+        {
+          "file": "game/frontend/tests/appInteract.test.tsx",
+          "symbol": "selecting the bookshelf shows Inspect Bookshelf in the redo layout",
+          "lines": "new",
+          "action": "Set useUiStore canvasLayout to {left: 4, top: 4, zoom: 2, dpr: 1} (the redo's canvas rect), emit phaserToReact objectClick for the bookshelf inside act, and expect the button 'Inspect Bookshelf' with findByRole.",
+          "command": "cd game/frontend && npx vitest run tests/appInteract.test.tsx",
+          "expected": "button found"
+        },
+        {
+          "file": "game/frontend/tests/appMenuClose.test.tsx",
+          "symbol": "menu closes with Escape in the redo layout",
+          "lines": "new",
+          "action": "After objectClick on the bookshelf, wrap fireEvent.keyDown(document, {key:'Escape'}) and fireEvent.keyDown(window, {key:'Escape'}) in act, then expect queryByRole('button', {name:'Inspect Bookshelf'}) toBeNull.",
+          "command": "cd game/frontend && npx vitest run tests/appMenuClose.test.tsx",
+          "expected": "button removed after Escape"
+        },
+        {
+          "file": "game/frontend/tests/appTransition.test.tsx",
+          "symbol": "menu opens in the redo layout before a scene transition",
+          "lines": "new",
+          "action": "Use the redo layout in setup (canvasLayout with zoom 2), select the bookshelf, and expect the 'Inspect Bookshelf' button before triggering transitionTo.",
+          "command": "cd game/frontend && npx vitest run tests/appTransition.test.tsx",
+          "expected": "button found, transition test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2QPN49JJ6E0AZCZAN",
+      "kind": "unit",
+      "title": "Verify: boy placement at (150, 140)",
+      "body": "Written before A3 with a fake Phaser scene recording sprite creation.\n\n## Acceptance criteria\n- createCharacters creates the boy at x 150, y 140, with y inside FLOOR_TOP_Y..FLOOR_BOTTOM_Y\n\n\n## Definition of done\n- phaserCharacters passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test asserts the boy's start position.",
+      "description": "Written before A3 with a fake Phaser scene recording sprite creation.",
+      "acceptance_criteria": [
+        "createCharacters creates the boy at x 150, y 140, with y inside FLOOR_TOP_Y..FLOOR_BOTTOM_Y"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "phaserCharacters passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KXW4H2F50R85N9ZH8NMQ2W",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8KXW4H2F50R85N9ZH8NMQ2W",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1108.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2F50R85N9ZH8NMQ2W"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1108.md",
+      "artifact_id": "UNIT-1108",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserCharacters.test.ts",
+          "symbol": "boy is placed at (150, 140) inside the floor band",
+          "lines": "new",
+          "action": "Call createCharacters with the fake scene, then expect boy.x toBe 150 and boy.y toBe 140, and expect boy.y toBeGreaterThanOrEqual(FLOOR_TOP_Y) and toBeLessThanOrEqual(FLOOR_BOTTOM_Y).",
+          "command": "cd game/frontend && npx vitest run tests/phaserCharacters.test.ts",
+          "expected": "x 150, y 140 asserted"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2VGJY8RPK2CXRK513",
+      "kind": "unit",
+      "title": "Verify: walk entry with four arguments and walkTo routing",
+      "body": "Written before A4; the fake scene and a mocked clock drive advanceBoyWalk.\n\n## Acceptance criteria\n- startBoyWalk called with all four arguments starts the walk and onArrive is called once on arrival\n- characters.walkTo calls startBoyWalk (spied)\n- A saved boy x outside 0..480 is clamped by clampFloorX to FLOOR_MIN_X..FLOOR_MAX_X\n\n\n## Definition of done\n- boyWalkEntry and boyWalkNoLegacyImports pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests with a fake scene prove R4.",
+      "description": "Written before A4; the fake scene and a mocked clock drive advanceBoyWalk.",
+      "acceptance_criteria": [
+        "startBoyWalk called with all four arguments starts the walk and onArrive is called once on arrival",
+        "characters.walkTo calls startBoyWalk (spied)",
+        "A saved boy x outside 0..480 is clamped by clampFloorX to FLOOR_MIN_X..FLOOR_MAX_X"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalkEntry and boyWalkNoLegacyImports pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KXW4H2Z28BPZ3BDPDXTSE8",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8KXW4H2Z28BPZ3BDPDXTSE8",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1109.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2Z28BPZ3BDPDXTSE8"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1109.md",
+      "artifact_id": "UNIT-1109",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalkEntry.test.ts",
+          "symbol": "startBoyWalk with four arguments starts and arrives",
+          "lines": "new",
+          "action": "Call startBoyWalk with all four arguments of its real signature against a fake scene (boy.x 100, target 200), advance with advanceBoyWalk(scene, 5), and expect the walk started (walkStart emitted) and onArrive called once; add an assertion that clampFloorX(600) equals FLOOR_MAX_X.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkEntry.test.ts",
+          "expected": "walk starts, onArrive called once, clamp holds"
+        },
+        {
+          "file": "game/frontend/tests/boyWalkNoLegacyImports.test.ts",
+          "symbol": "characters.walkTo starts a walk through startBoyWalk",
+          "lines": "new",
+          "action": "Spy on startBoyWalk (vi.mock of '../src/phaser/boyWalk' with importOriginal), call characters.walkTo(200), and expect startBoyWalk toHaveBeenCalledTimes(1) with the new entry shape; remove the old source-text shape assertion and replace it with this behaviour.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalkNoLegacyImports.test.ts",
+          "expected": "startBoyWalk called once via walkTo"
+        }
+      ]
+    },
+    {
+      "id": "01M8KXW4H2X3783K6T2GZMN89Q",
+      "kind": "evidence",
+      "title": "Evidence: SG-2 unit test results",
+      "body": "Devion collects the results of the Verify units for the 14 test files of this step.\n\n## Acceptance criteria\n- All Verify unit tests pass with no other game/frontend test file newly failing\n\n\n## Definition of done\n- Test results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the Verify units.",
+      "description": "Devion collects the results of the Verify units for the 14 test files of this step.",
+      "acceptance_criteria": [
+        "All Verify unit tests pass with no other game/frontend test file newly failing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KXW4H2SEXFYQRV4Y8VN7EB",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8KXW4H2SEXFYQRV4Y8VN7EB",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-267.md"
+      ],
+      "depends_on": [
+        "01M8KXW4H2SEXFYQRV4Y8VN7EB",
+        "01M8KXW4H2JZ1C8X007S77NF5H",
+        "01M8KXW4H2QPN49JJ6E0AZCZAN",
+        "01M8KXW4H2VGJY8RPK2CXRK513"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-267.md",
+      "artifact_id": "EVD-267"
+    }
+  ],
+  "created_at": "2026-11-29T15:13:15.047594+00:00",
+  "summary": "AI · 0 NEW · 14 UPDATE · 0 UNCHANGED · 11/14 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
