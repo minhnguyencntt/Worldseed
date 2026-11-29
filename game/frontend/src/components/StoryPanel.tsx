@@ -181,11 +181,7 @@ export function StoryPanel() {
             <div className="narration" style={theme.narration}>
               <h2
                 className="font-pixel narration-speaker"
-                style={{
-                  ...bodyText,
-                  color: surfaceColors.storyPanel.textMuted,
-                  backgroundColor: surfaceColors.storyPanel.background,
-                }}
+                style={{ ...theme.secondary, ...bodyText }}
               >
                 {story.speaker}
               </h2>
