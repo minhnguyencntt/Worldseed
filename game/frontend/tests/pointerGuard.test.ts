@@ -385,13 +385,17 @@ describe('pointer guard works with a game created by the host', () => {
     render(createElement(PhaserHost));
     await waitFor(() => expect(createGameMock).toHaveBeenCalledTimes(1));
 
-    const block = addStubbed('div', rectOf(0, 0, 100, 100), { 'data-ui-block': '' });
+    const block = addStubbed('div', rectOf(0, 0, 100, 50), { 'data-ui-block': '' });
     expect(block.isConnected).toBe(true);
 
     const from = { x: 50, y: 50 };
-    expect(isTap(from, { x: 53, y: 54 })).toBe(true);
-    expect(isTap(from, { x: 50 + TAP_THRESHOLD_PX + 1, y: 50 })).toBe(false);
-    expect(isOverUi(50, 50, collectUiRects(document))).toBe(true);
+    expect(TAP_THRESHOLD_PX).toBe(10);
+    expect(isTap(from, { x: 50 + 9, y: 50 })).toBe(true);
+    expect(isTap(from, { x: 50 + 11, y: 50 })).toBe(false);
+    const rects = collectUiRects(document);
+    expect(rects.some((r) => r.left === 0 && r.top === 0 && r.width === 100 && r.height === 50)).toBe(true);
+    expect(isOverUi(50, 25, rects)).toBe(true);
+    expect(isOverUi(50, 120, rects)).toBe(false);
     expect(createGameMock).toHaveBeenCalledTimes(1);
   });
 });
