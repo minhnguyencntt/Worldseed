@@ -12,7 +12,7 @@ import * as labelAnchorModule from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
 import { storyPanelPlacement } from '../src/layout/storyPanelPlacement';
 import { storyPanelRect, HEADER_HEIGHT } from '../src/components/canvasRect';
-import { ROOM_FRAME_BORDER_PX, ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../src/layout/roomLayout';
+import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../src/layout/roomLayout';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -478,16 +478,15 @@ describe('ObjectOverlay wrapper clamp', () => {
   });
 
   it('clamps the overlay wrapper to the room rect for an anchor outside the room', () => {
-    const actual = vi.mocked(labelAnchorModule.labelAnchor).getMockImplementation()!;
+    const ACTION_GROUP_W = 200;
+    const ACTION_GROUP_H = 40;
     vi.mocked(labelAnchorModule.labelAnchor).mockReturnValue({ x: 100000, y: 100000 });
     render(<ObjectOverlay />);
     act(() => {
       phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: OBJECT_BOUNDS });
     });
-    const wrapper = screen.getByRole('button', { name: 'Inspect Bookshelf' }).parentElement as HTMLElement;
-    expect(wrapper.style.left).toBe(`${REDO_LAYOUT.left + ROOM_W * REDO_LAYOUT.zoom}px`);
-    expect(wrapper.style.top).toBe(`${REDO_LAYOUT.top + ROOM_H * REDO_LAYOUT.zoom}px`);
-    expect(ROOM_FRAME_BORDER_PX).toBeGreaterThanOrEqual(0);
-    void actual;
+    const wrapper = screen.getByTestId('object-actions') as HTMLElement;
+    expect(wrapper.style.left).toBe(`${REDO_LAYOUT.left + ROOM_W * REDO_LAYOUT.zoom - ACTION_GROUP_W}px`);
+    expect(wrapper.style.top).toBe(`${REDO_LAYOUT.top + ROOM_H * REDO_LAYOUT.zoom - ACTION_GROUP_H}px`);
   });
 });
