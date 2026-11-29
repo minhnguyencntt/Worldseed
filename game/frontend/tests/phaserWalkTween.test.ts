@@ -8,7 +8,10 @@ import { createCharacters, type Characters } from '../src/phaser/characters';
 import { startBoyWalk } from '../src/phaser/boyWalk';
 
 // startBoyWalk is a spy: the test checks the delegation from characters walkTo, not the walk itself.
-vi.mock('../src/phaser/boyWalk', () => ({ startBoyWalk: vi.fn() }));
+vi.mock('../src/phaser/boyWalk', async () => ({
+  ...(await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk')),
+  startBoyWalk: vi.fn(),
+}));
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
 vi.mock('phaser', () => ({
@@ -139,9 +142,9 @@ describe('characters walkTo delegates to startBoyWalk', () => {
     const onArrive = vi.fn();
     // When walkTo is called with the desk and an arrival callback
     (characters as unknown as CharacterWalk).walkTo(desk, onArrive);
-    // Then startBoyWalk is called exactly once with the scene, the same target and the same arrival callback
+    // Then startBoyWalk is called exactly once with the scene, the same target, the same arrival callback and no y (the optional fourth argument is undefined)
     expect(startBoyWalk).toHaveBeenCalledTimes(1);
-    expect(startBoyWalk).toHaveBeenCalledWith(scene, desk, onArrive);
+    expect(startBoyWalk).toHaveBeenCalledWith(scene, desk, onArrive, undefined);
   });
 
   it('Given the boy at x 40, When walkTo is called, Then the boy sprite keeps x 40 and no boy tween is added by characters', () => {

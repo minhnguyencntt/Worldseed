@@ -8,7 +8,10 @@ import { createCharacters, type Characters } from '../src/phaser/characters';
 import { startBoyWalk } from '../src/phaser/boyWalk';
 
 // startBoyWalk is a spy: facing, the walk clip and arrival are owned by boyWalk.ts, so this file checks only the delegation.
-vi.mock('../src/phaser/boyWalk', () => ({ startBoyWalk: vi.fn() }));
+vi.mock('../src/phaser/boyWalk', async () => ({
+  ...(await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk')),
+  startBoyWalk: vi.fn(),
+}));
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
 vi.mock('phaser', () => ({
@@ -173,10 +176,10 @@ describe('characters walkTo leaves facing and the walk clip to startBoyWalk', ()
     // When walkTo is called once toward x 10 and once toward x 160
     (characters as unknown as CharacterWalk).walkTo(leftTarget, leftOnArrive);
     (characters as unknown as CharacterWalk).walkTo(rightTarget, rightOnArrive);
-    // Then startBoyWalk receives each target and its own arrival callback, in order, so facing is decided in boyWalk.ts
+    // Then startBoyWalk receives each target and its own arrival callback, in order, with no y (the fourth argument is undefined), so facing is decided in boyWalk.ts
     expect(startBoyWalk).toHaveBeenCalledTimes(2);
-    expect(vi.mocked(startBoyWalk).mock.calls[0]).toEqual([expect.anything(), leftTarget, leftOnArrive]);
-    expect(vi.mocked(startBoyWalk).mock.calls[1]).toEqual([expect.anything(), rightTarget, rightOnArrive]);
+    expect(vi.mocked(startBoyWalk).mock.calls[0]).toEqual([expect.anything(), leftTarget, leftOnArrive, undefined]);
+    expect(vi.mocked(startBoyWalk).mock.calls[1]).toEqual([expect.anything(), rightTarget, rightOnArrive, undefined]);
   });
 
   it('Given the boy at x 40, When walkTo is called, Then characters adds no tween on the boy and arrival is not run by characters', () => {

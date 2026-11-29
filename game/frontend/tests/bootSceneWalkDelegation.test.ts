@@ -109,8 +109,8 @@ describe('bootSceneWalkDelegation', () => {
 
   it('characters walkTo calls startBoyWalk with the target and onArrive and leaves boy.x unchanged', () => {
     // Scenario: Given the character layer built on a scene with a boy sprite at x 0,
-    // When walkTo(320, onArrive) is called, Then startBoyWalk is called once with (scene, 320, onArrive),
-    // onArrive is not called synchronously, no tween is started for the numeric walk, and the sprite x stays 0.
+    // When walkTo(320, onArrive) is called, Then startBoyWalk is called once with (scene, 320, onArrive, undefined),
+    // with the optional y argument undefined, onArrive is not called synchronously, no tween is started for the numeric walk, and the sprite x stays 0.
     const sprite = makeSprite();
     const tweenAdd = vi.fn();
     const scene = {
@@ -138,7 +138,7 @@ describe('bootSceneWalkDelegation', () => {
     characters.walkTo(320, onArrive);
 
     expect(startBoyWalk).toHaveBeenCalledTimes(1);
-    expect(startBoyWalk).toHaveBeenCalledWith(scene, 320, onArrive);
+    expect(startBoyWalk).toHaveBeenCalledWith(scene, 320, onArrive, undefined);
     expect(onArrive).not.toHaveBeenCalled();
     expect(tweenAdd).not.toHaveBeenCalled();
     expect(sprite.x).toBe(0);
