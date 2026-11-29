@@ -300,9 +300,9 @@ describe('bootScene object walk', () => {
     expect(characterWalk).not.toHaveBeenCalled();
   });
 
-  it('the arrival callback skips the first action when arrivalActionRan is true', async () => {
-    // Scenario: Given the real startBoyWalk whose walk completes at once (completeWalk runs the first action and sets arrivalActionRan),
-    // When the walk arrives, Then the first action runs exactly once and interact plays once.
+  it('the arrival callback runs no object action and plays interact once when the walk completes', async () => {
+    // Scenario: Given the real startBoyWalk whose walk completes at once,
+    // When the walk arrives, Then performObjectAction is never called and interact plays once.
     const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
     vi.mocked(startBoyWalk).mockImplementationOnce(actual.startBoyWalk);
     const boot = new BootScene();
@@ -320,14 +320,13 @@ describe('bootScene object walk', () => {
     // 3 s at 60 px/s covers the 170 px walk, so advanceBoyWalk reaches the target and completes it.
     boot.update(0, 3000);
 
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(performObjectAction).not.toHaveBeenCalled();
     expect(interactThenIdle).toHaveBeenCalledTimes(1);
   });
 
-  it('the arrival callback runs the first action, then interact, then idle when arrivalActionRan is false', () => {
-    // Scenario: Given an object walk whose arrivalActionRan flag is false,
-    // When the captured arrival callback runs, Then the first action runs, then interact, then idle.
+  it('the arrival callback plays interact then idle and runs no object action', () => {
+    // Scenario: Given an object walk with a pending desk click,
+    // When the captured arrival callback runs, Then no object action runs and interact then idle play.
     const boot = new BootScene();
     const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
     const interactThenIdle = vi.fn();
@@ -343,10 +342,9 @@ describe('bootScene object walk', () => {
     const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
     onArrive();
 
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(performObjectAction).not.toHaveBeenCalled();
     expect(interactThenIdle).toHaveBeenCalledTimes(1);
-    expect(order).toEqual(['action', 'interact-then-idle']);
+    expect(order).toEqual(['interact-then-idle']);
   });
 
   it('does not create the boyWalk controller during create or an object click', () => {
@@ -368,9 +366,9 @@ describe('bootScene object walk', () => {
     expect(existsSync(resolve(here, '../src/phaser/boyWalkController.ts'))).toBe(false);
   });
 
-  it('object arrival action runs exactly once when arrival fires twice', () => {
+  it('object arrival runs no object action when arrival fires twice', () => {
     // Scenario: Given an object walk with a pending desk click,
-    // When the captured arrival callback fires twice, Then the object action runs exactly once.
+    // When the captured arrival callback fires twice, Then no object action runs.
     const boot = new BootScene();
     const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
     (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle: vi.fn() };
@@ -381,8 +379,7 @@ describe('bootScene object walk', () => {
     onArrive();
     onArrive();
 
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(performObjectAction).not.toHaveBeenCalled();
   });
 });
 
@@ -831,7 +828,7 @@ describe('tune', () => {
   });
 });
 
-describe('bootScene arrival callback skips the action once it ran', () => {
+describe('bootScene arrival runs no object action', () => {
   const deskSpecOnce = {
     id: 'desk',
     position: { x: 50, y: 0 },
@@ -840,10 +837,10 @@ describe('bootScene arrival callback skips the action once it ran', () => {
   };
   const deskBoundsOnce = { x: 100, y: 0, width: 40, height: 20 };
 
-  it('the arrival callback after completeWalk leaves performObjectAction at one call and plays sfx-inspect once', async () => {
+  it('the arrival callback after completeWalk leaves performObjectAction at zero calls and plays no inspect sound', async () => {
     // Given the real startBoyWalk and the real performObjectAction with sound on, and a desk click whose walk is recorded,
     // When the walk completes through update and the BootScene arrival callback is fired afterwards,
-    // Then performObjectAction was called once with desk and inspect, the action sound was requested once, and no interact runs from the callback.
+    // Then performObjectAction is never called, no inspect sound is requested, and interact plays once.
     const actualBoyWalk = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
     const actualActions = await vi.importActual<typeof import('../src/runtime/objectActions')>('../src/runtime/objectActions');
     vi.mocked(performObjectAction).mockImplementation(actualActions.performObjectAction);
@@ -864,44 +861,39 @@ describe('bootScene arrival callback skips the action once it ran', () => {
     const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
     onArrive();
 
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
-    expect(vi.mocked(play).mock.calls.filter(([id]) => id === 'inspect')).toHaveLength(1);
+    expect(performObjectAction).not.toHaveBeenCalled();
+    expect(vi.mocked(play).mock.calls.filter(([id]) => id === 'inspect')).toHaveLength(0);
     expect(interactThenIdle).toHaveBeenCalledTimes(1);
 
     vi.mocked(performObjectAction).mockImplementation(() => []);
   });
 });
 
-describe('bootScene arrival callback skips when arrivalActionRan (UNIT-857)', () => {
-  const deskSpecSkip = {
+describe('bootScene arriveAt runs no action and adds no story line', () => {
+  const deskSpecArrive = {
     id: 'desk',
     position: { x: 50, y: 0 },
     interactionBounds: { x: 100, y: 0, width: 40, height: 20 },
     actions: [{ id: 'inspect' }],
   };
-  const deskBoundsSkip = { x: 100, y: 0, width: 40, height: 20 };
+  const deskBoundsArrive = { x: 100, y: 0, width: 40, height: 20 };
 
-  it('arrival callback skips when arrivalActionRan', async () => {
-    // Given the real startBoyWalk and a desk click whose walk is recorded,
-    // When the walk completes through update and the BootScene arrival callback is fired afterwards,
-    // Then performObjectAction is called exactly once, with desk and inspect.
-    const actualBoyWalk = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
-    vi.mocked(startBoyWalk).mockImplementationOnce(actualBoyWalk.startBoyWalk);
-    vi.mocked(performObjectAction).mockClear();
+  it('arriveAt leaves performObjectAction at zero calls and the story log length unchanged', () => {
+    // Given a BootScene with a pending desk walk and an empty story log,
+    // When arriveAt runs for the desk, Then performObjectAction is never called and the story log length is unchanged.
     useGameStore.setState({ state: makeState() });
+    useSessionStore.setState({ storyLog: [] });
+    const logBefore = useSessionStore.getState().storyLog.length;
 
     const boot = new BootScene();
-    const desk = { spec: deskSpecSkip, isFocused: false } as unknown as SceneObject;
+    const desk = { spec: deskSpecArrive, isFocused: false } as unknown as SceneObject;
     (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle: vi.fn() };
-    selectPendingWalk(boot, 'desk', deskBoundsSkip);
+    selectPendingWalk(boot, 'desk', deskBoundsArrive);
+    vi.mocked(performObjectAction).mockClear();
 
-    boot.walkTo(desk);
-    boot.update(0, 3000);
-    const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
-    onArrive();
+    (boot as unknown as { arriveAt: (target: SceneObject) => void }).arriveAt(desk);
 
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
+    expect(useSessionStore.getState().storyLog.length).toBe(logBefore);
   });
 });

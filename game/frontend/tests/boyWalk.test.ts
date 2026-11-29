@@ -4,6 +4,8 @@ import { audioStarts, installFakeAudio, removeFakeAudio } from './helpers/fakeAu
 import { play } from '../src/runtime/sfx';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { useUiStore } from '../src/store/uiStore';
+import { useSessionStore } from '../src/store/sessionStore';
+import { walkTargetX } from '@game/engine/walkTarget';
 
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 // play is spied but keeps its real sound-off gate; the audio output below is the faked external dependency.
@@ -33,7 +35,6 @@ import {
   stepBoyWalkX,
   stepWalk,
   playArrivalInteract,
-  arrivalActionRan,
   getPendingWalk,
   selectPendingWalk,
   type BoyWalkScene,
@@ -736,27 +737,27 @@ describe('arrival and cancel reset stepper', () => {
   });
 });
 
-describe('arrival runs the object action once', () => {
-  it('runs the arrival action once when arrival is reported twice', () => {
+describe('arrival runs the object action zero times', () => {
+  it('arrival at an object runs no object action when arrival is reported twice', () => {
     // Given an object click whose walk to x 100 is started with startBoyWalk,
     // When the walk completes and the same arrival is reported again,
-    // Then performObjectAction is called exactly once.
+    // Then performObjectAction is never called and onArrive runs exactly once.
     vi.mocked(performObjectAction).mockClear();
     const fake = fakeWalkScene(0);
     const onArrive = vi.fn();
     startBoyWalk(fake.scene, fakeTarget(100), onArrive);
     fake.runUntilArrival();
     fake.walk.onArrive?.();
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('walk arrival runs the Inspect action once', () => {
-  it('runs performObjectAction once for Inspect on the desk and marks arrivalActionRan true', () => {
+describe('walk arrival at the desk runs no Inspect action', () => {
+  it('arrival at the desk runs no performObjectAction and onArrive runs once', () => {
     // Given a click on the desk (Inspect) that records the pending walk and starts startBoyWalk to the desk's walk x 120,
     // When the walk arrives and the arrival is reported again,
-    // Then performObjectAction is called once with desk and inspect, arrivalActionRan of the pending walk is true, and onArrive runs once.
+    // Then performObjectAction is called 0 times and onArrive runs once.
     vi.mocked(performObjectAction).mockClear();
     const fake = fakeWalkScene(0);
     const bounds = { x: 100, y: 0, width: 40, height: 20 };
@@ -772,26 +773,23 @@ describe('walk arrival runs the Inspect action once', () => {
     fake.runUntilArrival();
     fake.walk.onArrive?.();
 
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('desk', 'inspect');
-    expect(arrivalActionRan(pending!)).toBe(true);
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('arrival runs the first action once and not again (UNIT-857)', () => {
-  it('arrival runs the first action once and a repeat does not', () => {
+describe('arrival runs no first action (UNIT-917)', () => {
+  it('arrival runs no first action and a repeat does not', () => {
     // Given a walk to an object started with the createFakeWalk helper,
     // When the boy arrives and arrival is advanced a second time,
-    // Then performObjectAction is called once with the object's first action id, and onArrive runs once.
+    // Then performObjectAction is called 0 times and onArrive runs once.
     vi.mocked(performObjectAction).mockClear();
     const onArrive = vi.fn();
     const walk = createFakeWalk(0, onArrive);
     walk.setTarget(100);
     walk.update(2000);
     walk.update(2000);
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledWith('target', 'inspect');
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
@@ -811,5 +809,56 @@ describe('arrival runs the first action once and not again (UNIT-857)', () => {
     expect(performObjectAction).not.toHaveBeenCalled();
     expect(onArriveFirst).not.toHaveBeenCalled();
     expect(onArriveSecond).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('arrival runs no action (UNIT-917)', () => {
+  it('arrival runs no action: no object action, no story line, no sound, interact then idle, boy.x at the target', () => {
+    // Given a bedroom object whose walk x is walkTargetX, and a boy at x 0 with a characters double that records clips,
+    // When startBoyWalk walks to the object and advanceBoyWalk runs until the boy arrives,
+    // Then performObjectAction is called 0 times, the story log length is unchanged, sfx play is called 0 times,
+    // the clips played on arrival are interact then idle, and boy.x equals the walk target x.
+    vi.mocked(performObjectAction).mockClear();
+    vi.mocked(play).mockClear();
+    const spec = { id: 'bedroom-object', position: { x: 120, y: 0 }, actions: [{ id: 'inspect' }] };
+    const bedroomObject = { spec } as unknown as Parameters<typeof startBoyWalk>[1];
+    const expectedX = walkTargetX(spec as unknown as Parameters<typeof walkTargetX>[0]);
+
+    const walks: Array<{ toX: number; onArrive: () => void }> = [];
+    const clips: string[] = [];
+    const boy = {
+      x: 0,
+      facing: 'right' as WalkFacing,
+      walkTo: vi.fn((toX: number, onArrive: () => void) => {
+        walks.push({ toX, onArrive });
+      }),
+    };
+    // A clip finishes at once, so interact's completion starts idle as the real character layer does.
+    const characters = {
+      play: vi.fn((_target: string, name: string, done?: () => void) => {
+        clips.push(name);
+        done?.();
+      }),
+    };
+    // A stepper that makes no sound, so any sfx play call would come from the arrival alone.
+    const stepper = { advance: vi.fn(), reset: vi.fn(), tick: vi.fn(), stop: vi.fn() };
+    const scene = { boy, session: { seq: 0 }, stepper, characters } as unknown as BoyWalkScene;
+    // The arrival callback plays the interact-then-idle chain, as the scene's onBoyArrive does.
+    const onArrive = vi.fn(() => playArrivalInteract(characters as unknown as Parameters<typeof playArrivalInteract>[0]));
+    const storyBefore = useSessionStore.getState().storyLog.length;
+
+    startBoyWalk(scene, bedroomObject, onArrive);
+    const clipsBeforeArrival = clips.length;
+    for (let i = 0; i < 100 && onArrive.mock.calls.length === 0; i++) {
+      advanceBoyWalk(scene, 1);
+    }
+
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
+    expect(useSessionStore.getState().storyLog.length).toBe(storyBefore);
+    expect(play).toHaveBeenCalledTimes(0);
+    expect(clips.slice(clipsBeforeArrival)).toEqual(['interact', 'idle']);
+    expect(boy.x).toBe(expectedX);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(walks[0].toX).toBe(expectedX);
   });
 });
