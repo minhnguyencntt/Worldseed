@@ -166,7 +166,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
   if (startingWalk.has(scene)) return;
   startingWalk.add(scene);
   try {
-    const targetX = typeof target === 'number' ? clampFloorX(target) : walkTargetX(target.spec);
+    const targetX = typeof target === 'number' ? target : walkTargetX(target.spec);
     // A numeric target within ARRIVAL_PX of the boy's x starts no walk and changes no state; the walk itself ends exactly on the target.
     if (!scene.boy) return;
     if (typeof target === 'number' && Math.abs(targetX - scene.boy.x) <= ARRIVAL_PX) return;
