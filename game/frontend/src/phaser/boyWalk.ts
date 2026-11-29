@@ -116,6 +116,8 @@ export function reportBoyPosition(scene: BoyWalkScene): void {
 }
 
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
+  // Only the record still pending for this scene completes, and only once: a superseded walk's arrival does nothing.
+  if (pendingWalks.get(scene) !== record) return;
   pendingWalks.delete(scene);
   stepperOf(scene).stop();
   reportBoyPosition(scene);
