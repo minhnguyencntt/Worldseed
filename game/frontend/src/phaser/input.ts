@@ -149,18 +149,21 @@ export function createInputLayer(
   // The pending press: where it began, and whether it began over UI or over an object (no floor walk).
   let floorDown: { x: number; y: number; blocked: boolean } | null = null;
   const onFloorDown: ScenePointerDown = (pointer, currentlyOver) => {
+    // Clear any leftover press before recording this one so a stale floorDown never blocks the next tap.
+    floorDown = null;
     if (!active) return;
     const point = clientPoint(pointer);
+    // Collect UI rects at each press: do not cache across presses (layout may have changed).
     const overUi = isOverUi(point.x, point.y, collectUiRects(document));
     floorDown = { ...point, blocked: overUi || currentlyOver.length > 0 };
   };
   // A tap that began on the floor walks the boy once; drags and presses that began over UI or an object do not.
+  // isOverlayEcho is not checked here: it guards object clicks only, so a floor tap after an overlay action still walks.
   const onFloorUp: ScenePointerUp = (pointer) => {
     const down = floorDown;
+    // Always clear the press record on pointerup, whether the tap is accepted or rejected.
     floorDown = null;
     if (!active || !walk?.walkToX || !down || down.blocked) return;
-    // An overlay button click echoes a pointer up on the floor: it starts no walk.
-    if (isOverlayEcho()) return;
     const up = clientPoint(pointer);
     if (!isTap(down, up)) return;
     // Re-collect the UI rects at release: the layout may have changed since the press.
