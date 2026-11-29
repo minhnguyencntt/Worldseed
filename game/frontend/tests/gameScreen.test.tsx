@@ -94,3 +94,20 @@ describe('GameScreen contribution sheet focus', () => {
     await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 });
+
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.mock('../src/components/ui/Frame', async () => {
+  const { createElement } = await import('react');
+  return {
+    Frame: ({ children }: { children?: unknown }) => createElement('div', { 'data-testid': 'room-frame' }, children as never),
+  };
+});
+
+describe('GameScreen creates game with mocked loadFonts and Frame', () => {
+  afterEach(cleanup);
+  it('GameScreen creates game with mocked loadFonts and Frame', async () => {
+    createGameMock.mockClear();
+    render(<GameScreen />);
+    await waitFor(() => expect(createGameMock).toHaveBeenCalledTimes(1));
+  });
+});

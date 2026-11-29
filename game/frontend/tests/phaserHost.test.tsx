@@ -333,3 +333,23 @@ describe('PhaserHost lifecycle', () => {
     }
   });
 });
+
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.mock('../src/components/ui/Frame', async () => {
+  const { createElement } = await import('react');
+  return {
+    Frame: ({ children }: { children?: unknown }) => createElement('div', { 'data-testid': 'room-frame' }, children as never),
+  };
+});
+
+describe('PhaserHost creates game once after loadFonts', () => {
+  it('PhaserHost creates game once after loadFonts', async () => {
+    const { render: r, waitFor: w, cleanup: c } = await import('@testing-library/react');
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    createGameMock.mockClear();
+    r(<PhaserHost />);
+    await w(() => expect(createGameMock).toHaveBeenCalledTimes(1));
+    c();
+    vi.unstubAllGlobals();
+  });
+});

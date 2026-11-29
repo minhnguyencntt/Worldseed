@@ -67,3 +67,25 @@ describe('PhaserHost under React.StrictMode', () => {
     expect(games[0].destroy).toHaveBeenCalledWith(true);
   });
 });
+
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.mock('../src/components/ui/Frame', async () => {
+  const { createElement } = await import('react');
+  return {
+    Frame: ({ children }: { children?: unknown }) => createElement('div', { 'data-testid': 'room-frame' }, children as never),
+  };
+});
+
+describe('PhaserHost under StrictMode with loadFonts', () => {
+  it('StrictMode double mount calls createGame once live', async () => {
+    const { waitFor } = await import('@testing-library/react');
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    games.length = 0;
+    createGameMock.mockClear();
+    render(createElement(StrictMode, null, createElement(PhaserHost)));
+    await waitFor(() => expect(createGameMock).toHaveBeenCalledTimes(1));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(createGameMock).toHaveBeenCalledTimes(1);
+    expect(games.filter((g) => g.destroy.mock.calls.length === 0)).toHaveLength(1);
+  });
+});

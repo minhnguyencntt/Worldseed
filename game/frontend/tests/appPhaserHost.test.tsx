@@ -104,3 +104,21 @@ describe('App PhaserHost integration', () => {
     expect(fake.destroy).toHaveBeenCalledWith(true);
   });
 });
+
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.mock('../src/components/ui/Frame', async () => {
+  const { createElement } = await import('react');
+  return {
+    Frame: ({ children }: { children?: unknown }) => createElement('div', { 'data-testid': 'room-frame' }, children as never),
+  };
+});
+
+describe('App mounts host with mocked loadFonts and Frame', () => {
+  afterEach(cleanup);
+  it('App mounts host with mocked loadFonts and Frame', async () => {
+    const { waitFor } = await import('@testing-library/react');
+    const view = render(<App />);
+    begin(view);
+    await waitFor(() => expect(createGameMock).toHaveBeenCalledTimes(1));
+  });
+});

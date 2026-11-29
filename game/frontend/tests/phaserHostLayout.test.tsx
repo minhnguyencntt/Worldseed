@@ -133,3 +133,40 @@ describe('PhaserHost publishes canvas layout to the store', () => {
     expect(game.scale.refresh).toHaveBeenCalled();
   });
 });
+
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.mock('../src/components/ui/Frame', async () => {
+  const { createElement } = await import('react');
+  return {
+    Frame: ({ children }: { children?: unknown }) => createElement('div', { 'data-testid': 'room-frame' }, children as never),
+  };
+});
+
+describe('PhaserHost layout offset by the frame border', () => {
+  it('reports canvasLayout offset by frame border', async () => {
+    const { waitFor } = await import('@testing-library/react');
+    const { ROOM_FRAME_BORDER_PX } = await import('../src/layout/roomLayout');
+    createGameMock.mockClear();
+    useUiStore.setState({ canvasLayout: undefined });
+    size.width = 960;
+    size.height = 540;
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => size.width });
+    Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => size.height });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ ...RECT, left: 100, top: 50, x: 100, y: 50 } as DOMRect);
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    vi.stubGlobal('matchMedia', vi.fn(fakeMatchMedia));
+    render(<PhaserHost />);
+    await waitFor(() => expect(createGameMock).toHaveBeenCalled());
+    await waitFor(() => expect(useUiStore.getState().canvasLayout).toBeDefined());
+    const layout = useUiStore.getState().canvasLayout!;
+    expect(layout.left).toBe(100 + ROOM_FRAME_BORDER_PX);
+    expect(layout.top).toBe(50 + ROOM_FRAME_BORDER_PX);
+    expect(Number.isInteger(layout.zoom)).toBe(true);
+    expect(layout.dpr).toBe(window.devicePixelRatio);
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight;
+  });
+});
