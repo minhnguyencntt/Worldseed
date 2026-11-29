@@ -1,0 +1,443 @@
+{
+  "intent_id": "01M8JTWVY9Y2HP0FHRVWFC163P",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8JTYDAMNE1099AJZFWV5RF3",
+      "kind": "intent",
+      "title": "SG-1 · One pick runs one action",
+      "body": "Today arrival (boyWalk completeWalk and BootScene arriveAt) runs the object's first action (Inspect) again, so one Inspect pick adds two story lines and two sounds, and a Push, Search or Leave pick is followed by a stray Inspect line. After this step an action runs only from the action menu, once.\n\n## Acceptance criteria\n- Arriving at an object leaves performObjectAction (runtime/objectActions) at 0 calls and adds 0 story lines and 0 sounds\n- One Inspect pick in ObjectOverlay adds exactly 1 story line and plays exactly 1 inspect sound (actionSounds)\n- One Push, Search or Leave pick adds exactly 1 story line and 1 action sound, and no Inspect line follows\n- arrivalActionRan and its callers are deleted, and existing tests that assert the arrival action are updated or deleted\n- Walk-to-object arrival still plays interact then idle (playArrivalInteract) without appending story lines\n\n\n## Technical constraints\n- Keep the room, art, layout, object click areas, the action menu and its actions, the story flow and the saved session format unchanged\n- Keep walk clips walk-left, walk-right, idle, interact and WALK_SPEED_PX_PER_S\n- No changes to game/src (comp-game-core) or the backend; comp-asset-manifest untouched; Phaser stays pinned to ~3.90\n- Verify uses unit tests with Phaser mocked\n- An action runs only when picked in the action menu, exactly once; arrival never runs an action\n\n\n## Definition of done\n- All requirements delivered with their Act and Verify units passing\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Arrival at an object runs no action; each action menu pick runs exactly one action",
+      "description": "Today arrival (boyWalk completeWalk and BootScene arriveAt) runs the object's first action (Inspect) again, so one Inspect pick adds two story lines and two sounds, and a Push, Search or Leave pick is followed by a stray Inspect line. After this step an action runs only from the action menu, once.",
+      "acceptance_criteria": [
+        "Arriving at an object leaves performObjectAction (runtime/objectActions) at 0 calls and adds 0 story lines and 0 sounds",
+        "One Inspect pick in ObjectOverlay adds exactly 1 story line and plays exactly 1 inspect sound (actionSounds)",
+        "One Push, Search or Leave pick adds exactly 1 story line and 1 action sound, and no Inspect line follows",
+        "arrivalActionRan and its callers are deleted, and existing tests that assert the arrival action are updated or deleted",
+        "Walk-to-object arrival still plays interact then idle (playArrivalInteract) without appending story lines"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the room, art, layout, object click areas, the action menu and its actions, the story flow and the saved session format unchanged",
+        "Keep walk clips walk-left, walk-right, idle, interact and WALK_SPEED_PX_PER_S",
+        "No changes to game/src (comp-game-core) or the backend; comp-asset-manifest untouched; Phaser stays pinned to ~3.90",
+        "Verify uses unit tests with Phaser mocked",
+        "An action runs only when picked in the action menu, exactly once; arrival never runs an action"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All requirements delivered with their Act and Verify units passing"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8C8XRAYSWA1QZQT0ZGEE53B",
+      "links": [
+        "trace:01M8C8XRAYSWA1QZQT0ZGEE53B",
+        "artifact:.ai-dlc/intent/INT-230.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-230.md",
+      "artifact_id": "INT-230"
+    },
+    {
+      "id": "01M8JTYDAMC2VJXDBQC5AT0F4V",
+      "kind": "requirement",
+      "title": "Walk completion runs no object action",
+      "body": "completeWalk calls performObjectAction for the target object's first action unless arrivalActionRan says it already ran. Removing that call and the arrivalActionRan bookkeeping makes arrival silent in the story log and sound.\n\n## Acceptance criteria\n- After completeWalk for an object target, performObjectAction is called 0 times, storyLog gains 0 entries and 0 action sounds play\n- completeWalk still sets boy.x exactly to the target and plays interact then idle via playArrivalInteract\n- arrivalActionRan is no longer exported from boyWalk.ts and nothing in the app calls it\n- A numeric target (floor click) still runs no object action\n\n\n## Definition of done\n- boyWalk.ts has no object-action call and no arrivalActionRan\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "completeWalk in boyWalk.ts finishes an arrival with interact then idle and never performs an object action",
+      "description": "completeWalk calls performObjectAction for the target object's first action unless arrivalActionRan says it already ran. Removing that call and the arrivalActionRan bookkeeping makes arrival silent in the story log and sound.",
+      "acceptance_criteria": [
+        "After completeWalk for an object target, performObjectAction is called 0 times, storyLog gains 0 entries and 0 action sounds play",
+        "completeWalk still sets boy.x exactly to the target and plays interact then idle via playArrivalInteract",
+        "arrivalActionRan is no longer exported from boyWalk.ts and nothing in the app calls it",
+        "A numeric target (floor click) still runs no object action"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalk.ts has no object-action call and no arrivalActionRan"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JTYDAMNE1099AJZFWV5RF3",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8JTYDAMNE1099AJZFWV5RF3",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-446.md"
+      ],
+      "depends_on": [
+        "01M8JTYDAMNE1099AJZFWV5RF3"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-446.md",
+      "artifact_id": "REQ-446"
+    },
+    {
+      "id": "01M8JTYDAMW85H1JAGWTTYTFNH",
+      "kind": "requirement",
+      "title": "BootScene arrival and menu pick run exactly one action",
+      "body": "BootScene arriveAt reruns the first action when arrival did not, adding a second Inspect line and sound. After the change it only plays interact then idle and opens the menu, so each ObjectOverlay pick runs once.\n\n## Acceptance criteria\n- BootScene arriveAt calls performObjectAction 0 times and appends 0 story lines\n- One Inspect pick in ObjectOverlay calls performObjectAction once with the Inspect action id (1 story line, 1 inspect sound from actionSounds)\n- One Push, Search or Leave pick calls performObjectAction once with that action id and no Inspect call follows\n\n\n## Definition of done\n- Only ObjectOverlay calls performObjectAction for an object\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "BootScene arriveAt only opens the menu; ObjectOverlay pick is the sole action trigger",
+      "description": "BootScene arriveAt reruns the first action when arrival did not, adding a second Inspect line and sound. After the change it only plays interact then idle and opens the menu, so each ObjectOverlay pick runs once.",
+      "acceptance_criteria": [
+        "BootScene arriveAt calls performObjectAction 0 times and appends 0 story lines",
+        "One Inspect pick in ObjectOverlay calls performObjectAction once with the Inspect action id (1 story line, 1 inspect sound from actionSounds)",
+        "One Push, Search or Leave pick calls performObjectAction once with that action id and no Inspect call follows"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Only ObjectOverlay calls performObjectAction for an object"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JTYDAMNE1099AJZFWV5RF3",
+      "matched_feature_id": "01M8CBPP0P0A5CTBSSNE853N58",
+      "links": [
+        "parent:01M8JTYDAMNE1099AJZFWV5RF3",
+        "trace:01M8CBPP0P0A5CTBSSNE853N58",
+        "artifact:.ai-dlc/requirements/REQ-447.md"
+      ],
+      "depends_on": [
+        "01M8JTYDAMNE1099AJZFWV5RF3"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-447.md",
+      "artifact_id": "REQ-447"
+    },
+    {
+      "id": "01M8JTYDAMP9CK73J6AK9HDREZ",
+      "kind": "unit",
+      "title": "Act: remove the arrival action from boyWalk completeWalk",
+      "body": "Delivers REQ-1: completeWalk currently runs the object's first action on arrival, so a pick is doubled. Remove that call and the bookkeeping that records it.\n\n## Acceptance criteria\n- completeWalk never calls performObjectAction\n- arrivalActionRan and its backing record (actionRanFor) are gone from boyWalk.ts\n- completeWalk still sets boy.x to the target, reports position and plays interact then idle\n\n\n## Technical constraints\n- Keep WALK_SPEED_PX_PER_S, ARRIVAL_PX, walk clips and the pending-target helpers selectPendingWalk, setPendingWalkX, getPendingWalk, clearPendingWalk\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- boyWalk.ts type-checks with no arrivalActionRan or performObjectAction import\n- Arrival runs no action\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Delete performObjectAction call and arrivalActionRan from boyWalk.ts",
+      "description": "Delivers REQ-1: completeWalk currently runs the object's first action on arrival, so a pick is doubled. Remove that call and the bookkeeping that records it.",
+      "acceptance_criteria": [
+        "completeWalk never calls performObjectAction",
+        "arrivalActionRan and its backing record (actionRanFor) are gone from boyWalk.ts",
+        "completeWalk still sets boy.x to the target, reports position and plays interact then idle"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep WALK_SPEED_PX_PER_S, ARRIVAL_PX, walk clips and the pending-target helpers selectPendingWalk, setPendingWalkX, getPendingWalk, clearPendingWalk",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalk.ts type-checks with no arrivalActionRan or performObjectAction import",
+        "Arrival runs no action"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JTYDAMC2VJXDBQC5AT0F4V",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JTYDAMC2VJXDBQC5AT0F4V",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-915.md"
+      ],
+      "depends_on": [
+        "01M8JTYDAMC2VJXDBQC5AT0F4V"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-915.md",
+      "artifact_id": "UNIT-915",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "completeWalk",
+          "lines": "L1-L400",
+          "action": "Remove the branch that calls performObjectAction for the target object's first action (and the arrivalActionRan check guarding it); keep the boy.x = target write, reportBoyPosition and the playArrivalInteract call that plays interact then idle.",
+          "code": "before: if (!arrivalActionRan(...)) performObjectAction(object, firstAction.id) -> after: (removed)",
+          "expected": "Arrival at an object calls no performObjectAction; the boy still ends on the target x with interact then idle."
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "arrivalActionRan",
+          "lines": "L22-L45",
+          "action": "Delete the exported function arrivalActionRan, its backing map actionRanFor, every write to it, and the now-unused performObjectAction import.",
+          "expected": "boyWalk.ts exports no arrivalActionRan; the module compiles without the import."
+        }
+      ]
+    },
+    {
+      "id": "01M8JTYDAMCVQG1BWDSNBZ7QDF",
+      "kind": "unit",
+      "title": "Act: BootScene arriveAt opens the menu without running an action",
+      "body": "Delivers REQ-2: arriveAt runs the first action unless arrivalActionRan says it ran, which doubles each pick. Remove the call and the import so arrival only finishes the walk and opens the menu.\n\n## Acceptance criteria\n- arriveAt never calls performObjectAction\n- BootScene no longer imports arrivalActionRan\n- Arrival still emits the object click that opens the action menu and plays interact then idle\n\n\n## Technical constraints\n- Keep the action menu, its actions and ObjectOverlay behaviour unchanged\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- BootScene.ts compiles with no arrival action\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Remove arrivalActionRan use and action call from BootScene arriveAt",
+      "description": "Delivers REQ-2: arriveAt runs the first action unless arrivalActionRan says it ran, which doubles each pick. Remove the call and the import so arrival only finishes the walk and opens the menu.",
+      "acceptance_criteria": [
+        "arriveAt never calls performObjectAction",
+        "BootScene no longer imports arrivalActionRan",
+        "Arrival still emits the object click that opens the action menu and plays interact then idle"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the action menu, its actions and ObjectOverlay behaviour unchanged",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "BootScene.ts compiles with no arrival action"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JTYDAMW85H1JAGWTTYTFNH",
+      "matched_feature_id": "01M8JAZKZ49ERCRW27FHP6FRY7",
+      "links": [
+        "parent:01M8JTYDAMW85H1JAGWTTYTFNH",
+        "trace:01M8JAZKZ49ERCRW27FHP6FRY7",
+        "artifact:.ai-dlc/units/UNIT-916.md"
+      ],
+      "depends_on": [
+        "01M8JTYDAMW85H1JAGWTTYTFNH"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-916.md",
+      "artifact_id": "UNIT-916",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.arriveAt",
+          "lines": "L1-L400",
+          "action": "Remove the condition on arrivalActionRan and the performObjectAction call inside arriveAt; keep the code that emits the objectClick event to open the menu and the playArrivalInteract/idle flow.",
+          "code": "before: if (!arrivalActionRan(this, obj)) performObjectAction(obj, first.id) -> after: (removed)",
+          "expected": "Arrival adds no story line and no sound; the menu still opens next to the object."
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "imports from ./boyWalk and ../runtime/objectActions",
+          "lines": "L1-L30",
+          "action": "Delete the arrivalActionRan import from ./boyWalk and the performObjectAction import if arriveAt was its only user.",
+          "expected": "BootScene.ts compiles with no reference to arrivalActionRan."
+        }
+      ]
+    },
+    {
+      "id": "01M8JTYDAM9DRABFAW8SQ8VBY0",
+      "kind": "unit",
+      "title": "Verify: boyWalk arrival runs no action",
+      "body": "Proves REQ-1 criteria: 0 actions, 0 story lines, 0 sounds on arrival, interact then idle kept.\n\n## Acceptance criteria\n- Test asserts performObjectAction mock call count is 0 after a walk to an object finishes\n- Test asserts sessionStore storyLog length is unchanged and the sfx play mock has 0 calls on arrival\n- Test asserts clips played in order interact then idle and boy.x equals the target x\n- Existing tests asserting the arrival action are updated or deleted\n\n\n## Technical constraints\n- Phaser, runtime/sfx and runtime/objectActions mocked; no real scene\n\n\n## Definition of done\n- boyWalk arrival tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for completeWalk with Phaser and stores mocked",
+      "description": "Proves REQ-1 criteria: 0 actions, 0 story lines, 0 sounds on arrival, interact then idle kept.",
+      "acceptance_criteria": [
+        "Test asserts performObjectAction mock call count is 0 after a walk to an object finishes",
+        "Test asserts sessionStore storyLog length is unchanged and the sfx play mock has 0 calls on arrival",
+        "Test asserts clips played in order interact then idle and boy.x equals the target x",
+        "Existing tests asserting the arrival action are updated or deleted"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Phaser, runtime/sfx and runtime/objectActions mocked; no real scene"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "boyWalk arrival tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JTYDAMP9CK73J6AK9HDREZ",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JTYDAMP9CK73J6AK9HDREZ",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-917.md"
+      ],
+      "depends_on": [
+        "01M8JTYDAMP9CK73J6AK9HDREZ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-917.md",
+      "artifact_id": "UNIT-917",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: arrival runs no action",
+          "lines": "new",
+          "action": "Extend the existing boyWalk test file (create it only if no test file covers boyWalk.ts). Add a test that mocks runtime/objectActions performObjectAction and runtime/sfx play, builds a fake BoyWalkScene, calls startBoyWalk(scene, bedroomObject, onArrive) and advanceBoyWalk until arrival, then asserts performObjectAction calls = 0, storyLog length unchanged, play calls = 0, playback order interact then idle, boy.x = walkTargetX(object).",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts",
+          "expected": "The new test passes."
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "existing tests asserting arrivalActionRan or arrival action",
+          "lines": "new",
+          "action": "Delete or rewrite every existing test that imports arrivalActionRan or expects performObjectAction to be called on arrival so it expects 0 calls.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts",
+          "expected": "No test references arrivalActionRan and the file passes."
+        }
+      ]
+    },
+    {
+      "id": "01M8JTYDAM9FC3HWGP4372A9MD",
+      "kind": "unit",
+      "title": "Verify: arriveAt is silent and one pick runs one action",
+      "body": "Proves REQ-2 criteria with Phaser mocked and performObjectAction and sfx play spied.\n\n## Acceptance criteria\n- Test asserts arriveAt leaves performObjectAction at 0 calls and storyLog unchanged\n- Test asserts a single click on the Inspect button in ObjectOverlay gives performObjectAction exactly 1 call with action id inspect and one inspect sound\n- Test asserts a single click on Push, Search or Leave gives exactly 1 performObjectAction call with that id and no call with inspect\n\n\n## Technical constraints\n- Phaser mocked; runtime/objectActions and runtime/sfx spied; no real app\n\n\n## Definition of done\n- Overlay and BootScene tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for BootScene arriveAt and ObjectOverlay picks",
+      "description": "Proves REQ-2 criteria with Phaser mocked and performObjectAction and sfx play spied.",
+      "acceptance_criteria": [
+        "Test asserts arriveAt leaves performObjectAction at 0 calls and storyLog unchanged",
+        "Test asserts a single click on the Inspect button in ObjectOverlay gives performObjectAction exactly 1 call with action id inspect and one inspect sound",
+        "Test asserts a single click on Push, Search or Leave gives exactly 1 performObjectAction call with that id and no call with inspect"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Phaser mocked; runtime/objectActions and runtime/sfx spied; no real app"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Overlay and BootScene tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JTYDAMCVQG1BWDSNBZ7QDF",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JTYDAMCVQG1BWDSNBZ7QDF",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-918.md"
+      ],
+      "depends_on": [
+        "01M8JTYDAMCVQG1BWDSNBZ7QDF"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-918.md",
+      "artifact_id": "UNIT-918",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "new: one pick runs one action",
+          "lines": "new",
+          "action": "Extend the existing ObjectOverlay test file (create it only if none exists). Render ObjectOverlay with a focused object offering inspect, push, search and leave, spy on performObjectAction, click each button once per case, and assert exactly 1 call with that action id and 0 calls with inspect for the non-Inspect cases; for Inspect assert 1 call and 1 inspect sound from the mocked sfx play.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx",
+          "expected": "The tests pass."
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "new: arriveAt runs no action",
+          "lines": "new",
+          "action": "Extend the existing BootScene test file (create it only if none covers BootScene). With Phaser mocked, trigger arriveAt for an object and assert performObjectAction calls = 0 and storyLog length unchanged; update or delete any existing assertion that arrival runs the first action.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts",
+          "expected": "The tests pass and none expect an action on arrival."
+        }
+      ]
+    },
+    {
+      "id": "01M8JTYDAMKBS3YE8DX8VMEJF1",
+      "kind": "evidence",
+      "title": "Evidence: one pick runs one action",
+      "body": "Devion collects the results of VER-1 and VER-2 as evidence for all SG-1 criteria.\n\n## Acceptance criteria\n- VER-1 and VER-2 test results show all assertions passing\n\n\n## Definition of done\n- Test results of both Verify units collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected unit test results for SG-1",
+      "description": "Devion collects the results of VER-1 and VER-2 as evidence for all SG-1 criteria.",
+      "acceptance_criteria": [
+        "VER-1 and VER-2 test results show all assertions passing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results of both Verify units collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JTYDAM9DRABFAW8SQ8VBY0",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8JTYDAM9DRABFAW8SQ8VBY0",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-236.md"
+      ],
+      "depends_on": [
+        "01M8JTYDAM9DRABFAW8SQ8VBY0",
+        "01M8JTYDAM9FC3HWGP4372A9MD"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-236.md",
+      "artifact_id": "EVD-236"
+    }
+  ],
+  "created_at": "2026-11-29T05:02:49.765198+00:00",
+  "summary": "AI · 0 NEW · 8 UPDATE · 0 UNCHANGED · 7/8 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
