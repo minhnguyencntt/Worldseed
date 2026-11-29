@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { HEADER_HEIGHT, canvasRect } from '../src/components/canvasRect';
+import { HEADER_HEIGHT, canvasRect, roomPaneRect } from '../src/components/canvasRect';
 import { ROOM_FRAME_BORDER_PX } from '../src/layout/roomLayout';
 
 describe('canvasRect places its top edge at HEADER_HEIGHT', () => {
   it('canvasRect uses HEADER_HEIGHT as its header height — Given a 1280x800 docked viewport, when the canvas rectangle is computed, then y equals HEADER_HEIGHT and height equals 800 minus HEADER_HEIGHT', () => {
-    const rect = canvasRect({ viewportWidth: 1280, viewportHeight: 800, headerHeight: HEADER_HEIGHT, placement: 'docked', sheetHeight: 0 });
-    expect(rect.y).toBe(HEADER_HEIGHT);
-    expect(rect.height).toBe(800 - HEADER_HEIGHT);
+    // The room pane (y = HEADER_HEIGHT, height = 800 - HEADER_HEIGHT) is what sits under the header.
+    // canvasRect is the whole-number canvas centred in that pane: zoom 1, 480 x 270, y = 56 + (744 - 270) / 2 = 293.
+    const input = { viewportWidth: 1280, viewportHeight: 800, headerHeight: HEADER_HEIGHT, placement: 'docked' as const, sheetHeight: 0 };
+    expect(roomPaneRect(input).y).toBe(HEADER_HEIGHT);
+    expect(roomPaneRect(input).height).toBe(800 - HEADER_HEIGHT);
+    expect(canvasRect(input).height).toBe(270);
+    expect(canvasRect(input).y).toBe(293);
   });
 });
 

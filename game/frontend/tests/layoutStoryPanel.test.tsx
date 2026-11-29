@@ -8,6 +8,7 @@ import { STORY_PANEL_DOCKED_WIDTH_PX, StoryPanel } from '../src/components/Story
 import { useGameStore } from '../src/store/gameStore';
 import { dockedSlots } from '../src/layout/storyPanelLayout';
 import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../src/layout/roomLayout';
+import { HEADER_HEIGHT, PANE_BREAKPOINT_PX, roomPaneRect, sheetHeightFor } from '../src/components/canvasRect';
 
 // The Phaser room needs a canvas, so the room host is replaced by a plain div.
 vi.mock('../src/components/PhaserHost', () => ({ PhaserHost: () => <div data-testid='room' /> }));
@@ -31,6 +32,27 @@ function renderLayout(story: ReactNode) {
   );
 }
 
+// Pane rectangle read from the inline style GameLayout sets on the story pane.
+function parsePx(el: HTMLElement) {
+  return {
+    left: parseFloat(el.style.left),
+    top: parseFloat(el.style.top),
+    width: parseFloat(el.style.width),
+    height: parseFloat(el.style.height),
+  };
+}
+
+// Room pane geometry for a viewport, using the same inputs GameLayout passes to storyPanelRect.
+function roomAt(width: number, height: number) {
+  return roomPaneRect({
+    viewportWidth: width,
+    viewportHeight: height,
+    headerHeight: HEADER_HEIGHT,
+    placement: width < PANE_BREAKPOINT_PX ? 'bottom-sheet' : 'docked',
+    sheetHeight: sheetHeightFor(width, height),
+  });
+}
+
 describe('GameLayout docked row (REQ-SG23-1)', () => {
   beforeEach(() => {
     setViewport(1024, 768);
@@ -43,27 +65,29 @@ describe('GameLayout docked row (REQ-SG23-1)', () => {
   it('docks the story panel beside the room at 1280px', () => {
     // Given a 1280 x 800 viewport (docked placement),
     // when GameLayout renders with a room and a story panel,
-    // then the room slot sits in a flex-row container next to the story panel,
-    // and the room slot fills the free height and width.
+    // then the story pane sits to the right of the room pane, starting at the room's top edge.
     setViewport(1280, 800);
     renderLayout(<section data-testid='story-panel'>story</section>);
 
-    const slot = screen.getByTestId('room-slot');
-    expect(slot.parentElement).toHaveClass('flex-row');
-    expect(slot.nextElementSibling).not.toBeNull();
-    expect(slot.nextElementSibling).toBe(screen.getByTestId('story-panel'));
-    expect(slot).toHaveClass('flex-1', 'min-h-0');
+    const story = parsePx(screen.getByTestId('story-pane'));
+    const room = roomAt(1280, 800);
+    expect(story.left).toBeGreaterThanOrEqual(room.x + room.width);
+    expect(story.top).toBe(room.y);
+    expect(screen.getByTestId('story-panel')).toBeInTheDocument();
   });
 
   it('keeps the room slot inside the same row as the story panel at 1280px', () => {
     // Given a 1280 x 800 viewport,
     // when GameLayout renders,
-    // then the room slot and the story panel share one parent element.
+    // then the room pane and the story pane share one band from the header down to the window bottom.
     setViewport(1280, 800);
     renderLayout(<section data-testid='story-panel'>story</section>);
 
-    const slot = screen.getByTestId('room-slot');
-    expect(screen.getByTestId('story-panel').parentElement).toBe(slot.parentElement);
+    const story = parsePx(screen.getByTestId('story-pane'));
+    const room = roomAt(1280, 800);
+    expect(story.top).toBe(room.y);
+    expect(room.y + room.height).toBeLessThanOrEqual(800);
+    expect(story.top + story.height).toBeLessThanOrEqual(800);
   });
 });
 
@@ -75,32 +99,31 @@ describe('GameLayout bottom-sheet placement (REQ-SG23-2)', () => {
   it('stacks the story panel below the room at 375px', () => {
     // Given a 375 x 812 viewport (bottom-sheet placement),
     // when GameLayout renders with a room and a story panel,
-    // then the room slot's container is a flex-col and the story panel follows the room in DOM order,
-    // and the story panel is not absolutely positioned over the room.
+    // then the story pane is full width and starts at or below the room pane's bottom edge.
     setViewport(375, 812);
     renderLayout(<section data-testid='story-panel'>story</section>);
 
-    const slot = screen.getByTestId('room-slot');
-    const panel = screen.getByTestId('story-panel');
-    expect(slot.parentElement).toHaveClass('flex-col');
-    expect(slot.nextElementSibling).not.toBeNull();
-    expect(slot.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(panel.closest('.absolute')).toBeNull();
+    const story = parsePx(screen.getByTestId('story-pane'));
+    const room = roomAt(375, 812);
+    expect(story.top).toBeGreaterThanOrEqual(room.y + room.height);
+    expect(story.width).toBe(375);
   });
 
   it('switches from row to column on resize', () => {
-    // Given a 1280 x 800 viewport (docked row),
-    // when the window is resized to 375 wide and a resize event fires,
-    // then the room slot's container switches from flex-row to flex-col.
-    setViewport(1280, 800);
+    // Given a 375 x 812 viewport (bottom sheet),
+    // when the window is resized to 1280 wide and a resize event fires,
+    // then the story pane moves from below the room (left 0) to beside it.
+    setViewport(375, 812);
     renderLayout(<section data-testid='story-panel'>story</section>);
-    expect(screen.getByTestId('room-slot').parentElement).toHaveClass('flex-row');
+    const storyAt375 = parsePx(screen.getByTestId('story-pane'));
+    expect(storyAt375.left).toBe(0);
 
-    setViewport(375, 800);
+    setViewport(1280, 800);
     act(() => {
       window.dispatchEvent(new Event('resize'));
     });
-    expect(screen.getByTestId('room-slot').parentElement).toHaveClass('flex-col');
+    const storyAt1280 = parsePx(screen.getByTestId('story-pane'));
+    expect(storyAt1280.left).toBeGreaterThanOrEqual(960);
   });
 });
 
