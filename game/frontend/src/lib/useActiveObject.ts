@@ -23,6 +23,9 @@ export function useActiveObject(): ActiveObject {
   useEffect(() => {
     const offWalkStart = phaserToReact.on('walkStart', () => {
       walkPending.current = true;
+      // A stale hover or selection must not keep the menu open for the whole walk.
+      setHoverId(null);
+      setSelectedId(null);
     });
     const offWalkEnd = phaserToReact.on('walkEnd', () => {
       walkPending.current = false;
@@ -46,7 +49,10 @@ export function useActiveObject(): ActiveObject {
     };
   }, []);
 
-  const activeId = hoverId ?? focusedObjectId ?? selectedId ?? null;
+  // While a walk is pending, only the arrival focus can make an object active.
+  const activeId = walkPending.current
+    ? (focusedObjectId ?? null)
+    : (hoverId ?? focusedObjectId ?? selectedId ?? null);
   activeIdRef.current = activeId;
   const focusFirst = focusedObjectId !== null && activeId === focusedObjectId;
   return { activeId, focusFirst };
