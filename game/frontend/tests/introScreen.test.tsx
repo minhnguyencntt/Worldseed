@@ -5,9 +5,17 @@ import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { IntroScreen } from '../src/components/IntroScreen';
+import { INTRO_FRAME_KIND, IntroScreen, introLayout } from '../src/components/IntroScreen';
+import { Frame } from '../src/components/ui/Frame';
+import { portraitPath } from '../src/lib/storyPanelData';
 import { fonts, surfaceColors } from '../src/theme';
 import { contrastRatio } from '../src/theme/contrast';
+
+vi.mock('../src/components/ui/Frame', () => ({
+  Frame: vi.fn(({ children }: { children?: unknown }) => <div data-testid="frame">{children as never}</div>),
+}));
+
+const SIX_WIDTHS = [360, 390, 768, 1024, 1440, 1920];
 
 // jsdom rewrites font-family quotes on inline styles, so the expected stack is normalised the same way.
 function normaliseFontFamily(value: string): string {
@@ -152,14 +160,14 @@ describe('title and layout', () => {
     expect(body).toMatch(/justify-content:\s*center/);
   });
 
-  it('title: .intro-panel has a border or box-shadow, a background, and a max-height bounded by the viewport', () => {
+  it('title: .intro-panel has a background, no CSS line border, and a max-height bounded by the viewport', () => {
     // Given src/styles.css is read,
     // when the top-level .intro-panel rule is parsed,
-    // then it sets a background, a 3px solid border or a box-shadow,
-    // and a max-height of calc(100dvh - <n>px).
+    // then it sets a background and a max-height of calc(100dvh - <n>px),
+    // and no CSS line border, because the panel is drawn through Frame.
     const body = ruleBody(readStylesheet(), '.intro-panel') ?? '';
     expect(body).toMatch(/background:/);
-    expect(body).toMatch(/border:\s*\d+px\s+solid|box-shadow:/);
+    expect(body).not.toMatch(/(^|[\s;{])border(-[a-z]+)?:\s*\d+px\s+solid/);
     expect(body).toMatch(/max-height:\s*calc\(100dvh\s*-\s*\d+px\)/);
   });
 
@@ -632,5 +640,57 @@ describe('IntroScreen layout', () => {
     expect(root.style.width).toBe('100vw');
     expect(root.style.height).toBe('100vh');
     expect(root.style.backgroundImage).toBe('');
+  });
+});
+
+describe('introLayout, Frame and portrait', () => {
+  afterEach(() => {
+    cleanup();
+    vi.mocked(Frame).mockClear();
+  });
+
+  it('keeps the content within 640 px at six widths', () => {
+    // Given the six widths and a 640 px viewport height, when introLayout runs, then contentHeight is at most 640.
+    for (const w of SIX_WIDTHS) expect(introLayout(w, 640).contentHeight).toBeLessThanOrEqual(640);
+  });
+
+  it('leaves at least 16 px above BEGIN at six widths', () => {
+    // Given the six widths, when introLayout runs, then beginTopGap is at least 16.
+    for (const w of SIX_WIDTHS) expect(introLayout(w, 640).beginTopGap).toBeGreaterThanOrEqual(16);
+  });
+
+  it('centres the title and panel group at 1024 by 640', () => {
+    // Given a 1024 by 640 viewport, when introLayout runs, then top and bottom gaps differ by at most 8 px.
+    const l = introLayout(1024, 640);
+    expect(Math.abs(l.topGap - l.bottomGap)).toBeLessThanOrEqual(8);
+  });
+
+  it('puts the portrait above the text below 768 px', () => {
+    // Given widths 360, 390 and 768, when introLayout runs, then portraitAbove is true, true and false.
+    expect(introLayout(360, 640).portraitAbove).toBe(true);
+    expect(introLayout(390, 640).portraitAbove).toBe(true);
+    expect(introLayout(768, 640).portraitAbove).toBe(false);
+  });
+
+  it('draws the intro panel through Frame with the panel kind and no CSS border', () => {
+    // Given the IntroScreen is rendered with Frame mocked, then Frame gets INTRO_FRAME_KIND
+    // and the panel element has no inline border.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    expect(vi.mocked(Frame)).toHaveBeenCalled();
+    const props = vi.mocked(Frame).mock.calls[0][0] as { kind: string };
+    expect(props.kind).toBe(INTRO_FRAME_KIND);
+    expect(['panel', 'parchment']).toContain(INTRO_FRAME_KIND);
+    const panel = introPanel();
+    expect(panel.style.border).toBe('');
+    expect(panel.style.borderWidth).toBe('');
+    expect(panel.style.borderStyle).toBe('');
+  });
+
+  it('shows the boy portrait inside the intro panel', () => {
+    // Given the IntroScreen is rendered, then an image named "The boy" with the boy portrait path sits in the panel.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const img = screen.getByRole('img', { name: 'The boy' });
+    expect(img).toHaveAttribute('src', portraitPath('character:boy'));
+    expect(introPanel()).toContainElement(img);
   });
 });
