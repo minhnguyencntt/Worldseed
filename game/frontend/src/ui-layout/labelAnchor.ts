@@ -7,13 +7,18 @@ export function rectsIntersect(a: Rect, b: Rect): boolean {
 }
 
 export function labelAnchor(object: Rect, canvas: Rect, panel: Rect | null, label: { width: number; height: number }): { x: number; y: number } {
-  let x = object.x + object.width / 2 - label.width / 2;
-  let y = object.y - LABEL_GAP - label.height;
-  x = Math.min(Math.max(x, canvas.x), canvas.x + canvas.width - label.width);
-  y = Math.min(Math.max(y, canvas.y), canvas.y + canvas.height - label.height);
+  const objectInCanvas = {
+    x: object.x - canvas.x,
+    y: object.y - canvas.y,
+    width: object.width,
+    height: object.height,
+  };
+  const clampX = (x: number) => Math.min(Math.max(x, 0), canvas.width - label.width);
+  const clampY = (y: number) => Math.min(Math.max(y, 0), canvas.height - label.height);
+  let x = clampX(Math.round(objectInCanvas.x + objectInCanvas.width / 2 - label.width / 2));
+  let y = clampY(Math.round(objectInCanvas.y - LABEL_GAP - label.height));
   if (panel && rectsIntersect({ x, y, width: label.width, height: label.height }, panel)) {
-    y = object.y + object.height + LABEL_GAP;
-    y = Math.min(Math.max(y, canvas.y), canvas.y + canvas.height - label.height);
+    y = clampY(Math.round(objectInCanvas.y + objectInCanvas.height + LABEL_GAP));
   }
-  return { x, y };
+  return { x: canvas.x + x, y: canvas.y + y };
 }
