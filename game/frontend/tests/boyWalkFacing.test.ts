@@ -91,7 +91,8 @@ describe('boyWalkFacing: facing is set before the walk starts and only boy.walkT
     startBoyWalk(fake.scene, targetAt(300), () => undefined);
 
     expect(fake.x).not.toHaveBeenCalled();
-    expect(fake.walkTo).toHaveBeenCalledWith(300, expect.any(Function));
+    // The object at x 300 is walked to its side stop, 6 px left of it (x 294).
+    expect(fake.walkTo).toHaveBeenCalledWith(294, expect.any(Function));
     expect(fake.read()).toBe(0);
   });
 });

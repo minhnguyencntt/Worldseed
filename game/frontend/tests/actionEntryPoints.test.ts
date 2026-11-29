@@ -16,7 +16,6 @@ import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { SoundId } from '../src/art/audio/soundSet';
-import { walkTargetX } from '@game/engine/walkTarget';
 
 // Phaser is a browser canvas runtime; BootScene only needs the members its constructor and walk touch.
 vi.mock('phaser', () => ({
@@ -191,10 +190,9 @@ describe('action entry points', () => {
 
     it('walks the boy to the bookshelf walk target', () => {
       // Scenario: Given the bookshelf is at position x 150 with interaction bounds x 0 to 48,
-      // When the boy walks there from a click, Then he stops at the bookshelf's walk target.
-      const spec = objectSpec('bookshelf');
+      // When the boy walks there from a click, Then he stops at its side stop (6 px left of x 0, which is -6) held on the floor at x 0.
       const scene = walkBootSceneToObject('bookshelf');
-      expect(scene.x).toBe(walkTargetX(spec));
+      expect(scene.x).toBe(0);
     });
   });
 

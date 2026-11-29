@@ -21,7 +21,7 @@ describe('boyWalk controller uses boyWalk constants', () => {
     expect(x).toBe(WALK_SPEED_PX_PER_S * 0.5);
   });
 
-  it('Given a boy walking to x 100, When updates run until arrival, Then arrival is reported once and the final x is within ARRIVAL_PX of 100', () => {
+  it('Given a boy walking to an object at x 100, When updates run until arrival, Then arrival is reported once and the final x is within ARRIVAL_PX of the side stop 94 (6 px left of 100)', () => {
     const arrivals: string[] = [];
     const controller = createFakeWalk(0, () => arrivals.push('bed'));
     controller.setTarget(100);
@@ -32,7 +32,7 @@ describe('boyWalk controller uses boyWalk constants', () => {
       if (arrivals.length > 0) break;
     }
 
-    expect(Math.abs(x - 100)).toBeLessThanOrEqual(ARRIVAL_PX);
+    expect(Math.abs(x - 94)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(arrivals).toEqual(['bed']);
   });
 });

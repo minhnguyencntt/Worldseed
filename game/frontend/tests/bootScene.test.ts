@@ -529,8 +529,8 @@ describe('bootScene boy restore and position reporting', () => {
   });
 
   it('reports x and facing on arrival', async () => {
-    // Scenario: Given a walk to the desk x 120 from the boy at x 0,
-    // When the walk arrives, Then the session store holds the boy's x and facing and an autosave is requested.
+    // Scenario: Given a walk to the desk (click area from x 100) from the boy at x 0,
+    // When the walk arrives, Then the boy stops at the side stop 6 px left of the click area (x 94), the session store holds his x and facing and an autosave is requested.
     const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
     vi.mocked(startBoyWalk).mockImplementationOnce(actual.startBoyWalk);
     const boot = new BootScene();
@@ -540,7 +540,7 @@ describe('bootScene boy restore and position reporting', () => {
     boot.walkTo(desk);
     boot.update(0, 3000);
 
-    expect(boot.boy.x).toBe(walkTargetX(deskSpec));
+    expect(boot.boy.x).toBe(94);
     expect(useSessionStore.getState().boy).toEqual({ x: boot.boy.x, facing: boot.boy.facing });
     expect(notifySession).toHaveBeenCalled();
   });

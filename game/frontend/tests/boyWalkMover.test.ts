@@ -88,7 +88,7 @@ describe('boyWalkMover: a replaced walk never calls its earlier onArrive', () =>
     secondArrival();
     expect(onArriveA).not.toHaveBeenCalled();
     expect(onArriveB).toHaveBeenCalledTimes(1);
-    expect(performObjectAction).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(performObjectAction).mock.calls[0]).toEqual(['door', 'inspect']);
+    // Arrival runs no object action; the ObjectOverlay button is the only caller.
+    expect(performObjectAction).not.toHaveBeenCalled();
   });
 });

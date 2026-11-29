@@ -91,13 +91,13 @@ describe('boyWalkClipBeforeStep: the walk clip is played before the first x chan
     expect(fake.events.findIndex((e) => 'move' in e)).toBeGreaterThan(0);
   });
 
-  it('plays walk-right when the target is exactly at the boy x', () => {
-    // Given the boy at x 100 and a target at x 100,
+  it('plays walk-right when the walk target is exactly at the boy x', () => {
+    // Given the boy at x 100 and an object at x 106, whose side stop (6 px left of it) is x 100, the boy's own x,
     // When the walk starts,
-    // Then walk-right is played, since the target is not left of the boy.
+    // Then walk-right is played, since the walk target is not left of the boy.
     const fake = makeFakeScene(100);
 
-    startBoyWalk(fake.scene, targetAt(100), () => undefined);
+    startBoyWalk(fake.scene, targetAt(106), () => undefined);
 
     expect(fake.clips()[0]).toEqual({ clip: 'walk-right', x: 100 });
   });

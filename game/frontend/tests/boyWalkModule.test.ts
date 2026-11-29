@@ -59,7 +59,7 @@ describe('boy walk speed and arrival through startBoyWalk', () => {
     expect(Math.abs(boy.x - 60)).toBeLessThanOrEqual(0.5);
   });
 
-  it('stops_within_arrival_px: Given a boy at x 0 and a target at x 40, When the fake clock runs until onArrive fires, Then the boy is within ARRIVAL_PX of 40 and onArrive ran exactly once', () => {
+  it('stops_within_arrival_px: Given a boy at x 0 and a target at x 40, When the fake clock runs until onArrive fires, Then the boy is within ARRIVAL_PX of its side stop x 34 (6 px left of 40) and onArrive ran exactly once', () => {
     const { scene, boy, advance } = fakeWalkScene(0);
     const onArrive = vi.fn();
 
@@ -72,7 +72,7 @@ describe('boy walk speed and arrival through startBoyWalk', () => {
     advance(1000);
 
     expect(ARRIVAL_PX).toBe(4);
-    expect(Math.abs(boy.x - 40)).toBeLessThanOrEqual(ARRIVAL_PX);
+    expect(Math.abs(boy.x - 34)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 });
