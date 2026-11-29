@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectOverlay } from '../src/components/ObjectOverlay';
 import { BootScene } from '../src/phaser/BootScene';
-import { selectPendingWalk } from '../src/phaser/boyWalk';
+import { clampFloorX, selectPendingWalk, sideStopX } from '../src/phaser/boyWalk';
 import { phaserToReact } from '../src/phaser/events';
 import { sceneSpec } from '../src/runtime/content';
 import { play } from '../src/runtime/sfx';
@@ -189,10 +189,12 @@ describe('action entry points', () => {
     });
 
     it('walks the boy to the bookshelf walk target', () => {
-      // Scenario: Given the bookshelf is at position x 150 with interaction bounds x 0 to 48,
-      // When the boy walks there from a click, Then he stops at its side stop (6 px left of x 0, which is -6) held on the floor at x 0.
+      // Scenario: Given the bookshelf has interaction bounds in the scene spec and the boy starts at x 0 (no boy sprite in this scene),
+      // When the boy walks there from a click, Then he stops at the side stop SIDE_GAP_PX outside the left edge of its click area, held on the floor.
+      const spec = objectSpec('bookshelf');
+      const expectedX = clampFloorX(sideStopX({ spec } as unknown as SceneObject, 0));
       const scene = walkBootSceneToObject('bookshelf');
-      expect(scene.x).toBe(0);
+      expect(scene.x).toBe(expectedX);
     });
   });
 
