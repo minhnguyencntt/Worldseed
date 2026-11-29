@@ -80,6 +80,12 @@ function playedCount(id: SoundId): number {
   return vi.mocked(play).mock.calls.filter(([sound]) => sound === id).length;
 }
 
+// Counts only the four action sounds (actionSounds); outcome sounds such as secret-reveal are not action sounds.
+const ACTION_SOUND_IDS: SoundId[] = ['inspect', 'push', 'search', 'leave'];
+function actionSoundCount(): number {
+  return vi.mocked(play).mock.calls.filter(([sound]) => ACTION_SOUND_IDS.includes(sound as SoundId)).length;
+}
+
 function storyLineCount(): number {
   return useSessionStore.getState().storyLog.length;
 }
@@ -304,7 +310,7 @@ describe('each object action adds one story line and one sound per pick', () => 
       performObjectAction('bookshelf', actionId);
 
       expect(storyLineCount() - before).toBe(1);
-      expect(vi.mocked(play)).toHaveBeenCalledTimes(1);
+      expect(actionSoundCount()).toBe(1);
       expect(playedCount(sound)).toBe(1);
     },
   );
