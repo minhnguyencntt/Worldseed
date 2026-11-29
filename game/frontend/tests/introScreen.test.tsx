@@ -899,3 +899,48 @@ describe('intro body 16px on a 24px line (REQ-008)', () => {
     expect(base!.match(/line-height:\s*([^;]+);/)?.[1].trim()).toBe(`${INTRO_LINE_PX}px`);
   });
 });
+
+describe('UNIT-020 intro body size, line height, fontGrid multiple and title font', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('IntroScreen body text is 16px with a 24px line height from the constants', () => {
+    // Given the IntroScreen is rendered, when the body text element style is read,
+    // then fontSize is INTRO_BODY_PX (16px) and lineHeight is INTRO_LINE_PX (24px).
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const body = document.querySelector<HTMLElement>('.intro-lines');
+    expect(body).not.toBeNull();
+    expect(INTRO_BODY_PX).toBe(16);
+    expect(INTRO_LINE_PX).toBe(24);
+    const style = getComputedStyle(body!);
+    expect(style.fontSize).toBe(`${INTRO_BODY_PX}px`);
+    expect(style.lineHeight).toBe(`${INTRO_LINE_PX}px`);
+    expect(style.fontSize).toBe('16px');
+    expect(style.lineHeight).toBe('24px');
+  });
+
+  it('intro-lines base rule matches INTRO_BODY_PX and INTRO_LINE_PX', () => {
+    // Given styles.css read as text, when the .intro-lines base rule is extracted,
+    // then font-size is `${INTRO_BODY_PX}px` and line-height is `${INTRO_LINE_PX}px`.
+    const base = introLinesBaseBody(readStylesheet());
+    expect(base).toBeDefined();
+    expect(fontSizeIn(base)).toBe(`${INTRO_BODY_PX}px`);
+    expect(base!.match(/line-height:\s*([^;]+);/)?.[1].trim()).toBe(`${INTRO_LINE_PX}px`);
+  });
+
+  it('intro body font size is a whole multiple of fontGrid', () => {
+    // Given fontGrid from theme/fonts, when INTRO_BODY_PX is divided by it, then the remainder is 0.
+    expect(INTRO_BODY_PX % fontGrid.body).toBe(0);
+  });
+
+  it('intro title keeps Press Start 2P at INTRO_TITLE_PX with unchanged colour', () => {
+    // Given the IntroScreen is rendered, when the title element is read,
+    // then it is Press Start 2P at INTRO_TITLE_PX and its inline colour is the intro text theme token.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(h1.style.fontFamily).toContain('Press Start 2P');
+    expect(h1.style.fontSize).toBe(`${INTRO_TITLE_PX}px`);
+    expect(toHexColour(h1.style.color)).toBe(toHexColour(surfaceColors.intro.text));
+  });
+});
