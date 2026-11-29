@@ -16,7 +16,9 @@ import { storyPanelRect, HEADER_HEIGHT } from './canvasRect';
 import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 import { fonts, fontSizes } from '../theme';
+import { FRAME_KIT } from '../art/uiFrames';
 
+const PLAQUE_FRAME = FRAME_KIT.find((f) => f.id === 'ui/frame-plaque')!;
 const ACTION_GROUP_WIDTH = 200;
 const ACTION_GROUP_HEIGHT = 40;
 
@@ -109,7 +111,7 @@ export function ObjectOverlay() {
       <Frame
         kind="plaque"
         className="pointer-events-none fixed z-20 px-3 py-1 font-pixel text-sf-sm"
-        style={{ left: labelPosition.x, top: labelPosition.y, ...theme.label }}
+        style={{ left: labelPosition.x, top: labelPosition.y, ...theme.label, width: `${PLAQUE_FRAME.w}px`, whiteSpace: 'nowrap', overflow: 'visible' }}
         data-testid="object-label"
       >
         {object.name.toUpperCase()}
