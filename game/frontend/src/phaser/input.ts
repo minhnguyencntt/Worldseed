@@ -10,7 +10,7 @@ import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { screenToGame, type ScreenRect } from './pointerMapping';
-import { clampFloorX, clearPendingWalk, type BoyWalkScene } from './boyWalk';
+import { clampFloorX } from './boyWalk';
 import { collectUiRects, isOverUi, isTap } from './pointerGuard';
 
 export interface InputKeyboard {
@@ -173,7 +173,7 @@ export function createInputLayer(
     const x = floorX(pointer);
     if (x === null) return;
     // Clear any pending object walk before the floor walk starts (also when walkToX early-returns).
-    clearPendingWalk(walk as unknown as BoyWalkScene);
+    walk.clearPendingWalk?.();
     walk.walkToX(x);
     try { playSfx('click'); } catch { /* audio must never break a walk */ }
   };
