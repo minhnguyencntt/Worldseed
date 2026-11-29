@@ -232,6 +232,10 @@ function checkRetry16(w: number, h: number) {
   expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontSize).toBe('16px');
 }
 
+function normalizeFontFamily(value: string): string {
+  return value.replace(/["']/g, '').replace(/\s+/g, ' ').trim();
+}
+
 async function checkBodyFont(w: number, h: number) {
   setViewport(w, h);
   useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
@@ -243,14 +247,14 @@ async function checkBodyFont(w: number, h: number) {
     screen.getByRole('button', { name: 'Start over' }),
     status,
   ]) {
-    expect(getComputedStyle(el).fontFamily).toBe(bodyTextStyle.fontFamily);
+    expect(normalizeFontFamily(getComputedStyle(el).fontFamily)).toBe(normalizeFontFamily(bodyTextStyle.fontFamily));
   }
   unmount();
 
   // Retry shows only in the error state
   useUiStore.setState({ round: undefined, roundError: 'boom' });
   render(<HeaderOverlay />);
-  expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontFamily).toBe(bodyTextStyle.fontFamily);
+  expect(normalizeFontFamily(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontFamily)).toBe(normalizeFontFamily(bodyTextStyle.fontFamily));
 }
 
 describe('header_labels_are_16px', () => {
