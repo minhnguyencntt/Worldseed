@@ -11,21 +11,28 @@ export interface PhaserHostProps {
   scenes?: Phaser.Types.Scenes.SceneType[];
 }
 
-function computeSlot() {
+// The canvas rectangle for the current window: whole-number zoom, centred in the room pane.
+function computeRoomRect() {
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
-  const rect = canvasRect({
+  return canvasRect({
     viewportWidth,
     viewportHeight,
     headerHeight: HEADER_HEIGHT,
     placement: viewportWidth >= 768 ? 'docked' : 'bottom-sheet',
     sheetHeight: sheetHeightFor(viewportWidth, viewportHeight),
   });
+}
+
+function computeSlot() {
+  const rect = computeRoomRect();
   return {
     left: rect.x - ROOM_FRAME_BORDER_PX,
     top: rect.y - ROOM_FRAME_BORDER_PX,
     width: rect.width + 2 * ROOM_FRAME_BORDER_PX,
     height: rect.height + 2 * ROOM_FRAME_BORDER_PX,
+    canvasWidth: rect.width,
+    canvasHeight: rect.height,
   };
 }
 
@@ -67,11 +74,22 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       });
     };
 
+    // The canvas CSS box is the canvasRect output, drawn without smoothing so pixels stay crisp.
+    const styleCanvas = () => {
+      const canvas = container.querySelector<HTMLCanvasElement>('canvas');
+      if (!canvas) return;
+      const r = computeRoomRect();
+      canvas.style.width = `${r.width}px`;
+      canvas.style.height = `${r.height}px`;
+      canvas.style.imageRendering = 'pixelated';
+    };
+
     const applyZoom = () => {
       const game = gameRef.current;
       if (!game) return;
       game.scale.setZoom(currentZoom());
       game.scale.refresh();
+      styleCanvas();
       reportLayout();
     };
 
@@ -93,6 +111,7 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     void loadFonts().then(() => {
       if (cancelled || gameRef.current) return;
       gameRef.current = createGame(container, scenes ?? [], currentZoom());
+      styleCanvas();
       reportLayout();
     });
     if (typeof ResizeObserver === 'function') {
@@ -127,6 +146,8 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       }}
       data-testid="phaser-host"
     >
+      {/* Phaser's canvas is drawn pixel-for-pixel: no smoothing on the room canvas inside this host. */}
+      <style>{'[data-testid="phaser-host"] canvas { image-rendering: pixelated; }'}</style>
       <Frame
         kind="panel"
         data-room-frame
@@ -138,7 +159,15 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
           borderWidth: `${ROOM_FRAME_BORDER_PX}px`,
         }}
       >
-        <div ref={containerRef} className="h-full w-full" />
+        <div
+          ref={containerRef}
+          className="h-full w-full"
+          style={{
+            width: `${slot.canvasWidth}px`,
+            height: `${slot.canvasHeight}px`,
+            imageRendering: 'pixelated',
+          }}
+        />
       </Frame>
     </div>
   );

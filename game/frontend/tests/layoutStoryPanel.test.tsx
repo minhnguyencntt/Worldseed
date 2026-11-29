@@ -97,16 +97,19 @@ describe('GameLayout bottom-sheet placement (REQ-SG23-2)', () => {
     cleanup();
   });
 
-  it('stacks the story panel below the room at 375px', () => {
+  it('lays the story sheet over the lower part of the room at 375px', () => {
     // Given a 375 x 812 viewport (bottom-sheet placement),
     // when GameLayout renders with a room and a story panel,
-    // then the story pane is full width and starts at or below the room pane's bottom edge.
+    // then the story pane is full width, sits inside the room pane and ends at the viewport bottom,
+    // because the room pane now runs to the viewport bottom (REQ-017 full-viewport panes).
     setViewport(375, 812);
     renderLayout(<section data-testid='story-panel'>story</section>);
 
     const story = parsePx(screen.getByTestId('story-pane'));
     const room = roomAt(375, 812);
-    expect(story.top).toBeGreaterThanOrEqual(room.y + room.height);
+    expect(room.y + room.height).toBe(812);
+    expect(story.top).toBeGreaterThanOrEqual(room.y);
+    expect(story.top + story.height).toBe(812);
     expect(story.width).toBe(375);
   });
 

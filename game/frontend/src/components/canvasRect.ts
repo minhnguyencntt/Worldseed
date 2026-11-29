@@ -50,16 +50,17 @@ export function sideColumnWidth(viewportWidth: number): number {
   return Math.min(400, Math.max(320, viewportWidth * 0.25));
 }
 
-// Room pane: below 768 px it is full width under the header, above the bottom sheet; at 768 px and
-// wider it is everything left of the side column, under the header.
+// Room pane: below 768 px it is full width under the header and runs to the viewport bottom (the bottom
+// sheet overlays its lower part); at 768 px and wider it is everything left of the side column, under
+// the header, also to the viewport bottom.
 export function roomPaneRect(input: CanvasRectInput): Rect {
-  const { viewportWidth, viewportHeight, headerHeight, sheetHeight } = input;
+  const { viewportWidth, viewportHeight, headerHeight } = input;
   if (viewportWidth < PANE_BREAKPOINT_PX) {
     return {
       x: 0,
       y: headerHeight,
       width: viewportWidth,
-      height: Math.max(0, viewportHeight - headerHeight - sheetHeight),
+      height: Math.max(0, viewportHeight - headerHeight),
     };
   }
   return {

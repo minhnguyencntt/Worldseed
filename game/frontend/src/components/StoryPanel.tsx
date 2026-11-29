@@ -11,6 +11,7 @@ import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
 import { play as sfxPlay } from '../runtime/sfx';
 import { fonts, fontSizes, surfaceColors } from '../theme';
+import { BODY_FONT_FAMILY, BODY_LINE_HEIGHT, fontGrid } from '../theme/fonts';
 import { createTypewriterThrottle } from '../runtime/typewriterThrottle';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
@@ -20,6 +21,10 @@ export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
 
 // Character reveal cadence; the typewriter throttle caps sound ticks at 12/s.
 const REVEAL_INTERVAL_MS = 40;
+
+// Body text role: dialogue, choices, speaker name, journey log and labels (REQ-017). Titles are the only
+// DISPLAY_FONT_FAMILY users.
+const bodyText = { fontFamily: BODY_FONT_FAMILY, fontSize: fontGrid.body, lineHeight: BODY_LINE_HEIGHT } as const;
 
 // Same placement rule GameLayout uses, so the panel knows whether it is docked and its sheet heights.
 function usePlacement(): StoryPanelPlacement {
@@ -110,7 +115,7 @@ function StoryPanelHeader({
         aria-expanded={expanded}
         aria-controls={expanded ? 'story-panel-body' : undefined}
         onClick={onToggle}
-        style={{ fontFamily: fonts.display, fontSize: fontSizes.display.sm }}
+        style={bodyText}
       >
         {expanded ? 'Collapse' : 'Expand'}
       </button>
@@ -178,13 +183,13 @@ export function StoryPanel() {
             <div className="narration" style={theme.narration}>
               <h2
                 className="font-pixel narration-speaker"
-                style={{ ...theme.secondary, fontFamily: fonts.display, fontSize: fontSizes.display.sm }}
+                style={{ ...theme.secondary, ...bodyText }}
               >
                 {story.speaker}
               </h2>
               <StoryLineReveal
                 text={story.text}
-                style={{ ...theme.narration, fontFamily: fonts.body, fontSize: fontSizes.body.sm }}
+                style={{ ...theme.narration, ...bodyText }}
               />
             </div>
           </div>
@@ -196,7 +201,7 @@ export function StoryPanel() {
                     <Button
                       variant="frame"
                       className="w-full text-left p-sf-2"
-                      style={{ ...theme.choice, fontFamily: fonts.display, fontSize: fontSizes.display.sm }}
+                      style={{ ...theme.choice, ...bodyText }}
                       onClick={() => chooseOption(index)}
                     >
                       {choice}
@@ -212,11 +217,11 @@ export function StoryPanel() {
         {history.length > 0 ? (
           <ul aria-label="Story history" className="flex flex-col gap-sf-1">
             {history.map((line, index) => (
-              <li key={index} style={{ ...theme.narration, fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>{line}</li>
+              <li key={index} style={{ ...theme.narration, ...bodyText }}>{line}</li>
             ))}
           </ul>
         ) : (
-          <p style={{ ...theme.secondary, fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>Nothing has happened yet</p>
+          <p style={{ ...theme.secondary, ...bodyText }}>Nothing has happened yet</p>
         )}
       </section>
       <section role="region" aria-label="Inventory" className="flex flex-col gap-sf-2">
@@ -231,7 +236,7 @@ export function StoryPanel() {
               {slot.id !== null && (
                 <>
                   <img src={slot.icon} width={16} height={16} alt="" style={{ imageRendering: 'pixelated' }} />
-                  <span className="text-[12px]" style={{ fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>{slot.name}</span>
+                  <span style={bodyText}>{slot.name}</span>
                 </>
               )}
             </li>
