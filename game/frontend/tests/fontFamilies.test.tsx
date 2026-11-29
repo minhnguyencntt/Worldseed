@@ -15,8 +15,15 @@ import { fonts } from '../src/theme/fonts';
 // Phaser is an external dependency: stubbed so no component import loads the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
 
-const DISPLAY = fonts.display;
-const BODY = fonts.body;
+// jsdom rewrites font-family quotes on inline styles, so the expected stack is normalised the same way.
+function normaliseFontFamily(value: string): string {
+  const probe = document.createElement('div');
+  probe.style.fontFamily = value;
+  return probe.style.fontFamily;
+}
+
+const DISPLAY = normaliseFontFamily(fonts.display);
+const BODY = normaliseFontFamily(fonts.body);
 
 function family(el: Element): string {
   return (el as HTMLElement).style.fontFamily;
@@ -115,8 +122,8 @@ describe('components apply bundled font families', () => {
     render(<IntroScreen onBegin={() => {}} />);
 
     // Then the BEGIN button font-family equals fonts.display and some text equals fonts.body
-    expect(family(screen.getByRole('button', { name: 'BEGIN' }))).toBe(fonts.display);
-    const bodyEls = Array.from(document.body.querySelectorAll('*')).filter((el) => family(el) === fonts.body);
+    expect(family(screen.getByRole('button', { name: 'BEGIN' }))).toBe(DISPLAY);
+    const bodyEls = Array.from(document.body.querySelectorAll('*')).filter((el) => family(el) === BODY);
     expect(bodyEls.length).toBeGreaterThan(0);
   });
 });
