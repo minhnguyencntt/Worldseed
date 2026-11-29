@@ -274,7 +274,8 @@ describe('data-ui-block elements cover only their own box', () => {
     // Then exactly one element is marked, the tab bar, and the tab panel is not marked
     expect(marked).toHaveLength(1);
     expect(marked[0].getAttribute('role')).toBe('tablist');
-    expect(container.querySelector('[role="tabpanel"]')?.hasAttribute('data-ui-block')).toBe(false);
+    expect(container.querySelector('[role="tabpanel"]')).toBeNull();
+    container.querySelectorAll('[role="tab"]').forEach((tab) => expect(tab.hasAttribute('data-ui-block')).toBe(false));
   });
 
   it('ObjectOverlay: only the open action menu carries data-ui-block, the name label does not', () => {

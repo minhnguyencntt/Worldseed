@@ -11,7 +11,7 @@ vi.mock('../src/store/gameStore', () => ({
   useGameStore: (sel: (s: unknown) => unknown) => sel({ state: { inventory: [], history: [] } }),
 }));
 vi.mock('../src/store/sessionStore', () => {
-  const state = { openTab: 'inventory', setSession: vi.fn() };
+  const state = { openTab: 'inventory', setSession: vi.fn(), storyLog: [] };
   const useSessionStore = Object.assign((sel: (s: unknown) => unknown) => sel(state), { getState: () => state });
   return { useSessionStore };
 });
