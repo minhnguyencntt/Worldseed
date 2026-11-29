@@ -11,9 +11,10 @@ describe('canvasRect places its top edge at HEADER_HEIGHT', () => {
 });
 
 describe('canvasRect top and frame', () => {
-  it('Given the test viewport and HEADER_HEIGHT, when the canvas rectangle is computed, then its top is 293 and the frame is 4', () => {
+  it('Given the test viewport and HEADER_HEIGHT, when the canvas rectangle is computed, then its top is 428 and the frame is 4', () => {
+    // Room pane is 952 x 1014 at y = HEADER_HEIGHT; zoom is 1 (480 x 270), so y = 56 + (1014 - 270) / 2 = 428.
     const rect = canvasRect({ viewportWidth: 1280, viewportHeight: 1070, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 0 });
-    expect(rect.y).toBe(293);
+    expect(rect.y).toBe(428);
     expect(ROOM_FRAME_BORDER_PX).toBe(4);
   });
 });

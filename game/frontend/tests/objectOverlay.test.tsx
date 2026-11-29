@@ -63,10 +63,10 @@ function expectedLabelPosition(layout: CanvasLayout) {
     sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
   });
   const panel: Rect = {
-    x: panelInViewport.x - canvasRect.x,
-    y: panelInViewport.y - canvasRect.y,
-    width: panelInViewport.width,
-    height: panelInViewport.height,
+    x: panelInViewport.story.x - canvasRect.x,
+    y: panelInViewport.story.y - canvasRect.y,
+    width: panelInViewport.story.width,
+    height: panelInViewport.story.height,
   };
   return labelAnchor(objectRect, canvasRect, panel, LABEL_SIZE);
 }

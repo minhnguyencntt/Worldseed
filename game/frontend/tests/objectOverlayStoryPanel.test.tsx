@@ -84,10 +84,10 @@ describe('label and action group clear the story panel', () => {
       const panelViewport = storyPanelRect(input);
       // Convert the panel from viewport to canvas coordinates by removing the canvas origin.
       const panel: Rect = {
-        x: panelViewport.x - canvas.x,
-        y: panelViewport.y - canvas.y,
-        width: panelViewport.width,
-        height: panelViewport.height,
+        x: panelViewport.story.x - canvas.x,
+        y: panelViewport.story.y - canvas.y,
+        width: panelViewport.story.width,
+        height: panelViewport.story.height,
       };
 
       const label = labelAnchor(OBJECT_BOUNDS, canvas, panel, LABEL_SIZE);

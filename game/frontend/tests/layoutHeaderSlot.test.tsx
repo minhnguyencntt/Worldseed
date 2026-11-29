@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GameLayout } from '../src/components/GameLayout';
 
@@ -9,10 +9,10 @@ describe('GameLayout header slot', () => {
     cleanup();
   });
 
-  it('header inside main: Given GameLayout with a header, a scene and a story, when rendered, then the header renders inside main and no aside exists', () => {
+  it('header outside main: Given GameLayout with a header, a scene and a story, when rendered, then the header renders outside main and no aside exists', () => {
     // Given GameLayout rendered with header, scene and story nodes,
     // when the header test id is queried,
-    // then it is a descendant of the main column and no aside element is rendered.
+    // then it is not a descendant of the main column (the header spans the full window) and no aside element is rendered.
     const { container } = render(
       <GameLayout
         header={<div data-testid="hdr" />}
@@ -26,7 +26,7 @@ describe('GameLayout header slot', () => {
     expect(container.querySelector('aside')).toBeNull();
 
     const header = screen.getByTestId('hdr');
-    expect(within(main as HTMLElement).getByTestId('hdr')).toBe(header);
+    expect((main as HTMLElement).contains(header)).toBe(false);
   });
 
   it('omitted header leaves layout unchanged: Given GameLayout without a header, when rendered, then scene and story nodes are present and no header node exists', () => {

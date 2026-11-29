@@ -12,9 +12,8 @@ import { storyPanelRect } from './canvasRect';
 
 vi.mock('phaser', () => ({ default: {} }));
 
-import { canvasRect, computeZoom, HEADER_HEIGHT } from './canvasRect';
-import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../layout/roomLayout';
-import { dockedSlots } from '../layout/storyPanelLayout';
+import { canvasRect, computeZoom, HEADER_HEIGHT, roomPaneRect } from './canvasRect';
+import { ROOM_H, ROOM_W } from '../layout/roomLayout';
 import { screenToGame } from '../phaser/pointerMapping';
 
 describe('computeZoom', () => {
@@ -51,13 +50,18 @@ describe('canvasRect', () => {
     expect(Number.isInteger(zoom)).toBe(true);
     expect(rect.width).toBe(ROOM_W * zoom);
     expect(rect.height).toBe(ROOM_H * zoom);
-    const slotW = 1280;
-    const slotH = 720 - HEADER_HEIGHT;
-    const innerW = slotW - 2 * ROOM_FRAME_BORDER_PX;
-    const innerH = slotH - 2 * ROOM_FRAME_BORDER_PX;
-    expect(rect.x - ROOM_FRAME_BORDER_PX).toBe((innerW - rect.width) / 2);
-    expect(rect.y - HEADER_HEIGHT - ROOM_FRAME_BORDER_PX).toBe((innerH - rect.height) / 2);
-    expect(rect.x).toBeGreaterThanOrEqual(ROOM_FRAME_BORDER_PX);
+    // The room is centred in the room pane (952 x 664 at y = HEADER_HEIGHT), at zoom 1: x = 236, y = 253.
+    const pane = roomPaneRect({
+      viewportWidth: 1280,
+      viewportHeight: 720,
+      headerHeight: HEADER_HEIGHT,
+      placement: 'bottom-sheet',
+      sheetHeight: 0,
+    });
+    expect(rect.x).toBe(pane.x + Math.floor((pane.width - ROOM_W) / 2));
+    expect(rect.y).toBe(pane.y + Math.floor((pane.height - ROOM_H) / 2));
+    expect(rect.x).toBeGreaterThanOrEqual(pane.x);
+    expect(rect.y).toBeGreaterThanOrEqual(pane.y);
     const p = screenToGame(
       rect.x + rect.width / 2,
       rect.y + rect.height / 2,
@@ -82,11 +86,18 @@ describe('canvasRect inside the room slot', () => {
     expect(Number.isInteger(zoom)).toBe(true);
     expect(rect.width).toBe(ROOM_W * zoom);
     expect(rect.height).toBe(ROOM_H * zoom);
-    const { room } = dockedSlots(1280, 720);
-    expect(rect.x - room.x).toBe(ROOM_FRAME_BORDER_PX);
-    expect(rect.y - room.y).toBe(ROOM_FRAME_BORDER_PX);
-    expect(room.x + room.w - (rect.x + rect.width)).toBe(ROOM_FRAME_BORDER_PX);
-    expect(room.y + room.h - (rect.y + rect.height)).toBe(ROOM_FRAME_BORDER_PX);
+    // Room pane at 1280x720 with header 0: 952 x 720. At zoom 1 the room is centred: x = 236, y = 125.
+    const pane = roomPaneRect({
+      viewportWidth: 1280,
+      viewportHeight: 720,
+      headerHeight: 0,
+      placement: 'docked',
+      sheetHeight: 0,
+    });
+    expect(rect.x).toBe(pane.x + Math.floor((pane.width - rect.width) / 2));
+    expect(rect.y).toBe(pane.y + Math.floor((pane.height - rect.height) / 2));
+    expect(rect.x + rect.width).toBeLessThanOrEqual(pane.x + pane.width);
+    expect(rect.y + rect.height).toBeLessThanOrEqual(pane.y + pane.height);
   });
 });
 
@@ -117,14 +128,20 @@ describe('overlay rect', () => {
     const b = spriteBounds(bedSpec.position, { x: 0, y: 0 }, bedSpec.scale, ROOM_OBJECT_SIZES['objects/bed']);
     const objectRect = { x: rect.x + b.x * zoom, y: rect.y + b.y * zoom, width: b.width * zoom, height: b.height * zoom };
     const placement = storyPanelPlacement(1280, 720);
-    const panel = storyPanelRect({
+    const panes = storyPanelRect({
       viewportWidth: 1280,
       viewportHeight: 720,
       headerHeight: HEADER_HEIGHT,
       placement: placement.kind,
       sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
     });
-    const expected = labelAnchor(objectRect, rect, { ...panel, x: panel.x - rect.x, y: panel.y - rect.y }, LABEL);
+    const panel = panes.story;
+    const expected = labelAnchor(
+      objectRect,
+      rect,
+      { x: panel.x - rect.x, y: panel.y - rect.y, width: panel.width, height: panel.height },
+      LABEL,
+    );
     render(createElement(ObjectOverlay));
     act(() => {
       useGameStore.getState().setFocusedObject('bed');
@@ -138,13 +155,14 @@ describe('overlay rect', () => {
 describe('storyPanelRect', () => {
   it('storyPanelRect docked starts under the header', () => {
     const r = storyPanelRect({ viewportWidth: 1280, viewportHeight: 720, headerHeight: HEADER_HEIGHT, placement: 'docked', sheetHeight: 0 });
-    expect(r.y).toBe(HEADER_HEIGHT);
-    expect(r.height).toBe(720 - HEADER_HEIGHT);
+    // Side column: story on top of inventory/log, separated by PANE_GAP; total 720 - 56 = 664, story = floor((664 - 8) / 2) = 328.
+    expect(r.story.y).toBe(HEADER_HEIGHT);
+    expect(r.story.height).toBe(328);
   });
 
   it('storyPanelRect bottom-sheet sits at the bottom', () => {
     const r = storyPanelRect({ viewportWidth: 600, viewportHeight: 800, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 300 });
-    expect(r.y).toBe(500);
-    expect(r.height).toBe(300);
+    expect(r.story.y).toBe(500);
+    expect(r.story.height).toBe(300);
   });
 });

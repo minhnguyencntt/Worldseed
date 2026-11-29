@@ -61,10 +61,11 @@ describe('GameLayout header slot with HeaderOverlay', () => {
     expect(within(screen.getByTestId('header-slot')).getAllByRole('banner')).toHaveLength(1);
   });
 
-  it('header slot position: Given GameLayout with HeaderOverlay, when rendered, then the header slot is the first child of the main column, before the scene', () => {
+  it('header slot position: Given GameLayout with HeaderOverlay, when rendered, then the header slot is a full-width sibling outside the main column and the scene stays inside main', () => {
     // Given GameLayout rendered with HeaderOverlay, a scene and a story node,
-    // when the main column children are read,
-    // then the header slot is the first child and the scene follows it.
+    // when the header slot's parent and the main column are read,
+    // then the header slot is outside main, is a direct child of the layout root,
+    // and the scene is inside main.
     const { container } = render(
       <GameLayout
         header={<HeaderOverlay />}
@@ -74,8 +75,10 @@ describe('GameLayout header slot with HeaderOverlay', () => {
     );
 
     const main = container.querySelector('main') as HTMLElement;
-    expect(main.firstElementChild).toBe(screen.getByTestId('header-slot'));
-    expect(screen.getByTestId('header-slot').nextElementSibling).toBe(screen.getByTestId('phaser-host-stub'));
+    const headerSlot = screen.getByTestId('header-slot');
+    expect(main.contains(headerSlot)).toBe(false);
+    expect(headerSlot.parentElement).toBe(container.firstElementChild);
+    expect(main.contains(screen.getByTestId('phaser-host-stub'))).toBe(true);
   });
 
   it('fills the slot: Given GameLayout with HeaderOverlay as the header, when rendered, then the header root has class h-full and no inline height', () => {

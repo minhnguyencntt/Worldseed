@@ -94,11 +94,11 @@ describe('mobile stacking', () => {
 
 describe('computeZoom', () => {
   it('computeZoom returns the largest whole scale that fits both dimensions', () => {
-    expect(ROOM_W).toBe(960);
-    expect(ROOM_H).toBe(540);
+    expect(ROOM_W).toBe(480);
+    expect(ROOM_H).toBe(270);
     expect(computeZoom(1000, 600)).toBe(2);
     expect(computeZoom(100, 100)).toBe(1);
-    expect(computeZoom(960, 540)).toBe(1);
+    expect(computeZoom(960, 540)).toBe(2);
   });
 });
 
@@ -142,10 +142,17 @@ describe('tabs', () => {
   it('tab bar bounding box lies inside the inventory/log pane', async () => {
     const { GameLayout } = await import('../src/components/GameLayout');
     const { GameTabs } = await import('../src/components/GameTabs');
-    for (const W of [390, 1440]) {
+    // The inventory/log pane is only rendered at 768 px and wider (GameLayout), so the tab bar is checked there.
+    for (const W of [1024, 1440]) {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: W });
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 900 });
-      const { container, unmount } = render(createElement(GameLayout, { scene: createElement('div'), story: createElement(GameTabs) }));
+      const { container, unmount } = render(
+        createElement(GameLayout, {
+          scene: createElement('div'),
+          story: createElement('div'),
+          inventoryLog: createElement(GameTabs),
+        }),
+      );
       const pane = container.querySelector('[data-testid="inventory-log-pane"]') as HTMLElement | null;
       expect(pane, `W=${W} inventory/log pane`).not.toBeNull();
       const tabs = pane!.querySelector('[data-ui-block="tabs"]');
