@@ -73,9 +73,7 @@ export const clampFloorX = (x: number): number => Math.min(FLOOR_MAX_X, Math.max
 
 // Returns x moved toward targetX by WALK_SPEED_PX_PER_S times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
 export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
-  const delta = WALK_SPEED_PX_PER_S * elapsedSeconds;
-  const remaining = targetX - x;
-  return Math.abs(remaining) <= delta ? targetX : x + Math.sign(remaining) * delta;
+  return x + Math.sign(targetX - x) * Math.min(WALK_SPEED_PX_PER_S * elapsedSeconds, Math.abs(targetX - x));
 }
 
 // The only boy.x write during a walk. stepBoyWalkX applies WALK_SPEED_PX_PER_S to elapsed seconds.
@@ -130,7 +128,11 @@ export function arriveWalkAt(scene: BoyWalkScene, id: string): void {
   stepperOf(scene).stop();
   const record = pendingWalks.get(scene);
   if (!record || record.objectId !== id || isStale(scene, record)) return;
-  completeWalk(scene, record);
+  // Arrival ends exactly on the target and shows idle; facing stays as set at start. No object action runs here.
+  scene.boy.x = record.targetX;
+  scene.characters?.play('boy', 'idle');
+  reportBoyPosition(scene);
+  clearPendingWalk(scene);
 }
 
 // Scenes whose startBoyWalk is in progress. boy.walkTo reaches the character layer, whose walkTo calls startBoyWalk again.
@@ -155,6 +157,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const characters = scene.characters;
     if (characters && typeof characters.play === 'function') characters.play('boy', targetX < boyX ? 'walk-left' : 'walk-right');
     const objectId = typeof target === 'number' ? null : target.spec.id;
+    // Every start, including one made while a walk is in flight, takes a new sequence number: the earlier walk becomes stale.
+    scene.session.seq++;
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
     const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
