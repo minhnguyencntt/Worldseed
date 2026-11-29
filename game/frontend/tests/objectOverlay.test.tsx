@@ -14,6 +14,11 @@ import { storyPanelRect } from '../src/components/canvasRect';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
+import { createInputLayer, type InputPlugin, type WalkDriver } from '../src/phaser/input';
+import type { SceneObject } from '@game/entities/SceneObject';
+
+// Phaser is an external dependency: stubbed so importing the input layer does not load the real engine in jsdom.
+vi.mock('phaser', () => ({ default: {} }));
 
 // The overlay reads everything from the stores and the event bus, so it is rendered without props.
 // The object under test is the first object in the bundled bedroom spec (`bed`).
@@ -92,6 +97,78 @@ import { performObjectAction } from '../src/runtime/objectActions';
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
 
 import { play } from '../src/runtime/sfx';
+
+describe('object and menu button press start no floor walk', () => {
+  const SHELF = sceneSpec.objects.find((o) => o.id === 'bookshelf')!;
+  const inspect = SHELF.actions.find((a) => a.id === 'inspect')!;
+
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: START_LAYOUT });
+    vi.mocked(performObjectAction).mockClear();
+  });
+
+  // Vitest runs without globals, so RTL does not clean up on its own; unmount between tests so queries see one overlay.
+  afterEach(() => {
+    cleanup();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it('object and menu button press start no floor walk: the object click area starts its walk, Inspect runs once, and no floor walk starts', async () => {
+    const user = userEvent.setup();
+    // Given the bookshelf scene object whose click area starts the boy's walk to it, the overlay rendered,
+    // and a floor walk driver whose walk to the object arrives at once and emits objectClick as the scene does
+    let onClickArea: (() => void) | undefined;
+    const shelf = {
+      spec: SHELF,
+      onInteract: vi.fn((fn: () => void) => {
+        onClickArea = fn;
+      }),
+      onHoverChange: vi.fn(),
+      handleKey: vi.fn(),
+      isFocused: false,
+      focus: vi.fn(),
+      blur: vi.fn(),
+      getBounds: () => ({ x: OBJECT_BOUNDS.x, y: OBJECT_BOUNDS.y, width: OBJECT_BOUNDS.width, height: OBJECT_BOUNDS.height }),
+    } as unknown as SceneObject;
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      select: vi.fn(),
+      setTarget: vi.fn(),
+      start: vi.fn((_target: SceneObject, onArrive: () => void) => onArrive()),
+      arrive: vi.fn((target: SceneObject) => {
+        phaserToReact.emit('objectClick', { id: target.spec.id, bounds: OBJECT_BOUNDS });
+      }),
+      walkToX: vi.fn(),
+    };
+    const layer = createInputLayer({ keyboard: null } as unknown as InputPlugin, [shelf], undefined, walk);
+    const { container } = render(<ObjectOverlay />);
+
+    try {
+      // When the object's click area is pressed
+      act(() => {
+        onClickArea?.();
+      });
+
+      // Then the boy walks to the object, the menu opens on arrival, and no floor walk starts
+      expect(walk.start).toHaveBeenCalledTimes(1);
+      expect(walk.start.mock.calls[0][0]).toBe(shelf);
+      expect(container.querySelector('[data-testid="object-actions"]')).not.toBeNull();
+      expect(walk.walkToX).toHaveBeenCalledTimes(0);
+
+      // When the Inspect button of the open menu is clicked
+      await user.click(screen.getByRole('button', { name: `${inspect.label} ${SHELF.name}` }));
+
+      // Then the action runs once and still no floor walk starts
+      expect(performObjectAction).toHaveBeenCalledTimes(1);
+      expect(performObjectAction).toHaveBeenCalledWith('bookshelf', 'inspect');
+      expect(walk.walkToX).toHaveBeenCalledTimes(0);
+    } finally {
+      layer.destroy();
+    }
+  });
+});
 
 describe('ObjectOverlay driven by events and stores', () => {
   let offsetWidthSpy: ReturnType<typeof vi.spyOn>;

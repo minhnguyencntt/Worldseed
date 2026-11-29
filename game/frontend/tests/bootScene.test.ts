@@ -1064,6 +1064,63 @@ describe('BootScene floor click walks the boy toward the clicked x', () => {
   });
 });
 
+describe('__boyDebug reports walk state', () => {
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(startBoyWalk).mockClear();
+  });
+
+  afterEach(() => {
+    vi.mocked(startBoyWalk).mockReset();
+    delete (window as unknown as { __boyDebug?: unknown }).__boyDebug;
+  });
+
+  it('__boyDebug reports walk state: after a floor walk to x 300 it reports the walkToX x, the walk-right clip, facing right and boy.x', async () => {
+    // Given a created BootScene with the canvas rect (0, 107, 1120, 630), the boy at x 120 and the real startBoyWalk
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    const handlers = new Map<string, (pointer: unknown, over: unknown[]) => void>();
+    const boot = new BootScene();
+    Object.assign(boot, {
+      game: {
+        canvas: {
+          getBoundingClientRect: () => ({ left: 0, top: 107, width: 1120, height: 630, right: 1120, bottom: 737, x: 0, y: 107 }),
+        },
+      },
+    });
+    Object.assign(boot.input, {
+      on: vi.fn((event: string, fn: (pointer: unknown, over: unknown[]) => void) => {
+        handlers.set(event, fn);
+      }),
+      off: vi.fn(),
+    });
+    boot.create();
+    boot.boy.x = 120;
+
+    // The boy's sprite reports the clip it last played, as the Phaser animation manager does
+    const boySprite = (boot as unknown as { boySheetSprite(): { anims: unknown } | undefined }).boySheetSprite();
+    const boyPlay = boyPlaySpies.at(-1);
+    boyPlay?.mockImplementation((key: string) => {
+      if (boySprite) boySprite.anims = { currentAnim: { key } };
+    });
+
+    // When a floor tap is made at client x 700 (game x 300) through the input layer
+    const pointer = { worldX: 700, event: { clientX: 700, clientY: 400 } };
+    handlers.get('pointerdown')?.(pointer, []);
+    handlers.get('pointerup')?.(pointer, []);
+
+    // Then window.__boyDebug reports the walkToX x 300, the walk-right clip, facing right and the current boy.x
+    const debug = (window as unknown as {
+      __boyDebug?: () => { x: number; facing: string; clip: string | undefined; lastWalkToX?: number };
+    }).__boyDebug;
+    const state = debug?.();
+    expect(state?.lastWalkToX).toBeCloseTo(300, 6);
+    expect(state?.clip).toBe('walk-right');
+    expect(state?.facing).toBe('right');
+    expect(state?.x).toBe(boot.boy.x);
+  });
+});
+
 describe('REQ-468 BootScene retarget and same-spot walk', () => {
   const FRAME_MS = 1000 / 60;
 
