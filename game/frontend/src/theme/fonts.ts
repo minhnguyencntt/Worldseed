@@ -1,7 +1,10 @@
 import displayUrl from '../../public/fonts/PressStart2P-Regular.woff2?url';
 import bodyUrl from '../../public/fonts/VT323-Regular.woff2?url';
 
-export const fonts = { display: "'Press Start 2P', monospace", body: "'VT323', monospace" } as const;
+export const DISPLAY_FONT_FAMILY = "'Press Start 2P', monospace";
+export const BODY_FONT_FAMILY = "'VT323', monospace";
+
+export const fonts = { display: DISPLAY_FONT_FAMILY, body: BODY_FONT_FAMILY } as const;
 
 export const fontGrid = { display: 8, body: 16 } as const;
 export const fontSizes = { display: { sm: 8, md: 16, lg: 24 }, body: { sm: 16, md: 32 } } as const;

@@ -6,6 +6,7 @@ import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import type { FrameKind } from './ui/Frame';
 import { surfaceColors, themePairs, fonts } from '../theme';
+import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY } from '../theme/fonts';
 import { portraitPath } from '../lib/storyPanelData';
 
 export interface IntroScreenProps {
@@ -173,8 +174,8 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
             >
               <h1
                 style={{
-                  fontFamily: fonts.display,
-                  fontSize: 'clamp(28px, 5vw, 56px)',
+                  fontFamily: DISPLAY_FONT_FAMILY,
+                  fontSize: `${INTRO_TITLE_PX}px`,
                   margin: 0,
                   color: intro.color,
                 }}
@@ -219,7 +220,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                   <div
                     className="intro-lines"
                     style={{
-                      fontFamily: fonts.body,
+                      fontFamily: BODY_FONT_FAMILY,
                       fontSize: `${INTRO_BODY_PX}px`,
                       lineHeight: `${INTRO_LINE_PX}px`,
                       color: intro.color,
