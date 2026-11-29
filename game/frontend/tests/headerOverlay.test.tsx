@@ -5,6 +5,7 @@ import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { useUiStore } from '../src/store/uiStore';
 import { world } from '../src/runtime/content';
 import { roundFixture } from './fixtures/api';
+import { bodyTextStyle } from '../src/theme/fonts';
 
 describe('HeaderOverlay', () => {
   beforeEach(() => {
@@ -199,5 +200,75 @@ describe('HeaderMenu button images', () => {
     await user.click(trigger);
     // Then it shows the pressed image
     expect(kitImage(screen.getByRole('button', { name: 'Menu' }))).toContain('/assets/ui/button-pressed.png');
+  });
+});
+
+const VIEWPORTS: Array<[number, number]> = [[375, 812], [1440, 900]];
+
+async function openMenuIfPhone(width: number) {
+  if (width < 768) await userEvent.setup().click(screen.getByRole('button', { name: 'Menu' }));
+}
+
+describe('header_labels_are_16px', () => {
+  beforeEach(() => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+  });
+  afterEach(() => {
+    cleanup();
+  });
+
+  it.each(VIEWPORTS)('header_labels_are_16px: logo, round pill, countdown, Suggest, Start over compute to 16px at %ix%i', async (w, h) => {
+    // Given an OPEN round at this viewport
+    setViewport(w, h);
+    useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
+    render(<HeaderOverlay />);
+    await openMenuIfPhone(w);
+    // Then each label computes to 16px
+    const labels = [
+      screen.getByText('StoryForge'),
+      screen.getByTestId('round-pill'),
+      screen.getByRole('timer'),
+      screen.getByRole('button', { name: 'Suggest what happens next' }),
+      screen.getByRole('button', { name: 'Start over' }),
+    ];
+    for (const el of labels) expect(getComputedStyle(el).fontSize).toBe('16px');
+  });
+
+  it.each(VIEWPORTS)('header_labels_are_16px: Retry computes to 16px at %ix%i', (w, h) => {
+    // Given a round error so Retry shows
+    setViewport(w, h);
+    useUiStore.setState({ roundLoading: false, round: undefined, roundError: 'boom' });
+    render(<HeaderOverlay />);
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontSize).toBe('16px');
+  });
+});
+
+describe('ordinary_labels_use_body_font', () => {
+  beforeEach(() => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+  });
+  afterEach(() => {
+    cleanup();
+  });
+
+  it.each(VIEWPORTS)('ordinary_labels_use_body_font: Suggest, Start over, round status and Retry use the body font at %ix%i', async (w, h) => {
+    setViewport(w, h);
+    useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
+    const { unmount } = render(<HeaderOverlay />);
+    await openMenuIfPhone(w);
+    const status = screen.getByText('Open');
+    for (const el of [
+      screen.getByRole('button', { name: 'Suggest what happens next' }),
+      screen.getByRole('button', { name: 'Start over' }),
+      status,
+    ]) {
+      expect(getComputedStyle(el).fontFamily).toBe(bodyTextStyle.fontFamily);
+    }
+    unmount();
+
+    // Retry shows only in the error state
+    useUiStore.setState({ round: undefined, roundError: 'boom' });
+    render(<HeaderOverlay />);
+    expect(getComputedStyle(screen.getByRole('button', { name: 'Retry' })).fontFamily).toBe(bodyTextStyle.fontFamily);
   });
 });
