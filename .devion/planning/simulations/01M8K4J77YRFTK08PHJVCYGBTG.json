@@ -1,0 +1,601 @@
+{
+  "intent_id": "01M8K4J77YRFTK08PHJVCYGBTG",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8K4KPV1X8JVNRW132DRSMR8",
+      "kind": "intent",
+      "title": "SG-1.1 Map live floor clicks through the canvas rect and walk toward the point",
+      "body": "In the running game at 1440x900 a floor click at clientX=900 sends the boy left to x=0 and later clicks do nothing, and an 'interact' clip plays. Fix the live cause so floor clicks map through the canvas's own rect, walk the right way, and are never overridden by a pending object walk, restore, echo or object action.\n\n## Acceptance criteria\n- A floor click at clientX=900 at 1440x900 (canvas rect 0,107 1120x630) calls walkToX with a game x of about 385 (screenToGame with the canvas's own rect and zoom) and boy.x increases every step and never decreases\n- The same clientX gives the same game x when the event target is an overlay with a different rect; mapping is correct at 800x600, 1440x900 and 390x844\n- A click left of the boy makes boy.x decrease every step; target is clamped to FLOOR_MIN_X..FLOOR_MAX_X, boy.y never changes, the boy stops exactly at the clamped target\n- Walking right plays walk-right and walking left walk-left; on arrival idle with facing equal to the walk direction, and sessionStore.boy {x, facing} is written with that facing\n- clearPendingWalk actually clears the scene's pending record on a floor click; no pending walk, restore or echo overrides the floor walk; a floor walk never runs an object action or plays interact\n- Existing tests asserting the old event-target mapping or walk behaviour (phaserInput.test.ts, bootScene.test.ts, boyWalk.test.ts) are updated to the new behaviour\n\n\n## Technical constraints\n- Floor clicks are always mapped through the game canvas's own rect, never pointer.event.target's rect\n- Keep walk clips (idle, walk-left, walk-right, interact) and WALK_SPEED_PX_PER_S\n- No changes to game/src game rules or backend\n- Saved session format sessionStore.boy {x, facing} unchanged\n- Unit tests run with Phaser mocked\n\n\n## Definition of done\n- All three requirements have Act and Verify units done\n- Verify unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "A floor click walks the boy toward the point under the pointer, in the live game, with no object action",
+      "description": "In the running game at 1440x900 a floor click at clientX=900 sends the boy left to x=0 and later clicks do nothing, and an 'interact' clip plays. Fix the live cause so floor clicks map through the canvas's own rect, walk the right way, and are never overridden by a pending object walk, restore, echo or object action.",
+      "acceptance_criteria": [
+        "A floor click at clientX=900 at 1440x900 (canvas rect 0,107 1120x630) calls walkToX with a game x of about 385 (screenToGame with the canvas's own rect and zoom) and boy.x increases every step and never decreases",
+        "The same clientX gives the same game x when the event target is an overlay with a different rect; mapping is correct at 800x600, 1440x900 and 390x844",
+        "A click left of the boy makes boy.x decrease every step; target is clamped to FLOOR_MIN_X..FLOOR_MAX_X, boy.y never changes, the boy stops exactly at the clamped target",
+        "Walking right plays walk-right and walking left walk-left; on arrival idle with facing equal to the walk direction, and sessionStore.boy {x, facing} is written with that facing",
+        "clearPendingWalk actually clears the scene's pending record on a floor click; no pending walk, restore or echo overrides the floor walk; a floor walk never runs an object action or plays interact",
+        "Existing tests asserting the old event-target mapping or walk behaviour (phaserInput.test.ts, bootScene.test.ts, boyWalk.test.ts) are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Floor clicks are always mapped through the game canvas's own rect, never pointer.event.target's rect",
+        "Keep walk clips (idle, walk-left, walk-right, interact) and WALK_SPEED_PX_PER_S",
+        "No changes to game/src game rules or backend",
+        "Saved session format sessionStore.boy {x, facing} unchanged",
+        "Unit tests run with Phaser mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three requirements have Act and Verify units done",
+        "Verify unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8K3C5RD976BX9FEC4EAQTXP",
+        "artifact:.ai-dlc/intent/INT-242.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-242.md",
+      "artifact_id": "INT-242"
+    },
+    {
+      "id": "01M8K4KPV1JQC7MDXNZVEVHHS2",
+      "kind": "requirement",
+      "title": "Floor click maps through the live canvas rect to the right game x",
+      "body": "The live floor click must walk right for clientX=900 (about 385) at every canvas size and offset, whatever element the pointer event targets. Today the live game walks left to x=0.\n\n## Acceptance criteria\n- createInputLayer's floor handler computes game x with screenToGame(clientX, canvasRect, zoom) where canvasRect is read from the game's canvas element (the one BootScene creates), giving about 385 for clientX=900 at rect 0,107 1120x630\n- Changing the event target to an element with a different rect does not change the game x\n- The target passed to walkToX is clamped with clampFloorX to FLOOR_MIN_X..FLOOR_MAX_X, so a right-hand click is never clamped to 0\n\n\n## Definition of done\n- Live path from BootScene to input.ts hands the canvas rect source to the floor handler\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The live input layer uses the game canvas's rect and zoom, so the point under the cursor is the walk target",
+      "description": "The live floor click must walk right for clientX=900 (about 385) at every canvas size and offset, whatever element the pointer event targets. Today the live game walks left to x=0.",
+      "acceptance_criteria": [
+        "createInputLayer's floor handler computes game x with screenToGame(clientX, canvasRect, zoom) where canvasRect is read from the game's canvas element (the one BootScene creates), giving about 385 for clientX=900 at rect 0,107 1120x630",
+        "Changing the event target to an element with a different rect does not change the game x",
+        "The target passed to walkToX is clamped with clampFloorX to FLOOR_MIN_X..FLOOR_MAX_X, so a right-hand click is never clamped to 0"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Live path from BootScene to input.ts hands the canvas rect source to the floor handler"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8K4KPV1X8JVNRW132DRSMR8",
+      "matched_feature_id": "01M8HNPFE7AEPX3MNSSR30YPC0",
+      "links": [
+        "parent:01M8K4KPV1X8JVNRW132DRSMR8",
+        "trace:01M8HNPFE7AEPX3MNSSR30YPC0",
+        "artifact:.ai-dlc/requirements/REQ-482.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV1X8JVNRW132DRSMR8"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-482.md",
+      "artifact_id": "REQ-482"
+    },
+    {
+      "id": "01M8K4KPV1QD626Y3FNTEBJBJZ",
+      "kind": "requirement",
+      "title": "A floor walk moves the right way and nothing overrides it",
+      "body": "input.ts passes the WalkDriver to clearPendingWalk, which clears nothing, so a stale object walk can take over. The live walk also ends pinned at x=0, so the target must be traced and fixed.\n\n## Acceptance criteria\n- The floor click handler calls walk.clearPendingWalk?.() (BootScene's scene-bound clear) and the scene's pending record is empty afterwards\n- After a floor click, boy.x moves by at most WALK_SPEED_PX_PER_S*dt per step toward the target, monotonic, boy.y unchanged, and ends exactly at the clamped target\n- No session restore, echo guard or stale pending target sets the walk target to 0 or cancels a floor walk after the click\n- On arrival the boy plays idle with facing equal to the direction walked and sessionStore.boy {x, facing} holds that facing\n\n\n## Definition of done\n- Live cause of the x=0 walk removed\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Floor walk goes toward the target, ends exactly there, and stale pending walks, restore or echo cannot reset it",
+      "description": "input.ts passes the WalkDriver to clearPendingWalk, which clears nothing, so a stale object walk can take over. The live walk also ends pinned at x=0, so the target must be traced and fixed.",
+      "acceptance_criteria": [
+        "The floor click handler calls walk.clearPendingWalk?.() (BootScene's scene-bound clear) and the scene's pending record is empty afterwards",
+        "After a floor click, boy.x moves by at most WALK_SPEED_PX_PER_S*dt per step toward the target, monotonic, boy.y unchanged, and ends exactly at the clamped target",
+        "No session restore, echo guard or stale pending target sets the walk target to 0 or cancels a floor walk after the click",
+        "On arrival the boy plays idle with facing equal to the direction walked and sessionStore.boy {x, facing} holds that facing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Live cause of the x=0 walk removed"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8K4KPV1X8JVNRW132DRSMR8",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8K4KPV1X8JVNRW132DRSMR8",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-483.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV1X8JVNRW132DRSMR8"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-483.md",
+      "artifact_id": "REQ-483"
+    },
+    {
+      "id": "01M8K4KPV1X3R2ER7ATGHS13P6",
+      "kind": "requirement",
+      "title": "A floor walk never runs an object action or plays interact",
+      "body": "After floor clicks the live game showed an 'interact' clip. Numeric-target walks must complete without an object action or interact.\n\n## Acceptance criteria\n- After a floor click, the clips played are only walk-left or walk-right and then idle\n- performObjectAction is not called during or after a floor walk, and playArrivalInteract is not called\n\n\n## Definition of done\n- No interact clip after floor walks\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Only walk-left, walk-right and idle play after a floor click",
+      "description": "After floor clicks the live game showed an 'interact' clip. Numeric-target walks must complete without an object action or interact.",
+      "acceptance_criteria": [
+        "After a floor click, the clips played are only walk-left or walk-right and then idle",
+        "performObjectAction is not called during or after a floor walk, and playArrivalInteract is not called"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "No interact clip after floor walks"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8K4KPV1X8JVNRW132DRSMR8",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8K4KPV1X8JVNRW132DRSMR8",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-484.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV1X8JVNRW132DRSMR8"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-484.md",
+      "artifact_id": "REQ-484"
+    },
+    {
+      "id": "01M8K4KPV1MW7N9KG1430F0XV4",
+      "kind": "unit",
+      "title": "Act: Map floor clicks through the live canvas rect",
+      "body": "Delivers R1: the live floor mapping does not yet yield about 385 for clientX=900 because the live rect or element reaching the input layer is not the game canvas. Read input.ts and BootScene.ts first to find which element and zoom reach floorX.\n\n## Acceptance criteria\n- floorX in createInputLayer uses screenToGame with the canvas element's getBoundingClientRect() and the game zoom, never pointer.event.target\n- Result is clamped with clampFloorX before walkToX\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n- Code path: `game/frontend/src/phaser/pointerMapping.ts`\n\n\n## Definition of done\n- Floor mapping uses canvas rect and zoom only\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Floor handler reads the game canvas rect and zoom",
+      "description": "Delivers R1: the live floor mapping does not yet yield about 385 for clientX=900 because the live rect or element reaching the input layer is not the game canvas. Read input.ts and BootScene.ts first to find which element and zoom reach floorX.",
+      "acceptance_criteria": [
+        "floorX in createInputLayer uses screenToGame with the canvas element's getBoundingClientRect() and the game zoom, never pointer.event.target",
+        "Result is clamped with clampFloorX before walkToX"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`",
+        "Code path: `game/frontend/src/phaser/pointerMapping.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Floor mapping uses canvas rect and zoom only"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8K4KPV1JQC7MDXNZVEVHHS2",
+      "matched_feature_id": "01M8BMC0A5H48EN04NB26MA6SV",
+      "links": [
+        "parent:01M8K4KPV1JQC7MDXNZVEVHHS2",
+        "trace:01M8BMC0A5H48EN04NB26MA6SV",
+        "artifact:.ai-dlc/units/UNIT-990.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV1JQC7MDXNZVEVHHS2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-990.md",
+      "artifact_id": "UNIT-990",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer (floorX)",
+          "lines": "new",
+          "action": "Make floorX read the rect from the game canvas element passed into createInputLayer (canvas getter, e.g. scene.game.canvas), and call screenToGame(pointer clientX, canvasRect, zoom) then clampFloorX; remove any use of pointer.event.target.getBoundingClientRect(). If the layer is given a different element today, replace it with the game canvas.",
+          "code": "const rect = canvas.getBoundingClientRect(); const x = clampFloorX(screenToGame(clientX, rect, zoom))",
+          "expected": "clientX=900 with rect 0,107 1120x630 yields a game x of about 385 regardless of event target"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.create",
+          "lines": "new",
+          "action": "Pass the real game canvas (this.game.canvas) and the current zoom to createInputLayer, so the live input layer receives the same element the tests use.",
+          "expected": "Live input layer maps through the game canvas rect"
+        }
+      ]
+    },
+    {
+      "id": "01M8K4KPV10ZEQVX00K1QZM4CZ",
+      "kind": "unit",
+      "title": "Act: Clear pending walk and keep floor target from being overridden",
+      "body": "Delivers R2: input.ts calls clearPendingWalk(walk as unknown as BoyWalkScene), which clears nothing, and the live walk ends pinned at x=0. Read input.ts, boyWalk.ts and BootScene.ts (restoreBoyFromSession, walkTo echo guard, update) to find what sets the target to 0.\n\n## Acceptance criteria\n- Floor click calls walk.clearPendingWalk?.() and the scene's pending record is cleared\n- The floor walk target is the clamped screenToGame x and boy.x ends exactly there\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Floor walk not overridden\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Fix clearPendingWalk call and trace what resets the target to 0",
+      "description": "Delivers R2: input.ts calls clearPendingWalk(walk as unknown as BoyWalkScene), which clears nothing, and the live walk ends pinned at x=0. Read input.ts, boyWalk.ts and BootScene.ts (restoreBoyFromSession, walkTo echo guard, update) to find what sets the target to 0.",
+      "acceptance_criteria": [
+        "Floor click calls walk.clearPendingWalk?.() and the scene's pending record is cleared",
+        "The floor walk target is the clamped screenToGame x and boy.x ends exactly there"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Floor walk not overridden"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8K4KPV1QD626Y3FNTEBJBJZ",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K4KPV1QD626Y3FNTEBJBJZ",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-991.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV1QD626Y3FNTEBJBJZ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-991.md",
+      "artifact_id": "UNIT-991",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer (floor click handler)",
+          "lines": "new",
+          "action": "Replace clearPendingWalk(walk as unknown as BoyWalkScene) with walk.clearPendingWalk?.() and make sure WalkDriver declares clearPendingWalk?: () => void.",
+          "code": "clearPendingWalk(walk as unknown as BoyWalkScene) -> walk.clearPendingWalk?.()",
+          "expected": "Stale pending object walk is cleared on every floor click"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.walkTo / clearPendingWalk / restoreBoyFromSession / update",
+          "lines": "new",
+          "action": "Ensure BootScene.clearPendingWalk calls boyWalk.clearPendingWalk(this), and that the walkTo echo guard and restoreBoyFromSession never call startBoyWalk or set a target after the floor click (restore runs only in create). Remove any path that sets the numeric target to 0.",
+          "expected": "After a floor click at x=385 the walk target stays 385 until arrival"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk / advanceBoyWalk / arriveWalkAt",
+          "lines": "new",
+          "action": "For a numeric target, choose direction from target minus boy.x, clamp via clampFloorX, move at WALK_SPEED_PX_PER_S*dt without overshoot, set boy.x exactly to the target on arrival, and write sessionStore.boy {x, facing} through reportBoyPosition with facing equal to the walk direction.",
+          "expected": "boy.x rises monotonically for a right click, stops exactly at the target, facing equals direction"
+        }
+      ]
+    },
+    {
+      "id": "01M8K4KPV16HNP2WMJ563F1QPR",
+      "kind": "unit",
+      "title": "Act: Floor walk never runs an object action or interact",
+      "body": "Delivers R3: the live game shows an 'interact' clip after floor clicks, so a stale object walk or arrival path runs. Read boyWalk.ts completeWalk and BootScene arrival callback first.\n\n## Acceptance criteria\n- Numeric-target arrival plays idle, never interact, and never calls performObjectAction\n\n\n## Technical constraints\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- No interact after floor walks\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Numeric-target walks complete with idle only",
+      "description": "Delivers R3: the live game shows an 'interact' clip after floor clicks, so a stale object walk or arrival path runs. Read boyWalk.ts completeWalk and BootScene arrival callback first.",
+      "acceptance_criteria": [
+        "Numeric-target arrival plays idle, never interact, and never calls performObjectAction"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "No interact after floor walks"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8K4KPV1X3R2ER7ATGHS13P6",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K4KPV1X3R2ER7ATGHS13P6",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-992.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV1X3R2ER7ATGHS13P6"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-992.md",
+      "artifact_id": "UNIT-992",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "completeWalk / playArrivalInteract",
+          "lines": "new",
+          "action": "When the walk target is a number, skip performObjectAction and playArrivalInteract and play idle with the walk facing. Make setInteractHold not hold interact from a previous walk during a floor walk.",
+          "expected": "Floor walk arrival shows idle only"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene arrival callback",
+          "lines": "new",
+          "action": "Make the arrival callback do nothing for a numeric-target walk (no object lookup, no interact).",
+          "expected": "No interact clip after floor click"
+        }
+      ]
+    },
+    {
+      "id": "01M8K4KPV18MTGF3NWNS6BY4FW",
+      "kind": "unit",
+      "title": "Verify: floor click mapping through canvas rect",
+      "body": "Tests written from spec before A1; Phaser mocked.\n\n## Acceptance criteria\n- clientX=900 at rect 0,107 1120x630 gives walkToX about 385\n- Overlay event target with another rect gives the same x\n- Mapping correct at 800x600, 1440x900, 390x844\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for canvas-rect mapping at three sizes and overlay target",
+      "description": "Tests written from spec before A1; Phaser mocked.",
+      "acceptance_criteria": [
+        "clientX=900 at rect 0,107 1120x630 gives walkToX about 385",
+        "Overlay event target with another rect gives the same x",
+        "Mapping correct at 800x600, 1440x900, 390x844"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K4KPV1MW7N9KG1430F0XV4",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K4KPV1MW7N9KG1430F0XV4",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-993.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV1MW7N9KG1430F0XV4"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-993.md",
+      "artifact_id": "UNIT-993",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserInput.test.ts",
+          "symbol": "new: floor click maps through canvas rect",
+          "lines": "new",
+          "action": "Add a test creating createInputLayer with a mocked canvas whose getBoundingClientRect returns {left:0,top:107,width:1120,height:630}, fire a floor pointerdown/up with clientX=900 and an event.target overlay with a different rect; assert walkToX called once with a value within 2 of 385.",
+          "command": "cd game/frontend && npx vitest run tests/phaserInput.test.ts -t \"floor click maps through canvas rect\"",
+          "expected": "Test passes after A1"
+        },
+        {
+          "file": "game/frontend/tests/phaserInput.test.ts",
+          "symbol": "new: floor mapping at three canvas sizes",
+          "lines": "new",
+          "action": "Add a table test for canvases 800x600, 1440x900 and 390x844 with offsets; for each, assert walkToX x equals screenToGame(clientX, rect, zoom) clamped by clampFloorX. Update existing tests that assert the event-target rect to use the canvas rect.",
+          "command": "cd game/frontend && npx vitest run tests/phaserInput.test.ts -t \"three canvas sizes\"",
+          "expected": "Test passes after A1"
+        }
+      ]
+    },
+    {
+      "id": "01M8K4KPV1MZZT2N4F07H6EENK",
+      "kind": "unit",
+      "title": "Verify: direction, stop point and pending-walk clearing",
+      "body": "Tests from spec before A2; Phaser mocked, real BootScene walk wiring where possible.\n\n## Acceptance criteria\n- Right click makes boy.x increase every step to the exact target\n- Left click decreases; clamp to FLOOR_MIN_X..FLOOR_MAX_X; y unchanged\n- Pending record cleared on floor click; sessionStore.boy facing written\n\n\n## Definition of done\n- Tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for direction, clamp, stop, facing and cleared pending record",
+      "description": "Tests from spec before A2; Phaser mocked, real BootScene walk wiring where possible.",
+      "acceptance_criteria": [
+        "Right click makes boy.x increase every step to the exact target",
+        "Left click decreases; clamp to FLOOR_MIN_X..FLOOR_MAX_X; y unchanged",
+        "Pending record cleared on floor click; sessionStore.boy facing written"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K4KPV10ZEQVX00K1QZM4CZ",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K4KPV10ZEQVX00K1QZM4CZ",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-994.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV10ZEQVX00K1QZM4CZ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-994.md",
+      "artifact_id": "UNIT-994",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: floor walk direction and exact stop",
+          "lines": "new",
+          "action": "Add test: boy.x=230, startBoyWalk(scene, 385, ...) then advanceBoyWalk with dt=1/60 until arrival; assert every delta >0 and <= WALK_SPEED_PX_PER_S*dt, boy.y unchanged, final boy.x===385, final clip idle, sessionStore.boy.facing right. Add left case (target 100) with decreasing x and facing left, and a clamp case (target 5000 ends at FLOOR_MAX_X).",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"floor walk direction\"",
+          "expected": "Test passes after A2"
+        },
+        {
+          "file": "game/frontend/tests/bootScene.test.ts",
+          "symbol": "new: floor click clears pending object walk",
+          "lines": "new",
+          "action": "Add test with the real BootScene and mocked Phaser: set a pending object walk via setPendingWalkX, fire a floor click through the input layer with clientX=900 and a canvas rect 0,107 1120x630; assert getPendingWalk(scene) is empty and boy.x increases every step toward about 385, never reaching 0. Update old walk-behaviour assertions in this file to the new behaviour.",
+          "command": "cd game/frontend && npx vitest run tests/bootScene.test.ts -t \"floor click clears pending\"",
+          "expected": "Test passes after A2"
+        },
+        {
+          "file": "game/frontend/tests/phaserInput.test.ts",
+          "symbol": "new: clearPendingWalk is scene bound",
+          "lines": "new",
+          "action": "Add test with a WalkDriver mock exposing clearPendingWalk as vi.fn(); fire a floor click; assert clearPendingWalk called once.",
+          "command": "cd game/frontend && npx vitest run tests/phaserInput.test.ts -t \"scene bound\"",
+          "expected": "Test passes after A2"
+        }
+      ]
+    },
+    {
+      "id": "01M8K4KPV11CN9J10CNTZY10AW",
+      "kind": "unit",
+      "title": "Verify: floor walk plays no interact and runs no action",
+      "body": "Test from spec before A3; Phaser mocked.\n\n## Acceptance criteria\n- Clips played are only walk-right then idle; performObjectAction not called\n\n\n## Definition of done\n- Test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test for clips and action spy",
+      "description": "Test from spec before A3; Phaser mocked.",
+      "acceptance_criteria": [
+        "Clips played are only walk-right then idle; performObjectAction not called"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K4KPV16HNP2WMJ563F1QPR",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K4KPV16HNP2WMJ563F1QPR",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-995.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV16HNP2WMJ563F1QPR"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-995.md",
+      "artifact_id": "UNIT-995",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: floor walk plays no interact",
+          "lines": "new",
+          "action": "Add test: spy on sprite.play and performObjectAction, run a numeric walk to arrival; assert played clips equal ['walk-right','idle'] and performObjectAction not called.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"plays no interact\"",
+          "expected": "Test passes after A3"
+        }
+      ]
+    },
+    {
+      "id": "01M8K4KPV14RHWQ6KAJ6KDJB9Y",
+      "kind": "evidence",
+      "title": "Evidence: SG-1.1 floor click unit test results",
+      "body": "Devion collects test results of the Verify units.\n\n## Acceptance criteria\n- V1, V2 and V3 tests pass\n\n\n## Definition of done\n- Results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of V1, V2 and V3",
+      "description": "Devion collects test results of the Verify units.",
+      "acceptance_criteria": [
+        "V1, V2 and V3 tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K4KPV18MTGF3NWNS6BY4FW",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8K4KPV18MTGF3NWNS6BY4FW",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-248.md"
+      ],
+      "depends_on": [
+        "01M8K4KPV18MTGF3NWNS6BY4FW",
+        "01M8K4KPV1MZZT2N4F07H6EENK",
+        "01M8K4KPV11CN9J10CNTZY10AW"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-248.md",
+      "artifact_id": "EVD-248"
+    }
+  ],
+  "created_at": "2026-11-29T07:51:44.459770+00:00",
+  "summary": "AI · 1 NEW · 10 UPDATE · 0 UNCHANGED · 8/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
