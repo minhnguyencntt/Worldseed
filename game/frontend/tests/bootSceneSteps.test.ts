@@ -236,7 +236,8 @@ describe('BootScene walk steps', () => {
     const boot = bootScene();
     boot.create();
     boot.walkTo(WALK_TARGET_X);
-    const tick = vi.spyOn(boot.stepper, 'tick');
+    // The product Stepper contract names the walking-time call advance(dtSeconds); it is the spec's tick.
+    const tick = vi.spyOn(boot.stepper, 'advance');
 
     boot.update(0, 100);
 
