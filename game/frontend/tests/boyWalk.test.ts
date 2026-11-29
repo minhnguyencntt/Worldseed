@@ -634,55 +634,105 @@ describe('boyWalk step sounds through the real startBoyWalk, advanceBoyWalk and 
 describe('advanceBoyWalk advances stepper while walking', () => {
   it('advanceBoyWalk advances stepper while walking', () => {
     // Given a walk from x 0 to a far x 1000, When advanceBoyWalk runs twice with dt 0.1 s,
-    // Then stepper advance is called exactly twice, each time with 0.1.
+    // Then stepper tick is called exactly twice, each time with 0.1.
     const c = createFakeWalk(0, vi.fn());
     c.setTarget(1000);
     c.update(100);
     c.update(100);
-    expect(c.stepper.advance).toHaveBeenCalledTimes(2);
-    expect(c.stepper.advance).toHaveBeenNthCalledWith(1, 0.1);
-    expect(c.stepper.advance).toHaveBeenNthCalledWith(2, 0.1);
+    expect(c.stepper.tick).toHaveBeenCalledTimes(2);
+    expect(c.stepper.tick).toHaveBeenNthCalledWith(1, 0.1);
+    expect(c.stepper.tick).toHaveBeenNthCalledWith(2, 0.1);
   });
 
   it('advanceBoyWalk with no walk pending does not advance stepper', () => {
-    // Given no walk pending, When advanceBoyWalk runs, Then stepper advance is not called.
+    // Given no walk pending, When advanceBoyWalk runs, Then stepper tick is not called.
     const c = createFakeWalk(0, vi.fn());
     c.update(100);
-    expect(c.stepper.advance).not.toHaveBeenCalled();
+    expect(c.stepper.tick).not.toHaveBeenCalled();
+  });
+});
+
+describe('advanceBoyWalk drives and stops the stepper', () => {
+  it('ticks the stepper with 0.1 twice and moves the boy WALK_SPEED_PX_PER_S * 0.1 per call', () => {
+    // Given a walk from x 0 to x 1000 started with startBoyWalk on a fake scene with a spy stepper,
+    // When advanceBoyWalk(scene, 0.1) runs twice,
+    // Then the stepper tick calls are [0.1, 0.1] and boy.x has increased by WALK_SPEED_PX_PER_S * 0.1 (6 px) each time.
+    const fake = fakeWalkScene(0);
+    startBoyWalk(fake.scene, fakeTarget(1000), vi.fn());
+    advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.boy.x).toBeCloseTo(WALK_SPEED_PX_PER_S * 0.1);
+    advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.boy.x).toBeCloseTo(WALK_SPEED_PX_PER_S * 0.1 * 2);
+    expect(fake.stepper.tick.mock.calls).toEqual([[0.1], [0.1]]);
+  });
+
+  it('stops the stepper once on arrival and never ticks after it', () => {
+    // Given a walk from x 0 to x 10 on a fake scene with a spy stepper,
+    // When advanceBoyWalk(scene, 0.1) runs until the boy arrives and then three more times,
+    // Then stepper stop is called exactly once and the tick count does not grow after arrival.
+    const fake = fakeWalkScene(0);
+    const onArrive = vi.fn();
+    startBoyWalk(fake.scene, fakeTarget(10), onArrive);
+    for (let i = 0; i < 100 && fake.boy.x !== 10; i++) advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.boy.x).toBe(10);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(fake.stepper.stop).toHaveBeenCalledTimes(1);
+    const ticksAtArrival = fake.stepper.tick.mock.calls.length;
+    advanceBoyWalk(fake.scene, 0.1);
+    advanceBoyWalk(fake.scene, 0.1);
+    advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.stepper.tick).toHaveBeenCalledTimes(ticksAtArrival);
+    expect(fake.stepper.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancelBoyWalk stops the stepper and no tick follows the cancel', () => {
+    // Given a walk from x 0 to x 1000 with one advanceBoyWalk(scene, 0.1) tick,
+    // When cancelBoyWalk(scene.session) runs and advanceBoyWalk(scene, 0.1) runs twice,
+    // Then stepper stop is called and the tick count does not grow after the cancel.
+    const fake = fakeWalkScene(0);
+    startBoyWalk(fake.scene, fakeTarget(1000), vi.fn());
+    advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.stepper.stop).not.toHaveBeenCalled();
+    cancelBoyWalk(fake.scene.session);
+    expect(fake.stepper.stop).toHaveBeenCalledTimes(1);
+    const ticksAtCancel = fake.stepper.tick.mock.calls.length;
+    advanceBoyWalk(fake.scene, 0.1);
+    advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.stepper.tick).toHaveBeenCalledTimes(ticksAtCancel);
   });
 });
 
 describe('arrival and cancel reset stepper', () => {
   it('arrival resets stepper once and later advances play nothing', () => {
     // Given a walk from x 0 to x 100, When 1000 ms frames run until the boy is within ARRIVAL_PX,
-    // Then stepper reset is called exactly once, and later advanceBoyWalk calls do not advance the stepper.
+    // Then stepper stop is called exactly once, and later advanceBoyWalk calls do not tick the stepper.
     const c = createFakeWalk(0, vi.fn());
     c.setTarget(100);
     c.update(1000);
     c.update(1000);
-    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
-    const advancesAtArrival = c.stepper.advance.mock.calls.length;
+    expect(c.stepper.stop).toHaveBeenCalledTimes(1);
+    const ticksAtArrival = c.stepper.tick.mock.calls.length;
     c.update(1000);
     c.update(1000);
     c.update(1000);
-    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
-    expect(c.stepper.advance).toHaveBeenCalledTimes(advancesAtArrival);
+    expect(c.stepper.stop).toHaveBeenCalledTimes(1);
+    expect(c.stepper.tick).toHaveBeenCalledTimes(ticksAtArrival);
   });
 
   it('cancel resets stepper and later advances play nothing', () => {
     // Given a walk from x 0 to x 1000 cancelled mid-walk, When cancelBoyWalk runs,
-    // Then stepper reset is called once, and later advanceBoyWalk calls do not advance the stepper.
+    // Then stepper stop is called once, and later advanceBoyWalk calls do not tick the stepper.
     const c = createFakeWalk(0, vi.fn());
     c.setTarget(1000);
     c.update(100);
-    expect(c.stepper.reset).not.toHaveBeenCalled();
+    expect(c.stepper.stop).not.toHaveBeenCalled();
     c.cancel();
-    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
-    const advancesAtCancel = c.stepper.advance.mock.calls.length;
+    expect(c.stepper.stop).toHaveBeenCalledTimes(1);
+    const ticksAtCancel = c.stepper.tick.mock.calls.length;
     c.update(1000);
     c.update(1000);
-    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
-    expect(c.stepper.advance).toHaveBeenCalledTimes(advancesAtCancel);
+    expect(c.stepper.stop).toHaveBeenCalledTimes(1);
+    expect(c.stepper.tick).toHaveBeenCalledTimes(ticksAtCancel);
   });
 });
 

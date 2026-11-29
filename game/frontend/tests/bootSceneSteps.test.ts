@@ -9,7 +9,7 @@ import { scene, world } from '../src/runtime/content';
 import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import { play } from '../src/runtime/sfx';
-import { ARRIVAL_PX, advanceBoyWalk } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, WALK_SPEED_PX_PER_S, advanceBoyWalk } from '../src/phaser/boyWalk';
 import { createStepper, STEP_INTERVAL_S } from '../src/phaser/stepSounds';
 import { audioStarts, installFakeAudio, removeFakeAudio } from './helpers/fakeAudio';
 
@@ -227,6 +227,22 @@ describe('BootScene walk steps', () => {
     expect(Math.abs(WALK_TARGET_X - boot.boy.x)).toBeLessThanOrEqual(ARRIVAL_PX);
 
     expect(audioStarts).toHaveLength(0);
+  });
+
+  it('update drives advanceBoyWalk: a frame after a walk start moves the boy and ticks the stepper with 0.1 s', () => {
+    // Scenario: Given a booted BootScene with the boy at x 150 and a walk started to x 350,
+    // When BootScene.update(0, 100) runs once,
+    // Then the boy has moved WALK_SPEED_PX_PER_S * 0.1 px toward the target and the stepper is ticked once with 0.1 s.
+    const boot = bootScene();
+    boot.create();
+    boot.walkTo(WALK_TARGET_X);
+    const tick = vi.spyOn(boot.stepper, 'tick');
+
+    boot.update(0, 100);
+
+    expect(boot.boy.x).toBeCloseTo(150 + WALK_SPEED_PX_PER_S * 0.1);
+    expect(tick).toHaveBeenCalledTimes(1);
+    expect(tick).toHaveBeenCalledWith(0.1);
   });
 });
 

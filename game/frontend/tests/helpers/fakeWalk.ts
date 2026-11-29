@@ -12,17 +12,17 @@ export interface FakeWalk {
   stepper: SpyStepper;
 }
 
-// A stepper whose advance and reset are spies. Each call is forwarded to the real createStepper, so the step alternation is still real.
+// A stepper whose tick and stop are spies, matching the Stepper contract boyWalk.ts calls. Each call is forwarded to the real createStepper, so the step alternation is still real.
 export interface SpyStepper extends Stepper {
-  advance: Mock<(dtSeconds: number) => void>;
-  reset: Mock<() => void>;
+  tick: Mock<(dtSeconds: number) => void>;
+  stop: Mock<() => void>;
 }
 
 export function createSpyStepper(): SpyStepper {
   const real = createStepper();
   return {
-    advance: vi.fn((dtSeconds: number) => real.advance(dtSeconds)),
-    reset: vi.fn(() => real.reset()),
+    tick: vi.fn((dtSeconds: number) => real.tick(dtSeconds)),
+    stop: vi.fn(() => real.stop()),
   };
 }
 
