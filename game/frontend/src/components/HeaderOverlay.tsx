@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import { StartOverDialog } from './StartOverDialog';
 import { fonts, surfaceColors, themePairs } from '../theme';
-import { HEADER_TEXT_MIN_PX } from './canvasRect';
+import { HEADER_CONTROL_MIN_PX, HEADER_HEIGHT, HEADER_TEXT_MIN_PX, headerLayout } from './canvasRect';
 import { deriveSuggestState } from '../lib/suggestButtonState';
 import { formatCountdown } from '../lib/countdown';
 
@@ -53,6 +53,20 @@ function headerPairStyle(id: string) {
 export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }: HeaderOverlayProps) {
   const title = worldTitle ?? world.title;
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  const { titleMaxWidth } = headerLayout(viewportWidth);
+  const controlStyle = {
+    minWidth: HEADER_CONTROL_MIN_PX,
+    minHeight: HEADER_CONTROL_MIN_PX,
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  } as const;
   const headerText = headerPairStyle('header.text');
   const suggestButton = headerPairStyle('header.textAccent');
   const soundEnabled = useUiStore((s) => s.soundEnabled);
@@ -76,10 +90,10 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
       data-testid="header-bar"
       data-ui-block="header"
       className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full h-full overflow-hidden gap-3 px-3 py-2"
-      style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
+      style={{ position: 'fixed', top: 0, left: 0, right: 0, height: HEADER_HEIGHT, boxSizing: 'border-box', backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >
       <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
-      <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{title}</Frame>
+      <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', maxWidth: titleMaxWidth ?? undefined }}>{title}</Frame>
       {error ? (
         <>
           <span data-testid="round-pill" data-state="error" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
@@ -114,7 +128,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
         aria-label="Suggest what happens next"
         aria-describedby={suggest.enabled ? undefined : 'suggest-reason'}
         onClick={handleSuggest}
-        style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}
+        style={{ ...controlStyle, backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}
       >
         Suggest what happens next
       </Button>
@@ -122,16 +136,16 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
         <p id="suggest-reason" className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{suggest.reason}</p>
       )}
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
-        <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setConfirmOpen(true)} style={{ color: suggestButton.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display }}><span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Start over</span></Button>
+        <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setConfirmOpen(true)} style={{ ...controlStyle, color: suggestButton.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display }}><span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Start over</span></Button>
         <StartOverDialog
           open={confirmOpen}
           onCancel={() => setConfirmOpen(false)}
           onConfirm={() => { setConfirmOpen(false); onStartOver?.(); }}
         />
-        <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound} style={{ fontFamily: fonts.display }}>
+        <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound} style={{ ...controlStyle, fontFamily: fonts.display }}>
           {soundEnabled ? <Volume2 aria-hidden="true" className="h-4 w-4" /> : <VolumeX aria-hidden="true" className="h-4 w-4" />}
         </Button>
-        <Button type="button" variant="frame" aria-label="Settings" onClick={toggleSettings} style={{ fontFamily: fonts.display }}>
+        <Button type="button" variant="frame" aria-label="Settings" onClick={toggleSettings} style={{ ...controlStyle, fontFamily: fonts.display }}>
           <Settings aria-hidden="true" className="h-4 w-4" />
         </Button>
       </div>

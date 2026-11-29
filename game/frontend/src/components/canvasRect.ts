@@ -8,6 +8,17 @@ export interface CanvasRectInput { viewportWidth: number; viewportHeight: number
 const DOCKED_PANEL_WIDTH = DOCKED_PANEL_WIDTH_PX;
 export const HEADER_HEIGHT = 56;
 export const HEADER_TEXT_MIN_PX = fontSizes.display.sm;
+export const HEADER_CONTROL_MIN_PX = 44;
+
+// Header spans the whole viewport. Below 768 px the title is capped so that four 44 px controls,
+// 96 px for round status and six 8 px gaps still fit; at 768 px and wider the title is uncapped.
+export function headerLayout(viewportWidth: number) {
+  return {
+    left: 0,
+    width: viewportWidth,
+    titleMaxWidth: viewportWidth >= 768 ? null : Math.max(0, viewportWidth - 4 * HEADER_CONTROL_MIN_PX - 96 - 5 * 8),
+  };
+}
 
 export function computeZoom(rect: { width: number; height: number }): number {
   return Math.max(1, Math.floor(Math.min(rect.width / ROOM_W, rect.height / ROOM_H)));

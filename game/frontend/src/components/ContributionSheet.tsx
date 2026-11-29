@@ -62,7 +62,7 @@ export function ContributionSheet({ open, onClose, roundId, returnFocusRef }: Co
           'sf-frame-parchment inset-x-0 bottom-0 top-auto w-full max-w-none translate-x-0 translate-y-0 rounded-t-lg z-10 max-h-[70vh] overflow-y-auto p-sf-4 text-sf-md',
           'sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:bottom-auto sm:inset-x-auto sm:left-1/2 sm:w-[min(640px,calc(100vw-2rem))] sm:max-w-none sm:rounded-lg z-[100]',
         )}
-        style={{ background: sheetColors.surface, color: sheetColors.text }}
+        style={{ background: sheetColors.surface, color: sheetColors.text, width: 'min(100vw, 420px)', overflowX: 'hidden' }}
         onCloseAutoFocus={(event) => {
           if (returnFocusRef?.current) {
             event.preventDefault();
