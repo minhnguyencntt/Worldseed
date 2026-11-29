@@ -1134,3 +1134,47 @@ describe('numeric floor walk', () => {
     }
   });
 });
+
+describe('retarget and same-spot', () => {
+  // A scene with a play spy on the character layer, so clip changes are observable.
+  function retargetScene(startX: number) {
+    const boy = { x: startX, y: 50, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+    const play = vi.fn();
+    const scene: BoyWalkScene = {
+      boy,
+      session: { seq: 0 },
+      stepper: createSpyStepper(),
+      characters: { play } as unknown as BoyWalkScene['characters'],
+    };
+    return { scene, boy, play };
+  }
+
+  it('a mid-walk retarget moves at most WALK_SPEED_PX_PER_S * 0.1 from the current x, faces left and plays walk-left', () => {
+    // Given the boy walking right toward x 400 from x 100, and 0.5 s later he is at x 130 (recorded),
+    // When startBoyWalk retargets to x 50 and advanceBoyWalk(0.1) runs once,
+    // Then the new x differs from the recorded x by at most WALK_SPEED_PX_PER_S * 0.1,
+    // and facing is 'left' and the last clip played is 'walk-left'.
+    const { scene, boy, play } = retargetScene(100);
+    startBoyWalk(scene, 400, vi.fn());
+    advanceBoyWalk(scene, 0.5);
+    const recordedX = boy.x;
+    startBoyWalk(scene, 50, vi.fn());
+    advanceBoyWalk(scene, 0.1);
+    expect(Math.abs(boy.x - recordedX)).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1);
+    expect(boy.facing).toBe('left');
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+  });
+
+  it('a click on his own x while idle at x 200 changes no clip, facing, x or session seq', () => {
+    // Given the boy idle at x 200 with facing 'left' and session seq 0,
+    // When startBoyWalk is called with a numeric target of 200,
+    // Then no clip is played, facing stays 'left', x stays 200, and session.seq stays 0.
+    const { scene, boy, play } = retargetScene(200);
+    boy.facing = 'left';
+    startBoyWalk(scene, 200, vi.fn());
+    expect(play).not.toHaveBeenCalled();
+    expect(boy.facing).toBe('left');
+    expect(boy.x).toBe(200);
+    expect(scene.session.seq).toBe(0);
+  });
+});
