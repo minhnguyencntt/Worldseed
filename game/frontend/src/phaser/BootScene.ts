@@ -62,6 +62,8 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   readonly stepper: Stepper = createStepper();
   private onBoyPreloadComplete: Unsubscribe | null = null;
   private boySheetBuilt: Phaser.GameObjects.Sprite | null = null;
+  // The x of the last floor walk (walkToX); window.__boyDebug reads it.
+  lastWalkToX: number | undefined = undefined;
   // Clicks: select records the object, setTarget records its walk x, start runs startBoyWalk (its arrival calls arrive).
   // A new start replaces the pending walk record, so any earlier walk's arrival is a no-op and motion follows the newest target.
   private readonly walkDriver: WalkDriver = {
@@ -69,6 +71,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     setTarget: (x) => setPendingWalkX(this, x),
     // Floor click: a numeric walk has no object to arrive at.
     walkToX: (x) => {
+      this.lastWalkToX = x;
       // startBoyWalk rejects a non-finite x and runs no action on arrival.
       startBoyWalk(this, x, (): void => {});
     },
