@@ -364,7 +364,7 @@ describe('floor click maps through the canvas rect even when the target is an ov
       const overlayRect = { left: 0, top: 0, width: GAME_WIDTH, height: GAME_HEIGHT };
       const overlay = { getBoundingClientRect: () => overlayRect };
       const clientY = rect.top + rect.height / 4;
-      const expected = clampFloorX(screenToGame(900, clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+      const expected = clampFloorX(screenToGame(900, clientY, rect, GAME_WIDTH, GAME_HEIGHT)!.x);
       expect(expected).toBeCloseTo(clampFloorX((900 - rect.left) / zoom), 6);
 
       // When the mouse taps the floor at clientX 900 and the event target is the overlay
@@ -427,7 +427,7 @@ describe('floor click maps via canvas rect, not event target', () => {
       press(input, { worldX: 0, event }, { worldX: 0, event });
 
       // Then walkToX is called once with screenToGame(900) on the canvas rect, clamped to the floor
-      const expected = clampFloorX(screenToGame(900, clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+      const expected = clampFloorX(screenToGame(900, clientY, rect, GAME_WIDTH, GAME_HEIGHT)!.x);
       expect(walk.walkToX).toHaveBeenCalledTimes(1);
       expect(walk.walkToX).toHaveBeenCalledWith(expected);
     },
@@ -838,7 +838,7 @@ describe('floor click maps through the game canvas rect at three viewports (UNIT
       press(input, { worldX: 0, event }, { worldX: 0, event });
 
       // Then walkToX is called exactly once with clampFloorX of the canvas-rect mapped x
-      const expected = clampFloorX(screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+      const expected = clampFloorX(screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT)!.x);
       expect(walk.walkToX).toHaveBeenCalledTimes(1);
       expect(walk.walkToX).toHaveBeenCalledWith(expected);
     },
@@ -948,7 +948,7 @@ describe('floor click clientX from the real pointer event (REQ-476)', () => {
 
     for (const size of sizes) {
       const gameCanvas = { getBoundingClientRect: () => size.rect };
-      const expected = clampFloorX(screenToGame(900, 600, size.rect, GAME_WIDTH, GAME_HEIGHT).x);
+      const expected = clampFloorX(screenToGame(900, 600, size.rect, GAME_WIDTH, GAME_HEIGHT)!.x);
 
       for (const target of [overlayEl, gameCanvas]) {
         // When the mouse taps the floor at client (900, 600) with the given event target
