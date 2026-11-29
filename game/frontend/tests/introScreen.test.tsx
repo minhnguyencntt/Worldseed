@@ -10,6 +10,7 @@ import { INTRO_BODY_PX, INTRO_FRAME_KIND, INTRO_LINE_PX, INTRO_TITLE_PX, IntroSc
 import { Frame } from '../src/components/ui/Frame';
 import { portraitPath } from '../src/lib/storyPanelData';
 import { fontGrid, fonts, surfaceColors, themePairs } from '../src/theme';
+import { pairsBelowContrast } from '../src/theme/pairs';
 import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY } from '../src/theme/fonts';
 import { contrastRatio } from '../src/theme/contrast';
 import { tokensToCssVars } from '../src/lib/tokens';
@@ -779,7 +780,7 @@ describe('IntroScreen type, line height and contrast', () => {
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(getComputedStyle(h1).fontFamily).toContain('Press Start 2P');
     const header = h1.closest('header') as HTMLElement;
-    expect(parseFloat(header.style.height)).toBe(INTRO_TITLE_PX);
+    expect(parseFloat(header.style.height)).toBe(introLayout(window.innerWidth, window.innerHeight).subtitleBottomPx);
   });
 
   it('body text contrast is at least 4.5 and registered in themePairs', () => {
@@ -886,7 +887,7 @@ describe('intro body 16px on a 24px line (REQ-008)', () => {
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(getComputedStyle(h1).fontFamily).toContain('Press Start 2P');
     const header = h1.closest('header') as HTMLElement;
-    expect(parseFloat(header.style.height)).toBe(INTRO_TITLE_PX);
+    expect(parseFloat(header.style.height)).toBe(introLayout(window.innerWidth, window.innerHeight).subtitleBottomPx);
   });
 
   it('intro-lines rule matches the intro constants', () => {
@@ -1003,5 +1004,83 @@ describe('UNIT-022 Begin screen title, subtitle, text size and group fit', () =>
     expect(screen.getByText('BEGIN')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'The boy' })).toBeTruthy();
     expect(INTRO_FRAME_KIND).toBe('panel');
+  });
+});
+
+const SG1_SIZES: Array<[number, number]> = [[375, 812], [360, 640], [390, 844], [800, 1000], [1024, 768], [1440, 900], [1920, 1080]];
+
+function setViewport(vw: number, vh: number) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: vw });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: vh });
+}
+
+describe('IntroScreen SG-1', () => {
+  const origW = window.innerWidth;
+  const origH = window.innerHeight;
+  afterEach(() => {
+    cleanup();
+    setViewport(origW, origH);
+  });
+
+  it('SG-1 title fits the window and shrinks on narrow widths', () => {
+    // Given each size starting at 375x812, when introLayout runs, then the title is on the 8 px grid and leaves 16 px each side.
+    for (const [vw, vh] of SG1_SIZES) {
+      const l = introLayout(vw, vh);
+      expect(l.titlePx % 8).toBe(0);
+      expect(l.titlePx).toBeGreaterThanOrEqual(8);
+      expect(10 * l.titlePx).toBeLessThanOrEqual(vw - 32);
+    }
+    const wide = introLayout(1024, 768).titlePx;
+    for (const [vw, vh] of [[360, 640], [375, 812], [800, 1000]]) {
+      expect(introLayout(vw, vh).titlePx).toBeLessThan(wide);
+    }
+  });
+
+  it('SG-1 subtitle sits above the intro panel', () => {
+    // Given each size starting at 375x812, when IntroScreen renders, then the header height is subtitleBottomPx and the panel starts below it.
+    for (const [vw, vh] of [[375, 812], [360, 640], [800, 1000], [1024, 768], [1440, 900], [1920, 1080]]) {
+      setViewport(vw, vh);
+      render(<IntroScreen onBegin={vi.fn()} />);
+      const l = introLayout(vw, vh);
+      const header = screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement;
+      expect(parseFloat(header.style.height)).toBe(l.subtitleBottomPx);
+      expect(l.panelTopPx).toBeGreaterThanOrEqual(l.subtitleBottomPx);
+      cleanup();
+    }
+  });
+
+  it('SG-1 intro body is at least 16 px with 24 px line height', () => {
+    // Given each width starting at 375, when IntroScreen renders, then intro-body is 16px / 24px or larger.
+    for (const [vw, vh] of SG1_SIZES) {
+      setViewport(vw, vh);
+      render(<IntroScreen onBegin={vi.fn()} />);
+      const el = screen.getByTestId('intro-body');
+      expect(parseFloat(el.style.fontSize)).toBeGreaterThanOrEqual(16);
+      expect(parseFloat(el.style.lineHeight)).toBeGreaterThanOrEqual(24);
+      cleanup();
+    }
+  });
+
+  it('SG-1 intro body colour keeps 4.5:1 on the panel', () => {
+    // Given the intro-body theme pairs, when contrast is checked at 4.5, then none is below.
+    const filtered = themePairs.filter((p) => p.id === 'intro-body');
+    expect(filtered.length).toBeGreaterThan(0);
+    expect(pairsBelowContrast(filtered, 4.5)).toEqual([]);
+  });
+
+  it('SG-1 group fits without scrolling at six sizes', () => {
+    // Given each size starting at 375x812, when IntroScreen renders, then the group fits and the root is 100dvh with overflowY hidden.
+    for (const [vw, vh] of [[375, 812], [360, 640], [800, 1000], [1024, 768], [1440, 900], [1920, 1080]]) {
+      setViewport(vw, vh);
+      const { container } = render(<IntroScreen onBegin={vi.fn()} />);
+      const l = introLayout(vw, vh);
+      expect(l.contentHeight).toBeLessThanOrEqual(vh);
+      expect(l.topGap).toBeGreaterThanOrEqual(0);
+      expect(l.bottomGap).toBeGreaterThanOrEqual(0);
+      const root = container.querySelector<HTMLElement>('.intro-root') as HTMLElement;
+      expect(root.style.height).toBe('100dvh');
+      expect(root.style.overflowY).toBe('hidden');
+      cleanup();
+    }
   });
 });
