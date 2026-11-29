@@ -35,11 +35,12 @@ describe('components apply bundled font families', () => {
 
   it('IntroScreen: BEGIN button uses the display font and the description uses the body font', () => {
     // Given the intro screen is rendered
-    const { container } = render(<IntroScreen onBegin={() => {}} />);
+    render(<IntroScreen onBegin={() => {}} />);
 
     // Then BEGIN uses Press Start 2P and some intro text element uses VT323
+    // (the intro is a Radix Dialog rendered through a Portal into document.body)
     expect(family(screen.getByRole('button', { name: 'BEGIN' }))).toContain(DISPLAY);
-    const bodyEls = Array.from(container.querySelectorAll('*')).filter((el) => family(el).includes(BODY));
+    const bodyEls = Array.from(document.body.querySelectorAll('*')).filter((el) => family(el).includes(BODY));
     expect(bodyEls.length).toBeGreaterThan(0);
   });
 
