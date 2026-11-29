@@ -173,8 +173,7 @@ export function createInputLayer(
     const x = floorX(pointer);
     if (x === null) return;
     // Clear any pending object walk before the floor walk starts (also when walkToX early-returns).
-    if (walk.clearPendingWalk) walk.clearPendingWalk();
-    else clearPendingWalk(walk as unknown as BoyWalkScene);
+    clearPendingWalk(walk as unknown as BoyWalkScene);
     walk.walkToX(x);
     try { playSfx('click'); } catch { /* audio must never break a walk */ }
   };
