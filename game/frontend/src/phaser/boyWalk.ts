@@ -3,6 +3,7 @@ import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
+import { performObjectAction } from '../runtime/objectActions';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
@@ -31,7 +32,7 @@ function stepperOf(scene: BoyWalkScene): Stepper {
 }
 
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
-interface WalkRecord { objectId: string | null; targetX: number; onArrive: () => void; seq: number }
+interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -128,6 +129,7 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
     if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
   }
   reportBoyPosition(scene);
+  if (record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
 }
@@ -149,7 +151,7 @@ const startingWalk = new WeakSet<object>();
 
 // Facing is set and the walk clip is played before walkTo, so the clip is requested before the first boy.x write.
 // Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
-// A numeric target is a world x with no object: arrival calls onArrive only. Arrival at an object runs no object action.
+// A numeric target is a world x with no object: arrival calls onArrive only and no object action runs. An object target runs its first action once on arrival, in completeWalk.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
   // A non-finite numeric target (NaN, Infinity) starts no walk and changes no state.
   if (typeof target === 'number' && !Number.isFinite(target)) return;
@@ -169,10 +171,11 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const characters = scene.characters;
     if (characters && typeof characters.play === 'function') characters.play('boy', targetX < boyX ? 'walk-left' : 'walk-right');
     const objectId = typeof target === 'number' ? null : target.spec.id;
+    const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Every start, including one made while a walk is in flight, takes a new sequence number: the earlier walk becomes stale.
     scene.session.seq++;
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq };
+    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
     scene.session.stop = (): void => stepperOf(scene).stop();
     // Each walk that actually starts gets its own record; a numeric target within ARRIVAL_PX of the boy never gets here (see the ARRIVAL_PX guard above).
