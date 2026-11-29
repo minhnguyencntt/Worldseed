@@ -2,8 +2,9 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cn } from '../../lib/utils';
 import { nineSliceStyle } from './Frame';
+import { bodyTextStyle } from '../../theme/fonts';
 
-export type ButtonVariant = 'default' | 'ghost' | 'frame' | 'gold';
+export type ButtonVariant = 'default' | 'ghost' | 'frame' | 'gold' | 'tab';
 export type ButtonState = 'normal' | 'pressed' | 'disabled';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -17,6 +18,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   ghost: 'inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent',
   frame: 'sf-btn inline-flex items-center gap-2 font-pixel text-sf-sm',
   gold: 'sf-btn sf-btn-gold inline-flex items-center gap-2 font-pixel text-sf-sm',
+  tab: 'sf-btn inline-flex items-center justify-center',
 };
 
 // Kit picture name for a button: disabled, pressed, tab, or normal, in that order.
@@ -39,7 +41,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       {...(asChild ? {} : { type })}
       className={cn(variantClasses[variant], className)}
-      style={{ ...kitStyle, minWidth: 44, minHeight: 44, ...style }}
+      style={{ ...kitStyle, minWidth: 44, minHeight: 44, ...(variant === 'tab' ? bodyTextStyle : {}), ...style }}
       data-state={state}
       disabled={asChild ? disabled : isDisabled}
       {...props}

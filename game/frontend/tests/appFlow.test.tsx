@@ -63,10 +63,10 @@ vi.stubGlobal(
   },
 );
 
-// Story history is shown in the Log tab of the story slot; the Inventory tab is the default.
+// Story history is shown in the Journey log tab; the mobile layout opens on the Story tab by default.
 function openLogTab() {
-  fireEvent.click(screen.getByRole('tab', { name: 'Log' }));
-  return within(screen.getByRole('tabpanel'));
+  fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
+  return within(screen.getByTestId('event-log'));
 }
 
 describe('App flow: action menu', () => {
@@ -101,13 +101,19 @@ describe('App flow: action menu', () => {
     );
   });
 
-  it('Given the playing view, then the App-fed story panel shows the Log tab, six Inventory slots and the Dialogue region', () => {
+  it('Given the playing view, then the App-fed story panel shows the Journey log tab, six Inventory slots and the Dialogue region', () => {
     begin();
 
-    expect(screen.getByRole('tab', { name: 'Log' })).toBeInTheDocument();
+    // The default (story) tab holds the Dialogue region, so it is read before any tab is clicked.
+    expect(screen.getByRole('region', { name: 'Dialogue' })).toBeInTheDocument();
+
+    expect(screen.getByRole('tab', { name: 'Journey log' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
+    expect(screen.getByTestId('event-log')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Inventory' }));
     const inventory = screen.getByRole('list', { name: 'Inventory' });
     expect(within(inventory).getAllByRole('listitem')).toHaveLength(6);
-    expect(screen.getByRole('region', { name: 'Dialogue' })).toBeInTheDocument();
   });
 });
 

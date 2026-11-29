@@ -11,7 +11,6 @@ import { notifySession, SAVE_DELAY_MS, type Autosaver } from '../src/runtime/ses
 import { SESSION_KEY } from '../src/runtime/sessionSnapshot';
 import { STORAGE_KEY, writeSaved } from '../src/runtime/storage';
 import { scene, world } from '../src/runtime/content';
-import { GameTabs } from '../src/components/GameTabs';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutosaver';
 
@@ -159,10 +158,6 @@ describe('gameStore persistence', () => {
     // When each UI trigger fires
     measure('chooseOption', () => chooseOption(0));
     measure('performObjectAction', () => performObjectAction('bookshelf', 'search'));
-
-    const tabs = render(createElement(GameTabs));
-    measure('tab change', () => fireEvent.click(tabs.getByRole('tab', { name: 'Log' })));
-    tabs.unmount();
 
     const panel = render(createElement(StoryPanel));
     measure('collapse toggle', () => fireEvent.click(panel.getByRole('button', { expanded: true })));

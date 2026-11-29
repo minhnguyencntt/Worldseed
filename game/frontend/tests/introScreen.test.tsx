@@ -15,7 +15,8 @@ import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY } from '../src/theme/fonts';
 import { contrastRatio } from '../src/theme/contrast';
 import { tokensToCssVars } from '../src/lib/tokens';
 
-vi.mock('../src/components/ui/Frame', () => ({
+vi.mock('../src/components/ui/Frame', async (orig) => ({
+  ...(await orig<typeof import('../src/components/ui/Frame')>()),
   Frame: vi.fn(({ kind, className, style, children }: { kind?: unknown; className?: string; style?: CSSProperties; children?: unknown }) => (
     <div data-testid="frame" data-frame={kind as string} className={className} style={style}>
       {children as never}

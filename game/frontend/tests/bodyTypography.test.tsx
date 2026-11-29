@@ -49,7 +49,7 @@ describe('body typography at 375x812', () => {
     const { container } = render(
       <>
         <StoryPanel />
-        <GameTabs />
+        <GameTabs tabs={['story', 'log', 'inventory']} active="log" onChange={() => {}} />
       </>,
     );
     const titles = new Set(Array.from(container.querySelectorAll('h1')));
@@ -72,7 +72,7 @@ describe('body typography at 375x812', () => {
     const { container } = render(
       <>
         <StoryPanel />
-        <GameTabs />
+        <GameTabs tabs={['story', 'log', 'inventory']} active="log" onChange={() => {}} />
       </>,
     );
     const titles = Array.from(container.querySelectorAll<HTMLElement>('h1'));
