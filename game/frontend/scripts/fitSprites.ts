@@ -203,10 +203,11 @@ export function fitToSize(
 
 /**
  * Binarizes alpha (>= 128 → 255, else → fully transparent), then repeatedly clears pale
- * pixels (luminance 0.299*r+0.587*g+0.114*b >= 200) that have at most 2 opaque neighbours
- * or any fully transparent 8-neighbour (or image edge). Each pass reads a snapshot of the
- * previous pass so scan order is irrelevant; repeats until a pass removes nothing (peels
- * multi-layer light clusters exposed by earlier removals).
+ * pixels (luminance 0.299*r+0.587*g+0.114*b >= 200) that have at most 2 opaque neighbours,
+ * and always clears the off-palette pale colour 207,224,245. Pale pixels on the silhouette edge (3+ opaque neighbours) are kept, so the head outline is
+ * not eroded. Each pass reads a snapshot of the previous pass so scan order is irrelevant;
+ * repeats until a pass removes nothing (peels multi-layer light clusters exposed by earlier
+ * removals).
  */
 export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   const { width, height } = img;
@@ -240,23 +241,18 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
         if (!isPale(r, g, b)) continue;
 
         let opaqueNeighbours = 0;
-        let hasTransparentNeighbour = false;
         for (let dy = -1; dy <= 1; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
             if (dx === 0 && dy === 0) continue;
             const nx = x + dx;
             const ny = y + dy;
-            if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
-              hasTransparentNeighbour = true;
-            } else if (snap[(ny * width + nx) * 4 + 3] === 255) {
-              opaqueNeighbours++;
-            } else {
-              hasTransparentNeighbour = true;
-            }
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            if (snap[(ny * width + nx) * 4 + 3] === 255) opaqueNeighbours++;
           }
         }
 
-        if (opaqueNeighbours <= 2 || hasTransparentNeighbour) {
+        const offPalettePale = r === 207 && g === 224 && b === 245;
+        if (offPalettePale || opaqueNeighbours <= 2) {
           out[si] = 0;
           out[si + 1] = 0;
           out[si + 2] = 0;
