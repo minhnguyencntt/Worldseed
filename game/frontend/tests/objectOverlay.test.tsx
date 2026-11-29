@@ -153,7 +153,7 @@ describe('object and menu button press start no floor walk', () => {
 
       // Then the boy walks to the object, the menu opens on arrival, and no floor walk starts
       expect(walk.start).toHaveBeenCalledTimes(1);
-      expect(walk.start.mock.calls[0][0]).toBe(shelf);
+      expect(vi.mocked(walk.start).mock.calls[0][0]).toBe(shelf);
       expect(container.querySelector('[data-testid="object-actions"]')).not.toBeNull();
       expect(walk.walkToX).toHaveBeenCalledTimes(0);
 
