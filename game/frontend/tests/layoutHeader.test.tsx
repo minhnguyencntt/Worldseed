@@ -99,3 +99,45 @@ describe('GameLayout header slot with HeaderOverlay', () => {
     expect(header.style.height).toBe('');
   });
 });
+
+describe('GameLayout header at 375x812 and 1440x900', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  function renderLayout() {
+    return render(
+      <GameLayout
+        header={<HeaderOverlay />}
+        scene={<div data-testid="phaser-host-stub" />}
+        story={<div data-testid="story-node" />}
+      />,
+    );
+  }
+
+  it('375x812: header slot is HEADER_HEIGHT tall, title maxWidth is 203, Menu is present and no inline sound, settings or Start over', () => {
+    setViewport(375, 812);
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    renderLayout();
+
+    expect(screen.getByTestId('header-slot').style.height).toBe(`${HEADER_HEIGHT}px`);
+    expect(screen.getByTestId('header-world-name').style.maxWidth).toBe('203px');
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Toggle sound' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start over' })).toBeNull();
+  });
+
+  it('1440x900: header slot is HEADER_HEIGHT tall, no Menu, and sound, settings and Start over are inline', () => {
+    setViewport(1440, 900);
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    renderLayout();
+
+    expect(screen.getByTestId('header-slot').style.height).toBe(`${HEADER_HEIGHT}px`);
+    expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Toggle sound' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeInTheDocument();
+  });
+});
+
