@@ -53,6 +53,7 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
 
     let cancelled = false;
     let observer: ResizeObserver | null = null;
+    let removeResizeFallback: (() => void) | null = null;
     let dprQuery: MediaQueryList | null = null;
     const canWatchDpr = typeof window.matchMedia === 'function';
 
@@ -101,14 +102,20 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       }
       reportLayout();
 
-      observer = new ResizeObserver(applyZoom);
-      observer.observe(slotEl);
+      if (typeof ResizeObserver === 'function') {
+        observer = new ResizeObserver(applyZoom);
+        observer.observe(slotEl);
+      } else {
+        window.addEventListener('resize', applyZoom);
+        removeResizeFallback = () => window.removeEventListener('resize', applyZoom);
+      }
       watchDpr();
     })();
 
     return () => {
       cancelled = true;
       observer?.disconnect();
+      removeResizeFallback?.();
       unwatchDpr();
       gameRef.current?.destroy(true);
       gameRef.current = null;

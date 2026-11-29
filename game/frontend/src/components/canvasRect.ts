@@ -12,14 +12,14 @@ export const HEADER_TEXT_MIN_PX = 14;
 const GAME_WIDTH = 480;
 const GAME_HEIGHT = 270;
 
-// Canvas rectangle for the room: starts under the header (HEADER_HEIGHT); docked placement gives up the
+// Canvas rectangle for the room: starts under the header (headerHeight); docked placement gives up the
 // panel's width on the right, bottom-sheet placement gives up the sheet's height at the bottom.
 // Returns GAME_WIDTH*zoom by GAME_HEIGHT*zoom centred in the slot inside the frame border.
 export function canvasRect(input: CanvasRectInput): Rect {
-  const { viewportWidth, viewportHeight, placement, sheetHeight } = input;
-  const availableHeight = Math.max(0, viewportHeight - HEADER_HEIGHT);
+  const { viewportWidth, viewportHeight, headerHeight, placement, sheetHeight } = input;
+  const availableHeight = Math.max(0, viewportHeight - headerHeight);
   const slotX = 0;
-  const slotY = HEADER_HEIGHT;
+  const slotY = headerHeight;
   const slotWidth =
     placement === 'docked' ? Math.max(0, viewportWidth - DOCKED_PANEL_WIDTH) : viewportWidth;
   const slotHeight =
