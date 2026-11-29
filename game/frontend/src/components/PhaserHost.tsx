@@ -7,13 +7,10 @@ import { useUiStore } from '../store/uiStore';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { ROOM_FRAME_BORDER_PX, ROOM_W } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
-import { panelFrame } from '../theme/frameStyle';
 
 export interface PhaserHostProps {
   scenes?: Phaser.Types.Scenes.SceneType[];
 }
-
-const HOST_FRAME_INSET_PX = ROOM_FRAME_BORDER_PX + panelFrame.borderWidthPx;
 
 function computeSlot() {
   const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
@@ -27,10 +24,10 @@ function computeSlot() {
     sheetHeight: placement.kind === 'docked' ? 0 : placement.expandedHeight,
   });
   return {
-    left: rect.x - HOST_FRAME_INSET_PX,
-    top: rect.y - HOST_FRAME_INSET_PX,
-    width: rect.width + 2 * HOST_FRAME_INSET_PX,
-    height: rect.height + 2 * HOST_FRAME_INSET_PX,
+    left: rect.x - ROOM_FRAME_BORDER_PX,
+    top: rect.y - ROOM_FRAME_BORDER_PX,
+    width: rect.width + 2 * ROOM_FRAME_BORDER_PX,
+    height: rect.height + 2 * ROOM_FRAME_BORDER_PX,
   };
 }
 
@@ -135,8 +132,13 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       <Frame
         kind="panel"
         data-room-frame
+        data-testid="room-frame"
         className="box-border h-full w-full"
-        style={{ padding: ROOM_FRAME_BORDER_PX }}
+        style={{
+          width: `${slot.width}px`,
+          height: `${slot.height}px`,
+          borderWidth: `${ROOM_FRAME_BORDER_PX}px`,
+        }}
       >
         <div ref={containerRef} className="h-full w-full" />
       </Frame>
