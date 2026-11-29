@@ -1230,6 +1230,150 @@ describe('floor mapping at three canvas sizes (REQ-482, UNIT-993)', () => {
   });
 });
 
+// UNIT-1017: floor mapping through the canvas rect, clamping, tap versus drag, and UI press (REQ-494).
+// Canvas rects are computed with canvasRect at each viewport size; the event target is always a different element.
+const VIEWPORTS = [
+  { name: '800x600', viewportWidth: 800, viewportHeight: 600 },
+  { name: '1440x900', viewportWidth: 1440, viewportHeight: 900 },
+  { name: '390x844', viewportWidth: 390, viewportHeight: 844 },
+];
+
+function canvasFromRect(r: { x: number; y: number; width: number; height: number }) {
+  return {
+    getBoundingClientRect: () => ({
+      left: r.x,
+      top: r.y,
+      width: r.width,
+      height: r.height,
+      right: r.x + r.width,
+      bottom: r.y + r.height,
+      x: r.x,
+      y: r.y,
+      toJSON: () => ({}),
+    }),
+  };
+}
+
+function floorPointer(clientX: number, clientY: number, target: unknown): ScenePointer {
+  return { worldX: 0, event: { clientX, clientY, target, pointerType: 'mouse' } as ScenePointer['event'] };
+}
+
+describe('floor click maps through canvas rect, clamps, and obeys tap, drag and UI rules (UNIT-1017)', () => {
+  let layer: InputLayer | null = null;
+
+  afterEach(() => {
+    layer?.destroy();
+    layer = null;
+    uiRects.rects = null;
+  });
+
+  for (const vp of VIEWPORTS) {
+    it(`floor click maps through canvas rect at ${vp.name}: walkToX receives the clamped screenToGame x`, () => {
+      // Given the game canvas rect computed by canvasRect for this viewport
+      const rect = canvasRect({
+        viewportWidth: vp.viewportWidth,
+        viewportHeight: vp.viewportHeight,
+        headerHeight: HEADER_HEIGHT,
+        placement: 'bottom-sheet',
+        sheetHeight: 0,
+      });
+      const input = fakeInputPlugin();
+      const walk = fakeWalk();
+      layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvasFromRect(rect));
+
+      // When the mouse taps the floor inside the canvas, with the event target being an unrelated div
+      const clientX = rect.x + rect.width * 0.3;
+      const clientY = rect.y + rect.height * 0.5;
+      const foreign = document.createElement('div');
+      press(input, floorPointer(clientX, clientY, foreign), floorPointer(clientX, clientY, foreign));
+
+      // Then walkToX is called exactly once with the canvas-mapped x, clamped by clampFloorX
+      const mapped = screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT);
+      expect(mapped).not.toBeNull();
+      expect(walk.walkToX).toHaveBeenCalledTimes(1);
+      expect(walk.walkToX).toHaveBeenCalledWith(clampFloorX(mapped!.x));
+    });
+  }
+
+  it('floor click maps through canvas rect and clamps to FLOOR_MAX_X when the point is beyond the floor', () => {
+    // Given the 800x600 canvas rect from canvasRect and a floor-only input layer with a walk driver
+    const rect = canvasRect({
+      viewportWidth: 800,
+      viewportHeight: 600,
+      headerHeight: HEADER_HEIGHT,
+      placement: 'bottom-sheet',
+      sheetHeight: 0,
+    });
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvasFromRect(rect));
+
+    // When the mouse taps at a client x 10% past the right edge of the canvas (game x above FLOOR_MAX_X)
+    const clientX = rect.x + rect.width * 1.1;
+    const clientY = rect.y + rect.height * 0.5;
+    const foreign = document.createElement('div');
+    press(input, floorPointer(clientX, clientY, foreign), floorPointer(clientX, clientY, foreign));
+
+    // Then walkToX is called once with FLOOR_MAX_X
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(walk.walkToX).toHaveBeenCalledWith(FLOOR_MAX_X);
+  });
+
+  it('tap vs drag: a press released TAP_THRESHOLD_PX-1 away walks once', () => {
+    // Given a floor-only input layer with a walk driver on the 800x600 canvas rect
+    const rect = canvasRect({ viewportWidth: 800, viewportHeight: 600, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 0 });
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvasFromRect(rect));
+
+    // When the pointer is pressed and released TAP_THRESHOLD_PX-1 px apart on the floor
+    const x = rect.x + 200;
+    const y = rect.y + 100;
+    press(input, floorPointer(x, y, canvas), floorPointer(x + TAP_THRESHOLD_PX - 1, y, canvas));
+
+    // Then walkToX is called exactly once
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
+
+  it('tap vs drag: a press released TAP_THRESHOLD_PX+1 away starts no walk', () => {
+    // Given a floor-only input layer with a walk driver on the 800x600 canvas rect
+    const rect = canvasRect({ viewportWidth: 800, viewportHeight: 600, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 0 });
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvasFromRect(rect));
+
+    // When the pointer is pressed and released TAP_THRESHOLD_PX+1 px apart on the floor (a drag)
+    const x = rect.x + 200;
+    const y = rect.y + 100;
+    press(input, floorPointer(x, y, canvas), floorPointer(x + TAP_THRESHOLD_PX + 1, y, canvas));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+
+  it('tap vs drag: a press that begins over UI starts no walk and keeps the pending walk target', () => {
+    // Given a pending walk target already recorded on the scene, and a UI rect covering the whole canvas (isOverUi true)
+    const scene = {} as unknown as BoyWalkScene;
+    const bounds = { x: 10, y: 10, width: 20, height: 20 };
+    selectPendingWalk(scene, 'desk', bounds);
+    const pendingBefore = JSON.stringify(getPendingWalk(scene));
+    const rect = canvasRect({ viewportWidth: 800, viewportHeight: 600, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 0 });
+    uiRects.rects = [{ left: 0, top: 0, width: 800, height: 600 }];
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvasFromRect(rect));
+
+    // When the pointer is pressed and released as a tap over that UI
+    const x = rect.x + 200;
+    const y = rect.y + 100;
+    press(input, floorPointer(x, y, canvas), floorPointer(x, y, canvas));
+
+    // Then walkToX is never called and the pending walk target is unchanged
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+    expect(JSON.stringify(getPendingWalk(scene))).toBe(pendingBefore);
+  });
+});
+
 describe('overlay echo starts no floor walk', () => {
   let layer: InputLayer | null = null;
 
