@@ -1,4 +1,5 @@
 import type { SurfaceName } from './tokens';
+import { contrastRatio } from './contrast';
 
 export type ThemePair = { id: string; surface: SurfaceName; text: string; background: string };
 
@@ -21,3 +22,7 @@ export const themePairs: readonly ThemePair[] = [
   { id: 'objectOverlay.text', surface: 'objectOverlay', text: 'text', background: 'background' },
   { id: 'objectOverlay.textAccent', surface: 'objectOverlay', text: 'textAccent', background: 'background' },
 ];
+
+export function pairsBelowContrast(pairs: readonly ThemePair[], min = 4.5): string[] {
+  return pairs.filter((p) => contrastRatio(p.text, p.background) < min).map((p) => p.id);
+}
