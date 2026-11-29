@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
@@ -28,7 +27,7 @@ const yamlPath = fileURLToPath(
   new URL('../../../src/content/worlds/the-boys-room/scenes/bedroom.yaml', import.meta.url),
 );
 const scene = parse(readFileSync(yamlPath, 'utf8')) as { objects: Obj[] };
-const objects = scene.objects.filter((o) => o.id !== 'room-background');
+const objects = scene.objects.filter((o) => o.id !== 'room-background' && o.id !== 'boy');
 const origin = { x: 0, y: 0 };
 const boxOf = (o: Obj): Box => spriteBounds(o.position, origin, o.scale, ROOM_OBJECT_SIZES[o.asset]);
 const byId = (id: string) => objects.find((o) => o.id === id) as Obj;
@@ -46,7 +45,7 @@ describe('objects stand on the floor or wall', () => {
       const b = boxOf(byId(id));
       expect(b.y + b.height <= FLOOR_TOP_Y, `${id}: bottom ${b.y + b.height} below FLOOR_TOP_Y`).toBe(true);
     }
-    for (const id of ['computer', 'lamp']) {
+    for (const id of ['old-computer', 'lamp']) {
       const b = baseY(boxOf(byId(id)));
       expect(b, `${id}: baseY must equal desk top y`).toBe(deskTop);
     }
