@@ -44,4 +44,20 @@ export const surfaceColors = {
   },
 } as const;
 
+/** Mobile body text role: dialogue, choices, log and labels at 375x812. */
+export const bodyText = {
+  fontSize: 16,
+  lineHeight: 1.5,
+  /** Speaker name on the story-panel background (≥ 4.5:1). */
+  speaker: {
+    color: surfaceColors.storyPanel.textMuted,
+    background: surfaceColors.storyPanel.background,
+  },
+  /** Boy / object label on the overlay plaque (≥ 4.5:1). */
+  boyLabel: {
+    color: surfaceColors.objectOverlay.textAccent,
+    background: surfaceColors.objectOverlay.background,
+  },
+} as const;
+
 export type SurfaceName = keyof typeof surfaceColors;

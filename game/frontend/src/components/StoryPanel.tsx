@@ -10,8 +10,8 @@ import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
 import { play as sfxPlay } from '../runtime/sfx';
-import { fonts, fontSizes, surfaceColors } from '../theme';
-import { BODY_FONT_FAMILY, BODY_LINE_HEIGHT, fontGrid } from '../theme/fonts';
+import { bodyText as bodyTextTokens, fonts, fontSizes, surfaceColors } from '../theme';
+import { BODY_FONT_FAMILY, bodyTextStyle } from '../theme/fonts';
 import { createTypewriterThrottle } from '../runtime/typewriterThrottle';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
@@ -23,8 +23,8 @@ export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
 const REVEAL_INTERVAL_MS = 40;
 
 // Body text role: dialogue, choices, speaker name, journey log and labels (REQ-017). Titles are the only
-// DISPLAY_FONT_FAMILY users.
-const bodyText = { fontFamily: BODY_FONT_FAMILY, fontSize: fontGrid.body, lineHeight: BODY_LINE_HEIGHT } as const;
+// DISPLAY_FONT_FAMILY users. Sizes come from the bodyText token (16px / 1.5).
+const bodyText = { fontFamily: BODY_FONT_FAMILY, fontSize: bodyTextStyle.fontSize, lineHeight: bodyTextStyle.lineHeight } as const;
 
 // Same placement rule GameLayout uses, so the panel knows whether it is docked and its sheet heights.
 function usePlacement(): StoryPanelPlacement {
@@ -37,21 +37,20 @@ function usePlacement(): StoryPanelPlacement {
   return storyPanelPlacement(viewport.width, viewport.height);
 }
 
-// Colour values stay on the shared theme. This panel only names the CSS variables
-// the App root sets from those tokens. The story-panel surface must still define
-// the text, muted text and background the variables stand for.
+// Colour values come from surfaceColors / bodyText tokens as resolved hex so rendered
+// contrast (speaker name, boy label) is measurable without relying on CSS variables.
 function storyPanelThemeStyles() {
   const surface = surfaceColors.storyPanel;
   if (surface.background.length === 0 || surface.text.length === 0 || surface.textMuted.length === 0) {
     throw new Error('theme is missing story panel tokens');
   }
   return {
-    panel: { backgroundColor: 'var(--theme-surface)' },
-    narration: { color: 'var(--theme-text)' },
-    secondary: { color: 'var(--theme-textMuted)' },
+    panel: { backgroundColor: bodyTextTokens.speaker.background },
+    narration: { color: surface.text },
+    secondary: { color: bodyTextTokens.speaker.color },
     choice: {
-      backgroundColor: 'var(--theme-accent)',
-      color: 'var(--theme-accentText)',
+      backgroundColor: surface.accent,
+      color: surface.accentText,
     },
   } as const;
 }
@@ -183,7 +182,11 @@ export function StoryPanel() {
             <div className="narration" style={theme.narration}>
               <h2
                 className="font-pixel narration-speaker"
-                style={{ ...theme.secondary, ...bodyText }}
+                style={{
+                  color: bodyTextTokens.speaker.color,
+                  backgroundColor: bodyTextTokens.speaker.background,
+                  ...bodyText,
+                }}
               >
                 {story.speaker}
               </h2>
