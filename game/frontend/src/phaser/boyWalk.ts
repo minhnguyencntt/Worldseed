@@ -93,13 +93,18 @@ export const SIDE_GAP_PX = 6;
 function objectBoxOf(object: SceneObject): Box {
   const spec = object.spec;
   const size = ROOM_OBJECT_SIZES[spec.asset] ?? { width: 0, height: 0 };
-  return spriteBounds(spec.position, { x: 0, y: 0 }, spec.scale, size);
+  return spriteBounds(spec.position ?? { x: NaN, y: NaN }, { x: 0, y: 0 }, spec.scale, size);
 }
 
-// The click area's left and right edges.
+// The click area's left and right edges. When the sprite box is not finite (no asset, scale or position), falls back to interactionBounds, else a zero-width area at the position x.
 function objectAreaOf(object: SceneObject): { left: number; right: number } {
   const b = objectBoxOf(object);
-  return { left: b.x, right: b.x + b.width };
+  if (Number.isFinite(b.x) && Number.isFinite(b.width)) return { left: b.x, right: b.x + b.width };
+  const spec = object.spec;
+  const ib = spec.interactionBounds;
+  if (ib) return { left: ib.x, right: ib.x + ib.width };
+  const x = spec.position?.x ?? 0;
+  return { left: x, right: x };
 }
 
 // The side stop for an object walk: SIDE_GAP_PX outside the click area's edge nearest the boy (boy.x at or left of the centre stops on the left).
@@ -262,12 +267,15 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const boy = scene.boy;
     const boyX = boy.x;
     const facing = boy.facing;
-    // A numeric walk ends on the feet y clamped to the band; with no y given it keeps the boy's current y.
-    // An object walk ends on the object's floor line: clampFloorY(baseY of its sprite bounds).
-    const feetFrom = targetY ?? boy.y;
+    // A numeric walk with no y given keeps the boy's current y and writes none; with an explicit targetY it ends on that y clamped to the band.
+    // An object walk ends on the object's floor line: clampFloorY(baseY of its sprite bounds), or none when that is not finite.
+    const objectFeetY = (o: SceneObject): number | undefined => {
+      const by = baseY(objectBoxOf(o));
+      return Number.isFinite(by) ? clampFloorY(by) : undefined;
+    };
     const feetY = typeof target === 'number'
-      ? (feetFrom !== undefined ? clampFloorY(feetFrom) : undefined)
-      : clampFloorY(baseY(objectBoxOf(target)));
+      ? (targetY !== undefined ? clampFloorY(targetY) : undefined)
+      : objectFeetY(target);
     boy.facing = resolveFacing(boyX, targetX, facing);
     // A target left of the boy plays walk-left; any other target, including one at his x, plays walk-right.
     // A live walk in the same direction is already playing its clip, so the clip is played only when the direction changes.

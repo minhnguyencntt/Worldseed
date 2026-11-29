@@ -130,7 +130,9 @@ export function createCharacters(
   const walkTo = (target: SceneObject | number, onArrive: () => void, y?: number): void => {
     // The scene passed to createCharacters is the BootScene, which carries the boy walk state startBoyWalk reads.
     // When BootScene's walk is already starting, this call is its echo and startBoyWalk returns at once.
-    startBoyWalk(scene as unknown as BoyWalkScene, target, onArrive, y);
+    const s = scene as unknown as BoyWalkScene;
+    if (y === undefined) startBoyWalk(s, target, onArrive);
+    else startBoyWalk(s, target, onArrive, y);
   };
 
   // Key play() just started for interact: the boy sheet uses the manifest name, otherwise the ensureAnim key.
