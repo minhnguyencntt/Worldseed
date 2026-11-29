@@ -33,8 +33,10 @@ export interface InputPlugin {
   // Optional: the scene input plugin, used for floor taps (pointer-down, then pointer-up).
   on?(event: 'pointerdown', fn: ScenePointerDown): unknown;
   on?(event: 'pointerup', fn: ScenePointerUp): unknown;
+  on?(event: 'pointerupoutside', fn: ScenePointerUp): unknown;
   off?(event: 'pointerdown', fn: ScenePointerDown): unknown;
   off?(event: 'pointerup', fn: ScenePointerUp): unknown;
+  off?(event: 'pointerupoutside', fn: ScenePointerUp): unknown;
 }
 
 export interface PointerTarget {
@@ -158,8 +160,13 @@ export function createInputLayer(
     playSfx('click');
     walk.walkToX(floorX(pointer));
   };
+  // A release outside the canvas ends the press too: it clears floorDown so a stale press cannot block the next tap.
+  const onFloorUpOutside: ScenePointerUp = () => {
+    floorDown = null;
+  };
   input.on?.('pointerdown', onFloorDown);
   input.on?.('pointerup', onFloorUp);
+  input.on?.('pointerupoutside', onFloorUpOutside);
   for (const o of objects) {
     o.onInteract(() => {
       if (!active) return;
@@ -241,6 +248,7 @@ export function createInputLayer(
       keyboard?.off('keydown', onKeyDown);
       input.off?.('pointerdown', onFloorDown);
       input.off?.('pointerup', onFloorUp);
+      input.off?.('pointerupoutside', onFloorUpOutside);
       releasers.splice(0).forEach((release) => release());
     },
   };
