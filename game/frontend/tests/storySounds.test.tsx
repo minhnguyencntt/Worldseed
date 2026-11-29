@@ -12,7 +12,7 @@ import { useUiStore } from '../src/store/uiStore';
 // Web Audio sits behind the sfx play entry point, an external dependency: it is mocked here.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
 
-// The scene is replaced with one DialogueNode so the active dialogue node drives the story panel.
+// The scene is replaced with one DialogueNode whose line is 100 characters long, so the reveal runs over a long text.
 vi.mock('../src/runtime/content', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/runtime/content')>();
   return {
@@ -23,7 +23,7 @@ vi.mock('../src/runtime/content', async (importOriginal) => {
         {
           id: 'n1',
           speaker: 'Mum',
-          text: 'What will you do?',
+          text: 'a'.repeat(100),
           choices: [{ text: 'Open the box' }, { text: 'Ignore it' }],
         },
       ],
@@ -31,8 +31,8 @@ vi.mock('../src/runtime/content', async (importOriginal) => {
   };
 });
 
-// The reveal text is 17 characters, so the reveal interval fires 17 times within the first 680 ms.
-const REVEAL_STEP_MS = 10;
+// The story reveal ticks every 40 ms; the test moves time in 10 ms steps so the fake clock and fake timers stay in step.
+const CLOCK_STEP_MS = 10;
 
 // The app's sound gate reads performance.now(), so the test owns that clock and moves it with the fake timers.
 // Each test starts from a base clock later than the previous one, so the gate's last-tick time never leaks between tests.
@@ -40,10 +40,10 @@ let clockBase = 1_000_000;
 let fakeNow = 0;
 
 function advanceFakeTime(ms: number): void {
-  for (let elapsed = 0; elapsed < ms; elapsed += REVEAL_STEP_MS) {
-    fakeNow += REVEAL_STEP_MS;
+  for (let elapsed = 0; elapsed < ms; elapsed += CLOCK_STEP_MS) {
+    fakeNow += CLOCK_STEP_MS;
     act(() => {
-      vi.advanceTimersByTime(REVEAL_STEP_MS);
+      vi.advanceTimersByTime(CLOCK_STEP_MS);
     });
   }
 }
@@ -70,12 +70,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('story reveal typewriter tick', () => {
-  it('plays between 1 and 12 typewriter sounds in 1000 ms of fake time while the story text reveals', () => {
-    // Given the story panel shows the active dialogue line with sound on
+describe('story and session sounds', () => {
+  it('throttles the typewriter tick to at most 12 plays while 100 characters reveal over 1 s', () => {
+    // Given the story panel shows a 100-character line with sound on
     render(<StoryPanel />);
 
-    // When 1000 ms of fake time pass
+    // When 1 s of fake time passes while the text reveals
     advanceFakeTime(1000);
 
     // Then the typewriter sound plays at least once and at most 12 times
@@ -83,10 +83,8 @@ describe('story reveal typewriter tick', () => {
     expect(typewriterCalls.length).toBeGreaterThanOrEqual(1);
     expect(typewriterCalls.length).toBeLessThanOrEqual(12);
   });
-});
 
-describe('dialogue choice click sound', () => {
-  it('plays the choice sound exactly once when a choice is clicked', () => {
+  it('plays the choice sound exactly once when a dialogue choice is clicked', () => {
     // Given the story panel shows the active dialogue with two choices
     render(<StoryPanel />);
 
@@ -96,9 +94,7 @@ describe('dialogue choice click sound', () => {
     // Then the choice sound plays exactly once
     expect(callsFor('choice')).toHaveLength(1);
   });
-});
 
-describe('Start over confirm sound', () => {
   it('plays the start-over sound exactly once when Start over is confirmed', () => {
     // Given the Start over confirmation dialog is open
     render(<StartOverDialog open onCancel={() => {}} onConfirm={startOver} />);
@@ -109,15 +105,13 @@ describe('Start over confirm sound', () => {
     // Then the start-over sound plays exactly once
     expect(callsFor('start-over')).toHaveLength(1);
   });
-});
 
-describe('muted story sounds', () => {
   it('plays nothing for the typewriter, choice or Start over while sound is muted', () => {
     // Given sound is muted and the story panel is shown
     useUiStore.setState({ soundEnabled: false });
     render(<StoryPanel />);
 
-    // When the reveal runs for 1000 ms and a choice is clicked
+    // When the reveal runs for 1 s and a choice is clicked
     advanceFakeTime(1000);
     fireEvent.click(screen.getByRole('button', { name: 'Open the box' }));
 
