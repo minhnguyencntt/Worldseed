@@ -279,6 +279,7 @@ export type FitJob = {
   outputPath: string;
   id: string;
   size: { width: number; height: number };
+  animations?: Record<string, Array<number | { frame: number; inputPath: string }>>;
 };
 
 export type FitSpritesIo = {
@@ -326,7 +327,10 @@ export function mergeManifest(manifest: FitManifest, entry: FitManifestAsset): F
   return { ...manifest, assets: [...manifest.assets, appended] };
 }
 
-function fitBoySheet(image: RgbaImage): RgbaImage {
+async function fitBoySheet(
+  image: RgbaImage,
+  overrides: Array<{ frame: number; image: RgbaImage }> = [],
+): Promise<RgbaImage> {
   const cellWidth = image.width / BOY_CELL_COUNT;
   if (!Number.isInteger(cellWidth)) {
     throw new Error(
@@ -337,6 +341,11 @@ function fitBoySheet(image: RgbaImage): RgbaImage {
     fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT),
   );
   frames = frames.map(cleanStrayPixels);
+  for (const o of overrides) {
+    frames[o.frame] = cleanStrayPixels(
+      fitToSize(o.image, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT),
+    );
+  }
   return buildBoySheet(frames).sheet;
 }
 
@@ -346,12 +355,17 @@ export async function runFitSprites(jobs: FitJob[], io: FitSpritesIo): Promise<v
 
   for (const job of jobs) {
     const image = await io.readImage(job.inputPath);
-    let fitted =
-      job.id === BOY_SHEET_ID
-        ? fitBoySheet(image)
-        : fitToSize(image, job.size.width, job.size.height);
-    if (job.id !== BOY_SHEET_ID) {
-      fitted = cleanStrayPixels(fitted);
+    let fitted: RgbaImage;
+    if (job.id === BOY_SHEET_ID) {
+      const overrides: Array<{ frame: number; image: RgbaImage }> = [];
+      for (const e of job.animations?.interact ?? []) {
+        if (typeof e === 'object') {
+          overrides.push({ frame: e.frame, image: await io.readImage(e.inputPath) });
+        }
+      }
+      fitted = await fitBoySheet(image, overrides);
+    } else {
+      fitted = cleanStrayPixels(fitToSize(image, job.size.width, job.size.height));
     }
     const outPath = `${ASSETS_ROOT}/${job.outputPath}`;
     // encodePng types data as Uint8ClampedArray; fitted buffers are Uint8Array with the same layout.
@@ -364,6 +378,7 @@ export async function runFitSprites(jobs: FitJob[], io: FitSpritesIo): Promise<v
       }),
     );
 
+    // Manifest animations come from BOY_SHEET_ANIMATIONS via mergeManifest — do not pass job.animations objects.
     const entry: FitManifestAsset = {
       id: job.id,
       path: job.outputPath,
