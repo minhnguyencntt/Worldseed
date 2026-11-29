@@ -199,6 +199,65 @@ describe('each action plays its own sound once', () => {
   });
 });
 
+// One direct performObjectAction call per pick (no overlay): the bundled bookshelf authors all four actions.
+// Push and Search author show_text lines; Leave authors no events, so its single line is the fallback.
+const PICKS: Array<{ actionId: string; sound: SoundId; line: string }> = [
+  { actionId: 'inspect', sound: 'inspect', line: 'Dusty spines line the shelves, mostly adventure stories.' },
+  { actionId: 'push', sound: 'push', line: 'The bookshelf is heavy and does not budge.' },
+  { actionId: 'search', sound: 'search', line: 'A hidden door swings open behind the books.' },
+  { actionId: 'leave', sound: 'leave', line: 'Bookshelf: Leave' },
+];
+
+describe('one pick adds one story line and one sound', () => {
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useUiStore.setState({ canvasLayout: START_LAYOUT, soundEnabled: true });
+    useSessionStore.setState({ storyLog: [] });
+    vi.mocked(play).mockClear();
+    vi.mocked(performObjectAction).mockClear();
+  });
+
+  afterEach(() => {
+    cleanup();
+    useUiStore.setState({ canvasLayout: undefined });
+  });
+
+  it.each(PICKS)(
+    'the $actionId pick on the bookshelf adds one story line with its text and plays $sound once',
+    ({ actionId, sound, line }) => {
+      const before = storyLineCount();
+
+      performObjectAction('bookshelf', actionId);
+
+      expect(dispatchCount()).toBe(1);
+      expect(storyLineCount() - before).toBe(1);
+      expect(useSessionStore.getState().storyLog.at(-1)?.text).toBe(line);
+      expect(playedCount(sound)).toBe(1);
+    },
+  );
+
+  it.each(['push', 'search', 'leave'])(
+    'no Inspect line follows the %s pick',
+    (actionId) => {
+      performObjectAction('bookshelf', actionId);
+
+      const texts = useSessionStore.getState().storyLog.map((entry) => entry.text);
+      expect(texts).not.toContain(PICKS[0].line);
+      expect(texts).not.toContain('Bookshelf: Inspect');
+    },
+  );
+
+  it('a failed condition adds 0 story lines and plays no action sound', () => {
+    const before = storyLineCount();
+
+    performObjectAction('door', 'leave');
+
+    expect(dispatchCount()).toBe(1);
+    expect(storyLineCount() - before).toBe(0);
+    expect(playedCount('leave')).toBe(0);
+  });
+});
+
 describe('muted clicks play nothing', () => {
   beforeEach(() => {
     useGameStore.getState().hydrate();

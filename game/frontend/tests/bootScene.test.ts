@@ -381,6 +381,26 @@ describe('bootScene object walk', () => {
 
     expect(performObjectAction).not.toHaveBeenCalled();
   });
+
+  it('new: arriveAt is silent: arrival calls no object action, plays no sfx and plays interact then idle', () => {
+    // Scenario: Given an object walk with a pending desk click and a cleared sfx play spy,
+    // When the arrival callback runs, Then performObjectAction and sfx play are each called 0 times,
+    // and the interact-then-idle chain plays once.
+    const boot = new BootScene();
+    const desk = { spec: deskSpec, isFocused: false } as unknown as SceneObject;
+    const interactThenIdle = vi.fn();
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play: vi.fn(), interactThenIdle };
+    selectPendingWalk(boot, 'desk', deskBounds);
+    vi.mocked(play).mockClear();
+
+    boot.walkTo(desk);
+    const onArrive = vi.mocked(startBoyWalk).mock.calls[0][2];
+    onArrive();
+
+    expect(performObjectAction).toHaveBeenCalledTimes(0);
+    expect(play).toHaveBeenCalledTimes(0);
+    expect(interactThenIdle).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('bootScene boy restore and position reporting', () => {
