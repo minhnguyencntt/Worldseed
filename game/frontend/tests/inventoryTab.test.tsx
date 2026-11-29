@@ -47,4 +47,30 @@ describe('InventoryTab', () => {
     expect(surfaceColors.storyPanel.text).toMatch(/^#/);
     expect(surfaceColors.storyPanel.background).toMatch(/^#/);
   });
+
+  const slotKitCase = (w: number, h: number) => {
+    window.innerWidth = w;
+    window.innerHeight = h;
+    render(<InventoryTab inventory={['item-a', 'item-b']} />);
+    const slots = screen.getAllByTestId('inventory-slot');
+    expect(slots).toHaveLength(8);
+    for (const slot of slots) {
+      expect(slot.style.borderImageSource).toContain('panel-normal.png');
+    }
+    const empty = slots.filter((s) => s.getAttribute('data-state') === 'empty');
+    expect(empty).toHaveLength(6);
+    for (const slot of empty) {
+      expect(slot.style.background === 'transparent' || slot.style.backgroundColor === 'transparent').toBe(true);
+    }
+  };
+
+  it('inventory slots use the panel kit at 375x812', () => {
+    // Given two items at 375x812, then eight panel-framed slots show and six are empty without dark fill.
+    slotKitCase(375, 812);
+  });
+
+  it('inventory slots use the panel kit at 1440x900', () => {
+    // Given two items at 1440x900, then the same eight framed slots show.
+    slotKitCase(1440, 900);
+  });
 });

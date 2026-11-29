@@ -4,6 +4,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as uiFrames from '../src/art/uiFrames';
 import { FRAME_KIT } from '../src/art/uiFrames';
+import { UI_KIT_SPEC } from '../src/ui-kit/uiKitSpec';
 import { Button, type ButtonState } from '../src/components/ui/button';
 import { Frame } from '../src/components/ui/Frame';
 import { GameLayout } from '../src/components/GameLayout';
@@ -124,5 +125,53 @@ describe('frame kit', () => {
     }
     expect(screen.getByRole('region', { name: 'Dialogue' })).toHaveClass('sf-frame-parchment');
     story.unmount();
+  });
+
+  const setViewport = (w: number, h: number) => {
+    window.innerWidth = w;
+    window.innerHeight = h;
+  };
+
+  it('panel frame uses panel-normal nine-slice from UI_KIT_SPEC', () => {
+    // Given a panel Frame at 375x812, then its border image is panel-normal with the UI_KIT_SPEC border.
+    setViewport(375, 812);
+    const spec = UI_KIT_SPEC.find((e) => e.name === 'panel-normal')!;
+    const { container } = render(<Frame kind="panel">P</Frame>);
+    const el = container.firstElementChild as HTMLElement;
+    expect(el.style.borderImageSource).toContain('panel-normal.png');
+    expect(el.style.borderImageSlice).toBe(String(spec.border.top));
+    expect(el.style.borderImageWidth).toBe(String(spec.border.top));
+  });
+
+  it('normal button draws button-normal', () => {
+    // Given a Button with no state at 375x812, then it draws button-normal and is 44px tall at least.
+    setViewport(375, 812);
+    render(<Button>Go</Button>);
+    const b = screen.getByRole('button', { name: 'Go' });
+    expect(b.style.borderImageSource).toContain('button-normal.png');
+    expect(b.style.minHeight).toBe('44px');
+  });
+
+  it('pressed button draws button-pressed', () => {
+    // Given a pressed Button, then it draws button-pressed.
+    setViewport(375, 812);
+    render(<Button state="pressed">Go</Button>);
+    expect(screen.getByRole('button', { name: 'Go' }).style.borderImageSource).toContain('button-pressed.png');
+  });
+
+  it('disabled button shows button-disabled', () => {
+    // Given a disabled Button, then it draws button-disabled and carries the disabled attribute.
+    setViewport(375, 812);
+    render(<Button disabled>Go</Button>);
+    const b = screen.getByRole('button', { name: 'Go' });
+    expect(b.style.borderImageSource).toContain('button-disabled.png');
+    expect(b).toBeDisabled();
+  });
+
+  it('tab button draws tab image', () => {
+    // Given a tab variant Button at 1440x900, then it draws tab.png.
+    setViewport(1440, 900);
+    render(<Button variant="tab">Tab</Button>);
+    expect(screen.getByRole('button', { name: 'Tab' }).style.borderImageSource).toContain('tab.png');
   });
 });

@@ -1,76 +1,73 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { EventLogTab } from '../src/components/EventLogTab';
-import { contrastRatio } from '../src/theme/contrast';
-import { surfaceColors, themePairs } from '../src/theme';
 
-// App sets --theme-text and --theme-surface from the shared surfaceColors.storyPanel tokens.
-const VAR_TO_TOKEN: Record<string, string> = {
-  '--theme-text': surfaceColors.storyPanel.text,
-  '--theme-surface': surfaceColors.storyPanel.background,
-};
+type Kind = 'dialogue' | 'action' | 'item' | 'discovery';
+const ev = (kind: Kind, at: string, text = `${kind} text`) => ({ kind, at, text });
+
+function setViewport(w: number, h: number) {
+  window.innerWidth = w;
+  window.innerHeight = h;
+}
 
 describe('EventLogTab', () => {
-  afterEach(() => {
-    cleanup();
+  beforeEach(() => setViewport(375, 812));
+  afterEach(() => cleanup());
+
+  it('eventLogTab renders kinds newest first at 375x812', () => {
+    // Given four events of different kinds and times, when EventLogTab renders,
+    // then rows are newest first with their kind icon and a time element.
+    const events = [
+      ev('dialogue', '2026-01-01T10:00:00.000Z'),
+      ev('action', '2026-01-01T10:05:00.000Z'),
+      ev('item', '2026-01-01T10:10:00.000Z'),
+      ev('discovery', '2026-01-01T10:15:00.000Z'),
+    ];
+    render(<EventLogTab events={events} />);
+    const rows = screen.getAllByTestId('event-row');
+    expect(rows.map((r) => r.getAttribute('data-kind'))).toEqual(['discovery', 'item', 'action', 'dialogue']);
+    for (const row of rows) {
+      const kind = row.getAttribute('data-kind') as Kind;
+      expect(row.querySelector('img')).toHaveAttribute('src', `/assets/ui/icon-${kind}.png`);
+      const source = events.find((e) => e.kind === kind)!;
+      const time = row.querySelector('time') as HTMLTimeElement;
+      expect(time).toHaveAttribute('datetime', source.at);
+      expect(time.textContent).toBe(
+        new Date(source.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      );
+    }
   });
 
-  it('renders history entries in stored order', () => {
-    // Given entries [first, second, third],
-    // when EventLogTab renders,
-    // then its list items read first, second, third in that order.
-    render(<EventLogTab entries={['first', 'second', 'third']} />);
-    const items = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(items).toEqual(['first', 'second', 'third']);
-  });
-
-  it('keeps repeated entries in place', () => {
-    // Given entries [a, b, a],
-    // when EventLogTab renders,
-    // then the list items read a, b, a with no merge or removal.
-    render(<EventLogTab entries={['a', 'b', 'a']} />);
-    const items = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(items).toEqual(['a', 'b', 'a']);
-  });
-
-  it('renders no items for empty history', () => {
-    // Given entries set to an empty array,
-    // when EventLogTab renders,
-    // then no list item is rendered.
-    render(<EventLogTab entries={[]} />);
-    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
-  });
-
-  it('text and background use theme tokens with at least 4.5:1 contrast', () => {
-    // Given EventLogTab renders one entry,
-    // when its list's inline colours are read,
-    // then the text and background reference theme variables (no hex literal),
-    // the pair is listed in themePairs, and its contrast ratio is at least 4.5:1.
-    const { container } = render(<EventLogTab entries={['x']} />);
-    const ul = container.querySelector('ul') as HTMLElement;
-    expect(ul.style.color).toMatch(/^var\(--/);
-    expect(ul.style.backgroundColor).toMatch(/^var\(--/);
-    expect(ul.style.color).not.toMatch(/#/);
-    expect(ul.style.backgroundColor).not.toMatch(/#/);
-
-    const textVar = /^var\((--[^)]+)\)$/.exec(ul.style.color)?.[1] ?? '';
-    const backgroundVar = /^var\((--[^)]+)\)$/.exec(ul.style.backgroundColor)?.[1] ?? '';
-    const textHex = VAR_TO_TOKEN[textVar];
-    const backgroundHex = VAR_TO_TOKEN[backgroundVar];
-    expect(textHex, `${textVar} maps to a surface token`).toBeDefined();
-    expect(backgroundHex, `${backgroundVar} maps to a surface token`).toBeDefined();
-
-    const pair = themePairs.find(
-      (p) =>
-        p.surface === 'storyPanel' &&
-        p.text === 'text' &&
-        p.background === 'background',
+  it('eventLogTab scrolls its list', () => {
+    // Given 30 events, when EventLogTab renders, then the root scrolls vertically and holds every row.
+    const events = Array.from({ length: 30 }, (_, i) =>
+      ev('action', new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(), `e${i}`),
     );
-    expect(pair, 'storyPanel text/background pair is listed in themePairs').toBeDefined();
+    render(<EventLogTab events={events} />);
+    const root = screen.getByTestId('event-log');
+    expect(root.style.overflowY).toBe('auto');
+    expect(within(root).getAllByTestId('event-row')).toHaveLength(30);
+  });
 
-    const ratio = contrastRatio(textHex, backgroundHex);
-    expect(ratio, `contrast ${ratio.toFixed(2)}:1 must be at least 4.5:1`).toBeGreaterThanOrEqual(4.5);
+  it('eventLogTab shows empty state with illustration and message', () => {
+    // Given no events, when EventLogTab renders, then the empty-state image and friendly message show.
+    render(<EventLogTab events={[]} />);
+    const empty = screen.getByTestId('event-empty');
+    expect(empty.querySelector('img')).toHaveAttribute('src', '/assets/ui/empty-state.png');
+    expect(empty.textContent).toMatch(/Your story is just beginning/);
+    expect(screen.queryByText('Nothing has happened yet')).toBeNull();
+  });
+
+  it('eventLogTab empty state replaces the old flat bar text', () => {
+    // Given no events, when EventLogTab renders, then the old text is gone and the new empty state shows.
+    render(<EventLogTab events={[]} />);
+    expect(screen.queryByText('Nothing has happened yet')).toBeNull();
+    expect(screen.getByTestId('event-empty').querySelector('img')).toHaveAttribute(
+      'src',
+      '/assets/ui/empty-state.png',
+    );
+    expect(screen.getByText(/Your story is just beginning/)).toBeInTheDocument();
   });
 });
