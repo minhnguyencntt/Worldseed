@@ -442,3 +442,85 @@ describe('boy sheet pale pixels', () => {
     ).toEqual([]);
   });
 });
+
+const LOGO_ROWS = 14;
+const LOGO_TOLERANCE = 60;
+const LOGO_INDIGO_RANGE: [number, number] = [7, 30];
+const LOGO_VIOLET_RANGE: [number, number] = [16, 20];
+const LOGO_FOOTPRINT_FRAMES = [4, 8];
+
+// Opaque pixels in rows y < maxRow whose RGB is within tolerance (max channel delta) of color.
+function countNearColorInRows(
+  frame: SheetFrame,
+  color: readonly [number, number, number],
+  maxRow: number,
+  tolerance: number,
+): number {
+  let count = 0;
+  for (let y = 0; y < maxRow && y < frame.height; y++) {
+    for (let x = 0; x < frame.width; x++) {
+      const i = (y * frame.width + x) * 4;
+      if (frame.data[i + 3] !== 255) continue;
+      const delta = Math.max(
+        Math.abs(frame.data[i] - color[0]),
+        Math.abs(frame.data[i + 1] - color[1]),
+        Math.abs(frame.data[i + 2] - color[2]),
+      );
+      if (delta <= tolerance) count++;
+    }
+  }
+  return count;
+}
+
+describe('boy sheet logo footprint', () => {
+  it('logo footprint consistent in frames 5 and 9: indigo, violet and orange in cap rows, indigo count in range of other frames', () => {
+    const indigoByFrame: number[] = [];
+    for (let index = 0; index < FRAME_COUNT; index++) {
+      const frame = sliceFrame(index);
+      const indigo = countNearColorInRows(frame, LOGO_COLORS.indigo, LOGO_ROWS, LOGO_TOLERANCE);
+      const violet = countNearColorInRows(frame, LOGO_COLORS.violet, LOGO_ROWS, LOGO_TOLERANCE);
+      const orange = countNearColorInRows(frame, LOGO_COLORS.orange, LOGO_ROWS, LOGO_TOLERANCE);
+      indigoByFrame[index] = indigo;
+      if (LOGO_FOOTPRINT_FRAMES.includes(index)) {
+        expect(
+          indigo >= LOGO_INDIGO_RANGE[0] && indigo <= LOGO_INDIGO_RANGE[1],
+          `frame ${index} indigo cap pixels ${indigo}, need ${LOGO_INDIGO_RANGE[0]} to ${LOGO_INDIGO_RANGE[1]}`,
+        ).toBe(true);
+        expect(
+          violet >= LOGO_VIOLET_RANGE[0] && violet <= LOGO_VIOLET_RANGE[1],
+          `frame ${index} violet cap pixels ${violet}, need ${LOGO_VIOLET_RANGE[0]} to ${LOGO_VIOLET_RANGE[1]}`,
+        ).toBe(true);
+      }
+      expect(
+        orange,
+        `frame ${index} orange cap pixels ${orange}, need at least ${LOGO_MIN_PX}`,
+      ).toBeGreaterThanOrEqual(LOGO_MIN_PX);
+    }
+
+    const others = indigoByFrame
+      .filter((_, index) => !LOGO_FOOTPRINT_FRAMES.includes(index))
+      .sort((a, b) => a - b);
+    const median = others[Math.floor(others.length / 2)];
+    for (const index of LOGO_FOOTPRINT_FRAMES) {
+      expect(
+        Math.abs(indigoByFrame[index] - median),
+        `frame ${index} indigo cap pixels ${indigoByFrame[index]} vs median of other frames ${median}`,
+      ).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+describe('boy sheet walk mirror', () => {
+  it('walk-left mirrors walk-right: each walk-left frame is the exact horizontal pixel mirror of its walk-right frame', () => {
+    WALK_LEFT_FRAMES.forEach((leftIndex, i) => {
+      const rightIndex = WALK_RIGHT_FRAMES[i];
+      const mirrored = mirrorFrame(sliceFrame(rightIndex));
+      const left = sliceFrame(leftIndex);
+      const firstDiff = left.data.findIndex((value, k) => value !== mirrored.data[k]);
+      expect(
+        firstDiff,
+        `walk-left frame ${leftIndex} differs from the mirror of walk-right frame ${rightIndex} at byte ${firstDiff}`,
+      ).toBe(-1);
+    });
+  });
+});
