@@ -5,6 +5,7 @@ import type { AssetManifest } from '@game/assets/manifest';
 import type { InputLayer } from '../src/phaser/input';
 import { createCharacters, type BoyAnimation, type Characters } from '../src/phaser/characters';
 import { reactToPhaser } from '../src/phaser/events';
+import { FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../src/layout/roomLayout';
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
 // The event bridge is the real module: playAnimation is emitted through reactToPhaser.
@@ -117,6 +118,22 @@ describe('spawn', () => {
     expect(sprites[0]!.play).toHaveBeenCalledWith('character:boy:idle');
     // And the character is bound to the input layer with its spec id
     expect(input.bindCharacter).toHaveBeenCalledWith(sprites[0], 'boy', expect.any(Function));
+  });
+});
+
+describe('boy placement', () => {
+  it('boy is placed at (150, 140) inside the floor band', () => {
+    // Given a scene with the boy spec
+    // When createCharacters runs
+    const { scene } = setup();
+    const calls = scene.add.sprite.mock.calls as unknown as unknown[][];
+    const [x, y] = calls[0] as [number, number];
+    // Then the boy sprite is created at x 150 and y 140
+    expect(x).toBe(150);
+    expect(y).toBe(140);
+    // And y lies inside the floor band
+    expect(y).toBeGreaterThanOrEqual(FLOOR_TOP_Y);
+    expect(y).toBeLessThanOrEqual(FLOOR_BOTTOM_Y);
   });
 });
 
