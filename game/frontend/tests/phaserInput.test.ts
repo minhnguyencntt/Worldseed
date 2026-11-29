@@ -233,6 +233,110 @@ describe('floor tap', () => {
   });
 });
 
+describe('pointer to walk end to end', () => {
+  let layer: InputLayer | null = null;
+
+  beforeEach(() => {
+    layer = null;
+    useSessionStore.setState({ boy: null });
+    vi.mocked(notifySession).mockClear();
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+  });
+
+  it('floor click end to end', () => {
+    // Given a BootScene-style walk session with the boy at x 100 facing left, and a floor input layer
+    // whose walk driver starts the real boy walk; the game canvas is 1120x630 at offset (0, 107)
+    const play = vi.fn();
+    const boy = { x: 100, facing: 'left' as WalkFacing, walkTo: vi.fn() };
+    const scene = {
+      boy,
+      session: createBoyWalkSession(),
+      stepper: { tick: vi.fn(), stop: vi.fn() },
+      characters: { play },
+    } as unknown as BoyWalkScene;
+    const gameCanvas = {
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 107,
+        width: 1120,
+        height: 630,
+        right: 1120,
+        bottom: 737,
+        x: 0,
+        y: 107,
+        toJSON: () => ({}),
+      }),
+    };
+    const input = fakeInputPlugin();
+    const walk: WalkDriver = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX: (x: number) => startBoyWalk(scene, x, () => {}),
+    };
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+    // The pointer's target is an overlay div, not the canvas: the floor click must still map through the canvas rect
+    const overlay = document.createElement('div');
+    const click = (clientX: number): void => {
+      const event = { clientX, clientY: 400, target: overlay, pointerType: 'mouse' } as ScenePointer['event'];
+      press(input, { worldX: 0, event }, { worldX: 0, event });
+    };
+    // Steps the walk one frame at a time until the boy stops on the target; returns each x visited.
+    const walkUntil = (target: number): number[] => {
+      const xs: number[] = [];
+      for (let i = 0; i < 10000 && boy.x !== target; i++) {
+        advanceBoyWalk(scene, 1 / 60);
+        xs.push(boy.x);
+      }
+      return xs;
+    };
+
+    // When the floor is clicked at screen x 900, the boy walks right to the mapped x and then stands idle
+    const mapped = (900 / 1120) * GAME_WIDTH;
+    click(900);
+    const xs = walkUntil(mapped);
+
+    // Then x strictly increases from 100 to the mapped x, the boy ends on it, and idle plays
+    expect(xs.length).toBeGreaterThan(0);
+    expect(xs[0]).toBeGreaterThan(100);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThan(xs[i - 1]);
+    expect(boy.x).toBe(mapped);
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(boy.facing).toBe('right');
+
+    // When a second click at screen x 200 starts a walk left, and a click at x 600 retargets it mid-walk
+    click(200);
+    for (let i = 0; i < 60; i++) advanceBoyWalk(scene, 1 / 60);
+    const midWalkX = boy.x;
+    expect(midWalkX).toBeLessThan(mapped);
+    const retargeted = (600 / 1120) * GAME_WIDTH;
+    click(600);
+    walkUntil(retargeted);
+
+    // Then the boy walks to the retargeted x, not the first one, and faces left
+    expect(boy.x).toBe(retargeted);
+    expect(boy.facing).toBe('left');
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+
+    // When a click lands on the boy's own x, nothing changes: no new walk, no clip, same facing
+    const seqBefore = scene.session.seq;
+    const playCallsBefore = play.mock.calls.length;
+    click(600);
+    advanceBoyWalk(scene, 1 / 60);
+    expect(scene.session.seq).toBe(seqBefore);
+    expect(play.mock.calls.length).toBe(playCallsBefore);
+    expect(boy.x).toBe(retargeted);
+    expect(boy.facing).toBe('left');
+
+    // Then the session store holds the final x and facing, and a save was requested
+    expect(useSessionStore.getState().boy).toEqual({ x: retargeted, facing: 'left' });
+    expect(notifySession).toHaveBeenCalled();
+  });
+});
+
 describe('tap drag and UI press', () => {
   let layer: InputLayer | null = null;
   let header: HTMLElement | null = null;
