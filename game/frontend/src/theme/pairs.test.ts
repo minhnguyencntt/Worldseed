@@ -51,6 +51,29 @@ describe('theme colours come from the palette', () => {
   });
 });
 
+describe('intro pairs spec ids', () => {
+  const introIds = ['intro-body', 'intro-title', 'intro-begin'];
+
+  it('intro pairs meet 4.5:1', () => {
+    for (const id of introIds) {
+      const pair = themePairs.find((p) => p.id === id);
+      expect(pair, `${id} is registered`).toBeDefined();
+      const surface = surfaceColors[pair!.surface] as Record<string, string>;
+      const text = surface[pair!.text] ?? pair!.text;
+      const background = surface[pair!.background] ?? pair!.background;
+      expect(contrastRatio(text, background), id).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('intro pair below 4.5 fails', () => {
+    expect(contrastRatio('#777777', '#888888')).toBeLessThan(4.5);
+  });
+
+  it('each asserted intro pair is registered in themePairs', () => {
+    expect(themePairs.map((p) => p.id)).toEqual(expect.arrayContaining(introIds));
+  });
+});
+
 describe('intro pairs contrast', () => {
   for (const id of ['intro-body', 'intro-title', 'begin-label']) {
     it(`${id} is registered and reaches 4.5:1`, () => {

@@ -736,6 +736,33 @@ describe('IntroScreen type, line height and contrast', () => {
     expect(INTRO_LINE_PX).toBeGreaterThanOrEqual(24);
   });
 
+  it('intro body renders at exactly 16px with a 24px line height', () => {
+    // Given the IntroScreen is rendered, when the body element style is read,
+    // then font size is 16px and line height is 24px, equal to the exported constants.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const style = getComputedStyle(bodyEl());
+    expect(style.fontSize).toBe('16px');
+    expect(style.lineHeight).toBe('24px');
+    expect(INTRO_BODY_PX).toBe(16);
+    expect(INTRO_LINE_PX).toBe(24);
+  });
+
+  it('intro body size is a whole multiple of fontGrid', () => {
+    // Given the theme fontGrid, when INTRO_BODY_PX is divided by it,
+    // then there is no remainder and the size is 16.
+    expect(INTRO_BODY_PX % fontGrid.body).toBe(0);
+    expect(INTRO_BODY_PX).toBe(16);
+  });
+
+  it('intro .intro-lines base rule declares 16px and 24px', () => {
+    // Given the stylesheet, when the .intro-lines base rule is read,
+    // then font-size is 16px and line-height is 24px.
+    const body = introLinesBaseBody(readStylesheet());
+    expect(body).toBeDefined();
+    expect(body).toMatch(/font-size:\s*16px/);
+    expect(body).toMatch(/line-height:\s*24px/);
+  });
+
   it('title keeps Press Start 2P at INTRO_TITLE_PX', () => {
     // Given the IntroScreen is rendered, when the title is inspected,
     // then it uses Press Start 2P and the title block keeps its INTRO_TITLE_PX height.
