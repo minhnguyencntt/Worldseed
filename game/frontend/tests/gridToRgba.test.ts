@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { alphaGridToRgba, gridToRgba } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
-import type { AlphaGrid } from '../src/art/lightShapes';
+import type { AlphaGrid } from '../src/art/types';
 
 const toHex = (r: number, g: number, b: number): string =>
   '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');

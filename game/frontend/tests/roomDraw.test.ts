@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { PALETTE, PALETTE_RAMPS } from '../src/lib/palette';
 import { rampIndex, createGrid, fillRect, outlineRect, shadeRect, dither } from '../src/art/draw';
-import { ROOM_ART_SIZES } from '../src/art/roomSizes';
 
 describe('draw helpers', () => {
   it('maps a ramp step to the matching palette index', () => {
@@ -59,33 +58,5 @@ describe('draw helpers', () => {
       [1, 2],
       [2, 1],
     ]);
-  });
-});
-
-describe('ROOM_ART_SIZES', () => {
-  const EXPECTED_IDS = [
-    'wall', 'wainscot', 'floor', 'window', 'desk', 'computer', 'lamp',
-    'plant', 'poster', 'bookshelf', 'bed', 'door', 'rug',
-  ].sort();
-
-  it('registers exactly the 13 expected room art ids', () => {
-    expect(Object.keys(ROOM_ART_SIZES).sort()).toEqual(EXPECTED_IDS);
-  });
-
-  it('gives every entry a positive integer width and height', () => {
-    for (const [id, size] of Object.entries(ROOM_ART_SIZES)) {
-      expect(Number.isInteger(size.width), `${id}.width`).toBe(true);
-      expect(size.width, `${id}.width`).toBeGreaterThan(0);
-      expect(Number.isInteger(size.height), `${id}.height`).toBe(true);
-      expect(size.height, `${id}.height`).toBeGreaterThan(0);
-    }
-  });
-
-  it('stacks wall, wainscot and floor to 270 px at 480 px wide', () => {
-    const { wall, wainscot, floor } = ROOM_ART_SIZES;
-    expect(wall.height + wainscot.height + floor.height).toBe(270);
-    expect(wall.width).toBe(480);
-    expect(wainscot.width).toBe(480);
-    expect(floor.width).toBe(480);
   });
 });

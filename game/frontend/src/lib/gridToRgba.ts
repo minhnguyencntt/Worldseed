@@ -1,4 +1,4 @@
-import type { AlphaGrid } from '../art/lightShapes';
+import type { AlphaGrid } from '../art/types';
 import { PALETTE } from './palette';
 
 export interface RgbaImage { width: number; height: number; data: Uint8ClampedArray; }
