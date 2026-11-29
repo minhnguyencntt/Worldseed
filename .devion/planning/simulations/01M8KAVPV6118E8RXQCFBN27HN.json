@@ -1,0 +1,297 @@
+{
+  "intent_id": "01M8KAVPV6118E8RXQCFBN27HN",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8KAWJ9A6NG4EHR5G9E1T9NW",
+      "kind": "intent",
+      "title": "SG-4: No action menu while the boy walks to an object",
+      "body": "In useActiveObject, a hover set before the click leaves hoverId non-null, and hover-out is ignored while a walk is pending. activeId therefore stays non-null for the whole walk and the menu shows too early. After this change the menu appears only through the arrival focus after walkEnd.\n\n## Acceptance criteria\n- After hover 'bed' and walkStart for 'bed', activeId is null until focus lands on 'bed'\n- Hover-out and hover-in during the walk leave activeId null\n- A retarget (a second walkStart) keeps activeId null until focus lands on the final target\n- After walkEnd the menu opens once through the arrival focus\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Keep floor walking, retargeting, tap versus drag and UI blocking as they work now\n- Keep the room, art, layout, object click areas, the action menu and its actions (Inspect, Push, Search, Leave), the story flow and the sounds\n- Keep the saved session format: key worldseed:session:v2, old snapshots load, no new key\n- Keep the walk clips and WALK_SPEED_PX_PER_S\n- No changes to game/src game rules or the backend\n- Verify uses unit tests with Phaser mocked\n\n\n## Definition of done\n- Requirement, Act and Verify units are done\n- Evidence is collected from the Verify results\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The action menu stays hidden for the whole walk and opens once on arrival focus.",
+      "description": "In useActiveObject, a hover set before the click leaves hoverId non-null, and hover-out is ignored while a walk is pending. activeId therefore stays non-null for the whole walk and the menu shows too early. After this change the menu appears only through the arrival focus after walkEnd.",
+      "acceptance_criteria": [
+        "After hover 'bed' and walkStart for 'bed', activeId is null until focus lands on 'bed'",
+        "Hover-out and hover-in during the walk leave activeId null",
+        "A retarget (a second walkStart) keeps activeId null until focus lands on the final target",
+        "After walkEnd the menu opens once through the arrival focus",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep floor walking, retargeting, tap versus drag and UI blocking as they work now",
+        "Keep the room, art, layout, object click areas, the action menu and its actions (Inspect, Push, Search, Leave), the story flow and the sounds",
+        "Keep the saved session format: key worldseed:session:v2, old snapshots load, no new key",
+        "Keep the walk clips and WALK_SPEED_PX_PER_S",
+        "No changes to game/src game rules or the backend",
+        "Verify uses unit tests with Phaser mocked"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Requirement, Act and Verify units are done",
+        "Evidence is collected from the Verify results"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8JAZKZ4207MX5G6EYQAAJKN",
+      "links": [
+        "trace:01M8JAZKZ4207MX5G6EYQAAJKN",
+        "artifact:.ai-dlc/intent/INT-250.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-250.md",
+      "artifact_id": "INT-250"
+    },
+    {
+      "id": "01M8KAWJ9AAJ2GXC1S79VZ7GVC",
+      "kind": "requirement",
+      "title": "Requirement: activeId is null while a walk to an object is pending",
+      "body": "useActiveObject clears hoverId and selectedId on 'walkStart' and ignores both while a walk is pending. Only the arrival focus after 'walkEnd' makes activeId non-null, so the menu opens once.\n\n## Acceptance criteria\n- On 'walkStart' the hook clears hoverId and selectedId\n- While a walk is pending, hover events do not make activeId non-null\n- After walkEnd the arrival focus sets activeId once\n\n\n## Technical constraints\n- Keep floor walking, retargeting, tap versus drag and UI blocking as they work now\n- Keep the action menu and its actions, the story flow and the sounds\n- Keep the saved session format: key worldseed:session:v2, no new key\n- No changes to game/src game rules or the backend\n\n\n## Definition of done\n- activeId stays null for the whole walk\n- The menu opens once on arrival\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Hover and selection cannot drive activeId during a walk.",
+      "description": "useActiveObject clears hoverId and selectedId on 'walkStart' and ignores both while a walk is pending. Only the arrival focus after 'walkEnd' makes activeId non-null, so the menu opens once.",
+      "acceptance_criteria": [
+        "On 'walkStart' the hook clears hoverId and selectedId",
+        "While a walk is pending, hover events do not make activeId non-null",
+        "After walkEnd the arrival focus sets activeId once"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep floor walking, retargeting, tap versus drag and UI blocking as they work now",
+        "Keep the action menu and its actions, the story flow and the sounds",
+        "Keep the saved session format: key worldseed:session:v2, no new key",
+        "No changes to game/src game rules or the backend"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "activeId stays null for the whole walk",
+        "The menu opens once on arrival"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8KAWJ9A6NG4EHR5G9E1T9NW",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8KAWJ9A6NG4EHR5G9E1T9NW",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-505.md"
+      ],
+      "depends_on": [
+        "01M8KAWJ9A6NG4EHR5G9E1T9NW"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-505.md",
+      "artifact_id": "REQ-505"
+    },
+    {
+      "id": "01M8KAWJ9A685YNZC6PHJ1T2ZA",
+      "kind": "unit",
+      "title": "Act: clear hover and selection on walkStart and ignore them during a walk",
+      "body": "Delivers REQ1: today nothing clears hoverId on 'walkStart' and hover-out is ignored while a walk is pending, so activeId stays non-null for the whole walk. The hook must clear hoverId and selectedId on walkStart and derive activeId without them while a walk is pending.\n\n## Acceptance criteria\n- On 'walkStart' hoverId and selectedId are set to null\n- While a walk is pending, activeId is derived without hoverId and selectedId\n- Once the walk ends, activeId comes from the arrival focus\n\n\n## Technical constraints\n- Keep floor walking, retargeting, tap versus drag and UI blocking as they work now\n- Keep the action menu and its actions, the story flow and the sounds\n- No changes to game/src game rules or the backend\n- Code path: `game/frontend/src/lib/useActiveObject.ts`\n\n\n## Definition of done\n- activeId is null for the whole walk and the menu opens once through the arrival focus\n- The hover and selection behaviour outside a walk is unchanged\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Stop a stale hoverId from keeping activeId non-null during a walk.",
+      "description": "Delivers REQ1: today nothing clears hoverId on 'walkStart' and hover-out is ignored while a walk is pending, so activeId stays non-null for the whole walk. The hook must clear hoverId and selectedId on walkStart and derive activeId without them while a walk is pending.",
+      "acceptance_criteria": [
+        "On 'walkStart' hoverId and selectedId are set to null",
+        "While a walk is pending, activeId is derived without hoverId and selectedId",
+        "Once the walk ends, activeId comes from the arrival focus"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep floor walking, retargeting, tap versus drag and UI blocking as they work now",
+        "Keep the action menu and its actions, the story flow and the sounds",
+        "No changes to game/src game rules or the backend",
+        "Code path: `game/frontend/src/lib/useActiveObject.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "activeId is null for the whole walk and the menu opens once through the arrival focus",
+        "The hover and selection behaviour outside a walk is unchanged"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8KAWJ9AAJ2GXC1S79VZ7GVC",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8KAWJ9AAJ2GXC1S79VZ7GVC",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1036.md"
+      ],
+      "depends_on": [
+        "01M8KAWJ9AAJ2GXC1S79VZ7GVC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1036.md",
+      "artifact_id": "UNIT-1036",
+      "steps": [
+        {
+          "file": "game/frontend/src/lib/useActiveObject.ts",
+          "symbol": "useActiveObject (the 'walkStart' handler)",
+          "lines": "locate the existing 'walkStart' subscription",
+          "action": "In the 'walkStart' handler, set hoverId to null and selectedId to null, in addition to the existing pending-walk bookkeeping. A second walkStart (retarget) runs the same clearing.",
+          "code": "onWalkStart: setHoverId(null); setSelectedId(null); /* keep existing pending-walk update */",
+          "expected": "After walkStart, hoverId and selectedId are null, so the stale hover no longer keeps activeId non-null."
+        },
+        {
+          "file": "game/frontend/src/lib/useActiveObject.ts",
+          "symbol": "useActiveObject (the activeId derivation)",
+          "lines": "locate where activeId is computed",
+          "action": "While a walk is pending, compute activeId from the arrival focus only and ignore hoverId and selectedId. This stops hover-in during the walk from re-activating the menu. When no walk is pending, keep the current derivation.",
+          "code": "activeId = walkPending ? focusId : (selectedId ?? hoverId ?? focusId) /* keep the existing precedence for the non-walk branch */",
+          "expected": "Hover and hover-out during a walk leave activeId null, and after walkEnd the arrival focus opens the menu once."
+        }
+      ]
+    },
+    {
+      "id": "01M8KAWJ9AR9ZDAZFRTE175Q7B",
+      "kind": "unit",
+      "title": "Verify: activeId is null during a walk until focus lands on the object",
+      "body": "Written first from the spec of REQ1, with the event bus and Phaser mocked. The tests fail on the current hook and pass once ACT1 is done.\n\n## Acceptance criteria\n- Hover 'bed', walkStart for 'bed': activeId is null until focus lands on 'bed'\n- Hover-out and hover-in during the walk leave activeId null\n- A retarget walkStart for 'desk' keeps activeId null until focus lands on 'desk'\n\n\n## Technical constraints\n- Code path: `game/frontend/tests/useActiveObject.test.ts`\n\n\n## Definition of done\n- The three new tests fail before ACT1 and pass after it\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for hover, hover-out and retarget during a walk.",
+      "description": "Written first from the spec of REQ1, with the event bus and Phaser mocked. The tests fail on the current hook and pass once ACT1 is done.",
+      "acceptance_criteria": [
+        "Hover 'bed', walkStart for 'bed': activeId is null until focus lands on 'bed'",
+        "Hover-out and hover-in during the walk leave activeId null",
+        "A retarget walkStart for 'desk' keeps activeId null until focus lands on 'desk'"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/tests/useActiveObject.test.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The three new tests fail before ACT1 and pass after it",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KAWJ9A685YNZC6PHJ1T2ZA",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8KAWJ9A685YNZC6PHJ1T2ZA",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1037.md"
+      ],
+      "depends_on": [
+        "01M8KAWJ9A685YNZC6PHJ1T2ZA"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1037.md",
+      "artifact_id": "UNIT-1037",
+      "steps": [
+        {
+          "file": "game/frontend/tests/useActiveObject.test.ts",
+          "symbol": "new: it('keeps activeId null from walkStart until the arrival focus')",
+          "lines": "after the existing walk-related tests",
+          "action": "Using the mocked event bus and renderHook(useActiveObject) already used in this file, hover 'bed', emit walkStart for 'bed', and assert activeId is null. Emit focus for 'bed' and assert activeId is 'bed'.",
+          "command": "cd game/frontend && npx vitest run tests/useActiveObject.test.ts -t \"keeps activeId null from walkStart\"",
+          "expected": "The test passes: activeId is null during the walk and 'bed' after focus."
+        },
+        {
+          "file": "game/frontend/tests/useActiveObject.test.ts",
+          "symbol": "new: it('ignores hover-out and hover-in during a walk')",
+          "lines": "after the previous test",
+          "action": "Hover 'bed', emit walkStart for 'bed', emit hover-out and then hover 'desk', and assert activeId is null after each event.",
+          "command": "cd game/frontend && npx vitest run tests/useActiveObject.test.ts -t \"ignores hover-out and hover-in\"",
+          "expected": "The test passes: activeId is null after every event during the walk."
+        },
+        {
+          "file": "game/frontend/tests/useActiveObject.test.ts",
+          "symbol": "new: it('keeps activeId null on a retargeted walk until the final focus')",
+          "lines": "after the previous test",
+          "action": "Emit walkStart for 'bed', then walkStart for 'desk', and assert activeId is null. Emit focus for 'desk' and assert activeId is 'desk'.",
+          "command": "cd game/frontend && npx vitest run tests/useActiveObject.test.ts -t \"retargeted walk\"",
+          "expected": "The test passes: activeId is 'desk' only after focus on 'desk'."
+        }
+      ]
+    },
+    {
+      "id": "01M8KAWJ9A7Z0Y7R02SX5DN0JN",
+      "kind": "evidence",
+      "title": "Evidence: no menu during the walk, one menu on arrival",
+      "body": "Devion collects the results of VER1 as evidence for SG-4.\n\n## Acceptance criteria\n- VER1 tests pass\n\n\n## Definition of done\n- Test results are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Test results of the useActiveObject unit tests.",
+      "description": "Devion collects the results of VER1 as evidence for SG-4.",
+      "acceptance_criteria": [
+        "VER1 tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results are attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8KAWJ9AR9ZDAZFRTE175Q7B",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8KAWJ9AR9ZDAZFRTE175Q7B",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-256.md"
+      ],
+      "depends_on": [
+        "01M8KAWJ9AR9ZDAZFRTE175Q7B"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-256.md",
+      "artifact_id": "EVD-256"
+    }
+  ],
+  "created_at": "2026-11-29T09:41:26.060555+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
