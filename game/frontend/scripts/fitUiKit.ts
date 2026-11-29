@@ -18,7 +18,7 @@ export function fitUiKit(input: RgbaPicture, spec: KitSpec): Uint8Array {
     );
   }
   const { width, height } = spec;
-  const data = new Uint8Array(input.data);
+  const data = new Uint8ClampedArray(input.data);
   const bgR = input.data[0];
   const bgG = input.data[1];
   const bgB = input.data[2];
