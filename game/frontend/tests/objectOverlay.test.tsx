@@ -5,6 +5,8 @@ import { ObjectOverlay } from '../src/components/ObjectOverlay';
 import { actionGroupRect, anchorFor, type CanvasLayout } from '../src/lib/anchor';
 import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
+import { storyPanelPlacement } from '../src/layout/storyPanelPlacement';
+import { storyPanelRect } from '../src/components/canvasRect';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -53,8 +55,17 @@ function objectRectFor(layout: CanvasLayout): Rect {
 }
 
 // The label position the overlay must place its plaque at, computed by calling labelAnchor on the same object rectangle.
+// The story panel rectangle is the same one the overlay passes to labelAnchor, so the label is pushed off the panel the same way.
 function expectedLabelPosition(layout: CanvasLayout) {
-  return labelAnchor(objectRectFor(layout), canvasRect(), null, LABEL_SIZE);
+  const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
+  const panel = storyPanelRect({
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    headerHeight: 0,
+    placement: placement.kind,
+    sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
+  });
+  return labelAnchor(objectRectFor(layout), canvasRect(), panel, LABEL_SIZE);
 }
 
 function plaque(container: HTMLElement) {
