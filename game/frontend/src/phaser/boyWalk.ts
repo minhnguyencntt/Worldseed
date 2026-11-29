@@ -88,14 +88,14 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
     return;
   }
   const boy = scene.boy;
-  // Every call moves at most one step. stepBoyWalkX returns the target exactly when the step reaches it, so arrival is the only snap.
+  // Every call moves at most one step. The boy has arrived once he is within ARRIVAL_PX of the target; arrival snaps him exactly onto the target.
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
-  if (boy.x === record.targetX) {
-    completeWalk(scene, record);
-    return;
-  }
+  const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
   // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing.
-  stepperOf(scene).tick(dtSeconds);
+  if (!arrived) stepperOf(scene).tick(dtSeconds);
+  if (pendingWalks.get(scene) !== record || !arrived) return;
+  boy.x = record.targetX;
+  completeWalk(scene, record);
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
