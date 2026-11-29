@@ -6,13 +6,15 @@ export interface ScreenRect {
   height: number;
 }
 
-// Maps a client (DOM) point to logical game coordinates using the canvas rect.
+// Maps a client (DOM) point to logical game coordinates using the canvas's current bounding rect,
+// so zoom and offset are covered by the rect itself.
 export const screenToGame = (
-  cx: number,
-  cy: number,
-  r: ScreenRect,
-  l: { width: number; height: number },
+  clientX: number,
+  clientY: number,
+  rect: ScreenRect,
+  gameWidth: number,
+  gameHeight: number,
 ): { x: number; y: number } => ({
-  x: ((cx - r.left) * l.width) / r.width,
-  y: ((cy - r.top) * l.height) / r.height,
+  x: ((clientX - rect.left) / rect.width) * gameWidth,
+  y: ((clientY - rect.top) / rect.height) * gameHeight,
 });

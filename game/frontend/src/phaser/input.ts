@@ -129,7 +129,7 @@ export function createInputLayer(
     const canvas = dom?.target as { getBoundingClientRect?: () => ScreenRect } | null | undefined;
     if (!dom || !canvas?.getBoundingClientRect) return pointer.worldX;
     const rect = canvas.getBoundingClientRect();
-    return screenToGame(dom.clientX, dom.clientY, rect, { width: GAME_WIDTH, height: GAME_HEIGHT }).x;
+    return screenToGame(dom.clientX, dom.clientY, rect, GAME_WIDTH, GAME_HEIGHT).x;
   };
   // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
   const clientPoint = (pointer: ScenePointer): { x: number; y: number } => ({
