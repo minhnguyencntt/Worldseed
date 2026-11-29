@@ -158,6 +158,11 @@ function synthPixel(img: RgbaImage, x: number, y: number): number[] {
   return [img.data[i], img.data[i + 1], img.data[i + 2], img.data[i + 3]];
 }
 
+// Pale definition shared with fitSprites.ts cleanStrayPixels: luminance 0.299*r+0.587*g+0.114*b >= 200.
+function isPaleRgb(r: number, g: number, b: number): boolean {
+  return 0.299 * r + 0.587 * g + 0.114 * b >= 200;
+}
+
 const LIGHT_PX: [number, number, number, number] = [255, 255, 255, 255];
 const DARK_PX: [number, number, number, number] = [20, 20, 20, 255];
 
@@ -213,8 +218,7 @@ describe('boy sheet light pixels', () => {
             continue;
           }
           if (alpha !== 255) continue;
-          const isLight =
-            frame.data[i] > 220 && frame.data[i + 1] > 220 && frame.data[i + 2] > 220;
+          const isLight = isPaleRgb(frame.data[i], frame.data[i + 1], frame.data[i + 2]);
           if (!isLight) continue;
           let transparentNeighbour = false;
           for (let dy = -1; dy <= 1; dy++) {
@@ -353,7 +357,7 @@ describe('portrait matches idle', () => {
         if (!palette.has(`${r},${g},${b}`)) {
           offPalette.push(`(${x},${y}) rgb ${r},${g},${b}`);
         }
-        if (!(r > 220 && g > 220 && b > 220)) continue;
+        if (!isPaleRgb(r, g, b)) continue;
         let transparentNeighbour = false;
         for (let dy = -1; dy <= 1; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
@@ -378,5 +382,63 @@ describe('portrait matches idle', () => {
         `portrait ${name} cap pixels ${count}, need at least ${LOGO_MIN_PX}`,
       ).toBeGreaterThanOrEqual(LOGO_MIN_PX);
     }
+  });
+});
+
+// Pale opaque pixels (luminance >= 200) with a fully transparent 4-neighbour, as "x,y" strings.
+function paleTouchingTransparent(data: Uint8Array, width: number, height: number): string[] {
+  const hits: string[] = [];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      if (data[i + 3] !== 255) continue;
+      if (!isPaleRgb(data[i], data[i + 1], data[i + 2])) continue;
+      const neighbours = [
+        [x - 1, y],
+        [x + 1, y],
+        [x, y - 1],
+        [x, y + 1],
+      ];
+      for (const [nx, ny] of neighbours) {
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        if (data[(ny * width + nx) * 4 + 3] === 0) {
+          hits.push(`(${x},${y})`);
+          break;
+        }
+      }
+    }
+  }
+  return hits;
+}
+
+describe('boy sheet pale pixels', () => {
+  it('no pale pixel touches transparent space in any of the 13 frames, and every alpha is 0 or 255', () => {
+    for (let index = 0; index < FRAME_COUNT; index++) {
+      const frame = sliceFrame(index);
+      const badAlpha: string[] = [];
+      for (let i = 3; i < frame.data.length; i += 4) {
+        const a = frame.data[i];
+        if (a !== 0 && a !== 255) badAlpha.push(`pixel ${(i - 3) / 4} alpha ${a}`);
+      }
+      expect(badAlpha, `frame ${index} alpha values other than 0 or 255`).toEqual([]);
+      expect(
+        paleTouchingTransparent(frame.data, frame.width, frame.height),
+        `frame ${index} pale pixels touching transparent space`,
+      ).toEqual([]);
+    }
+  });
+
+  it('no pale pixel touches transparent space in the portrait, and every alpha is 0 or 255', () => {
+    const decoded = decodePng(new Uint8Array(readFileSync(portraitPath())));
+    const badAlpha: string[] = [];
+    for (let i = 3; i < decoded.data.length; i += 4) {
+      const a = decoded.data[i];
+      if (a !== 0 && a !== 255) badAlpha.push(`pixel ${(i - 3) / 4} alpha ${a}`);
+    }
+    expect(badAlpha, 'portrait alpha values other than 0 or 255').toEqual([]);
+    expect(
+      paleTouchingTransparent(decoded.data, decoded.width, decoded.height),
+      'portrait pale pixels touching transparent space',
+    ).toEqual([]);
   });
 });

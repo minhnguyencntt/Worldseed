@@ -489,3 +489,22 @@ describe('runFitSprites cleanup of sheet frames and portrait (in-memory io)', ()
     }
   }, 20_000);
 });
+
+describe('cleanStrayPixels mod: pale pixels', () => {
+  it('Given an opaque pale pixel (207,224,245) beside transparent space, When cleanStrayPixels runs, Then that pixel becomes transparent, while an opaque near-black outline pixel next to transparent space stays opaque', () => {
+    // Row 2 layout (x across): [transparent, pale (207,224,245), transparent, outline (9,10,15), transparent].
+    const PALE: [number, number, number, number] = [207, 224, 245, 255];
+    const OUTLINE: [number, number, number, number] = [9, 10, 15, 255];
+    const input = syntheticImage(5, 5, (x, y) => {
+      if (y !== 2) return [0, 0, 0, 0];
+      if (x === 1) return [...PALE];
+      if (x === 3) return [...OUTLINE];
+      return [0, 0, 0, 0];
+    });
+
+    const out = cleanStrayPixels(input);
+
+    expect(pixel(out, 1, 2), 'pale pixel (207,224,245) beside transparency is cleared').toEqual([0, 0, 0, 0]);
+    expect(pixel(out, 3, 2), 'near-black outline pixel (9,10,15) next to transparency stays opaque').toEqual([...OUTLINE]);
+  });
+});
