@@ -37,14 +37,7 @@ export const BOY_FIT_PALETTE: readonly string[] = (() => {
 
 const PALETTE_RGB: readonly Rgb[] = BOY_FIT_PALETTE.map(hexToRgb);
 
-const luminance = (r:number,g:number,b:number) => 0.2126*r + 0.7152*g + 0.0722*b;
-
-const OUTLINE_LUMINANCE = (() => {
-  const outline = BOY_FIT_PALETTE.find((h) => h.toLowerCase() === '#090a0f');
-  if (outline === undefined) throw new Error('BOY_FIT_PALETTE has no #090A0F outline entry');
-  const [r, g, b] = hexToRgb(outline);
-  return luminance(r, g, b);
-})();
+const isLight = (r: number, g: number, b: number) => r > 220 && g > 220 && b > 220;
 
 function squaredDistance(a: Rgb, b: Rgb): number {
   const dr = a[0] - b[0];
@@ -209,9 +202,9 @@ export function fitToSize(
 }
 
 /**
- * Binarizes alpha (>= 128 → 255, else → fully transparent), then clears isolated light pixels:
- * opaque, luminance above OUTLINE_LUMINANCE, at most 2 opaque neighbours and a transparent
- * neighbour or image edge. Decisions read the binarized snapshot only, so scan order is irrelevant.
+ * Binarizes alpha (>= 128 → 255, else → fully transparent), then clears light pixels
+ * (RGB all > 220) that have at most 2 opaque neighbours or any fully transparent 8-neighbour
+ * (or image edge). Decisions read the binarized snapshot only, so scan order is irrelevant.
  */
 export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   const { width, height } = img;
@@ -236,26 +229,29 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
     for (let x = 0; x < width; x++) {
       const si = (y * width + x) * 4;
       if (snap[si + 3] !== 255) continue;
-      if (luminance(snap[si], snap[si + 1], snap[si + 2]) <= OUTLINE_LUMINANCE) continue;
+      const r = snap[si];
+      const g = snap[si + 1];
+      const b = snap[si + 2];
+      if (!isLight(r, g, b)) continue;
 
-      let opaque = 0;
-      let touchesTransparent = false;
+      let opaqueNeighbours = 0;
+      let hasTransparentNeighbour = false;
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
           if (dx === 0 && dy === 0) continue;
           const nx = x + dx;
           const ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
-            touchesTransparent = true;
+            hasTransparentNeighbour = true;
           } else if (snap[(ny * width + nx) * 4 + 3] === 255) {
-            opaque++;
+            opaqueNeighbours++;
           } else {
-            touchesTransparent = true;
+            hasTransparentNeighbour = true;
           }
         }
       }
 
-      if (opaque <= 2 && touchesTransparent) {
+      if (opaqueNeighbours <= 2 || hasTransparentNeighbour) {
         out[si] = 0;
         out[si + 1] = 0;
         out[si + 2] = 0;
