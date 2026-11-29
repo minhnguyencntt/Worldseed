@@ -7,7 +7,9 @@ import type { SceneDef, WorldDef } from '@game/state/types';
 import type { AssetManifest } from '@game/assets/manifest';
 import type { SceneSpec } from '@game/content/schema';
 import { scene, world } from '../src/runtime/content';
-import { ARRIVAL_PX, getPendingWalk, selectPendingWalk, setPendingWalkX, startBoyWalk, WALK_SPEED_PX_PER_S } from '../src/phaser/boyWalk';
+import { advanceBoyWalk, ARRIVAL_PX, clampFloorX, getPendingWalk, selectPendingWalk, setPendingWalkX, startBoyWalk, WALK_SPEED_PX_PER_S } from '../src/phaser/boyWalk';
+import { screenToGame } from '../src/phaser/pointerMapping';
+import { GAME_HEIGHT, GAME_WIDTH } from '../src/phaser/config';
 import { performObjectAction } from '../src/runtime/objectActions';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { walkTargetX } from '@game/engine/walkTarget';
@@ -1396,5 +1398,70 @@ describe('REQ-480 sequential floor clicks', () => {
       previous = boot.boy.x;
     }
     expect(boot.boy.x).toBeCloseTo(target, 1);
+  });
+});
+
+describe('BootScene sequential floor clicks (UNIT-999)', () => {
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(startBoyWalk).mockClear();
+  });
+
+  afterEach(() => {
+    vi.mocked(startBoyWalk).mockReset();
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
+  });
+
+  it('sequential floor clicks each walk toward the mapped x', async () => {
+    // Given a created BootScene with the real startBoyWalk and the canvas rect (0, 107, 1120, 630),
+    // When floor clicks at 900,600 then 600,600 then 200,680 are made in turn, each after the previous walk ended,
+    // Then each walk moves the boy toward its mapped x, ends exactly at clampFloorX of that x,
+    // and ends idle with no interact clip played.
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    const rect = { left: 0, top: 107, width: 1120, height: 630, right: 1120, bottom: 737, x: 0, y: 107 };
+    const handlers = new Map<string, (pointer: unknown, over: unknown[]) => void>();
+    const boot = new BootScene();
+    Object.assign(boot, {
+      game: { canvas: { getBoundingClientRect: () => rect } },
+    });
+    Object.assign(boot.input, {
+      on: vi.fn((event: string, fn: (pointer: unknown, over: unknown[]) => void) => {
+        handlers.set(event, fn);
+      }),
+      off: vi.fn(),
+    });
+    boot.create();
+    boot.boy.x = 120;
+    // The character layer is a double without walkTo: arrival comes from update, and the clip calls are observed here.
+    const play = vi.fn();
+    const interactThenIdle = vi.fn();
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play, interactThenIdle };
+
+    const clicks: Array<{ clientX: number; clientY: number }> = [
+      { clientX: 900, clientY: 600 },
+      { clientX: 600, clientY: 600 },
+      { clientX: 200, clientY: 680 },
+    ];
+    for (const { clientX, clientY } of clicks) {
+      const expected = clampFloorX(screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT)!.x);
+      const startX = boot.boy.x;
+      const pointer = { worldX: clientX, event: { clientX, clientY } };
+      handlers.get('pointerdown')?.(pointer, []);
+      handlers.get('pointerup')?.(pointer, []);
+
+      // One frame of 0.1 s moves the boy at most WALK_SPEED_PX_PER_S * 0.1 px toward the target.
+      advanceBoyWalk(boot, 0.1);
+      if (startX !== expected) {
+        expect(Math.sign(boot.boy.x - startX)).toBe(Math.sign(expected - startX));
+      }
+
+      for (let i = 0; i < 1000 && boot.boy.x !== expected; i++) advanceBoyWalk(boot, 0.1);
+      expect(boot.boy.x).toBe(expected);
+      expect(boot.boy.facing).toBe(expected > startX ? 'right' : 'left');
+      expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+      expect(play).not.toHaveBeenCalledWith('boy', 'interact');
+      expect(interactThenIdle).not.toHaveBeenCalled();
+    }
   });
 });
