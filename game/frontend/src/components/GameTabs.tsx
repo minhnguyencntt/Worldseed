@@ -45,7 +45,7 @@ export function GameTabs() {
           Log
         </button>
       </div>
-      <div role="tabpanel" data-ui-block="tabs" style={tabStyle}>
+      <div role="tabpanel" style={tabStyle}>
         {selected === 'inventory' ? (
           <InventoryTab inventory={inventory} />
         ) : (
