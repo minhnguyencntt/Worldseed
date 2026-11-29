@@ -15,7 +15,6 @@ import { screenToGame } from '../src/phaser/pointerMapping';
 import {
   advanceBoyWalk,
   clampFloorX,
-  clearPendingWalk,
   createBoyWalkSession,
   startBoyWalk,
   type BoyWalkScene,
@@ -36,12 +35,6 @@ vi.mock('../src/runtime/overlayEcho', async (importOriginal) => {
 
 // Phaser is an external dependency: stubbed so importing config.ts does not load the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
-
-// The pending walk clear is spied (the real clear still runs) so the floor click test can assert it was called.
-vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../src/phaser/boyWalk')>();
-  return { ...actual, clearPendingWalk: vi.fn(actual.clearPendingWalk) };
-});
 
 // The events bus is mocked at its boundary; the floor tap path does not depend on its output.
 vi.mock('../src/phaser/events', () => ({
@@ -374,8 +367,7 @@ describe('floor click maps via canvas rect (UNIT-987)', () => {
       overlay.getBoundingClientRect = () =>
         ({ left: 700, top: 0, width: 200, height: 100, right: 900, bottom: 100, x: 700, y: 0, toJSON: () => ({}) }) as DOMRect;
       const input = fakeInputPlugin();
-      const walk = fakeWalk();
-      vi.mocked(clearPendingWalk).mockClear();
+      const walk = { ...fakeWalk(), clearPendingWalk: vi.fn() };
       const current = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
 
       // When the mouse presses and releases on the floor at client x, with the event target set to the overlay
@@ -385,7 +377,7 @@ describe('floor click maps via canvas rect (UNIT-987)', () => {
       // Then walkToX is called once with the canvas-mapped game x, and the pending object walk is cleared
       expect(walk.walkToX, c.name).toHaveBeenCalledTimes(1);
       expect(walk.walkToX.mock.calls[0][0] as number, c.name).toBeCloseTo(c.expected, 1);
-      expect(clearPendingWalk, c.name).toHaveBeenCalled();
+      expect(walk.clearPendingWalk, c.name).toHaveBeenCalledTimes(1);
 
       current.destroy();
     }
