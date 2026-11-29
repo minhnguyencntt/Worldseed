@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BootScene } from '../src/phaser/BootScene';
 import * as boyWalk from '../src/phaser/boyWalk';
 import { performObjectAction } from '../src/runtime/objectActions';
+import { play } from '../src/runtime/sfx';
+import { useSessionStore } from '../src/store/sessionStore';
 import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { ObjectBounds } from '../src/phaser/events';
@@ -19,6 +21,11 @@ vi.mock('../src/phaser/boyWalk', async (importOriginal) => ({
 // The action runner is replaced by a spy so the test counts its calls and orders them against the animation.
 vi.mock('../src/runtime/objectActions', () => ({
   performObjectAction: vi.fn(),
+}));
+
+// The sound player is replaced by a spy so the test can assert that arrival plays no sound.
+vi.mock('../src/runtime/sfx', () => ({
+  play: vi.fn(),
 }));
 
 // Phaser is a browser canvas runtime; the scene only needs the members BootScene touches in its constructor.

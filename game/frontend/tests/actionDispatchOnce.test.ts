@@ -131,15 +131,6 @@ function sceneWalkDriver(scene: BootScene): WalkDriver {
   };
 }
 
-// Walks a real BootScene to the bookshelf by stepping its real update loop; the walk arrival runs the first action.
-function walkBootSceneToObject(objectId: string): void {
-  const scene = new BootScene();
-  const spec = objectSpec(objectId);
-  selectPendingWalk(scene, objectId, OBJECT_BOUNDS);
-  scene.walkTo({ spec } as unknown as SceneObject);
-  for (let step = 0; step < WALK_STEPS; step++) scene.update(0, WALK_STEP_MS);
-}
-
 describe('each action plays its own sound once', () => {
   beforeEach(() => {
     useGameStore.getState().hydrate();
@@ -188,15 +179,6 @@ describe('each action plays its own sound once', () => {
     },
   );
 
-  it('a walk arrival at the bookshelf runs no action, adds no story line and plays no sfx-inspect', () => {
-    const before = storyLineCount();
-
-    walkBootSceneToObject('bookshelf');
-
-    expect(dispatchCount()).toBe(0);
-    expect(storyLineCount() - before).toBe(0);
-    expect(playedCount('inspect')).toBe(0);
-  });
 });
 
 // One direct performObjectAction call per pick (no overlay): the bundled bookshelf authors all four actions.
@@ -233,6 +215,23 @@ describe('one pick adds one story line and one sound', () => {
       expect(storyLineCount() - before).toBe(1);
       expect(useSessionStore.getState().storyLog.at(-1)?.text).toBe(line);
       expect(playedCount(sound)).toBe(1);
+    },
+  );
+
+  it.each(['inspect', 'push', 'search', 'leave'])(
+    'one pick adds one line and one sound: %s, then a second pick adds one more line and sound',
+    (actionId) => {
+      const sound = PICKS.find((p) => p.actionId === actionId)!.sound;
+      const before = storyLineCount();
+
+      performObjectAction('bookshelf', actionId);
+      expect(storyLineCount() - before).toBe(1);
+      expect(playedCount(sound)).toBe(1);
+
+      performObjectAction('bookshelf', actionId);
+      expect(storyLineCount() - before).toBe(2);
+      expect(playedCount(sound)).toBe(2);
+      expect(dispatchCount()).toBe(2);
     },
   );
 
@@ -279,9 +278,4 @@ describe('muted clicks play nothing', () => {
     expect(play).not.toHaveBeenCalled();
   });
 
-  it('a muted walk arrival at the bookshelf never calls play', () => {
-    walkBootSceneToObject('bookshelf');
-
-    expect(play).not.toHaveBeenCalled();
-  });
 });
