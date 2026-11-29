@@ -798,7 +798,7 @@ describe('arrival runs no first action (UNIT-917)', () => {
   });
 
   it('a new walk clears the pending first action', () => {
-    // Given a walk to a desk at x 100 that is superseded by a walk to the boy's own x 0 before arrival,
+    // Given a walk to a desk at x 100 that is superseded by a walk to x 200 before arrival,
     // When both walks arrive and the superseded walk's arrival is reported,
     // Then performObjectAction is never called for the superseded desk record, and only the new walk's onArrive runs.
     vi.mocked(performObjectAction).mockClear();
@@ -807,7 +807,7 @@ describe('arrival runs no first action (UNIT-917)', () => {
     const onArriveSecond = vi.fn();
     startBoyWalk(fake.scene, fakeTarget(100), onArriveFirst);
     const firstArrival = vi.mocked(fake.boy.walkTo).mock.calls[0][1];
-    startBoyWalk(fake.scene, 0, onArriveSecond);
+    startBoyWalk(fake.scene, 200, onArriveSecond);
     fake.runUntilArrival();
     firstArrival();
     expect(performObjectAction).not.toHaveBeenCalled();

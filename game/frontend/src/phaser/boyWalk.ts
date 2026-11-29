@@ -163,7 +163,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
     scene.session.stop = (): void => stepperOf(scene).stop();
-    // The superseded record is dropped first, so its arrival (even one at the boy's own x) cannot run its first action.
+    // Each walk that actually starts gets its own record; a same-spot numeric target never gets here (see the ARRIVAL_PX guard above).
+    // The superseded record is dropped first, so its arrival cannot run its first action.
     pendingWalks.delete(scene);
     pendingWalks.set(scene, record);
     boy.walkTo(targetX, () => {
