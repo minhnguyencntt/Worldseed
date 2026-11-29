@@ -4,11 +4,9 @@ import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
 import { performObjectAction } from '../runtime/objectActions';
-import { play } from '../runtime/sfx';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
-import { useUiStore } from '../store/uiStore';
-import { createStepper, type Stepper } from './stepSounds';
+import { createStepper, STEP_INTERVAL_S, type Stepper } from './stepSounds';
 
 // The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
 export interface PendingWalkTarget {
@@ -105,7 +103,7 @@ const steppers = new WeakMap<BoyWalkSession, Stepper>();
 function stepperOf(session: BoyWalkSession): Stepper {
   let stepper = steppers.get(session);
   if (!stepper) {
-    stepper = createStepper(play, () => useUiStore.getState().soundEnabled);
+    stepper = createStepper();
     steppers.set(session, stepper);
   }
   return stepper;
@@ -113,7 +111,7 @@ function stepperOf(session: BoyWalkSession): Stepper {
 
 // Requests the next footstep sound from the session's stepper.
 function requestStep(session: BoyWalkSession): void {
-  stepperOf(session).step();
+  stepperOf(session).advance(STEP_INTERVAL_S);
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
@@ -138,7 +136,7 @@ export function reportBoyPosition(scene: BoyWalkScene): void {
 
 function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
-  stepperOf(scene.session).stop();
+  stepperOf(scene.session).reset();
   reportBoyPosition(scene);
   const pending = pendingOf(scene);
   // An arrival whose action already ran does not run it again; the arrival still completes.
