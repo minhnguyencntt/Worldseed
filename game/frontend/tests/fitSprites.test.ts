@@ -349,3 +349,129 @@ describe('boy head proportion (committed idle frame, filesystem reads only)', ()
     }
   });
 });
+
+// In-memory source art for runFitSprites. Cells are frame-sized (32 wide), so fitToSize maps 1:1.
+// Each cell: (0,0,0) transparent background (fitToSize treats the top-left RGB as background), a
+// #4f46e5 body block at x 8..23, y 12..39 with alpha 128, and one isolated light pixel #fbf4df
+// (alpha 255) at local (4,4) whose neighbours are all transparent.
+const BODY_RGBA = [0x4f, 0x46, 0xe5, 128] as const;
+const LIGHT_RGBA = [0xfb, 0xf4, 0xdf, 255] as const;
+const OUTLINE_LUMINANCE_REF = 0.2126 * 0x09 + 0.7152 * 0x0a + 0.0722 * 0x0f;
+
+function fitSourceImage(width: number, height: number, cellWidth: number): RgbaImage {
+  return syntheticImage(width, height, (x, y) => {
+    const lx = x % cellWidth;
+    if (lx === 4 && y === 4) return [...LIGHT_RGBA];
+    if (lx >= 8 && lx <= 23 && y >= 12 && y <= 39) return [...BODY_RGBA];
+    return [0, 0, 0, 0];
+  });
+}
+
+/** Pixels that are opaque, lighter than the outline colour, with at most 2 opaque neighbours and a transparent neighbour or edge. */
+function isolatedLightPixels(image: RgbaImage): Array<[number, number]> {
+  const found: Array<[number, number]> = [];
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      const [r, g, b, a] = pixel(image, x, y);
+      if (a !== 255) continue;
+      if (0.2126 * r + 0.7152 * g + 0.0722 * b <= OUTLINE_LUMINANCE_REF) continue;
+      let opaque = 0;
+      let touchesTransparent = false;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= image.width || ny >= image.height) touchesTransparent = true;
+          else if (pixel(image, nx, ny)[3] === 255) opaque++;
+          else touchesTransparent = true;
+        }
+      }
+      if (opaque <= 2 && touchesTransparent) found.push([x, y]);
+    }
+  }
+  return found;
+}
+
+function onlyBinaryAlpha(image: RgbaImage): number[] {
+  const bad: number[] = [];
+  for (let i = 3; i < image.data.length; i += 4) {
+    if (image.data[i] !== 0 && image.data[i] !== 255) bad.push(image.data[i]);
+  }
+  return bad;
+}
+
+async function runFitSpritesInMemory(): Promise<{ sheet: RgbaImage; portrait: RgbaImage }> {
+  const images = new Map<string, RgbaImage>();
+  for (const job of jobs) {
+    images.set(
+      job.inputPath,
+      job.id === BOY_SHEET_ID
+        ? fitSourceImage(FRAME_W * FRAME_COUNT, FRAME_H, FRAME_W)
+        : fitSourceImage(PORTRAIT_SIZE, PORTRAIT_SIZE, PORTRAIT_SIZE),
+    );
+  }
+  const io = stubbedIo(images, startingManifestText);
+  await runFitSprites(jobs, io);
+  const sheetBytes = io.written.get(SHEET_OUT);
+  const portraitBytes = io.written.get(PORTRAIT_OUT);
+  if (!sheetBytes || !portraitBytes) throw new Error('runFitSprites did not write both PNGs');
+  return {
+    sheet: decodePng(sheetBytes) as RgbaImage,
+    portrait: decodePng(portraitBytes) as RgbaImage,
+  };
+}
+
+describe('runFitSprites cleanup of sheet frames and portrait (in-memory io)', () => {
+  it('cleans sheet and portrait in runFitSprites: only alpha 0 or 255, no isolated light pixel, 13 frames of 32x48 with transparent corners, 32x32 portrait', async () => {
+    const { sheet, portrait } = await runFitSpritesInMemory();
+
+    expect(sheet.width, 'sheet width').toBe(FRAME_W * FRAME_COUNT);
+    expect(sheet.height, 'sheet height').toBe(FRAME_H);
+    expect(onlyBinaryAlpha(sheet), 'sheet alpha values').toEqual([]);
+    expect(isolatedLightPixels(sheet), 'sheet isolated light pixels').toEqual([]);
+
+    const palette = BOY_FIT_PALETTE.map((h) => h.toLowerCase());
+    for (let i = 0; i < FRAME_COUNT; i++) {
+      const frame = frameOf(sheet, i);
+      expect(frame.width, `frame ${i} width`).toBe(FRAME_W);
+      expect(frame.height, `frame ${i} height`).toBe(FRAME_H);
+      for (const [x, y] of [
+        [0, 0],
+        [FRAME_W - 1, 0],
+        [0, FRAME_H - 1],
+        [FRAME_W - 1, FRAME_H - 1],
+      ] as const) {
+        expect(pixel(frame, x, y)[3], `frame ${i} corner (${x},${y}) is transparent`).toBe(0);
+      }
+      expect(pixel(frame, 4, 4)[3], `frame ${i} isolated light pixel (4,4) is cleared`).toBe(0);
+      expect(pixel(frame, 15, 25), `frame ${i} body pixel (15,25) keeps its palette colour`).toEqual([
+        0x4f, 0x46, 0xe5, 255,
+      ]);
+      const offPalette = [...opaqueColoursInTopRows(frame, FRAME_H)].filter((hex) => !palette.includes(hex));
+      expect(offPalette, `frame ${i} colours outside BOY_FIT_PALETTE`).toEqual([]);
+    }
+
+    expect(portrait.width, 'portrait width').toBe(PORTRAIT_SIZE);
+    expect(portrait.height, 'portrait height').toBe(PORTRAIT_SIZE);
+    expect(onlyBinaryAlpha(portrait), 'portrait alpha values').toEqual([]);
+    expect(isolatedLightPixels(portrait), 'portrait isolated light pixels').toEqual([]);
+    expect(pixel(portrait, 4, 4)[3], 'portrait isolated light pixel (4,4) is cleared').toBe(0);
+  }, 20_000);
+
+  it('keeps walk-left a mirror of walk-right after cleanup: frame 6+i equals the horizontal mirror of frame 2+i, all RGBA values', async () => {
+    const { sheet } = await runFitSpritesInMemory();
+
+    for (let i = 0; i < 4; i++) {
+      const right = frameOf(sheet, 2 + i);
+      const left = frameOf(sheet, 6 + i);
+      for (let y = 0; y < FRAME_H; y++) {
+        for (let x = 0; x < FRAME_W; x++) {
+          expect(pixel(left, x, y), `walk-left frame ${6 + i} mirrors walk-right ${2 + i} at (${x},${y})`).toEqual(
+            pixel(right, FRAME_W - 1 - x, y),
+          );
+        }
+      }
+    }
+  }, 20_000);
+});
