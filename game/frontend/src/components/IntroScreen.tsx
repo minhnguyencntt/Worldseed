@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import type { FrameKind } from './ui/Frame';
 import { surfaceColors, themePairs, fonts } from '../theme';
-import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY } from '../theme/fonts';
+import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY, fontSizes } from '../theme/fonts';
 import { portraitPath } from '../lib/storyPanelData';
 
 export interface IntroScreenProps {
@@ -19,7 +19,7 @@ export const INTRO_PANEL_PAD_PX = 24;
 export const INTRO_PORTRAIT_PX = 128;
 export const INTRO_PORTRAIT_GAP_PX = 16;
 export const INTRO_LINES = 4;
-export const INTRO_BODY_PX = 16;
+export const INTRO_BODY_PX = fontSizes.introBody;
 export const INTRO_LINE_PX = 24;
 export const INTRO_BEGIN_TOP_GAP_PX = 24;
 export const INTRO_BEGIN_PX = 44;
