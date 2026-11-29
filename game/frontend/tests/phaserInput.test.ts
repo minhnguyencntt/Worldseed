@@ -41,7 +41,7 @@ vi.mock('../src/phaser/events', () => ({
   phaserToReact: { emit: vi.fn(), on: vi.fn(), off: vi.fn(), clear: vi.fn() },
 }));
 
-// Fake canvas: the DOM target of every pointer event. It maps client points to game points
+// Fake game canvas: passed to createInputLayer as the game canvas. It maps client points to game points
 // with a rect twice the logical size at the origin, so a client x of 200 is a game x of 100.
 const canvas = {
   getBoundingClientRect: () => ({
@@ -128,7 +128,7 @@ describe('floor tap', () => {
     // Given a floor-only input layer with a walk driver and a fake input plugin
     const input = fakeInputPlugin();
     const walk = fakeWalk();
-    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
 
     // When a touch taps the floor at client x 200 (game x 100)
     press(input, pointerAt(200, 60, 'touch'), pointerAt(200, 60, 'touch'));
@@ -142,7 +142,7 @@ describe('floor tap', () => {
     // Given a floor-only input layer with a walk driver and a fake input plugin
     const input = fakeInputPlugin();
     const walk = fakeWalk();
-    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
 
     // When a mouse taps the floor at client x 300 (game x 150)
     press(input, pointerAt(300, 80, 'mouse'), pointerAt(300, 80, 'mouse'));
@@ -187,7 +187,7 @@ describe('floor tap', () => {
     // Given a floor-only input layer with a walk driver and a fake input plugin
     const input = fakeInputPlugin();
     const walk = fakeWalk();
-    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
 
     // When the pointer is pressed at client (200, 60) and released TAP_THRESHOLD_PX away (a tap)
     press(input, pointerAt(200, 60, 'mouse'), pointerAt(200 + TAP_THRESHOLD_PX, 60, 'mouse'));
@@ -521,7 +521,7 @@ describe('tap drag and UI press', () => {
     // Given a floor-only input layer with a walk driver and a fake input plugin
     const input = fakeInputPlugin();
     const walk = fakeWalk();
-    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
 
     // When a touch goes down at client (200, 60) and is released 3 px away at (203, 60)
     press(input, pointerAt(200, 60, 'touch'), pointerAt(203, 60, 'touch'));
@@ -580,7 +580,7 @@ describe('tap and drag', () => {
     // Given a floor-only input layer with a walk driver and a fake input plugin
     const input = fakeInputPlugin();
     const walk = fakeWalk();
-    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
 
     // When a mouse goes down at client (200, 60) and is released 4 px away at (204, 60)
     press(input, pointerAt(200, 60, 'mouse'), pointerAt(204, 60, 'mouse'));
