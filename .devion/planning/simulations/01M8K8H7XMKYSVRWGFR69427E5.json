@@ -1,0 +1,602 @@
+{
+  "intent_id": "01M8K8H7XMKYSVRWGFR69427E5",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8K8K456EB4FAN964P7A0K63",
+      "kind": "intent",
+      "title": "SG-1 · Walk to the pointed floor spot with correct direction, speed and input",
+      "body": "The player clicks or taps the room floor and the boy walks along the floor line to that x, toward it, at WALK_SPEED_PX_PER_S, with clip and facing matching the direction. The click is mapped through the game canvas's own rect, never the event target's.\n\n## Acceptance criteria\n- A floor click at client (x,y) is mapped with canvasRect/screenToGame even when the event target is another element; the walk target equals the game x under the cursor at 800x600, 1440x900 and 390x844, clamped by clampFloorX (FLOOR_MIN_X..FLOOR_MAX_X), and boy y stays on the floor line\n- With the boy at x=300 and a click mapping to game x=500, boy.x increases every step to 500 and never moves toward 0; right target plays walk-right and faces right, left target plays walk-left and faces left, arrival plays idle with the walk's facing, and interact or idle never plays while moving\n- Each step advances WALK_SPEED_PX_PER_S * dt for 100 px and 400 px walks; a second click replaces the target at once, moves from the current boy.x with no jump, and switches the clip if the side changes\n- A click within ARRIVAL_PX of boy.x starts no walk and keeps clip and facing\n- A tap (moved less than TAP_THRESHOLD_PX) starts exactly one walk, a drag (more) starts none; a press where isOverUi is true starts no walk and leaves the pending target unchanged\n- Existing tests asserting the old walk behaviour (boyWalk, phaserInput, pointerGuard, pointerMapping, bootScene*) are updated to the new behaviour\n\n\n## Technical constraints\n- Keep the room, art, layout, object click areas, action menu and actions (Inspect, Push, Search, Leave), story flow, sounds and saved session format unchanged\n- Keep the walk clips (idle, walk-left, walk-right, interact) and WALK_SPEED_PX_PER_S\n- No changes to game/src rules or the backend\n- Floor and object clicks are mapped through the game canvas's own rect, never the event target's\n- Verify uses unit tests with Phaser mocked\n- Work stays in game/frontend/src/phaser (input.ts, boyWalk.ts) and the stores/runtime gluing it to the UI\n\n\n## Definition of done\n- All three requirements delivered with Act and Verify units and passing unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Boy walks to the clicked floor x with right direction, steady speed, retargeting and tap/drag/UI input rules",
+      "description": "The player clicks or taps the room floor and the boy walks along the floor line to that x, toward it, at WALK_SPEED_PX_PER_S, with clip and facing matching the direction. The click is mapped through the game canvas's own rect, never the event target's.",
+      "acceptance_criteria": [
+        "A floor click at client (x,y) is mapped with canvasRect/screenToGame even when the event target is another element; the walk target equals the game x under the cursor at 800x600, 1440x900 and 390x844, clamped by clampFloorX (FLOOR_MIN_X..FLOOR_MAX_X), and boy y stays on the floor line",
+        "With the boy at x=300 and a click mapping to game x=500, boy.x increases every step to 500 and never moves toward 0; right target plays walk-right and faces right, left target plays walk-left and faces left, arrival plays idle with the walk's facing, and interact or idle never plays while moving",
+        "Each step advances WALK_SPEED_PX_PER_S * dt for 100 px and 400 px walks; a second click replaces the target at once, moves from the current boy.x with no jump, and switches the clip if the side changes",
+        "A click within ARRIVAL_PX of boy.x starts no walk and keeps clip and facing",
+        "A tap (moved less than TAP_THRESHOLD_PX) starts exactly one walk, a drag (more) starts none; a press where isOverUi is true starts no walk and leaves the pending target unchanged",
+        "Existing tests asserting the old walk behaviour (boyWalk, phaserInput, pointerGuard, pointerMapping, bootScene*) are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep the room, art, layout, object click areas, action menu and actions (Inspect, Push, Search, Leave), story flow, sounds and saved session format unchanged",
+        "Keep the walk clips (idle, walk-left, walk-right, interact) and WALK_SPEED_PX_PER_S",
+        "No changes to game/src rules or the backend",
+        "Floor and object clicks are mapped through the game canvas's own rect, never the event target's",
+        "Verify uses unit tests with Phaser mocked",
+        "Work stays in game/frontend/src/phaser (input.ts, boyWalk.ts) and the stores/runtime gluing it to the UI"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All three requirements delivered with Act and Verify units and passing unit tests"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8JAZKZ4207MX5G6EYQAAJKN",
+      "links": [
+        "trace:01M8JAZKZ4207MX5G6EYQAAJKN",
+        "artifact:.ai-dlc/intent/INT-246.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-246.md",
+      "artifact_id": "INT-246"
+    },
+    {
+      "id": "01M8K8K456NKGS0AXDWJWE21RS",
+      "kind": "requirement",
+      "title": "Floor click or tap maps through the canvas rect and obeys tap, drag and UI rules",
+      "body": "Floor pointer events convert client coordinates with the canvas rect and screenToGame, clamp with clampFloorX, and are filtered by isTap and isOverUi before a walk starts.\n\n## Acceptance criteria\n- Walk target = screenToGame(client x, canvas rect) clamped by clampFloorX at 800x600, 1440x900 and 390x844, with the event target being another element\n- A tap starts exactly one walk via the WalkDriver; a drag over TAP_THRESHOLD_PX starts none\n- isOverUi true starts no walk and does not change the pending target\n\n\n## Definition of done\n- Floor click reaches boyWalk with the right x for every viewport\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Floor input reaches the walk at the correct clamped game x",
+      "description": "Floor pointer events convert client coordinates with the canvas rect and screenToGame, clamp with clampFloorX, and are filtered by isTap and isOverUi before a walk starts.",
+      "acceptance_criteria": [
+        "Walk target = screenToGame(client x, canvas rect) clamped by clampFloorX at 800x600, 1440x900 and 390x844, with the event target being another element",
+        "A tap starts exactly one walk via the WalkDriver; a drag over TAP_THRESHOLD_PX starts none",
+        "isOverUi true starts no walk and does not change the pending target"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Floor click reaches boyWalk with the right x for every viewport"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8K8K456EB4FAN964P7A0K63",
+      "matched_feature_id": "01M8K5RE9TH5E9VD2P5EFPF3E5",
+      "links": [
+        "parent:01M8K8K456EB4FAN964P7A0K63",
+        "trace:01M8K5RE9TH5E9VD2P5EFPF3E5",
+        "artifact:.ai-dlc/requirements/REQ-494.md"
+      ],
+      "depends_on": [
+        "01M8K8K456EB4FAN964P7A0K63"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-494.md",
+      "artifact_id": "REQ-494"
+    },
+    {
+      "id": "01M8K8K4567R2C53J8SGQEA47Z",
+      "kind": "requirement",
+      "title": "Boy walks toward the target with matching clip and facing",
+      "body": "boy.x always moves toward the target; clip and facing follow the travel direction; on arrival idle plays with the walk's facing; interact never plays during a walk.\n\n## Acceptance criteria\n- Boy at x=300, target 500: boy.x strictly increases each step until 500, plays walk-right, faces right\n- Target left of boy plays walk-left and faces left; arrival plays idle with that facing; boy y stays on the floor line\n- No interact or idle play occurs while moving\n\n\n## Definition of done\n- Direction and clips match in both directions\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Direction, clip, facing and arrival idle are correct",
+      "description": "boy.x always moves toward the target; clip and facing follow the travel direction; on arrival idle plays with the walk's facing; interact never plays during a walk.",
+      "acceptance_criteria": [
+        "Boy at x=300, target 500: boy.x strictly increases each step until 500, plays walk-right, faces right",
+        "Target left of boy plays walk-left and faces left; arrival plays idle with that facing; boy y stays on the floor line",
+        "No interact or idle play occurs while moving"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Direction and clips match in both directions"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8K8K456EB4FAN964P7A0K63",
+      "matched_feature_id": "01M8JAZKZ4S01WW9VDKQEY784H",
+      "links": [
+        "parent:01M8K8K456EB4FAN964P7A0K63",
+        "trace:01M8JAZKZ4S01WW9VDKQEY784H",
+        "artifact:.ai-dlc/requirements/REQ-495.md"
+      ],
+      "depends_on": [
+        "01M8K8K456EB4FAN964P7A0K63"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-495.md",
+      "artifact_id": "REQ-495"
+    },
+    {
+      "id": "01M8K8K456BKZRD2SJZWEXZZGD",
+      "kind": "requirement",
+      "title": "Steady speed, instant retargeting and same-spot clicks",
+      "body": "Each step advances WALK_SPEED_PX_PER_S * dt; a new click replaces the target at once from the current boy.x; a click within ARRIVAL_PX of boy.x starts nothing.\n\n## Acceptance criteria\n- 100 px and 400 px walks both advance WALK_SPEED_PX_PER_S * dt per step\n- Second click mid-walk replaces the target; next step moves from the current boy.x toward it with no jump and the clip switches when the side changes\n- Click within ARRIVAL_PX of boy.x starts no walk and keeps clip and facing\n\n\n## Definition of done\n- Retarget and same-spot behaviour hold\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One speed for any distance, retarget without a jump, no walk on own x",
+      "description": "Each step advances WALK_SPEED_PX_PER_S * dt; a new click replaces the target at once from the current boy.x; a click within ARRIVAL_PX of boy.x starts nothing.",
+      "acceptance_criteria": [
+        "100 px and 400 px walks both advance WALK_SPEED_PX_PER_S * dt per step",
+        "Second click mid-walk replaces the target; next step moves from the current boy.x toward it with no jump and the clip switches when the side changes",
+        "Click within ARRIVAL_PX of boy.x starts no walk and keeps clip and facing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Retarget and same-spot behaviour hold"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8K8K456EB4FAN964P7A0K63",
+      "matched_feature_id": "01M8K5RE9TAWS9MB08KXHGE6ZQ",
+      "links": [
+        "parent:01M8K8K456EB4FAN964P7A0K63",
+        "trace:01M8K5RE9TAWS9MB08KXHGE6ZQ",
+        "artifact:.ai-dlc/requirements/REQ-496.md"
+      ],
+      "depends_on": [
+        "01M8K8K456EB4FAN964P7A0K63"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-496.md",
+      "artifact_id": "REQ-496"
+    },
+    {
+      "id": "01M8K8K456AVEK9XRBSMHN9CRD",
+      "kind": "unit",
+      "title": "Act: map floor pointer events through the canvas rect with tap and UI guards",
+      "body": "Delivers R1: the floor handler in the input layer must derive the game x from the canvas's own rect (not the event target's), clamp it, and start exactly one walk only for taps outside the UI. The Act agent reads input.ts first to find where the current mapping or guard deviates.\n\n## Acceptance criteria\n- Floor walk target = clampFloorX(screenToGame(clientX, canvas rect)) regardless of event target\n- Drag and isOverUi presses start no walk and leave the pending target unchanged\n\n\n## Technical constraints\n- Map through the canvas rect, never the event target's rect\n- Keep WALK_SPEED_PX_PER_S and clips\n- Code path: `game/frontend/src/phaser/input.ts`\n- Code path: `game/frontend/src/phaser/pointerMapping.ts`\n- Code path: `game/frontend/src/phaser/pointerGuard.ts`\n\n\n## Definition of done\n- Floor tap reaches the walk driver with the clamped canvas-mapped x\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Floor input uses the canvas rect",
+      "description": "Delivers R1: the floor handler in the input layer must derive the game x from the canvas's own rect (not the event target's), clamp it, and start exactly one walk only for taps outside the UI. The Act agent reads input.ts first to find where the current mapping or guard deviates.",
+      "acceptance_criteria": [
+        "Floor walk target = clampFloorX(screenToGame(clientX, canvas rect)) regardless of event target",
+        "Drag and isOverUi presses start no walk and leave the pending target unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Map through the canvas rect, never the event target's rect",
+        "Keep WALK_SPEED_PX_PER_S and clips",
+        "Code path: `game/frontend/src/phaser/input.ts`",
+        "Code path: `game/frontend/src/phaser/pointerMapping.ts`",
+        "Code path: `game/frontend/src/phaser/pointerGuard.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Floor tap reaches the walk driver with the clamped canvas-mapped x"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8K8K456NKGS0AXDWJWE21RS",
+      "matched_feature_id": "01M8HNPFE7B68QA3G100BCY674",
+      "links": [
+        "parent:01M8K8K456NKGS0AXDWJWE21RS",
+        "trace:01M8HNPFE7B68QA3G100BCY674",
+        "artifact:.ai-dlc/units/UNIT-1014.md"
+      ],
+      "depends_on": [
+        "01M8K8K456NKGS0AXDWJWE21RS"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1014.md",
+      "artifact_id": "UNIT-1014",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer (floor pointerup handler)",
+          "lines": "new",
+          "action": "In the floor pointer-up branch compute the rect with the game canvas element's getBoundingClientRect (via canvasRect input), never the pointer event target's, and compute x = clampFloorX(screenToGame(clientX, rect)). Replace any target-rect or unclamped mapping.",
+          "code": "const x = clampFloorX(screenToGame(clientX, canvasRect))",
+          "expected": "Walk target equals the game x under the cursor at 800x600, 1440x900 and 390x844 even when the event target is another element"
+        },
+        {
+          "file": "game/frontend/src/phaser/input.ts",
+          "symbol": "createInputLayer (pointerdown/pointerup guards)",
+          "lines": "new",
+          "action": "Record the press client position on pointerdown and its isOverUi result; on pointerup call walkDriver.walkToX once only if isTap(press, up) with TAP_THRESHOLD_PX and the press was not isOverUi; otherwise return without touching the pending target.",
+          "expected": "A tap starts one walk, a drag or UI press starts none and does not change the pending target"
+        }
+      ]
+    },
+    {
+      "id": "01M8K8K456TDZNN8CR9FV4GVAE",
+      "kind": "unit",
+      "title": "Act: walk toward the target with matching clip, facing and arrival idle",
+      "body": "Delivers R2: boy.x must move by the sign of (target - boy.x) each step with the matching clip and facing, and arrival must idle with the walk's facing. The running game sent a right click to x=0 and played interact or idle while moving, so the Act agent reads boyWalk.ts and fixes the direction and clip choice there.\n\n## Acceptance criteria\n- Step direction = sign(target - boy.x), never past the target\n- walk-right and facing right for a right target, walk-left and facing left for a left target\n- Arrival plays idle with the walk's facing; no interact or idle while moving\n\n\n## Technical constraints\n- Keep walk clips and WALK_SPEED_PX_PER_S\n- Work only in game/frontend/src/phaser\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n- Code path: `game/frontend/src/phaser/BootScene.ts`\n\n\n## Definition of done\n- Direction, clip and facing match in both directions\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Direction fix in the walk module",
+      "description": "Delivers R2: boy.x must move by the sign of (target - boy.x) each step with the matching clip and facing, and arrival must idle with the walk's facing. The running game sent a right click to x=0 and played interact or idle while moving, so the Act agent reads boyWalk.ts and fixes the direction and clip choice there.",
+      "acceptance_criteria": [
+        "Step direction = sign(target - boy.x), never past the target",
+        "walk-right and facing right for a right target, walk-left and facing left for a left target",
+        "Arrival plays idle with the walk's facing; no interact or idle while moving"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep walk clips and WALK_SPEED_PX_PER_S",
+        "Work only in game/frontend/src/phaser",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`",
+        "Code path: `game/frontend/src/phaser/BootScene.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Direction, clip and facing match in both directions"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8K8K4567R2C53J8SGQEA47Z",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K8K4567R2C53J8SGQEA47Z",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1015.md"
+      ],
+      "depends_on": [
+        "01M8K8K4567R2C53J8SGQEA47Z"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1015.md",
+      "artifact_id": "UNIT-1015",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "stepBoyWalkX",
+          "lines": "new",
+          "action": "Compute dir = Math.sign(target - x) and return x + dir * Math.min(Math.abs(target - x), WALK_SPEED_PX_PER_S * dt) so x moves toward the target and stops exactly on it.",
+          "expected": "boy.x increases each step from 300 to 500 and never decreases"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk / chooseWalkAnimation / advanceBoyWalk",
+          "lines": "new",
+          "action": "Set facing and play walk-right when target > boy.x, walk-left when target < boy.x before the first boy.x write; in advanceBoyWalk never play interact or idle while not arrived; on arrival play idle with the stored walk facing and keep boy.y unchanged.",
+          "expected": "Right target plays walk-right facing right, left target walk-left facing left, arrival plays idle with that facing"
+        },
+        {
+          "file": "game/frontend/src/phaser/BootScene.ts",
+          "symbol": "BootScene.walkTo / update",
+          "lines": "new",
+          "action": "Make the numeric walkTo and update path call startBoyWalk and advanceBoyWalk only, with no second writer of boy.x or clip.",
+          "expected": "Single mover of boy.x so the walk never goes toward x=0 on a right click"
+        }
+      ]
+    },
+    {
+      "id": "01M8K8K456BNEX47278AS05ERP",
+      "kind": "unit",
+      "title": "Act: steady speed, instant retarget and same-spot no-op",
+      "body": "Delivers R3: advance exactly WALK_SPEED_PX_PER_S * dt per step, replace the pending target on a second click from the current boy.x, and ignore targets within ARRIVAL_PX of boy.x. The Act agent reads boyWalk.ts to find where the walk restarts from a stale x or starts for a same-spot click.\n\n## Acceptance criteria\n- Each non-final step moves WALK_SPEED_PX_PER_S * dt for any distance\n- A new target replaces the old at once and steps resume from current boy.x\n- A target within ARRIVAL_PX of boy.x starts nothing and keeps clip and facing\n\n\n## Technical constraints\n- Keep WALK_SPEED_PX_PER_S unchanged\n- Work only in game/frontend/src/phaser\n- Code path: `game/frontend/src/phaser/boyWalk.ts`\n\n\n## Definition of done\n- Retarget has no jump; same-spot click is a no-op\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Speed and retarget in the walk module",
+      "description": "Delivers R3: advance exactly WALK_SPEED_PX_PER_S * dt per step, replace the pending target on a second click from the current boy.x, and ignore targets within ARRIVAL_PX of boy.x. The Act agent reads boyWalk.ts to find where the walk restarts from a stale x or starts for a same-spot click.",
+      "acceptance_criteria": [
+        "Each non-final step moves WALK_SPEED_PX_PER_S * dt for any distance",
+        "A new target replaces the old at once and steps resume from current boy.x",
+        "A target within ARRIVAL_PX of boy.x starts nothing and keeps clip and facing"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Keep WALK_SPEED_PX_PER_S unchanged",
+        "Work only in game/frontend/src/phaser",
+        "Code path: `game/frontend/src/phaser/boyWalk.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Retarget has no jump; same-spot click is a no-op"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8K8K456BKZRD2SJZWEXZZGD",
+      "matched_feature_id": "01M8K5RE9VRWW4Q0KXT5ESZZG3",
+      "links": [
+        "parent:01M8K8K456BKZRD2SJZWEXZZGD",
+        "trace:01M8K5RE9VRWW4Q0KXT5ESZZG3",
+        "artifact:.ai-dlc/units/UNIT-1016.md"
+      ],
+      "depends_on": [
+        "01M8K8K456BKZRD2SJZWEXZZGD"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1016.md",
+      "artifact_id": "UNIT-1016",
+      "steps": [
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "startBoyWalk",
+          "lines": "new",
+          "action": "At the top return without touching session, pending target, clip or facing when Math.abs(target - boy.x) <= ARRIVAL_PX. Otherwise bump session.seq, replace the pending record via setPendingWalkX and use the current boy.x as the start, with no boy.x write; play the direction clip only if it differs from the current one.",
+          "expected": "Same-spot click starts no walk; a retarget moves on from current boy.x with the clip switched when the side changes"
+        },
+        {
+          "file": "game/frontend/src/phaser/boyWalk.ts",
+          "symbol": "advanceBoyWalk",
+          "lines": "new",
+          "action": "Use step = WALK_SPEED_PX_PER_S * dt for every walk regardless of distance (no distance-based speed scaling), clamped only on the final step to the target.",
+          "expected": "100 px and 400 px walks each advance WALK_SPEED_PX_PER_S * dt per step"
+        }
+      ]
+    },
+    {
+      "id": "01M8K8K4566HYF34R8ZCYGY87S",
+      "kind": "unit",
+      "title": "Verify: floor mapping, clamping, tap, drag and UI press",
+      "body": "Tests written from the spec against createInputLayer with Phaser mocked; extends the existing phaserInput.test.ts and updates old-behaviour assertions.\n\n## Acceptance criteria\n- At 800x600, 1440x900 and 390x844 with a foreign event target the walkToX argument equals the clamped screenToGame x\n- Tap starts one walk, drag starts none, isOverUi press starts none and keeps the pending target\n- Existing phaserInput, pointerGuard and pointerMapping tests asserting the old behaviour are updated\n\n\n## Definition of done\n- Tests fail before A1 and pass after\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for R1",
+      "description": "Tests written from the spec against createInputLayer with Phaser mocked; extends the existing phaserInput.test.ts and updates old-behaviour assertions.",
+      "acceptance_criteria": [
+        "At 800x600, 1440x900 and 390x844 with a foreign event target the walkToX argument equals the clamped screenToGame x",
+        "Tap starts one walk, drag starts none, isOverUi press starts none and keeps the pending target",
+        "Existing phaserInput, pointerGuard and pointerMapping tests asserting the old behaviour are updated"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests fail before A1 and pass after"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K8K456AVEK9XRBSMHN9CRD",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K8K456AVEK9XRBSMHN9CRD",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1017.md"
+      ],
+      "depends_on": [
+        "01M8K8K456AVEK9XRBSMHN9CRD"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1017.md",
+      "artifact_id": "UNIT-1017",
+      "steps": [
+        {
+          "file": "game/frontend/tests/phaserInput.test.ts",
+          "symbol": "new: floor click maps through canvas rect at three viewports",
+          "lines": "new",
+          "action": "Import createInputLayer from src/phaser/input; build a mocked scene and a mock WalkDriver (vi.fn walkToX); for canvas rects {800x600 at 0,0 zoom1}, {1440x900 zoom1.5 offset 120,0}, {390x844 offset 0,200} fire pointerdown/up at a client point with event target a different div; assert walkToX called once with clampFloorX(screenToGame(x, rect)); add a point beyond FLOOR_MAX_X and assert FLOOR_MAX_X. Fixture rects are computed with canvasRect from src/components/canvasRect.ts, not hard-coded payloads.",
+          "command": "cd game/frontend && npx vitest run tests/phaserInput.test.ts -t \"canvas rect\"",
+          "expected": "Test passes: target equals canvas-mapped clamped x"
+        },
+        {
+          "file": "game/frontend/tests/phaserInput.test.ts",
+          "symbol": "new: tap vs drag vs UI press",
+          "lines": "new",
+          "action": "Fire a press/release moved TAP_THRESHOLD_PX-1 and assert walkToX called once; a press/release moved TAP_THRESHOLD_PX+1 and assert not called; mock isOverUi true and assert not called and getPendingWalk unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/phaserInput.test.ts -t \"tap vs drag\"",
+          "expected": "Test passes with one call for tap, none for drag and UI press"
+        }
+      ]
+    },
+    {
+      "id": "01M8K8K456WFADTQY9T16BHJ3V",
+      "kind": "unit",
+      "title": "Verify: direction, clip, facing and arrival idle",
+      "body": "Tests in boyWalk.test.ts with a fake scene (boy sprite, play spy, session) drive stepBoyWalkX, startBoyWalk and advanceBoyWalk; old-behaviour assertions in boyWalk and bootScene* tests are updated.\n\n## Acceptance criteria\n- Boy x=300, target 500: every advanceBoyWalk step increases boy.x until exactly 500\n- Right plays walk-right facing right, left plays walk-left facing left, arrival idles with that facing, interact/idle never called while moving\n- Existing boyWalk and bootScene* tests asserting the old behaviour are updated\n\n\n## Definition of done\n- Tests fail before A2 and pass after\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for R2",
+      "description": "Tests in boyWalk.test.ts with a fake scene (boy sprite, play spy, session) drive stepBoyWalkX, startBoyWalk and advanceBoyWalk; old-behaviour assertions in boyWalk and bootScene* tests are updated.",
+      "acceptance_criteria": [
+        "Boy x=300, target 500: every advanceBoyWalk step increases boy.x until exactly 500",
+        "Right plays walk-right facing right, left plays walk-left facing left, arrival idles with that facing, interact/idle never called while moving",
+        "Existing boyWalk and bootScene* tests asserting the old behaviour are updated"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests fail before A2 and pass after"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K8K456TDZNN8CR9FV4GVAE",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K8K456TDZNN8CR9FV4GVAE",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1018.md"
+      ],
+      "depends_on": [
+        "01M8K8K456TDZNN8CR9FV4GVAE"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1018.md",
+      "artifact_id": "UNIT-1018",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: walks right and left with matching clip and facing",
+          "lines": "new",
+          "action": "Import startBoyWalk, advanceBoyWalk, createBoyWalkSession from src/phaser/boyWalk; fake scene with boy at x=300 and a play spy; startBoyWalk(scene, 500, cb), call advanceBoyWalk(scene, 0.1) until arrival, record boy.x each step and assert strictly increasing to 500, first clip walk-right, facing right, last clip idle, and no interact/idle call before arrival, boy.y unchanged; repeat with target 100 expecting decreasing x and walk-left.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"matching clip and facing\"",
+          "expected": "Test passes for both directions"
+        }
+      ]
+    },
+    {
+      "id": "01M8K8K4566CYHHJFAVVAW9FX3",
+      "kind": "unit",
+      "title": "Verify: speed, retarget and same-spot click",
+      "body": "Tests in boyWalk.test.ts with the same fake scene: per-step distance for two walk lengths, mid-walk retarget, and a same-spot click.\n\n## Acceptance criteria\n- First step of a 100 px and a 400 px walk both equal WALK_SPEED_PX_PER_S * dt\n- Retarget mid-walk continues from the current boy.x with no jump and switches the clip\n- Click within ARRIVAL_PX of boy.x plays nothing and starts no walk\n\n\n## Definition of done\n- Tests fail before A3 and pass after\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for R3",
+      "description": "Tests in boyWalk.test.ts with the same fake scene: per-step distance for two walk lengths, mid-walk retarget, and a same-spot click.",
+      "acceptance_criteria": [
+        "First step of a 100 px and a 400 px walk both equal WALK_SPEED_PX_PER_S * dt",
+        "Retarget mid-walk continues from the current boy.x with no jump and switches the clip",
+        "Click within ARRIVAL_PX of boy.x plays nothing and starts no walk"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests fail before A3 and pass after"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K8K456BNEX47278AS05ERP",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8K8K456BNEX47278AS05ERP",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-1019.md"
+      ],
+      "depends_on": [
+        "01M8K8K456BNEX47278AS05ERP"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-1019.md",
+      "artifact_id": "UNIT-1019",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: constant speed for short and long walks",
+          "lines": "new",
+          "action": "For targets boy.x+100 and boy.x+400 call startBoyWalk then advanceBoyWalk(scene, 0.1) once; assert delta equals WALK_SPEED_PX_PER_S * 0.1 imported from src/phaser/boyWalk.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"constant speed\"",
+          "expected": "Both deltas equal WALK_SPEED_PX_PER_S * 0.1"
+        },
+        {
+          "file": "game/frontend/tests/boyWalk.test.ts",
+          "symbol": "new: retarget mid-walk and same-spot click",
+          "lines": "new",
+          "action": "Start a walk right, advance 2 steps, record x, startBoyWalk to a left target and assert boy.x unchanged right after, the next step equals x - WALK_SPEED_PX_PER_S*dt and the last played clip is walk-left; then with boy at x call startBoyWalk(scene, x + ARRIVAL_PX - 1) and assert play not called and pending walk unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/boyWalk.test.ts -t \"retarget mid-walk\"",
+          "expected": "Test passes: no jump, clip switched, same-spot click is a no-op"
+        }
+      ]
+    },
+    {
+      "id": "01M8K8K456D377GVF79SC7BG0H",
+      "kind": "evidence",
+      "title": "Evidence: unit test results for SG-1 floor walk",
+      "body": "Devion collects results from the Verify units for floor mapping, direction, speed, retarget and input rules.\n\n## Acceptance criteria\n- All Verify units pass with Phaser mocked\n\n\n## Definition of done\n- Test output attached for V1, V2, V3\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected unit test results",
+      "description": "Devion collects results from the Verify units for floor mapping, direction, speed, retarget and input rules.",
+      "acceptance_criteria": [
+        "All Verify units pass with Phaser mocked"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test output attached for V1, V2, V3"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8K8K4566HYF34R8ZCYGY87S",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8K8K4566HYF34R8ZCYGY87S",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-252.md"
+      ],
+      "depends_on": [
+        "01M8K8K4566HYF34R8ZCYGY87S",
+        "01M8K8K456WFADTQY9T16BHJ3V",
+        "01M8K8K4566CYHHJFAVVAW9FX3"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-252.md",
+      "artifact_id": "EVD-252"
+    }
+  ],
+  "created_at": "2026-11-29T09:01:19.615217+00:00",
+  "summary": "AI · 0 NEW · 11 UPDATE · 0 UNCHANGED · 10/11 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
