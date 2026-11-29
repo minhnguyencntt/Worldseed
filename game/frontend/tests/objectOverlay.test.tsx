@@ -6,7 +6,8 @@ import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { GameTabs } from '../src/components/GameTabs';
 import { roundFixture } from './fixtures/api';
-import { actionGroupRect, anchorFor, type CanvasLayout } from '../src/lib/anchor';
+import { actionGroupRect, type CanvasLayout } from '../src/lib/anchor';
+import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../src/layout/roomLayout';
 import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
 import { storyPanelPlacement } from '../src/layout/storyPanelPlacement';
@@ -39,42 +40,36 @@ function rectsIntersect(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
-function canvasRect(): Rect {
-  return { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+// The integer-zoomed canvas rectangle the overlay builds from the layout, in viewport CSS pixels.
+function canvasRectFor(layout: CanvasLayout): Rect {
+  const z = layout.zoom / layout.dpr;
+  return { x: layout.left, y: layout.top, width: ROOM_W * z, height: ROOM_H * z };
 }
 
-// The object rectangle in viewport CSS pixels, derived from the anchorFor top-centre and bottom-centre points.
+// The object rectangle in viewport CSS pixels, built the same way the overlay builds it from its sprite bounds.
 function objectRectFor(layout: CanvasLayout): Rect {
-  const anchor = anchorFor({
-    position: firstSpec.position,
-    bounds: firstSpec.interactionBounds,
-    scale: firstSpec.scale,
-    zoom: layout.zoom,
-    offset: { left: layout.left, top: layout.top },
-    dpr: layout.dpr,
-  });
-  if (!anchor) throw new Error('first object has no interaction bounds');
-  const width = firstSpec.interactionBounds!.width * firstSpec.scale * (layout.zoom / layout.dpr);
-  return {
-    x: anchor.top.x - width / 2,
-    y: anchor.top.y,
-    width,
-    height: anchor.bottom.y - anchor.top.y,
-  };
+  const size = ROOM_OBJECT_SIZES[firstSpec.asset];
+  if (!size) throw new Error('first object has no sprite size');
+  const canvas = canvasRectFor(layout);
+  const z = canvas.width / ROOM_W;
+  const b = spriteBounds(firstSpec.position, { x: 0, y: 0 }, firstSpec.scale, size);
+  return { x: canvas.x + b.x * z, y: canvas.y + b.y * z, width: b.width * z, height: b.height * z };
 }
 
 // The label position the overlay must place its plaque at, computed by calling labelAnchor on the same object rectangle.
-// The story panel rectangle is the same one the overlay passes to labelAnchor, so the label is pushed off the panel the same way.
+// The story panel is moved into canvas-local coordinates the same way the overlay does, so the label is pushed off the panel the same way.
 function expectedLabelPosition(layout: CanvasLayout) {
   const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
-  const panel = storyPanelRect({
+  const canvas = canvasRectFor(layout);
+  const panelInViewport = storyPanelRect({
     viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
     headerHeight: 0,
     placement: placement.kind,
     sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
   });
-  return labelAnchor(objectRectFor(layout), canvasRect(), panel, LABEL_SIZE);
+  const panel: Rect = { x: panelInViewport.x - canvas.x, y: panelInViewport.y - canvas.y, width: panelInViewport.width, height: panelInViewport.height };
+  return labelAnchor(objectRectFor(layout), canvas, panel, LABEL_SIZE);
 }
 
 function plaque(container: HTMLElement) {
@@ -200,7 +195,7 @@ describe('ObjectOverlay driven by events and stores', () => {
 
     const label = expectedLabelPosition(START_LAYOUT);
     const labelRect: Rect = { x: label.x, y: label.y, width: LABEL_SIZE.width, height: LABEL_SIZE.height };
-    const groupRect = actionGroupRect(labelRect, ACTION_GROUP_SIZE, null, canvasRect());
+    const groupRect = actionGroupRect(labelRect, ACTION_GROUP_SIZE, null, canvasRectFor(START_LAYOUT));
 
     expect(plaque(container)!.style.left).toBe(`${label.x}px`);
     expect(plaque(container)!.style.top).toBe(`${label.y}px`);
