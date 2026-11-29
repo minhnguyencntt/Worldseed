@@ -8,7 +8,7 @@ import { markOverlayAction } from '../runtime/overlayEcho';
 import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
-import { actionGroupRect } from '../lib/anchor';
+import { actionGroupRect, anchorFor } from '../lib/anchor';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
@@ -68,12 +68,21 @@ export function ObjectOverlay() {
   const spec = sceneSpec.objects.find((o) => o.id === activeId);
   if (!object || !spec || !spec.interactionBounds) return null;
 
-  const z = layout.zoom / layout.dpr;
+  const anchor = anchorFor({
+    position: spec.position,
+    bounds: spec.interactionBounds,
+    scale: spec.scale,
+    zoom: layout.zoom,
+    offset: { left: layout.left, top: layout.top },
+    dpr: layout.dpr,
+  });
+  if (!anchor) return null;
+  const objectWidth = spec.interactionBounds.width * spec.scale * (layout.zoom / layout.dpr);
   const objectRect: Rect = {
-    x: layout.left + (spec.position.x + spec.interactionBounds.x * spec.scale) * z,
-    y: layout.top + (spec.position.y + spec.interactionBounds.y * spec.scale) * z,
-    width: spec.interactionBounds.width * spec.scale * z,
-    height: spec.interactionBounds.height * spec.scale * z,
+    x: anchor.top.x - objectWidth / 2,
+    y: anchor.top.y,
+    width: objectWidth,
+    height: anchor.bottom.y - anchor.top.y,
   };
   const canvasRect: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
   // Same placement GameLayout computes. The header overlays the room, and the sheet
