@@ -201,4 +201,26 @@ describe('new: action story line once', () => {
 
     expect(useSessionStore.getState().storyLog).toHaveLength(1);
   });
+
+  it('Given the bookshelf, when Push runs once, then the story log gains exactly one line', () => {
+    performObjectAction(OBJECT_ID, 'push');
+
+    expect(useSessionStore.getState().storyLog).toHaveLength(1);
+  });
+
+  it('Given the bookshelf, when Search runs once, then the story log gains exactly one line', () => {
+    performObjectAction(OBJECT_ID, 'search');
+
+    expect(useSessionStore.getState().storyLog).toHaveLength(1);
+  });
+
+  it('Given the player holds the old key, when the door Leave action runs once, then the story log gains exactly one line', () => {
+    useGameStore.setState((prev) => ({
+      state: prev.state === null ? null : { ...prev.state, inventory: ['old-key'] },
+    }));
+
+    performObjectAction('door', 'leave');
+
+    expect(useSessionStore.getState().storyLog).toHaveLength(1);
+  });
 });
