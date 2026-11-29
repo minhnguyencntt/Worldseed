@@ -11,6 +11,18 @@ import {
 } from '../src/phaser/input';
 import { GAME_HEIGHT, GAME_WIDTH } from '../src/phaser/config';
 import { TAP_THRESHOLD_PX } from '../src/phaser/pointerGuard';
+import {
+  advanceBoyWalk,
+  createBoyWalkSession,
+  startBoyWalk,
+  type BoyWalkScene,
+  type WalkFacing,
+} from '../src/phaser/boyWalk';
+import { notifySession } from '../src/runtime/sessionAutosave';
+import { useSessionStore } from '../src/store/sessionStore';
+
+// The session autosave is mocked at its boundary: the test only checks that the walk end asks for a save.
+vi.mock('../src/runtime/sessionAutosave', () => ({ notifySession: vi.fn() }));
 
 // Phaser is an external dependency: stubbed so importing config.ts does not load the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
@@ -274,6 +286,65 @@ describe('tap drag and UI press', () => {
 
     // When the pointer is pressed and released over the header at client (200, 20)
     press(input, pointerAt(200, 20, 'mouse'), pointerAt(200, 20, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe('tap and drag', () => {
+  let layer: InputLayer | null = null;
+  let uiElement: HTMLElement | null = null;
+
+  beforeEach(() => {
+    layer = null;
+    uiElement = null;
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+    uiElement?.remove();
+  });
+
+  it('mouse tap within TAP_THRESHOLD_PX walks once: a mouse down and up 4 px apart calls walkToX once', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When a mouse goes down at client (200, 60) and is released 4 px away at (204, 60)
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(204, 60, 'mouse'));
+
+    // Then walkToX is called exactly once
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
+
+  it('touch drag beyond TAP_THRESHOLD_PX never walks: a touch released 30 px away calls walkToX zero times', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When a touch goes down at client (100, 300) and is released at (130, 300)
+    press(input, pointerAt(100, 300, 'touch'), pointerAt(130, 300, 'touch'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+
+  it('touch press inside a data-ui-block element never walks: a touch down and up at client (50, 20) calls walkToX zero times', () => {
+    // Given a UI element marked data-ui-block covering client x 0 to 100, y 0 to 40 in jsdom
+    uiElement = document.createElement('div');
+    uiElement.setAttribute('data-ui-block', '');
+    uiElement.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 100, height: 40, right: 100, bottom: 40, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    document.body.appendChild(uiElement);
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When a touch goes down and is released inside that element at client (50, 20)
+    press(input, pointerAt(50, 20, 'touch'), pointerAt(50, 20, 'touch'));
 
     // Then walkToX is never called
     expect(walk.walkToX).toHaveBeenCalledTimes(0);

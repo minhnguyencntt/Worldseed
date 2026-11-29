@@ -68,6 +68,8 @@ vi.mock('phaser', () => {
     default: {
       Scene: class {
         events = { once: vi.fn() };
+        // The game canvas is read for the pointer-to-floor mapping; a real Phaser scene always has it.
+        game = { canvas: { getBoundingClientRect: vi.fn(() => ({ left: 0, top: 0, width: 320, height: 240 })) } };
         tweens = { killAll: vi.fn() };
         anims = { remove: vi.fn(), exists: vi.fn(() => false), create: vi.fn(), generateFrameNumbers: vi.fn(() => []) };
         textures = { remove: vi.fn(), exists: vi.fn(() => true) };
@@ -228,6 +230,43 @@ describe('BootScene state reading', () => {
 
     expect(received).toHaveBeenCalledWith({ sceneId: 'boot' });
     off();
+  });
+});
+
+describe('BootScene boy state hook', () => {
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+  });
+
+  afterEach(() => {
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
+  });
+
+  it('exposes and removes boy state hook', () => {
+    // Scenario: Given a created BootScene whose boy is moved to x 300,
+    // When window.__boyState is read, Then x is 300 with facing and animation key present,
+    // and after the SHUTDOWN callback runs the property is undefined.
+    const boot = new BootScene();
+    boot.create();
+    boot.boy.x = 300;
+    // The sprite double has no animation manager; give it the current animation the hook reads.
+    const sprite = (boot as unknown as { boySheetSprite(): { anims: unknown } | undefined }).boySheetSprite();
+    expect(sprite).toBeDefined();
+    if (sprite) sprite.anims = { currentAnim: { key: 'idle' } };
+
+    const state = (window as unknown as { __boyState?: { x: number; facing: string; anim: string | undefined } }).__boyState;
+    expect(state?.x).toBe(300);
+    expect(state?.facing).toBe('right');
+    expect(state?.anim).toBe('idle');
+
+    const once = boot.events.once as unknown as ReturnType<typeof vi.fn>;
+    const shutdownCall = once.mock.calls.find((call: unknown[]) => call[0] === 'shutdown');
+    expect(shutdownCall).toBeDefined();
+    const onShutdown = shutdownCall?.[1] as () => void;
+
+    onShutdown();
+
+    expect((window as unknown as { __boyState?: unknown }).__boyState).toBeUndefined();
   });
 });
 
