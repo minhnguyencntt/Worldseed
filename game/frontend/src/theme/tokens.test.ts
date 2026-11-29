@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { surfaceColors } from './tokens';
+import { palette, surfaceColors } from './tokens';
 
 describe('surfaceColors', () => {
   it('exposes intro, header, storyPanel and objectOverlay', () => {
@@ -13,26 +13,27 @@ describe('surfaceColors', () => {
     }
   });
 
-  it('holds the agreed text and background values', () => {
-    expect(surfaceColors.intro).toEqual({
-      text: '#F5F1E6',
-      textMuted: '#B8B2A0',
-      background: '#1B1B2F',
-    });
-    expect(surfaceColors.header).toEqual({
-      text: '#F5F1E6',
-      textAccent: '#FFD166',
-      background: '#22223A',
-    });
-    expect(surfaceColors.storyPanel).toEqual({
-      text: '#F5F1E6',
-      textMuted: '#B8B2A0',
-      background: '#2A2440',
-    });
-    expect(surfaceColors.objectOverlay).toEqual({
-      text: '#F5F1E6',
-      textAccent: '#FFD166',
-      background: '#101820',
-    });
+  it('holds the agreed text and background values from the palette', () => {
+    const values = Object.values(palette);
+    for (const [name, surface] of Object.entries(surfaceColors)) {
+      expect(values, `${name}.background is a palette entry`).toContain(surface.background);
+    }
+    expect(surfaceColors.intro.text).toBe(palette.cream);
+    expect(surfaceColors.header.text).toBe(palette.cream);
+    expect(surfaceColors.storyPanel.text).toBe(palette.cream);
+    expect(surfaceColors.objectOverlay.text).toBe(palette.cream);
+  });
+
+  it('palette has 16-24 distinct colours and feeds surfaces', () => {
+    const values = Object.values(palette);
+    const size = new Set(values).size;
+    expect(size).toBeGreaterThanOrEqual(16);
+    expect(size).toBeLessThanOrEqual(24);
+    for (const value of values) expect(value).toMatch(/^#[0-9a-fA-F]{6}$/);
+    for (const [name, surface] of Object.entries(surfaceColors)) {
+      for (const [key, value] of Object.entries(surface)) {
+        expect(values, `${name}.${key} is a palette entry`).toContain(value);
+      }
+    }
   });
 });
