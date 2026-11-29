@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BootScene } from '../src/phaser/BootScene';
 import * as boyWalk from '../src/phaser/boyWalk';
+import { phaserToReact } from '../src/phaser/events';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { play } from '../src/runtime/sfx';
+import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
@@ -87,11 +89,16 @@ const TARGET_X = 120;
 type WalkDriverLike = {
   select(id: string, bounds: ObjectBounds): void;
   setTarget(x: number): void;
+  walkToX(x: number): void;
+  clearPendingWalk(): void;
   start(target: SceneObject, onArrive: () => void): void;
   arrive(target: SceneObject): void;
 };
 
 const startBoyWalkSpy = () => vi.mocked(boyWalk.startBoyWalk);
+
+// The real startBoyWalk, used by the walk tests below so the boy actually walks step by step.
+let realStartBoyWalk: typeof boyWalk.startBoyWalk;
 
 describe('bootSceneArrival', () => {
   let log: string[];
@@ -171,5 +178,88 @@ describe('bootSceneArrival', () => {
     expect(performObjectAction).not.toHaveBeenCalled();
     expect(useSessionStore.getState().storyLog.length).toBe(storyLogBefore);
     expect(play).not.toHaveBeenCalled();
+  });
+
+  describe('menu opens once after arrival', () => {
+    let clicks: Array<{ id: string }>;
+    let offClick: () => void;
+
+    // Steps the walk in 0.1 s increments until the boy has reached his target and the walk has finished.
+    function finishWalk(boot: BootScene): void {
+      for (let step = 0; step < 200; step++) boyWalk.advanceBoyWalk(boot, 0.1);
+    }
+
+    beforeAll(async () => {
+      realStartBoyWalk = (
+        await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk')
+      ).startBoyWalk;
+    });
+
+    beforeEach(() => {
+      vi.mocked(boyWalk.startBoyWalk).mockImplementation(realStartBoyWalk);
+      useGameStore.setState({ focusedObjectId: null });
+      useSessionStore.setState({ storyLog: [] });
+      clicks = [];
+      offClick = phaserToReact.on('objectClick', (payload) => {
+        clicks.push(payload);
+      });
+    });
+
+    afterEach(() => {
+      offClick();
+      vi.mocked(boyWalk.startBoyWalk).mockReset();
+    });
+
+    it('menu opens once after arrival and no action runs: Given an object click, When the boy walks step by step, Then no objectClick and no active object until arrival, then one objectClick with no story line, no sound and no action', () => {
+      const { boot, walkDriver, target } = setUpScene();
+      clickObject(walkDriver, target);
+
+      let playBeforeArrival = 0;
+      let storyBeforeArrival = 0;
+      for (let step = 0; step < 200 && clicks.length === 0; step++) {
+        playBeforeArrival = vi.mocked(play).mock.calls.length;
+        storyBeforeArrival = useSessionStore.getState().storyLog.length;
+        boyWalk.advanceBoyWalk(boot, 0.1);
+        if (clicks.length === 0) expect(useGameStore.getState().focusedObjectId).toBeNull();
+      }
+
+      expect(clicks.map((c) => c.id)).toEqual(['lamp']);
+      expect(useGameStore.getState().focusedObjectId).toBe('lamp');
+      // Arrival alone adds no story line and plays no sound, and runs no action.
+      expect(vi.mocked(play).mock.calls.length).toBe(playBeforeArrival);
+      expect(useSessionStore.getState().storyLog.length).toBe(storyBeforeArrival);
+      expect(performObjectAction).not.toHaveBeenCalled();
+
+      // Once arrived, further frames emit no second objectClick.
+      boyWalk.advanceBoyWalk(boot, 0.1);
+      expect(clicks).toHaveLength(1);
+    });
+
+    it('retargeted walk cancels the first arrival: Given a walk to object A, When the boy takes one step and the player clicks the floor, Then the walk finishes at the floor and objectClick is never emitted for A', () => {
+      const { boot, walkDriver, target } = setUpScene();
+      clickObject(walkDriver, target);
+      boyWalk.advanceBoyWalk(boot, 0.1);
+
+      walkDriver.clearPendingWalk();
+      walkDriver.walkToX(40);
+      finishWalk(boot);
+
+      expect(boot.boy.x).toBe(40);
+      expect(clicks.some((c) => c.id === 'lamp')).toBe(false);
+      expect(clicks).toHaveLength(0);
+    });
+
+    it('retargeted walk cancels the first arrival: Given a walk to object A, When the boy takes one step and the player clicks object B, Then objectClick is never emitted for A and B arrives once', () => {
+      const { boot, walkDriver, target } = setUpScene();
+      const other = { spec: { id: 'desk', position: { x: 200, y: 0 } } } as unknown as SceneObject;
+      clickObject(walkDriver, target);
+      boyWalk.advanceBoyWalk(boot, 0.1);
+
+      clickObject(walkDriver, other);
+      finishWalk(boot);
+
+      expect(clicks.some((c) => c.id === 'lamp')).toBe(false);
+      expect(clicks.map((c) => c.id)).toEqual(['desk']);
+    });
   });
 });
