@@ -1917,20 +1917,12 @@ describe('floor walk direction and exact stop (REQ-483)', () => {
     startBoyWalk(right.scene, 385, rightArrive);
     const rightXs = walkUntilArrival(right.scene, right.boy, rightArrive);
 
-    // Then every step moves right by more than 0, the steps before the arrival snap are at most WALK_SPEED_PX_PER_S * dt,
-    // the final REQ-483 arrival snap is at most ARRIVAL_PX, and boy.y stays 50,
-    const deltas: number[] = [];
+    // Then every step moves right by more than 0 and at most WALK_SPEED_PX_PER_S * dt, boy.y stays 50,
     for (let i = 1; i < rightXs.length; i++) {
       const delta = rightXs[i] - rightXs[i - 1];
       expect(delta).toBeGreaterThan(0);
-      deltas.push(delta);
+      expect(delta).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * DT_S + 1e-9);
     }
-    for (const d of deltas.slice(0, -1)) {
-      expect(d).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * DT_S + 1e-9);
-    }
-    const rightLast = deltas[deltas.length - 1];
-    expect(rightLast).toBeGreaterThan(0);
-    expect(rightLast).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(right.boy.x).toBe(385);
     expect(right.boy.y).toBe(50);
     // and arrival plays idle, facing right, which sessionStore.boy holds,
@@ -1947,20 +1939,12 @@ describe('floor walk direction and exact stop (REQ-483)', () => {
     startBoyWalk(left.scene, 100, leftArrive);
     const leftXs = walkUntilArrival(left.scene, left.boy, leftArrive);
 
-    // Then every step moves left by more than 0, the steps before the arrival snap are at most WALK_SPEED_PX_PER_S * dt,
-    // the final REQ-483 arrival snap is at most ARRIVAL_PX, and boy.y stays 50,
-    const deltas: number[] = [];
+    // Then every step moves left by more than 0 and at most WALK_SPEED_PX_PER_S * dt, boy.y stays 50,
     for (let i = 1; i < leftXs.length; i++) {
       const delta = leftXs[i - 1] - leftXs[i];
       expect(delta).toBeGreaterThan(0);
-      deltas.push(delta);
+      expect(delta).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * DT_S + 1e-9);
     }
-    for (const d of deltas.slice(0, -1)) {
-      expect(d).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * DT_S + 1e-9);
-    }
-    const leftLast = deltas[deltas.length - 1];
-    expect(leftLast).toBeGreaterThan(0);
-    expect(leftLast).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(left.boy.x).toBe(100);
     expect(left.boy.y).toBe(50);
     // and arrival plays idle, facing left, which sessionStore.boy holds.
