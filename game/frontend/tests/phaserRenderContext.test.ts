@@ -19,6 +19,10 @@ vi.mock('phaser', () => {
   }
   return {
     default: {
+      AUTO: 0,
+      Scale: { FIT: 3, CENTER_BOTH: 1 },
+      Game: class {},
+      Scene: class {},
       Geom: { Rectangle: Object.assign(Rectangle, { Contains: vi.fn() }) },
       Input: {
         Events: { POINTER_OVER: 'pointerover', POINTER_OUT: 'pointerout', POINTER_DOWN: 'pointerdown' },
@@ -165,5 +169,42 @@ describe('createPhaserRenderContext handle', () => {
 
     expect(fake.image.destroy).toHaveBeenCalledTimes(1);
     expect(fake.label.destroy).toHaveBeenCalledTimes(1);
+  });
+});
+
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.mock('../src/phaser/createGame', () => ({
+  createGame: vi.fn(() => ({ destroy: vi.fn(), scale: { refresh: vi.fn(), setZoom: vi.fn() } })),
+}));
+vi.mock('../src/components/ui/Frame', async () => {
+  const { createElement } = await import('react');
+  return { Frame: ({ children }: { children?: unknown }) => createElement('div', null, children as never) };
+});
+
+describe('render context sees reported canvas layout', () => {
+  it('render context sees reported canvas layout', async () => {
+    const { createElement } = await import('react');
+    const { render, waitFor, cleanup } = await import('@testing-library/react');
+    const { PhaserHost } = await import('../src/components/PhaserHost');
+    const { useUiStore } = await import('../src/store/uiStore');
+    const { createGame } = await import('../src/phaser/createGame');
+    const { ROOM_FRAME_BORDER_PX } = await import('../src/layout/roomLayout');
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 100, top: 50, right: 0, bottom: 0, width: 0, height: 0, x: 100, y: 50, toJSON: () => ({}) } as DOMRect);
+    useUiStore.setState({ canvasLayout: undefined });
+    render(createElement(PhaserHost));
+    await waitFor(() => expect(createGame).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(useUiStore.getState().canvasLayout).toBeDefined());
+    const layout = useUiStore.getState().canvasLayout!;
+    expect(layout).toEqual({
+      left: 100 + ROOM_FRAME_BORDER_PX,
+      top: 50 + ROOM_FRAME_BORDER_PX,
+      zoom: layout.zoom,
+      dpr: window.devicePixelRatio,
+    });
+    expect(Number.isInteger(layout.zoom)).toBe(true);
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 });

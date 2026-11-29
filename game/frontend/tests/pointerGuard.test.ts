@@ -1,4 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createElement } from 'react';
+import { cleanup, render, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { PhaserHost } from '../src/components/PhaserHost';
 import { collectUiRects, isOverUi, isTap, TAP_THRESHOLD_PX } from '../src/phaser/pointerGuard';
 import { createInputLayer, type InputPlugin, type ScenePointer, type ScenePointerDown, type ScenePointerUp, type WalkDriver } from '../src/phaser/input';
 
@@ -6,7 +9,7 @@ import { createInputLayer, type InputPlugin, type ScenePointer, type ScenePointe
 vi.mock('../src/runtime/sessionAutosave', () => ({ notifySession: vi.fn() }));
 
 // Phaser is an external dependency: stubbed so importing the input layer does not load the real engine in jsdom.
-vi.mock('phaser', () => ({ default: {} }));
+vi.mock('phaser', () => ({ default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 }, Game: class {}, Scene: class {} } }));
 
 // The events bus is mocked at its boundary; the press-blocking path does not depend on its output.
 vi.mock('../src/phaser/events', () => ({
@@ -357,5 +360,38 @@ describe('floor tap, drag and UI press on the live layout', () => {
     } finally {
       layer.destroy();
     }
+  });
+});
+
+const { createGameMock } = vi.hoisted(() => ({
+  createGameMock: vi.fn(() => ({ destroy: vi.fn(), scale: { refresh: vi.fn(), setZoom: vi.fn() } })),
+}));
+vi.mock('../src/phaser/createGame', () => ({ createGame: createGameMock }));
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.mock('../src/components/ui/Frame', async () => {
+  const { createElement: h } = await import('react');
+  return { Frame: ({ children }: { children?: unknown }) => h('div', { 'data-testid': 'room-frame' }, children as never) };
+});
+
+describe('pointer guard works with a game created by the host', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it('pointer guard works with a game created by the host', async () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    createGameMock.mockClear();
+    render(createElement(PhaserHost));
+    await waitFor(() => expect(createGameMock).toHaveBeenCalledTimes(1));
+
+    const block = addStubbed('div', rectOf(0, 0, 100, 100), { 'data-ui-block': '' });
+    expect(block.isConnected).toBe(true);
+
+    const from = { x: 50, y: 50 };
+    expect(isTap(from, { x: 53, y: 54 })).toBe(true);
+    expect(isTap(from, { x: 50 + TAP_THRESHOLD_PX + 1, y: 50 })).toBe(false);
+    expect(isOverUi(50, 50, collectUiRects(document))).toBe(true);
+    expect(createGameMock).toHaveBeenCalledTimes(1);
   });
 });
