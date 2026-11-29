@@ -157,7 +157,26 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
     if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
   }
   reportBoyPosition(scene);
-  record.onArrive();
+  if (record.objectId === null) {
+    record.onArrive();
+  } else {
+    // An object walk shows idle on arrival only when onArrive played no clip of its own (interact, then idle).
+    const characters = scene.characters;
+    const original = characters && typeof characters.play === 'function' ? characters.play : null;
+    let played = 0;
+    if (characters && original) {
+      characters.play = ((...args: Parameters<typeof original>) => {
+        played++;
+        return original.apply(characters, args);
+      }) as typeof original;
+    }
+    try {
+      record.onArrive();
+    } finally {
+      if (characters && original) characters.play = original;
+    }
+    if (characters && original && played === 0) original.call(characters, 'boy', 'idle');
+  }
   clearPendingWalk(scene);
 }
 
