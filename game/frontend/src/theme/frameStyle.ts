@@ -43,3 +43,11 @@ export const buttonStateVars = {
   '--btn-pressed-outline': buttonStates.pressed.outline,
   '--btn-pressed-transform': buttonStates.pressed.transform,
 } as const;
+
+/** Every frame colour and shared state value as a CSS custom property. App sets them once on its root; components reference them with var(). */
+export const frameCssVariables = (): Record<string, string> => ({
+  '--frame-border-light': panelFrame.borderLight,
+  '--frame-border-dark': panelFrame.borderDark,
+  '--frame-inner-shadow': panelFrame.innerShadow,
+  ...buttonStateVars,
+});

@@ -5,7 +5,7 @@ import { contrastRatio } from './contrast';
 import { themeVariables } from './cssVariables';
 
 describe('themePairs covers every surface text pair', () => {
-  it('lists the eight surface pairs', () => {
+  it('lists the nine surface pairs', () => {
     expect(themePairs.map((pair) => pair.id)).toEqual([
       'intro.text',
       'intro.textMuted',
@@ -13,6 +13,7 @@ describe('themePairs covers every surface text pair', () => {
       'header.textAccent',
       'storyPanel.text',
       'storyPanel.textMuted',
+      'storyPanel.accentText',
       'objectOverlay.text',
       'objectOverlay.textAccent',
     ]);

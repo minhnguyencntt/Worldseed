@@ -103,7 +103,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
           ) : null}
         </>
       ) : (
-        <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>No round</span>
+        <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>No active round</span>
       )}
       <Button
         type="button"
