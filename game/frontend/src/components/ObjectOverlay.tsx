@@ -106,8 +106,12 @@ export function ObjectOverlay() {
   );
 
   // The menu wrapper stays inside the framed room rect scaled by zoom.
-  const menuLeft = clamp(groupRect.x, canvasRect.x + ROOM_FRAME_BORDER_PX, canvasRect.x + ROOM_W * z);
-  const menuTop = clamp(groupRect.y, canvasRect.y + ROOM_FRAME_BORDER_PX, canvasRect.y + ROOM_H * z);
+  const minLeft = canvasRect.x + ROOM_FRAME_BORDER_PX;
+  const minTop = canvasRect.y + ROOM_FRAME_BORDER_PX;
+  const maxLeft = Math.max(minLeft, canvasRect.x + ROOM_W * z - ACTION_GROUP_WIDTH);
+  const maxTop = Math.max(minTop, canvasRect.y + ROOM_H * z - ACTION_GROUP_HEIGHT);
+  const menuLeft = clamp(groupRect.x, minLeft, maxLeft);
+  const menuTop = clamp(groupRect.y, minTop, maxTop);
 
   const announcement = `${object.name}. Actions: ${object.actions.map((action) => action.label).join(', ')}`;
 
