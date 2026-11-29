@@ -66,14 +66,14 @@ export function createCharacters(
     const idleKey = ensureAnim(idle.asset, idle.animation);
     const interactKey = ensureAnim(interact.asset, interact.animation);
 
+    // Boy origin is at the feet (typically 0.5, 1); feet y drives depth sorting.
+    const y = spec.id === 'boy' ? BOY_FEET_Y : spec.position.y;
     const sprite = scene.add
-      .sprite(spec.position.x, spec.position.y, idleKey ? idle.asset : resolveKey(idle.asset))
+      .sprite(spec.position.x, y, idleKey ? idle.asset : resolveKey(idle.asset))
       .setOrigin(origin.x, origin.y)
       .setScale(spec.scale)
       .setDepth(layerDepth(spec.layer));
-    // Boy origin is at the feet (typically 0.5, 1); feet y drives depth sorting.
     if (spec.id === 'boy') {
-      sprite.setY(BOY_FEET_Y);
       applyBoyDepth(sprite);
     }
     if (idleKey) sprite.play(idleKey);
