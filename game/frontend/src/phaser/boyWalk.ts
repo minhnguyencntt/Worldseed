@@ -66,6 +66,10 @@ export { withBoySpritePlayHeld, findBoySprite } from './boySprites';
 
 export const WALK_SPEED_PX_PER_S = 60; // px per second
 export const ARRIVAL_PX = 4;
+// The walkable floor's x range: the room spans the 480px canvas.
+export const FLOOR_MIN_X = 0;
+export const FLOOR_MAX_X = 480;
+export const clampFloorX = (x: number): number => Math.min(FLOOR_MAX_X, Math.max(FLOOR_MIN_X, x));
 
 // Returns x moved toward targetX by WALK_SPEED_PX_PER_S times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
 export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
@@ -140,7 +144,9 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
   if (startingWalk.has(scene)) return;
   startingWalk.add(scene);
   try {
-    const targetX = typeof target === 'number' ? target : walkTargetX(target.spec);
+    const targetX = typeof target === 'number' ? clampFloorX(target) : walkTargetX(target.spec);
+    // A numeric target within ARRIVAL_PX of the boy starts no walk and changes no state.
+    if (typeof target === 'number' && Math.abs(targetX - scene.boy.x) <= ARRIVAL_PX) return;
     const boy = scene.boy;
     const boyX = boy.x;
     const facing = boy.facing;
