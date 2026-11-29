@@ -1281,3 +1281,111 @@ describe('REQ-468 walk direction, speed and arrival', () => {
     expect(steps).toBeGreaterThan(0);
   });
 });
+
+describe('REQ-471 numeric walks: direction, steady speed and retarget (UNIT-970)', () => {
+  const DT_S = 1 / 60;
+  const perStep = WALK_SPEED_PX_PER_S * DT_S;
+
+  // A boy and scene for numeric walks: walkTo is a no-op because advanceBoyWalk drives x; characters records clips.
+  function numericScene(startX: number, facing: WalkFacing = 'right') {
+    const characters = { play: vi.fn(), interactThenIdle: vi.fn() };
+    const boy = { x: startX, y: 240, facing, walkTo: vi.fn() };
+    const scene = { boy, session: { seq: 0 }, stepper: createSpyStepper(), characters } as unknown as BoyWalkScene;
+    return { scene, boy, characters };
+  }
+
+  it.each([
+    { label: 'right 50 px', startX: 100, target: 150, dir: 'right' as WalkFacing },
+    { label: 'left 50 px', startX: 200, target: 150, dir: 'left' as WalkFacing },
+    { label: 'right 500 px with a target past FLOOR_MAX_X', startX: -20, target: 900, dir: 'right' as WalkFacing },
+    { label: 'left 500 px with a target before FLOOR_MIN_X', startX: 500, target: -100, dir: 'left' as WalkFacing },
+  ])('numeric walk goes toward target at steady speed: $label', ({ startX, target, dir }) => {
+    // Given a boy at startX and a numeric walk to target (clamped to the floor), When advanceBoyWalk runs with dt 1/60 s,
+    // Then each step moves WALK_SPEED_PX_PER_S * dt in the walk direction, y stays fixed, the clip is walk-right or walk-left,
+    // and the boy ends exactly on the clamped target, idle and facing the walk direction.
+    const { scene, boy, characters } = numericScene(startX);
+    const onArrive = vi.fn();
+    const finalX = clampFloorX(target);
+    const sign = dir === 'right' ? 1 : -1;
+    startBoyWalk(scene, target, onArrive);
+    expect(characters.play).toHaveBeenLastCalledWith('boy', dir === 'right' ? 'walk-right' : 'walk-left');
+    let steps = 0;
+    while (boy.x !== finalX && steps < 5000) {
+      const before = boy.x;
+      advanceBoyWalk(scene, DT_S);
+      steps++;
+      const delta = boy.x - before;
+      expect(boy.y).toBe(240);
+      expect(Math.sign(delta)).toBe(sign);
+      // The arrival step snaps onto the target inside ARRIVAL_PX, so only the steps before it are exact.
+      if (boy.x !== finalX) expect(delta * sign).toBeCloseTo(perStep, 9);
+    }
+    expect(boy.x).toBe(finalX);
+    expect(boy.y).toBe(240);
+    expect(steps).toBeGreaterThan(0);
+    expect(boy.facing).toBe(dir);
+    expect(characters.play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it('retarget mid-walk: a click after two steps walks from the current boy.x with |delta x| <= WALK_SPEED_PX_PER_S * dt', () => {
+    // Given a walk right toward 400 advanced two steps, When startBoyWalk is called to x 20,
+    // Then the next step moves at most WALK_SPEED_PX_PER_S * dt from the current x, toward 20, and the walk ends on 20.
+    const { scene, boy, characters } = numericScene(100);
+    startBoyWalk(scene, 400, vi.fn());
+    advanceBoyWalk(scene, DT_S);
+    advanceBoyWalk(scene, DT_S);
+    const xBefore = boy.x;
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 20, onArrive);
+    advanceBoyWalk(scene, DT_S);
+    expect(Math.abs(boy.x - xBefore)).toBeLessThanOrEqual(perStep + 1e-9);
+    expect(boy.x).toBeLessThan(xBefore);
+    expect(characters.play).toHaveBeenLastCalledWith('boy', 'walk-left');
+    expect(boy.facing).toBe('left');
+    let steps = 0;
+    while (boy.x !== 20 && steps < 5000) {
+      advanceBoyWalk(scene, DT_S);
+      steps++;
+    }
+    expect(boy.x).toBe(20);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(characters.play).toHaveBeenLastCalledWith('boy', 'idle');
+  });
+
+  it('retarget after arrival: a click after the walk arrived walks the boy again', () => {
+    // Given a finished walk that arrived at x 130, When startBoyWalk is called to x 200 and one step runs,
+    // Then the boy moves toward 200 by WALK_SPEED_PX_PER_S * dt and reaches 200.
+    const { scene, boy, characters } = numericScene(100);
+    startBoyWalk(scene, 130, vi.fn());
+    let guard = 0;
+    while (boy.x !== 130 && guard++ < 5000) advanceBoyWalk(scene, DT_S);
+    expect(boy.x).toBe(130);
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 200, onArrive);
+    advanceBoyWalk(scene, DT_S);
+    expect(boy.x).toBeCloseTo(130 + perStep, 9);
+    expect(characters.play).toHaveBeenLastCalledWith('boy', 'walk-right');
+    let steps = 0;
+    while (boy.x !== 200 && steps < 5000) {
+      advanceBoyWalk(scene, DT_S);
+      steps++;
+    }
+    expect(boy.x).toBe(200);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([102, 96])('retarget same-spot: a click to x %s (within ARRIVAL_PX of boy.x 100) changes neither animation nor x', (target) => {
+    // Given the boy at x 100 facing left, When startBoyWalk is called to a target within ARRIVAL_PX of him,
+    // Then no walk clip is played, walkTo is not called, facing and x are untouched, and onArrive never runs.
+    const { scene, boy, characters } = numericScene(100, 'left');
+    const onArrive = vi.fn();
+    startBoyWalk(scene, target, onArrive);
+    advanceBoyWalk(scene, DT_S);
+    expect(characters.play).not.toHaveBeenCalled();
+    expect(boy.walkTo).not.toHaveBeenCalled();
+    expect(boy.x).toBe(100);
+    expect(boy.facing).toBe('left');
+    expect(onArrive).not.toHaveBeenCalled();
+  });
+});

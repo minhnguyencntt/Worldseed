@@ -186,3 +186,26 @@ describe('press on UI starts no walk', () => {
     }
   });
 });
+
+describe('collectUiRects reads the current layout', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('collectUiRects reads current layout: a second call after the header moves returns its new rect', () => {
+    // Given a canvas and a header marked data-ui-block whose rect is mocked as 0,0 1120x40
+    addStubbed('canvas', rectOf(0, 0, 1120, 630));
+    let headerRect = rectOf(0, 0, 1120, 40);
+    const header = addStubbed('header', headerRect, { 'data-ui-block': '' });
+    header.getBoundingClientRect = () => headerRect;
+
+    // When the UI rects are collected once, then the header layout changes and they are collected again
+    const first = collectUiRects(document);
+    headerRect = rectOf(0, 100, 1120, 60);
+    const second = collectUiRects(document);
+
+    // Then the first call returns the original header rect and the second call returns the new one
+    expect(first.map((r) => [r.left, r.top, r.width, r.height])).toEqual([[0, 0, 1120, 40]]);
+    expect(second.map((r) => [r.left, r.top, r.width, r.height])).toEqual([[0, 100, 1120, 60]]);
+  });
+});

@@ -21,10 +21,17 @@ import {
   type WalkFacing,
 } from '../src/phaser/boyWalk';
 import { notifySession } from '../src/runtime/sessionAutosave';
+import { isOverlayEcho } from '../src/runtime/overlayEcho';
 import { useSessionStore } from '../src/store/sessionStore';
 
 // The session autosave is mocked at its boundary: the test only checks that the walk end asks for a save.
 vi.mock('../src/runtime/sessionAutosave', () => ({ notifySession: vi.fn() }));
+
+// The overlay echo guard is mocked at its boundary: the test sets it true to simulate a click right after an overlay action.
+vi.mock('../src/runtime/overlayEcho', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/overlayEcho')>();
+  return { ...actual, isOverlayEcho: vi.fn(() => false) };
+});
 
 // Phaser is an external dependency: stubbed so importing config.ts does not load the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
@@ -527,5 +534,86 @@ describe('tap and drag', () => {
 
     // Then walkToX is never called
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe('tap once, drag none, UI press none', () => {
+  let layer: InputLayer | null = null;
+  const uiElements: HTMLElement[] = [];
+
+  // A data-ui-block element with a fixed client rect, appended to the document.
+  const addUiBlock = (left: number, top: number, width: number, height: number): void => {
+    const el = document.createElement('div');
+    el.setAttribute('data-ui-block', '');
+    el.getBoundingClientRect = () =>
+      ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+    document.body.appendChild(el);
+    uiElements.push(el);
+  };
+
+  beforeEach(() => {
+    layer = null;
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+    for (const el of uiElements.splice(0)) el.remove();
+  });
+
+  it('tap once: a press released within TAP_THRESHOLD_PX on the floor starts exactly one walk', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When the pointer goes down and up at the same client point (a tap)
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(200, 60, 'mouse'));
+
+    // Then walkToX is called exactly once
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
+
+  it('tap once: a press released farther than TAP_THRESHOLD_PX (a drag) starts no walk', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When the pointer goes down at client x 200 and up 30 px to the right (a drag)
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(230, 60, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+
+  it('tap once: a press inside the header, story panel, tabs or action menu starts no walk and leaves boy.x unchanged', () => {
+    // Given a boy at x 100 and a floor input layer whose walk driver moves the boy to any x it is given
+    const boy = { x: 100 };
+    const walk = fakeWalk();
+    walk.walkToX.mockImplementation((x: number) => {
+      boy.x = x;
+    });
+    // And header, story panel, tabs and action menu rects marked data-ui-block
+    addUiBlock(0, 0, 1120, 40);
+    addUiBlock(0, 470, 1120, 80);
+    addUiBlock(0, 430, 1120, 30);
+    addUiBlock(900, 200, 200, 120);
+    const input = fakeInputPlugin();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+
+    // When a tap is pressed and released inside each UI rect
+    const presses: Array<[string, number, number]> = [
+      ['header', 500, 20],
+      ['story panel', 500, 500],
+      ['tabs', 500, 440],
+      ['action menu', 950, 260],
+    ];
+    for (const [name, x, y] of presses) {
+      press(input, pointerAt(x, y, 'mouse'), pointerAt(x, y, 'mouse'));
+
+      // Then no walk starts and boy.x stays at 100
+      expect(walk.walkToX, name).toHaveBeenCalledTimes(0);
+      expect(boy.x, name).toBe(100);
+    }
   });
 });
