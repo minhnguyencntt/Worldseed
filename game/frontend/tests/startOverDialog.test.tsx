@@ -86,3 +86,29 @@ describe('StartOverDialog UI kit buttons', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('StartOverDialog reset gating (REQ-022)', () => {
+  it('reset runs only after confirm', async () => {
+    const { startOver } = await import('../src/runtime/startOver');
+    vi.mocked(startOver).mockClear();
+    const onConfirm = vi.fn();
+    render(<StartOverDialog open onCancel={() => {}} onConfirm={onConfirm} />);
+    expect(startOver).toHaveBeenCalledTimes(0);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Start over' }));
+    expect(startOver).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('cancel leaves save unchanged', async () => {
+    const { startOver } = await import('../src/runtime/startOver');
+    vi.mocked(startOver).mockClear();
+    localStorage.setItem('worldseed:session:v2', '{"a":1}');
+    const before = localStorage.getItem('worldseed:session:v2');
+    const onCancel = vi.fn();
+    render(<StartOverDialog open onCancel={onCancel} onConfirm={vi.fn()} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(startOver).toHaveBeenCalledTimes(0);
+    expect(localStorage.getItem('worldseed:session:v2')).toBe(before);
+  });
+});
