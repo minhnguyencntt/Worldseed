@@ -1021,3 +1021,116 @@ describe('direction and speed', () => {
     expect(useSessionStore.getState().boy).toEqual({ x: 20, facing: 'left' });
   });
 });
+
+describe('retarget and same-spot', () => {
+  it('retarget_midwalk_no_snap: after a mid-walk retarget to x 50 the next step moves at most WALK_SPEED_PX_PER_S * 0.1 from the current x, facing left and clip walk-left', () => {
+    // Given a walk to x 400 started from x 100 that has run for 0.5 s,
+    // When startBoyWalk retargets to x 50 and 0.1 s of walking runs,
+    // Then the boy moves at most WALK_SPEED_PX_PER_S * 0.1 from the x recorded before the retarget,
+    // and facing is 'left' and the clip played is walk-left.
+    const { scene, boy, play } = recordingWalkScene(100);
+    startBoyWalk(scene, 400, vi.fn());
+    advanceBoyWalk(scene, 0.5);
+    const xRecorded = boy.x;
+    startBoyWalk(scene, 50, vi.fn());
+    advanceBoyWalk(scene, 0.1);
+    expect(Math.abs(boy.x - xRecorded)).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1 + 1e-9);
+    expect(boy.facing).toBe('left');
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+  });
+
+  it('same_spot_click_noop: a click on the idle boy x 200 leaves clip, facing, x and session.seq unchanged', () => {
+    // Given the boy idle at x 200 facing left with no walk pending,
+    // When startBoyWalk is called with x 200,
+    // Then no clip is played and facing, x and session.seq are unchanged.
+    const { scene, boy, play } = recordingWalkScene(200);
+    boy.facing = 'left';
+    const clipCallsBefore = play.mock.calls.length;
+    const seqBefore = scene.session.seq;
+    startBoyWalk(scene, 200, vi.fn());
+    expect(play.mock.calls.length).toBe(clipCallsBefore);
+    expect(boy.facing).toBe('left');
+    expect(boy.x).toBe(200);
+    expect(scene.session.seq).toBe(seqBefore);
+  });
+});
+
+describe('numeric floor walk', () => {
+  // A scene with a boy that has a y, so the walk can be checked to leave y unchanged, and a recording characters.play.
+  function numericWalkScene(startX: number) {
+    const boy = { x: startX, y: 50, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+    const play = vi.fn();
+    const scene: BoyWalkScene = {
+      boy,
+      session: { seq: 0 },
+      stepper: createSpyStepper(),
+      characters: { play } as unknown as BoyWalkScene['characters'],
+    };
+    return { scene, boy, play };
+  }
+
+  it('walks right from x 100 to x 300 in strictly increasing steps, y unchanged, then idle facing right', () => {
+    // Given the boy at x 100, y 50 and a numeric target of 300,
+    // When startBoyWalk starts and advanceBoyWalk(0.1) runs until the walk arrives,
+    // Then x strictly increases each step, ends exactly at 300, y stays 50, walk-right is played then idle, and facing is right.
+    const { scene, boy, play } = numericWalkScene(100);
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 300, onArrive);
+    const xs: number[] = [boy.x];
+    for (let i = 0; i < 200 && boy.x !== 300; i++) {
+      advanceBoyWalk(scene, 0.1);
+      xs.push(boy.x);
+    }
+    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeGreaterThan(xs[i - 1]);
+    expect(boy.x).toBe(300);
+    expect(boy.y).toBe(50);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenNthCalledWith(1, 'boy', 'walk-right');
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(boy.facing).toBe('right');
+  });
+
+  it('walks left from x 300 to x 100 with walk-left and facing left, x decreasing each step', () => {
+    // Given the boy at x 300, y 50 and a numeric target of 100,
+    // When startBoyWalk starts and advanceBoyWalk(0.1) runs until the walk arrives,
+    // Then x strictly decreases each step, ends exactly at 100, walk-left is played, and facing is left.
+    const { scene, boy, play } = numericWalkScene(300);
+    startBoyWalk(scene, 100, vi.fn());
+    const xs: number[] = [boy.x];
+    for (let i = 0; i < 200 && boy.x !== 100; i++) {
+      advanceBoyWalk(scene, 0.1);
+      xs.push(boy.x);
+    }
+    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeLessThan(xs[i - 1]);
+    expect(boy.x).toBe(100);
+    expect(play).toHaveBeenCalledWith('boy', 'walk-left');
+    expect(boy.facing).toBe('left');
+  });
+
+  it('clamps out-of-floor numeric targets: -500 ends at FLOOR_MIN_X and 5000 ends at FLOOR_MAX_X', () => {
+    // Given the boy at x 100 walking to a numeric target of -500, and then to 5000,
+    // When advanceBoyWalk(0.1) runs until each walk arrives,
+    // Then the boy ends at FLOOR_MIN_X for -500 and at FLOOR_MAX_X for 5000.
+    const low = numericWalkScene(100);
+    startBoyWalk(low.scene, -500, vi.fn());
+    for (let i = 0; i < 1000 && low.boy.x !== FLOOR_MIN_X; i++) advanceBoyWalk(low.scene, 0.1);
+    expect(low.boy.x).toBe(FLOOR_MIN_X);
+
+    const high = numericWalkScene(100);
+    startBoyWalk(high.scene, 5000, vi.fn());
+    for (let i = 0; i < 1000 && high.boy.x !== FLOOR_MAX_X; i++) advanceBoyWalk(high.scene, 0.1);
+    expect(high.boy.x).toBe(FLOOR_MAX_X);
+  });
+
+  it('moves WALK_SPEED_PX_PER_S * 0.1 in one 0.1 s step for targets 50 px and 400 px away', () => {
+    // Given the boy at x 0 and numeric targets 50 px and 400 px to the right,
+    // When one advanceBoyWalk(0.1) step runs for each target,
+    // Then the boy moves WALK_SPEED_PX_PER_S * 0.1 px in each case.
+    for (const distance of [50, 400]) {
+      const { scene, boy } = numericWalkScene(0);
+      startBoyWalk(scene, distance, vi.fn());
+      advanceBoyWalk(scene, 0.1);
+      expect(boy.x).toBeCloseTo(WALK_SPEED_PX_PER_S * 0.1);
+    }
+  });
+});
