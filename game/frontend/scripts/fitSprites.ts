@@ -162,13 +162,19 @@ function compositeLogoRgb(
   }
 }
 
-/** Nearest-neighbour resize, optional logo overlay, background (top-left) → alpha 0, others snap to BOY_FIT_PALETTE. */
+type FitToSizeOptions = {
+  transparentBackground?: boolean;
+};
+
+/** Nearest-neighbour resize, optional logo overlay, and optional source-background transparency. */
 export function fitToSize(
   image: RgbaImage,
   w: number,
   h: number,
   logoOverlay?: LogoOverlayPlace,
+  options: FitToSizeOptions = {},
 ): RgbaImage {
+  const transparentBackground = options.transparentBackground ?? true;
   const bgR = image.data[0];
   const bgG = image.data[1];
   const bgB = image.data[2];
@@ -184,7 +190,7 @@ export function fitToSize(
       const b = rgb[si + 2];
       const oi = (y * w + x) * 4;
 
-      if (r === bgR && g === bgG && b === bgB) {
+      if (transparentBackground && r === bgR && g === bgG && b === bgB) {
         out[oi] = 0;
         out[oi + 1] = 0;
         out[oi + 2] = 0;
@@ -280,6 +286,24 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   }
 
   return { width, height, data: cur };
+}
+
+function clearCorners(img: RgbaImage): RgbaImage {
+  const out = img.data.slice();
+  const corners: Array<readonly [number, number]> = [
+    [0, 0],
+    [img.width - 1, 0],
+    [0, img.height - 1],
+    [img.width - 1, img.height - 1],
+  ];
+  for (const [x, y] of corners) {
+    const i = (y * img.width + x) * 4;
+    out[i] = 0;
+    out[i + 1] = 0;
+    out[i + 2] = 0;
+    out[i + 3] = 0;
+  }
+  return { ...img, data: out };
 }
 
 /**
@@ -518,6 +542,27 @@ export function buildBoySheet(frames: RgbaImage[]): {
 }
 
 const BOY_SHEET_ID = 'character:boy-sheet';
+const ROOM_BACKGROUND_ID = 'room/background';
+const CURRENT_ROOM_MANIFEST_IDS = new Set([
+  ROOM_BACKGROUND_ID,
+  'objects/bed',
+  'objects/desk',
+  'objects/computer',
+  'objects/lamp',
+  'objects/bookshelf',
+  'objects/window',
+  'objects/poster',
+  'objects/plant',
+  'objects/rug',
+  'objects/door',
+  'objects/secret-door',
+  'scene:effect-glow',
+  'scene:effect-shaft',
+  'scene:effect-door-light',
+  'scene:effect-ambient-tint',
+  'scene:effect-vignette',
+  'ui/hover-frame',
+]);
 
 /** Clip frame lists for character:boy-sheet (defined here; do not import boyClips). */
 export const BOY_SHEET_ANIMATIONS = {
@@ -579,6 +624,7 @@ export type FitSpritesIo = {
 /** Replace or append an asset entry; boy-sheet gets spritesheet frames + default clips. */
 export function mergeManifest(manifest: FitManifest, entry: FitManifestAsset): FitManifest {
   const isBoySheet = entry.id === BOY_SHEET_ID;
+  const isCurrentRoomEntry = CURRENT_ROOM_MANIFEST_IDS.has(entry.id);
   const normalized: FitManifestAsset = isBoySheet
     ? {
         ...entry,
@@ -590,10 +636,17 @@ export function mergeManifest(manifest: FitManifest, entry: FitManifestAsset): F
         },
       }
     : { ...entry };
+  const assets = isCurrentRoomEntry
+    ? manifest.assets.filter(
+        (asset) =>
+          CURRENT_ROOM_MANIFEST_IDS.has(asset.id) ||
+          (!asset.id.startsWith('room/') && asset.id !== 'objects/secret-door-open'),
+      )
+    : manifest.assets;
 
-  const index = manifest.assets.findIndex((asset) => asset.id === entry.id);
+  const index = assets.findIndex((asset) => asset.id === entry.id);
   if (index >= 0) {
-    const previous = manifest.assets[index]!;
+    const previous = assets[index]!;
     const animations =
       normalized.animations ??
       previous.animations ??
@@ -601,9 +654,9 @@ export function mergeManifest(manifest: FitManifest, entry: FitManifestAsset): F
     const merged: FitManifestAsset = { ...previous, ...normalized };
     if (animations !== undefined) merged.animations = animations;
     else delete merged.animations;
-    const assets = manifest.assets.slice();
-    assets[index] = merged;
-    return { ...manifest, assets };
+    const nextAssets = assets.slice();
+    nextAssets[index] = merged;
+    return { ...manifest, assets: nextAssets };
   }
 
   const animations =
@@ -611,7 +664,7 @@ export function mergeManifest(manifest: FitManifest, entry: FitManifestAsset): F
   const appended: FitManifestAsset = { ...normalized };
   if (animations !== undefined) appended.animations = animations;
   else delete appended.animations;
-  return { ...manifest, assets: [...manifest.assets, appended] };
+  return { ...manifest, assets: [...assets, appended] };
 }
 
 async function fitBoySheet(
@@ -685,9 +738,14 @@ async function fitJobImage(
       size: stillLogo.size !== undefined ? { ...stillLogo.size } : undefined,
     };
   }
-  const fitted = cleanStrayPixels(
-    fitToSize(image, job.size.width, job.size.height, stillOverlay),
-  );
+  const fitted =
+    job.id === ROOM_BACKGROUND_ID
+      ? fitToSize(image, job.size.width, job.size.height, stillOverlay, {
+          transparentBackground: false,
+        })
+      : clearCorners(
+          cleanStrayPixels(fitToSize(image, job.size.width, job.size.height, stillOverlay)),
+        );
   if (job.id === 'character:boy-portrait') {
     return applyCapLogo(fitted);
   }
