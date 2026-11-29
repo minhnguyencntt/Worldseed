@@ -645,10 +645,10 @@ describe('tap once, drag none, UI press none', () => {
   });
 
   it('tap once: a press released within TAP_THRESHOLD_PX on the floor starts exactly one walk', () => {
-    // Given a floor-only input layer with a walk driver and a fake input plugin
+    // Given a floor-only input layer with a walk driver, a fake input plugin and the game canvas
     const input = fakeInputPlugin();
     const walk = fakeWalk();
-    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk);
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
 
     // When the pointer goes down and up at the same client point (a tap)
     press(input, pointerAt(200, 60, 'mouse'), pointerAt(200, 60, 'mouse'));
