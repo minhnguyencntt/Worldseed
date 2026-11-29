@@ -73,7 +73,10 @@ export const clampFloorX = (x: number): number => Math.min(FLOOR_MAX_X, Math.max
 
 // Returns x moved toward targetX by WALK_SPEED_PX_PER_S times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
 export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
-  return x + Math.sign(targetX - x) * Math.min(WALK_SPEED_PX_PER_S * elapsedSeconds, Math.abs(targetX - x));
+  const remaining = Math.abs(targetX - x);
+  const step = WALK_SPEED_PX_PER_S * elapsedSeconds;
+  if (step >= remaining) return targetX;
+  return x + Math.sign(targetX - x) * step;
 }
 
 // The only boy.x write during a walk. stepBoyWalkX applies WALK_SPEED_PX_PER_S to elapsed seconds.
@@ -87,11 +90,9 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   const boy = scene.boy;
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
   // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing. The position above moves either way.
-  const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
+  const arrived = boy.x === record.targetX;
   if (!arrived) stepperOf(scene).tick(dtSeconds);
   if (pendingWalks.get(scene) !== record || !arrived) return;
-  // The arrival tolerance decides when the walk completes; the boy still ends exactly on the target.
-  boy.x = record.targetX;
   completeWalk(scene, record);
 }
 
@@ -156,7 +157,7 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
   startingWalk.add(scene);
   try {
     const targetX = typeof target === 'number' ? clampFloorX(target) : walkTargetX(target.spec);
-    // A numeric target within ARRIVAL_PX of the boy's x (the same tolerance advanceBoyWalk uses for arrival) starts no walk and changes no state.
+    // A numeric target within ARRIVAL_PX of the boy's x starts no walk and changes no state; the walk itself ends exactly on the target.
     if (!scene.boy) return;
     if (typeof target === 'number' && Math.abs(targetX - scene.boy.x) <= ARRIVAL_PX) return;
     const boy = scene.boy;
