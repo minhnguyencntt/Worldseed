@@ -29,7 +29,7 @@ export function createTransitions(scene: Phaser.Scene): Transitions {
     dispose: () => {
       disposed = true;
       off();
-      scene.cameras.main.off(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, onFadeOutComplete);
+      scene.cameras.main.off?.(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, onFadeOutComplete);
     },
   };
 }
