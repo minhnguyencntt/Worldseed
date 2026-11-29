@@ -20,6 +20,12 @@ describe('fonts exports Press Start 2P and VT323', () => {
     expect(fontFaceCss).toMatch(/VT323/);
   });
 
+  it('intro body size is 16px and a multiple of fontGrid', () => {
+    const sizes = fontSizes as unknown as Record<string, number>;
+    expect(sizes.introBody).toBe(16);
+    expect(sizes.introBody % fontGrid.body).toBe(0);
+  });
+
   describe('loadFonts', () => {
     afterEach(() => {
       vi.unstubAllGlobals();

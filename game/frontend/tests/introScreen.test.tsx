@@ -222,7 +222,7 @@ describe('IntroScreen title and readable intro lines', () => {
   it('intro lines are readable', () => {
     // Given the IntroScreen is rendered,
     // when the intro lines, their font and size, the wide-window style rule and the colours are inspected,
-    // then every intro line keeps its words, the body font is at least 20px,
+    // then every intro line keeps its words, the body font is 16px on a 24px line,
     // the 22px rule applies from 1200px wide, and text and muted colours reach 4.5:1 against the panel.
     render(<IntroScreen onBegin={vi.fn()} />);
 
@@ -256,10 +256,10 @@ describe('intro lines', () => {
     cleanup();
   });
 
-  it('has an inline font-size of at least 20px and uses the body font', () => {
+  it('has an inline 16px font-size on a 24px line and uses the body font', () => {
     // Given the IntroScreen is rendered,
     // when the .intro-lines element's inline style is read,
-    // then its inline font-size is at least 20px and its font-family contains the body font.
+    // then its inline font-size is 16px, its line-height is 24px and its font-family contains the body font.
     render(<IntroScreen onBegin={vi.fn()} />);
     const lines = document.querySelector<HTMLElement>('.intro-lines');
     expect(lines).not.toBeNull();
@@ -861,5 +861,41 @@ describe('intro bundled font families', () => {
     expect(title.style.fontFamily).toContain(normaliseFontFamily(DISPLAY_FONT_FAMILY));
     expect(title.style.fontFamily).toContain('Press Start 2P');
     expect(title.style.fontSize).toBe(`${INTRO_TITLE_PX}px`);
+  });
+});
+
+describe('intro body 16px on a 24px line (REQ-008)', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('intro body is 16px on a 24px line and the title keeps its font', () => {
+    // Given the IntroScreen is rendered,
+    // when the body and title elements are inspected,
+    // then the body computes to 16px / 24px (ratio 1.5) and the title keeps Press Start 2P at INTRO_TITLE_PX.
+    render(<IntroScreen onBegin={vi.fn()} />);
+    const body = document.querySelector<HTMLElement>('.intro-lines');
+    expect(body).not.toBeNull();
+    const style = getComputedStyle(body!);
+    expect(style.fontSize).toBe('16px');
+    expect(style.lineHeight).toBe('24px');
+    expect(INTRO_BODY_PX).toBe(16);
+    expect(INTRO_LINE_PX).toBe(24);
+    expect(INTRO_LINE_PX / INTRO_BODY_PX).toBe(1.5);
+
+    const h1 = screen.getByRole('heading', { level: 1 });
+    expect(getComputedStyle(h1).fontFamily).toContain('Press Start 2P');
+    const header = h1.closest('header') as HTMLElement;
+    expect(parseFloat(header.style.height)).toBe(INTRO_TITLE_PX);
+  });
+
+  it('intro-lines rule matches the intro constants', () => {
+    // Given styles.css is read as text,
+    // when the .intro-lines base rule is parsed,
+    // then its font-size equals INTRO_BODY_PX px and its line-height equals INTRO_LINE_PX px.
+    const base = introLinesBaseBody(readStylesheet());
+    expect(base).toBeDefined();
+    expect(fontSizeIn(base)).toBe(`${INTRO_BODY_PX}px`);
+    expect(base!.match(/line-height:\s*([^;]+);/)?.[1].trim()).toBe(`${INTRO_LINE_PX}px`);
   });
 });

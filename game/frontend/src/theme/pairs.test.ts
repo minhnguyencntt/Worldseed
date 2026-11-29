@@ -86,3 +86,27 @@ describe('intro pairs contrast', () => {
     });
   }
 });
+
+function assertContrastAtLeast45(text: string, background: string): void {
+  const ratio = contrastRatio(text, background);
+  if (ratio < 4.5) throw new Error(`contrast ${ratio.toFixed(2)} is below 4.5:1`);
+}
+
+describe('REQ-008 intro pairs', () => {
+  it('intro pairs are registered and meet 4.5:1', () => {
+    for (const id of ['intro.body', 'intro.title', 'intro.begin']) {
+      const pair = themePairs.find((p) => p.id === id);
+      expect(pair, `${id} is registered in themePairs`).toBeDefined();
+      const surface = surfaceColors[pair!.surface] as Record<string, string>;
+      const text = surface[pair!.text] ?? pair!.text;
+      const background = surface[pair!.background] ?? pair!.background;
+      expect(contrastRatio(text, background), id).toBeGreaterThanOrEqual(4.5);
+      expect(() => assertContrastAtLeast45(text, background)).not.toThrow();
+    }
+  });
+
+  it('a pair below 4.5:1 fails the contrast check', () => {
+    expect(contrastRatio('#888888', '#ffffff')).toBeLessThan(4.5);
+    expect(() => assertContrastAtLeast45('#888888', '#ffffff')).toThrow();
+  });
+});
