@@ -9,7 +9,7 @@ import { scene, world } from '../src/runtime/content';
 import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import { play } from '../src/runtime/sfx';
-import { ARRIVAL_PX, WALK_SPEED_PX_PER_S, advanceBoyWalk } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, WALK_SPEED_PX_PER_S, advanceBoyWalk, cancelBoyWalk } from '../src/phaser/boyWalk';
 import { createStepper, STEP_INTERVAL_S } from '../src/phaser/stepSounds';
 import { audioStarts, installFakeAudio, removeFakeAudio } from './helpers/fakeAudio';
 
@@ -287,6 +287,70 @@ describe('createStepper alternation, reset and mute', () => {
     useUiStore.setState({ soundEnabled: false });
     const stepper = createStepper();
     for (let i = 0; i < 3; i++) stepper.tick(STEP_INTERVAL_S);
+    expect(playedIds()).toEqual([]);
+  });
+});
+
+describe('BootScene update drives step sounds', () => {
+  beforeEach(() => {
+    vi.mocked(play).mockClear();
+    installFakeAudio();
+    useGameStore.setState({ state: makeState() });
+    useSessionStore.getState().reset();
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  afterEach(() => {
+    for (const boot of booted.splice(0)) shutdown(boot);
+    removeFakeAudio();
+  });
+
+  it('update drives step sounds: steps alternate while walking, stop on arrival or cancel, and are silent when muted', () => {
+    // Scenario: Given a booted BootScene with sound on and a walk started to x 350,
+    // When BootScene.update(0, 100) runs each frame while the boy walks,
+    // Then the step ids alternate step-a, step-b; after the walk is cancelled or the boy has arrived, further update frames play nothing;
+    // and with sound muted the same walk plays zero steps.
+    const boot = bootScene();
+    boot.create();
+    boot.walkTo(WALK_TARGET_X);
+
+    let frames = 0;
+    while (playedIds().length < 4 && frames < MAX_FRAMES) {
+      boot.update(0, FRAME_MS);
+      frames++;
+    }
+    const ids = playedIds();
+    expect(ids.length).toBeGreaterThanOrEqual(4);
+    ids.forEach((id, index) => {
+      expect(id).toBe(index % 2 === 0 ? 'step-a' : 'step-b');
+    });
+    expect(Math.abs(WALK_TARGET_X - boot.boy.x)).toBeGreaterThan(ARRIVAL_PX);
+
+    // Cancel stops the walk: no further step is played by update.
+    const countAtCancel = ids.length;
+    cancelBoyWalk(boot.session);
+    for (let i = 0; i < 10; i++) boot.update(0, FRAME_MS);
+    expect(playedIds()).toHaveLength(countAtCancel);
+
+    // Arrival stops the walk: a walk to the boy's own x arrives at once and plays nothing.
+    boot.walkTo(boot.boy.x);
+    for (let i = 0; i < 10; i++) boot.update(0, FRAME_MS);
+    expect(playedIds()).toHaveLength(countAtCancel);
+  });
+
+  it('update plays zero steps while sound is muted', () => {
+    // Scenario: Given a booted BootScene with sound muted and a walk started to x 350,
+    // When BootScene.update(0, 100) runs each frame until the boy arrives,
+    // Then no step sound is played.
+    useUiStore.setState({ soundEnabled: false });
+    const boot = bootScene();
+    boot.create();
+    boot.walkTo(WALK_TARGET_X);
+
+    for (let i = 0; i < MAX_FRAMES && Math.abs(WALK_TARGET_X - boot.boy.x) > ARRIVAL_PX; i++) {
+      boot.update(0, FRAME_MS);
+    }
+    expect(Math.abs(WALK_TARGET_X - boot.boy.x)).toBeLessThanOrEqual(ARRIVAL_PX);
     expect(playedIds()).toEqual([]);
   });
 });
