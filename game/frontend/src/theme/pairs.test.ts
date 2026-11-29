@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { themePairs } from './pairs';
+import { themePairs, pairsBelowContrast } from './pairs';
 import { palette, surfaceColors } from './tokens';
 import { contrastRatio } from './contrast';
 import { themeVariables } from './cssVariables';
@@ -108,5 +108,32 @@ describe('REQ-008 intro pairs', () => {
   it('a pair below 4.5:1 fails the contrast check', () => {
     expect(contrastRatio('#888888', '#ffffff')).toBeLessThan(4.5);
     expect(() => assertContrastAtLeast45('#888888', '#ffffff')).toThrow();
+  });
+});
+
+describe('REQ-009 intro pairs asserted per pair', () => {
+  const INTRO_TITLE_PAIR_ID = 'intro-title';
+  const INTRO_BEGIN_PAIR_ID = 'begin-label';
+
+  function resolvedRatio(id: string): number {
+    const pair = themePairs.find((p) => p.id === id);
+    expect(pair, `${id} is registered in themePairs`).toBeDefined();
+    const surface = surfaceColors[pair!.surface] as Record<string, string>;
+    return contrastRatio(surface[pair!.text] ?? pair!.text, surface[pair!.background] ?? pair!.background);
+  }
+
+  it('registers the intro title pair with contrastRatio of at least 4.5', () => {
+    expect(resolvedRatio(INTRO_TITLE_PAIR_ID)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('registers the BEGIN label pair with contrastRatio of at least 4.5', () => {
+    expect(resolvedRatio(INTRO_BEGIN_PAIR_ID)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('pairsBelowContrast flags a text/background pair under 4.5', () => {
+    expect(
+      pairsBelowContrast([{ id: 'low', surface: 'intro', text: '#888888', background: '#ffffff' }]),
+    ).toEqual(['low']);
+    expect(pairsBelowContrast(themePairs)).toEqual([]);
   });
 });
