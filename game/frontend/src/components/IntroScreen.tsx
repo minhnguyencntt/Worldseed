@@ -137,7 +137,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
       style={{
         boxSizing: 'border-box',
         width: '100vw',
-        height: '100vh',
+        height: '100dvh',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
