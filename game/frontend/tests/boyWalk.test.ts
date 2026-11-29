@@ -160,6 +160,59 @@ describe('startBoyWalk facing and walk', () => {
   });
 });
 
+describe('UNIT-1019 steady speed, retarget and same-spot click (REQ-496)', () => {
+  it('constant speed: 100 px and 400 px walks both advance WALK_SPEED_PX_PER_S * dt on the first step', () => {
+    // Given the boy at x 0 and walks to x 100 and to x 400 on separate scenes,
+    // When startBoyWalk is called and advanceBoyWalk runs one 0.1 s step,
+    // Then both walks move the boy exactly WALK_SPEED_PX_PER_S * 0.1 px.
+    const dt = 0.1;
+    const short = fakeWalkScene(0);
+    startBoyWalk(short.scene, 100, vi.fn());
+    advanceBoyWalk(short.scene, dt);
+    expect(short.boy.x - 0).toBe(WALK_SPEED_PX_PER_S * dt);
+
+    const long = fakeWalkScene(0);
+    startBoyWalk(long.scene, 400, vi.fn());
+    advanceBoyWalk(long.scene, dt);
+    expect(long.boy.x - 0).toBe(WALK_SPEED_PX_PER_S * dt);
+  });
+
+  it('retarget mid-walk: a second click replaces the target from the current boy.x with no jump and switches the clip, and a same-spot click is a no-op', () => {
+    // Given the boy at x 0 walking right toward x 200 for two 0.1 s steps,
+    // When a second click targets x 0 (left of the boy), Then boy.x is unchanged and the next step moves left from it,
+    // and the last played clip is walk-left; When a click lands within ARRIVAL_PX of the boy's x, Then no clip plays and the pending walk is unchanged.
+    const dt = 0.1;
+    const fake = fakeWalkScene(0);
+    const play = vi.fn();
+    const scene: BoyWalkScene = { ...fake.scene, characters: { play } as unknown as BoyWalkScene['characters'] };
+    const { boy, walk } = fake;
+
+    startBoyWalk(scene, 200, vi.fn());
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-right');
+    advanceBoyWalk(scene, dt);
+    advanceBoyWalk(scene, dt);
+    const x = boy.x;
+    expect(x).toBe(WALK_SPEED_PX_PER_S * dt * 2);
+
+    startBoyWalk(scene, 0, vi.fn());
+    expect(boy.x).toBe(x);
+
+    advanceBoyWalk(scene, dt);
+    expect(boy.x).toBe(x - WALK_SPEED_PX_PER_S * dt);
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+    expect(boy.facing).toBe('left');
+
+    const walkCalls = boy.walkTo.mock.calls.length;
+    const toXBefore = walk.toX;
+    play.mockClear();
+    const here = boy.x;
+    startBoyWalk(scene, here + ARRIVAL_PX - 1, vi.fn());
+    expect(play).not.toHaveBeenCalled();
+    expect(boy.walkTo.mock.calls.length).toBe(walkCalls);
+    expect(walk.toX).toBe(toXBefore);
+  });
+});
+
 describe('boyWalk module exports', () => {
   it('exports 60 px per second and 4 px arrival', () => {
     // Given the boyWalk module, When WALK_SPEED_PX_PER_S and ARRIVAL_PX are read,
@@ -2011,5 +2064,45 @@ describe('UNIT-1000 retarget mid-walk and steady speed (REQ-486)', () => {
     startBoyWalk(scene, target, vi.fn());
     advanceBoyWalk(scene, 0.1);
     expect(fake.boy.x).toBe(WALK_SPEED_PX_PER_S * 0.1);
+  });
+});
+
+describe('UNIT-1018 walk direction, clip, facing and arrival idle (REQ-495)', () => {
+  it.each([
+    { name: 'right', startX: 300, target: 500, clip: 'walk-right', facing: 'right' as WalkFacing, dir: 1 },
+    { name: 'left', startX: 300, target: 100, clip: 'walk-left', facing: 'left' as WalkFacing, dir: -1 },
+  ])('walks right and left with matching clip and facing: target $target ($name)', ({ startX, target, clip, facing, dir }) => {
+    // Given the boy at x 300 on the floor line with a play spy and a walk session,
+    // When startBoyWalk targets x $target and advanceBoyWalk steps 0.1 s until arrival,
+    // Then boy.x moves strictly toward the target each step and lands on it, the walk plays $clip facing $facing,
+    // arrival plays idle with that facing, and no interact or idle plays while moving.
+    const boy = { x: startX, y: 100, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+    const play = vi.fn();
+    const scene: BoyWalkScene = {
+      boy,
+      session: createBoyWalkSession(),
+      stepper: createSpyStepper(),
+      characters: { play } as unknown as BoyWalkScene['characters'],
+    };
+    const onArrive = vi.fn();
+    startBoyWalk(scene, target, onArrive);
+    expect(play.mock.calls[0]).toEqual(['boy', clip]);
+    expect(boy.facing).toBe(facing);
+
+    const xs: number[] = [boy.x];
+    for (let i = 0; i < 200 && onArrive.mock.calls.length === 0; i++) {
+      advanceBoyWalk(scene, 0.1);
+      xs.push(boy.x);
+      if (onArrive.mock.calls.length === 0) {
+        // While moving only the walk clip is played: no idle or interact.
+        for (const call of play.mock.calls) expect(call).toEqual(['boy', clip]);
+      }
+    }
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(xs[xs.length - 1]).toBe(target);
+    for (let i = 1; i < xs.length; i++) expect(dir * (xs[i] - xs[i - 1])).toBeGreaterThan(0);
+    expect(boy.y).toBe(100);
+    expect(boy.facing).toBe(facing);
+    expect(play.mock.calls[play.mock.calls.length - 1]).toEqual(['boy', 'idle']);
   });
 });

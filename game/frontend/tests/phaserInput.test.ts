@@ -18,10 +18,13 @@ import {
   FLOOR_MAX_X,
   FLOOR_MIN_X,
   createBoyWalkSession,
+  getPendingWalk,
+  selectPendingWalk,
   startBoyWalk,
   type BoyWalkScene,
   type WalkFacing,
 } from '../src/phaser/boyWalk';
+import { canvasRect, HEADER_HEIGHT } from '../src/components/canvasRect';
 import { notifySession } from '../src/runtime/sessionAutosave';
 import { isOverlayEcho, markOverlayAction } from '../src/runtime/overlayEcho';
 import { useSessionStore } from '../src/store/sessionStore';
