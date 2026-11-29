@@ -9,7 +9,6 @@ import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
 import { actionGroupRect } from '../lib/anchor';
-import { ROOM_H, ROOM_OBJECT_SIZES, ROOM_W, spriteBounds } from '../layout/roomLayout';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
@@ -67,23 +66,16 @@ export function ObjectOverlay() {
   const view = getSceneView(state, scene);
   const object = view.find((o) => o.id === activeId);
   const spec = sceneSpec.objects.find((o) => o.id === activeId);
-  const spriteSize = spec ? ROOM_OBJECT_SIZES[spec.asset] : undefined;
-  if (!object || !spec || !spriteSize) return null;
+  if (!object || !spec || !spec.interactionBounds) return null;
 
-  const canvasRect: Rect = {
-    x: layout.left,
-    y: layout.top,
-    width: ROOM_W * (layout.zoom / layout.dpr),
-    height: ROOM_H * (layout.zoom / layout.dpr),
-  };
-  const z = canvasRect.width / ROOM_W;
-  const bounds = spriteBounds(spec.position, { x: 0, y: 0 }, spec.scale, spriteSize);
+  const z = layout.zoom / layout.dpr;
   const objectRect: Rect = {
-    x: canvasRect.x + bounds.x * z,
-    y: canvasRect.y + bounds.y * z,
-    width: bounds.width * z,
-    height: bounds.height * z,
+    x: layout.left + (spec.position.x + spec.interactionBounds.x * spec.scale) * z,
+    y: layout.top + (spec.position.y + spec.interactionBounds.y * spec.scale) * z,
+    width: spec.interactionBounds.width * spec.scale * z,
+    height: spec.interactionBounds.height * spec.scale * z,
   };
+  const canvasRect: Rect = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
   // Same placement GameLayout computes. The header overlays the room, and the sheet
   // starts expanded — GameLayout does not read a collapsed flag.
   const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
