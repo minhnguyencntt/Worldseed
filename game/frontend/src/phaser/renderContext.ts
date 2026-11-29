@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { RenderContext, RenderHandle, RenderSpriteSpec } from '@game/engine/renderContext';
+import { displayTextStyle } from './textStyles';
 
 // Phaser-backed implementation of the engine's RenderContext for scene objects.
 export function createPhaserRenderContext(
@@ -22,7 +23,7 @@ export function createPhaserRenderContext(
       }
 
       const label = scene.add
-        .text(spec.x, spec.y - 12, spec.label ?? '', { fontSize: '10px', color: '#ffffff', backgroundColor: '#000000' })
+        .text(spec.x, spec.y - 12, spec.label ?? '', { ...displayTextStyle, backgroundColor: '#000000' })
         .setDepth(spec.depth + 1)
         .setVisible(false);
 

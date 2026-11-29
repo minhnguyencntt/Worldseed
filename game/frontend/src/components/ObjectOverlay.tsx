@@ -14,6 +14,7 @@ import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
 import { storyPanelRect } from './canvasRect';
 import { Frame } from './ui/Frame';
+import { fonts, fontSizes } from '../theme';
 
 const ACTION_GROUP_WIDTH = 200;
 const ACTION_GROUP_HEIGHT = 40;
@@ -135,7 +136,7 @@ export function ObjectOverlay() {
             key={`${action.id}-${index}`}
             ref={index === 0 ? firstButtonRef : undefined}
             variant="frame"
-            style={theme.button}
+            style={{ ...theme.button, fontFamily: fonts.display, fontSize: fontSizes.display.sm }}
             aria-label={`${action.label} ${object.name}`}
             onClick={(e) => { e.stopPropagation(); markOverlayAction(); performObjectAction(object.id, action.id); }}
           >

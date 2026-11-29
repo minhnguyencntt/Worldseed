@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Dialog, DialogTitle } from './ui/dialog';
+import { Button } from './ui/button';
+import { Frame } from './ui/Frame';
 import { surfaceColors, themePairs, fonts } from '../theme';
 
 export interface IntroScreenProps {
@@ -40,6 +42,7 @@ function beginStyle(hover: boolean, pressed: boolean, focused: boolean): CSSProp
     margin: '0 auto',
     minWidth: 160,
     minHeight: 44,
+    fontFamily: fonts.display,
     background: pressed ? BEGIN_ACCENT_ACTIVE : hover ? BEGIN_ACCENT_HOVER : BEGIN_ACCENT,
     color: BEGIN_LABEL,
     border: `2px solid ${BEGIN_BORDER}`,
@@ -137,7 +140,8 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                 The Boy's Room
               </p>
             </header>
-            <div
+            <Frame
+              kind="panel"
               className="intro-panel text-center w-full rounded-lg p-6"
               style={{
                 background: PANEL_BG,
@@ -169,8 +173,9 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                   <p>What should I do?</p>
                 </div>
               </DialogPrimitive.Description>
-              <button
+              <Button
                 type="button"
+                variant="gold"
                 className="intro-begin"
                 onClick={onBegin}
                 style={beginStyle(hover, pressed, focused)}
@@ -182,8 +187,8 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                 onBlur={() => setFocused(false)}
               >
                 BEGIN
-              </button>
-            </div>
+              </Button>
+            </Frame>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </Dialog>

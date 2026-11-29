@@ -1,5 +1,7 @@
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
+import { Frame } from './ui/Frame';
+import { fonts, fontSizes } from '../theme';
 
 export function StartOverDialog({
   open,
@@ -13,17 +15,27 @@ export function StartOverDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onCancel(); }}>
       <DialogContent>
-        <DialogTitle>Start over? Your progress will be lost.</DialogTitle>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button type="button" variant="frame" onClick={onCancel}>Cancel</Button>
-          <Button
-            type="button"
-            variant="gold"
-            onClick={onConfirm}
-          >
-            Start over
-          </Button>
-        </div>
+        <Frame kind="panel" className="p-0">
+          <DialogTitle style={{ fontFamily: fonts.display, fontSize: fontSizes.display.md }}>
+            Start over?{' '}
+            <span style={{ fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>
+              Your progress will be lost.
+            </span>
+          </DialogTitle>
+          <div className="mt-4 flex justify-end gap-2">
+            <Button type="button" variant="frame" onClick={onCancel} style={{ fontFamily: fonts.display }}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="gold"
+              onClick={onConfirm}
+              style={{ fontFamily: fonts.display }}
+            >
+              Start over
+            </Button>
+          </div>
+        </Frame>
       </DialogContent>
     </Dialog>
   );

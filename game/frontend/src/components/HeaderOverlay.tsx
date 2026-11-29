@@ -5,7 +5,7 @@ import { world } from '../runtime/content';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import { StartOverDialog } from './StartOverDialog';
-import { surfaceColors, themePairs } from '../theme';
+import { fonts, surfaceColors, themePairs } from '../theme';
 import { HEADER_TEXT_MIN_PX } from './canvasRect';
 import { deriveSuggestState } from '../lib/suggestButtonState';
 import { formatCountdown } from '../lib/countdown';
@@ -23,7 +23,7 @@ function Countdown({ endsAt }: { endsAt: string }) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  return <span role="timer" style={{ fontSize: HEADER_TEXT_MIN_PX }}>{formatCountdown(endsAt, now)}</span>;
+  return <span role="timer" style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{formatCountdown(endsAt, now)}</span>;
 }
 
 function roundStatusLabel(status: string): string {
@@ -78,32 +78,32 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
       className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full h-full overflow-hidden gap-3 px-3 py-2"
       style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >
-      <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
-      <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{title}</Frame>
+      <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
+      <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{title}</Frame>
       {error ? (
         <>
-          <span data-testid="round-pill" data-state="error" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>
-            <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>Round unavailable: {error}</span>
+          <span data-testid="round-pill" data-state="error" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
+            <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Round unavailable: {error}</span>
           </span>
-          <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Retry</span></Button>
+          <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display }}><span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Retry</span></Button>
         </>
       ) : loading ? (
-        <span data-testid="round-pill" data-state="loading" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
+        <span data-testid="round-pill" data-state="loading" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
       ) : round ? (
         <>
-          <span data-testid="round-pill" data-state="ready" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
+          <span data-testid="round-pill" data-state="ready" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
             <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
-            <span style={{ fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
-            <span data-status={round.status} style={{ fontSize: HEADER_TEXT_MIN_PX }}>{roundStatusLabel(round.status)}</span>
+            <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
+            <span data-status={round.status} style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{roundStatusLabel(round.status)}</span>
           </span>
           {round.status === 'OPEN' ? (
-            <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>
+            <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
               <Countdown endsAt={round.ends_at} />
             </span>
           ) : null}
         </>
       ) : (
-        <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontSize: HEADER_TEXT_MIN_PX }}>No round</span>
+        <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap"style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>No round</span>
       )}
       <Button
         type="button"
@@ -114,24 +114,24 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
         aria-label="Suggest what happens next"
         aria-describedby={suggest.enabled ? undefined : 'suggest-reason'}
         onClick={handleSuggest}
-        style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontSize: HEADER_TEXT_MIN_PX }}
+        style={{ backgroundColor: suggestButton.backgroundColor, color: suggestButton.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}
       >
         Suggest what happens next
       </Button>
       {!suggest.enabled && (
-        <p id="suggest-reason" className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontSize: HEADER_TEXT_MIN_PX }}>{suggest.reason}</p>
+        <p id="suggest-reason" className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{suggest.reason}</p>
       )}
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center gap-2 shrink-0 whitespace-nowrap">
-        <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setConfirmOpen(true)} style={{ color: suggestButton.color, backgroundColor: headerText.backgroundColor }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>Start over</span></Button>
+        <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setConfirmOpen(true)} style={{ color: suggestButton.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display }}><span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Start over</span></Button>
         <StartOverDialog
           open={confirmOpen}
           onCancel={() => setConfirmOpen(false)}
           onConfirm={() => { setConfirmOpen(false); onStartOver?.(); }}
         />
-        <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound}>
+        <Button type="button" variant="frame" aria-label="Toggle sound" aria-pressed={soundEnabled} onClick={toggleSound} style={{ fontFamily: fonts.display }}>
           {soundEnabled ? <Volume2 aria-hidden="true" className="h-4 w-4" /> : <VolumeX aria-hidden="true" className="h-4 w-4" />}
         </Button>
-        <Button type="button" variant="frame" aria-label="Settings" onClick={toggleSettings}>
+        <Button type="button" variant="frame" aria-label="Settings" onClick={toggleSettings} style={{ fontFamily: fonts.display }}>
           <Settings aria-hidden="true" className="h-4 w-4" />
         </Button>
       </div>

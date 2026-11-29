@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type Phaser from 'phaser';
 import { createGame } from '../phaser/createGame';
 import { computeZoom } from '../phaser/config';
+import { loadFonts } from '../theme/loadFonts';
 import { useUiStore } from '../store/uiStore';
 import { canvasRect } from './canvasRect';
 import { storyPanelPlacement } from '../layout/storyPanelPlacement';
@@ -38,6 +39,11 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
     const container = containerRef.current;
     if (!container) return;
 
+    let cancelled = false;
+    let observer: ResizeObserver | null = null;
+    let dprQuery: MediaQueryList | null = null;
+    const canWatchDpr = typeof window.matchMedia === 'function';
+
     const currentZoom = () => {
       const raw = computeZoom({ width: container.clientWidth, height: container.clientHeight });
       return Number.isFinite(raw) ? raw : 1;
@@ -48,11 +54,6 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       useUiStore.getState().setCanvasLayout({ left: r.left, top: r.top, zoom: currentZoom(), dpr: window.devicePixelRatio });
     };
 
-    if (gameRef.current === null) {
-      gameRef.current = createGame(container, scenes ?? [], currentZoom());
-    }
-    reportLayout();
-
     const applyZoom = () => {
       const game = gameRef.current;
       if (!game) return;
@@ -61,31 +62,38 @@ export function PhaserHost({ scenes }: PhaserHostProps) {
       reportLayout();
     };
 
-    const observer = new ResizeObserver(applyZoom);
-    observer.observe(container);
-
-    // A resolution media query only fires for the dpr it was built with, so the
-    // listener is re-armed against the new ratio after every change.
-    const canWatchDpr = typeof window.matchMedia === 'function';
-    let dprQuery: MediaQueryList | null = null;
+    const unwatchDpr = () => {
+      dprQuery?.removeEventListener('change', onDprChange);
+      dprQuery = null;
+    };
     const watchDpr = () => {
       if (!canWatchDpr) return;
       dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
       dprQuery.addEventListener('change', onDprChange);
-    };
-    const unwatchDpr = () => {
-      dprQuery?.removeEventListener('change', onDprChange);
-      dprQuery = null;
     };
     const onDprChange = () => {
       unwatchDpr();
       applyZoom();
       watchDpr();
     };
-    watchDpr();
+
+    void (async () => {
+      await loadFonts();
+      if (cancelled || !containerRef.current) return;
+
+      if (gameRef.current === null) {
+        gameRef.current = createGame(container, scenes ?? [], currentZoom());
+      }
+      reportLayout();
+
+      observer = new ResizeObserver(applyZoom);
+      observer.observe(container);
+      watchDpr();
+    })();
 
     return () => {
-      observer.disconnect();
+      cancelled = true;
+      observer?.disconnect();
       unwatchDpr();
       gameRef.current?.destroy(true);
       gameRef.current = null;

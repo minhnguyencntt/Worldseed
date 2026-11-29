@@ -10,9 +10,10 @@ import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
 import { play as sfxPlay } from '../runtime/sfx';
-import { surfaceColors } from '../theme';
+import { fonts, fontSizes, surfaceColors } from '../theme';
 import { createTypewriterThrottle } from '../runtime/typewriterThrottle';
 import { Button } from './ui/button';
+import { Frame } from './ui/Frame';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
@@ -103,12 +104,13 @@ function StoryPanelHeader({
 }) {
   return (
     <div data-testid='story-panel-header' className="flex items-center justify-between gap-sf-2">
-      <h1 className="text-[14px] whitespace-nowrap">{title}</h1>
+      <h1 className="text-[14px] whitespace-nowrap" style={{ fontFamily: fonts.display, fontSize: fontSizes.display.md }}>{title}</h1>
       <button
         type='button'
         aria-expanded={expanded}
         aria-controls={expanded ? 'story-panel-body' : undefined}
         onClick={onToggle}
+        style={{ fontFamily: fonts.display, fontSize: fontSizes.display.sm }}
       >
         {expanded ? 'Collapse' : 'Expand'}
       </button>
@@ -146,7 +148,8 @@ export function StoryPanel() {
         };
 
   return (
-    <div
+    <Frame
+      kind="panel"
       data-ui-block="story"
       className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto"
       style={sheetStyle}
@@ -173,8 +176,16 @@ export function StoryPanel() {
               />
             )}
             <div className="narration" style={theme.narration}>
-              <h2 className="font-pixel narration-speaker" style={theme.secondary}>{story.speaker}</h2>
-              <StoryLineReveal text={story.text} style={theme.narration} />
+              <h2
+                className="font-pixel narration-speaker"
+                style={{ ...theme.secondary, fontFamily: fonts.display, fontSize: fontSizes.display.sm }}
+              >
+                {story.speaker}
+              </h2>
+              <StoryLineReveal
+                text={story.text}
+                style={{ ...theme.narration, fontFamily: fonts.body, fontSize: fontSizes.body.sm }}
+              />
             </div>
           </div>
           {hasRestoredStory || activeDialogue !== null ? (
@@ -185,7 +196,7 @@ export function StoryPanel() {
                     <Button
                       variant="frame"
                       className="w-full text-left p-sf-2"
-                      style={theme.choice}
+                      style={{ ...theme.choice, fontFamily: fonts.display, fontSize: fontSizes.display.sm }}
                       onClick={() => chooseOption(index)}
                     >
                       {choice}
@@ -201,11 +212,11 @@ export function StoryPanel() {
         {history.length > 0 ? (
           <ul aria-label="Story history" className="flex flex-col gap-sf-1">
             {history.map((line, index) => (
-              <li key={index} style={theme.narration}>{line}</li>
+              <li key={index} style={{ ...theme.narration, fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>{line}</li>
             ))}
           </ul>
         ) : (
-          <p style={theme.secondary}>Nothing has happened yet</p>
+          <p style={{ ...theme.secondary, fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>Nothing has happened yet</p>
         )}
       </section>
       <section role="region" aria-label="Inventory" className="flex flex-col gap-sf-2">
@@ -220,7 +231,7 @@ export function StoryPanel() {
               {slot.id !== null && (
                 <>
                   <img src={slot.icon} width={16} height={16} alt="" style={{ imageRendering: 'pixelated' }} />
-                  <span className="text-[12px]">{slot.name}</span>
+                  <span className="text-[12px]" style={{ fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>{slot.name}</span>
                 </>
               )}
             </li>
@@ -228,6 +239,6 @@ export function StoryPanel() {
         </ul>
       </section>
       </div>)}
-    </div>
+    </Frame>
   );
 }
