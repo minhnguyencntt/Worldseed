@@ -7,6 +7,7 @@ import { applyBoyDepth } from './depthSort';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
+import { FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../layout/roomLayout';
 
 // The pending walk target: the clicked object id and its canvas bounds, plus the walk target x.
 export interface PendingWalkTarget {
@@ -72,6 +73,11 @@ export const ARRIVAL_PX = 4;
 export const FLOOR_MIN_X = 0;
 export const FLOOR_MAX_X = 480;
 export const clampFloorX = (x: number): number => Math.min(FLOOR_MAX_X, Math.max(FLOOR_MIN_X, x));
+// The nearest floor point to (x, y): x clamped to the walkable range, y clamped to the roomLayout floor band. Null when x or y is not finite.
+export function nearestFloorPoint(x: number, y: number): { x: number; y: number } | null {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return { x: clampFloorX(x), y: Math.min(FLOOR_BOTTOM_Y, Math.max(FLOOR_TOP_Y, y)) };
+}
 // The gap between an object's click area and the boy's side stop.
 export const SIDE_GAP_PX = 6;
 

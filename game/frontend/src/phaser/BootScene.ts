@@ -16,8 +16,10 @@ import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import {
   advanceBoyWalk, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk,
   playArrivalInteract, reportBoyPosition, selectPendingWalk, setBoyX, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld,
+  nearestFloorPoint,
   type BoyWalkDeps, type BoyWalkScene, type BoyWalkSession, type WalkFacing,
 } from './boyWalk';
+import { BOY_FEET_Y } from '../layout/roomLayout';
 import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from './tuneGuard';
@@ -25,6 +27,17 @@ import { createStepper, type Stepper } from './stepSounds';
 import { installBoyDebugHook } from './boyDebug';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
+
+// Places the boy at the saved x (clamped to the floor band) and facing from the session store. The save holds no y, so y is BOY_FEET_Y clamped to the band. With no saved boy, or a non-finite saved x, the default position stays.
+export function restoreBoyFromSession(scene: BoyWalkScene & { boy: { y?: number } }): void {
+  const saved = useSessionStore.getState().boy;
+  if (!saved) return;
+  const p = nearestFloorPoint(saved.x, BOY_FEET_Y);
+  if (!p) return;
+  setBoyX(scene, p.x);
+  scene.boy.y = p.y;
+  scene.boy.facing = saved.facing === 'left' ? 'left' : 'right';
+}
 
 // Reads game state from the shared Zustand store; never keeps its own copy of GameState.
 export class BootScene extends Phaser.Scene implements BoyWalkScene {
@@ -147,7 +160,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver, this.game?.canvas ?? this.sys?.game?.canvas ?? null);
     this.characters = this.spawnCharacters(resolve);
     installBoyDebugHook(this, window);
-    this.restoreBoyFromSession();
+    restoreBoyFromSession(this);
     this.startBoyIdleAfterPreload();
     this.transitions = createTransitions(this);
     this.onStateChange();
@@ -213,13 +226,6 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     delete (window as unknown as { __boyState?: unknown }).__boyState;
   }
 
-  // Places the boy at the saved x and facing from the session store. With no saved boy the default position stays.
-  private restoreBoyFromSession(): void {
-    const saved = useSessionStore.getState().boy;
-    if (!saved || !Number.isFinite(saved.x)) return;
-    setBoyX(this, saved.x);
-    this.boy.facing = saved.facing === 'left' ? 'left' : 'right';
-  }
 
   // Hold createCharacters' own idle play so scene start calls play once, with repeat -1.
   private spawnCharacters(resolve: (id: string) => string): Characters {
