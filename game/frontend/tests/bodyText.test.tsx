@@ -7,6 +7,7 @@ import { JournalPane } from '../src/components/JournalPane';
 import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { contrastRatio } from '../src/theme/contrast';
+import { themeVariables } from '../src/theme/cssVariables';
 
 vi.mock('phaser', () => ({ default: {} }));
 vi.mock('../src/runtime/sessionAutosave', () => ({ notifySession: vi.fn() }));
@@ -16,15 +17,26 @@ function ratio(el: HTMLElement): number {
   const cs = getComputedStyle(el);
   return cs.lineHeight.endsWith('px') ? parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) : parseFloat(cs.lineHeight);
 }
+// jsdom does not resolve CSS variables, so map `var(--theme-x)` to its token value first.
+function resolveVar(value: string): string {
+  const m = /^var\((--[\w-]+)\)$/.exec(value.trim());
+  if (!m) return value;
+  const token = (themeVariables as unknown as Record<string, string>)[m[1]];
+  if (!token) throw new Error(`no theme token for ${m[1]}`);
+  return token;
+}
 function hex(rgb: string): string {
-  if (rgb.startsWith('#')) return rgb;
-  const [r, g, b] = rgb.match(/\d+/g)!.map(Number);
+  const resolved = resolveVar(rgb);
+  if (resolved.startsWith('#')) return resolved;
+  const nums = resolved.match(/\d+/g);
+  if (!nums || nums.length < 3) throw new Error(`cannot parse colour: ${rgb}`);
+  const [r, g, b] = nums.map(Number);
   return '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('');
 }
 function backgroundOf(el: HTMLElement): string {
   for (let n: HTMLElement | null = el; n; n = n.parentElement) {
     const bg = getComputedStyle(n).backgroundColor;
-    if (bg && bg !== 'transparent' && !bg.includes('rgba(0, 0, 0, 0)')) return hex(bg);
+    if (bg && bg !== 'transparent' && !bg.includes('rgba(0, 0, 0, 0)')) return hex(resolveVar(bg));
   }
   throw new Error('no background colour found');
 }
