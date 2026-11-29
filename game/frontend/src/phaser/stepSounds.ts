@@ -1,27 +1,29 @@
 import type { SoundId } from '../art/audio/soundSet';
+import { useUiStore } from '../store/uiStore';
 import { play } from '../runtime/sfx';
 
 // Walking time per footstep: the 28 px step distance at the 60 px/s walk speed used in boyWalk.ts.
 export const STEP_INTERVAL_S = 28 / 60;
 
-export interface Stepper { advance(dtSeconds: number): void; reset(): void }
+export interface Stepper { tick(dtSeconds: number): void; stop(): void }
 
-// Footstep alternation: each whole STEP_INTERVAL_S of accumulated walking time plays the next step sound, and reset() restarts at step-a.
-// Plays go through runtime/sfx play, which does nothing while sound is off.
+// Footstep alternation: each whole STEP_INTERVAL_S of accumulated walking time plays the next step sound, and stop() restarts at step-a.
+// Plays go through runtime/sfx play; while sound is off nothing is played.
 export function createStepper(): Stepper {
-  let elapsed = 0;
+  let acc = 0;
   let next: SoundId = 'step-a';
+  const muted = (): boolean => !useUiStore.getState().soundEnabled;
   return {
-    advance(dtSeconds: number): void {
-      elapsed += dtSeconds;
-      while (elapsed >= STEP_INTERVAL_S) {
-        elapsed -= STEP_INTERVAL_S;
-        play(next);
+    tick(dtSeconds: number): void {
+      acc += dtSeconds;
+      while (acc >= STEP_INTERVAL_S) {
+        acc -= STEP_INTERVAL_S;
+        if (!muted()) play(next);
         next = next === 'step-a' ? 'step-b' : 'step-a';
       }
     },
-    reset(): void {
-      elapsed = 0;
+    stop(): void {
+      acc = 0;
       next = 'step-a';
     },
   };
