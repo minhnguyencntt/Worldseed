@@ -43,14 +43,24 @@ const scene = { id: 'bedroom', title: 'Bedroom', objects: [], dialogue: [], open
 
 // spec mirrors the SceneObject contract the input layer reads: spec.id and spec.position.x.
 // The boy's target x is 0, so the first walk frame arrives at the object.
-const makeFakeObject = () => ({
-  spec: { id: 'abc', position: { x: 0 } },
-  getBounds: () => ({ x: 90, y: 35, width: 64, height: 48 }),
-  sync: vi.fn(),
-  destroy: vi.fn(),
-  onInteract: vi.fn(),
-  onHoverChange: vi.fn(),
-});
+const makeFakeObject = () => {
+  const obj = {
+    spec: { id: 'abc', position: { x: 0 } },
+    getBounds: () => ({ x: 90, y: 35, width: 64, height: 48 }),
+    sync: vi.fn(),
+    destroy: vi.fn(),
+    onInteract: vi.fn(),
+    onHoverChange: vi.fn(),
+    isFocused: false,
+    focus: vi.fn(() => {
+      obj.isFocused = true;
+    }),
+    blur: vi.fn(() => {
+      obj.isFocused = false;
+    }),
+  };
+  return obj;
+};
 
 describe('BootScene state sync', () => {
   let boot: BootScene;
