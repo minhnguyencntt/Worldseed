@@ -1,14 +1,47 @@
+export const palette = {
+  ink0: '#14101c',
+  ink1: '#241b33',
+  ink2: '#3a2a4d',
+  wood0: '#4a3020',
+  wood1: '#6b4a2f',
+  wood2: '#8f6a43',
+  wood3: '#b88a55',
+  sand: '#e0b878',
+  cream: '#f4e8c8',
+  white: '#fff8e8',
+  wall0: '#2c4a5e',
+  wall1: '#3f6d86',
+  wall2: '#6aa0b4',
+  green0: '#2f5a3a',
+  green1: '#5f9a4a',
+  red: '#b8453a',
+  gold: '#f0c040',
+  lamp: '#ffd98a',
+} as const;
+
 export const surfaceColors = {
-  intro: { text: '#F5F1E6', textMuted: '#B8B2A0', background: '#1B1B2F' },
-  header: { text: '#F5F1E6', textAccent: '#FFD166', background: '#22223A' },
-  storyPanel: {
-    text: '#F5F1E6',
-    textMuted: '#B8B2A0',
-    background: '#2A2440',
-    accent: '#FFD166',
-    accentText: '#1B1B2F',
+  intro: {
+    text: palette.cream,
+    textMuted: palette.sand,
+    background: palette.ink0,
   },
-  objectOverlay: { text: '#F5F1E6', textAccent: '#FFD166', background: '#101820' },
+  header: {
+    text: palette.cream,
+    textAccent: palette.gold,
+    background: palette.ink1,
+  },
+  storyPanel: {
+    text: palette.cream,
+    textMuted: palette.sand,
+    background: palette.ink2,
+    accent: palette.gold,
+    accentText: palette.ink0,
+  },
+  objectOverlay: {
+    text: palette.cream,
+    textAccent: palette.gold,
+    background: palette.wood0,
+  },
 } as const;
 
 export type SurfaceName = keyof typeof surfaceColors;
