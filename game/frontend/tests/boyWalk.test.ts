@@ -330,7 +330,7 @@ describe('startBoyWalk arrival dispatch and interact-then-idle sequencing', () =
     expect(onArrive).toHaveBeenCalledTimes(1);
     fake.walk.onArrive?.();
     expect(onArrive).toHaveBeenCalledTimes(1);
-    expect(Object.keys(fake.scene).sort()).toEqual(['boy', 'session']);
+    expect(Object.keys(fake.scene).sort()).toEqual(['boy', 'session', 'stepper']);
   });
 });
 
@@ -384,7 +384,8 @@ function fakeClipScene(startX: number, facing: WalkFacing = 'right') {
       events.push({ kind: 'clip', value: name });
     }),
   };
-  const scene = { boy, session: { seq: 0 }, characters } as unknown as BoyWalkScene;
+  const stepper = createSpyStepper();
+  const scene = { boy, session: { seq: 0 }, characters, stepper } as unknown as BoyWalkScene;
   return { scene, events, walks, read: () => x };
 }
 
@@ -610,15 +611,14 @@ describe('boyWalk step sounds through the real startBoyWalk, advanceBoyWalk and 
     expect(playedIds().length).toBe(atArrival);
   });
 
-  it('cancel stops steps and restart never repeats id: no step after cancelBoyWalk, and the next walk starts with the other id', () => {
+  it('cancel stops steps and the next walk starts with step-a: no step after cancelBoyWalk, and the next walk starts with step-a', () => {
     // Given a walk to x 1000 with one step played, When cancelBoyWalk runs and advanceBoyWalk runs twice,
-    // Then the step count is unchanged; and a new walk's first step id differs from the last id played before the cancel.
+    // Then the step count is unchanged; and a new walk's first step id is step-a, because cancel resets the stepper.
     const { scene } = walkScene(0);
     startBoyWalk(scene, 1000, vi.fn());
     advanceBoyWalk(scene, 0.5);
     const atCancel = playedIds().length;
     expect(atCancel).toBe(1);
-    const lastBeforeCancel = playedIds()[atCancel - 1];
     cancelBoyWalk(scene.session);
     advanceBoyWalk(scene, 0.5);
     advanceBoyWalk(scene, 0.5);
@@ -627,7 +627,7 @@ describe('boyWalk step sounds through the real startBoyWalk, advanceBoyWalk and 
     startBoyWalk(scene, 1000, vi.fn());
     advanceBoyWalk(scene, 0.5);
     expect(playedIds().length).toBe(atCancel + 1);
-    expect(playedIds()[atCancel]).not.toBe(lastBeforeCancel);
+    expect(playedIds()[atCancel]).toBe('step-a');
   });
 });
 

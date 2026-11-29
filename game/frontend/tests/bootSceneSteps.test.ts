@@ -9,12 +9,14 @@ import { scene, world } from '../src/runtime/content';
 import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import { play } from '../src/runtime/sfx';
-import { ARRIVAL_PX } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, advanceBoyWalk } from '../src/phaser/boyWalk';
+import { audioStarts, installFakeAudio, removeFakeAudio } from './helpers/fakeAudio';
 
-// Step sounds are the external audio dependency: play is a fake, so the played ids can be read back.
+// play keeps its real sound-off gate; the Web Audio output is the faked external dependency (helpers/fakeAudio).
+// The played ids are read back from the play spy, and audioStarts shows what reached audio.
 vi.mock('../src/runtime/sfx', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/runtime/sfx')>();
-  return { ...actual, play: vi.fn() };
+  return { ...actual, play: vi.fn(actual.play) };
 });
 
 // writeSession is a fake storage write: no localStorage is touched.
@@ -38,6 +40,7 @@ vi.mock('phaser', () => {
     default: {
       Scene: class {
         events = { once: vi.fn() };
+        time = { addEvent: vi.fn(() => ({ remove: vi.fn() })) };
         tweens = { killAll: vi.fn() };
         anims = { remove: vi.fn(), exists: vi.fn(() => false), create: vi.fn(), generateFrameNumbers: vi.fn(() => []) };
         textures = { remove: vi.fn(), exists: vi.fn(() => true) };
@@ -138,18 +141,18 @@ const shutdown = (boot: BootScene): void => {
   (shutdownCall?.[1] as () => void)();
 };
 
-// Fake clock: each frame is handed to update as a fixed delta in milliseconds, so time only moves when the test advances it.
+// Fake clock: each frame is handed to advanceBoyWalk as a fixed delta in milliseconds, so time only moves when the test advances it.
 const FRAME_MS = 100;
 const WALK_TARGET_X = 350;
 const MAX_FRAMES = 200;
 
 const playedIds = (): unknown[] => vi.mocked(play).mock.calls.map((call) => call[0]);
 
-// Runs frames until the boy's x reaches the target, and returns the number of frames it took.
+// Runs frames through the real advanceBoyWalk until the boy's x reaches the target, and returns the number of frames it took.
 const walkUntilArrival = (boot: BootScene): number => {
   let frames = 0;
   while (Math.abs(WALK_TARGET_X - boot.boy.x) > ARRIVAL_PX && frames < MAX_FRAMES) {
-    boot.update(0, FRAME_MS);
+    advanceBoyWalk(boot, FRAME_MS / 1000);
     frames++;
   }
   return frames;
@@ -158,6 +161,7 @@ const walkUntilArrival = (boot: BootScene): number => {
 describe('BootScene walk steps', () => {
   beforeEach(() => {
     vi.mocked(play).mockClear();
+    installFakeAudio();
     useGameStore.setState({ state: makeState() });
     useSessionStore.getState().reset();
     useUiStore.setState({ soundEnabled: true });
@@ -165,12 +169,28 @@ describe('BootScene walk steps', () => {
 
   afterEach(() => {
     for (const boot of booted.splice(0)) shutdown(boot);
+    removeFakeAudio();
+  });
+
+  it('BootScene.create starts no step timer: no time.addEvent and no setInterval is registered', () => {
+    // Scenario: Given a BootScene with the Phaser time and timer functions observed,
+    // When BootScene.create runs,
+    // Then no time event and no interval is registered, so step sounds cannot start from a separate timer.
+    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    try {
+      const boot = bootScene();
+      boot.create();
+      expect(boot.time.addEvent).not.toHaveBeenCalled();
+      expect(setIntervalSpy).not.toHaveBeenCalled();
+    } finally {
+      setIntervalSpy.mockRestore();
+    }
   });
 
   it('plays step-a and step-b alternately on each step of the walk, and none after arrival', () => {
     // Scenario: Given a booted BootScene with sound on and the boy at his start x,
-    // When the boy walks to a target and update runs once per frame until he arrives,
-    // Then the step ids alternate step-a, step-b, and running update after arrival plays no new step.
+    // When the boy walks to a target and advanceBoyWalk runs once per frame until he arrives,
+    // Then the step ids alternate step-a, step-b, and running advanceBoyWalk after arrival plays no new step.
     const boot = bootScene();
     boot.create();
     const startX = boot.boy.x;
@@ -189,14 +209,14 @@ describe('BootScene walk steps', () => {
     });
 
     const countAtArrival = ids.length;
-    for (let i = 0; i < 5; i++) boot.update(0, FRAME_MS);
+    for (let i = 0; i < 5; i++) advanceBoyWalk(boot, FRAME_MS / 1000);
     expect(playedIds()).toHaveLength(countAtArrival);
   });
 
   it('plays no step sound during the walk when sound is off', () => {
     // Scenario: Given a booted BootScene with sound muted,
-    // When the boy walks to a target and update runs until he arrives,
-    // Then no step sound is played.
+    // When the boy walks to a target and advanceBoyWalk runs until he arrives,
+    // Then no audio source is started, so no step sound is heard.
     useUiStore.setState({ soundEnabled: false });
     const boot = bootScene();
     boot.create();
@@ -205,6 +225,6 @@ describe('BootScene walk steps', () => {
     walkUntilArrival(boot);
     expect(Math.abs(WALK_TARGET_X - boot.boy.x)).toBeLessThanOrEqual(ARRIVAL_PX);
 
-    expect(play).toHaveBeenCalledTimes(0);
+    expect(audioStarts).toHaveLength(0);
   });
 });
