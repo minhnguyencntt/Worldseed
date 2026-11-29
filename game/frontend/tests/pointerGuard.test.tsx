@@ -7,12 +7,40 @@ import { ObjectOverlay } from '../src/components/ObjectOverlay';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { phaserToReact } from '../src/phaser/events';
 import { collectUiRects, isOverUi } from '../src/phaser/pointerGuard';
+import { createInputLayer, type InputPlugin, type ScenePointer, type ScenePointerDown, type ScenePointerUp, type WalkDriver } from '../src/phaser/input';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
 
 // The sound manager is a fake: the overlays and the story panel may call it, and no audio plays in jsdom.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
+
+// Phaser is an external dependency: stubbed so importing the input layer does not load the real engine in jsdom.
+vi.mock('phaser', () => ({ default: {} }));
+
+// A fake input plugin that records the pointerdown and pointerup handlers so the test can fire them.
+function fakeInput() {
+  const handlers: { pointerdown: ScenePointerDown[]; pointerup: ScenePointerUp[] } = { pointerdown: [], pointerup: [] };
+  const plugin = {
+    keyboard: { on: vi.fn(), off: vi.fn() },
+    on: (event: 'pointerdown' | 'pointerup', fn: ScenePointerDown | ScenePointerUp) => {
+      if (event === 'pointerdown') handlers.pointerdown.push(fn as ScenePointerDown);
+      else handlers.pointerup.push(fn as ScenePointerUp);
+    },
+    off: vi.fn(),
+  } as unknown as InputPlugin;
+  return {
+    plugin,
+    press: (point: { x: number; y: number }) => {
+      const pointer = {
+        worldX: point.x,
+        event: { clientX: point.x, clientY: point.y, target: document.body, pointerType: 'mouse' },
+      } as ScenePointer;
+      for (const fn of handlers.pointerdown) fn(pointer, []);
+      for (const fn of handlers.pointerup) fn(pointer, []);
+    },
+  };
+}
 
 // A DOMRect-shaped object for stubbing getBoundingClientRect in jsdom.
 function rectOf(left: number, top: number, width: number, height: number): DOMRect {
@@ -138,6 +166,66 @@ describe('collectUiRects on rendered GameLayout', () => {
     expect(isOverUi(500, 390, rects)).toBe(true);
     expect(isOverUi(500, 500, rects)).toBe(true);
     expect(isOverUi(800, 270, rects)).toBe(true);
+  });
+});
+
+describe('UI press does not move the boy', () => {
+  it('UI press does not move the boy: a press on the story panel and then on the action menu starts no walk and leaves boy.x unchanged', () => {
+    // Given GameLayout rendered with the story panel, tabs and an open object action menu, in the mocked layout used above
+    const { container } = render(
+      <GameLayout
+        header={<HeaderOverlay />}
+        scene={
+          <>
+            <div data-testid="phaser-host" data-ui-block="">
+              <canvas />
+            </div>
+            <div data-testid="overlay-root" data-ui-block="" />
+            <ObjectOverlay />
+          </>
+        }
+        story={
+          <>
+            <GameTabs />
+            <StoryPanel />
+          </>
+        }
+      />,
+    );
+    act(() => {
+      phaserToReact.emit('objectClick', { id: firstSpec.id, bounds: OBJECT_BOUNDS });
+    });
+    stub(container.querySelector('[data-testid="phaser-host"]'), FULL);
+    stub(container.querySelector('[data-testid="overlay-root"]'), FULL);
+    stub(container.querySelector('canvas'), FULL);
+    stub(container.querySelector('[data-testid="header-bar"]'), HEADER);
+    stub(container.querySelector('[role="tablist"]'), TABS);
+    stub(container.querySelector('[data-ui-block="story"]'), STORY);
+    stub(container.querySelector('[data-testid="object-actions"]'), MENU);
+
+    // And a boy at x 100 and a floor input layer whose walk driver moves the boy to any x it is given
+    const boy = { x: 100 };
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX: vi.fn((x: number) => {
+        boy.x = x;
+      }),
+    };
+    const input = fakeInput();
+    const layer = createInputLayer(input.plugin, [], undefined, walk, container.querySelector('canvas'));
+
+    try {
+      // When a tap is pressed and released on the story panel, then on the action menu
+      input.press({ x: 500, y: 500 });
+      input.press({ x: 800, y: 270 });
+
+      // Then no walk starts and boy.x is unchanged
+      expect(walk.walkToX).toHaveBeenCalledTimes(0);
+      expect(boy.x).toBe(100);
+    } finally {
+      layer.destroy();
+    }
   });
 });
 
