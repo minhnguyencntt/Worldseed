@@ -35,17 +35,23 @@ export function useActiveObject(): ActiveObject {
       setHoverId(id);
     });
     const offClick = phaserToReact.on('objectClick', ({ id }) => setSelectedId(id));
-    // menu-close plays once per Escape while the menu is open, and never when muted.
-    const offClose = phaserToReact.on('menuClose', () => {
+    const offClose = phaserToReact.on('menuClose', () => setSelectedId(null));
+    // Escape on document or window bubbles here. menu-close plays once per Escape while the menu is open, and never when muted.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
       if (activeIdRef.current !== null && useUiStore.getState().soundEnabled) play('menu-close');
       setSelectedId(null);
-    });
+      setHoverId(null);
+      useGameStore.getState().setFocusedObject(null);
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
       offWalkStart();
       offWalkEnd();
       offHover();
       offClick();
       offClose();
+      window.removeEventListener('keydown', onKey);
     };
   }, []);
 
