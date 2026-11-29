@@ -175,8 +175,12 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const facing = boy.facing;
     boy.facing = resolveFacing(boyX, targetX, facing);
     // A target left of the boy plays walk-left; any other target, including one at his x, plays walk-right.
+    // A live walk in the same direction is already playing its clip, so the clip is played only when the direction changes.
+    const liveWalk = pendingWalks.get(scene);
+    const walkingSameWay = liveWalk !== undefined && !isStale(scene, liveWalk)
+      && Math.sign(liveWalk.targetX - boyX) === (targetX < boyX ? -1 : 1);
     const characters = scene.characters;
-    if (characters && typeof characters.play === 'function') characters.play('boy', targetX < boyX ? 'walk-left' : 'walk-right');
+    if (!walkingSameWay && characters && typeof characters.play === 'function') characters.play('boy', targetX < boyX ? 'walk-left' : 'walk-right');
     const objectId = typeof target === 'number' ? null : target.spec.id;
     const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Every start, including one made while a walk is in flight, takes a new sequence number: the earlier walk becomes stale.
