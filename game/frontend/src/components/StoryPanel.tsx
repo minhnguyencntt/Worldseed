@@ -37,20 +37,19 @@ function usePlacement(): StoryPanelPlacement {
   return storyPanelPlacement(viewport.width, viewport.height);
 }
 
-// Colour values are the concrete hex tokens of surfaceColors.storyPanel, so they resolve without the
-// App root's theme CSS variables; the token pairs behind them are listed in themePairs and meet 4.5:1.
+// Styles reference the theme CSS variables from src/theme/cssVariables.ts so the panel follows the active theme.
 function storyPanelThemeStyles() {
   const surface = surfaceColors.storyPanel;
   if (surface.background.length === 0 || surface.text.length === 0 || surface.textMuted.length === 0) {
     throw new Error('theme is missing story panel tokens');
   }
   return {
-    panel: { backgroundColor: surface.background },
-    narration: { color: surface.text },
-    secondary: { color: surface.textMuted },
+    panel: { backgroundColor: 'var(--theme-surface)' },
+    narration: { color: 'var(--theme-text)' },
+    secondary: { color: 'var(--theme-textMuted)' },
     choice: {
-      backgroundColor: surface.accent,
-      color: surface.accentText,
+      backgroundColor: 'var(--theme-accent)',
+      color: 'var(--theme-accentText)',
     },
   } as const;
 }
@@ -183,8 +182,8 @@ export function StoryPanel() {
               <h2
                 className="font-pixel narration-speaker"
                 style={{
-                  color: surfaceColors.storyPanel.textMuted,
-                  backgroundColor: surfaceColors.storyPanel.background,
+                  color: 'var(--theme-textMuted)',
+                  backgroundColor: 'var(--theme-surface)',
                   ...bodyText,
                 }}
               >
