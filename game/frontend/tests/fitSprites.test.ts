@@ -382,7 +382,7 @@ function isolatedLightPixels(image: RgbaImage): Array<[number, number]> {
     for (let x = 0; x < image.width; x++) {
       const [r, g, b, a] = pixel(image, x, y);
       if (a !== 255) continue;
-      if (!(r > 220 && g > 220 && b > 220)) continue;
+      if (0.299 * r + 0.587 * g + 0.114 * b < 200) continue;
       let touchesTransparent = false;
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
