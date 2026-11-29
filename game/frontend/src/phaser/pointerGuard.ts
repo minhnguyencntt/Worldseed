@@ -13,7 +13,17 @@ export function isOverUi(x: number, y: number, rects: ScreenRect[]): boolean {
   return rects.some((r) => x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height);
 }
 
-// Client rects of every element marked data-ui-block.
+// Client rects of the elements marked data-ui-block (header, story panel, tabs, action menu).
+// Zero-size elements and any element covering the whole canvas (a transparent overlay root) are skipped.
 export function collectUiRects(doc: Document): ScreenRect[] {
-  return Array.from(doc.querySelectorAll<HTMLElement>('[data-ui-block]'), (el) => el.getBoundingClientRect());
+  const canvas = doc.querySelector('canvas')?.getBoundingClientRect();
+  const coversCanvas = (r: ScreenRect): boolean =>
+    !!canvas &&
+    r.left <= canvas.left &&
+    r.top <= canvas.top &&
+    r.left + r.width >= canvas.left + canvas.width &&
+    r.top + r.height >= canvas.top + canvas.height;
+  return Array.from(doc.querySelectorAll<HTMLElement>('[data-ui-block]'), (el) => el.getBoundingClientRect()).filter(
+    (r) => r.width > 0 && r.height > 0 && !coversCanvas(r),
+  );
 }
