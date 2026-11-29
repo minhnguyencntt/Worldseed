@@ -292,7 +292,7 @@ describe('BootScene __boyDebug hook', () => {
     const boot = new BootScene();
     boot.create();
     boot.boy.x = 300;
-    const sprite = (boot as unknown as { boySheetSprite(): { anims: unknown } | undefined }).boySheetSprite();
+    const sprite = (boot as unknown as { boySheetSprite(): { y?: number; anims: unknown } | undefined }).boySheetSprite();
     expect(sprite).toBeDefined();
     if (sprite) sprite.anims = { currentAnim: { key: 'idle' } };
 
