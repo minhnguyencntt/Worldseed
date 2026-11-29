@@ -10,6 +10,7 @@ import { INTRO_BODY_PX, INTRO_FRAME_KIND, INTRO_LINE_PX, INTRO_TITLE_PX, IntroSc
 import { Frame } from '../src/components/ui/Frame';
 import { portraitPath } from '../src/lib/storyPanelData';
 import { fontGrid, fonts, surfaceColors, themePairs } from '../src/theme';
+import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY } from '../src/theme/fonts';
 import { contrastRatio } from '../src/theme/contrast';
 import { tokensToCssVars } from '../src/lib/tokens';
 
@@ -837,5 +838,28 @@ describe('intro body type and title font from the stylesheet', () => {
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1.style.fontFamily).toContain(normaliseFontFamily(fonts.display));
     expect(INTRO_TITLE_PX).toBe(96);
+  });
+});
+
+describe('intro bundled font families', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('intro text uses bundled body and display fonts', () => {
+    // Given the IntroScreen is rendered,
+    // when the body lines element and the title element are read,
+    // then the body font-family contains BODY_FONT_FAMILY (VT323),
+    // and the title font-family contains DISPLAY_FONT_FAMILY (Press Start 2P) at INTRO_TITLE_PX px.
+    const { baseElement } = render(<IntroScreen onBegin={vi.fn()} />);
+    const body = baseElement.querySelector<HTMLElement>('.intro-lines');
+    expect(body).not.toBeNull();
+    expect(body!.style.fontFamily).toContain(normaliseFontFamily(BODY_FONT_FAMILY));
+    expect(body!.style.fontFamily).toContain('VT323');
+
+    const title = screen.getByRole('heading', { level: 1 });
+    expect(title.style.fontFamily).toContain(normaliseFontFamily(DISPLAY_FONT_FAMILY));
+    expect(title.style.fontFamily).toContain('Press Start 2P');
+    expect(title.style.fontSize).toBe(`${INTRO_TITLE_PX}px`);
   });
 });
