@@ -1,44 +1,57 @@
 import { buildInventorySlots } from '../lib/storyPanelData';
 import { bodyTextStyle } from '../theme/fonts';
+import { Frame } from './ui/Frame';
 
 export interface InventoryTabProps {
   inventory: string[];
 }
 
-// Renders the slots from buildInventorySlots in array order. Colours come from the
-// theme CSS variables the App root sets from the shared surface tokens.
+// Renders the slots from buildInventorySlots in array order, each in a panel kit frame.
+// Colours come from the theme CSS variables the App root sets from the shared surface tokens.
 export function InventoryTab({ inventory }: InventoryTabProps) {
   const slots = buildInventorySlots(inventory);
   return (
     <ul
       role='list'
       aria-label='Inventory'
-      className="grid grid-cols-3 gap-2"
-      style={{ color: 'var(--theme-text)', background: 'var(--theme-surface)' }}
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, minmax(44px, 1fr))',
+        gap: 8,
+        listStyle: 'none',
+        margin: 0,
+        padding: 0,
+        color: 'var(--theme-text)',
+        background: 'var(--theme-surface)',
+      }}
     >
       {slots.map((slot, index) => (
-        <li
+        <Frame
           key={index}
-          className="sf-frame-slot"
+          as='li'
+          kind='panel'
           data-slot={index}
           data-slot-index={index}
+          data-testid='inventory-slot'
+          data-state={slot.id === null ? 'empty' : 'filled'}
           data-empty={slot.id === null}
+          style={{ minWidth: 44, minHeight: 44, display: 'flex', alignItems: 'center', gap: 4, padding: 4 }}
         >
           {slot.id !== null && (
             <>
               {slot.icon && (
                 <img
                   src={slot.icon}
-                  width={16}
-                  height={16}
+                  width={32}
+                  height={32}
                   alt=""
                   style={{ imageRendering: 'pixelated' }}
                 />
               )}
-              <span style={bodyTextStyle}>{slot.name}</span>
+              <span style={{ ...bodyTextStyle, fontSize: 16 }}>{slot.name}</span>
             </>
           )}
-        </li>
+        </Frame>
       ))}
     </ul>
   );
