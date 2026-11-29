@@ -134,3 +134,17 @@ describe('overlay rect', () => {
     expect(label.style.top).toBe(`${expected.y}px`);
   });
 });
+
+describe('storyPanelRect', () => {
+  it('storyPanelRect docked starts under the header', () => {
+    const r = storyPanelRect({ viewportWidth: 1280, viewportHeight: 720, headerHeight: HEADER_HEIGHT, placement: 'docked', sheetHeight: 0 });
+    expect(r.y).toBe(HEADER_HEIGHT);
+    expect(r.height).toBe(720 - HEADER_HEIGHT);
+  });
+
+  it('storyPanelRect bottom-sheet sits at the bottom', () => {
+    const r = storyPanelRect({ viewportWidth: 600, viewportHeight: 800, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 300 });
+    expect(r.y).toBe(500);
+    expect(r.height).toBe(300);
+  });
+});
