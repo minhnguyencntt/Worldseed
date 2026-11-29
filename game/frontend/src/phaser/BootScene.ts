@@ -67,7 +67,11 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
   // Clicks: select records the object, setTarget records its walk x, start runs startBoyWalk (its arrival calls arrive).
   // A new start replaces the pending walk record, so any earlier walk's arrival is a no-op and motion follows the newest target.
   private readonly walkDriver: WalkDriver = {
-    select: (id, bounds) => selectPendingWalk(this, id, bounds),
+    // An object click clears the active object: it is set only on arrival.
+    select: (id, bounds) => {
+      useGameStore.getState().setFocusedObject(null);
+      selectPendingWalk(this, id, bounds);
+    },
     setTarget: (x) => setPendingWalkX(this, x),
     // Floor click: a numeric walk has no object to arrive at.
     walkToX: (x) => {
@@ -75,8 +79,11 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
       // startBoyWalk rejects a non-finite x and runs no action on arrival.
       startBoyWalk(this, x, (): void => {});
     },
-    // Floor click clears any pending object walk before walkToX (including ARRIVAL_PX no-ops).
-    clearPendingWalk: () => clearPendingWalk(this),
+    // Floor click cancels any pending object arrival before walkToX (including ARRIVAL_PX no-ops).
+    clearPendingWalk: () => {
+      cancelBoyWalk(this.session);
+      clearPendingWalk(this);
+    },
     start: (target, onArrive) => {
       this.walkTo(target, onArrive);
     },
