@@ -19,6 +19,7 @@ export function StartOverDialog({
           <DialogTitle style={{ fontFamily: fonts.display, fontSize: fontSizes.display.md }}>
             Start over? Your progress will be lost.
           </DialogTitle>
+          <p className="mt-3" style={{ fontFamily: fonts.body, fontSize: fontSizes.body.sm }}>This clears the saved game on this device.</p>
           <div className="mt-4 flex justify-end gap-2">
             <Button type="button" variant="frame" onClick={onCancel} style={{ fontFamily: fonts.display }}>
               Cancel
