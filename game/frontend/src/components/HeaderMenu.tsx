@@ -23,13 +23,12 @@ export function HeaderMenu({ items }: { items: { label: string; onSelect: () => 
         Menu
       </Button>
       {open ? (
-        <div role="menu" className="absolute right-0 top-full z-20 flex flex-col" style={{ gap: PANE_GAP }}>
+        <div className="absolute right-0 top-full z-20 flex flex-col" style={{ gap: PANE_GAP }}>
           {items.map((item) => (
             <Button
               key={item.label}
               type="button"
               variant="frame"
-              role="menuitem"
               state="normal"
               style={{ minHeight: HEADER_CONTROL_MIN_PX, height: HEADER_CONTROL_MIN_PX }}
               onClick={() => {
