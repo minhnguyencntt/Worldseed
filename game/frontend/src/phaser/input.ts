@@ -142,7 +142,9 @@ export function createInputLayer(
     const cy = dom.clientY ?? dom.changedTouches?.[0]?.clientY ?? NaN;
     const game = screenToGame(cx, cy, rect, GAME_WIDTH, GAME_HEIGHT);
     if (game === null) return null;
-    return { x: game.x, y: game.y };
+    // A tap above the floor band (a wall) is no floor point: it starts no walk.
+    if (game.y < FLOOR_TOP_Y) return null;
+    return { x: clampFloorX(game.x), y: clampFloorY(game.y) };
   };
   // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
   const clientPoint = (pointer: ScenePointer): { x: number; y: number } => ({
@@ -172,13 +174,12 @@ export function createInputLayer(
     if (!isTap(down, up)) return;
     // Re-collect the UI rects at release: the layout may have changed since the press.
     if (isOverUi(up.x, up.y, collectUiRects(document))) return;
+    // A wall tap (above the floor band) gives no point: it starts no walk and plays no click.
     const point = floorPoint(pointer);
     if (point === null) return;
-    // A tap above the floor band (a wall) starts no walk and plays no click.
-    if (point.y < FLOOR_TOP_Y) return;
     // Clear any pending object walk before the floor walk starts (also when walkToX early-returns).
     walk.clearPendingWalk?.();
-    walk.walkToX(clampFloorX(point.x), clampFloorY(point.y));
+    walk.walkToX(point.x, point.y);
     try { playSfx('click'); } catch { /* audio must never break a walk */ }
   };
   // A release outside the canvas ends the press too: it clears floorDown so a stale press cannot block the next tap.
