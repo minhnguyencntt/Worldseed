@@ -4,6 +4,7 @@ import { useGameStore } from '../src/store/gameStore';
 import { buildScene } from '@game/engine/buildScene';
 import { performObjectAction } from '../src/runtime/objectActions';
 import * as boyWalk from '../src/phaser/boyWalk';
+import { phaserToReact } from '../src/phaser/events';
 
 // The walk's arrival callback is captured here, the way the Phaser tween hands it over; the test decides when it fires.
 const walkTo = vi.hoisted(() => vi.fn());
@@ -175,5 +176,24 @@ describe('bootSceneObjectClick', () => {
     // A further frame must not run the action either.
     frame();
     expect(performObjectAction, 'calls after advancing further').toHaveBeenCalledTimes(0);
+  });
+
+  it('emits objectClick once after arrival, none during the walk', () => {
+    // Given the boy at x 0 and a click on 'bed' that starts its walk, with the phaserToReact bus spied,
+    // When a partial walk of 10 frames runs, Then objectClick has 0 calls and the boy is still short of x 120,
+    // When the walk runs on until the boy arrives, Then objectClick is emitted exactly once with the id 'bed'.
+    const emit = vi.spyOn(phaserToReact, 'emit');
+    const objectClicks = () => emit.mock.calls.filter(([event]) => event === 'objectClick');
+
+    bed.click();
+    for (let i = 0; i < 10; i++) frame();
+    expect(boot.boy.x, 'boy x mid-walk').toBeGreaterThan(START_X);
+    expect(boot.boy.x, 'boy x mid-walk').toBeLessThan(TARGET_X);
+    expect(objectClicks(), 'objectClick calls mid-walk').toHaveLength(0);
+
+    for (let i = 0; i < 1000; i++) frame();
+    expect(objectClicks(), 'objectClick calls after arrival').toHaveLength(1);
+    expect(objectClicks()[0][1], 'objectClick payload').toMatchObject({ id: 'bed' });
+    emit.mockRestore();
   });
 });

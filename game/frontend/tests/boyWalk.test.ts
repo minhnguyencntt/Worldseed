@@ -2106,3 +2106,49 @@ describe('UNIT-1018 walk direction, clip, facing and arrival idle (REQ-495)', ()
     expect(play.mock.calls[play.mock.calls.length - 1]).toEqual(['boy', 'idle']);
   });
 });
+
+describe('side stop, facing and idle on arrival (REQ-497)', () => {
+  // The clicked object's click area: the same interactionBounds rectangle the desk fixture above uses.
+  const AREA = { x: 100, y: 0, width: 40, height: 20 };
+  // UNIT-1020 step 1: the side stop sits at most 8 px (SIDE_GAP_PX) from the area edge nearest the boy.
+  const MAX_SIDE_GAP_PX = 8;
+  type SideStopFn = (object: Parameters<typeof startBoyWalk>[1], boyX: number) => number;
+  const sideStopX = (boyWalkModule as unknown as { sideStopX?: SideStopFn }).sideStopX as SideStopFn;
+  const object = {
+    spec: { id: 'desk', position: { x: 50, y: 0 }, interactionBounds: AREA, actions: [{ id: 'inspect' }] },
+  } as unknown as Parameters<typeof startBoyWalk>[1];
+
+  // Starts the object walk from startX and steps advanceBoyWalk at 60 fps until onArrive fires.
+  function walkUntilArrival(startX: number) {
+    const fake = fakeWalkScene(startX);
+    const play = vi.fn();
+    const scene: BoyWalkScene = { ...fake.scene, characters: { play } as unknown as BoyWalkScene['characters'] };
+    const onArrive = vi.fn();
+    startBoyWalk(scene, object, onArrive);
+    for (let i = 0; i < 2000 && onArrive.mock.calls.length === 0; i++) advanceBoyWalk(scene, 1 / 60);
+    return { boy: fake.boy, play, onArrive };
+  }
+
+  it('stops at sideStopX on the near side and faces the object', () => {
+    // Given the object's click area at x 100 to 140, When the boy starts left of it (x 0) or right of it (x 300) and walks until arrival,
+    // Then boy.x equals sideStopX for his start x, stays within 8 px of the near edge and outside the area,
+    // faces right when stopped on the left and left when stopped on the right, and the last clip played is idle.
+    expect(typeof sideStopX, 'sideStopX exported from boyWalk.ts').toBe('function');
+
+    const left = walkUntilArrival(0);
+    expect(left.onArrive, 'left arrival').toHaveBeenCalledTimes(1);
+    expect(left.boy.x, 'left stop x').toBe(sideStopX(object, 0));
+    expect(left.boy.x, 'left stop outside the area').toBeLessThan(AREA.x);
+    expect(Math.abs(AREA.x - left.boy.x), 'left gap to edge').toBeLessThanOrEqual(MAX_SIDE_GAP_PX);
+    expect(left.boy.facing, 'left facing').toBe('right');
+    expect(left.play.mock.calls.at(-1), 'left last clip').toEqual(['boy', 'idle']);
+
+    const right = walkUntilArrival(300);
+    expect(right.onArrive, 'right arrival').toHaveBeenCalledTimes(1);
+    expect(right.boy.x, 'right stop x').toBe(sideStopX(object, 300));
+    expect(right.boy.x, 'right stop outside the area').toBeGreaterThan(AREA.x + AREA.width);
+    expect(Math.abs(right.boy.x - (AREA.x + AREA.width)), 'right gap to edge').toBeLessThanOrEqual(MAX_SIDE_GAP_PX);
+    expect(right.boy.facing, 'right facing').toBe('left');
+    expect(right.play.mock.calls.at(-1), 'right last clip').toEqual(['boy', 'idle']);
+  });
+});
