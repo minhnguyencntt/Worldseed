@@ -26,9 +26,11 @@ export function createSceneBuild(
 ): SceneBuild {
   const ctx = createPhaserEffectContext(scene, resolveKey);
   // Light effects stay above every base-y object and the boy.
-  const createEffect = ctx.createEffect.bind(ctx);
-  ctx.createEffect = (effectSpec) =>
-    createEffect({ ...effectSpec, depth: Math.max(effectSpec.depth, OVERLAY_DEPTH_MIN) });
+  if (typeof ctx.createEffect === 'function') {
+    const createEffect = ctx.createEffect.bind(ctx);
+    ctx.createEffect = (effectSpec) =>
+      createEffect({ ...effectSpec, depth: Math.max(effectSpec.depth, OVERLAY_DEPTH_MIN) });
+  }
   const effects = buildEffects(ctx, content);
   // Object sprites get base-y depth inside createPhaserRenderContext via applyObjectDepth
   // (no object-creation loop remains in this file; engine SceneObject creates sprites).

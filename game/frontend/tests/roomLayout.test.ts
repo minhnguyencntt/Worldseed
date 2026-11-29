@@ -17,11 +17,12 @@ const scene = world.scenes.find((s) => s.id === 'bedroom')!;
 const sizes = ROOM_OBJECT_SIZES as Record<string, { width: number; height: number }>;
 const ORIGIN = { x: 0, y: 0 };
 
-function sizeOf(o: { id: string; asset: string }) {
-  return sizes[o.id] ?? sizes[o.asset] ?? sizes[o.asset.split('/').pop()!];
+function sizeOf(o: { id: string; asset?: string }) {
+  const base = o.asset?.split('/').pop();
+  return sizes[o.id] ?? (o.asset ? sizes[o.asset] : undefined) ?? (base ? sizes[base] : undefined);
 }
 function find(...names: string[]) {
-  const o = scene.objects.find((x) => names.includes(x.id) || names.includes(x.asset.split('/').pop()!));
+  const o = scene.objects.find((x) => names.includes(x.id) || names.includes(x.asset?.split('/').pop() ?? ''));
   if (!o) throw new Error(`object not found: ${names.join('/')}`);
   return o;
 }
@@ -29,7 +30,7 @@ function bounds(...names: string[]) {
   const o = find(...names);
   const s = sizeOf(o);
   if (!s) throw new Error(`no ROOM_OBJECT_SIZES entry for ${o.id}`);
-  return spriteBounds(o.position, ORIGIN, o.scale ?? 1, s);
+  return spriteBounds(o.position!, ORIGIN, o.scale ?? 1, s);
 }
 
 describe('room layout rules', () => {
@@ -71,7 +72,7 @@ describe('room layout rules', () => {
     const objs = scene.objects.filter((x) => sizeOf(x));
     expect(objs.length).toBeGreaterThanOrEqual(11);
     for (const o of objs) {
-      const exp = spriteBounds(o.position, ORIGIN, o.scale ?? 1, sizeOf(o));
+      const exp = spriteBounds(o.position!, ORIGIN, o.scale ?? 1, sizeOf(o));
       const got = o.interactionBounds!;
       expect(Math.abs(got.x - exp.x), `${o.id} x`).toBeLessThanOrEqual(1);
       expect(Math.abs(got.y - exp.y), `${o.id} y`).toBeLessThanOrEqual(1);
