@@ -9,7 +9,7 @@ vi.mock('phaser', () => ({ default: { Scene: class {} } }));
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 
 import { performObjectAction } from '../src/runtime/objectActions';
-import { ARRIVAL_PX, advanceBoyWalk, startBoyWalk } from '../src/phaser/boyWalk';
+import { ARRIVAL_PX, advanceBoyWalk, getPendingWalk, startBoyWalk } from '../src/phaser/boyWalk';
 
 // One update every 500 ms: the boy moves 30 px per update at 60 px per second, so the walk from x 40 to x 120
 // goes 40 -> 70 -> 100 -> 120. Arrival (within 4 px) is first reported on the update that lands on x 120.
@@ -112,5 +112,22 @@ describe('new: floor walk plays walk clips, never interact, idles on arrival', (
     expect(left.clips[1]).toEqual({ clip: 'idle', xAtPlay: 40 });
     expect(left.boy.facing).toBe('left');
     expect(left.clips.some((c) => c.clip === 'interact')).toBe(false);
+  });
+});
+
+describe('new: click within ARRIVAL_PX starts no walk', () => {
+  it('a floor click within ARRIVAL_PX of the boy leaves boy.x, the clip and the pending walk unchanged and never calls back', () => {
+    // Scenario: Given the boy idle at x 100,
+    // When a floor click targets x 100 + ARRIVAL_PX, Then boy.x stays 100, no clip is played,
+    // no walk is pending and the arrival callback is never called.
+    const { boy, scene, clips } = makeBoy(100);
+    const onArrive = vi.fn();
+
+    startBoyWalk(scene, 100 + ARRIVAL_PX, onArrive);
+
+    expect(boy.x).toBe(100);
+    expect(clips).toEqual([]);
+    expect(getPendingWalk(scene)).toBeUndefined();
+    expect(onArrive).not.toHaveBeenCalled();
   });
 });

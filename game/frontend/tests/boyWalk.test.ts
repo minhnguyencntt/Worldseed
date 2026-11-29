@@ -1968,3 +1968,48 @@ describe('floor walk direction and exact stop (REQ-483)', () => {
     expect(clampArrive).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('UNIT-1000 retarget mid-walk and steady speed (REQ-486)', () => {
+  // A fake walk scene that also records the clip played on the character layer.
+  function clipScene(startX: number) {
+    const fake = fakeWalkScene(startX);
+    const play = vi.fn();
+    const scene = { ...fake.scene, characters: { play } } as BoyWalkScene;
+    return { fake, scene, play };
+  }
+
+  it('retargets mid-walk without a jump: the clip flips to walk-left, the next step moves at most WALK_SPEED_PX_PER_S * 0.1, and the walk ends exactly at 20', () => {
+    // Given the boy at x 50 walking right toward x 300 after three 0.1 s steps (x 68),
+    // When startBoyWalk replaces the target with x 20 (left of the boy) and one 0.1 s step runs,
+    // Then the walk-left clip is played, the step moves at most WALK_SPEED_PX_PER_S * 0.1 px, and the boy ends exactly at 20.
+    const { fake, scene, play } = clipScene(50);
+    startBoyWalk(scene, 300, vi.fn());
+    for (let i = 0; i < 3; i++) advanceBoyWalk(scene, 0.1);
+    const recorded = fake.boy.x;
+
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 20, onArrive);
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+    expect(fake.boy.x).toBe(recorded);
+
+    advanceBoyWalk(scene, 0.1);
+    expect(Math.abs(fake.boy.x - recorded)).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1 + 1e-9);
+
+    for (let i = 0; i < 100 && fake.boy.x !== 20; i++) advanceBoyWalk(scene, 0.1);
+    expect(fake.boy.x).toBe(20);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { distance: 50, target: 50 },
+    { distance: 500, target: 500 },
+  ])('steady speed for a $distance px walk from x 0: one 0.1 s step moves boy.x exactly WALK_SPEED_PX_PER_S * 0.1', ({ target }) => {
+    // Given the boy at x 0 and a walk to target (50 px or 500 px, clamped to the floor),
+    // When startBoyWalk is called and one advanceBoyWalk step of dt 0.1 s runs,
+    // Then boy.x equals WALK_SPEED_PX_PER_S * 0.1, whatever the distance.
+    const { fake, scene } = clipScene(0);
+    startBoyWalk(scene, target, vi.fn());
+    advanceBoyWalk(scene, 0.1);
+    expect(fake.boy.x).toBe(WALK_SPEED_PX_PER_S * 0.1);
+  });
+});
