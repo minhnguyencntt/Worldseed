@@ -3,7 +3,7 @@ import { palette } from './tokens';
 export const panelFrame = {
   borderWidthPx: 2,
   borderLight: palette.cream,
-  borderDark: palette.ink0,
+  borderDark: palette.ink1, // '#241b33'
   innerShadow: 'inset 0 -2px 0 ' + palette.ink2,
 } as const;
 

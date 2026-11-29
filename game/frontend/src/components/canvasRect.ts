@@ -1,12 +1,13 @@
 import { DOCKED_PANEL_WIDTH_PX } from '../layout/storyPanelLayout';
 import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../layout/roomLayout';
+import { fontSizes } from '../theme/fonts';
 
 export type StoryPanelPlacement = 'docked' | 'bottom-sheet';
 export interface Rect { x: number; y: number; width: number; height: number; }
 export interface CanvasRectInput { viewportWidth: number; viewportHeight: number; headerHeight: number; placement: StoryPanelPlacement; sheetHeight: number; }
 const DOCKED_PANEL_WIDTH = DOCKED_PANEL_WIDTH_PX;
 export const HEADER_HEIGHT = 56;
-export const HEADER_TEXT_MIN_PX = 14;
+export const HEADER_TEXT_MIN_PX = fontSizes.body.sm;
 
 export function computeZoom(rect: { width: number; height: number }): number {
   return Math.max(1, Math.floor(Math.min(rect.width / ROOM_W, rect.height / ROOM_H)));
