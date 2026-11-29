@@ -31,7 +31,7 @@ function setWidth(width: number) {
 
 describe('header bar', () => {
   beforeEach(() => {
-    useUiStore.setState({ round: roundFixture, roundLoading: false, roundError: null });
+    useUiStore.setState({ round: roundFixture, roundLoading: false, roundError: undefined });
     vi.mocked(startOver).mockReset();
   });
   afterEach(() => {

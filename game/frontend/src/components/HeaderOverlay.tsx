@@ -6,7 +6,7 @@ import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import { StartOverDialog } from './StartOverDialog';
 import { fonts, surfaceColors, themePairs } from '../theme';
-import { HEADER_CONTROL_MIN_PX, HEADER_HEIGHT, HEADER_TEXT_MIN_PX, headerLayout } from './canvasRect';
+import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX, headerLayout } from './canvasRect';
 import { deriveSuggestState } from '../lib/suggestButtonState';
 import { formatCountdown } from '../lib/countdown';
 
@@ -90,7 +90,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
       data-testid="header-bar"
       data-ui-block="header"
       className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full h-full overflow-hidden gap-3 px-3 py-2"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, height: HEADER_HEIGHT, boxSizing: 'border-box', backgroundColor: headerText.backgroundColor, color: headerText.color }}
+      style={{ top: 0, left: 0, right: 0, boxSizing: 'border-box', backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >
       <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span>
       <Frame kind="plaque" as="span" data-testid="header-world-name" className="min-w-0 flex-1 truncate whitespace-nowrap px-3 py-1" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', maxWidth: titleMaxWidth ?? undefined }}>{title}</Frame>
