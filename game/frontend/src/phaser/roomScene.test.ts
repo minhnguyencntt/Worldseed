@@ -1,7 +1,10 @@
 // UNIT-1065 (REQ-518): the bedroom scene uses room/background and manifest ids only. Phaser is mocked.
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('phaser', () => ({ default: {}, Scene: class {} }));
+vi.mock('phaser', () => ({
+  default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 } },
+  Scene: class {},
+}));
 
 const captured = vi.hoisted(() => ({ spec: null as unknown, content: null as unknown }));
 
@@ -24,6 +27,7 @@ vi.mock('@game/engine/buildScene', () => ({
 }));
 
 import { createSceneBuild } from './buildScene';
+import { buildGameConfig } from './config';
 import { planPreload } from '@game/engine/planPreload';
 import { scene, sceneSpec, manifest } from '../runtime/content';
 
@@ -70,5 +74,16 @@ describe('bedroom scene', () => {
     const built = JSON.stringify([captured.spec, captured.content, plan]);
     for (const old of OLD_IDS) expect(built.includes(`"${old}"`), old).toBe(false);
     expect(build.objects).toEqual([]);
+  });
+});
+
+describe('buildGameConfig', () => {
+  it('buildGameConfig sets pixel-art sampling', () => {
+    // Given Phaser is mocked, When the game config is built,
+    // Then render uses pixelArt, no antialias and rounded pixels.
+    const config = buildGameConfig({} as HTMLElement, [], 2);
+    expect(config.render?.pixelArt).toBe(true);
+    expect(config.render?.antialias).toBe(false);
+    expect(config.render?.roundPixels).toBe(true);
   });
 });

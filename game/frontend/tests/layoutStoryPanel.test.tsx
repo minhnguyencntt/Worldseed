@@ -6,9 +6,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameLayout } from '../src/components/GameLayout';
 import { STORY_PANEL_DOCKED_WIDTH_PX, StoryPanel } from '../src/components/StoryPanel';
 import { useGameStore } from '../src/store/gameStore';
+import { dockedSlots } from '../src/layout/storyPanelLayout';
+import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../src/layout/roomLayout';
 
 // The Phaser room needs a canvas, so the room host is replaced by a plain div.
 vi.mock('../src/components/PhaserHost', () => ({ PhaserHost: () => <div data-testid='room' /> }));
+vi.mock('phaser', () => ({ default: {} }));
+vi.mock('../src/phaser/createGame', () => ({
+  createGame: vi.fn(() => ({ scale: { setZoom: vi.fn(), refresh: vi.fn() }, destroy: vi.fn() })),
+}));
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
 
 function setViewport(width: number, height: number) {
   window.innerWidth = width;
@@ -152,5 +159,42 @@ describe('docked StoryPanel width (REQ-SG2-3)', () => {
 
     const root = container.firstElementChild as HTMLElement;
     expect(root.style.width).toBe(`${STORY_PANEL_DOCKED_WIDTH_PX}px`);
+  });
+});
+
+describe('dockedSlots room rect', () => {
+  it('dockedSlots room rect is zoomed room plus border', () => {
+    // Given viewports of 1280x720 and 1000x600,
+    // when dockedSlots computes the room rect,
+    // then room size minus the border on both sides is the same whole multiple of ROOM_W and ROOM_H.
+    for (const [w, h] of [[1280, 720], [1000, 600]]) {
+      const { room } = dockedSlots(w, h);
+      const innerW = room.w - 2 * ROOM_FRAME_BORDER_PX;
+      const innerH = room.h - 2 * ROOM_FRAME_BORDER_PX;
+      const zoom = innerW / ROOM_W;
+      expect(Number.isInteger(zoom)).toBe(true);
+      expect(zoom).toBeGreaterThanOrEqual(1);
+      expect(innerH / ROOM_H).toBe(zoom);
+    }
+  });
+});
+
+describe('PhaserHost room frame', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('PhaserHost renders the room frame around the canvas', async () => {
+    // Given a 1280x720 viewport and Phaser mocked,
+    // when PhaserHost renders,
+    // then a room-frame element exists whose width equals the dockedSlots room width.
+    setViewport(1280, 720);
+    const { PhaserHost } = await vi.importActual<typeof import('../src/components/PhaserHost')>(
+      '../src/components/PhaserHost',
+    );
+    render(<PhaserHost />);
+    const frame = screen.getByTestId('room-frame');
+    expect(frame).toBeInTheDocument();
+    expect(frame.style.width).toBe(`${dockedSlots(1280, 720).room.w}px`);
   });
 });
