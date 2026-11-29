@@ -213,9 +213,12 @@ async function checkHeaderLabels16(w: number, h: number) {
   useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
   render(<HeaderOverlay />);
   await openMenuIfPhone(w);
-  // Then each label computes to 16px
+  // Then each label computes to 16px. Below the pane breakpoint the StoryForge logo is not rendered
+  // (UNIT-041 hides it so the controls fit at 375 px), so it is only expected at 1440 px.
+  const mobile = w < 768;
+  if (mobile) expect(screen.queryByText('StoryForge')).toBeNull();
   const labels = [
-    screen.getByText('StoryForge'),
+    ...(mobile ? [] : [screen.getByText('StoryForge')]),
     screen.getByTestId('round-pill'),
     screen.getByRole('timer'),
     screen.getByRole('button', { name: 'Suggest what happens next' }),
