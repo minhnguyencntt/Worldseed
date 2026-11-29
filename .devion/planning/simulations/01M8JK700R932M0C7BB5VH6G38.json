@@ -1,0 +1,737 @@
+{
+  "intent_id": "01M8JK700R932M0C7BB5VH6G38",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8JK8VM32FXNQ4ANVS53B6HK",
+      "kind": "intent",
+      "title": "SG-3 Interact frames match idle cap and owl logo",
+      "body": "Context: boy-sheet.png (13 frames of 32x48) reads well in idle and walk, but interact frames 11-13 (indexes 10-12) show a different cap and a distorted logo. Expected result: all frames and the portrait share head height, cap shape and palette, the logo shows indigo #4f46e5, violet #7c5cf6 and orange #f0814a (orange at least 2 px) in every frame, and no light pixel sits on or outside the dark outline.\n\n## Acceptance criteria\n- Interact frames (indexes 10-12) have the same cap shape and owl logo as idle; head height is within 1 px of idle, measured on the opaque rows of each frame\n- Cap rows of all 13 frames contain indigo #4f46e5, violet #7c5cf6 and orange #f0814a, orange at least 2 px, with colours read from the art palette constants in the fit config\n- No pixel in any frame or in the portrait is semi-transparent; no light pixel (RGB all above 220) touches a transparent neighbour or the dark outline\n- Sheet stays 13 frames of 32x48 with transparent corners, and walk-left mirrors walk-right\n\n\n## Technical constraints\n- Change only the boy's images (game/public/assets/worlds/the-boys-room/characters/boy-sheet.png and the portrait) and the art:fit configuration (game/frontend/scripts/boy-fit-jobs.json, game/frontend/scripts/boy-source/, and fitSprites.ts for a stray-pixel cleanup step)\n- No changes to game/src or the backend; keep the room, UI, layout, walk flow and animation timings\n- Keep frame size 32x48, 13 frames, frame order, clip names (idle, walk-left, walk-right, interact) and manifest ids\n- Idle and walk frames that already match are kept as they are; regenerate only what needs it with the image tool from the current idle frame as reference, then fit with npm run art:fit\n- Verification is unit tests only, under game/frontend/tests/\n- Known pre-existing failures that Act and Verify ignore: tracked tool output (backend/tmp, tmp-vite.log), orphan game/frontend/ContributionSheet.tsx and the unused game/public/assets/characters/boy-sheet.png\n\n\n## Definition of done\n- All four requirements delivered and their Verify unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Polish the boy sheet and portrait so every frame is the same character with a clean outline and a three-colour owl logo",
+      "description": "Context: boy-sheet.png (13 frames of 32x48) reads well in idle and walk, but interact frames 11-13 (indexes 10-12) show a different cap and a distorted logo. Expected result: all frames and the portrait share head height, cap shape and palette, the logo shows indigo #4f46e5, violet #7c5cf6 and orange #f0814a (orange at least 2 px) in every frame, and no light pixel sits on or outside the dark outline.",
+      "acceptance_criteria": [
+        "Interact frames (indexes 10-12) have the same cap shape and owl logo as idle; head height is within 1 px of idle, measured on the opaque rows of each frame",
+        "Cap rows of all 13 frames contain indigo #4f46e5, violet #7c5cf6 and orange #f0814a, orange at least 2 px, with colours read from the art palette constants in the fit config",
+        "No pixel in any frame or in the portrait is semi-transparent; no light pixel (RGB all above 220) touches a transparent neighbour or the dark outline",
+        "Sheet stays 13 frames of 32x48 with transparent corners, and walk-left mirrors walk-right"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change only the boy's images (game/public/assets/worlds/the-boys-room/characters/boy-sheet.png and the portrait) and the art:fit configuration (game/frontend/scripts/boy-fit-jobs.json, game/frontend/scripts/boy-source/, and fitSprites.ts for a stray-pixel cleanup step)",
+        "No changes to game/src or the backend; keep the room, UI, layout, walk flow and animation timings",
+        "Keep frame size 32x48, 13 frames, frame order, clip names (idle, walk-left, walk-right, interact) and manifest ids",
+        "Idle and walk frames that already match are kept as they are; regenerate only what needs it with the image tool from the current idle frame as reference, then fit with npm run art:fit",
+        "Verification is unit tests only, under game/frontend/tests/",
+        "Known pre-existing failures that Act and Verify ignore: tracked tool output (backend/tmp, tmp-vite.log), orphan game/frontend/ContributionSheet.tsx and the unused game/public/assets/characters/boy-sheet.png"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All four requirements delivered and their Verify unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8HQ58NC1FD6N35VNZVQH6MT",
+      "links": [
+        "trace:01M8HQ58NC1FD6N35VNZVQH6MT",
+        "artifact:.ai-dlc/intent/INT-228.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-228.md",
+      "artifact_id": "INT-228"
+    },
+    {
+      "id": "01M8JK8VM3WRHFNM99QGPT7377",
+      "kind": "requirement",
+      "title": "Interact frames reuse the idle cap and logo",
+      "body": "Frame 12 shows a distorted X-like logo on a tilted cap and frames 11 and 12 differ from idle, because the downscale of the source images loses the logo. The fit or sources must change so the three interact frames match idle.\n\n## Acceptance criteria\n- Interact frames (indexes 10-12) have the same cap row footprint as idle: opaque cap-row pixel columns differ by at most 1 px per row, with the idle frame as the source of truth\n- Interact head height (first to last opaque head row) is within 1 px of idle\n\n\n## Definition of done\n- Interact frames regenerated from the idle reference and fitted by art:fit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Frames 11-13 show the idle cap shape and owl logo; only arm and body pose changes",
+      "description": "Frame 12 shows a distorted X-like logo on a tilted cap and frames 11 and 12 differ from idle, because the downscale of the source images loses the logo. The fit or sources must change so the three interact frames match idle.",
+      "acceptance_criteria": [
+        "Interact frames (indexes 10-12) have the same cap row footprint as idle: opaque cap-row pixel columns differ by at most 1 px per row, with the idle frame as the source of truth",
+        "Interact head height (first to last opaque head row) is within 1 px of idle"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Interact frames regenerated from the idle reference and fitted by art:fit"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JK8VM32FXNQ4ANVS53B6HK",
+      "matched_feature_id": "01M8HNPFE7AEPX3MNSSR30YPC0",
+      "links": [
+        "parent:01M8JK8VM32FXNQ4ANVS53B6HK",
+        "trace:01M8HNPFE7AEPX3MNSSR30YPC0",
+        "artifact:.ai-dlc/requirements/REQ-440.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM32FXNQ4ANVS53B6HK"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-440.md",
+      "artifact_id": "REQ-440"
+    },
+    {
+      "id": "01M8JK8VM3JVT50RV8VMFSVWGX",
+      "kind": "requirement",
+      "title": "Owl logo shows indigo, violet and orange in every frame",
+      "body": "The check counted indigo as low as 1 px (frame 11) and 2 px (frames 4 and 8), and the 4x view shows an almost entirely violet and indigo logo. The logo in every frame, idle and walk included where needed, must show the full run on the near-black cap.\n\n## Acceptance criteria\n- In each of the 13 frames the cap rows contain at least 2 px of orange #f0814a and at least 2 px each of indigo #4f46e5 and violet #7c5cf6, colours taken from the boy palette in the fit config\n\n\n## Definition of done\n- Logo colours fixed in every frame that lacks one and the sheet refitted\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Every frame's cap logo has all three colours, orange at least 2 px",
+      "description": "The check counted indigo as low as 1 px (frame 11) and 2 px (frames 4 and 8), and the 4x view shows an almost entirely violet and indigo logo. The logo in every frame, idle and walk included where needed, must show the full run on the near-black cap.",
+      "acceptance_criteria": [
+        "In each of the 13 frames the cap rows contain at least 2 px of orange #f0814a and at least 2 px each of indigo #4f46e5 and violet #7c5cf6, colours taken from the boy palette in the fit config"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Logo colours fixed in every frame that lacks one and the sheet refitted"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JK8VM32FXNQ4ANVS53B6HK",
+      "matched_feature_id": "01M8HNPFE7AEPX3MNSSR30YPC0",
+      "links": [
+        "parent:01M8JK8VM32FXNQ4ANVS53B6HK",
+        "trace:01M8HNPFE7AEPX3MNSSR30YPC0",
+        "artifact:.ai-dlc/requirements/REQ-441.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM32FXNQ4ANVS53B6HK"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-441.md",
+      "artifact_id": "REQ-441"
+    },
+    {
+      "id": "01M8JK8VM3WD74VMFEJ32C88D0",
+      "kind": "requirement",
+      "title": "No stray light pixels on or outside the outline",
+      "body": "Light pixels (RGB above 220) remain in frames 0, 1, 10 and walk frames 1-4 as white or cream dots along the cap and hair. cleanStrayPixels only removes a light pixel with 2 or fewer opaque neighbours, so it misses those on the outline.\n\n## Acceptance criteria\n- cleanStrayPixels makes transparent any light pixel (all RGB channels above 220) that has at least one fully transparent 8-neighbour, in addition to the existing 2-or-fewer-opaque-neighbours rule\n- Interior light pixels with no transparent neighbour (eye highlights) are kept\n- After the fit, no frame of the sheet or the portrait has a light pixel with a transparent neighbour, and no semi-transparent pixel\n\n\n## Definition of done\n- fitSprites.ts cleanup extended and the sheet and portrait refitted with it\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "cleanStrayPixels removes light pixels on or just outside the dark outline",
+      "description": "Light pixels (RGB above 220) remain in frames 0, 1, 10 and walk frames 1-4 as white or cream dots along the cap and hair. cleanStrayPixels only removes a light pixel with 2 or fewer opaque neighbours, so it misses those on the outline.",
+      "acceptance_criteria": [
+        "cleanStrayPixels makes transparent any light pixel (all RGB channels above 220) that has at least one fully transparent 8-neighbour, in addition to the existing 2-or-fewer-opaque-neighbours rule",
+        "Interior light pixels with no transparent neighbour (eye highlights) are kept",
+        "After the fit, no frame of the sheet or the portrait has a light pixel with a transparent neighbour, and no semi-transparent pixel"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "fitSprites.ts cleanup extended and the sheet and portrait refitted with it"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JK8VM32FXNQ4ANVS53B6HK",
+      "matched_feature_id": "01M8BK60TYBMWZMA8Z8MVP3P0Q",
+      "links": [
+        "parent:01M8JK8VM32FXNQ4ANVS53B6HK",
+        "trace:01M8BK60TYBMWZMA8Z8MVP3P0Q",
+        "artifact:.ai-dlc/requirements/REQ-442.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM32FXNQ4ANVS53B6HK"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-442.md",
+      "artifact_id": "REQ-442"
+    },
+    {
+      "id": "01M8JK8VM3HZR6G1YDDNXJ54X2",
+      "kind": "requirement",
+      "title": "Portrait matches the idle boy",
+      "body": "The app check did not inspect the portrait. After the fixes, the portrait must match idle in cap shape, logo colours and palette.\n\n## Acceptance criteria\n- Portrait is opaque or fully transparent per pixel, with every opaque colour in the boy palette used by the idle frame\n- Portrait cap rows contain indigo, violet and orange with orange at least 2 px\n\n\n## Definition of done\n- Portrait job refitted from the idle-matching head and verified\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The 32x32 portrait uses the idle head height, cap shape and palette",
+      "description": "The app check did not inspect the portrait. After the fixes, the portrait must match idle in cap shape, logo colours and palette.",
+      "acceptance_criteria": [
+        "Portrait is opaque or fully transparent per pixel, with every opaque colour in the boy palette used by the idle frame",
+        "Portrait cap rows contain indigo, violet and orange with orange at least 2 px"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Portrait job refitted from the idle-matching head and verified"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8JK8VM32FXNQ4ANVS53B6HK",
+      "matched_feature_id": "01M8HNPFE7SQRNHN2T9P06Y4W3",
+      "links": [
+        "parent:01M8JK8VM32FXNQ4ANVS53B6HK",
+        "trace:01M8HNPFE7SQRNHN2T9P06Y4W3",
+        "artifact:.ai-dlc/requirements/REQ-443.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM32FXNQ4ANVS53B6HK"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-443.md",
+      "artifact_id": "REQ-443"
+    },
+    {
+      "id": "01M8JK8VM3BY4APVPTA266XQK0",
+      "kind": "unit",
+      "title": "Act: Regenerate interact sources and refit frames 11-13",
+      "body": "Delivers REQ-1: the current interact sources (e.g. boy-interact-return.png) differ in cap and logo from idle and the fit loses the logo, so frames 10-12 differ from idle. Regenerate the three sources from the idle frame and point the jobs at them.\n\n## Acceptance criteria\n- Interact frames 10-12 show the idle cap shape and logo with only arm and body pose changed\n\n\n## Technical constraints\n- Change only the boy images and art:fit configuration; keep frame size, order, clip names and manifest ids\n- Idle and walk frames are kept as they are\n- Code path: `game/frontend/scripts/boy-fit-jobs.json`\n- Code path: `game/frontend/scripts/boy-source/boy-interact-reach.png`\n- Code path: `game/frontend/scripts/boy-source/boy-interact-hold.png`\n- Code path: `game/frontend/scripts/boy-source/boy-interact-return.png`\n- Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`\n\n\n## Definition of done\n- Interact sources regenerated, jobs updated, sheet refitted\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Interact sources use the idle cap and logo, fitted into sheet indexes 10-12",
+      "description": "Delivers REQ-1: the current interact sources (e.g. boy-interact-return.png) differ in cap and logo from idle and the fit loses the logo, so frames 10-12 differ from idle. Regenerate the three sources from the idle frame and point the jobs at them.",
+      "acceptance_criteria": [
+        "Interact frames 10-12 show the idle cap shape and logo with only arm and body pose changed"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Change only the boy images and art:fit configuration; keep frame size, order, clip names and manifest ids",
+        "Idle and walk frames are kept as they are",
+        "Code path: `game/frontend/scripts/boy-fit-jobs.json`",
+        "Code path: `game/frontend/scripts/boy-source/boy-interact-reach.png`",
+        "Code path: `game/frontend/scripts/boy-source/boy-interact-hold.png`",
+        "Code path: `game/frontend/scripts/boy-source/boy-interact-return.png`",
+        "Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Interact sources regenerated, jobs updated, sheet refitted"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JK8VM3WRHFNM99QGPT7377",
+      "matched_feature_id": "01M8HNPFE7TC4YY7B2PKV1XKSD",
+      "links": [
+        "parent:01M8JK8VM3WRHFNM99QGPT7377",
+        "trace:01M8HNPFE7TC4YY7B2PKV1XKSD",
+        "artifact:.ai-dlc/units/UNIT-903.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM3WRHFNM99QGPT7377"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-903.md",
+      "artifact_id": "UNIT-903",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/boy-source/boy-interact-reach.png",
+          "symbol": "new: boy-interact-reach.png (regenerated)",
+          "lines": "new",
+          "action": "With the image generation tool, using the idle frame 0 of boy-sheet.png (upscaled, transparent background) as reference, generate the reach-forward pose with the same head size, hair, near-black cap and owl logo as idle, only the arm and body changed. Save at the same square size as the existing sources.",
+          "expected": "Source shows the idle cap and logo in a reach-forward pose"
+        },
+        {
+          "file": "game/frontend/scripts/boy-source/boy-interact-hold.png",
+          "symbol": "new: boy-interact-hold.png (regenerated)",
+          "lines": "new",
+          "action": "Generate the hold pose the same way, using the idle frame as reference and the new reach image for pose continuity.",
+          "expected": "Source shows the idle cap and logo in the hold pose"
+        },
+        {
+          "file": "game/frontend/scripts/boy-source/boy-interact-return.png",
+          "symbol": "new: boy-interact-return.png (regenerated)",
+          "lines": "new",
+          "action": "Generate the return pose the same way, keeping the cap level and the owl logo clean, with the idle frame as reference.",
+          "expected": "Source shows an untilted idle cap with a clean owl logo"
+        },
+        {
+          "file": "game/frontend/scripts/boy-fit-jobs.json",
+          "symbol": "jobs for sheet frame indexes 10, 11, 12",
+          "lines": "leave out",
+          "action": "Point the three interact jobs at the three regenerated source files and align their head anchor so the head top row and head height equal those of the idle job; leave the idle, walk and portrait jobs unchanged.",
+          "expected": "Interact jobs fit the new sources with the idle head box"
+        },
+        {
+          "file": "game/public/assets/worlds/the-boys-room/characters/boy-sheet.png",
+          "symbol": "boy-sheet.png",
+          "lines": "leave out",
+          "action": "Run `npm run art:fit` in game/frontend after the other Act units' config changes are in, and keep the regenerated sheet.",
+          "code": "cd game/frontend && npm run art:fit",
+          "expected": "Sheet is 416x48 with interact frames matching idle's cap and head height"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM36CY2AQVRBJHAHR9K",
+      "kind": "unit",
+      "title": "Act: Restore the three-colour logo in every frame",
+      "body": "Delivers REQ-2: frames such as 4, 8 and 10-12 have a violet-heavy logo with 1-2 px indigo and little orange, so the full run is not visible. Regenerate the cap logo where a colour is missing and refit.\n\n## Acceptance criteria\n- Every frame's cap rows hold at least 2 px each of indigo, violet and orange\n\n\n## Technical constraints\n- Walk-left stays a mirror of walk-right; idle and walk frames that already show all three colours are kept\n- Code path: `game/frontend/scripts/boy-fit-jobs.json`\n- New file: `game/frontend/scripts/boy-source/boy-logo-ref.png`\n- Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`\n\n\n## Definition of done\n- Logo fixed in every frame and sheet refitted\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Cap logo gets indigo, violet and orange in each frame that lacks one",
+      "description": "Delivers REQ-2: frames such as 4, 8 and 10-12 have a violet-heavy logo with 1-2 px indigo and little orange, so the full run is not visible. Regenerate the cap logo where a colour is missing and refit.",
+      "acceptance_criteria": [
+        "Every frame's cap rows hold at least 2 px each of indigo, violet and orange"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Walk-left stays a mirror of walk-right; idle and walk frames that already show all three colours are kept",
+        "Code path: `game/frontend/scripts/boy-fit-jobs.json`",
+        "New file: `game/frontend/scripts/boy-source/boy-logo-ref.png`",
+        "Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Logo fixed in every frame and sheet refitted"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JK8VM3JVT50RV8VMFSVWGX",
+      "matched_feature_id": "01M8HNPFE7TC4YY7B2PKV1XKSD",
+      "links": [
+        "parent:01M8JK8VM3JVT50RV8VMFSVWGX",
+        "trace:01M8HNPFE7TC4YY7B2PKV1XKSD",
+        "artifact:.ai-dlc/units/UNIT-904.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM3JVT50RV8VMFSVWGX"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-904.md",
+      "artifact_id": "UNIT-904",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/boy-source/boy-logo-ref.png",
+          "symbol": "new: boy-logo-ref.png",
+          "lines": "new",
+          "action": "With the image generation tool, using idle frame 0 as reference, generate a cap front with a clean owl logo showing a clear indigo #4f46e5, violet #7c5cf6, orange #f0814a run on the near-black cap, so each colour survives a downscale to 32x48.",
+          "expected": "Reference image has a bold logo with all three colours"
+        },
+        {
+          "file": "game/frontend/scripts/boy-fit-jobs.json",
+          "symbol": "jobs for frames whose cap lacks a colour (indexes 4, 8 and any other below 2 px)",
+          "lines": "leave out",
+          "action": "Add a logo overlay field for each such job pointing at boy-logo-ref.png at the cap front anchor of its frame, composited before the palette snap. Walk-left jobs keep the mirror of walk-right.",
+          "expected": "Fitted frames carry the full logo run"
+        },
+        {
+          "file": "game/public/assets/worlds/the-boys-room/characters/boy-sheet.png",
+          "symbol": "boy-sheet.png",
+          "lines": "leave out",
+          "action": "Run art:fit and keep the regenerated sheet.",
+          "code": "cd game/frontend && npm run art:fit",
+          "expected": "All 13 frames show indigo, violet and orange with orange at least 2 px"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM30D8KZBH3E3RJXK5B",
+      "kind": "unit",
+      "title": "Act: Extend cleanStrayPixels to outline-adjacent light pixels",
+      "body": "Delivers REQ-3: cleanStrayPixels only removes a light pixel with 2 or fewer opaque neighbours, so cream dots on the cap and hair outline stay in frames 0, 1, 10 and walk 1-4.\n\n## Acceptance criteria\n- A light pixel (RGB all above 220) with at least one fully transparent 8-neighbour becomes transparent\n\n\n## Technical constraints\n- Code path: `game/frontend/scripts/fitSprites.ts`\n- Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`\n\n\n## Definition of done\n- Cleanup extended and applied to sheet and portrait\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Light pixels with a transparent neighbour are removed",
+      "description": "Delivers REQ-3: cleanStrayPixels only removes a light pixel with 2 or fewer opaque neighbours, so cream dots on the cap and hair outline stay in frames 0, 1, 10 and walk 1-4.",
+      "acceptance_criteria": [
+        "A light pixel (RGB all above 220) with at least one fully transparent 8-neighbour becomes transparent"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/scripts/fitSprites.ts`",
+        "Code path: `game/public/assets/worlds/the-boys-room/characters/boy-sheet.png`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Cleanup extended and applied to sheet and portrait"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JK8VM3WD74VMFEJ32C88D0",
+      "matched_feature_id": "01M8BMC0A5YB83EFF3J0Q2H8MF",
+      "links": [
+        "parent:01M8JK8VM3WD74VMFEJ32C88D0",
+        "trace:01M8BMC0A5YB83EFF3J0Q2H8MF",
+        "artifact:.ai-dlc/units/UNIT-905.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM3WD74VMFEJ32C88D0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-905.md",
+      "artifact_id": "UNIT-905",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "cleanStrayPixels",
+          "lines": "leave out",
+          "action": "Add a second removal branch: for each opaque pixel with r>220, g>220 and b>220, if any of its 8 neighbours is fully transparent (or outside the frame), set the pixel alpha to 0. Evaluate against a copy of the input so the result does not depend on scan order, and keep the existing 2-or-fewer-opaque-neighbours rule.",
+          "code": "const isLight = (r,g,b) => r>220 && g>220 && b>220;\nif (isLight(r,g,b) && (opaqueNeighbours <= 2 || hasTransparentNeighbour)) out.alpha = 0;",
+          "expected": "Light pixels on the outline are made transparent"
+        },
+        {
+          "file": "game/frontend/scripts/fitSprites.ts",
+          "symbol": "fit pipeline call to cleanStrayPixels",
+          "lines": "leave out",
+          "action": "Make sure the cleanup runs on every sheet frame and on the portrait after the palette snap, and run art:fit.",
+          "code": "cd game/frontend && npm run art:fit",
+          "expected": "Fitted sheet and portrait have no light pixel next to transparency"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM3GJD4DXHK4VME8J5C",
+      "kind": "unit",
+      "title": "Act: Refit the portrait from the idle-matching head",
+      "body": "Delivers REQ-4: the portrait was not checked and its job uses a source that may carry the old cap and logo. Point the portrait job at the idle-matching head and refit with the cleanup.\n\n## Acceptance criteria\n- Portrait has the idle cap shape, logo run and palette, with no light outline pixel\n\n\n## Technical constraints\n- Code path: `game/frontend/scripts/boy-fit-jobs.json`\n\n\n## Definition of done\n- Portrait refitted and kept at its existing path and manifest id\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Portrait shows the idle cap, logo colours and palette",
+      "description": "Delivers REQ-4: the portrait was not checked and its job uses a source that may carry the old cap and logo. Point the portrait job at the idle-matching head and refit with the cleanup.",
+      "acceptance_criteria": [
+        "Portrait has the idle cap shape, logo run and palette, with no light outline pixel"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/scripts/boy-fit-jobs.json`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Portrait refitted and kept at its existing path and manifest id"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8JK8VM3HZR6G1YDDNXJ54X2",
+      "matched_feature_id": "01M8JAZKZ49ERCRW27FHP6FRY7",
+      "links": [
+        "parent:01M8JK8VM3HZR6G1YDDNXJ54X2",
+        "trace:01M8JAZKZ49ERCRW27FHP6FRY7",
+        "artifact:.ai-dlc/units/UNIT-906.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM3HZR6G1YDDNXJ54X2"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-906.md",
+      "artifact_id": "UNIT-906",
+      "steps": [
+        {
+          "file": "game/frontend/scripts/boy-fit-jobs.json",
+          "symbol": "portrait job",
+          "lines": "leave out",
+          "action": "Change the portrait job so its head crop comes from the idle-matching source (the idle frame reference or the boy-logo-ref.png cap) and uses the same palette and logo overlay as the idle job, then run art:fit.",
+          "code": "cd game/frontend && npm run art:fit",
+          "expected": "The 32x32 portrait matches idle's cap and palette, no light pixel on the outline"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM31BJDP2V7HRK599YR",
+      "kind": "unit",
+      "title": "Verify: Interact frames match idle head and cap",
+      "body": "Proves REQ-1 on the decoded sheet: head height and cap rows of frames 10-12 against idle frame 0.\n\n## Acceptance criteria\n- Test fails when the interact head height differs from idle by more than 1 px or the cap footprint differs by more than 1 px per row\n\n\n## Definition of done\n- Interact match tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test compares interact frames with idle for head height and cap footprint",
+      "description": "Proves REQ-1 on the decoded sheet: head height and cap rows of frames 10-12 against idle frame 0.",
+      "acceptance_criteria": [
+        "Test fails when the interact head height differs from idle by more than 1 px or the cap footprint differs by more than 1 px per row"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Interact match tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JK8VM3BY4APVPTA266XQK0",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JK8VM3BY4APVPTA266XQK0",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-907.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM3BY4APVPTA266XQK0"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-907.md",
+      "artifact_id": "UNIT-907",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boySheet.test.ts",
+          "symbol": "new: describe('interact frames match idle') / it('head height within 1 px of idle') and it('cap rows match idle footprint')",
+          "lines": "new",
+          "action": "Extend the existing boy sheet test in game/frontend/tests/ if one exists, else create this file. Decode boy-sheet.png with a PNG decoder into 13 frames of 32x48. For indexes 10, 11, 12 compute the opaque row span and the per-row opaque column span of the cap rows, and assert each differs from idle frame 0 by at most 1 px.",
+          "command": "cd game/frontend && npx vitest run tests/boySheet.test.ts -t \"interact frames match idle\"",
+          "expected": "Both tests pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM31K1C2DZ8MX8CHD62",
+      "kind": "unit",
+      "title": "Verify: Cap rows hold indigo, violet and orange",
+      "body": "Proves REQ-2 on the decoded sheet; colours come from the boy palette in the fit config.\n\n## Acceptance criteria\n- Test asserts orange count at least 2 and indigo and violet counts at least 2 in each of the 13 frames\n\n\n## Definition of done\n- Logo colour test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test counts the three logo colours in the cap rows of all frames",
+      "description": "Proves REQ-2 on the decoded sheet; colours come from the boy palette in the fit config.",
+      "acceptance_criteria": [
+        "Test asserts orange count at least 2 and indigo and violet counts at least 2 in each of the 13 frames"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Logo colour test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JK8VM36CY2AQVRBJHAHR9K",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JK8VM36CY2AQVRBJHAHR9K",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-908.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM36CY2AQVRBJHAHR9K"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-908.md",
+      "artifact_id": "UNIT-908",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boySheet.test.ts",
+          "symbol": "new: it('cap rows contain indigo, violet and orange in every frame')",
+          "lines": "new",
+          "action": "Decode the sheet; for each frame count pixels equal to #4f46e5, #7c5cf6 and #f0814a in the cap rows (the rows from the first opaque row down to the hair line of idle frame 0), and assert indigo >= 2, violet >= 2, orange >= 2. Also assert walk-left frames equal the horizontal mirror of walk-right frames.",
+          "command": "cd game/frontend && npx vitest run tests/boySheet.test.ts -t \"cap rows contain\"",
+          "expected": "Test passes for all 13 frames"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM3CJ6TCMWVT39TCSQJ",
+      "kind": "unit",
+      "title": "Verify: Stray light pixel cleanup",
+      "body": "Proves REQ-3 with synthetic RGBA buffers and the decoded sheet; the old test is tightened to the new rule.\n\n## Acceptance criteria\n- Existing tests that assert the old cleanStrayPixels behaviour are updated to the new one\n- Fitted sheet has no semi-transparent pixel and no light pixel with a transparent neighbour\n\n\n## Definition of done\n- Cleanup tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests for cleanStrayPixels and for the fitted sheet having no outline light pixels",
+      "description": "Proves REQ-3 with synthetic RGBA buffers and the decoded sheet; the old test is tightened to the new rule.",
+      "acceptance_criteria": [
+        "Existing tests that assert the old cleanStrayPixels behaviour are updated to the new one",
+        "Fitted sheet has no semi-transparent pixel and no light pixel with a transparent neighbour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Cleanup tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JK8VM30D8KZBH3E3RJXK5B",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JK8VM30D8KZBH3E3RJXK5B",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-909.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM30D8KZBH3E3RJXK5B"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-909.md",
+      "artifact_id": "UNIT-909",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boySheet.test.ts",
+          "symbol": "new: describe('cleanStrayPixels') and it('no light pixel on the outline in any frame')",
+          "lines": "new",
+          "action": "Add synthetic 5x5 RGBA buffer cases: a light pixel with a transparent neighbour and 5 opaque neighbours is removed; a light pixel surrounded by 8 opaque dark pixels is kept; a dark pixel next to transparency is kept. Update any existing cleanStrayPixels test that expects the old rule. Then decode the sheet and assert for all 13 frames that every alpha is 0 or 255 and no pixel with RGB above 220 has a fully transparent 8-neighbour.",
+          "command": "cd game/frontend && npx vitest run tests/boySheet.test.ts -t \"cleanStrayPixels|no light pixel\"",
+          "expected": "All cases pass"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM3H1WFY489S04V1TJF",
+      "kind": "unit",
+      "title": "Verify: Portrait matches idle palette and logo",
+      "body": "Proves REQ-4 using the portrait file named in the portrait job of boy-fit-jobs.json.\n\n## Acceptance criteria\n- Test asserts every opaque portrait colour is in the idle palette, alpha is 0 or 255, and cap rows hold indigo, violet and orange (orange at least 2 px)\n\n\n## Definition of done\n- Portrait test passes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test decodes the portrait and checks palette, logo colours and transparency",
+      "description": "Proves REQ-4 using the portrait file named in the portrait job of boy-fit-jobs.json.",
+      "acceptance_criteria": [
+        "Test asserts every opaque portrait colour is in the idle palette, alpha is 0 or 255, and cap rows hold indigo, violet and orange (orange at least 2 px)"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Portrait test passes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JK8VM3GJD4DXHK4VME8J5C",
+      "matched_feature_id": "01M8JAZKZ4YZBT1365QAKQG2TV",
+      "links": [
+        "parent:01M8JK8VM3GJD4DXHK4VME8J5C",
+        "trace:01M8JAZKZ4YZBT1365QAKQG2TV",
+        "artifact:.ai-dlc/units/UNIT-910.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM3GJD4DXHK4VME8J5C"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-910.md",
+      "artifact_id": "UNIT-910",
+      "steps": [
+        {
+          "file": "game/frontend/tests/boySheet.test.ts",
+          "symbol": "new: it('portrait matches idle palette and logo')",
+          "lines": "new",
+          "action": "Decode the portrait path from the portrait job. Build the idle palette set from frame 0 of the sheet. Assert every opaque portrait colour is in that set, every alpha is 0 or 255, no light pixel has a transparent neighbour, and the cap rows hold indigo >= 2, violet >= 2, orange >= 2.",
+          "command": "cd game/frontend && npx vitest run tests/boySheet.test.ts -t \"portrait matches idle\"",
+          "expected": "Test passes"
+        }
+      ]
+    },
+    {
+      "id": "01M8JK8VM3T588M7RDVSJX41XX",
+      "kind": "evidence",
+      "title": "Evidence: SG-3 boy sprite unit test results",
+      "body": "Devion collects the test results of VER-1 to VER-4 as evidence for the intent.\n\n## Acceptance criteria\n- All Verify unit tests for interact match, logo colours, stray pixels and portrait pass\n\n\n## Definition of done\n- Results of the four Verify units are attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the four Verify units",
+      "description": "Devion collects the test results of VER-1 to VER-4 as evidence for the intent.",
+      "acceptance_criteria": [
+        "All Verify unit tests for interact match, logo colours, stray pixels and portrait pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Results of the four Verify units are attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8JK8VM31BJDP2V7HRK599YR",
+      "matched_feature_id": "01M8JAZKZ5J26CJVWGKZQSRGEV",
+      "links": [
+        "parent:01M8JK8VM31BJDP2V7HRK599YR",
+        "trace:01M8JAZKZ5J26CJVWGKZQSRGEV",
+        "artifact:.ai-dlc/evidence/EVD-234.md"
+      ],
+      "depends_on": [
+        "01M8JK8VM31BJDP2V7HRK599YR",
+        "01M8JK8VM31K1C2DZ8MX8CHD62",
+        "01M8JK8VM3CJ6TCMWVT39TCSQJ",
+        "01M8JK8VM3H1WFY489S04V1TJF"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-234.md",
+      "artifact_id": "EVD-234"
+    }
+  ],
+  "created_at": "2026-11-29T02:48:43.108894+00:00",
+  "summary": "AI · 0 NEW · 14 UPDATE · 0 UNCHANGED · 5/14 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
