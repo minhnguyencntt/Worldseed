@@ -4,10 +4,45 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Dialog, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
+import type { FrameKind } from './ui/Frame';
 import { surfaceColors, themePairs, fonts } from '../theme';
+import { portraitPath } from '../lib/storyPanelData';
 
 export interface IntroScreenProps {
   onBegin: () => void;
+}
+
+export const INTRO_TITLE_PX = 96;
+export const INTRO_TITLE_GAP_PX = 24;
+export const INTRO_PANEL_PAD_PX = 24;
+export const INTRO_PORTRAIT_PX = 128;
+export const INTRO_PORTRAIT_GAP_PX = 16;
+export const INTRO_LINES = 4;
+export const INTRO_LINE_PX = 24;
+export const INTRO_BEGIN_TOP_GAP_PX = 24;
+export const INTRO_BEGIN_PX = 44;
+
+/** Panel frame kind used for the intro panel (the game panel member of FrameKind). */
+export const INTRO_FRAME_KIND: FrameKind = 'panel';
+
+/** Geometry of the centred title and panel group for a viewport of vw by vh. */
+export function introLayout(vw: number, vh: number) {
+  const portraitAbove = vw < 768;
+  const body = INTRO_LINES * INTRO_LINE_PX + INTRO_BEGIN_TOP_GAP_PX + INTRO_BEGIN_PX;
+  const inner = portraitAbove
+    ? INTRO_PORTRAIT_PX + INTRO_PORTRAIT_GAP_PX + body
+    : Math.max(INTRO_PORTRAIT_PX, body);
+  const panel = inner + 2 * INTRO_PANEL_PAD_PX;
+  const contentHeight = INTRO_TITLE_PX + INTRO_TITLE_GAP_PX + panel;
+  const topGap = Math.floor((vh - contentHeight) / 2);
+  const bottomGap = vh - contentHeight - topGap;
+  return {
+    portraitAbove,
+    contentHeight,
+    topGap,
+    bottomGap,
+    beginTopGap: INTRO_BEGIN_TOP_GAP_PX,
+  };
 }
 
 /** Dark panel fill; contrast vs intro text/muted is ≥ 4.5. */
@@ -76,6 +111,16 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
   const [hover, setHover] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [focused, setFocused] = useState(false);
+  const portraitAbove = introLayout(window.innerWidth, window.innerHeight).portraitAbove;
+  const portrait = (
+    <img
+      src={portraitPath('boy')}
+      alt="The boy"
+      width={INTRO_PORTRAIT_PX}
+      height={INTRO_PORTRAIT_PX}
+      style={{ imageRendering: 'pixelated', objectFit: 'contain' }}
+    />
+  );
   return (
     <section
       className="intro-root"
@@ -106,15 +151,22 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               maxHeight: 'none',
               width: '100%',
               transform: 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             <header
               className="intro-title"
               style={{
-                position: 'absolute',
-                top: 'clamp(24px, 6vh, 64px)',
-                left: 0,
-                right: 0,
+                boxSizing: 'border-box',
+                width: '100%',
+                height: INTRO_TITLE_PX,
+                marginBottom: INTRO_TITLE_GAP_PX,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
                 textAlign: 'center',
               }}
             >
@@ -141,53 +193,59 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               </p>
             </header>
             <Frame
-              kind="panel"
-              className="intro-panel text-center w-full rounded-lg p-6"
+              kind={INTRO_FRAME_KIND}
+              className="intro-panel text-center rounded-lg"
               style={{
                 background: PANEL_BG,
                 backgroundColor: PANEL_BG,
-                border: `3px solid ${BEGIN_BORDER}`,
                 color: intro.color,
-                padding: 24,
-                maxWidth: 'min(640px, 90vw)',
+                padding: INTRO_PANEL_PAD_PX,
+                width: 'min(calc(100vw - 32px), 640px)',
+                display: 'flex',
+                flexDirection: portraitAbove ? 'column' : 'row',
+                alignItems: 'center',
+                gap: INTRO_PORTRAIT_GAP_PX,
               }}
             >
-              <DialogTitle asChild>
-                <span className="sr-only" style={{ color: intro.color, fontFamily: fonts.display }}>
-                  Introduction
-                </span>
-              </DialogTitle>
-              <DialogPrimitive.Description asChild>
-                <div
-                  className="intro-lines"
-                  style={{
-                    fontFamily: fonts.body,
-                    fontSize: 20,
-                    lineHeight: 1.4,
-                    color: intro.color,
-                  }}
+              {portrait}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <DialogTitle asChild>
+                  <span className="sr-only" style={{ color: intro.color, fontFamily: fonts.display }}>
+                    Introduction
+                  </span>
+                </DialogTitle>
+                <DialogPrimitive.Description asChild>
+                  <div
+                    className="intro-lines"
+                    style={{
+                      fontFamily: fonts.body,
+                      fontSize: 20,
+                      lineHeight: 1.4,
+                      color: intro.color,
+                    }}
+                  >
+                    <p>Every great adventure begins with a question.</p>
+                    <p>I'm just a boy in my room. I don't know what happens next.</p>
+                    <p>You decide.</p>
+                    <p>What should I do?</p>
+                  </div>
+                </DialogPrimitive.Description>
+                <Button
+                  type="button"
+                  variant="gold"
+                  className="intro-begin"
+                  onClick={onBegin}
+                  style={{ ...beginStyle(hover, pressed, focused), marginTop: INTRO_BEGIN_TOP_GAP_PX }}
+                  onMouseEnter={() => setHover(true)}
+                  onMouseLeave={() => { setHover(false); setPressed(false); }}
+                  onMouseDown={() => setPressed(true)}
+                  onMouseUp={() => setPressed(false)}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
                 >
-                  <p>Every great adventure begins with a question.</p>
-                  <p>I'm just a boy in my room. I don't know what happens next.</p>
-                  <p>You decide.</p>
-                  <p>What should I do?</p>
-                </div>
-              </DialogPrimitive.Description>
-              <Button
-                type="button"
-                variant="gold"
-                className="intro-begin"
-                onClick={onBegin}
-                style={beginStyle(hover, pressed, focused)}
-                onMouseEnter={() => setHover(true)}
-                onMouseLeave={() => { setHover(false); setPressed(false); }}
-                onMouseDown={() => setPressed(true)}
-                onMouseUp={() => setPressed(false)}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-              >
-                BEGIN
-              </Button>
+                  BEGIN
+                </Button>
+              </div>
             </Frame>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
