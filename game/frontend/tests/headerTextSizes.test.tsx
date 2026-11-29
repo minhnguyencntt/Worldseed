@@ -71,8 +71,11 @@ describe('HeaderOverlay text sizes', () => {
 
 describe('header text size sources', () => {
   it('header text sizes are finite multiples of the font grid', () => {
-    const sizes = [HEADER_TEXT_MIN_PX, ...Object.values(fontSizes.body)];
-    for (const size of sizes) {
+    for (const size of [HEADER_TEXT_MIN_PX]) {
+      expect(Number.isFinite(size)).toBe(true);
+      expect(size % fontGrid.display).toBe(0);
+    }
+    for (const size of Object.values(fontSizes.body)) {
       expect(Number.isFinite(size)).toBe(true);
       expect(size % fontGrid.body).toBe(0);
     }
