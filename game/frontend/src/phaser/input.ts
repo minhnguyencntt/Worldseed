@@ -151,7 +151,10 @@ export function createInputLayer(
     const down = floorDown;
     floorDown = null;
     if (!active || !walk?.walkToX || !down || down.blocked) return;
-    if (!isTap(down, clientPoint(pointer))) return;
+    const up = clientPoint(pointer);
+    if (!isTap(down, up)) return;
+    // Re-collect the UI rects at release: the layout may have changed since the press.
+    if (isOverUi(up.x, up.y, collectUiRects(document))) return;
     playSfx('click');
     walk.walkToX(floorX(pointer));
   };
