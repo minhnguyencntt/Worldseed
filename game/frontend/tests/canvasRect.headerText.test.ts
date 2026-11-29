@@ -3,7 +3,7 @@ import { HEADER_TEXT_MIN_PX } from '../src/components/canvasRect';
 import { fontSizes } from '../src/theme/fonts';
 
 describe('header text minimum export', () => {
-  it('HEADER_TEXT_MIN_PX equals the body font grid size — Given the canvasRect module, when HEADER_TEXT_MIN_PX is read, then it is exported and strictly equals fontSizes.body.sm', () => {
-    expect(HEADER_TEXT_MIN_PX).toBe(fontSizes.body.sm);
+  it('HEADER_TEXT_MIN_PX equals the display font grid size — Given the canvasRect module, when HEADER_TEXT_MIN_PX is read, then it is exported and strictly equals fontSizes.display.sm', () => {
+    expect(HEADER_TEXT_MIN_PX).toBe(fontSizes.display.sm);
   });
 });
