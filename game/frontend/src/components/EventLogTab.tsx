@@ -1,4 +1,5 @@
 import { useSessionStore } from '../store/sessionStore';
+import { bodyTextStyle } from '../theme/fonts';
 
 export interface EventLogTabProps {
   /** Game-state history, shown when the restored session log is empty. */
@@ -12,7 +13,7 @@ export function EventLogTab({ entries }: EventLogTabProps) {
   return (
     <ul style={{ color: 'var(--theme-text)', backgroundColor: 'var(--theme-surface)' }}>
       {shown.map((entry, index) => (
-        <li key={index}>{entry}</li>
+        <li key={index} style={bodyTextStyle}>{entry}</li>
       ))}
     </ul>
   );

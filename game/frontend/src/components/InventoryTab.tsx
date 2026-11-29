@@ -1,4 +1,5 @@
 import { buildInventorySlots } from '../lib/storyPanelData';
+import { bodyTextStyle } from '../theme/fonts';
 
 export interface InventoryTabProps {
   inventory: string[];
@@ -34,7 +35,7 @@ export function InventoryTab({ inventory }: InventoryTabProps) {
                   style={{ imageRendering: 'pixelated' }}
                 />
               )}
-              <span>{slot.name}</span>
+              <span style={bodyTextStyle}>{slot.name}</span>
             </>
           )}
         </li>

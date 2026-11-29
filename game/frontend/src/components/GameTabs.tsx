@@ -3,6 +3,7 @@ import { useSessionStore } from '../store/sessionStore';
 import { notifySession } from '../runtime/sessionAutosave';
 import { EventLogTab } from './EventLogTab';
 import { InventoryTab } from './InventoryTab';
+import { bodyTextStyle } from '../theme/fonts';
 
 type GameTabName = 'inventory' | 'log';
 
@@ -30,7 +31,7 @@ export function GameTabs() {
           role="tab"
           id="inventory"
           aria-selected={selected === 'inventory'}
-          style={tabStyle}
+          style={{ ...tabStyle, ...bodyTextStyle }}
           onClick={() => selectTab('inventory')}
         >
           Inventory
@@ -39,7 +40,7 @@ export function GameTabs() {
           role="tab"
           id="log"
           aria-selected={selected === 'log'}
-          style={tabStyle}
+          style={{ ...tabStyle, ...bodyTextStyle }}
           onClick={() => selectTab('log')}
         >
           Log
