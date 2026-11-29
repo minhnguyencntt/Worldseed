@@ -30,7 +30,6 @@ vi.mock('@game/engine/buildScene', () => ({
 
 import { createInputLayer, type InputPlugin, type ScenePointer, type ScenePointerDown, type ScenePointerUp } from './input';
 import { play } from '../runtime/sfx';
-import { FLOOR_BOTTOM_Y, FLOOR_TOP_Y } from '../layout/roomLayout';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { createSceneBuild } from './buildScene';
 import { restoreBoyFromSession } from './BootScene';
