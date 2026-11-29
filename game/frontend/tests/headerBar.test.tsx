@@ -50,7 +50,7 @@ describe('header bar', () => {
     setWidth(360);
     const { unmount } = render(<HeaderOverlay worldTitle="The Boy's Room" />);
     const title = screen.getByTestId('header-world-name');
-    expect(title.style.maxWidth).toBe('48px');
+    expect(title.style.maxWidth).toBe('188px');
     expect(title.style.textOverflow).toBe('ellipsis');
     unmount();
     setWidth(1920);
@@ -64,12 +64,15 @@ describe('header bar', () => {
     const header = screen.getByTestId('header-bar');
     const controls = [
       within(header).getByRole('button', { name: /suggest/i }),
-      within(header).getByRole('button', { name: /sound/i }),
-      within(header).getByRole('button', { name: /settings/i }),
-      within(header).getByRole('button', { name: /start over/i }),
+      within(header).getByRole('button', { name: 'Menu' }),
     ];
     for (const control of controls) {
       expect(control.style.minWidth).toBe('44px');
+      expect(control.style.minHeight).toBe('44px');
+    }
+    fireEvent.click(within(header).getByRole('button', { name: 'Menu' }));
+    for (const name of [/sound/i, /settings/i, /start over/i]) {
+      const control = screen.getByRole('button', { name });
       expect(control.style.minHeight).toBe('44px');
     }
   });
@@ -79,7 +82,8 @@ describe('header bar', () => {
       const { titleMaxWidth } = headerLayout(width);
       if (width < 768) {
         expect(titleMaxWidth).not.toBeNull();
-        expect((titleMaxWidth as number) + 96 + 4 * 44 + 5 * 8).toBeLessThanOrEqual(width);
+        // title + Suggest + menu + two edges + two gaps
+        expect((titleMaxWidth as number) + 96 + 44 + 2 * 8 + 2 * 8).toBeLessThanOrEqual(width);
       } else {
         expect(titleMaxWidth).toBeNull();
       }

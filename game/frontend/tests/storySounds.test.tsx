@@ -4,7 +4,6 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { StartOverDialog } from '../src/components/StartOverDialog';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { play as sfxPlay } from '../src/runtime/sfx';
-import { startOver } from '../src/runtime/startOver';
 import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
@@ -97,7 +96,7 @@ describe('story and session sounds', () => {
 
   it('plays the start-over sound exactly once when Start over is confirmed', () => {
     // Given the Start over confirmation dialog is open
-    render(<StartOverDialog open onCancel={() => {}} onConfirm={startOver} />);
+    render(<StartOverDialog open onCancel={() => {}} onConfirm={() => {}} />);
 
     // When the player confirms Start over
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
@@ -116,7 +115,7 @@ describe('story and session sounds', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open the box' }));
 
     // And Start over is confirmed in the dialog
-    render(<StartOverDialog open onCancel={() => {}} onConfirm={startOver} />);
+    render(<StartOverDialog open onCancel={() => {}} onConfirm={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
     // Then no sound plays at all

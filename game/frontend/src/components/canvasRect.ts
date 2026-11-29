@@ -10,18 +10,23 @@ export interface StoryAndInventoryRects { story: Rect; inventory: Rect; }
 export const HEADER_HEIGHT = 56;
 export const HEADER_TEXT_MIN_PX = fontSizes.display.sm;
 export const HEADER_CONTROL_MIN_PX = 44;
+export const HEADER_EDGE_PX = 8;
+export const HEADER_SUGGEST_MIN_PX = 96;
 // Breakpoint between the side-column layout and the stacked layout (story and inventory/log take turns).
 export const PANE_BREAKPOINT_PX = 768;
 // Gap between the room pane and the side column, and between the story and inventory/log panes.
 export const PANE_GAP = 8;
 
-// Header spans the whole viewport. Below 768 px the title is capped so that four 44 px controls,
-// 96 px for round status and six 8 px gaps still fit; at 768 px and wider the title is uncapped.
+// Header spans the whole viewport. Below 768 px the title is capped so two edges, Suggest, the menu
+// button and two gaps still fit; at 768 px and wider the title is uncapped.
 export function headerLayout(viewportWidth: number) {
   return {
     left: 0,
     width: viewportWidth,
-    titleMaxWidth: viewportWidth >= PANE_BREAKPOINT_PX ? null : Math.max(0, viewportWidth - 4 * HEADER_CONTROL_MIN_PX - 96 - 5 * 8),
+    titleMaxWidth:
+      viewportWidth >= PANE_BREAKPOINT_PX
+        ? null
+        : Math.max(0, viewportWidth - 2 * HEADER_EDGE_PX - HEADER_CONTROL_MIN_PX - HEADER_SUGGEST_MIN_PX - 2 * PANE_GAP),
   };
 }
 

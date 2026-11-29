@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { getCurrentRound } from '../src/api/client';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
+import { startOver } from '../src/runtime/startOver';
 import { roundFixture } from './fixtures/api';
 import { useUiStore } from '../src/store/uiStore';
 
@@ -14,6 +15,7 @@ vi.mock('../src/api/client', async (importOriginal) => {
     getCurrentRound: vi.fn(),
   };
 });
+vi.mock('../src/runtime/startOver', () => ({ startOver: vi.fn() }));
 
 const mockedGetCurrentRound = vi.mocked(getCurrentRound);
 
@@ -86,6 +88,9 @@ describe('HeaderOverlay Start over control', () => {
     setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
     removeItemSpy = vi.spyOn(Storage.prototype, 'removeItem');
     onStartOver = vi.fn();
+    vi.mocked(startOver).mockReset();
+    // Desktop width so Start over is inline (menu hides it below 768).
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
   });
 
   afterEach(() => {
@@ -106,10 +111,10 @@ describe('HeaderOverlay Start over control', () => {
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Start over' })).toBeInTheDocument();
 
-    // And opening the dialog alone touched neither storage nor the handler
+    // And opening the dialog alone touched neither storage nor the reset
     expect(setItemSpy).not.toHaveBeenCalled();
     expect(removeItemSpy).not.toHaveBeenCalled();
-    expect(onStartOver).not.toHaveBeenCalled();
+    expect(startOver).not.toHaveBeenCalled();
   });
 
   it('Given the confirmation is open, when the player clicks Cancel, then the dialog closes and nothing is reset or stored', () => {
@@ -121,14 +126,14 @@ describe('HeaderOverlay Start over control', () => {
     // When the player clicks Cancel
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
 
-    // Then the dialog text is gone, onStartOver was not called, and no storage method ran
+    // Then the dialog text is gone, startOver was not called, and no storage method ran
     expect(screen.queryByText('Start over? Your progress will be lost.')).not.toBeInTheDocument();
-    expect(onStartOver).not.toHaveBeenCalled();
+    expect(startOver).not.toHaveBeenCalled();
     expect(setItemSpy).toHaveBeenCalledTimes(0);
     expect(removeItemSpy).toHaveBeenCalledTimes(0);
   });
 
-  it('Given the confirmation is open, when the player confirms Start over, then onStartOver is called once', () => {
+  it('Given the confirmation is open, when the player confirms Start over, then startOver is called once', () => {
     // Given the confirmation dialog is open
     render(<HeaderOverlay onStartOver={onStartOver} />);
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
@@ -137,7 +142,7 @@ describe('HeaderOverlay Start over control', () => {
     // When the player confirms with the dialog's Start over button
     fireEvent.click(within(dialog).getByRole('button', { name: 'Start over' }));
 
-    // Then the handler is called exactly once
-    expect(onStartOver).toHaveBeenCalledTimes(1);
+    // Then StartOverDialog calls startOver exactly once
+    expect(startOver).toHaveBeenCalledTimes(1);
   });
 });

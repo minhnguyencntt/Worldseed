@@ -10,7 +10,6 @@ import { createTypewriterTick } from '../src/components/storySounds';
 import { renderSound } from '../src/art/audio/soundSet';
 import { chooseOption } from '../src/runtime/chooseOption';
 import { play } from '../src/runtime/sfx';
-import { startOver } from '../src/runtime/startOver';
 import { createAutosaver, setActiveAutosaver, type Autosaver } from '../src/runtime/sessionAutosave';
 import { buildSnapshot, SESSION_KEY } from '../src/runtime/sessionSnapshot';
 import { useGameStore } from '../src/store/gameStore';
@@ -263,13 +262,13 @@ describe('story sounds and mute', () => {
   it('plays sfx-start-over exactly once when Start over is confirmed', () => {
     // Given the Start over dialog is open with sound on
     const onCancel = vi.fn();
-    const onConfirm = vi.fn(startOver);
+    const onConfirm = vi.fn();
     render(createElement(StartOverDialog, { open: true, onCancel, onConfirm }));
 
     // When the player confirms Start over
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
-    // Then the start-over sound plays exactly once (from startOver, before the reset) and the reset is requested once
+    // Then the start-over sound plays exactly once (from StartOverDialog → startOver) and onConfirm closes once
     expect(playedIds()).toEqual(['start-over']);
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });

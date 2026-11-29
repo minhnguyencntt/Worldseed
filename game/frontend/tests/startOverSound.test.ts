@@ -39,7 +39,7 @@ describe('start over sound (StartOverDialog + startOver)', () => {
       // Given the Start over dialog is open and sound is enabled, wired to the real startOver
       useUiStore.setState({ soundEnabled: true });
       const resetSpy = vi.spyOn(useSessionStore.getState(), 'reset');
-      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: startOver }));
+      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: vi.fn() }));
 
       // When the player clicks Cancel
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -56,7 +56,7 @@ describe('start over sound (StartOverDialog + startOver)', () => {
       useUiStore.setState({ soundEnabled: true });
       const sessionResetSpy = vi.spyOn(useSessionStore.getState(), 'reset');
       const gameSetStateSpy = vi.spyOn(useGameStore, 'setState');
-      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: startOver }));
+      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: vi.fn() }));
 
       // When the player clicks the Start over confirm button
       fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
@@ -76,7 +76,7 @@ describe('start over sound (StartOverDialog + startOver)', () => {
       expect(globalThis.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
 
       // When the player confirms Start over
-      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: startOver }));
+      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: vi.fn() }));
       fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
       // Then both saved keys are removed and the sound played once
@@ -88,9 +88,9 @@ describe('start over sound (StartOverDialog + startOver)', () => {
 
   describe('silent while muted', () => {
     it('plays nothing when muted: Given soundEnabled is false, when the player clicks Start over, then play is never called and the saved session is still removed', () => {
-      // Given sound is muted and the dialog is open, wired to the real startOver
+      // Given sound is muted and the dialog is open; StartOverDialog calls startOver itself
       useUiStore.setState({ soundEnabled: false });
-      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: startOver }));
+      render(createElement(StartOverDialog, { open: true, onCancel: vi.fn(), onConfirm: vi.fn() }));
 
       // When the player clicks the Start over confirm button
       fireEvent.click(screen.getByRole('button', { name: 'Start over' }));

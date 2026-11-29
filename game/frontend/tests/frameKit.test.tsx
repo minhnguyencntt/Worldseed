@@ -46,12 +46,12 @@ describe('frame kit', () => {
     expect(new Set(values).size).toBe(selectors.length);
   });
 
-  it('button shows four states', () => {
-    // Given a frame Button rendered in each of the four states,
+  it('button shows three states', () => {
+    // Given a frame Button rendered in each of the three states,
     // when it is rendered,
     // then each has the sf-btn class and its data-state, the disabled one is disabled,
     // and a Frame of kind panel carries the sf-frame-panel class.
-    const states: ButtonState[] = ['normal', 'hover', 'pressed', 'disabled'];
+    const states: ButtonState[] = ['normal', 'pressed', 'disabled'];
     for (const state of states) {
       const { unmount } = render(
         <Button variant="frame" state={state}>
