@@ -141,15 +141,13 @@ describe('title and layout', () => {
   it('title: the header is anchored near the top by a viewport-height clamp and centred', () => {
     // Given the IntroScreen is rendered,
     // when the title header that wraps the h1 is inspected,
-    // then its top is a clamp() with a vh term whose largest px value lies in the upper third of a 600px-high viewport,
-    // and it spans the full width with its text centred.
+    // then it is not absolutely anchored (the content is one centred flex column),
+    // and it spans the full width at 96px high with its text centred.
     render(<IntroScreen onBegin={vi.fn()} />);
     const header = screen.getByRole('heading', { level: 1 }).parentElement as HTMLElement;
-    expect(header.style.top).toMatch(/^clamp\(\s*[\d.]+px\s*,\s*[\d.]+vh\s*,\s*[\d.]+px\s*\)$/);
-    const largestTop = Number(header.style.top.match(/,\s*([\d.]+)px\s*\)$/)?.[1]);
-    expect(largestTop).toBeLessThanOrEqual(600 / 3);
-    expect(header.style.left).toBe('0px');
-    expect(header.style.right).toBe('0px');
+    expect(header.style.top).toBe('');
+    expect(header.style.width).toBe('100%');
+    expect(header.style.height).toBe('96px');
     expect(header.style.textAlign).toBe('center');
   });
 

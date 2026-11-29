@@ -222,6 +222,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                       fontSize: 20,
                       lineHeight: 1.4,
                       color: intro.color,
+                      marginBottom: INTRO_BEGIN_TOP_GAP_PX,
                     }}
                   >
                     <p>Every great adventure begins with a question.</p>
@@ -235,7 +236,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                   variant="gold"
                   className="intro-begin"
                   onClick={onBegin}
-                  style={{ ...beginStyle(hover, pressed, focused), marginTop: INTRO_BEGIN_TOP_GAP_PX }}
+                  style={{ ...beginStyle(hover, pressed, focused) }}
                   onMouseEnter={() => setHover(true)}
                   onMouseLeave={() => { setHover(false); setPressed(false); }}
                   onMouseDown={() => setPressed(true)}
