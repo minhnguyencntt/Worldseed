@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach } from 'vitest';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { PNG } from 'pngjs';
+import { decodePng } from '../src/lib/pngDecode';
+import { encodePng } from '../src/lib/pngEncode';
 import { UI_KIT_SPEC } from '../src/ui-kit/uiKitSpec';
 import { fitAllUiKit } from '../scripts/fitUiKitAll';
 
@@ -26,14 +27,19 @@ async function mk() {
 }
 
 async function writePng(file: string, w: number, h: number) {
-  const png = new PNG({ width: w, height: h });
+  const data = new Uint8Array(w * h * 4);
   for (let i = 0; i < w * h; i++) {
-    png.data[i * 4] = 200;
-    png.data[i * 4 + 1] = 100;
-    png.data[i * 4 + 2] = 50;
-    png.data[i * 4 + 3] = 255;
+    data[i * 4] = 200;
+    data[i * 4 + 1] = 100;
+    data[i * 4 + 2] = 50;
+    data[i * 4 + 3] = 255;
   }
-  await fs.writeFile(file, PNG.sync.write(png));
+  await fs.writeFile(
+    file,
+    Buffer.from(
+      encodePng({ width: w, height: h, data: data as unknown as Uint8ClampedArray }),
+    ),
+  );
 }
 
 describe('fitAllUiKit', () => {
@@ -43,7 +49,7 @@ describe('fitAllUiKit', () => {
     const names = await fitAllUiKit(src, out);
     expect(names).toHaveLength(12);
     for (const s of list) {
-      const img = PNG.sync.read(await fs.readFile(path.join(out, `${s.name}.png`)));
+      const img = decodePng(new Uint8Array(await fs.readFile(path.join(out, `${s.name}.png`))));
       expect(img.width).toBe(s.width);
       expect(img.height).toBe(s.height);
     }

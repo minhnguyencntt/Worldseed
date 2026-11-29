@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { PNG } from 'pngjs';
+import { decodePng } from '../src/lib/pngDecode';
 import { UI_KIT_SPEC } from '../src/ui-kit/uiKitSpec';
 
 const list: Array<any> = Array.isArray(UI_KIT_SPEC)
@@ -9,7 +9,7 @@ const list: Array<any> = Array.isArray(UI_KIT_SPEC)
   : Object.entries(UI_KIT_SPEC as any).map(([k, v]: [string, any]) => ({ ...v, name: v.name ?? k }));
 
 const load = (name: string) =>
-  PNG.sync.read(fs.readFileSync(path.resolve(__dirname, '../public/assets/ui', `${name}.png`)));
+  decodePng(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../public/assets/ui', `${name}.png`))));
 
 describe('ui kit assets', () => {
   it('lists 12 spec entries', () => {
