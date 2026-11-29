@@ -22,7 +22,7 @@ export interface InputKeyboard {
 // The DOM event carries the client position and the element it hit (the canvas).
 export interface ScenePointer {
   worldX: number;
-  event?: { clientX: number; clientY: number; target?: unknown };
+  event?: { clientX?: number; clientY: number; target?: unknown; changedTouches?: ArrayLike<{ clientX: number }> };
 }
 
 export type ScenePointerDown = (pointer: ScenePointer, currentlyOver: unknown[]) => void;
@@ -129,11 +129,14 @@ export function createInputLayer(
   const releasers: Array<() => void> = [];
   // Game x under the pointer: the client position mapped through the canvas rect and the logical size.
   // Falls back to the pointer's world x when no DOM event or canvas is attached.
-  const floorX = (pointer: ScenePointer): number => {
+  // Returns null when no canvas is attached, so no walk starts.
+  const floorX = (pointer: ScenePointer): number | null => {
     const dom = pointer.event;
-    if (!dom || !gameCanvas) return pointer.worldX;
-    const rect = gameCanvas.getBoundingClientRect();
-    return clampFloorX(screenToGame(dom.clientX, dom.clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+    if (!dom) return pointer.worldX;
+    const rect = gameCanvas?.getBoundingClientRect();
+    if (!rect) return null;
+    const clientX = dom.clientX ?? dom.changedTouches?.[0]?.clientX ?? pointer.worldX;
+    return clampFloorX(screenToGame(clientX, dom.clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
   };
   // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
   const clientPoint = (pointer: ScenePointer): { x: number; y: number } => ({
@@ -153,12 +156,16 @@ export function createInputLayer(
     const down = floorDown;
     floorDown = null;
     if (!active || !walk?.walkToX || !down || down.blocked) return;
+    // An overlay button click echoes a pointer up on the floor: it starts no walk.
+    if (isOverlayEcho()) return;
     const up = clientPoint(pointer);
     if (!isTap(down, up)) return;
     // Re-collect the UI rects at release: the layout may have changed since the press.
     if (isOverUi(up.x, up.y, collectUiRects(document))) return;
+    const x = floorX(pointer);
+    if (x === null) return;
     playSfx('click');
-    walk.walkToX(floorX(pointer));
+    walk.walkToX(x);
   };
   // A release outside the canvas ends the press too: it clears floorDown so a stale press cannot block the next tap.
   const onFloorUpOutside: ScenePointerUp = () => {

@@ -22,6 +22,7 @@ import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from './tuneGuard';
 import { createStepper, type Stepper } from './stepSounds';
+import { installBoyDebugHook } from './boyDebug';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
 
@@ -129,8 +130,9 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     const resolve = (id: string): string => this.resolveKey(id);
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
     setBoyX(this, scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0);
-    this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver, this.game?.canvas ?? null);
+    this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver, this.game?.canvas ?? this.sys.game.canvas);
     this.characters = this.spawnCharacters(resolve);
+    installBoyDebugHook(this, window);
     this.restoreBoyFromSession();
     this.startBoyIdleAfterPreload();
     this.transitions = createTransitions(this);
@@ -234,7 +236,7 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     boySprite.play({ key: 'idle', repeat: -1 });
   }
 
-  private boySheetSprite(): Phaser.GameObjects.Sprite | undefined {
+  boySheetSprite(): Phaser.GameObjects.Sprite | undefined {
     return findBoySprite(this.characters?.sprites ?? [], scene.characters ?? [], this.boySheetBuilt, BOY_SHEET_TEXTURE);
   }
 
