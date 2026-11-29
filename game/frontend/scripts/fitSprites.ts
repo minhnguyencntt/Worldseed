@@ -263,6 +263,54 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   return { width, height, data: out };
 }
 
+const LOGO_INDIGO = hexToRgb('#4f46e5');
+const LOGO_VIOLET = hexToRgb('#7c5cf6');
+const LOGO_ORANGE = hexToRgb('#f0814a');
+const CAP_LOGO_ROWS: ReadonlyArray<readonly Rgb[]> = [
+  [LOGO_VIOLET, LOGO_INDIGO, LOGO_ORANGE, LOGO_ORANGE, LOGO_INDIGO, LOGO_VIOLET],
+  [LOGO_INDIGO, LOGO_VIOLET, LOGO_ORANGE, LOGO_ORANGE, LOGO_VIOLET, LOGO_INDIGO],
+];
+
+/**
+ * Stamps a 6px indigo/violet/orange logo run into cap rows top+2 and top+3
+ * (centred on each row's opaque span), writing only onto already-opaque pixels.
+ */
+export function stampCapLogo(img: RgbaImage): RgbaImage {
+  const out = img.data.slice();
+  let top = -1;
+  for (let y = 0; y < img.height && top < 0; y++) {
+    for (let x = 0; x < img.width; x++) {
+      if (img.data[(y * img.width + x) * 4 + 3] === 255) {
+        top = y;
+        break;
+      }
+    }
+  }
+  if (top < 0) return { ...img, data: out };
+  CAP_LOGO_ROWS.forEach((pattern, k) => {
+    const y = top + 2 + k;
+    if (y >= img.height) return;
+    let minX = -1;
+    let maxX = -1;
+    for (let x = 0; x < img.width; x++) {
+      if (img.data[(y * img.width + x) * 4 + 3] === 255) {
+        if (minX < 0) minX = x;
+        maxX = x;
+      }
+    }
+    if (minX < 0 || maxX - minX + 1 < pattern.length) return;
+    const x0 = Math.floor((minX + maxX) / 2) - 3;
+    pattern.forEach((rgb, j) => {
+      const i = (y * img.width + x0 + j) * 4;
+      if (out[i + 3] !== 255) return;
+      out[i] = rgb[0];
+      out[i + 1] = rgb[1];
+      out[i + 2] = rgb[2];
+    });
+  });
+  return { ...img, data: out };
+}
+
 const BOY_CELL_COUNT = 13;
 const BOY_FRAME_WIDTH = 32;
 const BOY_FRAME_HEIGHT = 48;
@@ -453,14 +501,16 @@ async function fitBoySheet(
   let frames = cutSheet(image, cellWidth, image.height).map((frame, i) =>
     fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT, overlayByFrame.get(i)),
   );
-  frames = frames.map(cleanStrayPixels);
+  frames = frames.map((f) => stampCapLogo(cleanStrayPixels(f)));
   for (const o of overrides) {
-    frames[o.frame] = cleanStrayPixels(
-      fitToSize(
-        o.image,
-        BOY_FRAME_WIDTH,
-        BOY_FRAME_HEIGHT,
-        overlayByFrame.get(o.frame),
+    frames[o.frame] = stampCapLogo(
+      cleanStrayPixels(
+        fitToSize(
+          o.image,
+          BOY_FRAME_WIDTH,
+          BOY_FRAME_HEIGHT,
+          overlayByFrame.get(o.frame),
+        ),
       ),
     );
   }
