@@ -10,6 +10,7 @@ import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { screenToGame, type ScreenRect } from './pointerMapping';
+import { collectUiRects, isOverUi, isTap } from './pointerGuard';
 
 export interface InputKeyboard {
   on(event: 'keydown', fn: (e: KeyboardEvent) => void): unknown;
@@ -24,12 +25,15 @@ export interface ScenePointer {
 }
 
 export type ScenePointerDown = (pointer: ScenePointer, currentlyOver: unknown[]) => void;
+export type ScenePointerUp = ScenePointerDown;
 
 export interface InputPlugin {
   keyboard?: InputKeyboard | null;
-  // Optional: the scene input plugin, used for floor clicks.
+  // Optional: the scene input plugin, used for floor taps (pointer-down, then pointer-up).
   on?(event: 'pointerdown', fn: ScenePointerDown): unknown;
+  on?(event: 'pointerup', fn: ScenePointerUp): unknown;
   off?(event: 'pointerdown', fn: ScenePointerDown): unknown;
+  off?(event: 'pointerup', fn: ScenePointerUp): unknown;
 }
 
 export interface PointerTarget {
@@ -118,8 +122,6 @@ export function createInputLayer(
 
   let active = true;
   const releasers: Array<() => void> = [];
-  // Floor click: a pointerdown that hits no object plays click once, then walks the boy to the pointer's x.
-  // A pointerdown on an object is left to that object's own interact handler.
   // Game x under the pointer: the client position mapped through the canvas rect and the logical size.
   // Falls back to the pointer's world x when no DOM event or canvas is attached.
   const floorX = (pointer: ScenePointer): number => {
@@ -129,13 +131,30 @@ export function createInputLayer(
     const rect = canvas.getBoundingClientRect();
     return screenToGame(dom.clientX, dom.clientY, rect, { width: GAME_WIDTH, height: GAME_HEIGHT }).x;
   };
+  // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
+  const clientPoint = (pointer: ScenePointer): { x: number; y: number } => ({
+    x: pointer.event?.clientX ?? pointer.worldX,
+    y: pointer.event?.clientY ?? 0,
+  });
+  // The pending press: where it began, and whether it began over UI or over an object (no floor walk).
+  let floorDown: { x: number; y: number; blocked: boolean } | null = null;
   const onFloorDown: ScenePointerDown = (pointer, currentlyOver) => {
-    if (!active || !walk?.walkToX) return;
-    if (currentlyOver.length > 0) return;
+    if (!active) return;
+    const point = clientPoint(pointer);
+    const overUi = isOverUi(point.x, point.y, collectUiRects(document));
+    floorDown = { ...point, blocked: overUi || currentlyOver.length > 0 };
+  };
+  // A tap that began on the floor walks the boy once; drags and presses that began over UI or an object do not.
+  const onFloorUp: ScenePointerUp = (pointer) => {
+    const down = floorDown;
+    floorDown = null;
+    if (!active || !walk?.walkToX || !down || down.blocked) return;
+    if (!isTap(down, clientPoint(pointer))) return;
     playSfx('click');
     walk.walkToX(floorX(pointer));
   };
   input.on?.('pointerdown', onFloorDown);
+  input.on?.('pointerup', onFloorUp);
   for (const o of objects) {
     o.onInteract(() => {
       if (!active) return;
@@ -216,6 +235,7 @@ export function createInputLayer(
       active = false;
       keyboard?.off('keydown', onKeyDown);
       input.off?.('pointerdown', onFloorDown);
+      input.off?.('pointerup', onFloorUp);
       releasers.splice(0).forEach((release) => release());
     },
   };
