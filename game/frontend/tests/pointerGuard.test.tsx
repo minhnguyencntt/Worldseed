@@ -294,6 +294,57 @@ describe('data-ui-block elements cover only their own box', () => {
   });
 });
 
+describe('bottom sheet at 390x844', () => {
+  it('collectUiRects includes the bottom-sheet story panel at 390x844: header, bottom sheet, tabs and action menu rects are collected, and a point on the sheet is over UI while open floor is not', () => {
+    // Given GameLayout rendered at 390x844 with the real header, tabs, story panel (a bottom sheet) and an open object action menu
+    const { container } = render(
+      <GameLayout
+        header={<HeaderOverlay />}
+        scene={
+          <>
+            <div data-testid="phaser-host" data-ui-block="">
+              <canvas />
+            </div>
+            <div data-testid="overlay-root" data-ui-block="" />
+            <ObjectOverlay />
+          </>
+        }
+        story={
+          <>
+            <GameTabs />
+            <StoryPanel />
+          </>
+        }
+      />,
+    );
+    act(() => {
+      phaserToReact.emit('objectClick', { id: firstSpec.id, bounds: OBJECT_BOUNDS });
+    });
+
+    // When the client rects are stubbed for a 390x844 viewport: the bottom sheet starts at y 500 and tabs sit just above it
+    const PHONE_FULL = rectOf(0, 0, 390, 844);
+    const PHONE_HEADER = rectOf(0, 0, 390, 48);
+    const PHONE_TABS = rectOf(0, 468, 390, 32);
+    const PHONE_SHEET = rectOf(0, 500, 390, 344);
+    const PHONE_MENU = rectOf(150, 250, 200, 40);
+    stub(container.querySelector('[data-testid="phaser-host"]'), PHONE_FULL);
+    stub(container.querySelector('[data-testid="overlay-root"]'), PHONE_FULL);
+    stub(container.querySelector('canvas'), PHONE_FULL);
+    stub(container.querySelector('[data-testid="header-bar"]'), PHONE_HEADER);
+    stub(container.querySelector('[role="tablist"]'), PHONE_TABS);
+    stub(container.querySelector('[data-ui-block="story"]'), PHONE_SHEET);
+    stub(container.querySelector('[data-testid="object-actions"]'), PHONE_MENU);
+    const rects = collectUiRects(document);
+
+    // Then the bottom-sheet story panel rect is among the collected rects, and the point (100,600) on the sheet is over UI
+    expect(rects).toHaveLength(4);
+    expect(rects).toContainEqual(PHONE_SHEET);
+    expect(isOverUi(100, 600, rects)).toBe(true);
+    // And the open floor point (100,300) is not over UI
+    expect(isOverUi(100, 300, rects)).toBe(false);
+  });
+});
+
 describe('overlay button tap', () => {
   it('overlay button tap runs action once without floor walk: tapping an action button calls performObjectAction once and starts no walk', () => {
     // Given ObjectOverlay rendered with an object clicked, its action menu stubbed as a UI rect,

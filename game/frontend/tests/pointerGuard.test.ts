@@ -264,6 +264,18 @@ describe('isOverUi with a full-canvas overlay', () => {
   });
 });
 
+describe('isTap threshold', () => {
+  it('isTap is false past TAP_THRESHOLD_PX and true within it: a 2 px move is a tap, and a move of TAP_THRESHOLD_PX + 1 is not', () => {
+    // Given a pointer-down point at (100, 100)
+    const down = { x: 100, y: 100 };
+
+    // When a 2 px move and a move of TAP_THRESHOLD_PX + 1 px are checked
+    // Then the 2 px move is a tap and the TAP_THRESHOLD_PX + 1 move is not
+    expect(isTap(down, { x: 102, y: 100 })).toBe(true);
+    expect(isTap(down, { x: 100 + TAP_THRESHOLD_PX + 1, y: 100 })).toBe(false);
+  });
+});
+
 describe('floor tap, drag and UI press on the live layout', () => {
   beforeEach(() => {
     document.body.innerHTML = '';

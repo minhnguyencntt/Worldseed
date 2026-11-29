@@ -15,6 +15,8 @@ import { screenToGame } from '../src/phaser/pointerMapping';
 import {
   advanceBoyWalk,
   clampFloorX,
+  FLOOR_MAX_X,
+  FLOOR_MIN_X,
   createBoyWalkSession,
   startBoyWalk,
   type BoyWalkScene,
@@ -35,6 +37,15 @@ vi.mock('../src/runtime/overlayEcho', async (importOriginal) => {
 
 // Phaser is an external dependency: stubbed so importing config.ts does not load the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
+
+// collectUiRects is mocked at its boundary: a test may set fixed UI rects; otherwise the real DOM collection runs.
+const uiRects = vi.hoisted(() => ({
+  rects: null as null | Array<{ left: number; top: number; width: number; height: number }>,
+}));
+vi.mock('../src/phaser/pointerGuard', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/phaser/pointerGuard')>();
+  return { ...actual, collectUiRects: (doc: Document) => uiRects.rects ?? actual.collectUiRects(doc) };
+});
 
 // The events bus is mocked at its boundary; the floor tap path does not depend on its output.
 vi.mock('../src/phaser/events', () => ({
@@ -200,6 +211,33 @@ describe('floor tap', () => {
 
     // Then walkToX is still called only once: the drag starts no walk
     expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
+
+  it('tap starts one walk, drag starts none, jitter tap starts one at mid-floor', () => {
+    // Given the boy standing at mid-floor and a floor-only input layer with a walk driver and a fake input plugin
+    const boy = { x: (FLOOR_MIN_X + FLOOR_MAX_X) / 2 };
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+
+    // When the pointer is pressed at (1000, 700) and released at the same point (a tap)
+    press(input, pointerAt(1000, 700, 'mouse'), pointerAt(1000, 700, 'mouse'));
+
+    // Then walkToX is called exactly once
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+
+    // When the pointer is pressed at (850, 700) and released at (930, 700) (a drag of 80 px)
+    press(input, pointerAt(850, 700, 'mouse'), pointerAt(930, 700, 'mouse'));
+
+    // Then walkToX is still called once: the drag starts no walk and boy.x is unchanged
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(boy.x).toBe((FLOOR_MIN_X + FLOOR_MAX_X) / 2);
+
+    // When the pointer is pressed at (500, 700) and released at (502, 701) (a 2 px jitter tap)
+    press(input, pointerAt(500, 700, 'mouse'), pointerAt(502, 701, 'mouse'));
+
+    // Then walkToX is called twice in total
+    expect(walk.walkToX).toHaveBeenCalledTimes(2);
   });
 
   it('floor pointer-up maps once', () => {
