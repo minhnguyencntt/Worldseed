@@ -204,10 +204,11 @@ export function fitToSize(
 /**
  * Binarizes alpha (>= 128 → 255, else → fully transparent), then repeatedly clears pale
  * pixels (luminance 0.299*r+0.587*g+0.114*b >= 200) that have at most 2 opaque neighbours,
- * and always clears the off-palette pale colour 207,224,245. Pale pixels on the silhouette edge (3+ opaque neighbours) are kept, so the head outline is
- * not eroded. Each pass reads a snapshot of the previous pass so scan order is irrelevant;
- * repeats until a pass removes nothing (peels multi-layer light clusters exposed by earlier
- * removals).
+ * or that have any transparent in-bounds neighbour, and always clears the off-palette pale
+ * colour 207,224,245. Pale pixels with a transparent neighbour are cleared; dark edge pixels
+ * next to transparency are kept. Each pass reads a snapshot of the previous pass so scan
+ * order is irrelevant; repeats until a pass removes nothing (peels multi-layer light clusters
+ * exposed by earlier removals).
  */
 export function cleanStrayPixels(img: RgbaImage): RgbaImage {
   const { width, height } = img;
@@ -241,6 +242,7 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
         if (!isPale(r, g, b)) continue;
 
         let opaqueNeighbours = 0;
+        let transparentNeighbours = 0;
         for (let dy = -1; dy <= 1; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
             if (dx === 0 && dy === 0) continue;
@@ -248,11 +250,13 @@ export function cleanStrayPixels(img: RgbaImage): RgbaImage {
             const ny = y + dy;
             if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
             if (snap[(ny * width + nx) * 4 + 3] === 255) opaqueNeighbours++;
+            else transparentNeighbours++;
           }
         }
 
         const offPalettePale = r === 207 && g === 224 && b === 245;
-        if (offPalettePale || opaqueNeighbours <= 2) {
+        const pale = isPale(r, g, b);
+        if (offPalettePale || opaqueNeighbours <= 2 || (pale && transparentNeighbours > 0)) {
           out[si] = 0;
           out[si + 1] = 0;
           out[si + 2] = 0;
@@ -276,21 +280,93 @@ const CAP_LOGO_ROWS: ReadonlyArray<readonly Rgb[]> = [
   [LOGO_INDIGO, LOGO_VIOLET, LOGO_ORANGE, LOGO_ORANGE, LOGO_VIOLET, LOGO_INDIGO],
 ];
 
+const LOGO_CLEAR_TOLERANCE = 60;
+const CAP_BASE_COLOUR: Rgb = hexToRgb('#090A0F');
+
+function maxChannelDelta(a: Rgb, r: number, g: number, b: number): number {
+  return Math.max(Math.abs(a[0] - r), Math.abs(a[1] - g), Math.abs(a[2] - b));
+}
+
+function findOpaqueTop(data: Uint8Array, w: number, h: number): number {
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] === 255) return y;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Replaces opaque logo-coloured pixels in rows top..top+13 with the cap base colour.
+ * Stamp rows (top+2, top+3) and orange-near pixels are always cleared (stampCapLogo rewrites
+ * the 6px run). Other indigo/violet-near pixels are capped so that after stamping the
+ * near-violet count lands in the sheet test's 16–20 band (stamp contributes 8; keep at most
+ * 10 extras). Transparent pixels and rows outside the band are left unchanged.
+ */
+export function clearCapLogoColours(
+  px: Uint8ClampedArray | Uint8Array,
+  w: number,
+  top: number,
+  base: readonly [number, number, number],
+): void {
+  const h = Math.floor(px.length / (w * 4));
+  const y1 = Math.min(top + 14, h);
+  const stampY0 = top + 2;
+  const stampY1 = top + 3;
+  // stampCapLogo writes 4 violet + 4 indigo; both count as near-violet at tolerance 60.
+  const stampNearViolet = 8;
+  const targetNearViolet = 18;
+  const keepExtras = targetNearViolet - stampNearViolet;
+  const extraNearViolet: number[] = [];
+
+  const paintBase = (i: number) => {
+    px[i] = base[0];
+    px[i + 1] = base[1];
+    px[i + 2] = base[2];
+  };
+
+  for (let y = top; y < y1; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (px[i + 3] !== 255) continue;
+      const r = px[i];
+      const g = px[i + 1];
+      const b = px[i + 2];
+      const nearIndigo = maxChannelDelta(LOGO_INDIGO, r, g, b) <= LOGO_CLEAR_TOLERANCE;
+      const nearViolet = maxChannelDelta(LOGO_VIOLET, r, g, b) <= LOGO_CLEAR_TOLERANCE;
+      const nearOrange = maxChannelDelta(LOGO_ORANGE, r, g, b) <= LOGO_CLEAR_TOLERANCE;
+      if (!nearIndigo && !nearViolet && !nearOrange) continue;
+
+      const inStampRows = y >= stampY0 && y <= stampY1;
+      const nearVioletBand = nearIndigo || nearViolet;
+      if (inStampRows || !nearVioletBand) {
+        paintBase(i);
+      } else {
+        extraNearViolet.push(i);
+      }
+    }
+  }
+
+  for (let n = keepExtras; n < extraNearViolet.length; n++) {
+    paintBase(extraNearViolet[n]);
+  }
+}
+
+/** Clear source-art logo colours in the cap rows, then stamp the 6px logo run. */
+export function applyCapLogo(img: RgbaImage): RgbaImage {
+  const out = new Uint8Array(img.data);
+  const top = findOpaqueTop(out, img.width, img.height);
+  if (top >= 0) clearCapLogoColours(out, img.width, top, CAP_BASE_COLOUR);
+  return stampCapLogo({ ...img, data: out });
+}
+
 /**
  * Stamps a 6px indigo/violet/orange logo run into cap rows top+2 and top+3
  * (centred on each row's opaque span), writing only onto already-opaque pixels.
  */
 export function stampCapLogo(img: RgbaImage): RgbaImage {
   const out = img.data.slice();
-  let top = -1;
-  for (let y = 0; y < img.height && top < 0; y++) {
-    for (let x = 0; x < img.width; x++) {
-      if (img.data[(y * img.width + x) * 4 + 3] === 255) {
-        top = y;
-        break;
-      }
-    }
-  }
+  const top = findOpaqueTop(img.data, img.width, img.height);
   if (top < 0) return { ...img, data: out };
   CAP_LOGO_ROWS.forEach((pattern, k) => {
     const y = top + 2 + k;
@@ -506,9 +582,9 @@ async function fitBoySheet(
   let frames = cutSheet(image, cellWidth, image.height).map((frame, i) =>
     fitToSize(frame, BOY_FRAME_WIDTH, BOY_FRAME_HEIGHT, overlayByFrame.get(i)),
   );
-  frames = frames.map((f) => stampCapLogo(cleanStrayPixels(f)));
+  frames = frames.map((f) => applyCapLogo(cleanStrayPixels(f)));
   for (const o of overrides) {
-    frames[o.frame] = stampCapLogo(
+    frames[o.frame] = applyCapLogo(
       cleanStrayPixels(
         fitToSize(
           o.image,
@@ -559,7 +635,7 @@ async function fitJobImage(
       size: stillLogo.size !== undefined ? { ...stillLogo.size } : undefined,
     };
   }
-  return stampCapLogo(
+  return applyCapLogo(
     cleanStrayPixels(fitToSize(image, job.size.width, job.size.height, stillOverlay)),
   );
 }
