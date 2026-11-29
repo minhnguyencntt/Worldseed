@@ -1,5 +1,4 @@
 import { resolveFacing } from '@game/engine/characterAnimation';
-import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
@@ -32,7 +31,8 @@ function stepperOf(scene: BoyWalkScene): Stepper {
 }
 
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
-interface WalkRecord { objectId: string | null; targetX: number; onArrive: () => void; seq: number }
+// arriveFacing is set for an object walk: the facing the boy takes on arrival, turned toward the object.
+interface WalkRecord { objectId: string | null; targetX: number; onArrive: () => void; seq: number; arriveFacing?: WalkFacing }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -71,6 +71,24 @@ export const ARRIVAL_PX = 4;
 export const FLOOR_MIN_X = 0;
 export const FLOOR_MAX_X = 480;
 export const clampFloorX = (x: number): number => Math.min(FLOOR_MAX_X, Math.max(FLOOR_MIN_X, x));
+// The gap between an object's click area and the boy's side stop.
+export const SIDE_GAP_PX = 6;
+
+// The click area's left and right edges: the interaction bounds, or the object position as a zero-width area when it has none.
+function objectAreaOf(object: SceneObject): { left: number; right: number } {
+  const spec = object.spec;
+  const b = spec.interactionBounds;
+  if (b) return { left: b.x, right: b.x + b.width };
+  const x = spec.position?.x ?? 0;
+  return { left: x, right: x };
+}
+
+// The side stop for an object walk: SIDE_GAP_PX outside the click area's edge nearest the boy (boy.x at or left of the centre stops on the left).
+export function sideStopX(object: SceneObject, boyX: number): number {
+  const area = objectAreaOf(object);
+  const nearLeft = boyX <= (area.left + area.right) / 2;
+  return nearLeft ? area.left - SIDE_GAP_PX : area.right + SIDE_GAP_PX;
+}
 
 // Returns x moved toward targetX by WALK_SPEED_PX_PER_S times elapsedSeconds; returns targetX once the rest of the distance fits in one step.
 export function stepBoyWalkX(x: number, targetX: number, elapsedSeconds: number): number {
@@ -132,10 +150,10 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
   stepperOf(scene).stop();
   scene.boy.x = record.targetX;
-  if (record.objectId === null) {
-    const characters = scene.characters;
-    if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
-  }
+  // An object walk ends turned toward the object; both walk kinds then idle. No object action runs here.
+  if (record.arriveFacing) scene.boy.facing = record.arriveFacing;
+  const characters = scene.characters;
+  if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
   reportBoyPosition(scene);
   record.onArrive();
   clearPendingWalk(scene);
@@ -166,7 +184,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
   if (startingWalk.has(scene)) return;
   startingWalk.add(scene);
   try {
-    const targetX = typeof target === 'number' ? target : walkTargetX(target.spec);
+    // An object walk stops at its side stop, computed from the boy's x at the start and kept on the floor.
+    const targetX = typeof target === 'number' ? target : clampFloorX(sideStopX(target, scene.boy?.x ?? 0));
     // A numeric target within ARRIVAL_PX of the boy's x starts no walk and changes no state; the walk itself ends exactly on the target.
     if (!scene.boy) return;
     if (typeof target === 'number' && Math.abs(targetX - scene.boy.x) <= ARRIVAL_PX) return;
@@ -185,7 +204,10 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     // Every start, including one made while a walk is in flight, takes a new sequence number: the earlier walk becomes stale.
     cancelBoyWalk(scene.session);
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq };
+    // An object walk arrives facing the object: right when stopped left of its click area, left when stopped right of it.
+    const arriveFacing: WalkFacing | undefined = typeof target === 'number' ? undefined
+      : targetX < objectAreaOf(target).left ? 'right' : 'left';
+    const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq, arriveFacing };
     // A cancel stops the steps and resets the alternation through this callback.
     scene.session.stop = (): void => stepperOf(scene).stop();
     // Each walk that actually starts gets its own record; a numeric target within ARRIVAL_PX of the boy never gets here (see the ARRIVAL_PX guard above).
