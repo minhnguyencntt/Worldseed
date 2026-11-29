@@ -14,11 +14,10 @@ import { createSceneBuild, type SceneBuild } from './buildScene';
 import { createCharacters, type Characters } from './characters';
 import { BOY_SHEET_TEXTURE } from './boyAnimations';
 import {
-  advanceBoyWalk, arrivalActionRan, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk,
+  advanceBoyWalk, cancelBoyWalk, clearPendingWalk, createBoyWalkSession, findBoySprite, getPendingWalk,
   playArrivalInteract, reportBoyPosition, selectPendingWalk, setBoyX, setPendingWalkX, startBoyWalk, withBoySpritePlayHeld,
   type BoyWalkDeps, type BoyWalkScene, type BoyWalkSession, type WalkFacing,
 } from './boyWalk';
-import { performObjectAction } from '../runtime/objectActions';
 import { useSessionStore } from '../store/sessionStore';
 import { useUiStore } from '../store/uiStore';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from './tuneGuard';
@@ -217,12 +216,11 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     return findBoySprite(this.characters?.sprites ?? [], scene.characters ?? [], this.boySheetBuilt, BOY_SHEET_TEXTURE);
   }
 
-  // A walk's arrival: runs the object's first action unless completeWalk already ran it, then plays interact (idle follows it). A stale arrival does nothing.
+  // A walk's arrival: plays interact (idle follows it) and runs no object action. A stale arrival does nothing.
   private arriveAt(target: SceneObject): void {
     const id = target.spec.id;
     const pending = getPendingWalk(this);
     if (!pending || pending.id !== id) return;
-    if (!arrivalActionRan(pending)) performObjectAction(id, target.spec.actions?.[0]?.id ?? 'inspect');
     if (this.onBoyArrive(id)) playArrivalInteract(this.characters);
   }
 

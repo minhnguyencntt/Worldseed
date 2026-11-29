@@ -3,7 +3,6 @@ import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
-import { performObjectAction } from '../runtime/objectActions';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
@@ -18,9 +17,6 @@ export interface PendingWalkTarget {
 // Keyed by the scene's BoyWalkScene object, so only this module reads or writes a scene's pending target.
 const pendingWalkTarget = new WeakMap<BoyWalkScene, PendingWalkTarget>();
 
-// Pending targets whose arrival action already ran in completeWalk.
-const actionRanFor = new WeakSet<PendingWalkTarget>();
-
 // Steppers for scenes that were built without one: one real stepper per scene, kept for the scene's life.
 const fallbackSteppers = new WeakMap<object, Stepper>();
 
@@ -34,14 +30,8 @@ function stepperOf(scene: BoyWalkScene): Stepper {
   return s;
 }
 
-// True when the arrival action for this pending target already ran, so the caller must not run it again.
-export function arrivalActionRan(pending: PendingWalkTarget): boolean {
-  return actionRanFor.has(pending);
-}
-
-// A numeric walk has no object: its record carries null ids, so arrival runs no object action.
 // seq is the scene session's sequence number when the walk started; cancelBoyWalk bumps the session, which makes the walk stale.
-interface WalkRecord { objectId: string | null; actionId: string | null; targetX: number; onArrive: () => void; seq: number }
+interface WalkRecord { objectId: string | null; targetX: number; onArrive: () => void; seq: number }
 const pendingWalks = new WeakMap<object, WalkRecord>();
 
 function pendingOf(scene: BoyWalkScene): PendingWalkTarget {
@@ -127,11 +117,6 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
   stepperOf(scene).stop();
   reportBoyPosition(scene);
-  const pending = pendingOf(scene);
-  // An arrival whose action already ran does not run it again; the arrival still completes.
-  const alreadyRan = arrivalActionRan(pending);
-  actionRanFor.add(pending);
-  if (!alreadyRan && record.objectId !== null && record.actionId !== null) performObjectAction(record.objectId, record.actionId);
   record.onArrive();
   clearPendingWalk(scene);
 }
@@ -149,7 +134,7 @@ const startingWalk = new WeakSet<object>();
 
 // Facing is set and the walk clip is played before walkTo, so the clip is requested before the first boy.x write.
 // Arrival runs from advanceBoyWalk, or from walkTo's callback if the caller fires it.
-// A numeric target is a world x with no object: arrival calls onArrive only, and no object action runs.
+// A numeric target is a world x with no object: arrival calls onArrive only. Arrival at an object runs no object action.
 export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, onArrive: () => void): void {
   // A call made while this scene's walk is starting is the character layer's echo of that walk: the outer call owns it.
   if (startingWalk.has(scene)) return;
@@ -164,9 +149,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const characters = scene.characters;
     if (characters && typeof characters.play === 'function') characters.play('boy', targetX < boyX ? 'walk-left' : 'walk-right');
     const objectId = typeof target === 'number' ? null : target.spec.id;
-    const actionId = typeof target === 'number' ? null : (target.spec.actions?.[0]?.id ?? 'inspect');
     // Each start gets its own record: a later start replaces the pending record, so an earlier arrival sees a different record and does nothing.
-    const record: WalkRecord = { objectId, actionId, targetX, onArrive, seq: scene.session.seq };
+    const record: WalkRecord = { objectId, targetX, onArrive, seq: scene.session.seq };
     // A cancel stops the steps and resets the alternation through this callback.
     scene.session.stop = (): void => stepperOf(scene).stop();
     // The superseded record is dropped first, so its arrival (even one at the boy's own x) cannot run its first action.
