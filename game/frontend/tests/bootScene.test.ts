@@ -1387,9 +1387,9 @@ describe('REQ-480 sequential floor clicks', () => {
     handlers.get('pointerdown')?.(pointer, []);
     handlers.get('pointerup')?.(pointer, []);
 
-    // Then the scene's pending record is empty, and the boy moves right on every step toward about 385 and never reaches 0
-    expect(getPendingWalk(boot)).toBeUndefined();
+    // Then the pending object is cleared, the pending x is the clamped floor target, and the boy moves right on every step toward about 385 and never reaches 0
     const target = (900 / 1120) * 480;
+    expect(getPendingWalk(boot)).toMatchObject({ id: null, bounds: null, x: clampFloorX(target) });
     let previous = boot.boy.x;
     for (let i = 0; i < 300 && Math.abs(boot.boy.x - target) > 0.01; i++) {
       boot.update(0, 100);
