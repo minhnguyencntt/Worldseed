@@ -88,3 +88,29 @@ describe('arrival at an object runs no object action', () => {
     expect(performObjectAction).toHaveBeenCalledTimes(0);
   });
 });
+
+describe('new: floor walk plays walk clips, never interact, idles on arrival', () => {
+  it('a walk right then a walk left plays walk-right then idle facing right, and walk-left then idle facing left, never interact', () => {
+    // Given a walk right from x 40 to x 120 and then a walk left from x 120 to x 40, each stepped to arrival,
+    // When the clips are recorded, Then the clips are walk-right, idle (x 120, facing right),
+    // then walk-left, idle (x 40, facing left), with no interact clip and no idle clip while x is changing.
+    const right = makeBoy(40);
+    startBoyWalk(right.scene, 120, vi.fn());
+    const rightTick = right.state.tick as (dtMs: number) => void;
+    for (let i = 0; i < 10 && right.boy.x !== 120; i++) rightTick(TICK_MS);
+    expect(right.clips.map((c) => c.clip)).toEqual(['walk-right', 'idle']);
+    expect(right.clips[0]).toEqual({ clip: 'walk-right', xAtPlay: 40 });
+    expect(right.clips[1]).toEqual({ clip: 'idle', xAtPlay: 120 });
+    expect(right.boy.facing).toBe('right');
+
+    const left = makeBoy(120);
+    startBoyWalk(left.scene, 40, vi.fn());
+    const leftTick = left.state.tick as (dtMs: number) => void;
+    for (let i = 0; i < 10 && left.boy.x !== 40; i++) leftTick(TICK_MS);
+    expect(left.clips.map((c) => c.clip)).toEqual(['walk-left', 'idle']);
+    expect(left.clips[0]).toEqual({ clip: 'walk-left', xAtPlay: 120 });
+    expect(left.clips[1]).toEqual({ clip: 'idle', xAtPlay: 40 });
+    expect(left.boy.facing).toBe('left');
+    expect(left.clips.some((c) => c.clip === 'interact')).toBe(false);
+  });
+});

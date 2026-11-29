@@ -41,6 +41,7 @@ import {
   playArrivalInteract,
   getPendingWalk,
   selectPendingWalk,
+  setPendingWalkX,
   type BoyWalkScene,
   type WalkFacing,
 } from '../src/phaser/boyWalk';
@@ -167,6 +168,28 @@ describe('boyWalk module exports', () => {
   });
 });
 
+describe('numeric floor walk start clears the pending object walk (UNIT-975)', () => {
+  it('Given a pending object walk, when a numeric walk to x 300 starts, then the pending walk is cleared and no object action runs on arrival', () => {
+    // Given a fake scene whose walkTo keeps the arrival callback, and a pending object walk with its x set
+    const fake = fakeWalkScene(0);
+    vi.mocked(performObjectAction).mockClear();
+    selectPendingWalk(fake.scene, 'fake-object', { x: 0, y: 0, width: 10, height: 10 });
+    setPendingWalkX(fake.scene, 200);
+    expect(getPendingWalk(fake.scene)).toBeDefined();
+
+    // When a numeric floor walk to x 300 starts and the boy arrives
+    const onArrive = vi.fn();
+    startBoyWalk(fake.scene, 300, onArrive);
+    expect(getPendingWalk(fake.scene)).toBeUndefined();
+    fake.runUntilArrival();
+
+    // Then the arrival callback runs once and performObjectAction is never called
+    expect(fake.boy.x).toBe(300);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(performObjectAction).not.toHaveBeenCalled();
+  });
+});
+
 describe('createFakeWalk arrival spec (REQ-3)', () => {
   it('reports arrival once when the boy is 3 px from the target and stepped twice', () => {
     // Given a controller with target x 100 and a spy arrival callback, and the boy at x 97 (3 px away),
@@ -269,6 +292,160 @@ describe('stepWalk moves at WALK_SPEED_PX_PER_S and never overshoots', () => {
     // Given the boy at x 100 and a walk target at x 0, When one 500 ms step runs,
     // Then the boy moves 30 px toward the target to x 70.
     expect(stepWalk(100, 0, 500)).toBe(70);
+  });
+});
+
+// A fake scene whose boy also has a y, so the tests can check that a floor walk never changes it.
+function fakeWalkSceneWithY(startX: number) {
+  const fake = fakeWalkScene(startX);
+  const boy = fake.boy as typeof fake.boy & { y: number };
+  boy.y = 300;
+  return fake;
+}
+
+describe('new: floor walk direction, speed and arrival', () => {
+  it('walks right from x 0 to x 200: every step moves right by at most WALK_SPEED_PX_PER_S * 0.1, boy.y is unchanged, and the walk ends exactly at 200', () => {
+    // Given the boy at x 0 with y 300 and a walk to x 200,
+    // When advanceBoyWalk runs with dt 0.1 s until arrival,
+    // Then every step increases x by at most 6 px, y stays 300, and x ends at exactly 200.
+    const fake = fakeWalkSceneWithY(0);
+    const onArrive = vi.fn();
+    startBoyWalk(fake.scene, 200, onArrive);
+    const deltas: number[] = [];
+    let prev = fake.boy.x;
+    for (let i = 0; i < 200 && onArrive.mock.calls.length === 0; i++) {
+      advanceBoyWalk(fake.scene, 0.1);
+      deltas.push(fake.boy.x - prev);
+      prev = fake.boy.x;
+    }
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(deltas.length).toBeGreaterThan(1);
+    for (const d of deltas) {
+      expect(d).toBeGreaterThan(0);
+      expect(d).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1);
+    }
+    expect(fake.boy.x).toBe(200);
+    expect((fake.boy as typeof fake.boy & { y: number }).y).toBe(300);
+  });
+
+  it('walks left from x 200 to x 0: every step moves left by at most WALK_SPEED_PX_PER_S * 0.1, boy.y is unchanged, and the walk ends exactly at 0', () => {
+    // Given the boy at x 200 with y 300 and a walk to x 0,
+    // When advanceBoyWalk runs with dt 0.1 s until arrival,
+    // Then every step decreases x by at most 6 px, y stays 300, and x ends at exactly 0.
+    const fake = fakeWalkSceneWithY(200);
+    const onArrive = vi.fn();
+    startBoyWalk(fake.scene, 0, onArrive);
+    const deltas: number[] = [];
+    let prev = fake.boy.x;
+    for (let i = 0; i < 200 && onArrive.mock.calls.length === 0; i++) {
+      advanceBoyWalk(fake.scene, 0.1);
+      deltas.push(fake.boy.x - prev);
+      prev = fake.boy.x;
+    }
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(deltas.length).toBeGreaterThan(1);
+    for (const d of deltas) {
+      expect(d).toBeLessThan(0);
+      expect(Math.abs(d)).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1);
+    }
+    expect(fake.boy.x).toBe(0);
+    expect((fake.boy as typeof fake.boy & { y: number }).y).toBe(300);
+  });
+
+  it('walks right from mid-room x 240 to x 400 and left from x 240 to x 100, each ending exactly on its target', () => {
+    // Given the boy at x 240, When a walk to x 400 runs to arrival, Then x ends at 400 and facing is right;
+    // Given the boy at x 240, When a walk to x 100 runs to arrival, Then x ends at 100 and facing is left.
+    const right = fakeWalkSceneWithY(240);
+    startBoyWalk(right.scene, 400, vi.fn());
+    for (let i = 0; i < 200 && right.boy.x !== 400; i++) advanceBoyWalk(right.scene, 0.1);
+    expect(right.boy.x).toBe(400);
+    expect(right.boy.facing).toBe('right');
+
+    const left = fakeWalkSceneWithY(240);
+    startBoyWalk(left.scene, 100, vi.fn());
+    for (let i = 0; i < 200 && left.boy.x !== 100; i++) advanceBoyWalk(left.scene, 0.1);
+    expect(left.boy.x).toBe(100);
+    expect(left.boy.facing).toBe('left');
+  });
+
+  it('50 px and 500 px walks from x 0 advance WALK_SPEED_PX_PER_S * 0.1 per step, with the same first-step delta', () => {
+    // Given the boy at x 0, When a walk to x 50 and a separate walk to the floor edge (x 480: a 500 px request is clamped to FLOOR_MAX_X) each take 0.1 s steps,
+    // Then both first steps move exactly 6 px, and every step before arrival moves exactly 6 px.
+    const short = fakeWalkScene(0);
+    startBoyWalk(short.scene, 50, vi.fn());
+    const shortDeltas: number[] = [];
+    let prev = short.boy.x;
+    for (let i = 0; i < 200 && short.boy.x !== 50; i++) {
+      advanceBoyWalk(short.scene, 0.1);
+      shortDeltas.push(short.boy.x - prev);
+      prev = short.boy.x;
+    }
+
+    const long = fakeWalkScene(0);
+    startBoyWalk(long.scene, 500, vi.fn());
+    const longDeltas: number[] = [];
+    prev = long.boy.x;
+    for (let i = 0; i < 200 && long.boy.x !== FLOOR_MAX_X; i++) {
+      advanceBoyWalk(long.scene, 0.1);
+      longDeltas.push(long.boy.x - prev);
+      prev = long.boy.x;
+    }
+
+    expect(shortDeltas[0]).toBe(WALK_SPEED_PX_PER_S * 0.1);
+    expect(longDeltas[0]).toBe(WALK_SPEED_PX_PER_S * 0.1);
+    expect(shortDeltas.slice(0, -1).every((d) => d === WALK_SPEED_PX_PER_S * 0.1)).toBe(true);
+    expect(longDeltas.slice(0, -1).every((d) => d === WALK_SPEED_PX_PER_S * 0.1)).toBe(true);
+    expect(short.boy.x).toBe(50);
+    expect(long.boy.x).toBe(FLOOR_MAX_X);
+  });
+
+  it('arrival writes sessionStore.boy as {x: 200, facing: right} for a walk to the right', () => {
+    // Given the boy at x 0 facing right, When a walk to x 200 runs to arrival,
+    // Then sessionStore.boy equals {x: 200, facing: 'right'}.
+    const fake = fakeWalkScene(0);
+    startBoyWalk(fake.scene, 200, vi.fn());
+    for (let i = 0; i < 200 && fake.boy.x !== 200; i++) advanceBoyWalk(fake.scene, 0.1);
+    expect(useSessionStore.getState().boy).toEqual({ x: 200, facing: 'right' });
+  });
+});
+
+describe('new: retarget mid-walk and same-spot click', () => {
+  it('a retarget mid-walk moves the next step from the current x by at most WALK_SPEED_PX_PER_S * dt, ends at 100, and the replaced arrival never runs', () => {
+    // Given a walk from x 0 to x 400 stepped twice (x 12), When the target is replaced by x 100,
+    // Then the next step moves from x 12 by at most 6 px, the walk ends at x 100,
+    // and the first walk's onArrive never runs.
+    const fake = fakeWalkScene(0);
+    const firstArrive = vi.fn();
+    startBoyWalk(fake.scene, 400, firstArrive);
+    advanceBoyWalk(fake.scene, 0.1);
+    advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.boy.x).toBe(12);
+
+    const secondArrive = vi.fn();
+    startBoyWalk(fake.scene, 100, secondArrive);
+    advanceBoyWalk(fake.scene, 0.1);
+    const step = fake.boy.x - 12;
+    expect(step).toBeGreaterThan(0);
+    expect(Math.abs(step)).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1);
+
+    for (let i = 0; i < 200 && fake.boy.x !== 100; i++) advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.boy.x).toBe(100);
+    expect(secondArrive).toHaveBeenCalledTimes(1);
+    expect(firstArrive).not.toHaveBeenCalled();
+  });
+
+  it('a same-spot click with target within ARRIVAL_PX of boy.x leaves the play mock uncalled and boy.x unchanged', () => {
+    // Given the boy at x 100 with a play spy, When startBoyWalk targets x 102 (2 px away, within ARRIVAL_PX 4),
+    // Then play is never called, walkTo is never called, boy.x stays 100 and onArrive never runs.
+    const fake = fakeWalkSceneWithY(100);
+    const play = vi.fn();
+    const scene = { ...fake.scene, characters: { play } } as unknown as BoyWalkScene;
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 102, onArrive);
+    expect(play).not.toHaveBeenCalled();
+    expect(fake.boy.walkTo).not.toHaveBeenCalled();
+    expect(fake.boy.x).toBe(100);
+    expect(onArrive).not.toHaveBeenCalled();
   });
 });
 

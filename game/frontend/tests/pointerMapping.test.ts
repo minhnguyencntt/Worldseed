@@ -123,3 +123,34 @@ describe('screenToGame uses rect left and zoom at three sizes', () => {
     if (900 <= rect.left + rect.width) expect(game.x).toBeLessThanOrEqual(GAME_WIDTH);
   });
 });
+
+// UNIT-975 / REQ-473: the floor click mapping at three viewports, from the game canvas rect alone.
+describe('screenToGame at three viewports for floor clicks (UNIT-975)', () => {
+  it('Given the 1440x900 canvas rect 0,107 1120x630, when clientX is 900, then the mapped game x is about 385.7', () => {
+    // Given the canvas rect 0,107 1120x630
+    const rect = { left: 0, top: 107, width: 1120, height: 630 };
+    // When the pointer is at clientX 900 inside the canvas
+    const game = screenToGame(900, rect.top + rect.height / 4, rect, GAME_WIDTH, GAME_HEIGHT);
+    // Then the game x is 900 / 1120 * GAME_WIDTH, about 385.7
+    expect(game.x).toBeCloseTo((900 / 1120) * GAME_WIDTH, 6);
+    expect(game.x).toBeCloseTo(385.7, 1);
+  });
+
+  it('Given the 800x600 canvas rect 160,137 480x270, when clientX is 400, then the mapped game x is (clientX - left) / width * GAME_WIDTH', () => {
+    // Given the canvas rect 160,137 480x270 for an 800x600 viewport
+    const rect = { left: 160, top: 137, width: 480, height: 270 };
+    // When the pointer is at clientX 400 inside the canvas
+    const game = screenToGame(400, rect.top + rect.height / 4, rect, GAME_WIDTH, GAME_HEIGHT);
+    // Then the game x is (400 - 160) / 480 * GAME_WIDTH
+    expect(game.x).toBeCloseTo(((400 - rect.left) / rect.width) * GAME_WIDTH, 6);
+  });
+
+  it('Given the 390x844 canvas rect 14,58 390x844, when clientX is 300, then the mapped game x is (clientX - left) / width * GAME_WIDTH', () => {
+    // Given the canvas rect 14,58 390x844 for a 390x844 viewport
+    const rect = { left: 14, top: 58, width: 390, height: 844 };
+    // When the pointer is at clientX 300 inside the canvas
+    const game = screenToGame(300, rect.top + rect.height / 4, rect, GAME_WIDTH, GAME_HEIGHT);
+    // Then the game x is (300 - 14) / 390 * GAME_WIDTH
+    expect(game.x).toBeCloseTo(((300 - rect.left) / rect.width) * GAME_WIDTH, 6);
+  });
+});

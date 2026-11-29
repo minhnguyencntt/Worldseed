@@ -261,6 +261,82 @@ describe('floor tap', () => {
   });
 });
 
+describe('tap walks once, drag walks never', () => {
+  let layer: InputLayer | null = null;
+  let uiElements: HTMLElement[] = [];
+
+  // Logical viewports the UI press cases run at; the canvas rect is the whole viewport.
+  const VIEWPORTS = [
+    { name: '800x600', width: 800, height: 600 },
+    { name: '1440x900', width: 1440, height: 900 },
+    { name: '390x844', width: 390, height: 844 },
+  ];
+
+  beforeEach(() => {
+    layer = null;
+    uiElements = [];
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+    for (const el of uiElements) el.remove();
+    vi.mocked(isOverlayEcho).mockReturnValue(false);
+  });
+
+  it('tap walks once, drag walks never: a press released within TAP_THRESHOLD_PX walks once, and an overlay echo of that tap starts no second walk', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+
+    // When the pointer is pressed at client (200, 60) and released TAP_THRESHOLD_PX away (a tap)
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(200 + TAP_THRESHOLD_PX, 60, 'mouse'));
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+
+    // And an overlay button click echoes a press and release on the floor right after it
+    vi.mocked(isOverlayEcho).mockReturnValue(true);
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(200 + TAP_THRESHOLD_PX, 60, 'mouse'));
+
+    // Then walkToX is still called exactly once
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+  });
+
+  it('tap walks once, drag walks never: a press released TAP_THRESHOLD_PX + 1 px away walks zero times', () => {
+    // Given a floor-only input layer with a walk driver and a fake input plugin
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, canvas);
+
+    // When the pointer is pressed at client (200, 60) and released TAP_THRESHOLD_PX + 1 px away
+    press(input, pointerAt(200, 60, 'mouse'), pointerAt(200 + TAP_THRESHOLD_PX + 1, 60, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+
+  it.each(VIEWPORTS)('tap walks once, drag walks never: a press inside the UI rect at $name walks zero times', ({ width, height }) => {
+    // Given a UI header rect spanning the top of a viewport of this size, marked data-ui-block
+    const uiEl = document.createElement('div');
+    uiEl.setAttribute('data-ui-block', '');
+    uiEl.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width, height: 48, right: width, bottom: 48, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    document.body.appendChild(uiEl);
+    uiElements.push(uiEl);
+    const viewportCanvas = {
+      getBoundingClientRect: () => ({ left: 0, top: 0, width, height, right: width, bottom: height, x: 0, y: 0, toJSON: () => ({}) }),
+    };
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, viewportCanvas);
+
+    // When the pointer is pressed and released at the centre of that UI rect
+    press(input, pointerAt(width / 2, 20, 'mouse'), pointerAt(width / 2, 20, 'mouse'));
+
+    // Then walkToX is never called
+    expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+});
+
 describe('floor click maps through the canvas rect even when the target is an overlay', () => {
   let layer: InputLayer | null = null;
 
@@ -700,4 +776,70 @@ describe('tap once, drag none, UI press none', () => {
       expect(boy.x, name).toBe(100);
     }
   });
+});
+
+describe('floor click maps through the game canvas rect at three viewports (UNIT-975)', () => {
+  let layer: InputLayer | null = null;
+
+  beforeEach(() => {
+    layer = null;
+    vi.mocked(isOverlayEcho).mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    layer?.destroy();
+  });
+
+  // Game canvas rects per viewport; the event target below is always a different element with its own rect.
+  const VIEWPORT_RECTS = [
+    { name: '1440x900 canvas 1120x630 at (0,107)', rect: { left: 0, top: 107, width: 1120, height: 630 } },
+    { name: '800x600 canvas 480x270 at top 137', rect: { left: 0, top: 137, width: 480, height: 270 } },
+    { name: '390x844 canvas', rect: { left: 0, top: 58, width: 390, height: 844 } },
+  ];
+
+  const overlayTarget = {
+    getBoundingClientRect: () => ({ left: 300, top: 0, width: 200, height: 100, right: 500, bottom: 100, x: 300, y: 0, toJSON: () => ({}) }),
+  };
+
+  it('Given the 1440x900 canvas rect 0,107 1120x630 and an overlay target, when clientX 900 is tapped, then walkToX is called once with about 385.7', () => {
+    // Given the game canvas rect 0,107 1120x630 and an event target whose rect is left 300 width 200
+    const gameCanvas = { getBoundingClientRect: () => VIEWPORT_RECTS[0].rect };
+    const input = fakeInputPlugin();
+    const walk = fakeWalk();
+    layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+    // When the mouse taps the floor at clientX 900 with the overlay as event target
+    const event = { clientX: 900, clientY: 400, target: overlayTarget, pointerType: 'mouse' } as ScenePointer['event'];
+    press(input, { worldX: 0, event }, { worldX: 0, event });
+
+    // Then walkToX is called once with a value within 1 of 900 / 1120 * GAME_WIDTH
+    expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    expect(Math.abs(walk.walkToX.mock.calls[0][0] - (900 / 1120) * GAME_WIDTH)).toBeLessThanOrEqual(1);
+  });
+
+  // Clicks at (900, 600) and (900, 680) at each viewport.
+  const CLICK_CASES = VIEWPORT_RECTS.flatMap((v) => [
+    { name: v.name, rect: v.rect, clientX: 900, clientY: 600 },
+    { name: v.name, rect: v.rect, clientX: 900, clientY: 680 },
+  ]);
+
+  it.each(CLICK_CASES)(
+    'Given the canvas rect at $name, when the floor is clicked at ($clientX, $clientY) with an overlay target, then exactly one walk starts to clampFloorX of the canvas-rect x',
+    ({ rect, clientX, clientY }) => {
+      // Given the game canvas rect for this viewport and an overlay event target
+      const gameCanvas = { getBoundingClientRect: () => rect };
+      const input = fakeInputPlugin();
+      const walk = fakeWalk();
+      layer = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+      // When the mouse taps the floor at the given client point with the overlay as event target
+      const event = { clientX, clientY, target: overlayTarget, pointerType: 'mouse' } as ScenePointer['event'];
+      press(input, { worldX: 0, event }, { worldX: 0, event });
+
+      // Then walkToX is called exactly once with clampFloorX of the canvas-rect mapped x
+      const expected = clampFloorX(screenToGame(clientX, clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
+      expect(walk.walkToX).toHaveBeenCalledTimes(1);
+      expect(walk.walkToX).toHaveBeenCalledWith(expected);
+    },
+  );
 });

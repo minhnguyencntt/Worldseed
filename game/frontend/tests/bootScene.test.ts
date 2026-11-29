@@ -1124,3 +1124,59 @@ describe('REQ-468 BootScene retarget and same-spot walk', () => {
     expect(boot.facing).toBe('left');
   });
 });
+
+describe('BootScene restore and echo guard leave no stale floor target (UNIT-975)', () => {
+  const FRAME_MS = 1000 / 60;
+
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(startBoyWalk).mockReset();
+    useSessionStore.getState().reset();
+  });
+
+  afterEach(() => {
+    vi.mocked(startBoyWalk).mockReset();
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
+  });
+
+  it('Given a saved boy at x 100, when a floor walk to x 400 starts, then the walk target stays 400, the echo returns at once, and a later walk starts', async () => {
+    // Given the saved boy at x 100 restored on create, and the real startBoyWalk
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    useSessionStore.setState({ boy: { x: 100, facing: 'left' } });
+    const boot = new BootScene();
+    boot.create();
+    expect(boot.boy.x).toBe(100);
+
+    // And a character layer whose walkTo echoes back into BootScene.walkTo, counting each echo
+    const play = vi.fn();
+    const echoWalkTo = vi.fn((toX: number) => {
+      boot.walkTo(toX);
+    });
+    (boot as unknown as { characters: unknown }).characters = { sprites: [], play, interactThenIdle: vi.fn(), walkTo: echoWalkTo };
+
+    // When a floor walk to x 400 starts
+    boot.walkTo(400);
+
+    // Then the echo ran once inside the start and returned at once, and the boy starts walking from 100 toward 400
+    expect(echoWalkTo).toHaveBeenCalledTimes(1);
+    expect(echoWalkTo).toHaveBeenCalledWith(400, expect.any(Function));
+    boot.update(0, FRAME_MS);
+    expect(boot.boy.x).toBeGreaterThan(100);
+    expect(boot.boy.x).toBeLessThan(400);
+
+    // And the walk target stays 400: the boy ends exactly on 400 and never overshoots
+    for (let i = 0; i < 1000 && boot.boy.x !== 400; i++) boot.update(0, FRAME_MS);
+    expect(boot.boy.x).toBe(400);
+
+    // When a later walk to x 50 starts after the arrival
+    boot.walkTo(50);
+
+    // Then that walk starts: the echo runs again and the boy walks left toward 50
+    expect(echoWalkTo).toHaveBeenCalledTimes(2);
+    boot.update(0, FRAME_MS);
+    expect(boot.boy.x).toBeLessThan(400);
+    for (let i = 0; i < 1000 && boot.boy.x !== 50; i++) boot.update(0, FRAME_MS);
+    expect(boot.boy.x).toBe(50);
+  });
+});

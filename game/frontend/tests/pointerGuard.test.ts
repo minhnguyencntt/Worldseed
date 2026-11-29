@@ -187,6 +187,38 @@ describe('press on UI starts no walk', () => {
   });
 });
 
+describe('isOverUi uses live DOM rects', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('isOverUi uses live DOM rects: a point inside each rect from collectUiRects is over UI, and a point just below it is not', () => {
+    // Given a 1120x630 canvas with header, story panel, tabs and action menu elements marked data-ui-block
+    addStubbed('canvas', rectOf(0, 0, 1120, 630));
+    addStubbed('header', rectOf(0, 0, 1120, 40), { 'data-ui-block': '' });
+    addStubbed('section', rectOf(0, 470, 1120, 80), { 'data-ui-block': '' });
+    addStubbed('nav', rectOf(0, 430, 1120, 30), { 'data-ui-block': '' });
+    addStubbed('menu', rectOf(900, 200, 200, 120), { 'data-ui-block': '' });
+
+    // When the UI rects are collected from the live document
+    const rects = collectUiRects(document);
+
+    // Then each element's inside point is over UI, and the point one pixel below its bottom edge is not
+    const cases: Array<[string, number, number, number, number]> = [
+      // name, inside x, inside y, outside x, outside y
+      ['header', 500, 20, 500, 41],
+      ['tabs', 500, 445, 500, 461],
+      ['story panel', 500, 510, 500, 551],
+      ['action menu', 1000, 260, 1000, 321],
+    ];
+    expect(rects).toHaveLength(4);
+    for (const [name, x, y, ox, oy] of cases) {
+      expect(isOverUi(x, y, rects), `${name} inside`).toBe(true);
+      expect(isOverUi(ox, oy, rects), `${name} outside`).toBe(false);
+    }
+  });
+});
+
 describe('collectUiRects reads the current layout', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
