@@ -14,7 +14,7 @@ import { Button } from './ui/button';
 import { storyPanelRect, sheetHeightFor, HEADER_HEIGHT } from './canvasRect';
 import { ROOM_W, ROOM_H, ROOM_FRAME_BORDER_PX, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
-import { bodyText, fonts, fontSizes, surfaceColors } from '../theme';
+import { fonts, fontSizes } from '../theme';
 import { FRAME_KIT } from '../art/uiFrames';
 
 const PLAQUE_FRAME = FRAME_KIT.find((f) => f.id === 'ui/frame-plaque')!;
@@ -25,17 +25,17 @@ function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
 
-// Boy / object label uses the bodyText.boyLabel colour pair (≥ 4.5:1); panel and buttons
-// use the objectOverlay surface tokens as resolved hex.
+// Label, panel and buttons use the objectOverlay theme variables (themeVariables in
+// theme/cssVariables.ts); the label and button pairs are listed in themePairs and meet 4.5:1.
 const objectOverlayThemeStyles = {
   label: {
-    color: bodyText.boyLabel.color,
-    backgroundColor: bodyText.boyLabel.background,
+    color: 'var(--theme-object-overlay-text-accent)',
+    backgroundColor: 'var(--theme-object-overlay-surface)',
   },
-  panel: { backgroundColor: surfaceColors.objectOverlay.background },
+  panel: { backgroundColor: 'var(--theme-object-overlay-surface)' },
   button: {
-    backgroundColor: surfaceColors.objectOverlay.background,
-    color: surfaceColors.objectOverlay.text,
+    backgroundColor: 'var(--theme-object-overlay-surface)',
+    color: 'var(--theme-object-overlay-text)',
   },
 } as const;
 

@@ -10,7 +10,7 @@ import { chooseOption } from '../runtime/chooseOption';
 import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
 import { play as sfxPlay } from '../runtime/sfx';
-import { bodyText as bodyTextTokens, fonts, fontSizes, surfaceColors } from '../theme';
+import { fonts, fontSizes, surfaceColors } from '../theme';
 import { BODY_FONT_FAMILY, bodyTextStyle } from '../theme/fonts';
 import { createTypewriterThrottle } from '../runtime/typewriterThrottle';
 import { Button } from './ui/button';
@@ -37,20 +37,20 @@ function usePlacement(): StoryPanelPlacement {
   return storyPanelPlacement(viewport.width, viewport.height);
 }
 
-// Colour values come from surfaceColors / bodyText tokens as resolved hex so rendered
-// contrast (speaker name, boy label) is measurable without relying on CSS variables.
+// Colour values are theme CSS variables (themeVariables in theme/cssVariables.ts); the token
+// pairs behind them are listed in themePairs and meet 4.5:1.
 function storyPanelThemeStyles() {
   const surface = surfaceColors.storyPanel;
   if (surface.background.length === 0 || surface.text.length === 0 || surface.textMuted.length === 0) {
     throw new Error('theme is missing story panel tokens');
   }
   return {
-    panel: { backgroundColor: bodyTextTokens.speaker.background },
-    narration: { color: surface.text },
-    secondary: { color: bodyTextTokens.speaker.color },
+    panel: { backgroundColor: 'var(--theme-surface)' },
+    narration: { color: 'var(--theme-text)' },
+    secondary: { color: 'var(--theme-textMuted)' },
     choice: {
-      backgroundColor: surface.accent,
-      color: surface.accentText,
+      backgroundColor: 'var(--theme-accent)',
+      color: 'var(--theme-accentText)',
     },
   } as const;
 }
@@ -183,8 +183,8 @@ export function StoryPanel() {
               <h2
                 className="font-pixel narration-speaker"
                 style={{
-                  color: bodyTextTokens.speaker.color,
-                  backgroundColor: bodyTextTokens.speaker.background,
+                  color: 'var(--theme-textMuted)',
+                  backgroundColor: 'var(--theme-surface)',
                   ...bodyText,
                 }}
               >
