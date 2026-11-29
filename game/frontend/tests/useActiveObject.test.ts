@@ -57,6 +57,46 @@ describe('useActiveObject walk arrival menu', () => {
     expect(result.current.activeId).toBe('bed');
   });
 
+  it('keeps activeId null from walkStart until the arrival focus', () => {
+    // Given hover reports 'bed', when a walk to 'bed' starts, then activeId stays null.
+    // When focus lands on 'bed' on arrival, then activeId becomes 'bed'.
+    const { result } = renderHook(() => useActiveObject());
+
+    act(() => emitHover('bed'));
+    act(() => emitWalkStart('bed'));
+    expect(result.current.activeId).toBeNull();
+
+    act(() => useGameStore.getState().setFocusedObject('bed'));
+    expect(result.current.activeId).toBe('bed');
+  });
+
+  it('ignores hover-out and hover-in during a walk', () => {
+    // Given a walk to 'bed' is pending, when hover-out and then hover on 'desk' arrive, then activeId stays null after each event.
+    const { result } = renderHook(() => useActiveObject());
+
+    act(() => emitHover('bed'));
+    act(() => emitWalkStart('bed'));
+    expect(result.current.activeId).toBeNull();
+
+    act(() => emitHover(null));
+    expect(result.current.activeId).toBeNull();
+
+    act(() => emitHover('desk'));
+    expect(result.current.activeId).toBeNull();
+  });
+
+  it('keeps activeId null on a retargeted walk until the final focus', () => {
+    // Given a walk to 'bed' is retargeted to 'desk', when focus lands on 'desk', then activeId is 'desk' only after that focus.
+    const { result } = renderHook(() => useActiveObject());
+
+    act(() => emitWalkStart('bed'));
+    act(() => emitWalkStart('desk'));
+    expect(result.current.activeId).toBeNull();
+
+    act(() => useGameStore.getState().setFocusedObject('desk'));
+    expect(result.current.activeId).toBe('desk');
+  });
+
   it('hover with no walk pending sets active object', () => {
     // Given no walk is pending, when hover reports 'bed', then the active object becomes 'bed'.
     const { result } = renderHook(() => useActiveObject());
