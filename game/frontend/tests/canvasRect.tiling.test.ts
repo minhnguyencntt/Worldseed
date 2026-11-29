@@ -28,33 +28,46 @@ describe('header, canvas and story panel tiling', () => {
     expect(h.width * h.height + pane.width * pane.height + p.story.width * p.story.height + p.inventory.width * p.inventory.height + gapArea).toBe(1280 * 800);
   });
 
-  it('tiling 375x812 bottom-sheet — Given a 375x812 viewport with a 64px header and a bottom sheet, when the sheet is collapsed (56px) and then expanded (365px), then the room pane bottom meets the sheet top, the sheet height equals the sheet height, and the areas sum to the viewport area', () => {
+  it('tiling 375x812 bottom-sheet — Given a 375x812 viewport with a 64px header and a bottom sheet, when the sheet is collapsed (56px) and then expanded (365px), then the room pane runs to the viewport bottom under the sheet, the sheet sits at the viewport bottom with its own height, and the header and pane areas sum to the viewport area', () => {
     for (const sheetHeight of [56, 365]) {
       const input: CanvasRectInput = { viewportWidth: 375, viewportHeight: 812, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight };
       const c = canvasRect(input);
       const pane = roomPaneRect(input);
       const p = storyPanelRect(input);
 
-      expect(pane.y + pane.height).toBe(p.story.y);
+      expect(pane.y + pane.height).toBe(812);
+      expect(p.story.y).toBe(812 - sheetHeight);
+      expect(p.story.y).toBeGreaterThanOrEqual(pane.y);
+      expect(p.story.y).toBeLessThan(pane.y + pane.height);
       expect(c.y + c.height).toBeLessThanOrEqual(pane.y + pane.height);
       expect(p.story.height).toBe(sheetHeight);
-      expect(HEADER_HEIGHT * 375 + pane.width * pane.height + p.story.width * p.story.height).toBe(375 * 812);
+      expect(HEADER_HEIGHT * 375 + pane.width * pane.height).toBe(375 * 812);
     }
   });
 
   it('no pairwise overlap — Given the four layout cases (docked 1280x800, bottom-sheet 375x812 collapsed and expanded), when the header, canvas and story panel rectangles are compared pairwise, then no pair shares any interior area', () => {
-    const cases: CanvasRectInput[] = [
-      { viewportWidth: 1280, viewportHeight: 800, headerHeight: HEADER_HEIGHT, placement: 'docked', sheetHeight: 0 },
-      { viewportWidth: 375, viewportHeight: 812, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 56 },
-      { viewportWidth: 375, viewportHeight: 812, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight: 365 },
-    ];
-    for (const input of cases) {
-      const rects = [headerRect(input.viewportWidth), canvasRect(input), storyPanelRect(input).story];
-      for (let i = 0; i < rects.length; i++) {
-        for (let j = i + 1; j < rects.length; j++) {
-          expect(overlaps(rects[i], rects[j])).toBe(false);
-        }
+    const docked: CanvasRectInput = { viewportWidth: 1280, viewportHeight: 800, headerHeight: HEADER_HEIGHT, placement: 'docked', sheetHeight: 0 };
+    const rects = [headerRect(docked.viewportWidth), canvasRect(docked), storyPanelRect(docked).story];
+    for (let i = 0; i < rects.length; i++) {
+      for (let j = i + 1; j < rects.length; j++) {
+        expect(overlaps(rects[i], rects[j])).toBe(false);
       }
+    }
+
+    // Below 768 px the sheet overlays the lower part of the room pane, so the canvas may sit under an expanded sheet.
+    for (const sheetHeight of [56, 365]) {
+      const input: CanvasRectInput = { viewportWidth: 375, viewportHeight: 812, headerHeight: HEADER_HEIGHT, placement: 'bottom-sheet', sheetHeight };
+      const header = headerRect(input.viewportWidth);
+      const canvas = canvasRect(input);
+      const sheet = storyPanelRect(input).story;
+      const pane = roomPaneRect(input);
+
+      expect(overlaps(header, canvas)).toBe(false);
+      expect(overlaps(header, sheet)).toBe(false);
+      // The canvas is centred in the room pane vertically and horizontally.
+      expect(canvas.y).toBeGreaterThanOrEqual(pane.y);
+      expect(canvas.y + canvas.height).toBeLessThanOrEqual(pane.y + pane.height);
+      expect(canvas.x + canvas.width / 2).toBe(pane.x + pane.width / 2);
     }
   });
 });

@@ -94,8 +94,9 @@ describe('label and action group clear the story panel', () => {
       const labelRect: Rect = { x: label.x, y: label.y, width: LABEL_SIZE.width, height: LABEL_SIZE.height };
       const group = actionGroupRect(labelRect, ACTION_GROUP_SIZE, panel, canvas);
 
-      expect(intersects(labelRect, panel)).toBe(false);
-      expect(intersects(group, panel)).toBe(false);
+      // labelRect and group are in viewport coordinates, so compare them against the story rect in viewport coordinates (panelViewport.story).
+      expect(intersects(labelRect, panelViewport.story)).toBe(false);
+      expect(intersects(group, panelViewport.story)).toBe(false);
     });
   }
 

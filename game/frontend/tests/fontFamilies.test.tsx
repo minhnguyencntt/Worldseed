@@ -68,22 +68,18 @@ describe('components apply bundled font families', () => {
     expect(display.length).toBeGreaterThan(0);
   });
 
-  it('StoryPanel: tabs use the display font and log lines use the body font', () => {
+  it('StoryPanel: scene title uses the display font; toggle and log lines use the body font', () => {
     // Given the store history holds a line
     useGameStore.getState().setState((prev) => ({ ...prev, history: ['A line of history'] }));
-    const { container } = render(<StoryPanel />);
+    render(<StoryPanel />);
 
-    // Then tabs use Press Start 2P
-    const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
-    const tabEls = tabs.length > 0 ? tabs : screen.getAllByRole('button');
-    for (const t of tabEls) {
-      const inner = Array.from(t.querySelectorAll('*')).some((el) => family(el).includes(DISPLAY));
-      expect(family(t).includes(DISPLAY) || inner).toBe(true);
-    }
-    // And the log line uses VT323
+    // Then only the scene title (h1) uses Press Start 2P
+    expect(family(screen.getByRole('heading', { level: 1 }))).toContain(DISPLAY);
+    // And the Expand/Collapse toggle and the log line use VT323
+    expect(family(screen.getByRole('button', { name: /expand|collapse/i }))).toContain(BODY);
     const log = screen.getByRole('region', { name: 'Event log' });
     const line = within(log).getByText('A line of history');
-    expect(family(line) || family(line.parentElement!) || family(log)).toContain(BODY);
+    expect(family(line)).toContain(BODY);
   });
 
   it('ObjectOverlay: action menu buttons use the display font', () => {
