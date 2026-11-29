@@ -10,6 +10,7 @@ import { phaserToReact, type ObjectBounds } from './events';
 import { handleMenuKey } from './menuKeys';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { screenToGame, type ScreenRect } from './pointerMapping';
+import { clampFloorX } from './boyWalk';
 import { collectUiRects, isOverUi, isTap } from './pointerGuard';
 
 export interface InputKeyboard {
@@ -130,7 +131,7 @@ export function createInputLayer(
     const dom = pointer.event;
     if (!dom || !gameCanvas) return pointer.worldX;
     const rect = gameCanvas.getBoundingClientRect();
-    return screenToGame(dom.clientX, dom.clientY, rect, GAME_WIDTH, GAME_HEIGHT).x;
+    return clampFloorX(screenToGame(dom.clientX, dom.clientY, rect, GAME_WIDTH, GAME_HEIGHT).x);
   };
   // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
   const clientPoint = (pointer: ScenePointer): { x: number; y: number } => ({
