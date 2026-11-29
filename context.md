@@ -23,12 +23,12 @@
 | comp-admin-api | `backend/internal/admin/` | bearer-protected admin round endpoints |
 | comp-git-storage | `backend/internal/gitrepo/`, `backend/internal/safepath/` | git commits and path segment checks |
 | comp-game-core | `game/src/` (except assets), `game/tests/`, `game/docs/GDD.md` | game rules, content schemas, scene engine plans, save format |
-| comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation (animation frames and clip timing), loading |
+| comp-asset-manifest | `game/src/assets/`, `game/public/assets/`, `game/docs/temporary-assets.md` | asset manifest schema, validation (animation frames and clip timing), loading; lists sprite, image and audio assets |
 | comp-frontend-ui | `game/frontend/src/{components,store,runtime,api}/`, `game/frontend/src/vite-env.d.ts`, `game/frontend/src/lib/{countdown,suggestButtonState}.ts`, `game/frontend/tests/` | React shell, stores, session autosave/restore, HTTP client, game tabs, admin console |
 | comp-frontend-theme | `game/frontend/src/theme/` | colour tokens, contrast-checked text pairs, font stacks for overlays |
 | comp-frontend-layout | `game/frontend/src/layout/`, `game/frontend/src/ui-layout/` | pure layout: story panel placement, docked slots, object label anchor |
 | comp-phaser-scene | `game/frontend/src/phaser/` | Phaser runtime: boot, input, boy walk and animation, transitions, event bus |
-| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/boyClips.ts`, `game/frontend/scripts/fitSprites.ts` | generates placeholder pixel art and manifest entries, including boy sheet clips, body grids and light-shape alpha grids and light-effect textures, hover frame, and fits external images to palette sprites (`art:fit`) |
+| comp-art-pipeline | `game/frontend/src/art/`, `game/frontend/scripts/generateArt.ts`, `game/frontend/scripts/fitSprites.ts`, `game/frontend/scripts/generateAudio.ts`, `game/frontend/src/lib/wavEncode.ts`, `game/frontend/scripts/boy-fit-jobs.json`, `game/frontend/scripts/boy-source/` | generates placeholder pixel art, synthesized sfx/tune WAVs (`audio:generate`) and manifest entries, light-shape alpha grids and light-effect textures, hover frame, and fits external images (boy sheet, portrait) to palette sprites (`art:fit`) |
 | comp-repo-guards | `game/frontend/src/lib/{contextDoc,docsCheck,gitignore,importBoundary,trackedNodeModules,phaserPin}.ts`, `game/frontend/scripts/{assertNoTrackedNodeModules,untrackNodeModules}.ts`, `context.md` | repo hygiene checks as tests |
 | comp-devion-records | `.devion/` | devion workflow JSON records; no product code reads them |
 
@@ -59,6 +59,7 @@
 | feat-round-export | frozen contributions exported for devion workseed | dom-round, dom-contribution | comp-contribution-intake, comp-round-lifecycle |
 | feat-world-read-api | public world metadata and game document | dom-world-content | comp-world-repo, comp-backend-server |
 | feat-player-session | anonymous session on demand | dom-player-session | comp-player-session, comp-frontend-ui |
+| feat-game-audio | synthesized sound effects (steps, hover, click, menus, actions, outcomes, doors, typewriter, choice, start over) and a looping room tune; mute toggle | dom-game-play, dom-asset | comp-frontend-ui, comp-phaser-scene, comp-art-pipeline, comp-asset-manifest |
 | feat-art-generation | regenerate placeholder art and manifest | dom-asset | comp-art-pipeline, comp-asset-manifest |
 | feat-responsive-layout | story panel docks or becomes a bottom sheet; object labels avoid it | none | comp-frontend-layout, comp-frontend-ui |
 | feat-themed-ui | overlays use shared surface colours and fonts | none | comp-frontend-theme, comp-frontend-ui |
@@ -67,7 +68,7 @@
 Entry points per feature: `.context/features.md`.
 
 ## Scan meta
-- Head: `ab6d2461a27c492dd1db80ad0b8f7feafd27a193`
+- Head: `ab36f0c7d82a9c59b6f6c14325613b0bd98594d4`
 - Mode: delta
 
 ## Unknowns

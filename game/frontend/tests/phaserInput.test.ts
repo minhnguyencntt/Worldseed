@@ -15,6 +15,7 @@ import { screenToGame } from '../src/phaser/pointerMapping';
 import {
   advanceBoyWalk,
   clampFloorX,
+  clearPendingWalk,
   createBoyWalkSession,
   startBoyWalk,
   type BoyWalkScene,
@@ -35,6 +36,12 @@ vi.mock('../src/runtime/overlayEcho', async (importOriginal) => {
 
 // Phaser is an external dependency: stubbed so importing config.ts does not load the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
+
+// The pending walk clear is spied (the real clear still runs) so the floor click test can assert it was called.
+vi.mock('../src/phaser/boyWalk', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/phaser/boyWalk')>();
+  return { ...actual, clearPendingWalk: vi.fn(actual.clearPendingWalk) };
+});
 
 // The events bus is mocked at its boundary; the floor tap path does not depend on its output.
 vi.mock('../src/phaser/events', () => ({
@@ -334,6 +341,54 @@ describe('tap walks once, drag walks never', () => {
 
     // Then walkToX is never called
     expect(walk.walkToX).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe('floor click maps via canvas rect (UNIT-987)', () => {
+  // The game canvas rects the floor click is mapped through, each with a floor click client x.
+  // Expected game x: 900 in the 1120x630 canvas is 385.7, 440 in 800x600 at (40,30) is 240, 900 in 1440x900 is 300, 195 in 390x844 at (0,44) is 240.
+  const CANVASES = [
+    { name: '1120x630 at (0,107)', left: 0, top: 107, width: 1120, height: 630, clientX: 900, expected: 385.7 },
+    { name: '800x600 at (40,30)', left: 40, top: 30, width: 800, height: 600, clientX: 440, expected: 240 },
+    { name: '1440x900 at (0,0)', left: 0, top: 0, width: 1440, height: 900, clientX: 900, expected: 300 },
+    { name: '390x844 at (0,44)', left: 0, top: 44, width: 390, height: 844, clientX: 195, expected: 240 },
+  ];
+
+  it('floor click maps via canvas rect', () => {
+    // Given a floor input layer on each game canvas, and a pointer event whose target is an overlay with a different rect
+    for (const c of CANVASES) {
+      const gameCanvas = {
+        getBoundingClientRect: () => ({
+          left: c.left,
+          top: c.top,
+          width: c.width,
+          height: c.height,
+          right: c.left + c.width,
+          bottom: c.top + c.height,
+          x: c.left,
+          y: c.top,
+          toJSON: () => ({}),
+        }),
+      };
+      const overlay = document.createElement('div');
+      overlay.getBoundingClientRect = () =>
+        ({ left: 700, top: 0, width: 200, height: 100, right: 900, bottom: 100, x: 700, y: 0, toJSON: () => ({}) }) as DOMRect;
+      const input = fakeInputPlugin();
+      const walk = fakeWalk();
+      vi.mocked(clearPendingWalk).mockClear();
+      const current = createInputLayer(input.plugin, [] as unknown as SceneObject[], undefined, walk, gameCanvas);
+
+      // When the mouse presses and releases on the floor at client x, with the event target set to the overlay
+      const event = { clientX: c.clientX, clientY: c.top + 100, target: overlay, pointerType: 'mouse' } as ScenePointer['event'];
+      press(input, { worldX: 0, event }, { worldX: 0, event });
+
+      // Then walkToX is called once with the canvas-mapped game x, and the pending object walk is cleared
+      expect(walk.walkToX, c.name).toHaveBeenCalledTimes(1);
+      expect(walk.walkToX.mock.calls[0][0] as number, c.name).toBeCloseTo(c.expected, 1);
+      expect(clearPendingWalk, c.name).toHaveBeenCalled();
+
+      current.destroy();
+    }
   });
 });
 

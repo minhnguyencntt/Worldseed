@@ -1047,6 +1047,81 @@ describe('arrival runs no action (UNIT-917)', () => {
   });
 });
 
+describe('floor walk direction, clamp and facing (UNIT-987)', () => {
+  const DT_S = 0.1;
+
+  // A fake scene: the boy at x with y 50, and a character layer that records its clip plays.
+  function sceneAt(x: number) {
+    const boy = { x, y: 50, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+    const characters = { play: vi.fn() };
+    const scene = {
+      boy,
+      session: createBoyWalkSession(),
+      stepper: createSpyStepper(),
+      characters,
+    } as unknown as BoyWalkScene;
+    return { scene, boy, characters };
+  }
+
+  // Advances the walk in DT_S steps until onArrive fires; returns the boy x before and after each step.
+  function walkUntilArrival(scene: BoyWalkScene, boy: { x: number }, onArrive: ReturnType<typeof vi.fn>): number[] {
+    const xs = [boy.x];
+    for (let i = 0; i < 5000 && onArrive.mock.calls.length === 0; i++) {
+      advanceBoyWalk(scene, DT_S);
+      xs.push(boy.x);
+    }
+    return xs;
+  }
+
+  it('walks toward clamped target both ways', () => {
+    // Given the boy at x 100 and y 50 facing right, When a floor walk to x 300 runs in 0.1 s steps,
+    const right = sceneAt(100);
+    const rightArrive = vi.fn();
+    startBoyWalk(right.scene, 300, rightArrive);
+    const rightXs = walkUntilArrival(right.scene, right.boy, rightArrive);
+
+    // Then boy.x strictly increases on every step, ends exactly on 300, and boy.y stays 50
+    for (let i = 1; i < rightXs.length; i++) expect(rightXs[i]).toBeGreaterThan(rightXs[i - 1]);
+    expect(right.boy.x).toBe(300);
+    expect(right.boy.y).toBe(50);
+    // and the walk plays walk-right, arrival plays idle facing right, and sessionStore.boy holds that facing
+    expect(right.characters.play.mock.calls[0]).toEqual(['boy', 'walk-right']);
+    expect(right.characters.play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(useSessionStore.getState().boy).toEqual({ x: 300, facing: 'right' });
+    expect(rightArrive).toHaveBeenCalledTimes(1);
+
+    // Given the boy at x 300 and y 50 facing right, When a floor walk to x 100 runs in 0.1 s steps,
+    const left = sceneAt(300);
+    const leftArrive = vi.fn();
+    startBoyWalk(left.scene, 100, leftArrive);
+    const leftXs = walkUntilArrival(left.scene, left.boy, leftArrive);
+
+    // Then boy.x strictly decreases on every step, ends exactly on 100, and boy.y stays 50
+    for (let i = 1; i < leftXs.length; i++) expect(leftXs[i]).toBeLessThan(leftXs[i - 1]);
+    expect(left.boy.x).toBe(100);
+    expect(left.boy.y).toBe(50);
+    // and the walk plays walk-left, arrival plays idle facing left, and sessionStore.boy holds that facing
+    expect(left.characters.play.mock.calls[0]).toEqual(['boy', 'walk-left']);
+    expect(left.characters.play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(left.boy.facing).toBe('left');
+    expect(useSessionStore.getState().boy).toEqual({ x: 100, facing: 'left' });
+    expect(leftArrive).toHaveBeenCalledTimes(1);
+
+    // Given the boy at x 400 facing right, When a floor walk to x 9999 (beyond FLOOR_MAX_X) runs in 0.1 s steps,
+    const clamped = sceneAt(400);
+    const clampArrive = vi.fn();
+    startBoyWalk(clamped.scene, 9999, clampArrive);
+    const clampXs = walkUntilArrival(clamped.scene, clamped.boy, clampArrive);
+
+    // Then boy.x strictly increases on every step and stops exactly at FLOOR_MAX_X
+    for (let i = 1; i < clampXs.length; i++) expect(clampXs[i]).toBeGreaterThan(clampXs[i - 1]);
+    expect(clamped.boy.x).toBe(FLOOR_MAX_X);
+    expect(clamped.boy.y).toBe(50);
+    expect(clamped.characters.play.mock.calls[0]).toEqual(['boy', 'walk-right']);
+    expect(clampArrive).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('floor target', () => {
   it('floor_walk_300_increases_x_keeps_y: a floor target of 300 from x 100 raises x each step until 300 and never changes y', () => {
     // Given the boy at x 100 and y 50, When a floor target x 300 is started and advanced in fixed 0.1 s steps,
@@ -1706,5 +1781,85 @@ describe('floor click walkToX through real startBoyWalk and characters (UNIT-979
     expect(getPendingWalk(scene)).toBeUndefined();
     expect(performObjectAction).not.toHaveBeenCalled();
     expect(onArrive).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('REQ-480 retarget, steady speed and same-spot click', () => {
+  // A scene that also records clip plays, built from the fake walk scene so the real boyWalk.ts runs.
+  function walkScene(startX: number) {
+    const fake = fakeWalkScene(startX);
+    const play = vi.fn();
+    const scene = { ...fake.scene, characters: { play } } as BoyWalkScene;
+    return { fake, scene, play };
+  }
+
+  it('retarget mid-walk without jump', () => {
+    // Given the boy walking right toward x 300 and one 100 ms step has run (x 6),
+    // When startBoyWalk replaces the target with x 40 from the current x,
+    // Then the boy does not jump on the call, the next step moves at most WALK_SPEED_PX_PER_S * dt,
+    // the walk ends exactly at x 40, and the walk-right clip is the one played for the new target.
+    const { fake, scene, play } = walkScene(0);
+    startBoyWalk(scene, 300, vi.fn());
+    advanceBoyWalk(scene, 0.1);
+    const before = fake.boy.x;
+    expect(before).toBeCloseTo(6, 9);
+
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 40, onArrive);
+    expect(fake.boy.x).toBe(before);
+
+    advanceBoyWalk(scene, 0.1);
+    expect(Math.abs(fake.boy.x - before)).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1 + 1e-9);
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-right');
+
+    for (let i = 0; i < 100 && fake.boy.x !== 40; i++) advanceBoyWalk(scene, 0.1);
+    expect(fake.boy.x).toBe(40);
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+  });
+
+  // The numeric floor target is clamped to FLOOR_MAX_X (480), so the 500 px walk starts at x -20 and ends at 480.
+  function steadyWalk(startX: number, target: number) {
+    // Given the boy at startX and a walk to x target (distance 50 px or 500 px),
+    // When the walk is advanced in 0.1 s steps until it arrives,
+    // Then every step before arrival moves exactly WALK_SPEED_PX_PER_S * 0.1 px, the last step is at most that,
+    // and the boy ends exactly on the target.
+    const { fake, scene } = walkScene(startX);
+    startBoyWalk(scene, target, vi.fn());
+    const stepPx = WALK_SPEED_PX_PER_S * 0.1;
+    let previous = fake.boy.x;
+    let steps = 0;
+    while (fake.boy.x !== target && steps < 1000) {
+      advanceBoyWalk(scene, 0.1);
+      const delta = Math.abs(fake.boy.x - previous);
+      if (fake.boy.x !== target) expect(delta).toBeCloseTo(stepPx, 9);
+      else expect(delta).toBeLessThanOrEqual(stepPx + 1e-9);
+      previous = fake.boy.x;
+      steps++;
+    }
+    expect(fake.boy.x).toBe(target);
+    expect(steps).toBeGreaterThan(0);
+  }
+
+  it('steady speed 50 px: each step moves WALK_SPEED_PX_PER_S * dt until arrival', () => {
+    steadyWalk(0, 50);
+  });
+
+  it('steady speed 500 px: each step moves WALK_SPEED_PX_PER_S * dt until arrival', () => {
+    steadyWalk(-20, 480);
+  });
+
+  it('click within ARRIVAL_PX starts no walk', () => {
+    // Given the boy at x 100 idle,
+    // When startBoyWalk is called with x 100 + ARRIVAL_PX and then with x 100 - ARRIVAL_PX,
+    // Then walkTo is never called, no clip is played, boy.x stays 100 and the arrival callback never runs.
+    const { fake, scene, play } = walkScene(100);
+    const onArrive = vi.fn();
+    startBoyWalk(scene, 100 + ARRIVAL_PX, onArrive);
+    startBoyWalk(scene, 100 - ARRIVAL_PX, onArrive);
+    expect(fake.boy.walkTo).not.toHaveBeenCalled();
+    expect(play).not.toHaveBeenCalled();
+    expect(fake.boy.x).toBe(100);
+    expect(onArrive).not.toHaveBeenCalled();
   });
 });

@@ -1294,3 +1294,63 @@ describe('floor walkTo from BootScene keeps the mapped x (UNIT-979)', () => {
     expect(debug?.().lastWalkToX).toBe(385);
   });
 });
+
+describe('REQ-480 sequential floor clicks', () => {
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+    vi.mocked(startBoyWalk).mockClear();
+  });
+
+  afterEach(() => {
+    vi.mocked(startBoyWalk).mockReset();
+    delete (window as unknown as { __boyState?: unknown }).__boyState;
+  });
+
+  it('sequential floor clicks all start a walk', async () => {
+    // Given a created BootScene with the canvas rect (0, 107, 1120, 630) and the real startBoyWalk,
+    // When floor clicks at screen x 900, 600 and 200 are made in turn, each after the boy arrived at the previous target,
+    // Then each click starts a walk to its mapped game x (about 386, 257 and 86), and the boy moves to each one, never staying at x 0.
+    const actual = await vi.importActual<typeof import('../src/phaser/boyWalk')>('../src/phaser/boyWalk');
+    vi.mocked(startBoyWalk).mockImplementation(actual.startBoyWalk);
+    const handlers = new Map<string, (pointer: unknown, over: unknown[]) => void>();
+    const boot = new BootScene();
+    Object.assign(boot, {
+      game: {
+        canvas: {
+          getBoundingClientRect: () => ({ left: 0, top: 107, width: 1120, height: 630, right: 1120, bottom: 737, x: 0, y: 107 }),
+        },
+      },
+    });
+    Object.assign(boot.input, {
+      on: vi.fn((event: string, fn: (pointer: unknown, over: unknown[]) => void) => {
+        handlers.set(event, fn);
+      }),
+      off: vi.fn(),
+    });
+    boot.create();
+    boot.boy.x = 120;
+
+    const clicks: Array<{ clientX: number; expected: number }> = [
+      { clientX: 900, expected: 385.71 },
+      { clientX: 600, expected: 257.14 },
+      { clientX: 200, expected: 85.71 },
+    ];
+    for (const { clientX, expected } of clicks) {
+      const callsBefore = vi.mocked(startBoyWalk).mock.calls.length;
+      const pointer = { worldX: clientX, event: { clientX, clientY: 400 } };
+      handlers.get('pointerdown')?.(pointer, []);
+      handlers.get('pointerup')?.(pointer, []);
+
+      // The first startBoyWalk call after the click is the floor walk; the character layer's echo follows it.
+      expect(vi.mocked(startBoyWalk).mock.calls.length).toBeGreaterThan(callsBefore);
+      const target = vi.mocked(startBoyWalk).mock.calls[callsBefore]?.[1] as number;
+      expect(target).toBeCloseTo(expected, 1);
+
+      const startX = boot.boy.x;
+      expect(startX).not.toBe(0);
+      for (let i = 0; i < 300 && boot.boy.x !== target; i++) boot.update(0, 100);
+      expect(boot.boy.x).toBe(target);
+      expect(boot.boy.x).not.toBe(startX);
+    }
+  });
+});

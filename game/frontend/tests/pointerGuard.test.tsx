@@ -1,4 +1,4 @@
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameLayout } from '../src/components/GameLayout';
 import { GameTabs } from '../src/components/GameTabs';
@@ -11,12 +11,19 @@ import { createInputLayer, type InputPlugin, type ScenePointer, type ScenePointe
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
 import { useUiStore } from '../src/store/uiStore';
+import { performObjectAction } from '../src/runtime/objectActions';
 
 // The sound manager is a fake: the overlays and the story panel may call it, and no audio plays in jsdom.
 vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
 
 // Phaser is an external dependency: stubbed so importing the input layer does not load the real engine in jsdom.
 vi.mock('phaser', () => ({ default: {} }));
+
+// The action runner is an external dependency of the overlay: replaced by a fake so the test counts its calls only.
+vi.mock('../src/runtime/objectActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/objectActions')>();
+  return { ...actual, performObjectAction: vi.fn() };
+});
 
 // A fake input plugin that records the pointerdown and pointerup handlers so the test can fire them.
 function fakeInput() {
@@ -284,5 +291,43 @@ describe('data-ui-block elements cover only their own box', () => {
     expect(marked).toHaveLength(1);
     expect(marked[0].getAttribute('data-testid')).toBe('object-actions');
     expect(container.querySelector('[data-testid="object-label"]')?.hasAttribute('data-ui-block')).toBe(false);
+  });
+});
+
+describe('overlay button tap', () => {
+  it('overlay button tap runs action once without floor walk: tapping an action button calls performObjectAction once and starts no walk', () => {
+    // Given ObjectOverlay rendered with an object clicked, its action menu stubbed as a UI rect,
+    // and a boy with a floor input layer whose walk driver moves the boy
+    const { container } = render(<ObjectOverlay />);
+    act(() => {
+      phaserToReact.emit('objectClick', { id: firstSpec.id, bounds: OBJECT_BOUNDS });
+    });
+    stub(container.querySelector('[data-testid="object-actions"]'), MENU);
+    const button = container.querySelector<HTMLButtonElement>('[data-testid="object-actions"] button');
+    if (!button) throw new Error('expected an action button to be rendered');
+    vi.mocked(performObjectAction).mockClear();
+    const boy = { x: 100 };
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX: vi.fn((x: number) => {
+        boy.x = x;
+      }),
+    };
+    const input = fakeInput();
+    const layer = createInputLayer(input.plugin, [], undefined, walk, { getBoundingClientRect: () => FULL });
+
+    try {
+      // When the player taps the button: the press lands on the action menu, then the click runs the action
+      input.press({ x: 800, y: 270 });
+      fireEvent.click(button);
+
+      // Then the action runs once and no floor walk starts
+      expect(vi.mocked(performObjectAction)).toHaveBeenCalledTimes(1);
+      expect(walk.walkToX).toHaveBeenCalledTimes(0);
+      expect(boy.x).toBe(100);
+    } finally {
+      layer.destroy();
+    }
   });
 });

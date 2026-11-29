@@ -263,3 +263,87 @@ describe('isOverUi with a full-canvas overlay', () => {
     expect(isOverUi(500, 120, rects)).toBe(true);
   });
 });
+
+describe('floor tap, drag and UI press on the live layout', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  // A 390x844 layout: header, a bottom-sheet story panel, tabs and an action menu, all marked data-ui-block.
+  function bottomSheetLayout(): void {
+    addStubbed('canvas', rectOf(0, 0, 390, 844));
+    addStubbed('header', rectOf(0, 0, 390, 48), { 'data-ui-block': '' });
+    addStubbed('section', rectOf(0, 500, 390, 344), { 'data-ui-block': '' });
+    addStubbed('nav', rectOf(0, 460, 390, 40), { 'data-ui-block': '' });
+    addStubbed('menu', rectOf(200, 300, 180, 100), { 'data-ui-block': '' });
+  }
+
+  it('tap starts one walk, drag none: a tap on open floor starts exactly one walk and a drag from it starts none', () => {
+    // Given the 390x844 layout and a boy at x 100 with a floor input layer whose walk driver moves the boy
+    bottomSheetLayout();
+    const boy = { x: 100 };
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX: vi.fn((x: number) => {
+        boy.x = x;
+      }),
+    };
+    const input = fakeInputPlugin();
+    const layer = createInputLayer(input.plugin, [], undefined, walk, { getBoundingClientRect: () => rectOf(0, 0, 390, 844) });
+
+    try {
+      // When the floor is tapped at 100,300 (press and release at the same point)
+      input.press(pointerAt(100, 300), pointerAt(100, 300));
+
+      // Then exactly one walk starts and the boy moves
+      expect(walk.walkToX).toHaveBeenCalledTimes(1);
+      expect(boy.x).not.toBe(100);
+
+      // When the same floor point is pressed and dragged 30 px to the right
+      input.press(pointerAt(100, 300), pointerAt(130, 300));
+
+      // Then no further walk starts
+      expect(walk.walkToX).toHaveBeenCalledTimes(1);
+    } finally {
+      layer.destroy();
+    }
+  });
+
+  it('press inside UI rect starts no walk: presses in the header, bottom sheet, tabs and action menu leave boy.x unchanged', () => {
+    // Given the 390x844 layout and a boy at x 100 with a floor input layer whose walk driver moves the boy
+    bottomSheetLayout();
+    const rects = collectUiRects(document);
+    const boy = { x: 100 };
+    const walk: WalkDriver & { walkToX: ReturnType<typeof vi.fn> } = {
+      setTarget: vi.fn(),
+      start: vi.fn(),
+      walkToX: vi.fn((x: number) => {
+        boy.x = x;
+      }),
+    };
+    const input = fakeInputPlugin();
+    const layer = createInputLayer(input.plugin, [], undefined, walk, { getBoundingClientRect: () => rectOf(0, 0, 390, 844) });
+
+    const presses: Array<[string, number, number]> = [
+      ['header', 100, 20],
+      ['bottom sheet', 100, 600],
+      ['tabs', 100, 480],
+      ['action menu', 250, 350],
+    ];
+
+    try {
+      for (const [name, x, y] of presses) {
+        // When a tap is pressed and released inside that UI rect
+        input.press(pointerAt(x, y), pointerAt(x, y));
+
+        // Then the point is over UI, and no walk starts and boy.x stays at 100
+        expect(isOverUi(x, y, rects), name).toBe(true);
+        expect(walk.walkToX, name).toHaveBeenCalledTimes(0);
+        expect(boy.x, name).toBe(100);
+      }
+    } finally {
+      layer.destroy();
+    }
+  });
+});
