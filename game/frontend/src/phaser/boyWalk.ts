@@ -7,7 +7,7 @@ import { applyBoyDepth } from './depthSort';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
-import { ROOM_W, FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../layout/roomLayout';
+import { ROOM_W, FLOOR_TOP_Y, FLOOR_BOTTOM_Y, ROOM_OBJECT_SIZES, spriteBounds, baseY, type Box } from '../layout/roomLayout';
 
 // The pending walk target: the clicked object id and its canvas bounds, plus the walk target x and feet y.
 export interface PendingWalkTarget {
@@ -89,13 +89,17 @@ export function nearestFloorPoint(x: number, y: number): { x: number; y: number 
 // The gap between an object's click area and the boy's side stop.
 export const SIDE_GAP_PX = 6;
 
-// The click area's left and right edges: the interaction bounds, or the object position as a zero-width area when it has none.
-function objectAreaOf(object: SceneObject): { left: number; right: number } {
+// The object's click area: the sprite bounds the InputLayer hit zone uses (spriteBounds from roomLayout).
+function objectBoxOf(object: SceneObject): Box {
   const spec = object.spec;
-  const b = spec.interactionBounds;
-  if (b) return { left: b.x, right: b.x + b.width };
-  const x = spec.position?.x ?? 0;
-  return { left: x, right: x };
+  const size = ROOM_OBJECT_SIZES[spec.asset] ?? { width: 0, height: 0 };
+  return spriteBounds(spec.position, { x: 0, y: 0 }, spec.scale, size);
+}
+
+// The click area's left and right edges.
+function objectAreaOf(object: SceneObject): { left: number; right: number } {
+  const b = objectBoxOf(object);
+  return { left: b.x, right: b.x + b.width };
 }
 
 // The side stop for an object walk: SIDE_GAP_PX outside the click area's edge nearest the boy (boy.x at or left of the centre stops on the left).
@@ -259,8 +263,11 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     const boyX = boy.x;
     const facing = boy.facing;
     // A numeric walk ends on the feet y clamped to the band; with no y given it keeps the boy's current y.
+    // An object walk ends on the object's floor line: clampFloorY(baseY of its sprite bounds).
     const feetFrom = targetY ?? boy.y;
-    const feetY = typeof target === 'number' && feetFrom !== undefined ? clampFloorY(feetFrom) : undefined;
+    const feetY = typeof target === 'number'
+      ? (feetFrom !== undefined ? clampFloorY(feetFrom) : undefined)
+      : clampFloorY(baseY(objectBoxOf(target)));
     boy.facing = resolveFacing(boyX, targetX, facing);
     // A target left of the boy plays walk-left; any other target, including one at his x, plays walk-right.
     // A live walk in the same direction is already playing its clip, so the clip is played only when the direction changes.
@@ -288,6 +295,8 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
       setInteractHold(false);
     } else {
       pendingWalks.delete(scene);
+      // The pending object target carries its feet y, so the walk's y is readable from the pending target.
+      if (feetY !== undefined) pendingOf(scene).y = feetY;
     }
     pendingWalks.set(scene, record);
     // Emitted before walkTo, so an arrival that runs during walkTo comes after the start.
