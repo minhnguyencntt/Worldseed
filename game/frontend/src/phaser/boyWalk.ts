@@ -89,13 +89,15 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
     return;
   }
   const boy = scene.boy;
+  // Arrival is decided from the position before the move, so a single call never moves more than the step or the arrival tolerance.
+  if (Math.abs(record.targetX - boy.x) <= ARRIVAL_PX) {
+    boy.x = record.targetX;
+    completeWalk(scene, record);
+    return;
+  }
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
-  // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing. The position above moves either way.
-  const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
-  if (!arrived) stepperOf(scene).tick(dtSeconds);
-  if (pendingWalks.get(scene) !== record || !arrived) return;
-  boy.x = record.targetX;
-  completeWalk(scene, record);
+  // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing.
+  stepperOf(scene).tick(dtSeconds);
 }
 
 // Places the boy at x without walking; advanceBoyWalk stays the only walk mover.
