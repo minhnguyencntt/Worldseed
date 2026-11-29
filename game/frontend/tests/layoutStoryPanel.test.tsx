@@ -231,8 +231,7 @@ describe('GameLayout pane fill and body font (REQ-SG-1.2)', () => {
     cleanup();
   });
 
-  for (const [W, H] of [[375, 812], [1440, 900]]) {
-    it(`story pane equals storyPanelRect and the room pane reaches the viewport bottom at ${W}x${H}`, () => {
+  const checkStoryPane = (W: number, H: number) => {
       // Given the viewport, when GameLayout renders, then the story pane matches storyPanelRect,
       // the pane ends at the viewport bottom and the room pane has no band below it.
       setViewport(W, H);
@@ -256,9 +255,9 @@ describe('GameLayout pane fill and body font (REQ-SG-1.2)', () => {
       }
       const room = roomAt(W, H);
       expect(room.y + room.height).toBe(H);
-    });
+  };
 
-    it(`story panel body text uses BODY_FONT_FAMILY at ${fontGrid.body}px or more at ${W}x${H}`, () => {
+  const checkBodyText = (W: number, H: number) => {
       // Given the viewport and the hydrated store, when StoryPanel renders,
       // then the dialogue line is in the body font at the body grid size with line height 1.5.
       setViewport(W, H);
@@ -269,6 +268,10 @@ describe('GameLayout pane fill and body font (REQ-SG-1.2)', () => {
       expect(cs.fontFamily.replace(/["'\s]/g, '')).toBe(BODY_FONT_FAMILY.replace(/["'\s]/g, ''));
       expect(parseFloat(cs.fontSize)).toBeGreaterThanOrEqual(fontGrid.body);
       expect(parseFloat(cs.lineHeight)).toBeGreaterThanOrEqual(1.5);
-    });
-  }
+  };
+
+  it('story pane equals storyPanelRect and the room pane reaches the viewport bottom at 375x812', () => checkStoryPane(375, 812));
+  it('story pane equals storyPanelRect and the room pane reaches the viewport bottom at 1440x900', () => checkStoryPane(1440, 900));
+  it('story panel body text uses BODY_FONT_FAMILY at 16px or more at 375x812', () => checkBodyText(375, 812));
+  it('story panel body text uses BODY_FONT_FAMILY at 16px or more at 1440x900', () => checkBodyText(1440, 900));
 });

@@ -550,8 +550,7 @@ describe('ObjectOverlay on the full-viewport pane geometry (REQ-SG-1.2)', () => 
     window.innerHeight = original.h;
   });
 
-  for (const [W, H] of [[375, 812], [1440, 900]]) {
-    it(`places the plaque at labelAnchor inside the canvas from canvasRect at ${W}x${H}`, () => {
+  const checkPlaquePlacement = (W: number, H: number) => {
       // Given the canvas rect from the new pane geometry used as the canvas layout,
       // when the first object is hovered, then the plaque sits at the labelAnchor of that canvas and story pane.
       window.innerWidth = W;
@@ -578,6 +577,8 @@ describe('ObjectOverlay on the full-viewport pane geometry (REQ-SG-1.2)', () => 
       expect(plaque(container)!.style.top).toBe(`${label.y}px`);
       expect(label.y).toBeGreaterThanOrEqual(rect.y);
       expect(label.y + LABEL_SIZE.height).toBeLessThanOrEqual(rect.y + rect.height);
-    });
-  }
+  };
+
+  it('places the plaque at labelAnchor inside the canvas from canvasRect at 375x812', () => checkPlaquePlacement(375, 812));
+  it('places the plaque at labelAnchor inside the canvas from canvasRect at 1440x900', () => checkPlaquePlacement(1440, 900));
 });

@@ -174,8 +174,7 @@ describe('tabs', () => {
 });
 
 describe('panes fill the viewport (REQ-SG-1.2)', () => {
-  for (const [W, H] of [[375, 812], [1440, 900], [768, 1024]]) {
-    it(`room pane bottom equals the viewport height and side panes span HEADER_HEIGHT to the bottom at ${W}x${H}`, () => {
+  const checkRoomPanesFillViewport = (W: number, H: number) => {
       // Given the viewport, when the pane rects are computed,
       // then the room pane runs from HEADER_HEIGHT to H with no band above or below, and (768+) the side panes do too.
       const room = roomPaneRect(input(W, H));
@@ -190,6 +189,8 @@ describe('panes fill the viewport (REQ-SG-1.2)', () => {
         expect(inventory.y, 'inventory pane follows the story pane after one gap').toBe(story.y + story.height + GAP);
         expect(inventory.y + inventory.height).toBe(H);
       }
-    });
-  }
+  };
+  it('room pane bottom equals the viewport height and side panes span HEADER_HEIGHT to the bottom at 375x812', () => checkRoomPanesFillViewport(375, 812));
+  it('room pane bottom equals the viewport height and side panes span HEADER_HEIGHT to the bottom at 1440x900', () => checkRoomPanesFillViewport(1440, 900));
+  it('room pane bottom equals the viewport height and side panes span HEADER_HEIGHT to the bottom at 768x1024', () => checkRoomPanesFillViewport(768, 1024));
 });

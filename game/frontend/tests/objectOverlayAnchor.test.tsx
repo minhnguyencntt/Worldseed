@@ -68,11 +68,11 @@ describe('ObjectOverlay anchors the label to the new pane geometry', () => {
     bedSpec.interactionBounds = originalBounds ? { ...originalBounds } : undefined;
   });
 
-  for (const [W, H, bounds] of [
-    [375, 812, { x: 200, y: 200, width: 80, height: 60 }],
-    [1440, 900, { x: 100, y: 120, width: 80, height: 60 }],
-  ] as const) {
-    it(`given a ${W}x${H} viewport, when the bed is focused, then the label and action group left and top equal labelAnchor in the canvasRect canvas`, () => {
+  const checkBedFocusAnchor = (
+    W: number,
+    H: number,
+    bounds: { x: number; y: number; width: number; height: number },
+  ) => {
       pinBedBounds(bounds);
       window.innerWidth = W;
       window.innerHeight = H;
@@ -98,6 +98,10 @@ describe('ObjectOverlay anchors the label to the new pane geometry', () => {
       const label = screen.getByTestId('object-label');
       expect(label.style.left).toBe(`${expected.x}px`);
       expect(label.style.top).toBe(`${expected.y}px`);
-    });
-  }
+  };
+
+  it('given a 375x812 viewport, when the bed is focused, then the label and action group left and top equal labelAnchor in the canvasRect canvas', () =>
+    checkBedFocusAnchor(375, 812, { x: 200, y: 200, width: 80, height: 60 }));
+  it('given a 1440x900 viewport, when the bed is focused, then the label and action group left and top equal labelAnchor in the canvasRect canvas', () =>
+    checkBedFocusAnchor(1440, 900, { x: 100, y: 120, width: 80, height: 60 }));
 });
