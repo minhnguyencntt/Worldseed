@@ -13,7 +13,7 @@ import { storyPanelPlacement } from '../layout/storyPanelPlacement';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
 import { storyPanelRect, HEADER_HEIGHT } from './canvasRect';
-import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
+import { ROOM_W, ROOM_H, ROOM_FRAME_BORDER_PX, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 import { fonts, fontSizes } from '../theme';
 import { FRAME_KIT } from '../art/uiFrames';
@@ -21,6 +21,10 @@ import { FRAME_KIT } from '../art/uiFrames';
 const PLAQUE_FRAME = FRAME_KIT.find((f) => f.id === 'ui/frame-plaque')!;
 const ACTION_GROUP_WIDTH = 200;
 const ACTION_GROUP_HEIGHT = 40;
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, v));
+}
 
 // Colour values stay on the shared theme. This overlay only names the CSS variables
 // the App root sets from those tokens.
@@ -101,6 +105,10 @@ export function ObjectOverlay() {
     canvasRect,
   );
 
+  // The menu wrapper stays inside the framed room rect scaled by zoom.
+  const menuLeft = clamp(groupRect.x, canvasRect.x + ROOM_FRAME_BORDER_PX, canvasRect.x + ROOM_W * z);
+  const menuTop = clamp(groupRect.y, canvasRect.y + ROOM_FRAME_BORDER_PX, canvasRect.y + ROOM_H * z);
+
   const announcement = `${object.name}. Actions: ${object.actions.map((action) => action.label).join(', ')}`;
 
   return (
@@ -119,7 +127,7 @@ export function ObjectOverlay() {
       <Frame
         kind="panel"
         className="fixed z-20 flex gap-2 p-2"
-        style={{ left: groupRect.x, top: groupRect.y, ...theme.panel }}
+        style={{ left: menuLeft, top: menuTop, ...theme.panel }}
         role="menu"
         data-testid="object-actions"
         data-ui-block="menu"
