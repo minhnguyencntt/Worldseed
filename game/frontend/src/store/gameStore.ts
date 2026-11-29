@@ -44,7 +44,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
     const session = readSession();
     if (session === null) {
       useSessionStore.getState().reset();
-      set({ state: createInitialState(world, scene) });
+      set({ state: createInitialState(world, scene), focusedObjectId: null });
       return;
     }
     useSessionStore.getState().setSession({
@@ -56,7 +56,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
       panelCollapsed: session.panelCollapsed,
     });
     useUiStore.setState({ soundEnabled: session.soundEnabled });
-    set({ state: session.state });
+    set({ state: session.state, focusedObjectId: null });
   },
   setFocusedObject: (id) => {
     set({ focusedObjectId: id });
