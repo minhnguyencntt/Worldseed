@@ -162,6 +162,61 @@ describe('startBoyWalk facing and walk', () => {
   });
 });
 
+// A fake object with a click area: startBoyWalk reads its spec id and interaction bounds.
+function fakeObjectWithArea(id: string, left: number, width: number) {
+  return {
+    spec: { id, position: { x: left, y: 0 }, interactionBounds: { x: left, y: 0, width, height: 10 } },
+  } as unknown as Parameters<typeof startBoyWalk>[1];
+}
+
+describe('REQ-501 object walk stops beside the object, facing it, idle (UNIT-1031)', () => {
+  it('stops on the left side of a right-hand object facing right', () => {
+    // Given the boy at x 0 and an object whose click area spans x 100 to x 120 (right of the boy),
+    // When startBoyWalk targets the object and the walk runs to arrival in 0.1 s steps,
+    // Then the boy stops at or left of x 100 within SIDE_GAP_PX, facing 'right', and the last clip is 'idle'.
+    const fake = fakeWalkScene(0);
+    const play = vi.fn();
+    const scene: BoyWalkScene = { ...fake.scene, characters: { play } as unknown as BoyWalkScene['characters'] };
+    const left = 100;
+    const right = 120;
+    const onArrive = vi.fn();
+
+    startBoyWalk(scene, fakeObjectWithArea('lamp', left, right - left), onArrive);
+    for (let step = 0; step < 400 && onArrive.mock.calls.length === 0; step++) {
+      advanceBoyWalk(scene, 0.1);
+    }
+
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(fake.boy.x).toBeLessThanOrEqual(left);
+    expect(left - fake.boy.x).toBeLessThanOrEqual(SIDE_GAP_PX);
+    expect(fake.boy.facing).toBe('right');
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+  });
+
+  it('stops on the right side of a left-hand object facing left', () => {
+    // Given the boy at x 200 and an object whose click area spans x 20 to x 40 (left of the boy),
+    // When startBoyWalk targets the object and the walk runs to arrival in 0.1 s steps,
+    // Then the boy stops at or right of x 40 within SIDE_GAP_PX, facing 'left', and the last clip is 'idle'.
+    const fake = fakeWalkScene(200);
+    const play = vi.fn();
+    const scene: BoyWalkScene = { ...fake.scene, characters: { play } as unknown as BoyWalkScene['characters'] };
+    const left = 20;
+    const right = 40;
+    const onArrive = vi.fn();
+
+    startBoyWalk(scene, fakeObjectWithArea('desk', left, right - left), onArrive);
+    for (let step = 0; step < 400 && onArrive.mock.calls.length === 0; step++) {
+      advanceBoyWalk(scene, 0.1);
+    }
+
+    expect(onArrive).toHaveBeenCalledTimes(1);
+    expect(fake.boy.x).toBeGreaterThanOrEqual(right);
+    expect(fake.boy.x - right).toBeLessThanOrEqual(SIDE_GAP_PX);
+    expect(fake.boy.facing).toBe('left');
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+  });
+});
+
 describe('UNIT-1019 steady speed, retarget and same-spot click (REQ-496)', () => {
   it('constant speed: 100 px and 400 px walks both advance WALK_SPEED_PX_PER_S * dt on the first step', () => {
     // Given the boy at x 0 and walks to x 100 and to x 400 on separate scenes,
