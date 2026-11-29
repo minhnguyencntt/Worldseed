@@ -3,6 +3,7 @@ import { walkTargetX } from '@game/engine/walkTarget';
 import type { SceneObject } from '@game/entities/SceneObject';
 import type { Characters } from './characters';
 import type { ObjectBounds } from './events';
+import { setInteractHold } from './boySprites';
 import { notifySession } from '../runtime/sessionAutosave';
 import { useSessionStore } from '../store/sessionStore';
 import { createStepper, type Stepper } from './stepSounds';
@@ -182,8 +183,13 @@ export function startBoyWalk(scene: BoyWalkScene, target: SceneObject | number, 
     // Each walk that actually starts gets its own record; a numeric target within ARRIVAL_PX of the boy never gets here (see the ARRIVAL_PX guard above).
     // The superseded record is dropped first, so its arrival cannot run its first action.
     // A numeric walk has no selected object, so it clears the whole pending target; an object walk keeps the selection its click just made.
-    if (typeof target === 'number') clearPendingWalk(scene);
-    else pendingWalks.delete(scene);
+    // A floor walk also drops any interact hold left by an earlier object walk, so its arrival shows idle, not interact.
+    if (typeof target === 'number') {
+      clearPendingWalk(scene);
+      setInteractHold(false);
+    } else {
+      pendingWalks.delete(scene);
+    }
     pendingWalks.set(scene, record);
     boy.walkTo(targetX, () => {
       // Only the pending record this walk wrote may run: a later start, a clear or a cancel makes this arrival a no-op.
