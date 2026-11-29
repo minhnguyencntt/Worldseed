@@ -90,9 +90,10 @@ export function advanceBoyWalk(scene: BoyWalkScene, dtSeconds: number): void {
   const boy = scene.boy;
   boy.x = stepBoyWalkX(boy.x, record.targetX, dtSeconds);
   // The stepper advances only while the boy is still walking; once he has arrived no step is played. While sound is muted the stepper still advances, and sfx play does nothing. The position above moves either way.
-  const arrived = boy.x === record.targetX;
+  const arrived = Math.abs(record.targetX - boy.x) <= ARRIVAL_PX;
   if (!arrived) stepperOf(scene).tick(dtSeconds);
   if (pendingWalks.get(scene) !== record || !arrived) return;
+  boy.x = record.targetX;
   completeWalk(scene, record);
 }
 
