@@ -10,6 +10,7 @@ import { useSessionStore } from '../src/store/sessionStore';
 import { useUiStore } from '../src/store/uiStore';
 import { play } from '../src/runtime/sfx';
 import { ARRIVAL_PX, advanceBoyWalk } from '../src/phaser/boyWalk';
+import { createStepper, STEP_INTERVAL_S } from '../src/phaser/stepSounds';
 import { audioStarts, installFakeAudio, removeFakeAudio } from './helpers/fakeAudio';
 
 // play keeps its real sound-off gate; the Web Audio output is the faked external dependency (helpers/fakeAudio).
@@ -226,5 +227,49 @@ describe('BootScene walk steps', () => {
     expect(Math.abs(WALK_TARGET_X - boot.boy.x)).toBeLessThanOrEqual(ARRIVAL_PX);
 
     expect(audioStarts).toHaveLength(0);
+  });
+});
+
+describe('createStepper alternation, reset and mute', () => {
+  beforeEach(() => {
+    vi.mocked(play).mockClear();
+    installFakeAudio();
+    useUiStore.setState({ soundEnabled: true });
+  });
+
+  afterEach(() => {
+    removeFakeAudio();
+  });
+
+  it('alternates step-a and step-b once per STEP_INTERVAL_S, starting with step-a', () => {
+    // Scenario: Given a stepper with sound on,
+    // When it is ticked by STEP_INTERVAL_S four times,
+    // Then the played ids are step-a, step-b, step-a, step-b.
+    const stepper = createStepper();
+    for (let i = 0; i < 4; i++) stepper.tick(STEP_INTERVAL_S);
+    expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a', 'step-b']);
+  });
+
+  it('starts again with step-a after stop', () => {
+    // Scenario: Given a stepper that has played step-a and step-b,
+    // When stop is called and the stepper is ticked once more,
+    // Then the next played id is step-a.
+    const stepper = createStepper();
+    stepper.tick(STEP_INTERVAL_S);
+    stepper.tick(STEP_INTERVAL_S);
+    stepper.stop();
+    vi.mocked(play).mockClear();
+    stepper.tick(STEP_INTERVAL_S);
+    expect(playedIds()).toEqual(['step-a']);
+  });
+
+  it('plays nothing while muted', () => {
+    // Scenario: Given a stepper with sound muted,
+    // When it is ticked over three STEP_INTERVAL_S intervals,
+    // Then no play call is made.
+    useUiStore.setState({ soundEnabled: false });
+    const stepper = createStepper();
+    for (let i = 0; i < 3; i++) stepper.tick(STEP_INTERVAL_S);
+    expect(playedIds()).toEqual([]);
   });
 });
