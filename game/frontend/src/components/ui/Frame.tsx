@@ -1,5 +1,6 @@
-import type { ElementType, HTMLAttributes } from 'react';
+import type { CSSProperties, ElementType, HTMLAttributes } from 'react';
 import { cn } from '../../lib/utils';
+import { panelFrame, buttonStateVars } from '../../theme/frameStyle';
 
 export type FrameKind = 'bar' | 'panel' | 'plaque' | 'parchment' | 'slot';
 
@@ -8,6 +9,23 @@ export interface FrameProps extends HTMLAttributes<HTMLElement> {
   as?: ElementType;
 }
 
-export function Frame({ kind, as: Tag = 'div', className, ...props }: FrameProps) {
-  return <Tag className={cn(`sf-frame-${kind}`, className)} data-frame={kind} {...props} />;
+const panelInlineStyle: CSSProperties = {
+  borderTop: `${panelFrame.borderWidthPx}px solid ${panelFrame.borderLight}`,
+  borderLeft: `${panelFrame.borderWidthPx}px solid ${panelFrame.borderLight}`,
+  borderBottom: `${panelFrame.borderWidthPx}px solid ${panelFrame.borderDark}`,
+  borderRight: `${panelFrame.borderWidthPx}px solid ${panelFrame.borderDark}`,
+  boxShadow: panelFrame.innerShadow,
+  borderRadius: 0,
+  ...buttonStateVars,
+};
+
+export function Frame({ kind, as: Tag = 'div', className, style, ...props }: FrameProps) {
+  return (
+    <Tag
+      className={cn(`sf-frame-${kind}`, className)}
+      data-frame={kind}
+      style={{ ...panelInlineStyle, ...style }}
+      {...props}
+    />
+  );
 }
