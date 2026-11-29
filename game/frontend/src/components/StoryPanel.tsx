@@ -11,13 +11,13 @@ import { scene } from '../runtime/content';
 import { notifySession } from '../runtime/sessionAutosave';
 import { play as sfxPlay } from '../runtime/sfx';
 import { surfaceColors } from '../theme';
-import { createTypewriterTick } from './storySounds';
+import { createTypewriterThrottle } from '../runtime/typewriterThrottle';
 import { Button } from './ui/button';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
 export const STORY_PANEL_DOCKED_WIDTH_PX = DOCKED_PANEL_WIDTH_PX;
 
-// Character reveal cadence; sound gate still caps ticks at ~12/s.
+// Character reveal cadence; the typewriter throttle caps sound ticks at 12/s.
 const REVEAL_INTERVAL_MS = 40;
 
 // Same placement rule GameLayout uses, so the panel knows whether it is docked and its sheet heights.
@@ -62,7 +62,10 @@ function StoryLineReveal({
   const tickRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    tickRef.current = createTypewriterTick(sfxPlay, () => performance.now(), soundEnabled);
+    const throttle = createTypewriterThrottle(() => performance.now());
+    tickRef.current = () => {
+      if (throttle.tick() && soundEnabled) sfxPlay('typewriter');
+    };
   }, [soundEnabled]);
 
   useEffect(() => {
