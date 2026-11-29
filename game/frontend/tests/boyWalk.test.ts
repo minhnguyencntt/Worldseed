@@ -1,12 +1,16 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { createFakeWalk } from './helpers/fakeWalk';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createFakeWalk, createSpyStepper } from './helpers/fakeWalk';
+import { audioStarts, installFakeAudio, removeFakeAudio } from './helpers/fakeAudio';
 import { play } from '../src/runtime/sfx';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { useUiStore } from '../src/store/uiStore';
 
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
-// The step sound is replaced at the module boundary: the walk requests it through play, which is mocked here.
-vi.mock('../src/runtime/sfx', () => ({ play: vi.fn() }));
+// play is spied but keeps its real sound-off gate; the audio output below is the faked external dependency.
+vi.mock('../src/runtime/sfx', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/runtime/sfx')>();
+  return { ...actual, play: vi.fn(actual.play) };
+});
 
 // BootScene's walk test replaces startBoyWalk with a spy that still runs the real mover, so the other
 // tests in this file keep exercising the real boyWalk.ts behaviour.
@@ -53,14 +57,15 @@ function fakeWalkScene(startX = 0) {
       walk.onArrive = onArrive;
     }),
   };
-  const scene: BoyWalkScene = { boy, session: { seq: 0 } };
+  const stepper = createSpyStepper();
+  const scene: BoyWalkScene = { boy, session: { seq: 0 }, stepper };
   const runUntilArrival = () => {
     for (let i = 0; i < 100 && walk.toX !== null && boy.x !== walk.toX; i++) {
       boy.x = stepWalk(boy.x, walk.toX, 1000);
     }
     walk.onArrive?.();
   };
-  return { scene, boy, walk, runUntilArrival };
+  return { scene, boy, walk, runUntilArrival, stepper };
 }
 
 
@@ -456,7 +461,12 @@ describe('BootScene.walkTo starts the walk through startBoyWalk', () => {
 describe('boyWalk step sounds', () => {
   beforeEach(() => {
     vi.mocked(play).mockClear();
+    installFakeAudio();
     useUiStore.setState({ soundEnabled: true });
+  });
+
+  afterEach(() => {
+    removeFakeAudio();
   });
 
   // The step ids requested through play so far, in call order.
@@ -508,7 +518,7 @@ describe('boyWalk step sounds', () => {
   it('muted walk plays no step and moves the same', () => {
     // Given the same walk to x 1000 run with sound on and with sound off, using 100 ms steps,
     // When the sound-on walk has requested three step sounds,
-    // Then the muted walk over the same number of steps requests zero step sounds and ends at the same x.
+    // Then the muted walk over the same number of steps starts no audio source and ends at the same x.
     useUiStore.setState({ soundEnabled: true });
     const loud = createFakeWalk(0, vi.fn());
     loud.setTarget(1000);
@@ -519,21 +529,23 @@ describe('boyWalk step sounds', () => {
       updates++;
     }
     expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a']);
+    expect(audioStarts).toHaveLength(3);
 
     vi.mocked(play).mockClear();
+    audioStarts.length = 0;
     useUiStore.setState({ soundEnabled: false });
     const quiet = createFakeWalk(0, vi.fn());
     quiet.setTarget(1000);
     let quietX = 0;
     for (let i = 0; i < updates; i++) quietX = quiet.update(100);
-    expect(playedIds()).toHaveLength(0);
+    expect(audioStarts).toHaveLength(0);
     expect(quietX).toBe(loudX);
   });
 
   it('muted walk requests no step sound and moves the same', () => {
     // Given the same three-step walk to x 1000 run twice, once with soundEnabled true and once false,
     // When advanceBoyWalk runs three times (1000 ms each) and boy.x is collected after each advance,
-    // Then the muted run requests zero step sounds and its boy.x sequence equals the sound-on sequence.
+    // Then the muted run starts no audio source and its boy.x sequence equals the sound-on sequence.
     const walkXs = (soundEnabled: boolean) => {
       useUiStore.setState({ soundEnabled });
       const fake = fakeWalkScene(0);
@@ -548,10 +560,12 @@ describe('boyWalk step sounds', () => {
 
     const loudXs = walkXs(true);
     expect(playedIds().length).toBeGreaterThan(0);
+    expect(audioStarts.length).toBeGreaterThan(0);
 
     vi.mocked(play).mockClear();
+    audioStarts.length = 0;
     const mutedXs = walkXs(false);
-    expect(playedIds()).toHaveLength(0);
+    expect(audioStarts).toHaveLength(0);
     expect(mutedXs).toEqual(loudXs);
   });
 });
@@ -614,6 +628,61 @@ describe('boyWalk step sounds through the real startBoyWalk, advanceBoyWalk and 
     advanceBoyWalk(scene, 0.5);
     expect(playedIds().length).toBe(atCancel + 1);
     expect(playedIds()[atCancel]).not.toBe(lastBeforeCancel);
+  });
+});
+
+describe('advanceBoyWalk advances stepper while walking', () => {
+  it('advanceBoyWalk advances stepper while walking', () => {
+    // Given a walk from x 0 to a far x 1000, When advanceBoyWalk runs twice with dt 0.1 s,
+    // Then stepper advance is called exactly twice, each time with 0.1.
+    const c = createFakeWalk(0, vi.fn());
+    c.setTarget(1000);
+    c.update(100);
+    c.update(100);
+    expect(c.stepper.advance).toHaveBeenCalledTimes(2);
+    expect(c.stepper.advance).toHaveBeenNthCalledWith(1, 0.1);
+    expect(c.stepper.advance).toHaveBeenNthCalledWith(2, 0.1);
+  });
+
+  it('advanceBoyWalk with no walk pending does not advance stepper', () => {
+    // Given no walk pending, When advanceBoyWalk runs, Then stepper advance is not called.
+    const c = createFakeWalk(0, vi.fn());
+    c.update(100);
+    expect(c.stepper.advance).not.toHaveBeenCalled();
+  });
+});
+
+describe('arrival and cancel reset stepper', () => {
+  it('arrival resets stepper once and later advances play nothing', () => {
+    // Given a walk from x 0 to x 100, When 1000 ms frames run until the boy is within ARRIVAL_PX,
+    // Then stepper reset is called exactly once, and later advanceBoyWalk calls do not advance the stepper.
+    const c = createFakeWalk(0, vi.fn());
+    c.setTarget(100);
+    c.update(1000);
+    c.update(1000);
+    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
+    const advancesAtArrival = c.stepper.advance.mock.calls.length;
+    c.update(1000);
+    c.update(1000);
+    c.update(1000);
+    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
+    expect(c.stepper.advance).toHaveBeenCalledTimes(advancesAtArrival);
+  });
+
+  it('cancel resets stepper and later advances play nothing', () => {
+    // Given a walk from x 0 to x 1000 cancelled mid-walk, When cancelBoyWalk runs,
+    // Then stepper reset is called once, and later advanceBoyWalk calls do not advance the stepper.
+    const c = createFakeWalk(0, vi.fn());
+    c.setTarget(1000);
+    c.update(100);
+    expect(c.stepper.reset).not.toHaveBeenCalled();
+    c.cancel();
+    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
+    const advancesAtCancel = c.stepper.advance.mock.calls.length;
+    c.update(1000);
+    c.update(1000);
+    expect(c.stepper.reset).toHaveBeenCalledTimes(1);
+    expect(c.stepper.advance).toHaveBeenCalledTimes(advancesAtCancel);
   });
 });
 

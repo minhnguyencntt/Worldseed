@@ -1,5 +1,7 @@
+import { vi, type Mock } from 'vitest';
 import type { SceneObject } from '@game/entities/SceneObject';
 import { advanceBoyWalk, cancelBoyWalk, createBoyWalkSession, startBoyWalk, type BoyWalkDeps, type BoyWalkScene } from '../../src/phaser/boyWalk';
+import { createStepper, type Stepper } from '../../src/phaser/stepSounds';
 
 // Test-only fake boy walk. It drives the single product mover in boyWalk.ts (startBoyWalk and advanceBoyWalk)
 // with a fake boy whose x the mover writes. Nothing here defines walk logic; it only feeds the real functions.
@@ -7,12 +9,28 @@ export interface FakeWalk {
   setTarget(targetX: number): void;
   update(dtMs: number): number;
   cancel(): void;
+  stepper: SpyStepper;
+}
+
+// A stepper whose advance and reset are spies. Each call is forwarded to the real createStepper, so the step alternation is still real.
+export interface SpyStepper extends Stepper {
+  advance: Mock<(dtSeconds: number) => void>;
+  reset: Mock<() => void>;
+}
+
+export function createSpyStepper(): SpyStepper {
+  const real = createStepper();
+  return {
+    advance: vi.fn((dtSeconds: number) => real.advance(dtSeconds)),
+    reset: vi.fn(() => real.reset()),
+  };
 }
 
 // Creates a fake walk that starts at startX and calls onArrive through startBoyWalk when the boy arrives.
 export function createFakeWalk(startX: number, onArrive: () => void): FakeWalk {
   const boy: BoyWalkDeps = { x: startX, facing: 'right', walkTo: () => {} };
-  const scene = { boy, session: createBoyWalkSession() } as unknown as BoyWalkScene;
+  const stepper = createSpyStepper();
+  const scene = { boy, session: createBoyWalkSession(), stepper } as unknown as BoyWalkScene;
   return {
     setTarget(targetX: number) {
       const target = { spec: { id: 'target', position: { x: targetX } } } as unknown as SceneObject;
@@ -25,5 +43,6 @@ export function createFakeWalk(startX: number, onArrive: () => void): FakeWalk {
     cancel() {
       cancelBoyWalk(scene.session);
     },
+    stepper,
   };
 }
