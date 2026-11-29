@@ -179,6 +179,7 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
               }}
             >
               <h1
+                data-testid="intro-title"
                 style={{
                   fontFamily: DISPLAY_FONT_FAMILY,
                   fontSize: `${layout.titlePx}px`,
