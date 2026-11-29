@@ -84,6 +84,8 @@ export function createInputLayer(
   // Main camera at scroll 0,0 and zoom 1 when the caller does not pass one.
   camera: { scrollX: number; scrollY: number; zoom?: number } = { scrollX: 0, scrollY: 0, zoom: 1 },
   walk?: WalkDriver,
+  // The game canvas (scene.game.canvas): floor taps map client x through its bounding rect, not the event target.
+  gameCanvas: { getBoundingClientRect(): ScreenRect } | null = null,
 ): InputLayer {
   const focusedId = (): string | null => {
     for (let i = 0; i < objects.length; i++) {
@@ -126,9 +128,8 @@ export function createInputLayer(
   // Falls back to the pointer's world x when no DOM event or canvas is attached.
   const floorX = (pointer: ScenePointer): number => {
     const dom = pointer.event;
-    const canvas = dom?.target as { getBoundingClientRect?: () => ScreenRect } | null | undefined;
-    if (!dom || !canvas?.getBoundingClientRect) return pointer.worldX;
-    const rect = canvas.getBoundingClientRect();
+    if (!dom || !gameCanvas) return pointer.worldX;
+    const rect = gameCanvas.getBoundingClientRect();
     return screenToGame(dom.clientX, dom.clientY, rect, GAME_WIDTH, GAME_HEIGHT).x;
   };
   // Client position of a scene pointer; falls back to the world x when no DOM event is attached.
