@@ -5,7 +5,7 @@ import { Dialog, DialogTitle } from './ui/dialog';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 import type { FrameKind } from './ui/Frame';
-import { surfaceColors, themePairs, fonts } from '../theme';
+import { surfaceColors, themePairs, fonts, fontGrid } from '../theme';
 import { portraitPath } from '../lib/storyPanelData';
 
 export interface IntroScreenProps {
@@ -18,6 +18,7 @@ export const INTRO_PANEL_PAD_PX = 24;
 export const INTRO_PORTRAIT_PX = 128;
 export const INTRO_PORTRAIT_GAP_PX = 16;
 export const INTRO_LINES = 4;
+export const INTRO_BODY_PX = Math.ceil(16 / fontGrid.body) * fontGrid.body;
 export const INTRO_LINE_PX = 24;
 export const INTRO_BEGIN_TOP_GAP_PX = 24;
 export const INTRO_BEGIN_PX = 44;
@@ -219,8 +220,8 @@ export function IntroScreen({ onBegin }: IntroScreenProps) {
                     className="intro-lines"
                     style={{
                       fontFamily: fonts.body,
-                      fontSize: 20,
-                      lineHeight: 1.4,
+                      fontSize: `${INTRO_BODY_PX}px`,
+                      lineHeight: `${INTRO_LINE_PX}px`,
                       color: intro.color,
                       marginBottom: INTRO_BEGIN_TOP_GAP_PX,
                     }}

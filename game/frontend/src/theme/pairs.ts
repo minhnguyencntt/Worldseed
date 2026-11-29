@@ -5,6 +5,7 @@ export type ThemePair = { id: string; surface: SurfaceName; text: string; backgr
 export const themePairs: readonly ThemePair[] = [
   { id: 'intro.text', surface: 'intro', text: 'text', background: 'background' },
   { id: 'intro.textMuted', surface: 'intro', text: 'textMuted', background: 'background' },
+  { id: 'intro-body-on-panel', surface: 'intro', text: 'text', background: 'background' },
   { id: 'header.text', surface: 'header', text: 'text', background: 'background' },
   { id: 'header.textAccent', surface: 'header', text: 'textAccent', background: 'background' },
   { id: 'storyPanel.text', surface: 'storyPanel', text: 'text', background: 'background' },
