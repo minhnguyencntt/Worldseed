@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ObjectOverlay } from '../src/components/ObjectOverlay';
+import { canvasRect, HEADER_HEIGHT, sheetHeightFor, storyPanelRect } from '../src/components/canvasRect';
+import { ROOM_H, ROOM_W } from '../src/layout/roomLayout';
+import { sceneSpec } from '../src/runtime/content';
+import { useGameStore } from '../src/store/gameStore';
+import { useUiStore } from '../src/store/uiStore';
+import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
+
+vi.mock('phaser', () => ({ default: {} }));
+
+// The focused object is `bed`, pinned so its sprite bounds are exactly the bounds given in each case.
+const BED_ID = 'bed';
+const LABEL_SIZE = { width: 96, height: 24 };
+
+const bedSpec = sceneSpec.objects.find((o) => o.id === BED_ID)!;
+const originalPosition = { ...bedSpec.position };
+const originalScale = bedSpec.scale;
+const originalBounds = bedSpec.interactionBounds ? { ...bedSpec.interactionBounds } : undefined;
+
+function pinBedBounds(bounds: { x: number; y: number; width: number; height: number }) {
+  bedSpec.position = { x: 0, y: 0 };
+  bedSpec.scale = 1;
+  bedSpec.interactionBounds = { ...bounds };
+}
+
+// Canvas layout and expected anchor for a viewport, from the full-viewport pane geometry.
+function geometry(W: number, H: number) {
+  const input = {
+    viewportWidth: W,
+    viewportHeight: H,
+    headerHeight: HEADER_HEIGHT,
+    placement: (W >= 768 ? 'docked' : 'bottom-sheet') as 'docked' | 'bottom-sheet',
+    sheetHeight: sheetHeightFor(W, H),
+  };
+  const canvas = canvasRect(input);
+  const zoom = canvas.width / ROOM_W;
+  const story = storyPanelRect(input).story;
+  return { canvas, zoom, story };
+}
+
+describe('ObjectOverlay anchors the label to the new pane geometry', () => {
+  const originalInnerWidth = window.innerWidth;
+  const originalInnerHeight = window.innerHeight;
+
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setFocusedObject(null);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute('data-testid') === 'object-label' ? LABEL_SIZE.width : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute('data-testid') === 'object-label' ? LABEL_SIZE.height : 0;
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    useGameStore.getState().setFocusedObject(null);
+    useUiStore.setState({ canvasLayout: undefined });
+    window.innerWidth = originalInnerWidth;
+    window.innerHeight = originalInnerHeight;
+    bedSpec.position = { ...originalPosition };
+    bedSpec.scale = originalScale;
+    bedSpec.interactionBounds = originalBounds ? { ...originalBounds } : undefined;
+  });
+
+  for (const [W, H, bounds] of [
+    [375, 812, { x: 200, y: 200, width: 80, height: 60 }],
+    [1440, 900, { x: 100, y: 120, width: 80, height: 60 }],
+  ] as const) {
+    it(`given a ${W}x${H} viewport, when the bed is focused, then the label and action group left and top equal labelAnchor in the canvasRect canvas`, () => {
+      pinBedBounds(bounds);
+      window.innerWidth = W;
+      window.innerHeight = H;
+      const { canvas, zoom, story } = geometry(W, H);
+      expect(Number.isInteger(zoom)).toBe(true);
+      expect(canvas.height).toBe(ROOM_H * zoom);
+      useUiStore.setState({ canvasLayout: { left: canvas.x, top: canvas.y, zoom, dpr: 1 } });
+
+      const objectRect: Rect = {
+        x: canvas.x + bounds.x * zoom,
+        y: canvas.y + bounds.y * zoom,
+        width: bounds.width * zoom,
+        height: bounds.height * zoom,
+      };
+      const panel: Rect = { x: story.x - canvas.x, y: story.y - canvas.y, width: story.width, height: story.height };
+      const expected = labelAnchor(objectRect, canvas, panel, LABEL_SIZE);
+
+      render(<ObjectOverlay />);
+      act(() => {
+        useGameStore.getState().setFocusedObject(BED_ID);
+      });
+
+      const label = screen.getByTestId('object-label');
+      expect(label.style.left).toBe(`${expected.x}px`);
+      expect(label.style.top).toBe(`${expected.y}px`);
+    });
+  }
+});

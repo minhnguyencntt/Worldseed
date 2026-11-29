@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameLayout } from '../src/components/GameLayout';
 import { STORY_PANEL_DOCKED_WIDTH_PX, StoryPanel } from '../src/components/StoryPanel';
 import { useGameStore } from '../src/store/gameStore';
+import { BODY_FONT_FAMILY, fontGrid } from '../src/theme/fonts';
 import { dockedSlots } from '../src/layout/storyPanelLayout';
 import { ROOM_FRAME_BORDER_PX, ROOM_H, ROOM_W } from '../src/layout/roomLayout';
-import { HEADER_HEIGHT, PANE_BREAKPOINT_PX, roomPaneRect, sheetHeightFor } from '../src/components/canvasRect';
+import { HEADER_HEIGHT, PANE_BREAKPOINT_PX, roomPaneRect, sheetHeightFor, storyPanelRect } from '../src/components/canvasRect';
 
 // The Phaser room needs a canvas, so the room host is replaced by a plain div.
 vi.mock('../src/components/PhaserHost', () => ({ PhaserHost: () => <div data-testid='room' /> }));
@@ -220,4 +221,51 @@ describe('PhaserHost room frame', () => {
     expect(frame).toBeInTheDocument();
     expect(frame.style.width).toBe(`${dockedSlots(1280, 720).room.w}px`);
   });
+});
+
+describe('GameLayout pane fill and body font (REQ-SG-1.2)', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  for (const [W, H] of [[375, 812], [1440, 900]]) {
+    it(`story pane equals storyPanelRect and the room pane reaches the viewport bottom at ${W}x${H}`, () => {
+      // Given the viewport, when GameLayout renders, then the story pane matches storyPanelRect,
+      // the pane ends at the viewport bottom and the room pane has no band below it.
+      setViewport(W, H);
+      renderLayout(<section data-testid='story-panel'>story</section>);
+      const input = {
+        viewportWidth: W,
+        viewportHeight: H,
+        headerHeight: HEADER_HEIGHT,
+        placement: (W < PANE_BREAKPOINT_PX ? 'bottom-sheet' : 'docked') as 'docked' | 'bottom-sheet',
+        sheetHeight: sheetHeightFor(W, H),
+      };
+      const expected = storyPanelRect(input).story;
+      const story = parsePx(screen.getByTestId('story-pane'));
+      expect(story).toEqual({ left: expected.x, top: expected.y, width: expected.width, height: expected.height });
+      if (W >= PANE_BREAKPOINT_PX) {
+        expect(story.top).toBe(HEADER_HEIGHT);
+        const inv = parsePx(screen.getByTestId('inventory-log-pane'));
+        expect(inv.top + inv.height).toBe(H);
+      } else {
+        expect(story.top + story.height).toBe(H);
+      }
+      const room = roomAt(W, H);
+      expect(room.y + room.height).toBe(H);
+    });
+
+    it(`story panel body text uses BODY_FONT_FAMILY at ${fontGrid.body}px or more at ${W}x${H}`, () => {
+      // Given the viewport and the hydrated store, when StoryPanel renders,
+      // then the dialogue line is in the body font at the body grid size with line height 1.5.
+      setViewport(W, H);
+      useGameStore.getState().hydrate();
+      const { container } = render(<StoryPanel />);
+      const line = container.querySelector('.narration-body') as HTMLElement;
+      const cs = getComputedStyle(line);
+      expect(cs.fontFamily.replace(/["'\s]/g, '')).toBe(BODY_FONT_FAMILY.replace(/["'\s]/g, ''));
+      expect(parseFloat(cs.fontSize)).toBeGreaterThanOrEqual(fontGrid.body);
+      expect(parseFloat(cs.lineHeight)).toBeGreaterThanOrEqual(1.5);
+    });
+  }
 });

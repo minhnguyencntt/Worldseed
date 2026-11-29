@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createElement } from 'react';
 import { render, cleanup } from '@testing-library/react';
 import * as canvasRectModule from '../src/components/canvasRect';
-import { canvasRect, computeZoom, storyPanelRect, HEADER_HEIGHT } from '../src/components/canvasRect';
+import { canvasRect, computeZoom, roomPaneRect, storyPanelRect, HEADER_HEIGHT } from '../src/components/canvasRect';
 import type { Rect } from '../src/components/canvasRect';
 import { ROOM_W, ROOM_H } from '../src/layout/roomLayout';
 
@@ -42,10 +42,8 @@ function sidePanes(W: number, H: number): { story: Rect; inventory: Rect } {
 
 // Room pane: left edge 0, under the header, everything left of the side column.
 function roomPane(W: number, H: number): Rect {
-  const mobile = W < 768;
-  const { story } = sidePanes(W, H);
-  const width = mobile ? W : W - story.width - GAP;
-  return { x: 0, y: HEADER_HEIGHT, width, height: mobile ? ROOM_H * computeZoom(W, H) : H - HEADER_HEIGHT };
+  const r = roomPaneRect(input(W, H));
+  return { x: r.x, y: r.y, width: r.width, height: r.height };
 }
 
 function intersects(a: Rect, b: Rect) {
@@ -87,7 +85,7 @@ describe('mobile stacking', () => {
       expect(canvas.y, `W=${W}`).toBeGreaterThanOrEqual(HEADER_HEIGHT);
       expect(story.y, `W=${W}`).toBe(inventory.y);
       expect(story.height).toBe(inventory.height);
-      expect(story.y, `W=${W}`).toBeGreaterThanOrEqual(canvas.y + canvas.height);
+      expect(roomPane(W, H).y + roomPane(W, H).height, `W=${W}`).toBe(H);
     }
   });
 });
@@ -133,13 +131,15 @@ describe('overlap', () => {
       for (const H of HEIGHTS) {
         const { story, inventory } = sidePanes(W, H);
         const rects: Rect[] = [roomPane(W, H), story];
-        if (W >= 768) rects.push(inventory); // below 768 the story and inventory/log share one slot
+        if (W >= 768) rects.push(inventory); // below 768 the story and inventory/log share one slot, over the room pane
+        if (W < 768) rects.pop(); // below 768 the bottom sheet sits over the room pane that fills to the bottom
         rects.forEach((r) => {
           expect(r.x, `W=${W} H=${H}`).toBeGreaterThanOrEqual(0);
           expect(r.y).toBeGreaterThanOrEqual(0);
           expect(r.x + r.width).toBeLessThanOrEqual(W);
           expect(r.y + r.height).toBeLessThanOrEqual(H);
         });
+        if (W < 768) continue;
         for (let i = 0; i < rects.length; i++)
           for (let j = i + 1; j < rects.length; j++)
             expect(intersects(rects[i], rects[j]), `W=${W} H=${H} ${i}/${j}`).toBe(false);
@@ -171,4 +171,25 @@ describe('tabs', () => {
       unmount();
     }
   });
+});
+
+describe('panes fill the viewport (REQ-SG-1.2)', () => {
+  for (const [W, H] of [[375, 812], [1440, 900], [768, 1024]]) {
+    it(`room pane bottom equals the viewport height and side panes span HEADER_HEIGHT to the bottom at ${W}x${H}`, () => {
+      // Given the viewport, when the pane rects are computed,
+      // then the room pane runs from HEADER_HEIGHT to H with no band above or below, and (768+) the side panes do too.
+      const room = roomPaneRect(input(W, H));
+      expect(room.y, 'no band above the room').toBe(HEADER_HEIGHT);
+      expect(room.y + room.height, 'no band below the room').toBe(H);
+      expect(room.height).toBe(H - HEADER_HEIGHT);
+      const { story, inventory } = sidePanes(W, H);
+      expect(story.y + story.height === H || inventory.y + inventory.height === H).toBe(true);
+      expect(inventory.y + inventory.height, 'side panes end at the viewport bottom').toBe(H);
+      if (W >= 768) {
+        expect(story.y, 'story pane starts under the header').toBe(HEADER_HEIGHT);
+        expect(inventory.y, 'inventory pane follows the story pane after one gap').toBe(story.y + story.height + GAP);
+        expect(inventory.y + inventory.height).toBe(H);
+      }
+    });
+  }
 });

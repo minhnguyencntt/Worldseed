@@ -137,3 +137,14 @@ describe('REQ-009 intro pairs asserted per pair', () => {
     expect(pairsBelowContrast(themePairs)).toEqual([]);
   });
 });
+
+describe('body text pairs', () => {
+  it('themePairs registers dialogue-text-on-card and speaker-name-on-background and pairsBelowContrast returns []', () => {
+    // Given the registered theme pairs, when the body text pairs are looked up, then both exist and none is below 4.5:1.
+    const ids = ['dialogue-text-on-card', 'speaker-name-on-background'];
+    for (const id of ids) {
+      expect(themePairs.find((p) => p.id === id), `${id} is registered in themePairs`).toBeDefined();
+    }
+    expect(pairsBelowContrast(themePairs)).toEqual([]);
+  });
+});

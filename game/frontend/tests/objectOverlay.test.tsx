@@ -11,7 +11,7 @@ import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
 import * as labelAnchorModule from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
 import { storyPanelPlacement } from '../src/layout/storyPanelPlacement';
-import { storyPanelRect, HEADER_HEIGHT } from '../src/components/canvasRect';
+import { storyPanelRect, canvasRect as roomCanvas, sheetHeightFor, HEADER_HEIGHT } from '../src/components/canvasRect';
 import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../src/layout/roomLayout';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
@@ -531,4 +531,53 @@ describe('ObjectOverlay wrapper clamp', () => {
     expect(wrapper.style.left).toBe(`${REDO_LAYOUT.left + ROOM_W * REDO_LAYOUT.zoom - ACTION_GROUP_W}px`);
     expect(wrapper.style.top).toBe(`${REDO_LAYOUT.top + ROOM_H * REDO_LAYOUT.zoom - ACTION_GROUP_H}px`);
   });
+});
+
+describe('ObjectOverlay on the full-viewport pane geometry (REQ-SG-1.2)', () => {
+  const original = { w: window.innerWidth, h: window.innerHeight };
+
+  beforeEach(() => {
+    useGameStore.getState().hydrate();
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(LABEL_SIZE.width);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(LABEL_SIZE.height);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    useUiStore.setState({ canvasLayout: undefined });
+    window.innerWidth = original.w;
+    window.innerHeight = original.h;
+  });
+
+  for (const [W, H] of [[375, 812], [1440, 900]]) {
+    it(`places the plaque at labelAnchor inside the canvas from canvasRect at ${W}x${H}`, () => {
+      // Given the canvas rect from the new pane geometry used as the canvas layout,
+      // when the first object is hovered, then the plaque sits at the labelAnchor of that canvas and story pane.
+      window.innerWidth = W;
+      window.innerHeight = H;
+      const rect = roomCanvas({
+        viewportWidth: W,
+        viewportHeight: H,
+        headerHeight: HEADER_HEIGHT,
+        placement: W >= 768 ? 'docked' : 'bottom-sheet',
+        sheetHeight: sheetHeightFor(W, H),
+      });
+      const layout: CanvasLayout = { left: rect.x, top: rect.y, zoom: rect.width / ROOM_W, dpr: 1 };
+      expect(Number.isInteger(layout.zoom)).toBe(true);
+      expect(rect.height).toBe(ROOM_H * layout.zoom);
+      useUiStore.setState({ canvasLayout: layout });
+
+      const { container } = render(<ObjectOverlay />);
+      act(() => {
+        phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
+      });
+
+      const label = expectedLabelPosition(layout);
+      expect(plaque(container)!.style.left).toBe(`${label.x}px`);
+      expect(plaque(container)!.style.top).toBe(`${label.y}px`);
+      expect(label.y).toBeGreaterThanOrEqual(rect.y);
+      expect(label.y + LABEL_SIZE.height).toBeLessThanOrEqual(rect.y + rect.height);
+    });
+  }
 });
