@@ -236,8 +236,8 @@ describe('BootScene walk steps', () => {
     const boot = bootScene();
     boot.create();
     boot.walkTo(WALK_TARGET_X);
-    // The product Stepper contract names the walking-time call advance(dtSeconds); it is the spec's tick.
-    const tick = vi.spyOn(boot.stepper, 'advance');
+    // The Stepper contract's walking-time call is tick(dtSeconds).
+    const tick = vi.spyOn(boot.stepper, 'tick');
 
     boot.update(0, 100);
 
@@ -263,7 +263,7 @@ describe('createStepper alternation, reset and mute', () => {
     // When it is ticked by STEP_INTERVAL_S four times,
     // Then the played ids are step-a, step-b, step-a, step-b.
     const stepper = createStepper();
-    for (let i = 0; i < 4; i++) stepper.advance(STEP_INTERVAL_S);
+    for (let i = 0; i < 4; i++) stepper.tick(STEP_INTERVAL_S);
     expect(playedIds()).toEqual(['step-a', 'step-b', 'step-a', 'step-b']);
   });
 
@@ -272,11 +272,11 @@ describe('createStepper alternation, reset and mute', () => {
     // When stop is called and the stepper is ticked once more,
     // Then the next played id is step-a.
     const stepper = createStepper();
-    stepper.advance(STEP_INTERVAL_S);
-    stepper.advance(STEP_INTERVAL_S);
-    stepper.reset();
+    stepper.tick(STEP_INTERVAL_S);
+    stepper.tick(STEP_INTERVAL_S);
+    stepper.stop();
     vi.mocked(play).mockClear();
-    stepper.advance(STEP_INTERVAL_S);
+    stepper.tick(STEP_INTERVAL_S);
     expect(playedIds()).toEqual(['step-a']);
   });
 
@@ -286,7 +286,7 @@ describe('createStepper alternation, reset and mute', () => {
     // Then no play call is made.
     useUiStore.setState({ soundEnabled: false });
     const stepper = createStepper();
-    for (let i = 0; i < 3; i++) stepper.advance(STEP_INTERVAL_S);
+    for (let i = 0; i < 3; i++) stepper.tick(STEP_INTERVAL_S);
     expect(playedIds()).toEqual([]);
   });
 });
