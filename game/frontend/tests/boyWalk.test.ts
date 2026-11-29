@@ -31,6 +31,7 @@ import {
   clampFloorX,
   chooseWalkAnimation,
   advanceBoyWalk,
+  arriveWalkAt,
   cancelBoyWalk,
   clearPendingWalk,
   createBoyWalkSession,
@@ -928,5 +929,95 @@ describe('floor target', () => {
     expect(fake.stepper.tick).not.toHaveBeenCalled();
     expect(fake.stepper.advance).not.toHaveBeenCalled();
     expect(fake.stepper.reset).not.toHaveBeenCalled();
+  });
+});
+
+// A scene whose characters.play is a spy, so the test can read the clips requested for the boy.
+function recordingWalkScene(startX: number) {
+  const boy = { x: startX, facing: 'right' as WalkFacing, walkTo: vi.fn() };
+  const play = vi.fn();
+  const scene: BoyWalkScene = {
+    boy,
+    session: { seq: 0 },
+    stepper: createSpyStepper(),
+    characters: { play } as unknown as BoyWalkScene['characters'],
+  };
+  return { scene, boy, play };
+}
+
+describe('direction and speed', () => {
+  it('step_is_speed_times_dt: one 0.1 s step moves the boy WALK_SPEED_PX_PER_S * 0.1 toward targets 50 px and 400 px away', () => {
+    // Given the boy at x 0 and walk targets 50 px and 400 px to the right,
+    // When one advanceBoyWalk step of 0.1 s runs for each target,
+    // Then the boy moves exactly WALK_SPEED_PX_PER_S * 0.1 px in each case.
+    for (const distance of [50, 400]) {
+      const { scene, boy } = recordingWalkScene(0);
+      startBoyWalk(scene, distance, vi.fn());
+      advanceBoyWalk(scene, 0.1);
+      expect(boy.x).toBeCloseTo(WALK_SPEED_PX_PER_S * 0.1);
+    }
+  });
+
+  it('left_target_walk_left_faces_left: a target left of the boy decreases x, plays walk-left and faces left', () => {
+    // Given the boy at x 400 facing right and a walk target at x 350,
+    // When the walk starts and one 0.1 s step runs,
+    // Then x decreases, walk-left is played and the boy faces left.
+    const { scene, boy, play } = recordingWalkScene(400);
+    startBoyWalk(scene, 350, vi.fn());
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+    expect(boy.facing).toBe('left');
+    advanceBoyWalk(scene, 0.1);
+    expect(boy.x).toBeLessThan(400);
+    expect(boy.x).toBeCloseTo(400 - WALK_SPEED_PX_PER_S * 0.1);
+  });
+
+  it('right_target_walk_right_faces_right: a target right of the boy increases x, plays walk-right and faces right', () => {
+    // Given the boy at x 10 facing left and a walk target at x 60,
+    // When the walk starts and one 0.1 s step runs,
+    // Then x increases, walk-right is played and the boy faces right.
+    const { scene, boy, play } = recordingWalkScene(10);
+    boy.facing = 'left';
+    startBoyWalk(scene, 60, vi.fn());
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-right');
+    expect(boy.facing).toBe('right');
+    advanceBoyWalk(scene, 0.1);
+    expect(boy.x).toBeGreaterThan(10);
+    expect(boy.x).toBeCloseTo(10 + WALK_SPEED_PX_PER_S * 0.1);
+  });
+
+  it('retarget_midwalk_no_snap: a retarget to the left keeps x, then the next step moves at most one step and clip and facing flip', () => {
+    // Given the boy walking right toward x 300 and advanced twice by 0.1 s steps,
+    // When a new target at x 0 (left of the boy) replaces it mid-walk and one 0.1 s step runs,
+    // Then x is unchanged by the start, the next step moves at most WALK_SPEED_PX_PER_S * 0.1 px left,
+    // and walk-left is played and the boy faces left.
+    const { scene, boy, play } = recordingWalkScene(100);
+    startBoyWalk(scene, 300, vi.fn());
+    advanceBoyWalk(scene, 0.1);
+    advanceBoyWalk(scene, 0.1);
+    const xBeforeRetarget = boy.x;
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-right');
+
+    startBoyWalk(scene, 0, vi.fn());
+    expect(boy.x).toBe(xBeforeRetarget);
+    expect(play).toHaveBeenLastCalledWith('boy', 'walk-left');
+    expect(boy.facing).toBe('left');
+
+    advanceBoyWalk(scene, 0.1);
+    expect(boy.x).toBeLessThan(xBeforeRetarget);
+    expect(xBeforeRetarget - boy.x).toBeLessThanOrEqual(WALK_SPEED_PX_PER_S * 0.1 + 1e-9);
+  });
+
+  it('arrival_plays_idle_with_facing: on arrival the boy stands exactly on the target, plays idle and keeps the walk facing', () => {
+    // Given the boy at x 50 walking left to a target at x 20 and one 0.1 s step has run,
+    // When the walk arrives, Then x equals the target, idle is played and the boy keeps facing left.
+    const { scene, boy, play } = recordingWalkScene(50);
+    startBoyWalk(scene, fakeTarget(20), vi.fn());
+    advanceBoyWalk(scene, 0.1);
+    expect(boy.x).not.toBe(20);
+    arriveWalkAt(scene, 'fake-object');
+    expect(boy.x).toBe(20);
+    expect(play).toHaveBeenLastCalledWith('boy', 'idle');
+    expect(boy.facing).toBe('left');
+    expect(useSessionStore.getState().boy).toEqual({ x: 20, facing: 'left' });
   });
 });
