@@ -43,8 +43,8 @@ export const baseY = (b: Box): number => b.y + b.height;
 /** Boy feet y in room space (origin at feet). Matches bedroom character position.y. */
 export const BOY_FEET_Y = 240;
 
-/** Top of the floor band (room y). */
+/** Top of the floor band (room y). Object base y values must stay within [FLOOR_TOP_Y, FLOOR_BOTTOM_Y]. */
 export const FLOOR_TOP_Y = 140;
 
-/** Bottom of the floor band (room y). */
+/** Bottom of the floor band (room y). Object base y values must stay within [FLOOR_TOP_Y, FLOOR_BOTTOM_Y]. */
 export const FLOOR_BOTTOM_Y = 264;
