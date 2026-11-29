@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { cleanStrayPixels, type RgbaImage } from '../scripts/fitSprites';
 import { decodePng } from '../src/lib/pngDecode';
 
 const SHEET_PATH = resolve(
@@ -136,6 +137,104 @@ function headHeight(frame: SheetFrame): number {
   }
   throw new Error('chin not found');
 }
+
+// Synthetic 5x5 RGBA buffer; pixels not returned by pixelAt are fully transparent.
+const SYNTH_SIZE = 5;
+function syntheticImage(
+  pixelAt: (x: number, y: number) => [number, number, number, number] | null,
+): RgbaImage {
+  const data = new Uint8Array(SYNTH_SIZE * SYNTH_SIZE * 4);
+  for (let y = 0; y < SYNTH_SIZE; y++) {
+    for (let x = 0; x < SYNTH_SIZE; x++) {
+      const px = pixelAt(x, y);
+      if (px) data.set(px, (y * SYNTH_SIZE + x) * 4);
+    }
+  }
+  return { width: SYNTH_SIZE, height: SYNTH_SIZE, data };
+}
+
+function synthPixel(img: RgbaImage, x: number, y: number): number[] {
+  const i = (y * img.width + x) * 4;
+  return [img.data[i], img.data[i + 1], img.data[i + 2], img.data[i + 3]];
+}
+
+const LIGHT_PX: [number, number, number, number] = [255, 255, 255, 255];
+const DARK_PX: [number, number, number, number] = [20, 20, 20, 255];
+
+describe('cleanStrayPixels', () => {
+  it('removes a light pixel that has a transparent neighbour even when it has 5 opaque neighbours', () => {
+    // Light centre (2,2); 5 opaque dark neighbours (top row and left/right), 3 transparent below.
+    const input = syntheticImage((x, y) => {
+      if (x === 2 && y === 2) return LIGHT_PX;
+      if (y === 1 && x >= 1 && x <= 3) return DARK_PX;
+      if (y === 2 && (x === 1 || x === 3)) return DARK_PX;
+      return null;
+    });
+
+    const out = cleanStrayPixels(input);
+
+    expect(synthPixel(out, 2, 2), 'light pixel with a transparent neighbour is removed').toEqual([0, 0, 0, 0]);
+    expect(synthPixel(out, 2, 1), 'dark neighbour (2,1) is kept').toEqual([...DARK_PX]);
+  });
+
+  it('keeps a light pixel surrounded by 8 opaque dark pixels', () => {
+    // Light centre (2,2) inside a full 3x3 block of opaque dark pixels: no transparent neighbour.
+    const input = syntheticImage((x, y) => {
+      if (x === 2 && y === 2) return LIGHT_PX;
+      if (x >= 1 && x <= 3 && y >= 1 && y <= 3) return DARK_PX;
+      return null;
+    });
+
+    const out = cleanStrayPixels(input);
+
+    expect(synthPixel(out, 2, 2), 'light pixel with 8 opaque neighbours is kept').toEqual([...LIGHT_PX]);
+  });
+
+  it('keeps a dark pixel that sits next to transparency', () => {
+    const input = syntheticImage((x, y) => (x === 2 && y === 2 ? [10, 10, 10, 255] : null));
+
+    const out = cleanStrayPixels(input);
+
+    expect(synthPixel(out, 2, 2), 'dark pixel next to transparency is kept').toEqual([10, 10, 10, 255]);
+  });
+});
+
+describe('boy sheet light pixels', () => {
+  it('no light pixel on the outline in any frame', () => {
+    const violations: string[] = [];
+    for (let index = 0; index < FRAME_COUNT; index++) {
+      const frame = sliceFrame(index);
+      for (let y = 0; y < frame.height; y++) {
+        for (let x = 0; x < frame.width; x++) {
+          const i = (y * frame.width + x) * 4;
+          const alpha = frame.data[i + 3];
+          if (alpha !== 0 && alpha !== 255) {
+            violations.push(`frame ${index} (${x},${y}) alpha ${alpha} is partial`);
+            continue;
+          }
+          if (alpha !== 255) continue;
+          const isLight =
+            frame.data[i] > 220 && frame.data[i + 1] > 220 && frame.data[i + 2] > 220;
+          if (!isLight) continue;
+          let transparentNeighbour = false;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx < 0 || ny < 0 || nx >= frame.width || ny >= frame.height) continue;
+              if (frame.data[(ny * frame.width + nx) * 4 + 3] === 0) transparentNeighbour = true;
+            }
+          }
+          if (transparentNeighbour) {
+            violations.push(`frame ${index} (${x},${y}) light pixel next to transparency`);
+          }
+        }
+      }
+    }
+    expect(violations, 'partial alpha or outline light pixels in sheet frames').toEqual([]);
+  });
+});
 
 describe('interact frames match idle', () => {
   it('head height within 1 px of idle', () => {
