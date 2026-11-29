@@ -147,6 +147,7 @@ export function StoryPanel() {
 
   return (
     <div
+      data-ui-block="story"
       className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto"
       style={sheetStyle}
     >

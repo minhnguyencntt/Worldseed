@@ -74,6 +74,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle, onStartOver }
   return (
     <header
       data-testid="header-bar"
+      data-ui-block="header"
       className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full h-full overflow-hidden gap-3 px-3 py-2"
       style={{ backgroundColor: headerText.backgroundColor, color: headerText.color }}
     >

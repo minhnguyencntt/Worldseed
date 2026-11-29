@@ -130,6 +130,7 @@ export function ObjectOverlay() {
         className="fixed z-20 flex gap-2 p-2"
         style={{ left: groupRect.x, top: groupRect.y, ...theme.panel }}
         data-testid="object-actions"
+        data-ui-block="menu"
         onKeyDown={(e) => {
           // Enter or Space on an action button clicks it once here; stopping the key keeps the Phaser keydown from walking the object and running the action again.
           if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
