@@ -37,6 +37,15 @@ export const BOY_FIT_PALETTE: readonly string[] = (() => {
 
 const PALETTE_RGB: readonly Rgb[] = BOY_FIT_PALETTE.map(hexToRgb);
 
+const luminance = (r:number,g:number,b:number) => 0.2126*r + 0.7152*g + 0.0722*b;
+
+const OUTLINE_LUMINANCE = (() => {
+  const outline = BOY_FIT_PALETTE.find((h) => h.toLowerCase() === '#090a0f');
+  if (outline === undefined) throw new Error('BOY_FIT_PALETTE has no #090A0F outline entry');
+  const [r, g, b] = hexToRgb(outline);
+  return luminance(r, g, b);
+})();
+
 function squaredDistance(a: Rgb, b: Rgb): number {
   const dr = a[0] - b[0];
   const dg = a[1] - b[1];
@@ -92,6 +101,65 @@ export function fitToSize(image: RgbaImage, w: number, h: number): RgbaImage {
   }
 
   return { width: w, height: h, data: out };
+}
+
+/**
+ * Binarizes alpha (>= 128 → 255, else → fully transparent), then clears isolated light pixels:
+ * opaque, luminance above OUTLINE_LUMINANCE, at most 2 opaque neighbours and a transparent
+ * neighbour or image edge. Decisions read the binarized snapshot only, so scan order is irrelevant.
+ */
+export function cleanStrayPixels(img: RgbaImage): RgbaImage {
+  const { width, height } = img;
+  const snap = new Uint8Array(img.data.length);
+  for (let i = 0; i < width * height; i++) {
+    const si = i * 4;
+    if (img.data[si + 3] >= 128) {
+      snap[si] = img.data[si];
+      snap[si + 1] = img.data[si + 1];
+      snap[si + 2] = img.data[si + 2];
+      snap[si + 3] = 255;
+    } else {
+      snap[si] = 0;
+      snap[si + 1] = 0;
+      snap[si + 2] = 0;
+      snap[si + 3] = 0;
+    }
+  }
+
+  const out = snap.slice();
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const si = (y * width + x) * 4;
+      if (snap[si + 3] !== 255) continue;
+      if (luminance(snap[si], snap[si + 1], snap[si + 2]) <= OUTLINE_LUMINANCE) continue;
+
+      let opaque = 0;
+      let touchesTransparent = false;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
+            touchesTransparent = true;
+          } else if (snap[(ny * width + nx) * 4 + 3] === 255) {
+            opaque++;
+          } else {
+            touchesTransparent = true;
+          }
+        }
+      }
+
+      if (opaque <= 2 && touchesTransparent) {
+        out[si] = 0;
+        out[si + 1] = 0;
+        out[si + 2] = 0;
+        out[si + 3] = 0;
+      }
+    }
+  }
+
+  return { width, height, data: out };
 }
 
 const BOY_CELL_COUNT = 13;
