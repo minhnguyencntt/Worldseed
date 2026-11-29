@@ -1,5 +1,19 @@
-import { describe, expect, it } from 'vitest';
-import { isOverUi, isTap, TAP_THRESHOLD_PX } from '../src/phaser/pointerGuard';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { collectUiRects, isOverUi, isTap, TAP_THRESHOLD_PX } from '../src/phaser/pointerGuard';
+
+// A DOMRect-shaped object for stubbing getBoundingClientRect in jsdom.
+function rectOf(left: number, top: number, width: number, height: number): DOMRect {
+  return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) } as DOMRect;
+}
+
+// Appends an element with a fixed client rect to the document body and returns it.
+function addStubbed(tag: string, rect: DOMRect, attrs: Record<string, string> = {}): HTMLElement {
+  const el = document.createElement(tag);
+  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+  el.getBoundingClientRect = () => rect;
+  document.body.appendChild(el);
+  return el;
+}
 
 describe('isTap and isOverUi', () => {
   it('tap_within_threshold: a press that moves within TAP_THRESHOLD_PX counts as a tap', () => {
@@ -41,5 +55,44 @@ describe('isTap and isOverUi', () => {
     // When a point between the two rects is checked
     // Then it is not over UI
     expect(isOverUi(200, 120, [header, panel])).toBe(false);
+  });
+});
+
+describe('collectUiRects ignores overlay root', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('collectUiRects ignores overlay root: only the four marked UI rects are returned, and the transparent full-canvas root is not', () => {
+    // Given a 1120x630 canvas, a full-canvas transparent root without the data-ui-block mark,
+    // and header, story panel, tabs and action menu elements marked data-ui-block
+    addStubbed('canvas', rectOf(0, 0, 1120, 630));
+    addStubbed('div', rectOf(0, 0, 1120, 630));
+    addStubbed('header', rectOf(0, 0, 1120, 40), { 'data-ui-block': '' });
+    addStubbed('section', rectOf(0, 470, 1120, 80), { 'data-ui-block': '' });
+    addStubbed('nav', rectOf(0, 430, 1120, 30), { 'data-ui-block': '' });
+    addStubbed('menu', rectOf(900, 200, 200, 120), { 'data-ui-block': '' });
+
+    // When the UI rects are collected from the document
+    const rects = collectUiRects(document);
+
+    // Then exactly four rects are returned, and a point inside the header is over UI while open floor is not
+    expect(rects).toHaveLength(4);
+    expect(isOverUi(500, 20, rects)).toBe(true);
+    expect(isOverUi(500, 300, rects)).toBe(false);
+  });
+
+  it('collectUiRects ignores overlay root: a marked root covering the whole canvas is excluded too', () => {
+    // Given a 1120x630 canvas and a transparent root marked data-ui-block that covers the whole canvas
+    addStubbed('canvas', rectOf(0, 0, 1120, 630));
+    addStubbed('div', rectOf(0, 0, 1120, 630), { 'data-ui-block': '' });
+    addStubbed('header', rectOf(0, 0, 1120, 40), { 'data-ui-block': '' });
+
+    // When the UI rects are collected from the document
+    const rects = collectUiRects(document);
+
+    // Then only the header rect is returned, so open floor is not over UI
+    expect(rects).toEqual([rectOf(0, 0, 1120, 40)]);
+    expect(isOverUi(500, 300, rects)).toBe(false);
   });
 });
