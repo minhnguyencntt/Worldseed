@@ -5,7 +5,6 @@ import { play } from '../src/runtime/sfx';
 import { performObjectAction } from '../src/runtime/objectActions';
 import { useUiStore } from '../src/store/uiStore';
 import { useSessionStore } from '../src/store/sessionStore';
-import { walkTargetX } from '@game/engine/walkTarget';
 
 vi.mock('../src/runtime/objectActions', () => ({ performObjectAction: vi.fn() }));
 // play is spied but keeps its real sound-off gate; the audio output below is the faked external dependency.
@@ -32,6 +31,7 @@ import {
   FLOOR_MIN_X,
   WALK_SPEED_PX_PER_S,
   clampFloorX,
+  sideStopX,
   chooseWalkAnimation,
   advanceBoyWalk,
   arriveWalkAt,
@@ -143,20 +143,21 @@ describe('REQ-2 stepBoyWalkX with a mocked 1000 ms step', () => {
 
 describe('startBoyWalk facing and walk', () => {
   it('startBoyWalk sets facing before first step', () => {
-    // Given a fake boy at x 10 facing left and a walk to targetX 40 with a fake walkTo that keeps the target,
-    // When startBoyWalk is called, Then facing is 'right' before any step runs and the walk is aimed at 40,
-    // and one 100 ms step moves the boy toward 40 (x increases, stays short of 40).
+    // Given a fake boy at x 10 facing left and an object at x 40 with a fake walkTo that keeps the target,
+    // the side stop is 34 (40 - 6), so the walk is aimed at 34,
+    // When startBoyWalk is called, Then facing is 'right' before any step runs and the walk is aimed at 34,
+    // and one 100 ms step moves the boy toward 34 (x increases, stays short of 34).
     const fake = fakeWalkScene(10);
     fake.boy.facing = 'left';
     const onArrive = vi.fn();
     startBoyWalk(fake.scene, fakeTarget(40), onArrive);
     expect(fake.boy.facing).toBe('right');
-    expect(fake.boy.walkTo).toHaveBeenCalledWith(40, expect.any(Function));
-    expect(fake.walk.toX).toBe(40);
+    expect(fake.boy.walkTo).toHaveBeenCalledWith(34, expect.any(Function));
+    expect(fake.walk.toX).toBe(34);
     expect(onArrive).not.toHaveBeenCalled();
     fake.boy.x = stepBoyWalkX(fake.boy.x, fake.walk.toX!, 100 / 1000);
     expect(fake.boy.x).toBeGreaterThan(10);
-    expect(fake.boy.x).toBeLessThan(40);
+    expect(fake.boy.x).toBeLessThan(34);
   });
 });
 
@@ -260,12 +261,12 @@ describe('createFakeWalk arrival spec (REQ-3)', () => {
   });
 
   it('stays silent after arrival: no further calls when stepped three more times at x 100', () => {
-    // Given a controller with target x 100, the boy at x 100, and a spy arrival callback,
+    // Given a controller with the boy at x 100 and a spy arrival callback, and an object whose side stop is x 100,
     // When the arrival step runs and then three more steps run with the boy at x 100,
     // Then the spy is still called exactly once.
     const spy = vi.fn();
     const c = createFakeWalk(100, spy);
-    c.setTarget(100);
+    c.setTarget(106); // side stop = 106 - 6 = 100
     c.update(0);
     expect(spy).toHaveBeenCalledTimes(1);
     c.update(0);
@@ -301,14 +302,14 @@ describe('createFakeWalk arrival reporting', () => {
   });
 
   it('replaced target never reports: the abandoned target 100 never triggers onArrive', () => {
-    // Given a controller at x 0 with an onArrive spy and a target of 100 that is replaced by 0,
-    // When update runs after the target changes to 0 and then settles,
-    // Then onArrive is called exactly once, and the boy stands at x 0 (not 100).
+    // Given a controller at x 0 with an onArrive spy and an object at 100 (side stop 94) that is replaced by an object at -6,
+    // When update runs after the target changes to -6 and then settles,
+    // Then onArrive is called exactly once, and the boy stands at x 0 (not 94).
     const spy = vi.fn();
     const c = createFakeWalk(0, spy);
     c.setTarget(100);
     c.update(100);
-    c.setTarget(0);
+    c.setTarget(-6); // side stop = -6 + 6 = 0
     let x = 0;
     for (let i = 0; i < 3; i++) x = c.update(1000);
     expect(x).toBe(0);
@@ -507,14 +508,14 @@ describe('new: retarget mid-walk and same-spot click', () => {
 
 describe('startBoyWalk arrival dispatch and interact-then-idle sequencing', () => {
   it('startBoyWalk walks the boy to the target x and calls onArrive exactly once on arrival', () => {
-    // Given a fake scene with the boy at x 0 and an onArrive spy, When startBoyWalk walks to target x 100
-    // and the fake clock reaches it, Then the boy stands at x 100 and onArrive has been called exactly once.
+    // Given a fake scene with the boy at x 0 and an onArrive spy, When startBoyWalk walks to an object at x 100
+    // and the fake clock reaches it, Then the boy stands at the side stop x 94 (100 - 6) and onArrive has been called exactly once.
     const fake = fakeWalkScene(0);
     const onArrive = vi.fn();
     startBoyWalk(fake.scene, fakeTarget(100), onArrive);
-    expect(fake.boy.walkTo).toHaveBeenCalledWith(100, expect.any(Function));
+    expect(fake.boy.walkTo).toHaveBeenCalledWith(94, expect.any(Function));
     fake.runUntilArrival();
-    expect(fake.boy.x).toBe(100);
+    expect(fake.boy.x).toBe(94);
     expect(onArrive).toHaveBeenCalledTimes(1);
   });
 
@@ -557,12 +558,12 @@ describe('startBoyWalk arrival dispatch and interact-then-idle sequencing', () =
 
   it('startBoyWalk writes pending target and clears it on arrival', () => {
     // Given a fake scene and startBoyWalk to x 100, When the walk is started,
-    // Then the walk is pending: it asked for x 100 and onArrive has not run. When the boy arrives,
+    // Then the walk is pending: it asked for the side stop 94 (object at 100) and onArrive has not run. When the boy arrives,
     // Then onArrive has run once, a repeated arrival does nothing, and the scene holds no walk state of its own.
     const fake = fakeWalkScene(0);
     const onArrive = vi.fn();
     startBoyWalk(fake.scene, fakeTarget(100), onArrive);
-    expect(fake.walk.toX).toBe(100);
+    expect(fake.walk.toX).toBe(94);
     expect(onArrive).not.toHaveBeenCalled();
     fake.runUntilArrival();
     expect(onArrive).toHaveBeenCalledTimes(1);
@@ -905,14 +906,14 @@ describe('advanceBoyWalk drives and stops the stepper', () => {
   });
 
   it('stops the stepper once on arrival and never ticks after it', () => {
-    // Given a walk from x 0 to x 10 on a fake scene with a spy stepper,
+    // Given a walk from x 0 to an object at x 10 (side stop 4) on a fake scene with a spy stepper,
     // When advanceBoyWalk(scene, 0.1) runs until the boy arrives and then three more times,
     // Then stepper stop is called exactly once and the tick count does not grow after arrival.
     const fake = fakeWalkScene(0);
     const onArrive = vi.fn();
     startBoyWalk(fake.scene, fakeTarget(10), onArrive);
-    for (let i = 0; i < 100 && fake.boy.x !== 10; i++) advanceBoyWalk(fake.scene, 0.1);
-    expect(fake.boy.x).toBe(10);
+    for (let i = 0; i < 100 && fake.boy.x !== 4; i++) advanceBoyWalk(fake.scene, 0.1);
+    expect(fake.boy.x).toBe(4);
     expect(onArrive).toHaveBeenCalledTimes(1);
     expect(fake.stepper.stop).toHaveBeenCalledTimes(1);
     const ticksAtArrival = fake.stepper.tick.mock.calls.length;
@@ -1051,15 +1052,16 @@ describe('arrival runs no first action (UNIT-917)', () => {
 
 describe('arrival runs no action (UNIT-917)', () => {
   it('arrival runs no action: no object action, no story line, no sound, interact then idle, boy.x at the target', () => {
-    // Given a bedroom object whose walk x is walkTargetX, and a boy at x 0 with a characters double that records clips,
+    // Given a bedroom object at x 120 (no interactionBounds, so its area is the point x 120) whose walk x is the sideStopX stop, and a boy at x 0 with a characters double that records clips,
     // When startBoyWalk walks to the object and advanceBoyWalk runs until the boy arrives,
     // Then performObjectAction is called 0 times, the story log length is unchanged, sfx play is called 0 times,
-    // the clips played on arrival are interact then idle, and boy.x equals the walk target x.
+    // the clips played on arrival are interact then idle, and boy.x equals the walk target x (114).
     vi.mocked(performObjectAction).mockClear();
     vi.mocked(play).mockClear();
     const spec = { id: 'bedroom-object', position: { x: 120, y: 0 }, actions: [{ id: 'inspect' }] };
     const bedroomObject = { spec } as unknown as Parameters<typeof startBoyWalk>[1];
-    const expectedX = walkTargetX(spec as unknown as Parameters<typeof walkTargetX>[0]);
+    // The side stop for a boy at x 0 is 120 - 6 = 114.
+    const expectedX = clampFloorX(sideStopX(bedroomObject as unknown as Parameters<typeof sideStopX>[0], 0));
 
     const walks: Array<{ toX: number; onArrive: () => void }> = [];
     const clips: string[] = [];
@@ -1316,17 +1318,17 @@ describe('direction and speed', () => {
   });
 
   it('arrival_plays_idle_with_facing: on arrival the boy stands exactly on the target, plays idle and keeps the walk facing', () => {
-    // Given the boy at x 50 walking left to a target at x 20 and one 0.1 s step has run,
-    // When the walk arrives, Then x equals the target, idle is played and the boy keeps facing left.
+    // Given the boy at x 50 walking left to an object at x 20 (side stop 26, the right side since 50 > 20) and one 0.1 s step has run,
+    // When the walk arrives, Then x equals the side stop 26, idle is played and the boy keeps facing left (toward the object).
     const { scene, boy, play } = recordingWalkScene(50);
     startBoyWalk(scene, fakeTarget(20), vi.fn());
     advanceBoyWalk(scene, 0.1);
-    expect(boy.x).not.toBe(20);
+    expect(boy.x).not.toBe(26);
     arriveWalkAt(scene, 'fake-object');
-    expect(boy.x).toBe(20);
+    expect(boy.x).toBe(26);
     expect(play).toHaveBeenLastCalledWith('boy', 'idle');
     expect(boy.facing).toBe('left');
-    expect(useSessionStore.getState().boy).toEqual({ x: 20, facing: 'left' });
+    expect(useSessionStore.getState().boy).toEqual({ x: 26, facing: 'left' });
   });
 });
 

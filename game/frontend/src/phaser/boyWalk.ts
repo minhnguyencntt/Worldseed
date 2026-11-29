@@ -150,10 +150,12 @@ function completeWalk(scene: BoyWalkScene, record: WalkRecord): void {
   pendingWalks.delete(scene);
   stepperOf(scene).stop();
   scene.boy.x = record.targetX;
-  // An object walk ends turned toward the object; both walk kinds then idle. No object action runs here.
+  // An object walk ends turned toward the object. A floor walk idles here; an object walk leaves its clip to onArrive (interact, then idle). No object action runs here.
   if (record.arriveFacing) scene.boy.facing = record.arriveFacing;
-  const characters = scene.characters;
-  if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
+  if (record.objectId === null) {
+    const characters = scene.characters;
+    if (characters && typeof characters.play === 'function') characters.play('boy', 'idle');
+  }
   reportBoyPosition(scene);
   record.onArrive();
   clearPendingWalk(scene);
