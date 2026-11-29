@@ -40,6 +40,10 @@ function sourceImages(): Map<string, RgbaImage> {
         images.set(e.inputPath, decodePng(eb) as RgbaImage);
       }
     }
+    for (const overlay of job.logoOverlays ?? []) {
+      const ob = new Uint8Array(readFileSync(resolve(REPO_ROOT, overlay.path)));
+      images.set(overlay.path, decodePng(ob) as RgbaImage);
+    }
   }
   return images;
 }
@@ -362,8 +366,6 @@ describe('boy head proportion (committed idle frame, filesystem reads only)', ()
 // (alpha 255) at local (4,4) whose neighbours are all transparent.
 const BODY_RGBA = [0x4f, 0x46, 0xe5, 128] as const;
 const LIGHT_RGBA = [0xfb, 0xf4, 0xdf, 255] as const;
-const OUTLINE_LUMINANCE_REF = 0.2126 * 0x09 + 0.7152 * 0x0a + 0.0722 * 0x0f;
-
 function fitSourceImage(width: number, height: number, cellWidth: number): RgbaImage {
   return syntheticImage(width, height, (x, y) => {
     const lx = x % cellWidth;
@@ -373,15 +375,14 @@ function fitSourceImage(width: number, height: number, cellWidth: number): RgbaI
   });
 }
 
-/** Pixels that are opaque, lighter than the outline colour, with at most 2 opaque neighbours and a transparent neighbour or edge. */
+/** Opaque light pixels (all RGB channels above 220) with at least one fully transparent 8-neighbour or image edge. */
 function isolatedLightPixels(image: RgbaImage): Array<[number, number]> {
   const found: Array<[number, number]> = [];
   for (let y = 0; y < image.height; y++) {
     for (let x = 0; x < image.width; x++) {
       const [r, g, b, a] = pixel(image, x, y);
       if (a !== 255) continue;
-      if (0.2126 * r + 0.7152 * g + 0.0722 * b <= OUTLINE_LUMINANCE_REF) continue;
-      let opaque = 0;
+      if (!(r > 220 && g > 220 && b > 220)) continue;
       let touchesTransparent = false;
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
@@ -389,11 +390,10 @@ function isolatedLightPixels(image: RgbaImage): Array<[number, number]> {
           const nx = x + dx;
           const ny = y + dy;
           if (nx < 0 || ny < 0 || nx >= image.width || ny >= image.height) touchesTransparent = true;
-          else if (pixel(image, nx, ny)[3] === 255) opaque++;
-          else touchesTransparent = true;
+          else if (pixel(image, nx, ny)[3] !== 255) touchesTransparent = true;
         }
       }
-      if (opaque <= 2 && touchesTransparent) found.push([x, y]);
+      if (touchesTransparent) found.push([x, y]);
     }
   }
   return found;
@@ -420,6 +420,9 @@ async function runFitSpritesInMemory(): Promise<{ sheet: RgbaImage; portrait: Rg
       if (typeof e === 'object') {
         images.set(e.inputPath, fitSourceImage(FRAME_W, FRAME_H, FRAME_W));
       }
+    }
+    for (const overlay of job.logoOverlays ?? []) {
+      images.set(overlay.path, fitSourceImage(12, 12, 12));
     }
   }
   const io = stubbedIo(images, startingManifestText);

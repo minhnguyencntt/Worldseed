@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { cleanStrayPixels, type RgbaImage } from '../scripts/fitSprites';
 import { decodePng } from '../src/lib/pngDecode';
 
 const SHEET_PATH = resolve(
@@ -200,5 +201,111 @@ describe('interact frames match idle', () => {
         `walk-left frame ${leftIndex} is not the mirror of walk-right frame ${rightIndex}`,
       ).toBe(true);
     });
+  });
+});
+
+// Synthetic 5x5 RGBA buffers for cleanStrayPixels. Nothing is read from disk.
+const TRANSPARENT = [0, 0, 0, 0] as const;
+const DARK = [0x20, 0x20, 0x20, 255] as const;
+const LIGHT = [255, 255, 255, 255] as const;
+
+function buildImage(
+  width: number,
+  height: number,
+  pixelAt: (x: number, y: number) => readonly [number, number, number, number],
+): RgbaImage {
+  const data = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      data.set(pixelAt(x, y), (y * width + x) * 4);
+    }
+  }
+  return { width, height, data };
+}
+
+function pixelAt(img: RgbaImage, x: number, y: number): number[] {
+  const i = (y * img.width + x) * 4;
+  return [img.data[i], img.data[i + 1], img.data[i + 2], img.data[i + 3]];
+}
+
+describe('cleanStrayPixels', () => {
+  it('removes a light pixel that has a transparent neighbour and 5 opaque neighbours', () => {
+    // Light centre (2,2). Its neighbours (1,1), (2,1), (3,1) are transparent; the other 5 are dark.
+    const input = buildImage(5, 5, (x, y) => {
+      if (x === 2 && y === 2) return LIGHT;
+      if (y === 1 && x >= 1 && x <= 3) return TRANSPARENT;
+      if (x >= 1 && x <= 3 && y >= 2 && y <= 3) return DARK;
+      return TRANSPARENT;
+    });
+
+    const out = cleanStrayPixels(input);
+
+    expect(pixelAt(out, 2, 2), 'light pixel (2,2) next to transparency is removed').toEqual([0, 0, 0, 0]);
+    for (const [x, y] of [
+      [1, 2],
+      [3, 2],
+      [1, 3],
+      [2, 3],
+      [3, 3],
+    ] as const) {
+      expect(pixelAt(out, x, y), `dark neighbour (${x},${y}) is kept`).toEqual([...DARK]);
+    }
+  });
+
+  it('keeps a light pixel surrounded by 8 opaque dark pixels', () => {
+    // Light centre (2,2) with all 8 neighbours opaque dark: no transparent neighbour, so it stays.
+    const input = buildImage(5, 5, (x, y) => {
+      if (x === 2 && y === 2) return LIGHT;
+      if (x >= 1 && x <= 3 && y >= 1 && y <= 3) return DARK;
+      return TRANSPARENT;
+    });
+
+    const out = cleanStrayPixels(input);
+
+    expect(pixelAt(out, 2, 2), 'light pixel (2,2) inside a dark block is kept').toEqual([...LIGHT]);
+  });
+
+  it('keeps a dark pixel that touches transparency', () => {
+    // Dark pixel (2,2) with transparent surroundings: only light pixels are removed.
+    const input = buildImage(5, 5, (x, y) => (x === 2 && y === 2 ? DARK : TRANSPARENT));
+
+    const out = cleanStrayPixels(input);
+
+    expect(pixelAt(out, 2, 2), 'dark pixel (2,2) next to transparency is kept').toEqual([...DARK]);
+  });
+});
+
+describe('cleanStrayPixels sheet', () => {
+  it('no light pixel on the outline in any frame', () => {
+    const badAlpha: string[] = [];
+    const outline: string[] = [];
+    for (let index = 0; index < FRAME_COUNT; index++) {
+      const frame = sliceFrame(index);
+      for (let y = 0; y < frame.height; y++) {
+        for (let x = 0; x < frame.width; x++) {
+          const i = (y * frame.width + x) * 4;
+          const a = frame.data[i + 3];
+          if (a !== 0 && a !== 255) badAlpha.push(`frame ${index} (${x},${y}) alpha ${a}`);
+          if (a !== 255) continue;
+          const r = frame.data[i];
+          const g = frame.data[i + 1];
+          const b = frame.data[i + 2];
+          if (!(r > 220 && g > 220 && b > 220)) continue;
+          let transparentNeighbour = false;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx < 0 || ny < 0 || nx >= frame.width || ny >= frame.height) continue;
+              if (frame.data[(ny * frame.width + nx) * 4 + 3] === 0) transparentNeighbour = true;
+            }
+          }
+          if (transparentNeighbour) outline.push(`frame ${index} (${x},${y}) rgb ${r},${g},${b}`);
+        }
+      }
+    }
+    expect(badAlpha, 'pixels with alpha other than 0 or 255').toEqual([]);
+    expect(outline, 'light pixels with a fully transparent 8-neighbour').toEqual([]);
   });
 });
