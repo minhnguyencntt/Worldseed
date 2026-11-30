@@ -42,7 +42,11 @@ async function main() {
   console.log(`fitted ${names.length} UI kit assets`);
 }
 
-if (process.env.VITEST === undefined) {
+const isCliMain =
+  process.argv[1] !== undefined &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (process.env.VITEST === undefined && isCliMain) {
   main().catch((err) => {
     console.error(err);
     process.exitCode = 1;
