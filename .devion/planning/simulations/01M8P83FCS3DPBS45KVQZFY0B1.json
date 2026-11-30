@@ -1,0 +1,353 @@
+{
+  "intent_id": "01M8P83FCS3DPBS45KVQZFY0B1",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8P84VJQT9QJ5D936DDCDJEP",
+      "kind": "intent",
+      "title": "Intent: SG-2.1 Phone-fit action menu, panels and inventory slots; tests match",
+      "body": "At 375x812 and 1440x900 the real App shows the bookshelf action menu, container panel, item view and inventory slots inside the viewport. Look inside closes the action menu, only one of menu, container panel and item view is open at a time, and tests that assert the old overlapping behaviour are updated.\n\n## Acceptance criteria\n- Every test in game/frontend/tests that renders the inventory tab, container panel, item view or object overlay passes with none failing or skipped, and the 9 tests in panelsPhone.test.tsx still pass.\n- Look inside closes the action menu and opens the container panel; at most one of the action menu, container panel and item view is open at any time.\n- At 375x812 and 1440x900 the bookshelf menu buttons Inspect, Look inside, Push, Search, Leave lie inside the viewport (left >= 0, right <= 375 at phone width), each at least 44x44 px with at least 8 px between neighbours.\n- At 375x812 the panel and item view do not overlap the header, and after closing either the Story / Journey log / Inventory tab bar is visible and each tab tappable.\n- Each inventory slot holds icon, name and Inspect entirely inside its rectangle, Inspect is at least 44x44 px, and Look inside then Take on each of the five containers moves the item to the inventory and removes it from the panel.\n\n\n## Technical constraints\n- Mobile first: check 375x812 first, then 1440x900; desktop stays as it is\n- Nothing scrolls sideways, is cut off or overlaps; controls at least 44x44 px with 8 px gaps; text at least 16 px, line height at least 1.5, contrast at least 4.5:1\n- Keep the one-row header, tabs, journal, UI kit, fonts, five containers, Look inside, Take, Inspect, book reading, story, sounds, backend and Begin screen\n- Old pillow key still opens the door; searching the bookshelf still opens the secret door\n- Items, containers and texts stay data in scenes/bedroom.yaml\n- Room canvas keeps its aspect and pixel art stays crisp; an older save without taken items still loads\n\n\n## Definition of done\n- All criteria hold in the unit tests of the Verify unit\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Find and fix the failing UNIT-092 check so menu, panels and inventory slots fit the phone and the tests assert the new one-panel behaviour.",
+      "description": "At 375x812 and 1440x900 the real App shows the bookshelf action menu, container panel, item view and inventory slots inside the viewport. Look inside closes the action menu, only one of menu, container panel and item view is open at a time, and tests that assert the old overlapping behaviour are updated.",
+      "acceptance_criteria": [
+        "Every test in game/frontend/tests that renders the inventory tab, container panel, item view or object overlay passes with none failing or skipped, and the 9 tests in panelsPhone.test.tsx still pass.",
+        "Look inside closes the action menu and opens the container panel; at most one of the action menu, container panel and item view is open at any time.",
+        "At 375x812 and 1440x900 the bookshelf menu buttons Inspect, Look inside, Push, Search, Leave lie inside the viewport (left >= 0, right <= 375 at phone width), each at least 44x44 px with at least 8 px between neighbours.",
+        "At 375x812 the panel and item view do not overlap the header, and after closing either the Story / Journey log / Inventory tab bar is visible and each tab tappable.",
+        "Each inventory slot holds icon, name and Inspect entirely inside its rectangle, Inspect is at least 44x44 px, and Look inside then Take on each of the five containers moves the item to the inventory and removes it from the panel."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first: check 375x812 first, then 1440x900; desktop stays as it is",
+        "Nothing scrolls sideways, is cut off or overlaps; controls at least 44x44 px with 8 px gaps; text at least 16 px, line height at least 1.5, contrast at least 4.5:1",
+        "Keep the one-row header, tabs, journal, UI kit, fonts, five containers, Look inside, Take, Inspect, book reading, story, sounds, backend and Begin screen",
+        "Old pillow key still opens the door; searching the bookshelf still opens the secret door",
+        "Items, containers and texts stay data in scenes/bedroom.yaml",
+        "Room canvas keeps its aspect and pixel art stays crisp; an older save without taken items still loads"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All criteria hold in the unit tests of the Verify unit",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8N29E5P621CC5DAWDH7HG4P",
+      "links": [
+        "trace:01M8N29E5P621CC5DAWDH7HG4P",
+        "artifact:.ai-dlc/intent/INT-047.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-047.md",
+      "artifact_id": "INT-047"
+    },
+    {
+      "id": "01M8P84VJQRMXKNQZ3MYHFMWFB",
+      "kind": "requirement",
+      "title": "Requirement: one panel at a time, all inside the phone viewport, inventory slots hold their content",
+      "body": "The overlay and panel components in comp-frontend-ui make Look inside close the action menu, make opening one of menu, container panel and item view close the others, keep panels below the header so the tab bar returns when they close, and keep each inventory slot's content inside the slot. Tests that assert the old overlap are updated; a code fault found by a failing test is fixed in the component, not the test.\n\n## Acceptance criteria\n- Choosing Look inside on the bookshelf closes the ObjectOverlay action menu and opens the ContainerPanel; opening ItemView closes ContainerPanel and the action menu, so at most one is open at any time.\n- At 375x812 and 1440x900 the five bookshelf action buttons are inside the viewport, each at least 44x44 px, neighbours at least 8 px apart (HIT_MIN and HIT_GAP in layout/roomLayout.ts give the 44 and 8 values).\n- At 375x812 ContainerPanel and ItemView lie inside the viewport below the header, and after closing them the GameTabs tab bar is visible and each tab responds to a tap.\n- At 375x812 and 1440x900 each InventoryTab slot contains its icon, name and Inspect button inside the slot rectangle, and Inspect is at least 44x44 px.\n- Look inside then Take on each of the five containers (ids read from world.containers in scenes/bedroom.yaml) moves the item to the inventory and removes it from the panel.\n- Existing tests that assert the old overlapping menu and panel behaviour, panel over the header or old slot size are updated to the new one.\n\n\n## Definition of done\n- Criteria covered by the Verify unit tests and passing\n- Old overlapping behaviour removed from the real App path\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "The action menu, container panel, item view and inventory slots fit 375x812 and 1440x900, open one at a time, and the tests assert it.",
+      "description": "The overlay and panel components in comp-frontend-ui make Look inside close the action menu, make opening one of menu, container panel and item view close the others, keep panels below the header so the tab bar returns when they close, and keep each inventory slot's content inside the slot. Tests that assert the old overlap are updated; a code fault found by a failing test is fixed in the component, not the test.",
+      "acceptance_criteria": [
+        "Choosing Look inside on the bookshelf closes the ObjectOverlay action menu and opens the ContainerPanel; opening ItemView closes ContainerPanel and the action menu, so at most one is open at any time.",
+        "At 375x812 and 1440x900 the five bookshelf action buttons are inside the viewport, each at least 44x44 px, neighbours at least 8 px apart (HIT_MIN and HIT_GAP in layout/roomLayout.ts give the 44 and 8 values).",
+        "At 375x812 ContainerPanel and ItemView lie inside the viewport below the header, and after closing them the GameTabs tab bar is visible and each tab responds to a tap.",
+        "At 375x812 and 1440x900 each InventoryTab slot contains its icon, name and Inspect button inside the slot rectangle, and Inspect is at least 44x44 px.",
+        "Look inside then Take on each of the five containers (ids read from world.containers in scenes/bedroom.yaml) moves the item to the inventory and removes it from the panel.",
+        "Existing tests that assert the old overlapping menu and panel behaviour, panel over the header or old slot size are updated to the new one."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Criteria covered by the Verify unit tests and passing",
+        "Old overlapping behaviour removed from the real App path"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8P84VJQT9QJ5D936DDCDJEP",
+      "matched_feature_id": "01M8NQNDE9SGXRTBCTJ12KGET2",
+      "links": [
+        "parent:01M8P84VJQT9QJ5D936DDCDJEP",
+        "trace:01M8NQNDE9SGXRTBCTJ12KGET2",
+        "artifact:.ai-dlc/requirements/REQ-047.md"
+      ],
+      "depends_on": [
+        "01M8P84VJQT9QJ5D936DDCDJEP"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-047.md",
+      "artifact_id": "REQ-047"
+    },
+    {
+      "id": "01M8P84VJQ6P60GW702PS2GECC",
+      "kind": "unit",
+      "title": "Act: one panel at a time, panels below header, inventory slot fits content",
+      "body": "Delivers the requirement criteria on one open panel, viewport fit, tab bar return and slot containment; the current ObjectOverlay/ContainerHost/ItemView let menu and panels stay open together, and the panel and slot CSS let content spill out. Fix only what the Verify tests show failing.\n\n## Acceptance criteria\n- Look inside closes the action menu and opens ContainerPanel; ItemView and ContainerPanel never show with the menu or with each other.\n- Panels sit inside the viewport below the header and closing them shows the tab bar.\n- InventoryTab slots keep icon, name and Inspect inside the slot with Inspect at least 44x44.\n\n\n## Technical constraints\n- Mobile first at 375x812 then 1440x900; desktop unchanged\n- Items and containers stay data in scenes/bedroom.yaml\n- Keep Look inside, Take, Inspect, book reading and older-save loading\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n- Code path: `game/frontend/src/components/ContainerHost.tsx`\n- Code path: `game/frontend/src/components/ContainerPanel.tsx`\n- Code path: `game/frontend/src/components/ItemView.tsx`\n- Code path: `game/frontend/src/components/InventoryTab.tsx`\n- Code path: `game/frontend/src/components/gameLayout.css`\n- Code path: `game/frontend/src/lib/useActiveObject.ts`\n\n\n## Definition of done\n- The Verify tests pass\n- The old overlapping path is removed from the real App\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Make menu, container panel and item view mutually exclusive and keep them and the inventory slots inside the phone viewport.",
+      "description": "Delivers the requirement criteria on one open panel, viewport fit, tab bar return and slot containment; the current ObjectOverlay/ContainerHost/ItemView let menu and panels stay open together, and the panel and slot CSS let content spill out. Fix only what the Verify tests show failing.",
+      "acceptance_criteria": [
+        "Look inside closes the action menu and opens ContainerPanel; ItemView and ContainerPanel never show with the menu or with each other.",
+        "Panels sit inside the viewport below the header and closing them shows the tab bar.",
+        "InventoryTab slots keep icon, name and Inspect inside the slot with Inspect at least 44x44."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first at 375x812 then 1440x900; desktop unchanged",
+        "Items and containers stay data in scenes/bedroom.yaml",
+        "Keep Look inside, Take, Inspect, book reading and older-save loading",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`",
+        "Code path: `game/frontend/src/components/ContainerHost.tsx`",
+        "Code path: `game/frontend/src/components/ContainerPanel.tsx`",
+        "Code path: `game/frontend/src/components/ItemView.tsx`",
+        "Code path: `game/frontend/src/components/InventoryTab.tsx`",
+        "Code path: `game/frontend/src/components/gameLayout.css`",
+        "Code path: `game/frontend/src/lib/useActiveObject.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The Verify tests pass",
+        "The old overlapping path is removed from the real App"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8P84VJQRMXKNQZ3MYHFMWFB",
+      "matched_feature_id": "01M8N29E5PZVKS4NH1NCN0NZYQ",
+      "links": [
+        "parent:01M8P84VJQRMXKNQZ3MYHFMWFB",
+        "trace:01M8N29E5PZVKS4NH1NCN0NZYQ",
+        "artifact:.ai-dlc/units/UNIT-093.md"
+      ],
+      "depends_on": [
+        "01M8P84VJQRMXKNQZ3MYHFMWFB"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-093.md",
+      "artifact_id": "UNIT-093",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "new",
+          "action": "Make the action buttons wrap inside the room rect (flex-wrap with 8 px gap, each button min-width and min-height 44) and, when the chosen action is look_inside, clear the active object before the container opens so the menu closes. Hide the menu while a container panel or item view is open.",
+          "expected": "Five bookshelf buttons stay inside the viewport and the menu disappears after Look inside."
+        },
+        {
+          "file": "game/frontend/src/lib/useActiveObject.ts",
+          "symbol": "useActiveObject",
+          "lines": "new",
+          "action": "Expose a way to clear the active object, and clear it when a container opens, so ObjectOverlay and ContainerHost cannot both show.",
+          "expected": "Opening a container leaves no active object."
+        },
+        {
+          "file": "game/frontend/src/components/ContainerHost.tsx",
+          "symbol": "ContainerHost",
+          "lines": "new",
+          "action": "Render ContainerPanel only when no item view is open; when an item view opens from the panel, close the panel first so the three never coexist.",
+          "expected": "At most one of menu, container panel and item view is mounted."
+        },
+        {
+          "file": "game/frontend/src/components/ContainerPanel.tsx",
+          "symbol": "ContainerPanel",
+          "lines": "new",
+          "action": "Position the panel inside the game box area (not fixed over the header), constrain width to the viewport with max-width 100%, keep Take and close buttons at least 44x44 with 8 px gap, and leave the tab bar uncovered once closed.",
+          "expected": "Panel rect lies inside the viewport below the header at 375x812."
+        },
+        {
+          "file": "game/frontend/src/components/ItemView.tsx",
+          "symbol": "ItemView",
+          "lines": "new",
+          "action": "Apply the same containment as ContainerPanel: inside the viewport, below the header, close button at least 44x44, and unmount fully on close.",
+          "expected": "Item view does not overlap the header and the tab bar returns after closing."
+        },
+        {
+          "file": "game/frontend/src/components/InventoryTab.tsx",
+          "symbol": "InventoryTab",
+          "lines": "new",
+          "action": "Change slot styling so each slot is a column flex container with min-width 0, the icon and name wrapped or truncated inside it, and the Inspect button min 44x44 with no negative margin or overflow.",
+          "expected": "Icon, name and Inspect lie inside the slot rect at 375x812 and 1440x900."
+        },
+        {
+          "file": "game/frontend/src/components/gameLayout.css",
+          "symbol": "panel and inventory slot rules",
+          "lines": "new",
+          "action": "Remove rules that place panels over the header or give the inventory slot its old narrow width, and set the slot width to fill its grid cell with min-width 0.",
+          "expected": "No panel covers the header and slots no longer overflow."
+        }
+      ]
+    },
+    {
+      "id": "01M8P84VJQANMJDSPKDFEM47T8",
+      "kind": "unit",
+      "title": "Verify: phone fit of menu, panels and inventory slots",
+      "body": "Unit tests render the real App with the game, API and clock mocked, at 375x812 and 1440x900, and assert one open panel, viewport fit, tab bar return and slot containment. Outdated assertions in the existing tests are rewritten to the new behaviour.\n\n## Acceptance criteria\n- objectOverlay.test.tsx asserts the five buttons are inside the viewport with at least 44x44 size and 8 px gaps at 375x812 and 1440x900.\n- appDragonsBook.test.tsx and the container, inventory and item view tests assert Look inside closes the action menu and only one of menu, container panel and item view is in the document.\n- A test asserts the tab bar is visible and its tabs tappable after closing ContainerPanel or ItemView at 375x812.\n- A test asserts each inventory slot's icon, name and Inspect rects lie inside the slot rect, with Inspect at least 44x44, at 375x812 and 1440x900.\n- A test runs Look inside then Take for each of the five containers and asserts the item is in the inventory and gone from the panel.\n\n\n## Technical constraints\n- Unit tests only; mock network, clock and the Phaser game; set viewport via window.innerWidth/innerHeight and stub getBoundingClientRect where jsdom lacks layout\n- Check 375x812 first, then 1440x900\n\n\n## Definition of done\n- New and updated tests fail before the Act where behaviour is new, and pass after it\n- No test is skipped and the 9 tests in panelsPhone.test.tsx still pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Update outdated assertions and add failing tests for one-panel behaviour and slot containment before the Act lands.",
+      "description": "Unit tests render the real App with the game, API and clock mocked, at 375x812 and 1440x900, and assert one open panel, viewport fit, tab bar return and slot containment. Outdated assertions in the existing tests are rewritten to the new behaviour.",
+      "acceptance_criteria": [
+        "objectOverlay.test.tsx asserts the five buttons are inside the viewport with at least 44x44 size and 8 px gaps at 375x812 and 1440x900.",
+        "appDragonsBook.test.tsx and the container, inventory and item view tests assert Look inside closes the action menu and only one of menu, container panel and item view is in the document.",
+        "A test asserts the tab bar is visible and its tabs tappable after closing ContainerPanel or ItemView at 375x812.",
+        "A test asserts each inventory slot's icon, name and Inspect rects lie inside the slot rect, with Inspect at least 44x44, at 375x812 and 1440x900.",
+        "A test runs Look inside then Take for each of the five containers and asserts the item is in the inventory and gone from the panel."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Unit tests only; mock network, clock and the Phaser game; set viewport via window.innerWidth/innerHeight and stub getBoundingClientRect where jsdom lacks layout",
+        "Check 375x812 first, then 1440x900"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "New and updated tests fail before the Act where behaviour is new, and pass after it",
+        "No test is skipped and the 9 tests in panelsPhone.test.tsx still pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8P84VJQ6P60GW702PS2GECC",
+      "matched_feature_id": "01M8NQNDE958BSK9KK01Y22Z1A",
+      "links": [
+        "parent:01M8P84VJQRMXKNQZ3MYHFMWFB",
+        "trace:01M8NQNDE958BSK9KK01Y22Z1A",
+        "artifact:.ai-dlc/units/UNIT-094.md"
+      ],
+      "depends_on": [
+        "01M8P84VJQ6P60GW702PS2GECC"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-094.md",
+      "artifact_id": "UNIT-094",
+      "steps": [
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "new: it('keeps the five bookshelf buttons inside the viewport at 375x812 and 1440x900')",
+          "lines": "new",
+          "action": "Render the real App or ObjectOverlay for the bookshelf at 375x812 then 1440x900, focus the bookshelf, and read the bounding rect of the buttons named Inspect, Look inside, Push, Search, Leave. Assert left >= 0, right <= viewport width, width and height >= 44, and each neighbour gap >= 8. Also change any existing assertion that expects the menu to stay open after Look inside to expect it closed.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx",
+          "expected": "Test fails before the Act if any button is cut or too small and passes after it."
+        },
+        {
+          "file": "game/frontend/tests/appDragonsBook.test.tsx",
+          "symbol": "existing flow tests: Look inside on the bookshelf",
+          "lines": "new",
+          "action": "Update assertions that expect the action menu and the container panel (or item view) open together: after clicking Look inside assert the action menu buttons are absent and the container panel is present; after opening an item's Inspect assert the container panel is absent and ItemView is present. Add the helper assertion that at most one of the three is in the document after each click.",
+          "command": "cd game/frontend && npx vitest run tests/appDragonsBook.test.tsx",
+          "expected": "Passes only when one of menu, container panel and item view is open at a time."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: it('shows the tab bar and tappable tabs after closing the container panel or item view at 375x812')",
+          "lines": "new",
+          "action": "At 375x812 open Look inside, assert the panel rect top >= header bottom and bottom <= 812, close it, assert the tabs Story, Journey log, Inventory are visible and clicking Inventory selects it; repeat for ItemView opened from the Inventory Inspect button. Leave the existing 9 tests unchanged.",
+          "command": "cd game/frontend && npx vitest run tests/panelsPhone.test.tsx",
+          "expected": "The new case passes together with the 9 existing tests."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: it('keeps icon, name and Inspect inside each inventory slot at 375x812 and 1440x900')",
+          "lines": "new",
+          "action": "Put one item in the inventory through takeItem on the run state, render InventoryTab at both viewports, and for each slot assert the rects of its icon, name and Inspect button are inside the slot rect (left >= slot.left, right <= slot.right) and Inspect is at least 44x44. Update any existing slot-size assertion to the new slot size.",
+          "command": "cd game/frontend && npx vitest run tests/panelsPhone.test.tsx",
+          "expected": "Fails before the Act when Inspect sticks out of the slot and passes after it."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: it.each(containers)('Look inside then Take moves the item for %s at 375x812')",
+          "lines": "new",
+          "action": "Use the container ids from world.containers of the bedroom scene as the table. For each, trigger look_inside on its object, assert ContainerPanel lists the item, click Take, assert the item appears in the inventory and is gone from the panel.",
+          "command": "cd game/frontend && npx vitest run tests/panelsPhone.test.tsx -t \"Look inside then Take\"",
+          "expected": "All five containers pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8P84VJQQSNRX6BM95GGRF99",
+      "kind": "evidence",
+      "title": "Evidence: phone-fit unit test results",
+      "body": "Devion collects the test results of the Verify unit: objectOverlay, appDragonsBook and panelsPhone suites at 375x812 and 1440x900.\n\n## Acceptance criteria\n- Verify unit tests pass with no failing or skipped test, including the 9 existing panelsPhone tests.\n\n\n## Definition of done\n- Test output attached for the Verify unit\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the Verify unit tests for menu, panels and inventory slots.",
+      "description": "Devion collects the test results of the Verify unit: objectOverlay, appDragonsBook and panelsPhone suites at 375x812 and 1440x900.",
+      "acceptance_criteria": [
+        "Verify unit tests pass with no failing or skipped test, including the 9 existing panelsPhone tests."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test output attached for the Verify unit"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8P84VJQANMJDSPKDFEM47T8",
+      "matched_feature_id": "01M8NQNDE9CQKWHRMBP8HN5TV2",
+      "links": [
+        "parent:01M8P84VJQANMJDSPKDFEM47T8",
+        "trace:01M8NQNDE9CQKWHRMBP8HN5TV2",
+        "artifact:.ai-dlc/evidence/EVD-047.md"
+      ],
+      "depends_on": [
+        "01M8P84VJQANMJDSPKDFEM47T8"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-047.md",
+      "artifact_id": "EVD-047"
+    }
+  ],
+  "created_at": "2026-11-30T12:51:15.203528+00:00",
+  "summary": "AI · 0 NEW · 5 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
