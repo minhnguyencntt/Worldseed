@@ -8,8 +8,5 @@ export async function loadFonts(): Promise<void> {
     document.head.appendChild(style);
   }
   if (!document.fonts) return;
-  await Promise.all([
-    document.fonts.load('16px "Press Start 2P"'),
-    document.fonts.load('16px VT323'),
-  ]);
+  await document.fonts.load('16px "Press Start 2P"');
 }

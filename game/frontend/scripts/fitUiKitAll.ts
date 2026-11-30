@@ -10,7 +10,7 @@ import { fitUiKit } from './fitUiKit';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const GENERATED_SRC_DIR = resolve(SCRIPT_DIR, '../src/art/ui');
-const DEFAULT_OUT_DIR = resolve(SCRIPT_DIR, '../public/assets/ui');
+const DEFAULT_OUT_DIR = resolve(SCRIPT_DIR, '../../public/assets/ui');
 
 export async function fitAllUiKit(srcDir: string, outDir: string): Promise<string[]> {
   const decoded: Array<{ name: string; entry: (typeof UI_KIT_SPEC)[number]; img: ReturnType<typeof decodePng> }> =

@@ -3,7 +3,6 @@ import { Volume2, VolumeX, Settings } from 'lucide-react';
 import { useUiStore } from '../store/uiStore';
 import { world } from '../runtime/content';
 import { Button } from './ui/button';
-import { Frame } from './ui/Frame';
 import { HeaderMenu } from './HeaderMenu';
 import { StartOverDialog } from './StartOverDialog';
 import { fonts, surfaceColors, themePairs } from '../theme';
@@ -110,17 +109,17 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     <>
       <span data-testid="round-pill" data-state="ready" className="sf-pill min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
         <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
-        <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
+        {!mobile ? <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span> : null}
         <span data-status={round.status} style={ordinaryLabelStyle}>{roundStatusLabel(round.status)}</span>
       </span>
-      {round.status === 'OPEN' ? (
+      {round.status === 'OPEN' && !mobile ? (
         <span className="min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
           <Countdown endsAt={round.ends_at} />
         </span>
       ) : null}
     </>
   ) : (
-    <span data-testid="round-pill" data-state="empty" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>No active round</span><span className="sr-only" style={{ fontSize: HEADER_TEXT_MIN_PX }}>No round</span></span>
+    <span data-testid="round-pill" data-state="empty" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}><span id="round-status-empty" style={{ fontSize: HEADER_TEXT_MIN_PX }}>No active round</span></span>
   );
 
   const soundButton = (
@@ -143,73 +142,65 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     <header
       data-testid="header-bar"
       data-ui-block="header"
-      className="sf-frame-bar sf-brass-corners relative z-10 flex flex-wrap items-center min-w-0 w-full gap-2"
+      className="sf-frame-bar sf-brass-corners relative z-10 flex flex-nowrap items-center min-w-0 w-full gap-2"
       style={{
         boxSizing: 'border-box',
         display: 'flex',
-        flexWrap: 'wrap',
+        flexWrap: 'nowrap',
         alignItems: 'center',
         gap: PANE_GAP,
+        height: 56,
         minHeight: 56,
+        overflow: 'hidden',
         padding: `0 ${HEADER_EDGE_PX}px`,
         backgroundColor: headerText.backgroundColor,
         color: headerText.color,
       }}
     >
       {!mobile ? <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span> : null}
-      <div
-        className="min-w-0 flex flex-col justify-center"
+      <span
+        data-testid="header-world-name"
+        className="min-w-0 truncate"
         style={{
+          color: headerText.color,
+          fontFamily: fonts.display,
+          fontSize: HEADER_TEXT_MIN_PX,
           minWidth: 0,
+          flex: '1 1 0',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
         }}
       >
-        <Frame
-          kind="plaque"
-          as="span"
-          data-testid="header-world-name"
-          className="min-w-0 px-3 py-1"
-          style={{
-            color: headerText.color,
-            fontFamily: fonts.display,
-            fontSize: HEADER_TEXT_MIN_PX,
-            minWidth: 0,
-            overflowWrap: 'anywhere',
-          }}
-        >
-          {title}
-        </Frame>
+        {title}
+      </span>
+      <div className="min-w-0 flex items-center shrink" style={{ gap: PANE_GAP, minWidth: 0 }}>
+        {roundStatus}
       </div>
-      {mobile ? (
-        // Phone: the round status wraps under the title when the row is full; nothing is cut off.
-        <div className="min-w-0 flex flex-wrap items-center" style={{ gap: PANE_GAP }}>
-          {roundStatus}
-        </div>
-      ) : (
-        roundStatus
-      )}
       <Button
         type="button"
         variant="gold"
         ref={suggestRef}
-        className="min-w-0"
+        className="shrink-0 whitespace-nowrap"
         disabled={!suggest.enabled}
         aria-label="Suggest what happens next"
-        aria-describedby={suggest.enabled ? undefined : 'suggest-reason'}
+        aria-describedby={suggest.enabled ? undefined : round ? 'suggest-reason' : 'round-status-empty'}
         onClick={handleSuggest}
         style={{
           ...controlStyle,
-          minWidth: HEADER_SUGGEST_MIN_PX,
+          minWidth: mobile ? HEADER_CONTROL_MIN_PX : HEADER_SUGGEST_MIN_PX,
+          paddingInline: mobile ? 8 : undefined,
           backgroundColor: suggestButton.backgroundColor,
           color: suggestButton.color,
           ...ordinaryLabelStyle,
         }}
       >
-        Suggest what happens next
+        {mobile ? 'Suggest' : 'Suggest what happens next'}
       </Button>
-      {!suggest.enabled && (
+      {!suggest.enabled && round && (
         <p
           id="suggest-reason"
-          className="min-w-0"
+          className="min-w-0 truncate"
           style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}
         >
           {suggest.reason}

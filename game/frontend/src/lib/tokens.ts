@@ -1,4 +1,5 @@
 import { PALETTE_RAMPS } from './palette';
+import { BODY_FONT_FAMILY } from '../theme/fonts';
 
 export const COLOR_TOKENS = {
   ink: PALETTE_RAMPS.indigo,
@@ -21,7 +22,7 @@ export const SPACING_TOKENS = {
 
 export const TYPE_TOKENS = {
   fontPixel: "'Press Start 2P', monospace",
-  fontBody: "'VT323', monospace",
+  fontBody: BODY_FONT_FAMILY,
   sizeSm: '12px',
   sizeMd: '16px',
   sizeLg: '24px',
