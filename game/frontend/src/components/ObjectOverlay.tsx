@@ -9,6 +9,7 @@ import { markOverlayAction } from '../runtime/overlayEcho';
 import { play } from '../runtime/sfx';
 import { useGameStore } from '../store/gameStore';
 import { useUiStore } from '../store/uiStore';
+import { phaserToReact } from '../phaser/events';
 import { actionGroupRect } from '../lib/anchor';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
@@ -20,6 +21,7 @@ import { FRAME_KIT } from '../art/uiFrames';
 const PLAQUE_FRAME = FRAME_KIT.find((f) => f.id === 'ui/frame-plaque')!;
 const ACTION_GROUP_WIDTH = 200;
 const ACTION_GROUP_HEIGHT = 40;
+const MIN_HIT = 44;
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
@@ -97,13 +99,42 @@ export function ObjectOverlay({ game: gameProp }: { game?: Phaser.Game | null } 
     menuOpenRef.current = isOpen;
   }, [activeId]);
 
-  if (state === null || !activeId || !roomRect) return null;
+  if (state === null || !roomRect) return null;
 
   const view = getSceneView(state, scene);
+
+  // One tap target per visible object: its sprite rect grown around its centre to at least 44x44, kept inside the room.
+  const kx0 = roomRect.width / ROOM_W;
+  const ky0 = roomRect.height / ROOM_H;
+  const hitLayer = view.flatMap((o) => {
+    const sp = sceneSpec.objects.find((s) => s.id === o.id);
+    if (!sp || !hasSpriteSize(sp.asset)) return [];
+    const sb = spriteBounds(sp.position, { x: 0, y: 0 }, sp.scale, ROOM_OBJECT_SIZES[sp.asset]);
+    const w = Math.min(Math.max(sb.width * kx0, MIN_HIT), roomRect.width);
+    const h = Math.min(Math.max(sb.height * ky0, MIN_HIT), roomRect.height);
+    const cx = roomRect.x + (sb.x + sb.width / 2) * kx0;
+    const cy = roomRect.y + (sb.y + sb.height / 2) * ky0;
+    const left = clamp(cx - w / 2, roomRect.x, roomRect.x + roomRect.width - w);
+    const top = clamp(cy - h / 2, roomRect.y, roomRect.y + roomRect.height - h);
+    return [(
+      <div
+        key={o.id}
+        role="button"
+        tabIndex={-1}
+        aria-label={o.name}
+        data-testid={`object-hit-${o.id}`}
+        className="fixed z-10"
+        style={{ left, top, width: w, height: h, cursor: 'pointer', touchAction: 'manipulation' }}
+        onClick={() => phaserToReact.emit('objectClick', { id: o.id, bounds: { x: left, y: top, width: w, height: h } })}
+      />
+    )];
+  });
+
+  if (!activeId) return <>{hitLayer}</>;
   const object = view.find((o) => o.id === activeId);
   const spec = sceneSpec.objects.find((o) => o.id === activeId);
-  if (!object || !spec) return null;
-  if (!hasSpriteSize(spec.asset)) return null;
+  if (!object || !spec) return <>{hitLayer}</>;
+  if (!hasSpriteSize(spec.asset)) return <>{hitLayer}</>;
 
   // The object's sprite bounds scaled into the room rectangle.
   const canvasRect: Rect = roomRect;
@@ -133,6 +164,7 @@ export function ObjectOverlay({ game: gameProp }: { game?: Phaser.Game | null } 
 
   return (
     <>
+      {hitLayer}
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
