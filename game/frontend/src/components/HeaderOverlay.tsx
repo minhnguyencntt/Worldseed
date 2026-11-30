@@ -185,14 +185,20 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         >
           {title}
         </Frame>
-        {mobile ? <div className="min-w-0 overflow-hidden">{roundStatus}</div> : null}
       </div>
-      {!mobile ? roundStatus : null}
+      {mobile ? (
+        // Phone: the round status stays in the same row as the title; it shrinks inside the header instead of wrapping.
+        <div className="min-w-0 flex items-center overflow-hidden" style={{ gap: PANE_GAP }}>
+          {roundStatus}
+        </div>
+      ) : (
+        roundStatus
+      )}
       <Button
         type="button"
         variant="gold"
         ref={suggestRef}
-        className="shrink-0 whitespace-nowrap"
+        className={mobile ? 'min-w-0 overflow-hidden' : 'shrink-0 whitespace-nowrap'}
         disabled={!suggest.enabled}
         aria-label="Suggest what happens next"
         aria-describedby={suggest.enabled ? undefined : 'suggest-reason'}
@@ -208,12 +214,19 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         Suggest what happens next
       </Button>
       {!suggest.enabled && (
-        <p id="suggest-reason" className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{suggest.reason}</p>
+        <p
+          id="suggest-reason"
+          className={mobile ? 'min-w-0 truncate' : 'shrink-0 whitespace-nowrap'}
+          style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}
+        >
+          {suggest.reason}
+        </p>
       )}
       <div role="group" aria-label="Header controls" className="ml-auto flex items-center shrink-0 whitespace-nowrap" style={{ gap: PANE_GAP }}>
         {mobile ? (
           <HeaderMenu
             items={[
+              { label: 'Suggest what happens next', onSelect: handleSuggest },
               { label: 'Toggle sound', onSelect: toggleSound },
               { label: 'Settings', onSelect: toggleSettings },
               { label: 'Start over', onSelect: () => setStartOverOpen(true) },

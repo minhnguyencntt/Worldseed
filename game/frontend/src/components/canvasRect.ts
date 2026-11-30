@@ -71,15 +71,19 @@ export function roomPaneRect(input: CanvasRectInput): Rect {
   };
 }
 
-// Canvas rectangle for the room: ROOM_W*s by ROOM_H*s, s = computeZoom(pane), centred in the room pane.
+// Canvas rectangle for the room: ROOM_W*s by ROOM_H*s, s = computeZoom(pane), centred horizontally in the room pane.
+// Below 768 px the canvas sits directly under the header (top = header bottom) so no empty band remains;
+// at 768 px and wider it is centred vertically in the room pane.
 export function canvasRect(input: CanvasRectInput): Rect {
   const pane = roomPaneRect(input);
   const s = computeZoom(pane.width, pane.height);
   const width = ROOM_W * s;
   const height = ROOM_H * s;
+  const top =
+    input.viewportWidth < PANE_BREAKPOINT_PX ? pane.y : pane.y + (pane.height - height) / 2;
   return {
     x: pane.x + (pane.width - width) / 2,
-    y: pane.y + (pane.height - height) / 2,
+    y: top,
     width,
     height,
   };

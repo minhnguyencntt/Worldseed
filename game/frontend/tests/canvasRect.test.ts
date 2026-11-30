@@ -10,9 +10,9 @@ describe('canvasRect for docked and bottom-sheet placements', () => {
 
   it('new: canvasRect bottom-sheet 375x812 collapsed and expanded — Given a 375x812 viewport with a 64px header, when the sheet is collapsed (56px) and then expanded (365px), then the room pane fills to the viewport bottom (748 high) in both and the canvas stays centred in it', () => {
     // The room pane fills from the header to the viewport bottom whatever the sheet height: 375 x 748, zoom 1.
-    // y = 64 + (748 - 270) / 2 = 303.
-    expect(canvasRect({ viewportWidth: 375, viewportHeight: 812, headerHeight: 64, placement: 'bottom-sheet', sheetHeight: 56 })).toEqual({ x: -52.5, y: 303, width: 480, height: 270 });
-    expect(canvasRect({ viewportWidth: 375, viewportHeight: 812, headerHeight: 64, placement: 'bottom-sheet', sheetHeight: 365 })).toEqual({ x: -52.5, y: 303, width: 480, height: 270 });
+    // Below 768 px the canvas top sits directly at the header bottom (no gap): y = 64 (UNIT-045, was centred at 303).
+    expect(canvasRect({ viewportWidth: 375, viewportHeight: 812, headerHeight: 64, placement: 'bottom-sheet', sheetHeight: 56 })).toEqual({ x: -52.5, y: 64, width: 480, height: 270 });
+    expect(canvasRect({ viewportWidth: 375, viewportHeight: 812, headerHeight: 64, placement: 'bottom-sheet', sheetHeight: 365 })).toEqual({ x: -52.5, y: 64, width: 480, height: 270 });
   });
 
   it('new: canvasRect never goes negative — Given a 375x40 viewport smaller than the header plus sheet, when the canvas rectangle is computed, then the room pane height is clamped to 0 and the canvas width and height are not negative', () => {
