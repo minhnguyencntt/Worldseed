@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { ApiError, getCurrentRound, type Round } from '../api/client';
 import { describeRoundError } from '../lib/roundError';
+import type Phaser from 'phaser';
 import type { CanvasLayout } from '../lib/anchor';
 import { flushSessionNow, notifySession } from '../runtime/sessionAutosave';
 import { readSession } from '../runtime/sessionSnapshot';
@@ -12,6 +13,9 @@ export interface UiState {
   drawerOpen: boolean;
   canvasLayout: CanvasLayout | undefined;
   setCanvasLayout: (l: CanvasLayout) => void;
+  /** The running Phaser game, read by the object overlay to follow game.scale. */
+  game: Phaser.Game | null;
+  setGame: (g: Phaser.Game | null) => void;
   modal: ModalId | null;
   toggleDrawer: () => void;
   openModal: (id: ModalId) => void;
@@ -30,6 +34,8 @@ export const useUiStore = create<UiState>()((set) => ({
   drawerOpen: false,
   canvasLayout: undefined,
   setCanvasLayout: (l) => set({ canvasLayout: l }),
+  game: null,
+  setGame: (g) => set({ game: g }),
   modal: null,
   toggleDrawer: () => set((s) => ({ drawerOpen: !s.drawerOpen })),
   openModal: (id) => set({ modal: id }),

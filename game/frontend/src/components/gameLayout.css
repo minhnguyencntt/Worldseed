@@ -1,0 +1,55 @@
+/* Responsive shell: header, game box and panes in a 100dvh column; a side column from 768 px. */
+.game-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.game-header {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 10;
+}
+
+.game-box {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 480 / 270;
+  max-height: 50dvh;
+  min-height: 0;
+}
+
+.game-panes {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1fr clamp(320px, 25vw, 400px);
+    grid-template-rows: auto 1fr;
+  }
+
+  .game-header {
+    grid-column: 1 / -1;
+  }
+
+  .game-box {
+    aspect-ratio: 480 / 270;
+    max-height: none;
+    align-self: center;
+  }
+
+  .game-panes {
+    min-width: 0;
+  }
+}

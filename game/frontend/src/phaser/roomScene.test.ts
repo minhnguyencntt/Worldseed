@@ -98,7 +98,7 @@ describe('buildGameConfig', () => {
   it('buildGameConfig sets pixel-art sampling', () => {
     // Given Phaser is mocked, When the game config is built,
     // Then render uses pixelArt, no antialias and rounded pixels.
-    const config = buildGameConfig({} as HTMLElement, [], 2);
+    const config = buildGameConfig({} as HTMLElement, []);
     expect(config.render?.pixelArt).toBe(true);
     expect(config.render?.antialias).toBe(false);
     expect(config.render?.roundPixels).toBe(true);

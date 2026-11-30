@@ -5,7 +5,6 @@ import { ContributionSheet } from './ContributionSheet';
 import { GameLayout } from './GameLayout';
 import { HeaderOverlay } from './HeaderOverlay';
 import { ObjectOverlay } from './ObjectOverlay';
-import { PhaserHost } from './PhaserHost';
 import { StoryPanel } from './StoryPanel';
 import { startOver } from '../runtime/startOver';
 
@@ -25,9 +24,6 @@ export function GameScreen() {
       }
       scene={
         <>
-          <div className="absolute inset-0">
-            <PhaserHost scenes={[BootScene]} />
-          </div>
           <ObjectOverlay />
           <ContributionSheet
             open={sheetOpen}
@@ -37,6 +33,7 @@ export function GameScreen() {
           />
         </>
       }
+      scenes={[BootScene]}
       story={<StoryPanel />}
     />
   );

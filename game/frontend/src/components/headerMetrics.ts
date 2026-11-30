@@ -1,0 +1,10 @@
+import { fontSizes } from '../theme/fonts';
+
+// Shared header sizes. Layout itself is CSS; these are the touch-target and text minimums.
+export const HEADER_TEXT_MIN_PX = fontSizes.display.md;
+export const HEADER_CONTROL_MIN_PX = 44;
+export const HEADER_EDGE_PX = 8;
+export const HEADER_SUGGEST_MIN_PX = 96;
+// Width from which the header shows every control inline and the panes sit in a side column.
+export const PANE_BREAKPOINT_PX = 768;
+export const PANE_GAP = 8;

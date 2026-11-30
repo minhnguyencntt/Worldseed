@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type Phaser from 'phaser';
 import { getSceneView } from '@game/engine/scene';
 import { useActiveObject } from '../lib/useActiveObject';
 import { handleMenuKey } from '../phaser/menuKeys';
@@ -11,8 +12,7 @@ import { useUiStore } from '../store/uiStore';
 import { actionGroupRect } from '../lib/anchor';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
-import { storyPanelRect, sheetHeightFor, HEADER_HEIGHT } from './canvasRect';
-import { ROOM_W, ROOM_H, ROOM_FRAME_BORDER_PX, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
+import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 import { fonts, fontSizes } from '../theme';
 import { FRAME_KIT } from '../art/uiFrames';
@@ -39,9 +39,36 @@ const objectOverlayThemeStyles = {
   },
 } as const;
 
-// Name plaque above the object's top edge and its action buttons below the bottom edge, both anchored to the canvas.
-export function ObjectOverlay() {
+// The room's on-screen rectangle. With a game it comes from game.scale.displaySize and the canvas
+// bounds; without one it comes from the layout the store holds. It is read again on every render,
+// and a render is forced when the scale resizes or the window does.
+function useRoomRect(game: Phaser.Game | null | undefined): Rect | null {
   const layout = useUiStore((s) => s.canvasLayout);
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTick((t) => t + 1);
+    window.addEventListener('resize', bump);
+    game?.scale.on?.('resize', bump);
+    return () => {
+      window.removeEventListener('resize', bump);
+      game?.scale.off?.('resize', bump);
+    };
+  }, [game]);
+  const canvas = game?.canvas;
+  if (game && canvas) {
+    const r = canvas.getBoundingClientRect();
+    const { width, height } = game.scale.displaySize;
+    return { x: r.left, y: r.top, width, height };
+  }
+  if (!layout) return null;
+  const z = layout.zoom / layout.dpr;
+  return { x: layout.left, y: layout.top, width: ROOM_W * z, height: ROOM_H * z };
+}
+
+// Name plaque above the object's top edge and its action buttons below the bottom edge, both anchored to the canvas.
+export function ObjectOverlay({ game: gameProp }: { game?: Phaser.Game | null } = {}) {
+  const storeGame = useUiStore((s) => s.game);
+  const roomRect = useRoomRect(gameProp ?? storeGame);
   const state = useGameStore((s) => s.state);
   const { activeId, focusFirst } = useActiveObject();
   const firstButtonRef = useRef<HTMLButtonElement>(null);
@@ -70,33 +97,21 @@ export function ObjectOverlay() {
     menuOpenRef.current = isOpen;
   }, [activeId]);
 
-  if (state === null || !activeId || !layout) return null;
+  if (state === null || !activeId || !roomRect) return null;
 
   const view = getSceneView(state, scene);
   const object = view.find((o) => o.id === activeId);
   const spec = sceneSpec.objects.find((o) => o.id === activeId);
   if (!object || !spec) return null;
 
-  // The integer-zoom canvas rect the room is drawn in, and the object's sprite bounds scaled into it.
-  const z = layout.zoom / layout.dpr;
-  const canvasRect: Rect = { x: layout.left, y: layout.top, width: ROOM_W * z, height: ROOM_H * z };
+  // The object's sprite bounds scaled into the room rectangle.
+  const canvasRect: Rect = roomRect;
+  const kx = roomRect.width / ROOM_W;
+  const ky = roomRect.height / ROOM_H;
   const b = spriteBounds(spec.position, { x: 0, y: 0 }, spec.scale, ROOM_OBJECT_SIZES[spec.asset]);
-  const objectRect: Rect = { x: layout.left + b.x * z, y: layout.top + b.y * z, width: b.width * z, height: b.height * z };
-  // Same pane rectangles GameLayout uses, with the same header height. The sheet starts expanded.
-  const panelInViewport = storyPanelRect({
-    viewportWidth: window.innerWidth,
-    viewportHeight: window.innerHeight,
-    headerHeight: HEADER_HEIGHT,
-    placement: window.innerWidth >= 768 ? 'docked' : 'bottom-sheet',
-    sheetHeight: sheetHeightFor(window.innerWidth, window.innerHeight),
-  }).story;
-  const storyPanelInCanvas: Rect = {
-    x: panelInViewport.x - canvasRect.x,
-    y: panelInViewport.y - canvasRect.y,
-    width: panelInViewport.width,
-    height: panelInViewport.height,
-  };
-  const labelPosition = labelAnchor(objectRect, canvasRect, storyPanelInCanvas, labelSize);
+  const objectRect: Rect = { x: roomRect.x + b.x * kx, y: roomRect.y + b.y * ky, width: b.width * kx, height: b.height * ky };
+  // The panes sit beside or below the game box, so nothing from them covers the room.
+  const labelPosition = labelAnchor(objectRect, canvasRect, null, labelSize);
   const labelRect: Rect = { x: labelPosition.x, y: labelPosition.y, width: labelSize.width, height: labelSize.height };
   const groupRect = actionGroupRect(
     labelRect,
@@ -105,11 +120,11 @@ export function ObjectOverlay() {
     canvasRect,
   );
 
-  // The menu wrapper stays inside the framed room rect scaled by zoom.
-  const minLeft = canvasRect.x + ROOM_FRAME_BORDER_PX;
-  const minTop = canvasRect.y + ROOM_FRAME_BORDER_PX;
-  const maxLeft = Math.max(minLeft, canvasRect.x + ROOM_W * z - ACTION_GROUP_WIDTH);
-  const maxTop = Math.max(minTop, canvasRect.y + ROOM_H * z - ACTION_GROUP_HEIGHT);
+  // The menu wrapper stays inside the room rectangle.
+  const minLeft = canvasRect.x;
+  const minTop = canvasRect.y;
+  const maxLeft = Math.max(minLeft, canvasRect.x + canvasRect.width - ACTION_GROUP_WIDTH);
+  const maxTop = Math.max(minTop, canvasRect.y + canvasRect.height - ACTION_GROUP_HEIGHT);
   const menuLeft = clamp(groupRect.x, minLeft, maxLeft);
   const menuTop = clamp(groupRect.y, minTop, maxTop);
 

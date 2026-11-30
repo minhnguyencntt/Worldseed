@@ -10,6 +10,9 @@ export interface JournalEntry {
   id?: string;
 }
 
+export type EventKind = JournalKind;
+export type JournalEvent = JournalEntry;
+
 export interface JournalPaneProps {
   events: readonly JournalEntry[];
 }
@@ -31,7 +34,11 @@ function fmt(at: string): string {
  * On mobile the pane joins the shared story / log / inventory tab bar (see GameTabs).
  */
 export function JournalPane({ events }: JournalPaneProps) {
-  const entries = events.slice().reverse();
+  // Newest first by time; entries stamped in the same instant keep their arrival order (later is newer).
+  const entries = events
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => Date.parse(b.e.at) - Date.parse(a.e.at) || b.i - a.i)
+    .map(({ e }) => e);
   return (
     <section
       data-testid="journal-pane"

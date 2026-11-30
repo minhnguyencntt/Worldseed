@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { labelAnchor, rectsIntersect } from '../src/ui-layout/labelAnchor';
-import { canvasRect, HEADER_HEIGHT } from '../src/components/canvasRect';
 import { ROOM_OBJECT_SIZES, ROOM_W, spriteBounds } from '../src/layout/roomLayout';
 
 const canvas = { x: 0, y: 0, width: 1280, height: 800 };
@@ -46,32 +45,5 @@ describe('rectsIntersect', () => {
   });
   it('returns true for overlapping rectangles', () => {
     expect(rectsIntersect({ x: 0, y: 0, width: 10, height: 10 }, { x: 5, y: 5, width: 10, height: 10 })).toBe(true);
-  });
-});
-
-describe('labelAnchor integer zoom', () => {
-  it('label anchor at integer zoom avoids the panel and touches no fractional pixel', () => {
-    const rect = canvasRect({
-      viewportWidth: 1280,
-      viewportHeight: 720,
-      headerHeight: HEADER_HEIGHT,
-      placement: 'bottom-sheet',
-      sheetHeight: 0,
-    });
-    const zoom = rect.width / ROOM_W;
-    expect(Number.isInteger(zoom)).toBe(true);
-    const bed = spriteBounds({ x: 120, y: 180 }, { x: 0, y: 0 }, 1, ROOM_OBJECT_SIZES['objects/bed']);
-    const object = {
-      x: rect.x + bed.x * zoom,
-      y: rect.y + bed.y * zoom,
-      width: bed.width * zoom,
-      height: bed.height * zoom,
-    };
-    const panel = { x: rect.x, y: rect.y + rect.height - 60, width: rect.width, height: 60 };
-    const size = { width: 80, height: 16 };
-    const pos = labelAnchor(object, rect, panel, size);
-    expect(Number.isInteger(pos.x)).toBe(true);
-    expect(Number.isInteger(pos.y)).toBe(true);
-    expect(rectsIntersect({ ...pos, ...size }, panel)).toBe(false);
   });
 });

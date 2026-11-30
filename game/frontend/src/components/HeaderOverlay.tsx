@@ -15,8 +15,7 @@ import {
   HEADER_TEXT_MIN_PX,
   PANE_BREAKPOINT_PX,
   PANE_GAP,
-  headerLayout,
-} from './canvasRect';
+} from './headerMetrics';
 import { deriveSuggestState } from '../lib/suggestButtonState';
 import { formatCountdown } from '../lib/countdown';
 
@@ -70,7 +69,6 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
-  const layout = headerLayout(viewportWidth);
   const mobile = viewportWidth < PANE_BREAKPOINT_PX;
   const controlStyle = {
     minWidth: HEADER_CONTROL_MIN_PX,
@@ -101,28 +99,28 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
 
   const roundStatus = error ? (
     <>
-      <span data-testid="round-pill" data-state="error" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
+      <span data-testid="round-pill" data-state="error" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
         <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Round unavailable: {error}</span>
       </span>
       <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, ...ordinaryLabelStyle }}><span style={ordinaryLabelStyle}>Retry</span></Button>
     </>
   ) : loading ? (
-    <span data-testid="round-pill" data-state="loading" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
+    <span data-testid="round-pill" data-state="loading" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
   ) : round ? (
     <>
-      <span data-testid="round-pill" data-state="ready" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
+      <span data-testid="round-pill" data-state="ready" className="sf-pill min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
         <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
         <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span>
         <span data-status={round.status} style={ordinaryLabelStyle}>{roundStatusLabel(round.status)}</span>
       </span>
       {round.status === 'OPEN' ? (
-        <span className="shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
+        <span className="min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
           <Countdown endsAt={round.ends_at} />
         </span>
       ) : null}
     </>
   ) : (
-    <span data-testid="round-pill" data-state="empty" className="sf-pill shrink-0 whitespace-nowrap" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>No active round</span><span className="sr-only" style={{ fontSize: HEADER_TEXT_MIN_PX }}>No round</span></span>
+    <span data-testid="round-pill" data-state="empty" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}><span style={{ fontSize: HEADER_TEXT_MIN_PX }}>No active round</span><span className="sr-only" style={{ fontSize: HEADER_TEXT_MIN_PX }}>No round</span></span>
   );
 
   const soundButton = (
@@ -145,15 +143,14 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     <header
       data-testid="header-bar"
       data-ui-block="header"
-      className="sf-frame-bar sf-brass-corners absolute inset-x-0 top-0 z-10 flex flex-nowrap items-center min-w-0 w-full h-full overflow-hidden gap-2"
+      className="sf-frame-bar sf-brass-corners relative z-10 flex flex-wrap items-center min-w-0 w-full gap-2"
       style={{
-        top: 0,
-        left: 0,
-        right: 0,
         boxSizing: 'border-box',
         display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
         gap: PANE_GAP,
+        minHeight: 56,
         padding: `0 ${HEADER_EDGE_PX}px`,
         backgroundColor: headerText.backgroundColor,
         color: headerText.color,
@@ -164,31 +161,27 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         className="min-w-0 flex flex-col justify-center"
         style={{
           minWidth: 0,
-          maxWidth: layout.titleMaxWidth ?? undefined,
-          overflow: 'hidden',
         }}
       >
         <Frame
           kind="plaque"
           as="span"
           data-testid="header-world-name"
-          className="min-w-0 truncate whitespace-nowrap px-3 py-1"
+          className="min-w-0 px-3 py-1"
           style={{
             color: headerText.color,
             fontFamily: fonts.display,
             fontSize: HEADER_TEXT_MIN_PX,
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            textOverflow: 'ellipsis',
-            maxWidth: layout.titleMaxWidth ?? undefined,
+            minWidth: 0,
+            overflowWrap: 'anywhere',
           }}
         >
           {title}
         </Frame>
       </div>
       {mobile ? (
-        // Phone: the round status stays in the same row as the title; it shrinks inside the header instead of wrapping.
-        <div className="min-w-0 flex items-center overflow-hidden" style={{ gap: PANE_GAP }}>
+        // Phone: the round status wraps under the title when the row is full; nothing is cut off.
+        <div className="min-w-0 flex flex-wrap items-center" style={{ gap: PANE_GAP }}>
           {roundStatus}
         </div>
       ) : (
@@ -198,7 +191,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         type="button"
         variant="gold"
         ref={suggestRef}
-        className={mobile ? 'min-w-0 overflow-hidden' : 'shrink-0 whitespace-nowrap'}
+        className="min-w-0"
         disabled={!suggest.enabled}
         aria-label="Suggest what happens next"
         aria-describedby={suggest.enabled ? undefined : 'suggest-reason'}
@@ -216,7 +209,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
       {!suggest.enabled && (
         <p
           id="suggest-reason"
-          className={mobile ? 'min-w-0 truncate' : 'shrink-0 whitespace-nowrap'}
+          className="min-w-0"
           style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}
         >
           {suggest.reason}

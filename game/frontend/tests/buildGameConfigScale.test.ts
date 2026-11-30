@@ -9,7 +9,7 @@ import { buildGameConfig, GAME_WIDTH, GAME_HEIGHT } from '../src/phaser/config';
 describe('buildGameConfig scale', () => {
   it('Given createGame arguments, when buildGameConfig runs, then scale is FIT with CENTER_BOTH centring at the game size', () => {
     const parent = {} as HTMLElement;
-    const config = buildGameConfig(parent, [], 2);
+    const config = buildGameConfig(parent, []);
 
     expect(config.scale?.mode).toBe('FIT');
     expect(config.scale?.autoCenter).toBe('CENTER_BOTH');

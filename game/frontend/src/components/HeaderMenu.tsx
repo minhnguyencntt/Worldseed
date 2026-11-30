@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { bodyTextStyle } from '../theme/fonts';
-import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX, PANE_GAP } from './canvasRect';
+import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX, PANE_GAP } from './headerMetrics';
 import { Button } from './ui/button';
 
 export function HeaderMenu({ items }: { items: { label: string; onSelect: () => void }[] }) {

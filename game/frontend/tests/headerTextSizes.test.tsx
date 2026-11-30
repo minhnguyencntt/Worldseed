@@ -1,7 +1,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
-import { HEADER_TEXT_MIN_PX } from '../src/components/canvasRect';
+import { HEADER_TEXT_MIN_PX } from '../src/components/headerMetrics';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
 import { fontGrid, fontSizes } from '../src/theme/fonts';
