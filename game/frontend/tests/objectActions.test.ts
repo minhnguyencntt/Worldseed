@@ -109,7 +109,7 @@ describe('performObjectAction emits bridge events', () => {
   it('a non-transition action returns its events, changes the store, plays the boy interact animation and emits no transitionTo', () => {
     const events = performObjectAction('bookshelf', 'search');
 
-    expect(events.map((e) => e.type)).toEqual(['set_flag', 'show_text']);
+    expect(events.map((e) => e.type)).toEqual(['set_flag', 'add_item', 'show_text']);
     expect(useGameStore.getState().state?.flags.secret_door_open).toBe(true);
     expect(playAnimation).toEqual([{ target: 'boy', name: 'interact' }]);
     expect(transitionTo).toEqual([]);

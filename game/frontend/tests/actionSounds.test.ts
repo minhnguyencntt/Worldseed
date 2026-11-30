@@ -108,10 +108,10 @@ describe('one sound per action and outcome', () => {
     expect(playMock.mock.calls).toEqual([['search'], ['pickup']]);
   });
 
-  it('Given the bookshelf, when Search opens the secret passage without adding an item, then sfx search, sfx secret-reveal and sfx nothing-found play once each', () => {
+  it('Given the bookshelf, when Search opens the secret passage and adds the dragons book, then sfx search, sfx secret-reveal and sfx pickup play once each', () => {
     performObjectAction('bookshelf', 'search');
 
-    expect(playMock.mock.calls).toEqual([['search'], ['secret-reveal'], ['nothing-found']]);
+    expect(playMock.mock.calls).toEqual([['search'], ['secret-reveal'], ['pickup']]);
   });
 
   it('Given the player holds the old key, when the door Leave action unlocks the door, then sfx leave and sfx door-open play once each', () => {
