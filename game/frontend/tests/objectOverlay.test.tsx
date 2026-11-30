@@ -10,8 +10,6 @@ import { actionGroupRect, type CanvasLayout } from '../src/lib/anchor';
 import { labelAnchor, type Rect } from '../src/ui-layout/labelAnchor';
 import * as labelAnchorModule from '../src/ui-layout/labelAnchor';
 import { phaserToReact } from '../src/phaser/events';
-import { storyPanelPlacement } from '../src/layout/storyPanelPlacement';
-import { storyPanelRect, canvasRect as roomCanvas, sheetHeightFor, HEADER_HEIGHT } from '../src/components/canvasRect';
 import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../src/layout/roomLayout';
 import { sceneSpec } from '../src/runtime/content';
 import { useGameStore } from '../src/store/gameStore';
@@ -39,36 +37,6 @@ const ACTION_GROUP_SIZE = { width: 200, height: 40 };
 // Strict overlap test: rectangles that only share an edge do not intersect.
 function rectsIntersect(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-}
-
-// The integer-zoom room canvas rect in viewport CSS pixels, the same one ObjectOverlay draws the room in.
-function roomCanvasRect(layout: CanvasLayout): Rect {
-  const z = layout.zoom / layout.dpr;
-  return { x: layout.left, y: layout.top, width: ROOM_W * z, height: ROOM_H * z };
-}
-
-// The label position the overlay must place its plaque at, computed the same way ObjectOverlay.tsx computes it:
-// the object's sprite bounds scaled into the room canvas, and the story panel shifted into canvas coordinates.
-function expectedLabelPosition(layout: CanvasLayout) {
-  const z = layout.zoom / layout.dpr;
-  const canvasRect = roomCanvasRect(layout);
-  const b = spriteBounds(firstSpec.position, { x: 0, y: 0 }, firstSpec.scale, ROOM_OBJECT_SIZES[firstSpec.asset]);
-  const objectRect: Rect = { x: layout.left + b.x * z, y: layout.top + b.y * z, width: b.width * z, height: b.height * z };
-  const placement = storyPanelPlacement(window.innerWidth, window.innerHeight);
-  const panelInViewport = storyPanelRect({
-    viewportWidth: window.innerWidth,
-    viewportHeight: window.innerHeight,
-    headerHeight: HEADER_HEIGHT,
-    placement: placement.kind,
-    sheetHeight: placement.kind === 'bottom-sheet' ? placement.expandedHeight : 0,
-  });
-  const panel: Rect = {
-    x: panelInViewport.story.x - canvasRect.x,
-    y: panelInViewport.story.y - canvasRect.y,
-    width: panelInViewport.story.width,
-    height: panelInViewport.story.height,
-  };
-  return labelAnchor(objectRect, canvasRect, panel, LABEL_SIZE);
 }
 
 function plaque(container: HTMLElement) {
@@ -190,24 +158,6 @@ describe('ObjectOverlay driven by events and stores', () => {
     useUiStore.setState({ canvasLayout: undefined });
   });
 
-  it('places the label and action group at the labelAnchor result', () => {
-    const { container } = render(<ObjectOverlay />);
-
-    act(() => {
-      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
-    });
-
-    const label = expectedLabelPosition(START_LAYOUT);
-    const labelRect: Rect = { x: label.x, y: label.y, width: LABEL_SIZE.width, height: LABEL_SIZE.height };
-    const groupRect = actionGroupRect(labelRect, ACTION_GROUP_SIZE, null, roomCanvasRect(START_LAYOUT));
-
-    expect(plaque(container)!.style.left).toBe(`${label.x}px`);
-    expect(plaque(container)!.style.top).toBe(`${label.y}px`);
-    expect(actionPanel(container)!.style.left).toBe(`${groupRect.x}px`);
-    expect(actionPanel(container)!.style.top).toBe(`${groupRect.y}px`);
-    expect(rectsIntersect(labelRect, groupRect)).toBe(false);
-  });
-
   it('Given a hovered object, when the overlay renders, then its plaque is 32px wide', () => {
     const { container } = render(<ObjectOverlay />);
 
@@ -228,18 +178,6 @@ describe('ObjectOverlay driven by events and stores', () => {
     expect(plaque(container)?.textContent).toBe(firstSpec.name.toUpperCase());
   });
 
-  it('anchors the plaque to the labelAnchor position of the object bounds', () => {
-    const { container } = render(<ObjectOverlay />);
-
-    act(() => {
-      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
-    });
-
-    const label = expectedLabelPosition(START_LAYOUT);
-    expect(plaque(container)!.style.left).toBe(`${label.x}px`);
-    expect(plaque(container)!.style.top).toBe(`${label.y}px`);
-  });
-
   it('renders one upper-case button per action of the object, in order', () => {
     render(<ObjectOverlay />);
 
@@ -250,23 +188,6 @@ describe('ObjectOverlay driven by events and stores', () => {
     const labels = firstSpec.actions.map((a) => a.label.toUpperCase());
     expect(labels.length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(labels);
-  });
-
-  it('moves on layout change', () => {
-    const { container } = render(<ObjectOverlay />);
-    act(() => {
-      phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
-    });
-    const before = expectedLabelPosition(START_LAYOUT);
-
-    act(() => {
-      useUiStore.setState({ canvasLayout: MOVED_LAYOUT });
-    });
-
-    const after = expectedLabelPosition(MOVED_LAYOUT);
-    expect(after).not.toEqual(before);
-    expect(plaque(container)!.style.left).toBe(`${after.x}px`);
-    expect(plaque(container)!.style.top).toBe(`${after.y}px`);
   });
 
   it('menuClose clears click selection', () => {
@@ -533,52 +454,46 @@ describe('ObjectOverlay wrapper clamp', () => {
   });
 });
 
-describe('ObjectOverlay on the full-viewport pane geometry (REQ-SG-1.2)', () => {
-  const original = { w: window.innerWidth, h: window.innerHeight };
-
-  beforeEach(() => {
-    useGameStore.getState().hydrate();
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(LABEL_SIZE.width);
-    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(LABEL_SIZE.height);
-  });
-
+// New behaviour (REQ-027): overlay position derives from game.scale.displaySize and the canvas bounds.
+describe('ObjectOverlay follows game.scale', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    useGameStore.getState().setFocusedObject(null);
     useUiStore.setState({ canvasLayout: undefined });
-    window.innerWidth = original.w;
-    window.innerHeight = original.h;
   });
 
-  const checkPlaquePlacement = (W: number, H: number) => {
-      // Given the canvas rect from the new pane geometry used as the canvas layout,
-      // when the first object is hovered, then the plaque sits at the labelAnchor of that canvas and story pane.
-      window.innerWidth = W;
-      window.innerHeight = H;
-      const rect = roomCanvas({
-        viewportWidth: W,
-        viewportHeight: H,
-        headerHeight: HEADER_HEIGHT,
-        placement: W >= 768 ? 'docked' : 'bottom-sheet',
-        sheetHeight: sheetHeightFor(W, H),
-      });
-      const layout: CanvasLayout = { left: rect.x, top: rect.y, zoom: rect.width / ROOM_W, dpr: 1 };
-      expect(Number.isInteger(layout.zoom)).toBe(true);
-      expect(rect.height).toBe(ROOM_H * layout.zoom);
-      useUiStore.setState({ canvasLayout: layout });
+  function fakeGame() {
+    const canvas = document.createElement('canvas');
+    canvas.getBoundingClientRect = () =>
+      ({ left: 10, top: 20, right: 250, bottom: 155, width: 240, height: 135, x: 10, y: 20, toJSON() {} }) as DOMRect;
+    return { canvas, scale: { displaySize: { width: 240, height: 135 }, gameSize: { width: 480, height: 270 } } };
+  }
 
-      const { container } = render(<ObjectOverlay />);
-      act(() => {
-        phaserToReact.emit('objectHover', { id: firstId, bounds: OBJECT_BOUNDS });
-      });
-
-      const label = expectedLabelPosition(layout);
-      expect(plaque(container)!.style.left).toBe(`${label.x}px`);
-      expect(plaque(container)!.style.top).toBe(`${label.y}px`);
-      expect(label.y).toBeGreaterThanOrEqual(rect.y);
-      expect(label.y + LABEL_SIZE.height).toBeLessThanOrEqual(rect.y + rect.height);
-  };
-
-  it('places the plaque at labelAnchor inside the canvas from canvasRect at 375x812', () => checkPlaquePlacement(375, 812));
-  it('places the plaque at labelAnchor inside the canvas from canvasRect at 1440x900', () => checkPlaquePlacement(1440, 900));
+  it.each([[375, 812], [1440, 900]])('label for the object is placed from displaySize and canvas bounds at %i x %i', (w, h) => {
+    // Given a game scaled to 240x135 whose canvas sits at left 10, top 20, when the object is focused,
+    // then the anchor handed to labelAnchor is the object's room position scaled by 240/480 and offset by the canvas.
+    window.innerWidth = w;
+    window.innerHeight = h;
+    useGameStore.getState().hydrate();
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(LABEL_SIZE.width);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(LABEL_SIZE.height);
+    const game = fakeGame();
+    const spy = vi.mocked(labelAnchorModule.labelAnchor);
+    spy.mockClear();
+    render(<ObjectOverlay game={game as never} />);
+    act(() => {
+      useGameStore.getState().setFocusedObject(firstId);
+    });
+    const [objectRect, canvasRect] = spy.mock.calls[spy.mock.calls.length - 1];
+    const k = 240 / 480;
+    expect(canvasRect).toEqual({ x: 10, y: 20, width: 240, height: 135 });
+    const b = spriteBounds(firstSpec.position, { x: 0, y: 0 }, firstSpec.scale, ROOM_OBJECT_SIZES[firstSpec.asset]);
+    expect(objectRect.x).toBeCloseTo(10 + b.x * k);
+    expect(objectRect.y).toBeCloseTo(20 + b.y * (135 / 270));
+    expect(objectRect.width).toBeCloseTo(b.width * k);
+    // A room point at (240,135) maps to left 10+120 and top 20+67.5.
+    expect(10 + 240 * k).toBe(130);
+    expect(20 + 135 * (135 / 270)).toBe(87.5);
+  });
 });

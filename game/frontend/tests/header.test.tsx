@@ -1,60 +1,71 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from '../src/components/Header';
-import { HEADER_CONTROL_MIN_PX, HEADER_EDGE_PX, HEADER_SUGGEST_MIN_PX, PANE_GAP, headerLayout } from '../src/components/canvasRect';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
 
+vi.mock('phaser', () => ({ default: {} }));
 vi.mock('../src/runtime/startOver', () => ({ startOver: vi.fn() }));
 
-// jsdom does no layout, so each control's box is derived from its rendered minimum width/height
-// and the header layout rules; the box must sit within 0..viewport width.
-function boxWidth(el: HTMLElement): number {
-  return parseFloat(el.style.minWidth || '0');
+const LONG_TITLE = 'The Very Long Adventures of a Boy and His Remarkably Untidy Bedroom';
+
+function setWidth(w: number, h: number) {
+  window.innerWidth = w;
+  window.innerHeight = h;
 }
 
-describe('Header controls fit the viewport', () => {
+describe('Header', () => {
   beforeEach(() => {
     useUiStore.setState(useUiStore.getInitialState(), true);
     useUiStore.setState({ roundLoading: false, round: roundFixture, roundError: undefined });
   });
   afterEach(cleanup);
 
-  it.each([[375, 812], [1440, 900]])('every header control is inside the viewport at %i x %i', (w, h) => {
-    window.innerWidth = w;
-    window.innerHeight = h;
-    render(<Header />);
+  it('header at 375 px shows the long title and status untruncated, with 44 px controls', () => {
+    // Given 375x812 and a long world title, then title and status are not truncated and Suggest/Menu are 44 px.
+    setWidth(375, 812);
+    render(<Header worldTitle={LONG_TITLE} />);
     const bar = screen.getByTestId('header-bar');
-    const layout = headerLayout(w);
-    expect(layout.left).toBe(0);
-    expect(layout.width).toBe(w);
-
-    const controls = within(bar).getAllByRole('button');
-    expect(controls.length).toBeGreaterThan(0);
-    // Row of inline controls: edges + gaps + title cap + every control width must fit in w.
-    const widths = controls.map((c) => Math.max(boxWidth(c), HEADER_CONTROL_MIN_PX));
-    const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
-    expect(boxWidth(suggest)).toBeGreaterThanOrEqual(HEADER_SUGGEST_MIN_PX);
-    const title = layout.titleMaxWidth ?? 0;
-    const total = 2 * HEADER_EDGE_PX + title + widths.reduce((a, b) => a + b, 0) + PANE_GAP * controls.length;
-    if (w < 768) expect(total).toBeLessThanOrEqual(w);
-    else expect(total).toBeLessThanOrEqual(w);
+    const title = within(bar).getByTestId('header-world-name');
+    expect(title).toHaveTextContent(LONG_TITLE);
+    expect(title.className).not.toMatch(/truncate/);
+    expect(title.style.textOverflow).not.toBe('ellipsis');
+    const pill = within(bar).getByTestId('round-pill');
+    expect(pill.className).not.toMatch(/truncate/);
+    expect(pill.style.textOverflow).not.toBe('ellipsis');
+    for (const name of ['Suggest what happens next', 'Menu']) {
+      const b = within(bar).getByRole('button', { name });
+      expect(parseFloat(b.style.minWidth)).toBeGreaterThanOrEqual(44);
+      expect(parseFloat(b.style.minHeight)).toBeGreaterThanOrEqual(44);
+    }
+    expect(parseFloat(bar.style.gap)).toBeGreaterThanOrEqual(8);
   });
 
-  it('at 375x812 only title, round status and Suggest stay inline and a 44x44 menu button holds the rest', () => {
-    window.innerWidth = 375;
-    window.innerHeight = 812;
+  it('menu lists sound, settings and Start over and Start over opens StartOverDialog at 375 px', () => {
+    // Given 375x812, when the menu is opened, then its three items show and Start over opens the dialog.
+    setWidth(375, 812);
     render(<Header />);
+    expect(screen.queryByText(/Your progress will be lost/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(screen.getByRole('button', { name: /sound/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(screen.getByText(/Your progress will be lost/)).toBeInTheDocument();
+  });
+
+  it('header at 1440 px keeps the title untruncated and Suggest at least 44 px', () => {
+    // Given 1440x900, then the title is untruncated and Suggest keeps the 44 px minimum.
+    setWidth(1440, 900);
+    render(<Header worldTitle={LONG_TITLE} />);
     const bar = screen.getByTestId('header-bar');
-    expect(within(bar).getByTestId('header-world-name')).toBeInTheDocument();
-    expect(within(bar).getByTestId('round-pill')).toBeInTheDocument();
-    expect(within(bar).getByRole('button', { name: 'Suggest what happens next' })).toBeInTheDocument();
-    expect(within(bar).queryByRole('button', { name: 'Start over' })).toBeNull();
-    expect(within(bar).queryByRole('button', { name: 'Toggle sound' })).toBeNull();
-    expect(within(bar).queryByRole('button', { name: 'Settings' })).toBeNull();
-    const menu = within(bar).getByRole('button', { name: 'Menu' });
-    expect(parseFloat(menu.style.minWidth)).toBeGreaterThanOrEqual(44);
-    expect(parseFloat(menu.style.minHeight)).toBeGreaterThanOrEqual(44);
+    const title = within(bar).getByTestId('header-world-name');
+    expect(title).toHaveTextContent(LONG_TITLE);
+    expect(title.className).not.toMatch(/truncate/);
+    expect(title.style.textOverflow).not.toBe('ellipsis');
+    const suggest = within(bar).getByRole('button', { name: 'Suggest what happens next' });
+    expect(parseFloat(suggest.style.minWidth)).toBeGreaterThanOrEqual(44);
+    expect(parseFloat(suggest.style.minHeight)).toBeGreaterThanOrEqual(44);
   });
 });
