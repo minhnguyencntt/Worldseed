@@ -180,7 +180,7 @@ export function StoryPanel() {
             )}
             <div className="narration" style={theme.narration}>
               <h2
-                className="narration-speaker"
+                className="font-pixel narration-speaker"
                 style={{ ...theme.secondary, ...bodyText }}
               >
                 {story.speaker}
