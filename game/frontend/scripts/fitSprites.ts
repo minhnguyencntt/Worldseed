@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../src/lib/palette';
 import { decodePng } from '../src/lib/pngDecode';
 import { encodePng, readPngSize } from '../src/lib/pngEncode';
+import { nearestPaletteColour } from './fitUiKit';
 
 export type RgbaImage = { width: number; height: number; data: Uint8Array };
 
@@ -206,6 +207,79 @@ export function fitToSize(
   }
 
   return { width: w, height: h, data: out };
+}
+
+function parseHexRgb(hex: string): Rgb {
+  const h = hex.startsWith('#') ? hex.slice(1) : hex;
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+/** Clear every 4-connected pixel matching a corner's RGB (flood fill from each corner). */
+function clearCornerConnectedBackground(img: RgbaImage): RgbaImage {
+  const { width: w, height: h } = img;
+  const out = img.data.slice();
+  const corners: Array<readonly [number, number]> = [
+    [0, 0],
+    [w - 1, 0],
+    [0, h - 1],
+    [w - 1, h - 1],
+  ];
+  for (const [cx, cy] of corners) {
+    const ci = (cy * w + cx) * 4;
+    const cr = out[ci]!;
+    const cg = out[ci + 1]!;
+    const cb = out[ci + 2]!;
+    const stack: number[] = [cy * w + cx];
+    const local = new Uint8Array(w * h);
+    local[cy * w + cx] = 1;
+    while (stack.length) {
+      const i = stack.pop()!;
+      const x = i % w;
+      const y = (i / w) | 0;
+      const oi = i * 4;
+      out[oi] = 0;
+      out[oi + 1] = 0;
+      out[oi + 2] = 0;
+      out[oi + 3] = 0;
+      for (const [nx, ny] of [
+        [x - 1, y],
+        [x + 1, y],
+        [x, y - 1],
+        [x, y + 1],
+      ] as const) {
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const ni = ny * w + nx;
+        if (local[ni]) continue;
+        const pi = ni * 4;
+        if (out[pi] === cr && out[pi + 1] === cg && out[pi + 2] === cb) {
+          local[ni] = 1;
+          stack.push(ni);
+        }
+      }
+    }
+  }
+  return { width: w, height: h, data: out };
+}
+
+/**
+ * Fit a room object sprite: resize, flood-clear corner-connected background, snap opaque
+ * pixels to lib/palette PALETTE via nearestPaletteColour.
+ */
+export function fitRoomObject(image: RgbaImage, width: number, height: number): RgbaImage {
+  const sized = fitToSize(image, width, height);
+  const cleared = clearCornerConnectedBackground(sized);
+  const out = cleared.data.slice();
+  for (let i = 0; i < width * height; i++) {
+    const o = i * 4;
+    if (out[o + 3]! === 0) continue;
+    const hex = nearestPaletteColour(out[o]!, out[o + 1]!, out[o + 2]!);
+    const [r, g, b] = parseHexRgb(hex);
+    out[o] = r;
+    out[o + 1] = g;
+    out[o + 2] = b;
+    out[o + 3] = 255;
+  }
+  return { width, height, data: out };
 }
 
 /**
@@ -556,6 +630,10 @@ const CURRENT_ROOM_MANIFEST_IDS = new Set([
   'objects/rug',
   'objects/door',
   'objects/secret-door',
+  'objects/toy-chest',
+  'objects/wardrobe',
+  'objects/nightstand',
+  'objects/backpack',
   'scene:effect-glow',
   'scene:effect-shaft',
   'scene:effect-door-light',
@@ -612,6 +690,8 @@ export type FitJob = {
   animations?: Record<string, Array<number | { frame: number; inputPath: string }>>;
   /** Per-frame logo stamps (e.g. walk frames that lost a logo colour). Walk-left is mirrored from walk-right. */
   logoOverlays?: FitLogoOverlay[];
+  /** Optional click/hit box written into the manifest (room object assets). */
+  interactionBounds?: { x: number; y: number; width: number; height: number };
 };
 
 export type FitSpritesIo = {
@@ -738,6 +818,9 @@ async function fitJobImage(
       size: stillLogo.size !== undefined ? { ...stillLogo.size } : undefined,
     };
   }
+  if (job.id.startsWith('objects/')) {
+    return fitRoomObject(image, job.size.width, job.size.height);
+  }
   const fitted =
     job.id === ROOM_BACKGROUND_ID
       ? fitToSize(image, job.size.width, job.size.height, stillOverlay, {
@@ -777,6 +860,9 @@ export async function runFitSprites(jobs: FitJob[], io: FitSpritesIo): Promise<v
       type: job.id === BOY_SHEET_ID ? 'spritesheet' : 'image',
       dimensions: { ...job.size },
     };
+    if (job.interactionBounds !== undefined) {
+      entry.interactionBounds = { ...job.interactionBounds };
+    }
     manifest = mergeManifest(manifest, entry);
   }
 

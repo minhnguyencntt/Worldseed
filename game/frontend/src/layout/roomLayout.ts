@@ -20,6 +20,10 @@ export const ROOM_OBJECT_SIZES: Record<string, { width: number; height: number }
   'objects/rug': { width: 120, height: 40 },
   'objects/door': { width: 36, height: 68 },
   'objects/secret-door': { width: 32, height: 64 },
+  'objects/toy-chest': { width: 48, height: 32 },
+  'objects/wardrobe': { width: 48, height: 80 },
+  'objects/nightstand': { width: 32, height: 40 },
+  'objects/backpack': { width: 24, height: 28 },
 };
 
 /** Axis-aligned box in room space (sprite / interaction bounds). */

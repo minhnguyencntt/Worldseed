@@ -22,7 +22,7 @@ describe('room art', () => {
     if (!manifestResult.ok) return;
     const assets = manifestResult.data.assets;
     const ids = Object.keys(ROOM_OBJECT_SIZES);
-    expect(ids).toHaveLength(11);
+    expect(ids).toHaveLength(15);
 
     // Then each id has a job and a manifest entry whose size equals ROOM_OBJECT_SIZES
     for (const id of ids) {
