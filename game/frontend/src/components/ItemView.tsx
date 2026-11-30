@@ -81,7 +81,7 @@ export function ItemView({ itemId, onClose }: ItemViewProps) {
       {picture && (
         <img
           src={picture}
-          alt=""
+          alt={name}
           width={64}
           height={64}
           style={{ imageRendering: 'pixelated', alignSelf: 'center', flexShrink: 0 }}
