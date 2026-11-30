@@ -54,8 +54,7 @@ function storyPanelThemeStyles() {
     narration: { color: KIT_INK },
     secondary: { color: KIT_INK_MUTED },
     choice: {
-      backgroundColor: 'var(--theme-accent)',
-      color: surface.accentText,
+      color: KIT_INK,
     },
   } as const;
 }
@@ -227,7 +226,7 @@ export function StoryPanel() {
             ))}
           </ul>
         ) : (
-          <p style={{ ...theme.secondary, ...bodyText }}>Nothing has happened yet</p>
+          <p style={{ ...theme.narration, ...bodyText }}>Nothing has happened yet</p>
         )}
       </section>
       <section role="region" aria-label="Inventory" className="flex flex-col gap-sf-2">

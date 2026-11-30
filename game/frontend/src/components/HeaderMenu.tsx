@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Menu } from 'lucide-react';
 import { bodyTextStyle } from '../theme/fonts';
 import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX, PANE_GAP } from './headerMetrics';
 import { Button } from './ui/button';
@@ -19,12 +20,16 @@ export function HeaderMenu({ items }: { items: { label: string; onSelect: () => 
           ...itemLabelStyle,
           minWidth: HEADER_CONTROL_MIN_PX,
           minHeight: HEADER_CONTROL_MIN_PX,
-          paddingInline: 12,
+          width: HEADER_CONTROL_MIN_PX,
+          height: HEADER_CONTROL_MIN_PX,
+          flexShrink: 0,
+          paddingInline: 0,
+          justifyContent: 'center',
           whiteSpace: 'nowrap',
           fontSize: HEADER_TEXT_MIN_PX,
         }}
       >
-        Menu
+        <Menu aria-hidden="true" size={20} />
       </Button>
       {open ? (
         <div className="absolute right-0 top-full z-20 flex flex-col" style={{ gap: PANE_GAP }}>

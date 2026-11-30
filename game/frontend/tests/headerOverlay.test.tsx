@@ -305,4 +305,18 @@ describe('headerOverlay', () => {
     expect(r.width || parseFloat(suggest.style.minWidth)).toBeGreaterThanOrEqual(44);
     expect(r.height || parseFloat(suggest.style.minHeight)).toBeGreaterThanOrEqual(44);
   });
+  it('375x812 two-row header does not clip the title or the round pill', () => {
+    // Given the compact header with no round, then neither text overflows its box and the title is not empty.
+    setViewport(375, 812);
+    useUiStore.setState({ roundLoading: false, round: undefined, roundError: undefined });
+    render(<HeaderOverlay />);
+    const header = screen.getByTestId('header-bar');
+    expect(header.style.height).toBe('auto');
+    expect(parseFloat(header.style.minHeight)).toBe(56);
+    const title = screen.getByTestId('header-world-name');
+    const pill = screen.getByTestId('round-pill');
+    expect(title.textContent).not.toBe('');
+    expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+    expect(pill.scrollWidth).toBeLessThanOrEqual(pill.clientWidth);
+  });
 });

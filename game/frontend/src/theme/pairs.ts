@@ -11,7 +11,7 @@ export const kitInkPairs: readonly { id: string; text: string; background: strin
   { id: 'dialogue-text-on-kit-card', text: KIT_INK.text, background: KIT_SURFACE.parchment },
   { id: 'speaker-name-on-card', text: KIT_INK.muted, background: KIT_SURFACE.parchment },
   { id: 'history-on-plaque', text: KIT_INK.text, background: KIT_SURFACE.plaque },
-  { id: 'empty-state-on-plaque', text: KIT_INK.muted, background: KIT_SURFACE.plaque },
+  { id: 'empty-state-on-plaque', text: KIT_INK.text, background: KIT_SURFACE.plaque },
 ];
 
 export const themePairs: readonly ThemePair[] = [

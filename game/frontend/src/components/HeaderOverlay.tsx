@@ -104,7 +104,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
       <span data-testid="round-pill" data-state="error" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>
         <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>Round unavailable: {error}</span>
       </span>
-      <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, ...ordinaryLabelStyle }}><span style={ordinaryLabelStyle}>Retry</span></Button>
+      <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, ...ordinaryLabelStyle }}><span style={ordinaryLabelStyle}>Retry</span></Button>
     </>
   ) : loading ? (
     <span data-testid="round-pill" data-state="loading" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>Loading round…</span>
@@ -136,97 +136,128 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     </Button>
   );
   const startOverButton = (
-    <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setStartOverOpen(true)} style={{ ...controlStyle, color: suggestButton.color, backgroundColor: headerText.backgroundColor, ...ordinaryLabelStyle }}>
+    <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => setStartOverOpen(true)} style={{ ...controlStyle, color: suggestButton.color, ...ordinaryLabelStyle }}>
       <span style={ordinaryLabelStyle}>Start over</span>
     </Button>
   );
+
+  const titleEl = (
+    <span
+      data-testid="header-world-name"
+      className="min-w-0"
+      style={{
+        color: headerText.color,
+        fontFamily: fonts.display,
+        fontSize: HEADER_TEXT_MIN_PX,
+        lineHeight: bodyTextStyle.lineHeight,
+        minWidth: 0,
+        flex: mobile ? '1 1 auto' : '1 1 0',
+        overflow: mobile ? 'visible' : 'hidden',
+        textOverflow: mobile ? 'clip' : 'ellipsis',
+        whiteSpace: mobile ? 'normal' : 'nowrap',
+      }}
+    >
+      {title}
+    </span>
+  );
+  const statusEl = (
+    <div className="flex items-center" style={{ gap: PANE_GAP, flexShrink: mobile ? 0 : 1, minWidth: mobile ? undefined : 0 }}>
+      {roundStatus}
+    </div>
+  );
+  const suggestEl = (
+    <Button
+      type="button"
+      variant="gold"
+      ref={suggestRef}
+      className="shrink-0 whitespace-nowrap"
+      disabled={!suggest.enabled}
+      aria-label="Suggest what happens next"
+      aria-describedby={suggest.enabled ? undefined : round ? 'suggest-reason' : 'round-status-empty'}
+      onClick={handleSuggest}
+      style={{
+        ...controlStyle,
+        minWidth: mobile ? HEADER_CONTROL_MIN_PX : HEADER_SUGGEST_MIN_PX,
+        paddingInline: mobile ? 8 : undefined,
+        color: suggestButton.color,
+        ...ordinaryLabelStyle,
+      }}
+    >
+      {mobile ? 'Suggest' : 'Suggest what happens next'}
+    </Button>
+  );
+  const reasonEl =
+    !suggest.enabled && round ? (
+      <p
+        id="suggest-reason"
+        className="min-w-0 truncate"
+        style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: mobile ? 'normal' : 'nowrap' }}
+      >
+        {suggest.reason}
+      </p>
+    ) : null;
+  const controlsEl = (
+    <div role="group" aria-label="Header controls" className="ml-auto flex items-center shrink-0 whitespace-nowrap" style={{ gap: 10 }}>
+      {mobile ? (
+        <HeaderMenu
+          items={[
+            { label: 'Toggle sound', onSelect: toggleSound },
+            { label: 'Settings', onSelect: toggleSettings },
+            { label: 'Start over', onSelect: () => setStartOverOpen(true) },
+          ]}
+        />
+      ) : (
+        <>
+          {startOverButton}
+          {soundButton}
+          {settingsButton}
+        </>
+      )}
+    </div>
+  );
+  const rowStyle = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', minWidth: 0 } as const;
 
   return (
     <header
       data-testid="header-bar"
       data-ui-block="header"
-      className="sf-frame-bar sf-brass-corners relative z-10 flex flex-nowrap items-center min-w-0 w-full gap-2"
+      className="sf-frame-bar sf-brass-corners relative z-10 flex items-center min-w-0 w-full gap-2"
       style={{
         boxSizing: 'border-box',
         display: 'flex',
-        flexWrap: 'nowrap',
+        flexWrap: mobile ? 'wrap' : 'nowrap',
         alignItems: 'center',
-        gap: 10,
-        height: 56,
+        gap: mobile ? 8 : 10,
+        height: mobile ? 'auto' : 56,
         minHeight: 56,
-        overflow: 'hidden',
-        padding: `0 ${HEADER_EDGE_PX}px`,
+        overflow: mobile ? 'visible' : 'hidden',
+        padding: mobile ? 8 : `0 ${HEADER_EDGE_PX}px`,
         backgroundColor: headerText.backgroundColor,
         color: headerText.color,
       }}
     >
-      {!mobile ? <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>StoryForge</span> : null}
-      <span
-        data-testid="header-world-name"
-        className="min-w-0 truncate"
-        style={{
-          color: headerText.color,
-          fontFamily: fonts.display,
-          fontSize: HEADER_TEXT_MIN_PX,
-          lineHeight: bodyTextStyle.lineHeight,
-          minWidth: 0,
-          flex: '1 1 0',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {title}
-      </span>
-      <div className="min-w-0 flex items-center shrink" style={{ gap: PANE_GAP, minWidth: 0 }}>
-        {roundStatus}
-      </div>
-      <Button
-        type="button"
-        variant="gold"
-        ref={suggestRef}
-        className="shrink-0 whitespace-nowrap"
-        disabled={!suggest.enabled}
-        aria-label="Suggest what happens next"
-        aria-describedby={suggest.enabled ? undefined : round ? 'suggest-reason' : 'round-status-empty'}
-        onClick={handleSuggest}
-        style={{
-          ...controlStyle,
-          minWidth: mobile ? HEADER_CONTROL_MIN_PX : HEADER_SUGGEST_MIN_PX,
-          paddingInline: mobile ? 8 : undefined,
-          backgroundColor: suggestButton.backgroundColor,
-          color: suggestButton.color,
-          ...ordinaryLabelStyle,
-        }}
-      >
-        {mobile ? 'Suggest' : 'Suggest what happens next'}
-      </Button>
-      {!suggest.enabled && round && (
-        <p
-          id="suggest-reason"
-          className="min-w-0 truncate"
-          style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}
-        >
-          {suggest.reason}
-        </p>
+      {mobile ? (
+        <>
+          <div data-testid="header-row-1" style={rowStyle}>
+            {titleEl}
+            {controlsEl}
+          </div>
+          <div data-testid="header-row-2" style={{ ...rowStyle, flexWrap: 'wrap' }}>
+            {statusEl}
+            {suggestEl}
+            {reasonEl}
+          </div>
+        </>
+      ) : (
+        <>
+          <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>StoryForge</span>
+          {titleEl}
+          {statusEl}
+          {suggestEl}
+          {reasonEl}
+          {controlsEl}
+        </>
       )}
-      <div role="group" aria-label="Header controls" className="ml-auto flex items-center shrink-0 whitespace-nowrap" style={{ gap: 10 }}>
-        {mobile ? (
-          <HeaderMenu
-            items={[
-              { label: 'Toggle sound', onSelect: toggleSound },
-              { label: 'Settings', onSelect: toggleSettings },
-              { label: 'Start over', onSelect: () => setStartOverOpen(true) },
-            ]}
-          />
-        ) : (
-          <>
-            {startOverButton}
-            {soundButton}
-            {settingsButton}
-          </>
-        )}
-      </div>
       <StartOverDialog
         open={startOverOpen}
         onCancel={() => setStartOverOpen(false)}

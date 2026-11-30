@@ -317,9 +317,11 @@ describe('appHeader', () => {
     await screen.findAllByText(/^no round$|no active round|no round is open/i);
 
     const header = screen.getByTestId('header-bar');
-    const h = parseFloat(header.style.height || header.style.minHeight);
-    expect(h).toBeLessThanOrEqual(56);
-    expect(header.style.height === '' ? true : parseFloat(header.style.height) <= 56).toBe(true);
+    // Two-row compact layout: height is auto with a 56 px minimum, nothing is clipped.
+    expect(header.style.height).toBe('auto');
+    expect(parseFloat(header.style.minHeight)).toBe(56);
+    expect(header.style.overflow).not.toBe('hidden');
+    expect(screen.getByLabelText('Menu')).toBeInTheDocument();
     expect(screen.getAllByText(/^no round$|no active round|no round is open/i)).toHaveLength(1);
 
     const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
@@ -358,7 +360,7 @@ describe('appHeader', () => {
     for (const c of controls) {
       expect(parseFloat(c.style.minHeight || c.style.height), c.textContent ?? '').toBeGreaterThanOrEqual(44);
     }
-    expect(header.style.flexWrap).not.toBe('wrap');
-    expect(parseFloat(header.style.height || header.style.minHeight)).toBeLessThanOrEqual(56);
+    expect(header.style.height).toBe('auto');
+    expect(parseFloat(header.style.minHeight)).toBe(56);
   });
 });
