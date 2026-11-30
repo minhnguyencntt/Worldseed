@@ -1,5 +1,6 @@
 import { createTitle } from './Title';
 import { createDialogue } from './Dialogue';
+import { createStartButton } from './StartButton';
 
 export interface StartLayoutText {
   title: string;
@@ -60,9 +61,7 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   const buttonRegion = document.createElement('div');
   buttonRegion.className = 'start__button';
   buttonRegion.setAttribute('data-region', 'button');
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.textContent = text.button;
+  const button = createStartButton(text.button);
   buttonRegion.appendChild(button);
 
   panel.append(title, dialogue, buttonRegion);

@@ -13,7 +13,7 @@ const layout = createStartLayout({
   title: 'WORLDSEED',
   tagline: 'Plant a seed. Grow a world.',
   dialogue: BOY_LINES,
-  button: 'Start',
+  button: 'Start adventure',
 });
 document.getElementById('game')!.replaceChildren(layout.root);
 

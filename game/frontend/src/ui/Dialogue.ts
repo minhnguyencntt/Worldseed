@@ -63,6 +63,11 @@ export function createDialogue(text: string): DialogueParts {
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Tab moves focus, and Enter/Space on a button activate it: show the whole text but leave the key alone.
+    if (e.key === 'Tab' || (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' '))) {
+      skip();
+      return;
+    }
     if (skip()) {
       e.preventDefault();
       e.stopPropagation();
