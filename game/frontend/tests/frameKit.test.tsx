@@ -87,7 +87,7 @@ describe('frame kit', () => {
     // when they are rendered,
     // then the centered story dialog is a sf-frame-panel, the header is a sf-frame-bar with an sf-btn Settings button,
     // the story panel root is a sf-frame-panel without the legacy bg-stone-900 or border-amber-900 classes,
-    // the Event log region is a sf-frame-plaque, every inventory slot is a sf-frame-slot,
+    // the Story pane has no Event log region, every inventory slot is a sf-frame-slot,
     // and the Dialogue region is a sf-frame-parchment.
     useUiStore.setState({ drawerOpen: false, soundEnabled: true });
 
@@ -124,7 +124,7 @@ describe('frame kit', () => {
     expect(root).toHaveClass('sf-frame-panel');
     expect(root.className).not.toContain('bg-stone-900');
     expect(root.className).not.toContain('border-amber-900');
-    expect(screen.getByRole('region', { name: 'Event log' })).toHaveClass('sf-frame-plaque');
+    expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
     const inventory = screen.getByRole('region', { name: 'Inventory' });
     const slots = within(inventory).getAllByRole('listitem');
     expect(slots).toHaveLength(6);

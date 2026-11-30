@@ -4,7 +4,7 @@ import { bodyTextStyle } from '../theme/fonts';
 import { HEADER_CONTROL_MIN_PX, HEADER_ICON_BUTTON_PX, HEADER_TEXT_MIN_PX, PANE_GAP } from './headerMetrics';
 import { Button } from './ui/button';
 
-export function HeaderMenu({ items, compact = false }: { items: { label: string; onSelect: () => void }[]; compact?: boolean }) {
+export function HeaderMenu({ items, compact = false }: { items: { label: string; onSelect: () => void; pressed?: boolean }[]; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const itemLabelStyle = { ...bodyTextStyle, fontSize: HEADER_TEXT_MIN_PX } as const;
   return (
@@ -38,6 +38,7 @@ export function HeaderMenu({ items, compact = false }: { items: { label: string;
               type="button"
               variant="frame"
               state="normal"
+              aria-pressed={item.pressed}
               style={{ minHeight: HEADER_CONTROL_MIN_PX, height: HEADER_CONTROL_MIN_PX, ...itemLabelStyle }}
               onClick={() => {
                 item.onSelect();

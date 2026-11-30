@@ -303,6 +303,7 @@ describe('story sounds and mute', () => {
   it('toggles aria-pressed and the saved soundEnabled when the sound button is clicked', () => {
     // Given the header with sound on
     render(createElement(HeaderOverlay));
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     const button = screen.getByRole('button', { name: 'Toggle sound' });
     expect(button.getAttribute('aria-pressed')).toBe('true');
 
@@ -311,6 +312,7 @@ describe('story sounds and mute', () => {
 
     // Then aria-pressed follows soundEnabled, and the saved session holds soundEnabled false
     expect(useUiStore.getState().soundEnabled).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.getByRole('button', { name: 'Toggle sound' }).getAttribute('aria-pressed')).toBe('false');
     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null') as { soundEnabled?: unknown } | null;
     expect(saved?.soundEnabled).toBe(false);

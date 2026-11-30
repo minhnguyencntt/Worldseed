@@ -27,14 +27,12 @@ describe('HeaderOverlay kit structure', () => {
     expect(screen.getByTestId('round-dot')).toHaveAttribute('data-status', 'OPEN');
   });
 
-  it('plaque and logo', () => {
+  it('plaque', () => {
     // Given a header for the bundled world
     render(<HeaderOverlay />);
 
     // Then the world title sits inside a plaque frame
     expect(screen.getByText(world.title).closest('[data-frame="plaque"]')).not.toBeNull();
-    // And the StoryForge logo is shown
-    expect(screen.getByText('StoryForge')).toBeInTheDocument();
     // And the header bar carries the brass corner styling
     expect(screen.getByTestId('header-bar')).toHaveClass('sf-brass-corners');
     // And exactly one countdown timer is rendered

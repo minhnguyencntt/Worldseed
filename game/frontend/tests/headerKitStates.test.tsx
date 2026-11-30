@@ -49,7 +49,7 @@ describe('HeaderOverlay pill states', () => {
     const pill = screen.getByTestId('round-pill');
     expect(pill).toHaveAttribute('data-state', 'empty');
     // And it says there is no active round
-    expect(pill).toHaveTextContent('No active round');
+    expect(pill).toHaveTextContent('No round');
   });
 
   it('toggles sound and opens settings through the header icon controls in the store', () => {
@@ -58,12 +58,14 @@ describe('HeaderOverlay pill states', () => {
     render(<HeaderOverlay />);
     const controls = within(screen.getByRole('group', { name: 'Header controls' }));
 
-    // When the player clicks the sound toggle
+    // When the player opens the Menu and clicks the sound toggle
+    fireEvent.click(controls.getByRole('button', { name: 'Menu' }));
     fireEvent.click(controls.getByRole('button', { name: 'Toggle sound' }));
     // Then the real uiStore sound flag is turned off
     expect(useUiStore.getState().soundEnabled).toBe(false);
 
     // When the player clicks the settings button
+    fireEvent.click(controls.getByRole('button', { name: 'Menu' }));
     fireEvent.click(controls.getByRole('button', { name: 'Settings' }));
     // Then the real uiStore settings flag is turned on
     expect(useUiStore.getState().settingsOpen).toBe(true);

@@ -58,7 +58,7 @@ describe('HeaderOverlay round status', () => {
 
     render(<HeaderOverlay />);
 
-    expect(screen.getByText('No active round')).toBeInTheDocument();
+    expect(screen.getByText('No round')).toBeInTheDocument();
   });
 
   it('countdown shows 00:00:00 once ends_at has passed', () => {

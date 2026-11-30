@@ -41,16 +41,16 @@ describe('StoryPanel shows only narration and choices', () => {
     expect(within(inventory).getByText(/old[- ]key/i)).toBeInTheDocument();
   });
 
-  it('renders the event log region with history entries', () => {
+  it('renders no event log region', () => {
     // Given the store holds two history entries,
     // when StoryPanel renders,
-    // then the event log region and its history list are in the panel, and each entry text is shown.
+    // then neither an Event log region nor a Story history list is in the panel (history lives in the Journey log tab).
     render(<StoryPanel />);
 
-    expect(screen.getByRole('region', { name: 'Event log' })).toBeInTheDocument();
-    expect(screen.getByRole('list', { name: 'Story history' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Story history' })).toBeNull();
     for (const line of HISTORY_LINES) {
-      expect(screen.getByText(line)).toBeInTheDocument();
+      expect(screen.queryByText(line)).toBeNull();
     }
   });
 

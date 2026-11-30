@@ -50,6 +50,7 @@ describe('StartOverDialog confirm and cancel', () => {
     render(<HeaderOverlay onStartOver={startOver} />);
     const user = userEvent.setup();
 
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
     await user.click(screen.getByRole('button', { name: 'Start over' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 

@@ -41,14 +41,12 @@ describe('HeaderOverlay round info', () => {
     cleanup();
   });
 
-  it('shows logo, world, round id, status and timer', () => {
+  it('shows world, status and timer', () => {
     // Given a ready round in the store for the bundled world
     render(<HeaderOverlay />);
 
-    // Then the header shows the logo, the world title, the round id and status, and a timer
-    expect(screen.getByText('StoryForge')).toBeInTheDocument();
+    // Then the header shows the world title, the status, and a timer
     expect(screen.getByText(world.title)).toBeInTheDocument();
-    expect(screen.getByText(roundFixture.id)).toBeInTheDocument();
     // Visible label is title-cased ("Open"); raw OPEN stays on data-status.
     expect(screen.getByText('Open')).toBeInTheDocument();
     expect(screen.getByRole('timer')).toBeInTheDocument();

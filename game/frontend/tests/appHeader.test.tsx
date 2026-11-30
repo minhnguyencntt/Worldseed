@@ -91,7 +91,7 @@ describe('HeaderOverlay Start over control', () => {
     removeItemSpy = vi.spyOn(Storage.prototype, 'removeItem');
     onStartOver = vi.fn();
     vi.mocked(startOver).mockReset();
-    // Desktop width so Start over is inline (menu hides it below 768).
+    // Start over lives inside the Menu at every width.
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
   });
 
@@ -105,6 +105,7 @@ describe('HeaderOverlay Start over control', () => {
     render(<HeaderOverlay onStartOver={onStartOver} />);
 
     // When the player clicks the header Start over button
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
 
     // Then the confirmation text and both buttons are shown
@@ -122,6 +123,7 @@ describe('HeaderOverlay Start over control', () => {
   it('Given the confirmation is open, when the player clicks Cancel, then the dialog closes and nothing is reset or stored', () => {
     // Given the confirmation dialog is open
     render(<HeaderOverlay onStartOver={onStartOver} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
     const dialog = screen.getByRole('dialog');
 
@@ -138,6 +140,7 @@ describe('HeaderOverlay Start over control', () => {
   it('Given the confirmation is open, when the player confirms Start over, then startOver is called once', () => {
     // Given the confirmation dialog is open
     render(<HeaderOverlay onStartOver={onStartOver} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
     const dialog = screen.getByRole('dialog');
 
@@ -177,7 +180,7 @@ describe('GameLayout header and panes at 375x812 then 1440x900', () => {
     renderLayout();
 
     const menu = screen.getByRole('button', { name: 'Menu' });
-    const title = screen.getByTestId('header-world-name');
+    const title = screen.getByTestId('header-title');
     const status = screen.getByText('Open');
     for (const el of [title, status, menu]) {
       const r = el.getBoundingClientRect();
@@ -189,11 +192,11 @@ describe('GameLayout header and panes at 375x812 then 1440x900', () => {
     expect(within(screen.getByTestId('header-bar')).queryByRole('button', { name: 'Start over' })).toBeNull();
   });
 
-  it('header fits 1440x900: Menu is not needed and the header stays within x 0..1440', () => {
+  it('header fits 1440x900: the title stays within x 0..1440', () => {
     setViewport(1440, 900);
     renderLayout();
 
-    const r = screen.getByTestId('header-world-name').getBoundingClientRect();
+    const r = screen.getByTestId('header-title').getBoundingClientRect();
     expect(r.left).toBeGreaterThanOrEqual(0);
     expect(r.right).toBeLessThanOrEqual(1440);
     fireEvent.click(within(screen.getByTestId('side-column')).getByRole('tab', { name: 'Inventory' }));
@@ -263,7 +266,7 @@ describe('Real App header and side column', () => {
     expect(await screen.findByText('Open')).toBeInTheDocument();
 
     // Then the header parts render and the controls are at least 44x44 and 8 px apart
-    for (const id of ['header-bar', 'game-box', 'header-world-name', 'round-pill']) {
+    for (const id of ['header-bar', 'game-box', 'header-title', 'header-status']) {
       expect(screen.getByTestId(id)).toBeInTheDocument();
     }
     expect(screen.queryByTestId('side-column')).toBeNull();

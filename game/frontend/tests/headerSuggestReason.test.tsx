@@ -34,26 +34,24 @@ describe('HeaderOverlay Suggest button reason per round state', () => {
     // Given no round is set in uiStore,
     setRound(undefined);
     // when the header renders,
-    const { container } = render(<HeaderOverlay />);
+    render(<HeaderOverlay />);
     const header = screen.getByTestId('header-bar');
     // then the Suggest button has the disabled attribute,
     expect(suggestButton()).toBeDisabled();
-    // and the reason text is rendered next to it in the same header row.
-    expect(within(header).getByText('No round is open')).toBeInTheDocument();
-    expect(container.querySelector('#suggest-reason')).not.toBeNull();
+    // and the reason text is the Suggest button title in the header row.
+    expect(within(header).getByRole('button', { name: 'Suggest what happens next' })).toHaveAttribute('title', 'No round is open');
   });
 
   it('Given a CLOSED round, when the header renders, then the Suggest button is disabled and "The round is closed" sits in the header row', () => {
     // Given the current round is CLOSED,
     setRound(closedRound);
     // when the header renders,
-    const { container } = render(<HeaderOverlay />);
+    render(<HeaderOverlay />);
     const header = screen.getByTestId('header-bar');
     // then the Suggest button has the disabled attribute,
     expect(suggestButton()).toBeDisabled();
-    // and the reason text is rendered next to it in the same header row.
-    expect(within(header).getByText('The round is closed')).toBeInTheDocument();
-    expect(container.querySelector('#suggest-reason')).not.toBeNull();
+    // and the reason text is the Suggest button title in the header row.
+    expect(within(header).getByRole('button', { name: 'Suggest what happens next' })).toHaveAttribute('title', 'The round is closed');
   });
 
   it('Given an OPEN round, when the header renders, then the Suggest button is enabled and no reason is rendered', () => {

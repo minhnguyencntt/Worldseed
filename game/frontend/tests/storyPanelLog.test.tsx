@@ -2,41 +2,42 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { JournalPane } from '../src/components/JournalPane';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { useGameStore } from '../src/store/gameStore';
 
-// Seeds the shared game store with the given history and renders StoryPanel from it.
-function renderWithHistory(history: string[]) {
-  useGameStore.getState().hydrate();
-  useGameStore.getState().setState((prev) => ({ ...prev, history }));
-  render(<StoryPanel />);
-}
-
-describe('StoryPanel event log', () => {
+describe('Story pane has no event log; the Journey log pane lists history', () => {
   afterEach(() => {
     cleanup();
   });
 
-  it('lists the history lines in order inside the Event log region', () => {
-    // Given the store's history is ['a', 'b'],
-    // when StoryPanel renders,
-    // then the Event log region contains a Story history list whose items read a, then b.
-    renderWithHistory(['a', 'b']);
+  it('StoryPanel renders no Event log region or Story history list even when history exists', () => {
+    useGameStore.getState().hydrate();
+    useGameStore.getState().setState((prev) => ({ ...prev, history: ['a', 'b'] }));
+    render(<StoryPanel />);
 
-    const log = screen.getByRole('region', { name: 'Event log' });
-    const history = within(log).getByRole('list', { name: 'Story history' });
-    const items = within(history).getAllByRole('listitem');
-    expect(items.map((item) => item.textContent)).toEqual(['a', 'b']);
+    expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Story history' })).toBeNull();
   });
 
-  it('shows the empty message and no Story history list when history is empty', () => {
-    // Given the store's history is [],
-    // when StoryPanel renders,
-    // then the Event log region shows 'Nothing has happened yet' and no Story history list exists.
-    renderWithHistory([]);
+  it('JournalPane lists entries, newest first', () => {
+    render(
+      <JournalPane
+        events={[
+          { kind: 'action', at: '2026-01-01T10:00:00Z', text: 'a', id: 'a' },
+          { kind: 'action', at: '2026-01-01T10:05:00Z', text: 'b', id: 'b' },
+        ]}
+      />,
+    );
 
-    const log = screen.getByRole('region', { name: 'Event log' });
-    expect(within(log).getByText('Nothing has happened yet')).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Story history' })).toBeNull();
+    const items = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([expect.stringContaining('b'), expect.stringContaining('a')]);
+  });
+
+  it('JournalPane shows the empty message when there are no entries', () => {
+    render(<JournalPane events={[]} />);
+
+    expect(screen.getByText('Nothing has happened yet.')).toBeInTheDocument();
+    expect(screen.queryByRole('list')).toBeNull();
   });
 });

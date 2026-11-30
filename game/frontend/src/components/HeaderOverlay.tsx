@@ -85,6 +85,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
   const headerText = headerPairStyle('header.text');
   const suggestButton = headerPairStyle('header.textAccent');
   const toggleSound = useUiStore((s) => s.toggleSound);
+  const soundEnabled = useUiStore((s) => s.soundEnabled);
   const toggleSettings = useUiStore((s) => s.toggleSettings);
   const round = useUiStore((s) => s.round);
   const loading = useUiStore((s) => s.roundLoading);
@@ -188,7 +189,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
       }}
     >
       {mobile ? <Lightbulb aria-hidden="true" size={20} /> : null}
-      <span className={mobile ? 'sr-only' : undefined}>Suggest</span>
+      <span className={mobile ? 'sr-only' : undefined} style={ordinaryLabelStyle}>Suggest</span>
     </Button>
   );
   const controlsEl = (
@@ -197,7 +198,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
       <HeaderMenu
         compact={mobile}
         items={[
-          { label: 'Toggle sound', onSelect: toggleSound },
+          { label: 'Toggle sound', onSelect: toggleSound, pressed: soundEnabled },
           { label: 'Settings', onSelect: toggleSettings },
           { label: 'Start over', onSelect: () => setStartOverOpen(true) },
         ]}
@@ -210,7 +211,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     <header
       data-testid="header-bar"
       data-ui-block="header"
-      className="sf-frame-bar sf-brass-corners relative z-10 flex items-center min-w-0 w-full"
+      className="sf-frame-bar sf-brass-corners relative z-10 flex items-center gap-2 min-w-0 w-full"
       style={{
         boxSizing: 'border-box',
         display: 'flex',

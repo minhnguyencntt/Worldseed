@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntroScreen } from '../src/components/IntroScreen';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { StoryPanel } from '../src/components/StoryPanel';
+import { JournalPane } from '../src/components/JournalPane';
 import { ObjectOverlay } from '../src/components/ObjectOverlay';
 import { StartOverDialog } from '../src/components/StartOverDialog';
 import { useGameStore } from '../src/store/gameStore';
@@ -52,34 +53,37 @@ describe('components apply bundled font families', () => {
     expect(bodyEls.length).toBeGreaterThan(0);
   });
 
-  it('HeaderOverlay: logo and title use display; Suggest, Start over and round status use body', () => {
-    // Given the header is rendered with a ready round at desktop width so Start over is inline
+  it('HeaderOverlay: title uses display; Suggest, Menu items and round status use body', () => {
+    // Given the header is rendered with a ready round at desktop width
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 });
     const { container } = render(<HeaderOverlay onStartOver={() => {}} worldTitle="World" />);
 
-    // Then the logo and world title keep Press Start 2P
-    expect(family(screen.getByText('StoryForge'))).toContain(DISPLAY);
-    expect(family(screen.getByTestId('header-world-name'))).toContain(DISPLAY);
+    // Then the world title keeps Press Start 2P
+    expect(family(screen.getByTestId('header-title'))).toContain(DISPLAY);
     // And ordinary labels use VT323
     expect(family(screen.getByRole('button', { name: 'Suggest what happens next' }))).toContain(BODY);
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(family(screen.getByRole('button', { name: 'Start over' }))).toContain(BODY);
     expect(family(screen.getByText('Open'))).toContain(BODY);
     const display = Array.from(container.querySelectorAll('*')).filter((el) => family(el).includes(DISPLAY));
     expect(display.length).toBeGreaterThan(0);
   });
 
-  it('StoryPanel: scene title uses the display font; toggle and log lines use the body font', () => {
-    // Given the store history holds a line
-    useGameStore.getState().setState((prev) => ({ ...prev, history: ['A line of history'] }));
+  it('StoryPanel: scene title uses the display font; toggle uses the body font', () => {
     render(<StoryPanel />);
 
     // Then only the scene title (h1) uses Press Start 2P
     expect(family(screen.getByRole('heading', { level: 1 }))).toContain(DISPLAY);
-    // And the Expand/Collapse toggle and the log line use VT323
+    // And the Expand/Collapse toggle uses VT323
     expect(family(screen.getByRole('button', { name: /expand|collapse/i }))).toContain(BODY);
-    const log = screen.getByRole('region', { name: 'Event log' });
-    const line = within(log).getByText('A line of history');
-    expect(family(line)).toContain(BODY);
+  });
+
+  it('JournalPane: log lines use the body font', () => {
+    // Given the Journey log holds a line
+    render(<JournalPane events={[{ kind: 'action', at: '2026-01-01T10:00:00Z', text: 'A line of history', id: 'e1' }]} />);
+
+    // Then the log line uses VT323
+    expect(family(screen.getByText('A line of history'))).toContain(BODY);
   });
 
   it('ObjectOverlay: action menu buttons use the display font', () => {
