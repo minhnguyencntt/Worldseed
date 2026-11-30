@@ -1,4 +1,5 @@
-// Item icons for worlds/the-boys-room: six 16x16 inventory icons built from draw.ts helpers.
+// Item icons for worlds/the-boys-room: 16x16 inventory icons built from draw.ts helpers.
+// Bedroom items (old-key, dragons-book) are fitted from room-source via art:fit, not listed here.
 // Each grid is a palette-index grid (see src/lib/palette.ts); index 0 is the background.
 
 import type { FrameArtSource } from './types';
@@ -26,18 +27,6 @@ function finishIcon(g: Grid): Grid {
   shadeLit(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2);
   clearIconCorners(g);
   return g;
-}
-
-// Old key: brass body with ring, shaft and teeth using steps 2|3|4.
-function oldKeyGrid(): Grid {
-  const g = createGrid(ITEM_ICON_SIZE, ITEM_ICON_SIZE, 0);
-  fillRect(g, 1, 1, ITEM_ICON_SIZE - 2, ITEM_ICON_SIZE - 2, rampIndex('brass', 3));
-  fillRect(g, 4, 2, 8, 6, rampIndex('brass', 4));
-  fillRect(g, 6, 4, 4, 3, rampIndex('brass', 2));
-  fillRect(g, 7, 9, 2, 5, rampIndex('brass', 3));
-  fillRect(g, 10, 11, 3, 2, rampIndex('brass', 2));
-  fillRect(g, 10, 13, 3, 1, rampIndex('brass', 4));
-  return finishIcon(g);
 }
 
 // Note: parchment sheet with darker text lines using steps 2|3|4.
@@ -95,7 +84,6 @@ function photoGrid(): Grid {
 }
 
 export const ITEM_SOURCES: FrameArtSource[] = [
-  { id: 'item/old-key', path: 'worlds/the-boys-room/items/old-key.png', frames: [oldKeyGrid()] },
   { id: 'item/note', path: 'worlds/the-boys-room/items/note.png', frames: [noteGrid()] },
   { id: 'item/book', path: 'worlds/the-boys-room/items/book.png', frames: [bookGrid()] },
   { id: 'item/coin', path: 'worlds/the-boys-room/items/coin.png', frames: [coinGrid()] },

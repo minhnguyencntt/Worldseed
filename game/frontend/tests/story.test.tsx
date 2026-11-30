@@ -62,8 +62,9 @@ describe('intro copy and choices', () => {
 
     const slots = within(screen.getByRole('list', { name: 'Inventory' })).getAllByRole('listitem');
     expect(slots).toHaveLength(INVENTORY_SLOT_COUNT);
-    expect(slots[0].textContent).toBe(humaniseId('old-key'));
+    expect(slots[0]).toHaveTextContent(humaniseId('old-key'));
     expect(slots[0]).toHaveTextContent('Old Key');
+    expect(slots[0]).toHaveTextContent('Inspect');
     expect(slots[0]).not.toHaveTextContent('old-key');
   });
 });

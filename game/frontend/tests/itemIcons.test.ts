@@ -28,17 +28,16 @@ function hexToRgb(hex: string): string {
 }
 
 describe('item icon sources', () => {
-  it('has six unique item/ ids', () => {
+  it('has five unique item/ ids', () => {
     const ids = ITEM_SOURCES.map((s) => s.id);
     expect(ids).toEqual([
-      'item/old-key',
       'item/note',
       'item/book',
       'item/coin',
       'item/flashlight',
       'item/photo',
     ]);
-    expect(new Set(ids).size).toBe(6);
+    expect(new Set(ids).size).toBe(5);
   });
 
   it.each(ITEM_SOURCES.map((s) => s.id))(
