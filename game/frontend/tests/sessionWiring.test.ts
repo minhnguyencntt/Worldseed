@@ -254,7 +254,7 @@ describe('restored UI', () => {
     expect(chooseOption).toHaveBeenCalledWith(0);
   });
 
-  it('Given a restored Log tab, when the tabs render, then the Log tab is selected and lists a, b, c in saved order', () => {
+  it('Given a restored Log tab, when the tabs render, then the Log tab is selected and lists c, b, a newest first with speaker prefixes', () => {
     // Given the restored session opens on the Log tab, at the mobile width
     hydrateFrom(fullSnapshot());
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
