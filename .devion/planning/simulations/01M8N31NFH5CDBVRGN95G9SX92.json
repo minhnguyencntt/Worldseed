@@ -1,0 +1,290 @@
+{
+  "intent_id": "01M8N31NFH5CDBVRGN95G9SX92",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8N32GZ2C4SZ6Z6Z2X3393VN",
+      "kind": "intent",
+      "title": "SG-1.2 Fix the Menu button fit in the phone header",
+      "body": "The last check found HeaderMenu.tsx on disk still sets fixed width and height on the Menu trigger, so the change never landed. Fix exactly that, update the four header tests, and prove the header and tabs at 375x812 and 1440x900.\n\n## Acceptance criteria\n- HeaderMenu trigger has no fixed width or height; it sets minWidth and minHeight from HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap and spreads itemLabelStyle (16 px or more)\n- At 375x812 the real App after BEGIN renders Menu and Suggest at 44x44 or larger, 8 px apart, with title and round status untruncated and no horizontal or page scroll\n- Menu opens sound, settings and Start over; Start over still asks for confirmation before clearing the save\n- Tab bar shows exactly one of Story, Journey log and Inventory at 375x812; at 1440x900 the panes sit beside the game box\n\n\n## Technical constraints\n- Mobile first: check 375x812 first, then 1440x900\n- Controls at least 44x44 px with 8 px between neighbours; text at least 16 px, contrast at least 4.5:1\n- Sizes come from CSS, not pixel math in TypeScript\n- Keep game flow, save format, backend and Begin screen unchanged\n- Use UI kit images in public/assets/ui; body text in the non-pixel body font\n- Known pre-existing failures outside this focus are ignored by Act and Verify\n\n\n## Definition of done\n- Requirement delivered, Verify tests pass against the real HeaderMenu.tsx\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Menu button fits the phone header with the word 'Menu' unclipped, 44x44 controls 8 px apart, one-pane column at 375x812.",
+      "description": "The last check found HeaderMenu.tsx on disk still sets fixed width and height on the Menu trigger, so the change never landed. Fix exactly that, update the four header tests, and prove the header and tabs at 375x812 and 1440x900.",
+      "acceptance_criteria": [
+        "HeaderMenu trigger has no fixed width or height; it sets minWidth and minHeight from HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap and spreads itemLabelStyle (16 px or more)",
+        "At 375x812 the real App after BEGIN renders Menu and Suggest at 44x44 or larger, 8 px apart, with title and round status untruncated and no horizontal or page scroll",
+        "Menu opens sound, settings and Start over; Start over still asks for confirmation before clearing the save",
+        "Tab bar shows exactly one of Story, Journey log and Inventory at 375x812; at 1440x900 the panes sit beside the game box"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first: check 375x812 first, then 1440x900",
+        "Controls at least 44x44 px with 8 px between neighbours; text at least 16 px, contrast at least 4.5:1",
+        "Sizes come from CSS, not pixel math in TypeScript",
+        "Keep game flow, save format, backend and Begin screen unchanged",
+        "Use UI kit images in public/assets/ui; body text in the non-pixel body font",
+        "Known pre-existing failures outside this focus are ignored by Act and Verify"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Requirement delivered, Verify tests pass against the real HeaderMenu.tsx"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8N29E5P621CC5DAWDH7HG4P",
+      "links": [
+        "trace:01M8N29E5P621CC5DAWDH7HG4P",
+        "artifact:.ai-dlc/intent/INT-030.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-030.md",
+      "artifact_id": "INT-030"
+    },
+    {
+      "id": "01M8N32GZ2WFBMFBTGEAJ73ZSH",
+      "kind": "requirement",
+      "title": "Menu button fits the phone header and one-pane shell holds at 375x812",
+      "body": "HeaderMenu's trigger Button must size from content with minimums instead of a fixed 44x44 box. The header and tab behaviour is checked in the real App at 375x812 and 1440x900.\n\n## Acceptance criteria\n- HeaderMenu trigger style is minWidth and minHeight = HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap, ...itemLabelStyle, with no width or height\n- At 375x812 Menu and Suggest are each at least 44x44 with at least 8 px between them, title and round status are not truncated, no horizontal or page scroll\n- Menu lists sound, settings and Start over; Start over opens the confirmation before the save is cleared\n- Tab bar shows exactly one of Story, Journey log and Inventory at 375x812; at 1440x900 the panes sit beside the game box\n- Existing tests that assert the old fixed-size Menu button are updated to the new behaviour\n\n\n## Definition of done\n- All criteria met in the real App at 375x812 and 1440x900\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Menu trigger is content-sized with a 44 px minimum so 'Menu' is not clipped; header, tabs and Start over confirmation work at both sizes.",
+      "description": "HeaderMenu's trigger Button must size from content with minimums instead of a fixed 44x44 box. The header and tab behaviour is checked in the real App at 375x812 and 1440x900.",
+      "acceptance_criteria": [
+        "HeaderMenu trigger style is minWidth and minHeight = HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap, ...itemLabelStyle, with no width or height",
+        "At 375x812 Menu and Suggest are each at least 44x44 with at least 8 px between them, title and round status are not truncated, no horizontal or page scroll",
+        "Menu lists sound, settings and Start over; Start over opens the confirmation before the save is cleared",
+        "Tab bar shows exactly one of Story, Journey log and Inventory at 375x812; at 1440x900 the panes sit beside the game box",
+        "Existing tests that assert the old fixed-size Menu button are updated to the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All criteria met in the real App at 375x812 and 1440x900"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8N32GZ2C4SZ6Z6Z2X3393VN",
+      "matched_feature_id": "01M8N29E5PFCWXF07DPZF5SN2M",
+      "links": [
+        "parent:01M8N32GZ2C4SZ6Z6Z2X3393VN",
+        "trace:01M8N29E5PFCWXF07DPZF5SN2M",
+        "artifact:.ai-dlc/requirements/REQ-030.md"
+      ],
+      "depends_on": [
+        "01M8N32GZ2C4SZ6Z6Z2X3393VN"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-030.md",
+      "artifact_id": "REQ-030"
+    },
+    {
+      "id": "01M8N32GZ2XSVQHM9A9K03MRQZ",
+      "kind": "unit",
+      "title": "Act: content-sized Menu trigger in HeaderMenu",
+      "body": "Delivers the Menu-fit criterion: HeaderMenu.tsx on disk still sets width and height of HEADER_CONTROL_MIN_PX, so 'Menu' can be clipped and the label is not 16 px body style. Change only the trigger style.\n\n## Acceptance criteria\n- Trigger style has minWidth and minHeight = HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap, ...itemLabelStyle and no width or height\n- Menu entries (sound, settings, Start over) and the Start over confirmation are unchanged\n\n\n## Technical constraints\n- Code path: `game/frontend/src/components/HeaderMenu.tsx`\n\n\n## Definition of done\n- The change is saved in game/frontend/src/components/HeaderMenu.tsx\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace the fixed width and height on the Menu trigger with minimums, padding, nowrap and the body label style.",
+      "description": "Delivers the Menu-fit criterion: HeaderMenu.tsx on disk still sets width and height of HEADER_CONTROL_MIN_PX, so 'Menu' can be clipped and the label is not 16 px body style. Change only the trigger style.",
+      "acceptance_criteria": [
+        "Trigger style has minWidth and minHeight = HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap, ...itemLabelStyle and no width or height",
+        "Menu entries (sound, settings, Start over) and the Start over confirmation are unchanged"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/components/HeaderMenu.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The change is saved in game/frontend/src/components/HeaderMenu.tsx"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8N32GZ2WFBMFBTGEAJ73ZSH",
+      "matched_feature_id": "01M8N29E5PGQSBVJ6YJZYBB71G",
+      "links": [
+        "parent:01M8N32GZ2WFBMFBTGEAJ73ZSH",
+        "trace:01M8N29E5PGQSBVJ6YJZYBB71G",
+        "artifact:.ai-dlc/units/UNIT-059.md"
+      ],
+      "depends_on": [
+        "01M8N32GZ2WFBMFBTGEAJ73ZSH"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-059.md",
+      "artifact_id": "UNIT-059",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/HeaderMenu.tsx",
+          "symbol": "HeaderMenu",
+          "lines": "L18-L23",
+          "action": "In the style of the Menu trigger Button, remove `width` and `height`, and set minWidth and minHeight to HEADER_CONTROL_MIN_PX, add paddingInline 12 and whiteSpace 'nowrap', and spread itemLabelStyle (already defined in this file or imported from the theme body label style) so the font is 16 px or more.",
+          "code": "style={{ ...itemLabelStyle, minWidth: HEADER_CONTROL_MIN_PX, minHeight: HEADER_CONTROL_MIN_PX, paddingInline: 12, whiteSpace: 'nowrap' }}  // before: { width: HEADER_CONTROL_MIN_PX, height: HEADER_CONTROL_MIN_PX, ... }",
+          "expected": "Menu trigger grows with its label, is never smaller than 44x44 and the word 'Menu' is not clipped at 16 px or more."
+        }
+      ]
+    },
+    {
+      "id": "01M8N32GZ2EXZJCAPC64Z0WFD8",
+      "kind": "unit",
+      "title": "Verify: header fit, one-pane Story and dialogue contrast unit tests",
+      "body": "Written before the Act from the spec. Update the old fixed-size assertions in the four header test files; mock network, clock and storage; never start a server or browser.\n\n## Acceptance criteria\n- Trigger style has no width or height, minWidth and minHeight equal HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap, font size at least 16\n- At 375x812 and 1440x900 header, tabs and Start over confirmation behave as specified\n- Old fixed-size Menu assertions are replaced by the new behaviour\n\n\n## Definition of done\n- The named tests fail before the Act and pass after it\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit tests render the real App at 375x812 and 1440x900 and assert the Menu trigger style, header fit, Start over confirmation and tab panes.",
+      "description": "Written before the Act from the spec. Update the old fixed-size assertions in the four header test files; mock network, clock and storage; never start a server or browser.",
+      "acceptance_criteria": [
+        "Trigger style has no width or height, minWidth and minHeight equal HEADER_CONTROL_MIN_PX, paddingInline 12, whiteSpace nowrap, font size at least 16",
+        "At 375x812 and 1440x900 header, tabs and Start over confirmation behave as specified",
+        "Old fixed-size Menu assertions are replaced by the new behaviour"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "The named tests fail before the Act and pass after it"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8N32GZ2XSVQHM9A9K03MRQZ",
+      "links": [
+        "parent:01M8N32GZ2WFBMFBTGEAJ73ZSH",
+        "trace:01M8N29E5PZVKS4NH1NCN0NZYQ",
+        "artifact:.ai-dlc/units/UNIT-060.md"
+      ],
+      "depends_on": [
+        "01M8N32GZ2XSVQHM9A9K03MRQZ"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-060.md",
+      "artifact_id": "UNIT-060",
+      "steps": [
+        {
+          "file": "game/frontend/tests/headerOverlay.test.tsx",
+          "symbol": "mod tests: Menu trigger is content-sized",
+          "lines": "new",
+          "action": "Replace the assertion that the Menu button has width and height 44 with a test rendering HeaderMenu (import { HeaderMenu } from '../src/components/HeaderMenu') at window.innerWidth 375 and asserting style.width and style.height are empty, minWidth and minHeight equal `${HEADER_CONTROL_MIN_PX}px` from '../src/components/headerMetrics', paddingInline '12px', whiteSpace 'nowrap', fontSize at least 16px.",
+          "command": "npx vitest run tests/headerOverlay.test.tsx -t 'Menu trigger is content-sized'",
+          "expected": "Test fails before the Act and passes after."
+        },
+        {
+          "file": "game/frontend/tests/header.test.tsx",
+          "symbol": "mod tests: Menu entries and Start over confirmation at 375 and 1440",
+          "lines": "new",
+          "action": "Update the old fixed-size Menu assertion to the new style check and add a test that clicking Menu shows sound, settings and Start over, and clicking Start over shows the confirmation dialog while the save in the mocked storage is still present; run at 375x812 then 1440x900.",
+          "command": "npx vitest run tests/header.test.tsx -t 'Start over confirmation'",
+          "expected": "Confirmation appears before the save is cleared at both sizes."
+        },
+        {
+          "file": "game/frontend/tests/headerTextSizes.test.tsx",
+          "symbol": "mod tests: Menu label is body style 16px or more",
+          "lines": "new",
+          "action": "Update the old fixed-size expectation: assert the Menu trigger fontSize parsed from its style is at least HEADER_TEXT_MIN_PX (16) at 375x812 and 1440x900.",
+          "command": "npx vitest run tests/headerTextSizes.test.tsx -t 'Menu label'",
+          "expected": "Menu label font size is 16 px or more at both sizes."
+        },
+        {
+          "file": "game/frontend/tests/appHeader.test.tsx",
+          "symbol": "mod tests: real App header fit at 375x812",
+          "lines": "new",
+          "action": "Render the real App after BEGIN with mocked API, storage and Phaser (fixtures matching the existing appHeader mocks) at 375x812 and assert Menu and Suggest each have minWidth and minHeight of 44, at least 8 px gap (HEADER_EDGE_PX) between them, title and status without ellipsis truncation styles, and no horizontal overflow style on the root; repeat at 1440x900 asserting the panes container sits beside the game box.",
+          "command": "npx vitest run tests/appHeader.test.tsx -t 'header fit'",
+          "expected": "Header fit assertions pass at 375x812 and 1440x900."
+        },
+        {
+          "file": "game/frontend/tests/gameLayout.test.tsx",
+          "symbol": "mod tests: tab bar shows exactly one pane",
+          "lines": "new",
+          "action": "Render the real GameLayout at 375x812 and assert exactly one of Story, Journey log and Inventory panes is visible after clicking each tab; at 1440x900 assert the panes render beside the game box.",
+          "command": "npx vitest run tests/gameLayout.test.tsx -t 'exactly one pane'",
+          "expected": "One pane at a time on mobile; side column on desktop."
+        }
+      ]
+    },
+    {
+      "id": "01M8N32GZ2Q3BWADAA9YNBDFR5",
+      "kind": "evidence",
+      "title": "Evidence: header fit and one-pane unit test results",
+      "body": "Devion collects the test results of the Verify unit as evidence for the requirement.\n\n## Acceptance criteria\n- Verify unit tests pass at 375x812 and 1440x900\n\n\n## Definition of done\n- Test results attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the Verify unit tests.",
+      "description": "Devion collects the test results of the Verify unit as evidence for the requirement.",
+      "acceptance_criteria": [
+        "Verify unit tests pass at 375x812 and 1440x900"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8N32GZ2EXZJCAPC64Z0WFD8",
+      "matched_feature_id": "01M8M6FF2VA673SZMVQEKD6NGX",
+      "links": [
+        "parent:01M8N32GZ2EXZJCAPC64Z0WFD8",
+        "trace:01M8M6FF2VA673SZMVQEKD6NGX",
+        "artifact:.ai-dlc/evidence/EVD-030.md"
+      ],
+      "depends_on": [
+        "01M8N32GZ2EXZJCAPC64Z0WFD8"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-030.md",
+      "artifact_id": "EVD-030"
+    }
+  ],
+  "created_at": "2026-11-30T02:03:21.473460+00:00",
+  "summary": "AI · 1 NEW · 4 UPDATE · 0 UNCHANGED · 4/5 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
