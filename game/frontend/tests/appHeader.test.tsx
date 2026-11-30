@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { getCurrentRound } from '../src/api/client';
@@ -334,7 +334,13 @@ describe('appHeader', () => {
     expect(within(screen.getByRole('dialog')).getByText('Start over? Your progress will be lost.')).toBeInTheDocument();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
 
+    expect(suggest).toBeDisabled();
     fireEvent.click(suggest);
+    expect(useUiStore.getState().modal).toBeNull();
+
+    act(() => useUiStore.setState({ round: roundFixture }));
+    const suggestOpen = await screen.findByRole('button', { name: 'Suggest what happens next' });
+    fireEvent.click(suggestOpen);
     expect(useUiStore.getState().modal).toBe('contribution');
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });

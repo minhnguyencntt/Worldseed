@@ -35,8 +35,18 @@ function fmt(at: string): string {
  */
 export function JournalPane({ events }: JournalPaneProps) {
   // Newest first by time; entries stamped in the same instant keep their arrival order (later is newer).
-  const entries = events
-    .map((e, i) => ({ e, i }))
+  // Entries sharing an id collapse to one (latest time, later arrival on ties); id-less entries are kept.
+  const byId = new Map<string, { e: JournalEntry; i: number }>();
+  const kept: { e: JournalEntry; i: number }[] = [];
+  events.forEach((e, i) => {
+    if (!e.id) {
+      kept.push({ e, i });
+      return;
+    }
+    const prev = byId.get(e.id);
+    if (!prev || Date.parse(e.at) >= Date.parse(prev.e.at)) byId.set(e.id, { e, i });
+  });
+  const entries = [...byId.values(), ...kept]
     .sort((a, b) => Date.parse(b.e.at) - Date.parse(a.e.at) || b.i - a.i)
     .map(({ e }) => e);
   return (
@@ -65,9 +75,9 @@ export function JournalPane({ events }: JournalPaneProps) {
               data-kind={e.kind}
               style={{ display: 'flex', alignItems: 'flex-start', gap: 8, ...bodyTextStyle }}
             >
-              <img src={ICON[e.kind]} alt="" width={24} height={24} />
-              <span style={{ flex: 1, ...bodyTextStyle }}>{e.text}</span>
-              <time dateTime={e.at} style={bodyTextStyle}>{fmt(e.at)}</time>
+              <img src={ICON[e.kind]} alt="" width={24} height={24} style={{ flexShrink: 0 }} />
+              <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'normal', ...bodyTextStyle }}>{e.text}</span>
+              <time dateTime={e.at} style={{ flexShrink: 0, ...bodyTextStyle }}>{fmt(e.at)}</time>
             </li>
           ))}
         </ul>

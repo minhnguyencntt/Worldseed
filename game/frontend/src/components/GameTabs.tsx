@@ -26,7 +26,15 @@ export function GameTabs({ tabs, active, onChange }: GameTabsProps) {
           variant="tab"
           aria-selected={active === t}
           onClick={() => onChange(t)}
-          style={{ ...bodyTextStyle, height: 44, minWidth: 44, flex: '1 1 0' }}
+          data-selected={active === t}
+          style={{
+            ...bodyTextStyle,
+            height: 44,
+            minWidth: 44,
+            flex: '1 1 0',
+            color: active === t ? '#ffd76a' : '#f4ead5',
+            backgroundColor: active === t ? '#2a1d4a' : 'transparent',
+          }}
         >
           {LABEL[t]}
         </Button>
