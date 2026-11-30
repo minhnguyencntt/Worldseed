@@ -1,0 +1,437 @@
+{
+  "intent_id": "01M8N0HWHWHJ88P5S82SPGAASG",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8N0KN7S988764BYP20FTM8G",
+      "kind": "intent",
+      "title": "SG-1.1 CSS shell layout and Phaser Scale.FIT in the game box",
+      "body": "The room after BEGIN must show the whole 480x270 room at 375x812 and 1440x900 with no page scroll. Layout comes from plain CSS and Phaser sizes itself inside the game box. This cycle also delivers SG-1.2 (header, menu, tabs, readable panels) and SG-1.3 (JournalPane journey log).\n\n## Acceptance criteria\n- At 375x812 and 1440x900 the real App has no horizontal or page scroll and the full room is visible in the game box\n- Phaser is created with Scale.FIT, autoCenter, pixelArt, roundPixels and the game box as parent\n- Header, tabs, panel typography and the journey log meet the SG-1.2 and SG-1.3 done-when points\n\n\n## Technical constraints\n- Mobile first at 375x812, then 768x1024 and 1440x900\n- Keep the game flow, story, actions and sounds, save format, backend, Begin screen and room drawing unchanged\n- Sizes come from CSS, not from pixel numbers computed in TypeScript\n- Use the existing UI kit images in public/assets/ui; do not regenerate them\n\n\n## Definition of done\n- All acceptance criteria of the requirement are met\n- Verify unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Rebuild the in-game shell with CSS layout and Phaser Scale.FIT, with header, one-pane tabs and the journey log delivered in the same cycle.",
+      "description": "The room after BEGIN must show the whole 480x270 room at 375x812 and 1440x900 with no page scroll. Layout comes from plain CSS and Phaser sizes itself inside the game box. This cycle also delivers SG-1.2 (header, menu, tabs, readable panels) and SG-1.3 (JournalPane journey log).",
+      "acceptance_criteria": [
+        "At 375x812 and 1440x900 the real App has no horizontal or page scroll and the full room is visible in the game box",
+        "Phaser is created with Scale.FIT, autoCenter, pixelArt, roundPixels and the game box as parent",
+        "Header, tabs, panel typography and the journey log meet the SG-1.2 and SG-1.3 done-when points"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first at 375x812, then 768x1024 and 1440x900",
+        "Keep the game flow, story, actions and sounds, save format, backend, Begin screen and room drawing unchanged",
+        "Sizes come from CSS, not from pixel numbers computed in TypeScript",
+        "Use the existing UI kit images in public/assets/ui; do not regenerate them"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All acceptance criteria of the requirement are met",
+        "Verify unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8M9S009BA0H5GS7T1B8VBZX",
+      "links": [
+        "trace:01M8M9S009BA0H5GS7T1B8VBZX",
+        "artifact:.ai-dlc/intent/INT-027.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-027.md",
+      "artifact_id": "INT-027"
+    },
+    {
+      "id": "01M8N0KN7SYCW0YXEDB9NGTDX1",
+      "kind": "requirement",
+      "title": "Responsive CSS shell with Phaser Scale.FIT, readable header, panes and journey log",
+      "body": "GameLayout becomes a 100dvh CSS column (header, game box, panes) with a side column from 768 px. Phaser Scale.FIT fills the game box, overlays follow game.scale, hand-made layout math is removed, and the header, tabs, panel typography and JournalPane are rebuilt on the UI kit.\n\n## Acceptance criteria\n- GameLayout is a 100dvh flex/grid column of header, game box and panes in a CSS file; from 768 px the panes sit in a side column next to the game box\n- createGame takes the game box element as parent and builds a config with scale.mode Scale.FIT, autoCenter CENTER_BOTH, pixelArt true and roundPixels true; PhaserHost computes no zoom or slot\n- ObjectOverlay labels and plaques are positioned from game.scale.displaySize and the canvas getBoundingClientRect, not from zoom math\n- canvasRect, computeZoom, sheetHeightFor, sideColumnWidth, PaneLayout and the header offset math no longer exist, their callers use the CSS layout, and existing tests asserting the old canvas size or position are updated to the new behaviour\n- At 375 px the header shows the world title and round status untruncated; Suggest and Menu are at least 44x44 px and 8 px apart; sound, settings and Start over are in the menu and Start over still opens StartOverDialog\n- On mobile GameTabs shows exactly one of Story, Journey log, Inventory at a time; on desktop the panes are visible beside the game\n- Dialogue text and speaker name reach 4.5:1 contrast on their card using the theme bodyText font at 16 px or more; the pixel font is used only for titles\n- Panels, buttons and tabs use the /assets/ui kit images through ui/Frame nine-slice\n- The Journey log tab renders JournalPane from the real event history newest first, with the kit icon per kind and a time per entry recorded in memory without changing the saved snapshot, and shows the kit empty-state illustration with its message when there are no events\n- EventLogTab is removed and its callers use JournalPane\n\n\n## Technical constraints\n- Mobile first at 375x812, then 768x1024 and 1440x900\n- Keep the save format, backend, Begin screen and room drawing unchanged\n\n\n## Definition of done\n- Every acceptance criterion is met in the real GameLayout screen\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Deliver the whole SG-1.1, SG-1.2 and SG-1.3 shell in one change set.",
+      "description": "GameLayout becomes a 100dvh CSS column (header, game box, panes) with a side column from 768 px. Phaser Scale.FIT fills the game box, overlays follow game.scale, hand-made layout math is removed, and the header, tabs, panel typography and JournalPane are rebuilt on the UI kit.",
+      "acceptance_criteria": [
+        "GameLayout is a 100dvh flex/grid column of header, game box and panes in a CSS file; from 768 px the panes sit in a side column next to the game box",
+        "createGame takes the game box element as parent and builds a config with scale.mode Scale.FIT, autoCenter CENTER_BOTH, pixelArt true and roundPixels true; PhaserHost computes no zoom or slot",
+        "ObjectOverlay labels and plaques are positioned from game.scale.displaySize and the canvas getBoundingClientRect, not from zoom math",
+        "canvasRect, computeZoom, sheetHeightFor, sideColumnWidth, PaneLayout and the header offset math no longer exist, their callers use the CSS layout, and existing tests asserting the old canvas size or position are updated to the new behaviour",
+        "At 375 px the header shows the world title and round status untruncated; Suggest and Menu are at least 44x44 px and 8 px apart; sound, settings and Start over are in the menu and Start over still opens StartOverDialog",
+        "On mobile GameTabs shows exactly one of Story, Journey log, Inventory at a time; on desktop the panes are visible beside the game",
+        "Dialogue text and speaker name reach 4.5:1 contrast on their card using the theme bodyText font at 16 px or more; the pixel font is used only for titles",
+        "Panels, buttons and tabs use the /assets/ui kit images through ui/Frame nine-slice",
+        "The Journey log tab renders JournalPane from the real event history newest first, with the kit icon per kind and a time per entry recorded in memory without changing the saved snapshot, and shows the kit empty-state illustration with its message when there are no events",
+        "EventLogTab is removed and its callers use JournalPane"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first at 375x812, then 768x1024 and 1440x900",
+        "Keep the save format, backend, Begin screen and room drawing unchanged"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Every acceptance criterion is met in the real GameLayout screen"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8N0KN7S988764BYP20FTM8G",
+      "matched_feature_id": "01M8M6FF2T5PZ8NBKCVA1WW643",
+      "links": [
+        "parent:01M8N0KN7S988764BYP20FTM8G",
+        "trace:01M8M6FF2T5PZ8NBKCVA1WW643",
+        "artifact:.ai-dlc/requirements/REQ-027.md"
+      ],
+      "depends_on": [
+        "01M8N0KN7S988764BYP20FTM8G"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-027.md",
+      "artifact_id": "REQ-027"
+    },
+    {
+      "id": "01M8N0KN7S7T4B12NVRR9C50CF",
+      "kind": "architecture",
+      "title": "ADR: CSS owns shell layout, Phaser Scale.FIT owns room sizing",
+      "body": "Context: TypeScript pixel math (canvasRect, computeZoom, PaneLayout) fought Phaser and left the room invisible on phones. Decision: GameLayout is a CSS 100dvh column with a side column from 768 px; Phaser uses Scale.FIT, autoCenter, pixelArt and roundPixels with the game box as parent. Why: CSS and the Scale Manager already handle resize and fractional scale. Alternatives rejected: integer zoom computed in TypeScript; a fixed canvas size. Consequences: overlays read game.scale displaySize and canvas bounds; no new layout code may compute pixel sizes in TypeScript.\n\n## Acceptance criteria\n- The decision is recorded for later layout work\n\n\n## Definition of done\n- ADR written to the architecture notes\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Layout in CSS, room scaling in Phaser's Scale Manager.",
+      "description": "Context: TypeScript pixel math (canvasRect, computeZoom, PaneLayout) fought Phaser and left the room invisible on phones. Decision: GameLayout is a CSS 100dvh column with a side column from 768 px; Phaser uses Scale.FIT, autoCenter, pixelArt and roundPixels with the game box as parent. Why: CSS and the Scale Manager already handle resize and fractional scale. Alternatives rejected: integer zoom computed in TypeScript; a fixed canvas size. Consequences: overlays read game.scale displaySize and canvas bounds; no new layout code may compute pixel sizes in TypeScript.",
+      "acceptance_criteria": [
+        "The decision is recorded for later layout work"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "ADR written to the architecture notes"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8N0KN7SYCW0YXEDB9NGTDX1",
+      "matched_feature_id": "01M8MX98Y35J21X07VJSGM3BNX",
+      "links": [
+        "parent:01M8N0KN7SYCW0YXEDB9NGTDX1",
+        "trace:01M8MX98Y35J21X07VJSGM3BNX",
+        "artifact:.ai-dlc/architecture/ADR-002.md"
+      ],
+      "depends_on": [
+        "01M8N0KN7SYCW0YXEDB9NGTDX1"
+      ],
+      "artifact_path": ".ai-dlc/architecture/ADR-002.md",
+      "artifact_id": "ADR-002"
+    },
+    {
+      "id": "01M8N0KN7S938E3ESRP39GSJ4D",
+      "kind": "unit",
+      "title": "Act: CSS shell, Scale.FIT, overlay follow, header menu, one-pane tabs and JournalPane",
+      "body": "Delivers every requirement criterion: today GameLayout sizes the room with canvasRect/computeZoom/PaneLayout, so the room is cut off or black and panes stack and scroll. This Act moves all sizing to CSS and Phaser Scale.FIT and wires header, tabs and JournalPane into GameLayout.\n\n## Acceptance criteria\n- All requirement criteria hold in the real GameLayout screen\n- Existing tests that assert the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Mobile first at 375x812\n- Keep save format, Begin screen and room drawing unchanged\n- Sizes from CSS, not TypeScript pixels\n- Code path: `game/frontend/src/components/GameLayout.tsx`\n- New file: `game/frontend/src/components/gameLayout.css`\n- Code path: `game/frontend/src/components/PhaserHost.tsx`\n- Code path: `game/frontend/src/phaser/createGame.ts`\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n- Code path: `game/frontend/src/components/canvasRect.ts`\n- Code path: `game/frontend/src/layout/PaneLayout.tsx`\n- Code path: `game/frontend/src/components/HeaderOverlay.tsx`\n- Code path: `game/frontend/src/components/HeaderMenu.tsx`\n- Code path: `game/frontend/src/components/GameTabs.tsx`\n- Code path: `game/frontend/src/components/StoryPanel.tsx`\n- Code path: `game/frontend/src/components/InventoryTab.tsx`\n- Code path: `game/frontend/src/components/JournalPane.tsx`\n- Code path: `game/frontend/src/components/EventLogTab.tsx`\n\n\n## Definition of done\n- Verify tests pass\n- Removed modules have no remaining importer\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Replace TypeScript layout math with CSS and Scale.FIT, and rebuild header, tabs and journey log.",
+      "description": "Delivers every requirement criterion: today GameLayout sizes the room with canvasRect/computeZoom/PaneLayout, so the room is cut off or black and panes stack and scroll. This Act moves all sizing to CSS and Phaser Scale.FIT and wires header, tabs and JournalPane into GameLayout.",
+      "acceptance_criteria": [
+        "All requirement criteria hold in the real GameLayout screen",
+        "Existing tests that assert the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first at 375x812",
+        "Keep save format, Begin screen and room drawing unchanged",
+        "Sizes from CSS, not TypeScript pixels",
+        "Code path: `game/frontend/src/components/GameLayout.tsx`",
+        "New file: `game/frontend/src/components/gameLayout.css`",
+        "Code path: `game/frontend/src/components/PhaserHost.tsx`",
+        "Code path: `game/frontend/src/phaser/createGame.ts`",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`",
+        "Code path: `game/frontend/src/components/canvasRect.ts`",
+        "Code path: `game/frontend/src/layout/PaneLayout.tsx`",
+        "Code path: `game/frontend/src/components/HeaderOverlay.tsx`",
+        "Code path: `game/frontend/src/components/HeaderMenu.tsx`",
+        "Code path: `game/frontend/src/components/GameTabs.tsx`",
+        "Code path: `game/frontend/src/components/StoryPanel.tsx`",
+        "Code path: `game/frontend/src/components/InventoryTab.tsx`",
+        "Code path: `game/frontend/src/components/JournalPane.tsx`",
+        "Code path: `game/frontend/src/components/EventLogTab.tsx`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Verify tests pass",
+        "Removed modules have no remaining importer"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8N0KN7SYCW0YXEDB9NGTDX1",
+      "matched_feature_id": "01M8M3T7PHJ7KJ8N363W95ZT9D",
+      "links": [
+        "parent:01M8N0KN7SYCW0YXEDB9NGTDX1",
+        "trace:01M8M3T7PHJ7KJ8N363W95ZT9D",
+        "artifact:.ai-dlc/units/UNIT-053.md"
+      ],
+      "depends_on": [
+        "01M8N0KN7SYCW0YXEDB9NGTDX1"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-053.md",
+      "artifact_id": "UNIT-053",
+      "steps": [
+        {
+          "file": "game/frontend/src/components/gameLayout.css",
+          "symbol": "new: .game-layout, .game-box, .game-panes",
+          "lines": "new",
+          "action": "Create the stylesheet: .game-layout {display:flex; flex-direction:column; height:100dvh; overflow:hidden; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}; .game-box {flex:0 0 auto; width:100%; aspect-ratio:480/270; max-height:50dvh; min-height:0}; .game-panes {flex:1 1 0; min-height:0; overflow:auto}; @media (min-width:768px){.game-layout{display:grid; grid-template-columns:1fr clamp(320px,25vw,400px); grid-template-rows:auto 1fr} header spans both columns; .game-box{aspect-ratio:480/270; max-height:none; align-self:center}}.",
+          "expected": "Layout has no page scroll and a side column from 768 px."
+        },
+        {
+          "file": "game/frontend/src/components/GameLayout.tsx",
+          "symbol": "GameLayout",
+          "lines": "whole component",
+          "action": "Import './gameLayout.css'. Remove imports and calls of canvasRect, computeZoom, sheetHeightFor, sideColumnWidth, PaneLayout and header offsets. Render a div.game-layout containing Header, a div.game-box (ref gameBoxRef, data-testid 'game-box') holding PhaserHost with prop parent={gameBoxRef}, and div.game-panes (data-testid 'side-column' from 768 px) holding GameTabs. Keep a useRef Map from event index to Date.now() set when an event first appears, and pass the newest-first entries with time to the Journey log tab.",
+          "expected": "Real App renders the CSS column and passes the game box to PhaserHost."
+        },
+        {
+          "file": "game/frontend/src/phaser/createGame.ts",
+          "symbol": "createGame",
+          "lines": "signature and config",
+          "action": "Replace the zoom argument with parent: HTMLElement. Set config.parent = parent, config.pixelArt = true, config.roundPixels = true, config.scale = {mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 480, height: 270}. Remove the zoom/size fields tied to the old argument.",
+          "code": "scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, width: 480, height: 270 }",
+          "expected": "Phaser fits the whole room in the game box."
+        },
+        {
+          "file": "game/frontend/src/components/PhaserHost.tsx",
+          "symbol": "PhaserHost, computeSlot",
+          "lines": "whole component",
+          "action": "Delete computeSlot and every zoom/pixel slot computation. Accept prop parent (ref to the game box), call createGame(parent.current) once on mount and destroy on unmount; render no sized wrapper.",
+          "expected": "createGame is called with the game box and no zoom."
+        },
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "position math",
+          "action": "Remove the zoom math and the literal 768 breakpoint branch. Read game.scale.displaySize and game.canvas.getBoundingClientRect(); place each label and plaque at rect.left + x/ROOM_W*displaySize.width and rect.top + y/ROOM_H*displaySize.height, recomputed on the scale 'resize' event.",
+          "expected": "Labels and plaques stay on their objects at any box size."
+        },
+        {
+          "file": "game/frontend/src/components/canvasRect.ts",
+          "symbol": "canvasRect, computeZoom, sheetHeightFor, sideColumnWidth, roomPaneRect, storyPanelRect, headerLayout",
+          "lines": "whole file",
+          "action": "Delete the file and move any remaining caller (HeaderOverlay headerLayout, StoryPanel storyPanelRect, GameLayout) to the CSS layout. Also delete game/frontend/src/layout/PaneLayout.tsx.",
+          "expected": "No module imports the removed files."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderOverlay.tsx",
+          "symbol": "HeaderOverlay",
+          "lines": "whole component",
+          "action": "Remove titleMaxWidth and ellipsis; let the title and round status wrap with flex-wrap and min-width:0. Suggest and Menu buttons get min 44x44 px with gap 8 px. Below 768 px, HeaderMenu holds sound, settings and Start over.",
+          "expected": "At 375 px no header text is cut off."
+        },
+        {
+          "file": "game/frontend/src/components/HeaderMenu.tsx",
+          "symbol": "HeaderMenu",
+          "lines": "menu items",
+          "action": "Ensure the menu lists sound, settings and Start over as 44 px high items 8 px apart; Start over opens StartOverDialog.",
+          "expected": "Start over still asks for confirmation."
+        },
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "GameTabs",
+          "lines": "whole component",
+          "action": "On mobile render a tab bar of Story, Journey log, Inventory (44 px high, Frame kit images) and mount only the active pane, replacing EventLogTab with JournalPane fed by the entries from GameLayout; on desktop show the panes beside the game.",
+          "expected": "Exactly one pane is visible per tab on mobile."
+        },
+        {
+          "file": "game/frontend/src/components/StoryPanel.tsx",
+          "symbol": "StoryPanel",
+          "lines": "dialogue and speaker styles",
+          "action": "Set dialogue and speaker colours to theme tokens with at least 4.5:1 contrast on the card, use the bodyText font at 16 px or more with line-height 1.5, and wrap the card in ui/Frame kind panel; remove the storyPanelRect use.",
+          "expected": "Dialogue and speaker are readable."
+        },
+        {
+          "file": "game/frontend/src/components/JournalPane.tsx",
+          "symbol": "JournalPane",
+          "lines": "entries and empty state",
+          "action": "Sort entries newest first, render the kit icon per kind and a formatted time per entry, and render the kit empty-state illustration with its message when entries is empty.",
+          "expected": "Journey log shows icons, times and the empty state."
+        },
+        {
+          "file": "game/frontend/src/components/EventLogTab.tsx",
+          "symbol": "EventLogTab",
+          "lines": "whole file",
+          "action": "Delete the file and move its callers (GameTabs, GameLayout) and the EventKind/JournalEvent types to JournalPane.",
+          "expected": "The flat Nothing has happened yet bar is gone."
+        }
+      ]
+    },
+    {
+      "id": "01M8N0KN7SMTBY26RYPW27PM4Z",
+      "kind": "unit",
+      "title": "Verify: shell layout, Scale.FIT config, overlays, header, tabs and journey log",
+      "body": "Tests render the real GameLayout at 375x812 first, then 1440x900, with Phaser mocked. They cover each acceptance criterion of the requirement and run before the Act.\n\n## Acceptance criteria\n- Each requirement criterion is asserted by a named test at 375x812 and at least one desktop size\n\n\n## Definition of done\n- Tests are written, fail before the Act and pass after it\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Write failing unit tests for the whole shell, with Phaser, clock and network mocked.",
+      "description": "Tests render the real GameLayout at 375x812 first, then 1440x900, with Phaser mocked. They cover each acceptance criterion of the requirement and run before the Act.",
+      "acceptance_criteria": [
+        "Each requirement criterion is asserted by a named test at 375x812 and at least one desktop size"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests are written, fail before the Act and pass after it"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8N0KN7S938E3ESRP39GSJ4D",
+      "matched_feature_id": "01M8M6FF2T0D1RK09NSTM3WMZA",
+      "links": [
+        "parent:01M8N0KN7SYCW0YXEDB9NGTDX1",
+        "trace:01M8M6FF2T0D1RK09NSTM3WMZA",
+        "artifact:.ai-dlc/units/UNIT-054.md"
+      ],
+      "depends_on": [
+        "01M8N0KN7S938E3ESRP39GSJ4D"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-054.md",
+      "artifact_id": "UNIT-054",
+      "steps": [
+        {
+          "file": "game/frontend/tests/gameLayout.test.tsx",
+          "symbol": "new: shell layout at 375x812 and 1440x900",
+          "lines": "new",
+          "action": "Add tests that set window.innerWidth/innerHeight to 375x812 then 1440x900 and render GameLayout (Phaser mocked with vi.mock of '../src/phaser/createGame'). Assert the root has data-testid 'game-layout' with class 'game-layout' (100dvh CSS), the game box has data-testid 'game-box', and panes sit in data-testid 'side-column' only at 1440; assert document has no inline pixel width/height on the game box.",
+          "code": "it('mobile: header, game box and one pane in a column (375x812)')\nit('desktop: panes in side column (1440x900)')",
+          "command": "cd game/frontend && npx vitest run tests/gameLayout.test.tsx",
+          "expected": "Tests fail before the Act and pass after it."
+        },
+        {
+          "file": "game/frontend/tests/phaserHost.test.tsx",
+          "symbol": "new: createGame receives the game box and Scale.FIT config",
+          "lines": "new",
+          "action": "Mock createGame, render PhaserHost inside GameLayout, assert createGame was called with the game-box element as parent and with no zoom argument. In a separate test import createGame with Phaser mocked and assert config.scale equals {mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH}, config.pixelArt true, config.roundPixels true.",
+          "command": "cd game/frontend && npx vitest run tests/phaserHost.test.tsx",
+          "expected": "Both tests pass after the Act."
+        },
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "new: label follows game.scale",
+          "lines": "new",
+          "action": "Render ObjectOverlay with a fake game whose scale.displaySize is {width: 240, height: 135} and a canvas whose getBoundingClientRect returns left 10, top 20; assert the label for an object at room position (240,135) is placed at left 10+120 and top 20+67.5 from these values. Update existing overlay tests that assert the old zoom position to the new values.",
+          "command": "cd game/frontend && npx vitest run tests/objectOverlay.test.tsx",
+          "expected": "Overlay position derives from displaySize and canvas bounds."
+        },
+        {
+          "file": "game/frontend/tests/header.test.tsx",
+          "symbol": "new: header at 375 px and menu",
+          "lines": "new",
+          "action": "Render the header at 375 wide with a long world title and round status; assert no 'truncate' style/ellipsis, Suggest and Menu have min-width and min-height 44 px with a gap of 8 px, and opening the menu lists sound, settings and Start over; clicking Start over shows StartOverDialog. Update existing header tests that asserted truncation.",
+          "command": "cd game/frontend && npx vitest run tests/header.test.tsx",
+          "expected": "Header tests pass at 375 and 1440."
+        },
+        {
+          "file": "game/frontend/tests/gameTabs.test.tsx",
+          "symbol": "new: one pane per tab and dialogue contrast",
+          "lines": "new",
+          "action": "At 375x812 render GameTabs and click Story, Journey log, Inventory in turn; assert exactly one pane is in the document each time. In a StoryPanel test compute contrast between the dialogue and speaker colours and the card background with the existing palette contrast helper (lib/palette) and assert at least 4.5, with fontSize at least 16 px and the bodyText font family.",
+          "command": "cd game/frontend && npx vitest run tests/gameTabs.test.tsx",
+          "expected": "One pane shown at a time and contrast at least 4.5."
+        },
+        {
+          "file": "game/frontend/tests/journalPane.test.tsx",
+          "symbol": "new: journey log newest first, icons, time, empty state",
+          "lines": "new",
+          "action": "Render the Journey log tab with three events of different kinds; assert entries are newest first, each has its kind icon from /assets/ui and a time text, and the saved snapshot from sessionSnapshot has no time field. With no events assert the kit empty-state image and message render. Delete tests that only tested EventLogTab, canvasRect, computeZoom, sheetHeightFor, sideColumnWidth and PaneLayout.",
+          "command": "cd game/frontend && npx vitest run tests/journalPane.test.tsx",
+          "expected": "Journey log tests pass."
+        }
+      ]
+    },
+    {
+      "id": "01M8N0KN7SZ61GWM5YQWWF0MK0",
+      "kind": "evidence",
+      "title": "Evidence: shell layout, Scale.FIT and journey log unit tests",
+      "body": "Collected from the Verify unit test runs covering layout at 375x812 and 1440x900, Scale.FIT config, overlays, header, tabs and journey log.\n\n## Acceptance criteria\n- Verify unit tests pass\n\n\n## Definition of done\n- Test results collected\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Unit test results of the Verify unit.",
+      "description": "Collected from the Verify unit test runs covering layout at 375x812 and 1440x900, Scale.FIT config, overlays, header, tabs and journey log.",
+      "acceptance_criteria": [
+        "Verify unit tests pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results collected"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8N0KN7SMTBY26RYPW27PM4Z",
+      "matched_feature_id": "01M8M6FF2VA673SZMVQEKD6NGX",
+      "links": [
+        "parent:01M8N0KN7SMTBY26RYPW27PM4Z",
+        "trace:01M8M6FF2VA673SZMVQEKD6NGX",
+        "artifact:.ai-dlc/evidence/EVD-027.md"
+      ],
+      "depends_on": [
+        "01M8N0KN7SMTBY26RYPW27PM4Z"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-027.md",
+      "artifact_id": "EVD-027"
+    }
+  ],
+  "created_at": "2026-11-30T01:20:17.176510+00:00",
+  "summary": "AI · 0 NEW · 6 UPDATE · 0 UNCHANGED · 3/6 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
