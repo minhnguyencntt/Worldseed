@@ -821,6 +821,12 @@ async function fitJobImage(
   if (job.id.startsWith('objects/')) {
     return fitRoomObject(image, job.size.width, job.size.height);
   }
+  // Item icons: flood-clear corner-connected backdrop (non-uniform source bg), then stray clean.
+  if (job.id.startsWith('item/')) {
+    return clearCorners(
+      cleanStrayPixels(fitRoomObject(image, job.size.width, job.size.height)),
+    );
+  }
   const fitted =
     job.id === ROOM_BACKGROUND_ID
       ? fitToSize(image, job.size.width, job.size.height, stillOverlay, {
