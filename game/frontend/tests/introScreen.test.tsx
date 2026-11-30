@@ -725,13 +725,13 @@ describe('IntroScreen type, line height and contrast', () => {
     return el;
   }
 
-  it('intro body text is VT323 at 16px or more on the font grid', () => {
+  it('intro body text is a non-pixel family at 16px or more on the font grid', () => {
     // Given the IntroScreen is rendered, when the body text element is inspected,
-    // then it uses VT323 at 16px or more, a whole multiple of fontGrid.body.
+    // then it uses a non-pixel family at 16px or more, a whole multiple of fontGrid.body.
     render(<IntroScreen onBegin={vi.fn()} />);
     const style = getComputedStyle(bodyEl());
     expect(style.fontFamily).toContain(normaliseFontFamily(fonts.body));
-    expect(style.fontFamily).toContain('VT323');
+    expect(style.fontFamily).not.toContain('VT323');
     const size = parseFloat(style.fontSize);
     expect(size).toBeGreaterThanOrEqual(16);
     expect(size % fontGrid.body).toBe(0);
@@ -852,13 +852,13 @@ describe('intro bundled font families', () => {
   it('intro text uses bundled body and display fonts', () => {
     // Given the IntroScreen is rendered,
     // when the body lines element and the title element are read,
-    // then the body font-family contains BODY_FONT_FAMILY (VT323),
+    // then the body font-family contains BODY_FONT_FAMILY (a non-pixel family),
     // and the title font-family contains DISPLAY_FONT_FAMILY (Press Start 2P) at INTRO_TITLE_PX px.
     const { baseElement } = render(<IntroScreen onBegin={vi.fn()} />);
     const body = baseElement.querySelector<HTMLElement>('.intro-lines');
     expect(body).not.toBeNull();
     expect(body!.style.fontFamily).toContain(normaliseFontFamily(BODY_FONT_FAMILY));
-    expect(body!.style.fontFamily).toContain('VT323');
+    expect(body!.style.fontFamily).not.toContain('VT323');
 
     const title = screen.getByRole('heading', { level: 1 });
     expect(title.style.fontFamily).toContain(normaliseFontFamily(DISPLAY_FONT_FAMILY));

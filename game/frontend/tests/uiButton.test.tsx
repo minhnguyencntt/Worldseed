@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { Button, type ButtonState } from '../src/components/ui/button';
 import { UI_KIT_SPEC } from '../src/ui-kit/uiKitSpec';
 
@@ -38,5 +40,18 @@ describe('Button image states', () => {
     const el = screen.getByRole('button');
     expect(el).toBeDisabled();
     expect(el.style.borderImageSource).toContain('button-disabled.png');
+  });
+});
+
+describe('uiButton', () => {
+  it('button images exist in the served folder', () => {
+    // Given Button in normal, pressed and disabled states, then each border-image URL names a file in game/public/assets/ui.
+    for (const state of ['normal', 'pressed', 'disabled'] as ButtonState[]) {
+      const { unmount } = render(<Button state={state}>Go</Button>);
+      const src = screen.getByRole('button').style.borderImageSource;
+      expect(src).toContain(`/assets/ui/button-${state}.png`);
+      expect(fs.existsSync(path.resolve(__dirname, '../../public/assets/ui', `button-${state}.png`))).toBe(true);
+      unmount();
+    }
   });
 });

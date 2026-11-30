@@ -183,3 +183,26 @@ describe('frame kit', () => {
     expect(screen.getByRole('button', { name: 'Tab' }).style.borderImageSource).toContain('tab.png');
   });
 });
+
+describe('frameKit', () => {
+  afterEach(cleanup);
+
+  it('panel frames resolve to served files', async () => {
+    // Given Frame rendered for each panel-* kind, then each /assets/ui/panel-*.png exists in game/public/assets/ui.
+    const fsm = await import('node:fs');
+    const pathm = await import('node:path');
+    const panelNames = UI_KIT_SPEC.map((e) => e.name).filter((n) => n.startsWith('panel-'));
+    expect(panelNames.length).toBeGreaterThan(0);
+    for (const kind of ['bar', 'panel', 'plaque', 'parchment', 'slot'] as const) {
+      const { unmount } = render(<Frame kind={kind} data-testid="f" />);
+      const src = screen.getByTestId('f').style.borderImageSource;
+      const m = /\/assets\/ui\/(panel-[a-z]+)\.png/.exec(src);
+      expect(m, `${kind} uses a panel-* picture`).not.toBeNull();
+      expect(panelNames).toContain(m![1]);
+      unmount();
+    }
+    for (const n of panelNames) {
+      expect(fsm.existsSync(pathm.resolve(__dirname, '../../public/assets/ui', `${n}.png`))).toBe(true);
+    }
+  });
+});

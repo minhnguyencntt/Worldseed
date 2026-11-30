@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('phaser', () => ({ default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 }, Game: class {}, Scene: class {} } }));
@@ -58,5 +58,23 @@ describe('GameLayout shell', () => {
     expect(root).toContainElement(side);
     expect(side).not.toContainElement(box);
     expect(screen.getByTestId('story-panel')).toBeInTheDocument();
+  });
+});
+
+describe('gameLayout tabs', () => {
+  afterEach(cleanup);
+
+  it('one pane per tab at 375', () => {
+    // Given GameLayout at 375x812, when each tab is clicked, then exactly one pane is in the document.
+    setViewport(375, 812);
+    renderLayout();
+    const count = () =>
+      screen.queryAllByTestId('story-panel').length +
+      screen.queryAllByTestId('journal-pane').length +
+      screen.queryAllByRole('list', { name: 'Inventory' }).length;
+    for (const name of ['Journey log', 'Inventory', 'Story']) {
+      fireEvent.click(screen.getByRole('tab', { name }));
+      expect(count(), name).toBe(1);
+    }
   });
 });

@@ -83,3 +83,39 @@ describe('body typography at 375x812', () => {
     }
   });
 });
+
+describe('bodyTypography', () => {
+  beforeEach(() => {
+    window.innerWidth = 375;
+    window.innerHeight = 812;
+    seed();
+    useSessionStore.getState().setSession({ panelCollapsed: false, openTab: 'log' });
+  });
+  afterEach(cleanup);
+
+  it('body text uses a non-pixel family', () => {
+    // Given 375x812, then BODY_FONT_FAMILY has no VT323, body style is >= 16 px / 1.5,
+    // rendered dialogue, choices and tab labels use it, and titles use DISPLAY_FONT_FAMILY at <= 20 px.
+    expect(BODY_FONT_FAMILY).not.toContain('VT323');
+    expect(parseFloat(String(bodyTextStyle.fontSize))).toBeGreaterThanOrEqual(16);
+    expect(Number(bodyTextStyle.lineHeight)).toBeGreaterThanOrEqual(1.5);
+
+    useSessionStore.setState({ story: { speaker: 'Mum', line: 'Time for bed.', choices: [{ id: 'c1', text: 'Go to sleep' }] as never } });
+    const { container } = render(
+      <>
+        <StoryPanel />
+        <GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />
+      </>,
+    );
+    const body = (el: HTMLElement) => norm(getComputedStyle(el).fontFamily);
+    expect(body(screen.getByText(/Time for bed/))).toBe(norm(BODY_FONT_FAMILY));
+    expect(body(screen.getByText('Go to sleep'))).toBe(norm(BODY_FONT_FAMILY));
+    for (const tab of screen.getAllByRole('tab')) expect(body(tab)).toBe(norm(BODY_FONT_FAMILY));
+    const titles = Array.from(container.querySelectorAll<HTMLElement>('h1, h2'));
+    expect(titles.length).toBeGreaterThan(0);
+    for (const t of titles) {
+      expect(norm(getComputedStyle(t).fontFamily)).toBe(norm(DISPLAY_FONT_FAMILY));
+      expect(parseFloat(getComputedStyle(t).fontSize)).toBeLessThanOrEqual(20);
+    }
+  });
+});

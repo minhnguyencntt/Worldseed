@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({
@@ -21,7 +22,7 @@ vi.mock('../src/store/gameStore', () => ({
 
 import { useSessionStore } from '../src/store/sessionStore';
 import { GameLayout } from '../src/components/GameLayout';
-import { GameTabs } from '../src/components/GameTabs';
+import { GameTabs, type GameTabName } from '../src/components/GameTabs';
 
 function setViewport(width: number, height: number) {
   window.innerWidth = width;
@@ -110,5 +111,34 @@ describe('game tabs', () => {
     render(<GameTabs tabs={['story', 'log', 'inventory']} active='story' onChange={vi.fn()} />);
     for (const tab of screen.getAllByRole('tab')) expect(parseFloat(tab.style.minHeight || tab.style.height)).toBeGreaterThanOrEqual(44);
     expect(screen.getByRole('tablist').style.gap).toBe('8px');
+  });
+});
+
+describe('gameTabs', () => {
+  afterEach(cleanup);
+
+  it('kit tabs show the selection', () => {
+    // Given GameTabs at 375x812, then three kit tabs >= 44 px tall use tab.png,
+    // and clicking Journey log makes it the one selected tab with a different colour.
+    setViewport(375, 812);
+    const Host = () => {
+      const [active, setActive] = useState<GameTabName>('story');
+      return <GameTabs tabs={['story', 'log', 'inventory']} active={active} onChange={setActive} />;
+    };
+    render(<Host />);
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent)).toEqual(['Story', 'Journey log', 'Inventory']);
+    for (const t of tabs) {
+      expect(parseFloat(t.style.minHeight || t.style.height)).toBeGreaterThanOrEqual(44);
+      expect(t.style.borderImageSource).toContain('/assets/ui/tab.png');
+    }
+    fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
+    const [story, log, inv] = screen.getAllByRole('tab');
+    expect(log).toHaveAttribute('aria-selected', 'true');
+    expect(story).toHaveAttribute('aria-selected', 'false');
+    expect(inv).toHaveAttribute('aria-selected', 'false');
+    const colour = (el: HTMLElement) => `${getComputedStyle(el).color}|${getComputedStyle(el).backgroundColor}`;
+    expect(colour(log)).not.toBe(colour(story));
+    expect(colour(log)).not.toBe(colour(inv));
   });
 });

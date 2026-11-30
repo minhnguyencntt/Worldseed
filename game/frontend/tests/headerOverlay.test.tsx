@@ -284,3 +284,25 @@ describe('ordinary_labels_use_body_font', () => {
   it('ordinary_labels_use_body_font: Suggest, Start over, round status and Retry use the body font at 375x812', () => checkBodyFont(375, 812));
   it('ordinary_labels_use_body_font: Suggest, Start over, round status and Retry use the body font at 1440x900', () => checkBodyFont(1440, 900));
 });
+
+describe('headerOverlay', () => {
+  beforeEach(() => {
+    setViewport(375, 812);
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
+  });
+  afterEach(cleanup);
+
+  it('renders one status text and compact Suggest at 375', () => {
+    // Given an OPEN round at width 375, then one status node, a world title <= 20 px and a 44x44 Suggest button show.
+    render(<HeaderOverlay />);
+    expect(screen.getAllByTestId('round-pill')).toHaveLength(1);
+    expect(screen.getAllByText('Open')).toHaveLength(1);
+    const title = screen.getByTestId('header-world-name');
+    expect(parseFloat(title.style.fontSize)).toBeLessThanOrEqual(20);
+    const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
+    const r = suggest.getBoundingClientRect();
+    expect(r.width || parseFloat(suggest.style.minWidth)).toBeGreaterThanOrEqual(44);
+    expect(r.height || parseFloat(suggest.style.minHeight)).toBeGreaterThanOrEqual(44);
+  });
+});

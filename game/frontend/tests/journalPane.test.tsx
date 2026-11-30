@@ -118,3 +118,55 @@ describe('JournalPane', () => {
     expect(screen.queryByTestId('event-log')).toBeNull();
   });
 });
+
+describe('journalPane', () => {
+  afterEach(cleanup);
+
+  it('one entry per event, newest first', () => {
+    // Given three consecutive door entries from one event and a newer event, then the door shows once and the newer event is first.
+    const door = (n: number) => ({ id: 'ev-door', kind: 'action' as const, at: '2026-01-01T10:00:00.000Z', text: 'The boy opens the door' });
+    const evs = [door(1), door(2), door(3), { id: 'ev-key', kind: 'item' as const, at: '2026-01-01T11:00:00.000Z', text: 'Found the key' }];
+    render(<JournalPane events={evs} />);
+    const rows = screen.getAllByTestId('event-row');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Found the key');
+    expect(rows[1]).toHaveTextContent('The boy opens the door');
+  });
+
+  it('icons by kind', () => {
+    const kinds = ['action', 'dialogue', 'discovery', 'item'] as const;
+    render(<JournalPane events={kinds.map((k, i) => ({ id: `e${i}`, kind: k, at: `2026-01-01T1${i}:00:00.000Z`, text: `text ${k}` }))} />);
+    for (const k of kinds) {
+      const row = screen.getByText(`text ${k}`).closest('[data-testid="event-row"]') as HTMLElement;
+      expect(row.querySelector('img')).toHaveAttribute('src', `/assets/ui/icon-${k}.png`);
+    }
+  });
+
+  it('text never under time at 375', () => {
+    window.innerWidth = 375;
+    window.innerHeight = 812;
+    const long = 'A very long journal sentence '.repeat(10).trim();
+    render(<JournalPane events={[{ id: 'e1', kind: 'dialogue', at: '2026-01-01T10:00:00.000Z', text: long }]} />);
+    const row = screen.getByTestId('event-row');
+    const time = row.querySelector('time') as HTMLElement;
+    const textEl = Array.from(row.querySelectorAll<HTMLElement>('*')).find((el) => el.textContent === long && el !== row) as HTMLElement;
+    expect(textEl).toBeDefined();
+    expect(textEl.contains(time)).toBe(false);
+    expect(time.contains(textEl)).toBe(false);
+    expect(['flex', 'grid']).toContain(row.style.display);
+    expect(row.style.flexWrap).not.toBe('wrap');
+    const s = textEl.style;
+    const ownColumn = s.minWidth === '0px' || s.minWidth === '0' || s.flex !== '' || s.flexGrow !== '';
+    const truncOrWrap = s.textOverflow === 'ellipsis' || ['break-word', 'anywhere'].includes(s.overflowWrap) || s.wordBreak === 'break-word' || s.whiteSpace === 'normal';
+    expect(ownColumn).toBe(true);
+    expect(truncOrWrap).toBe(true);
+  });
+
+  it('empty state', () => {
+    const { container } = render(<JournalPane events={[]} />);
+    const empty = screen.getByTestId('event-empty');
+    expect(empty.querySelector('img')).toHaveAttribute('src', '/assets/ui/empty-state.png');
+    expect(empty.textContent?.trim().length).toBeGreaterThan(0);
+    for (const img of Array.from(container.querySelectorAll('img'))) expect(img.getAttribute('src')).toBeTruthy();
+  });
+});

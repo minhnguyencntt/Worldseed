@@ -11,7 +11,7 @@ const list: Array<any> = Array.isArray(UI_KIT_SPEC)
   : Object.entries(UI_KIT_SPEC as any).map(([k, v]: [string, any]) => ({ ...v, name: v.name ?? k }));
 
 const load = (name: string) =>
-  decodePng(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../public/assets/ui', `${name}.png`))));
+  decodePng(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../../public/assets/ui', `${name}.png`))));
 
 describe('ui kit assets', () => {
   it('lists 12 spec entries', () => {
@@ -20,7 +20,7 @@ describe('ui kit assets', () => {
 
   describe.each(list.map((e) => [e.name, e]))('%s', (_name, spec) => {
     it('committed PNGs match spec size, corners and colours', () => {
-      const bytes = new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../public/assets/ui', `${spec.name}.png`)));
+      const bytes = new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../../public/assets/ui', `${spec.name}.png`)));
       const size = readPngSize(bytes);
       expect(size.width).toBe(spec.width);
       expect(size.height).toBe(spec.height);
@@ -78,5 +78,29 @@ describe('ui kit assets', () => {
       expect(top).toBe(left);
       expect(bottom).toBe(left);
     });
+  });
+});
+
+describe('uiKitAssets', () => {
+  const dir = path.resolve(__dirname, '../../public/assets/ui');
+
+  it('serves every UI_KIT_SPEC png from game/public/assets/ui', () => {
+    // Given the 12 UI_KIT_SPEC names, when each file is read from game/public/assets/ui,
+    // then it has the PNG signature, decodes, and holds more than one distinct RGBA value.
+    expect(list).toHaveLength(12);
+    for (const spec of list) {
+      const file = path.join(dir, `${spec.name}.png`);
+      expect(fs.existsSync(file), `${spec.name}.png exists`).toBe(true);
+      const bytes = new Uint8Array(fs.readFileSync(file));
+      expect(Array.from(bytes.slice(0, 8))).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      const img = decodePng(bytes);
+      const seen = new Set<string>();
+      for (let i = 0; i < img.width * img.height; i++) seen.add(Array.from(img.data.slice(i * 4, i * 4 + 4)).join(','));
+      expect(seen.size, `${spec.name} distinct RGBA`).toBeGreaterThan(1);
+    }
+  });
+
+  it('old frontend ui folder is gone', () => {
+    expect(fs.existsSync(path.resolve(__dirname, '../public/assets/ui'))).toBe(false);
   });
 });

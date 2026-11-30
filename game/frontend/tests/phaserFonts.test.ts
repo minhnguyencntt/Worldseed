@@ -35,9 +35,9 @@ afterEach(() => {
 });
 
 describe('Phaser text styles and font gating', () => {
-  it('text styles: displayTextStyle uses Press Start 2P and bodyTextStyle uses VT323', () => {
+  it('text styles: displayTextStyle uses Press Start 2P and bodyTextStyle uses a non-pixel family', () => {
     expect(displayTextStyle.fontFamily).toContain('Press Start 2P');
-    expect(bodyTextStyle.fontFamily).toContain('VT323');
+    expect(bodyTextStyle.fontFamily).not.toContain('VT323');
   });
 
   it('font gating: createGame is not called before loadFonts resolves and is called after', async () => {

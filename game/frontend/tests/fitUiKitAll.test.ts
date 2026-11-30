@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import * as fs from 'node:fs/promises';
+import * as fsSync from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { decodePng } from '../src/lib/pngDecode';
@@ -92,5 +93,17 @@ describe('fitAllUiKit', () => {
     expect(got).toBe(hex.toLowerCase());
     expect(PALETTE.map((p) => p.toLowerCase())).toContain(got);
     expect(out.data[px + 3]).toBe(255);
+  });
+});
+
+describe('fitUiKitAll', () => {
+  it('fitUiKitCli output dir is game/public/assets/ui', () => {
+    // Given the fit CLI source, then its output dir resolves from game/frontend/scripts to ../../public/assets/ui.
+    const text = fsSync.readFileSync(path.resolve(__dirname, '../scripts/fitUiKitCli.ts'), 'utf8');
+    const m = /OUT_DIR\s*=\s*resolve\(\s*SCRIPT_DIR\s*,\s*'([^']+)'/.exec(text);
+    expect(m, 'OUT_DIR is resolved from SCRIPT_DIR').not.toBeNull();
+    expect(path.resolve(__dirname, '../scripts', m![1])).toBe(path.resolve(__dirname, '../../public/assets/ui'));
+    expect(text).toContain('public/assets/ui');
+    expect(text).not.toContain('frontend/public');
   });
 });

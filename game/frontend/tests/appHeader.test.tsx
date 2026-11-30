@@ -297,3 +297,62 @@ describe('Real App header and side column', () => {
     expect(within(side).getByRole('list', { name: 'Inventory' })).toBeInTheDocument();
   });
 });
+
+describe('appHeader', () => {
+  beforeEach(() => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    mockedGetCurrentRound.mockReset();
+    vi.mocked(startOver).mockReset();
+  });
+  afterEach(cleanup);
+
+  it('compact header at 375x812', async () => {
+    // Given the real App at 375x812 with no active round, when BEGIN is pressed,
+    // then the header is <= 56 px with one status text, Suggest >= 44x44 opens ContributionSheet,
+    // and sound, settings and Start over live only in the Menu, Start over opening StartOverDialog.
+    setViewport(375, 812);
+    mockedGetCurrentRound.mockResolvedValue(null as never);
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    await screen.findAllByText(/no active round|no round is open/i);
+
+    const header = screen.getByTestId('header-bar');
+    const h = parseFloat(header.style.height || header.style.minHeight);
+    expect(h).toBeLessThanOrEqual(56);
+    expect(header.style.height === '' ? true : parseFloat(header.style.height) <= 56).toBe(true);
+    expect(screen.getAllByText(/no active round|no round is open/i)).toHaveLength(1);
+
+    const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
+    const r = suggest.getBoundingClientRect();
+    expect(r.width || parseFloat(suggest.style.minWidth)).toBeGreaterThanOrEqual(44);
+    expect(r.height || parseFloat(suggest.style.minHeight)).toBeGreaterThanOrEqual(44);
+
+    for (const name of ['Toggle sound', 'Settings', 'Start over']) expect(screen.queryByRole('button', { name })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    for (const name of ['Toggle sound', 'Settings', 'Start over']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(within(screen.getByRole('dialog')).getByText('Start over? Your progress will be lost.')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+
+    fireEvent.click(suggest);
+    expect(useUiStore.getState().modal).toBe('contribution');
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('single row header at 1440x900', async () => {
+    // Given the real App at 1440x900 with an open round, then header controls are >= 44 px tall and share one row.
+    setViewport(1440, 900);
+    mockedGetCurrentRound.mockResolvedValue(roundFixture);
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    await screen.findByText('Open');
+    const header = screen.getByTestId('header-bar');
+    const controls = within(header).getAllByRole('button');
+    expect(controls.length).toBeGreaterThan(0);
+    for (const c of controls) {
+      expect(parseFloat(c.style.minHeight || c.style.height), c.textContent ?? '').toBeGreaterThanOrEqual(44);
+    }
+    expect(header.style.flexWrap).not.toBe('wrap');
+    expect(parseFloat(header.style.height || header.style.minHeight)).toBeLessThanOrEqual(56);
+  });
+});
