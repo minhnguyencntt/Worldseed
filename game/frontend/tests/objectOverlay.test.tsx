@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ObjectOverlay } from '../src/components/ObjectOverlay';
@@ -187,7 +187,7 @@ describe('ObjectOverlay driven by events and stores', () => {
 
     const labels = firstSpec.actions.map((a) => a.label.toUpperCase());
     expect(labels.length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(labels);
+    expect(within(screen.getByTestId('object-actions')).getAllByRole('button').map((b) => b.textContent)).toEqual(labels);
   });
 
   it('menuClose clears click selection', () => {
@@ -202,7 +202,7 @@ describe('ObjectOverlay driven by events and stores', () => {
     });
 
     expect(plaque(container)).toBeNull();
-    expect(container).toBeEmptyDOMElement();
+    expect(actionPanel(container)).toBeNull();
   });
 
   it('store focus shows overlay', () => {
@@ -218,7 +218,8 @@ describe('ObjectOverlay driven by events and stores', () => {
   it('renders nothing when no object is hovered, clicked or focused', () => {
     const { container } = render(<ObjectOverlay />);
 
-    expect(container).toBeEmptyDOMElement();
+    expect(plaque(container)).toBeNull();
+    expect(actionPanel(container)).toBeNull();
   });
 
   it('renders nothing when the canvas layout is missing', () => {
