@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { RenderContext, RenderHandle, RenderSpriteSpec } from '@game/engine/renderContext';
-import { OBJECT_SCALE, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
+import { OBJECT_SCALE, ROOM_OBJECT_SIZES, hasSpriteSize, spriteBounds } from '../layout/roomLayout';
 import { applyObjectDepth } from './depthSort';
 import { displayTextStyle } from './textStyles';
 
@@ -20,8 +20,10 @@ export function createPhaserRenderContext(
       const bounds = spriteBounds({ x: spec.x, y: spec.y }, { x: 0, y: 0 }, OBJECT_SCALE, size);
       applyObjectDepth(image, spec.key, bounds);
       // The click area is the same rect in the image's own space, whose origin is its top-left corner.
-      image.setInteractive(new Phaser.Geom.Rectangle(0, 0, bounds.width, bounds.height), Phaser.Geom.Rectangle.Contains);
-      if (image.input) image.input.cursor = 'pointer';
+      if (hasSpriteSize(spec.key)) {
+        image.setInteractive(new Phaser.Geom.Rectangle(0, 0, bounds.width, bounds.height), Phaser.Geom.Rectangle.Contains);
+        if (image.input) image.input.cursor = 'pointer';
+      }
 
       const label = scene.add
         .text(spec.x, spec.y - 12, spec.label ?? '', { ...displayTextStyle, backgroundColor: '#000000' })

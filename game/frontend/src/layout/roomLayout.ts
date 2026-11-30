@@ -26,6 +26,8 @@ export const ROOM_OBJECT_SIZES: Record<string, { width: number; height: number }
   'objects/backpack': { width: 24, height: 28 },
 };
 
+export const hasSpriteSize = (asset: string): boolean => Object.prototype.hasOwnProperty.call(ROOM_OBJECT_SIZES, asset);
+
 /** Axis-aligned box in room space (sprite / interaction bounds). */
 export type Box = { x: number; y: number; width: number; height: number };
 

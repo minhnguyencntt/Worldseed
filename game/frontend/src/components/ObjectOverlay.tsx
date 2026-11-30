@@ -12,7 +12,7 @@ import { useUiStore } from '../store/uiStore';
 import { actionGroupRect } from '../lib/anchor';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
-import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
+import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, hasSpriteSize, spriteBounds } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 import { fonts, fontSizes } from '../theme';
 import { FRAME_KIT } from '../art/uiFrames';
@@ -103,6 +103,7 @@ export function ObjectOverlay({ game: gameProp }: { game?: Phaser.Game | null } 
   const object = view.find((o) => o.id === activeId);
   const spec = sceneSpec.objects.find((o) => o.id === activeId);
   if (!object || !spec) return null;
+  if (!hasSpriteSize(spec.asset)) return null;
 
   // The object's sprite bounds scaled into the room rectangle.
   const canvasRect: Rect = roomRect;
