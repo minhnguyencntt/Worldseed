@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Menu } from 'lucide-react';
 import { bodyTextStyle } from '../theme/fonts';
-import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX, PANE_GAP } from './headerMetrics';
+import { HEADER_CONTROL_MIN_PX, HEADER_ICON_BUTTON_PX, HEADER_TEXT_MIN_PX, PANE_GAP } from './headerMetrics';
 import { Button } from './ui/button';
 
-export function HeaderMenu({ items }: { items: { label: string; onSelect: () => void }[] }) {
+export function HeaderMenu({ items, compact = false }: { items: { label: string; onSelect: () => void }[]; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const itemLabelStyle = { ...bodyTextStyle, fontSize: HEADER_TEXT_MIN_PX } as const;
   return (
@@ -21,7 +21,8 @@ export function HeaderMenu({ items }: { items: { label: string; onSelect: () => 
           minWidth: HEADER_CONTROL_MIN_PX,
           minHeight: HEADER_CONTROL_MIN_PX,
           flexShrink: 0,
-          paddingInline: 12,
+          paddingInline: compact ? 0 : 12,
+          ...(compact ? { width: HEADER_ICON_BUTTON_PX, height: HEADER_ICON_BUTTON_PX } : {}),
           justifyContent: 'center',
           whiteSpace: 'nowrap',
           fontSize: HEADER_TEXT_MIN_PX,

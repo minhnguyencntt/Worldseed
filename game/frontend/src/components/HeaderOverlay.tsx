@@ -1,6 +1,7 @@
 import { useEffect, useState, type Ref } from 'react';
 import { useUiStore } from '../store/uiStore';
 import { world } from '../runtime/content';
+import { Lightbulb } from 'lucide-react';
 import { Button } from './ui/button';
 import { HeaderMenu } from './HeaderMenu';
 import { StartOverDialog } from './StartOverDialog';
@@ -9,6 +10,8 @@ import { bodyTextStyle, fontSizes, DISPLAY_FONT_FAMILY } from '../theme/fonts';
 import {
   HEADER_CONTROL_MIN_PX,
   HEADER_EDGE_PX,
+  HEADER_ICON_BUTTON_PX,
+  HEADER_TITLE_MIN_PX,
   HEADER_MAX_DESKTOP_PX,
   HEADER_MAX_PHONE_PX,
   HEADER_TEXT_MIN_PX,
@@ -99,7 +102,22 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
   const ordinaryLabelStyle = { ...bodyTextStyle, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight } as const;
   const pillStyle = { color: headerText.color, backgroundColor: headerText.backgroundColor, ...ordinaryLabelStyle, whiteSpace: 'nowrap' } as const;
 
-  const roundStatus = error ? (
+  const compactLabel = round ? roundStatusLabel(round.status) : 'No round';
+  const roundStatus = mobile && !error ? (
+    <>
+      <span
+        role="status"
+        aria-label={loading ? 'Loading round' : compactLabel}
+        data-testid="round-pill"
+        data-state={loading ? 'loading' : round ? 'ready' : 'empty'}
+        style={{ display: 'inline-flex', alignItems: 'center' }}
+      >
+        <span data-testid="round-dot" data-status={round?.status} className="sf-dot" aria-hidden="true" style={{ width: 8, height: 8 }} />
+        <span className="sr-only">{loading ? 'Loading round' : compactLabel}</span>
+      </span>
+      {round && round.status === 'OPEN' ? <span className="sr-only"><Countdown endsAt={round.ends_at} /></span> : null}
+    </>
+  ) : error ? (
     <>
       <span data-testid="round-pill" data-state="error" className="sf-pill min-w-0" style={pillStyle}>
         <span role="alert" style={pillStyle}>Round unavailable: {error}</span>
@@ -131,8 +149,9 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         fontFamily: DISPLAY_FONT_FAMILY,
         fontSize: fontSizes.display.md,
         lineHeight: bodyTextStyle.lineHeight,
-        flex: '1 1 0',
-        minWidth: 0,
+        flex: '1 1 auto',
+        minWidth: mobile ? HEADER_TITLE_MIN_PX : 0,
+        flexShrink: mobile ? 0 : 1,
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
@@ -145,7 +164,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     <div
       data-testid="header-status"
       className="flex items-center"
-      style={{ ...ordinaryLabelStyle, color: headerText.color, gap: PANE_GAP, flexShrink: 1, minWidth: 0, whiteSpace: 'nowrap' }}
+      style={{ ...ordinaryLabelStyle, color: headerText.color, gap: PANE_GAP, flexShrink: 1, minWidth: 0, whiteSpace: 'nowrap', ...(mobile && !error ? { marginInline: -4 } : {}) }}
     >
       {roundStatus}
     </div>
@@ -162,18 +181,21 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
       onClick={handleSuggest}
       style={{
         ...controlStyle,
-        paddingInline: 8,
+        paddingInline: mobile ? 0 : 8,
+        ...(mobile ? { width: HEADER_ICON_BUTTON_PX } : {}),
         color: suggestButton.color,
         ...ordinaryLabelStyle,
       }}
     >
-      Suggest
+      {mobile ? <Lightbulb aria-hidden="true" size={20} /> : null}
+      <span className={mobile ? 'sr-only' : undefined}>Suggest</span>
     </Button>
   );
   const controlsEl = (
     <div role="group" aria-label="Header controls" className="flex items-center shrink-0 whitespace-nowrap" style={{ gap: HEADER_EDGE_PX }}>
       {suggestEl}
       <HeaderMenu
+        compact={mobile}
         items={[
           { label: 'Toggle sound', onSelect: toggleSound },
           { label: 'Settings', onSelect: toggleSettings },

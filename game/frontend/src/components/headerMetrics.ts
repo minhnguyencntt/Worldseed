@@ -10,3 +10,6 @@ export const HEADER_MAX_DESKTOP_PX = 64;
 // Width from which the header shows every control inline and the panes sit in a side column.
 export const PANE_BREAKPOINT_PX = 768;
 export const PANE_GAP = 8;
+// Measured width of 'The Boy's Room' at the 16px display size (224px), rounded up.
+export const HEADER_TITLE_MIN_PX = 224;
+export const HEADER_ICON_BUTTON_PX = 44;
