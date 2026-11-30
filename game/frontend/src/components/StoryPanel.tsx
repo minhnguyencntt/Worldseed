@@ -145,7 +145,6 @@ export function StoryPanel() {
       : null;
   const sceneTitle = scene.title;
   const activeDialogue = state.activeDialogue;
-  const history = state.history;
   const inventorySlots = buildInventorySlots(state.inventory);
   const theme = storyPanelThemeStyles();
 
@@ -218,17 +217,6 @@ export function StoryPanel() {
           ) : null}
         </section>
       )}
-      <section role="region" aria-label="Event log" className="sf-frame-plaque flex flex-col gap-sf-2 p-sf-2">
-        {history.length > 0 ? (
-          <ul aria-label="Story history" className="flex flex-col gap-sf-1">
-            {history.map((line, index) => (
-              <li key={index} style={{ ...theme.narration, ...bodyText }}>{line}</li>
-            ))}
-          </ul>
-        ) : (
-          <p style={{ ...theme.narration, ...bodyText }}>Nothing has happened yet</p>
-        )}
-      </section>
       <section role="region" aria-label="Inventory" className="flex flex-col gap-sf-2">
         <ul className="grid grid-cols-3 gap-sf-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
           {inventorySlots.map((slot, index) => (
