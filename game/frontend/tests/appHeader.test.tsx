@@ -241,3 +241,59 @@ describe('GameLayout header and panes at 375x812 then 1440x900', () => {
     expect(startOver).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Real App header and side column', () => {
+  beforeEach(() => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    mockedGetCurrentRound.mockReset();
+    mockedGetCurrentRound.mockResolvedValue(roundFixture);
+  });
+
+  afterEach(cleanup);
+
+  it('Real App header fits at 375x812', async () => {
+    // Given the real App at 375x812 and the round API mocked to the fixture
+    setViewport(375, 812);
+    render(<App />);
+
+    // When the player presses BEGIN
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    expect(await screen.findByText('Open')).toBeInTheDocument();
+
+    // Then the header parts render and the controls are at least 44x44 and 8 px apart
+    for (const id of ['header-bar', 'game-box', 'side-column', 'header-world-name', 'round-pill']) {
+      expect(screen.getByTestId(id)).toBeInTheDocument();
+    }
+    const suggest = screen.getByRole('button', { name: /suggest/i });
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    for (const el of [suggest, menu]) {
+      const r = el.getBoundingClientRect();
+      const w = r.width || parseFloat(el.style.minWidth);
+      const h = r.height || parseFloat(el.style.minHeight);
+      expect(w).toBeGreaterThanOrEqual(44);
+      expect(h).toBeGreaterThanOrEqual(44);
+    }
+    const a = suggest.getBoundingClientRect();
+    const b = menu.getBoundingClientRect();
+    const gap = Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+    expect(gap).toBeGreaterThanOrEqual(8);
+  });
+
+  it('Real App panes sit beside the game box at 1440x900', async () => {
+    // Given the real App at 1440x900
+    setViewport(1440, 900);
+    render(<App />);
+
+    // When the player presses BEGIN
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    expect(await screen.findByText('Open')).toBeInTheDocument();
+
+    // Then the side column holds the panes and sits next to the game box
+    const side = screen.getByTestId('side-column');
+    const box = screen.getByTestId('game-box');
+    expect(side.contains(box)).toBe(false);
+    expect(side.parentElement).toBe(box.parentElement);
+    expect(within(side).getByRole('tablist')).toBeInTheDocument();
+    expect(within(side).getByRole('list', { name: 'Inventory' })).toBeInTheDocument();
+  });
+});

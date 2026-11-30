@@ -1,7 +1,8 @@
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
-import { HEADER_TEXT_MIN_PX } from '../src/components/headerMetrics';
+import { HeaderMenu } from '../src/components/HeaderMenu';
+import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX } from '../src/components/headerMetrics';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
 import { fontGrid, fontSizes } from '../src/theme/fonts';
@@ -104,5 +105,30 @@ describe('HeaderOverlay rendered sizes sit on the font grid', () => {
     }
     expect(Number.isFinite(HEADER_TEXT_MIN_PX)).toBe(true);
     expect(HEADER_TEXT_MIN_PX % fontGrid.display).toBe(0);
+  });
+});
+
+describe('HeaderMenu trigger style', () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it.each([[375, 812], [1440, 900]])('Menu label is 16 px or more at %i x %i', (w, h) => {
+    // Given a viewport of w x h
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
+
+    // When the Menu is rendered
+    render(<HeaderMenu items={[{ label: 'Start over', onSelect: () => {} }]} />);
+    const trigger = screen.getByRole('button', { name: 'Menu' });
+
+    // Then the trigger is at least 16 px, at least 44 px, padded 12 px, never wraps, and has no fixed size
+    expect(parseFloat(trigger.style.fontSize)).toBeGreaterThanOrEqual(HEADER_TEXT_MIN_PX);
+    expect(trigger.style.minWidth).toBe(`${HEADER_CONTROL_MIN_PX}px`);
+    expect(trigger.style.minHeight).toBe(`${HEADER_CONTROL_MIN_PX}px`);
+    expect(trigger.style.paddingInline || trigger.style.paddingLeft).toBe('12px');
+    expect(trigger.style.whiteSpace).toBe('nowrap');
+    expect(trigger.style.width).toBe('');
+    expect(trigger.style.height).toBe('');
   });
 });

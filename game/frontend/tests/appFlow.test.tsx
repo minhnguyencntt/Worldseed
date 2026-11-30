@@ -156,3 +156,27 @@ describe('App flow: story actions and choices', () => {
     expect(openLogTab().getByRole('list')).toHaveTextContent('Look around the room');
   });
 });
+
+describe('App flow: log pane', () => {
+  beforeEach(() => {
+    saved = null;
+    useUiStore.setState(useUiStore.getInitialState(), true);
+  });
+
+  afterEach(cleanup);
+
+  it.each([[375, 812], [1440, 900]])('log pane shows JournalPane after an action at %i x %i', (w, h) => {
+    // Given the playing view at w x h, when Search Bookshelf is performed,
+    // then the first JournalPane entry is the new event
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    act(() => phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 90, y: 35, width: 64, height: 48 } }));
+    fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
+    const pane = openLogTab();
+    const rows = pane.getAllByTestId('event-row');
+    expect(rows[0]).toHaveTextContent('A hidden door swings open behind the books.');
+    expect(screen.queryByTestId('event-log')).toBeNull();
+  });
+});

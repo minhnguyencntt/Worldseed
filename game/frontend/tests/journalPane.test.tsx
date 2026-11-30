@@ -24,6 +24,33 @@ const events = [
 afterEach(cleanup);
 
 describe('JournalPane', () => {
+  it('JournalPane lists newest first with icons, time and empty state', () => {
+    // Given three events t1 < t2 < t3, when rendered, then rows read t3, t2, t1 with a distinct kit icon and a time each
+    const three = [
+      { kind: 'dialogue', at: '2026-01-01T10:00:00.000Z', text: 't1 text' },
+      { kind: 'action', at: '2026-01-01T11:00:00.000Z', text: 't2 text' },
+      { kind: 'item', at: '2026-01-01T12:00:00.000Z', text: 't3 text' },
+    ] as const;
+    const { unmount } = render(<JournalPane events={[...three]} />);
+    const rows = screen.getAllByTestId('event-row');
+    expect(rows.map((r) => /t\d/.exec(r.textContent ?? '')?.[0])).toEqual(['t3', 't2', 't1']);
+    const srcs = rows.map((r) => r.querySelector('img')?.getAttribute('src') ?? '');
+    expect(srcs.every((x) => x.startsWith('/assets/ui/'))).toBe(true);
+    expect(new Set(srcs).size).toBe(3);
+    for (const r of rows) expect(r.querySelector('time')?.textContent?.trim()).toBeTruthy();
+    unmount();
+
+    // Given no events, then the kit empty-state image and a 16 px sentence show, with no entries
+    render(<JournalPane events={[]} />);
+    const empty = screen.getByTestId('event-empty');
+    expect(empty.querySelector('img')?.getAttribute('src')).toMatch(/^\/assets\/ui\//);
+    const sentence = Array.from(empty.querySelectorAll<HTMLElement>('*')).find(
+      (el) => Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent!.trim() !== ''),
+    ) ?? empty;
+    expect(parseFloat(sentence.style.fontSize)).toBeGreaterThanOrEqual(16);
+    expect(screen.queryAllByTestId('event-row')).toHaveLength(0);
+  });
+
   it('lists entries newest first', () => {
     render(<JournalPane events={[...events]} />);
     const rows = screen.getAllByTestId('event-row');
