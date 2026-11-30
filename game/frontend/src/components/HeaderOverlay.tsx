@@ -226,7 +226,6 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         {mobile ? (
           <HeaderMenu
             items={[
-              { label: 'Suggest what happens next', onSelect: handleSuggest },
               { label: 'Toggle sound', onSelect: toggleSound },
               { label: 'Settings', onSelect: toggleSettings },
               { label: 'Start over', onSelect: () => setStartOverOpen(true) },
