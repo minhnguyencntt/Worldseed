@@ -43,15 +43,20 @@ async function writePng(file: string, w: number, h: number) {
 }
 
 describe('fitAllUiKit', () => {
-  it('fitAllUiKit writes 12 fitted files', async () => {
-    const { src, out } = await mk();
-    for (const s of list) await writePng(path.join(src, `${s.name}.png`), s.width, s.height);
-    const names = await fitAllUiKit(src, out);
+  it('fitAllUiKit writes PNGs at the spec size with transparent corners from the generated sources', async () => {
+    const { out } = await mk();
+    const srcDir = path.resolve(__dirname, '../src/art/ui');
+    const names = await fitAllUiKit(srcDir, out);
     expect(names).toHaveLength(12);
     for (const s of list) {
       const img = decodePng(new Uint8Array(await fs.readFile(path.join(out, `${s.name}.png`))));
       expect(img.width).toBe(s.width);
       expect(img.height).toBe(s.height);
+      const a = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
+      expect(a(0, 0)).toBe(0);
+      expect(a(img.width - 1, 0)).toBe(0);
+      expect(a(0, img.height - 1)).toBe(0);
+      expect(a(img.width - 1, img.height - 1)).toBe(0);
     }
   });
 
