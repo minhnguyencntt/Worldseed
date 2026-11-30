@@ -7,6 +7,7 @@ import { GameLayout } from '../src/components/GameLayout';
 import { useSessionStore } from '../src/store/sessionStore';
 import { buildSnapshot } from '../src/runtime/sessionSnapshot';
 import { createInitialState } from '@game/state/gameState';
+import { scene, world } from '../src/runtime/content';
 
 vi.mock('phaser', () => ({ default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 }, Game: class {}, Scene: class {} } }));
 vi.mock('../src/components/PhaserHost', () => ({ PhaserHost: () => <div data-testid='room' /> }));
@@ -56,7 +57,7 @@ describe('JournalPane', () => {
     const snap = buildSnapshot({
       started: true, boy: null, storyLog: [{ speaker: 'Mum', text: 'hi' }],
       story: { speaker: '', line: '', choices: [] }, openTab: 'log', panelCollapsed: false,
-      soundEnabled: true, state: createInitialState(),
+      soundEnabled: true, state: createInitialState(world, scene),
     } as never);
     for (const e of snap.storyLog) expect(Object.keys(e).sort()).toEqual(['speaker', 'text']);
   });
