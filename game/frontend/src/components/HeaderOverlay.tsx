@@ -195,7 +195,6 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         flexWrap: 'nowrap',
         alignItems: 'center',
         gap: HEADER_EDGE_PX,
-        height: 'auto',
         maxHeight,
         overflow: 'visible',
         padding: `0 ${HEADER_EDGE_PX}px`,
