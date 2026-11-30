@@ -164,8 +164,8 @@ describe('playTransition: fade-in and ambient layer on the Phaser scene', () => 
       setAlpha: ReturnType<typeof vi.fn>;
     };
     expect(img.setDisplaySize).toHaveBeenCalledWith(800, 600);
-    expect(img.setDepth).toHaveBeenCalledWith(7);
-    expect(img.setAlpha).toHaveBeenCalledWith(0.4);
+    expect(img.setDepth).toHaveBeenCalledWith(300);
+    expect(img.setAlpha).toHaveBeenCalledWith(0.35);
     expect(fakeScene.add.rectangle).not.toHaveBeenCalled();
     expect(handle.destroy).toBeTypeOf('function');
   });

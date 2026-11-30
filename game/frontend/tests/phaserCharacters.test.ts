@@ -6,7 +6,7 @@ import type { InputLayer } from '../src/phaser/input';
 import { createCharacters, type BoyAnimation, type Characters } from '../src/phaser/characters';
 import { reactToPhaser } from '../src/phaser/events';
 import { clampFloorX, FLOOR_MIN_X } from '../src/phaser/boyWalk';
-import { FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../src/layout/roomLayout';
+import { BOY_FEET_Y, FLOOR_TOP_Y, FLOOR_BOTTOM_Y } from '../src/layout/roomLayout';
 
 // Phaser is a browser canvas runtime, so only the constants characters.ts reads are faked.
 // The event bridge is the real module: playAnimation is emitted through reactToPhaser.
@@ -114,7 +114,7 @@ describe('spawn', () => {
     const { scene, sprites, input } = setup();
     // Then exactly one sprite is added at the spec position with the spritesheet key
     expect(scene.add.sprite).toHaveBeenCalledTimes(1);
-    expect(scene.add.sprite).toHaveBeenCalledWith(150, 140, 'character:boy');
+    expect(scene.add.sprite).toHaveBeenCalledWith(150, BOY_FEET_Y, 'character:boy');
     // And the sprite plays the idle animation keyed as `${asset}:${animation}`
     expect(sprites[0]!.play).toHaveBeenCalledWith('character:boy:idle');
     // And the character is bound to the input layer with its spec id
@@ -129,9 +129,9 @@ describe('boy placement', () => {
     const { scene } = setup();
     const calls = scene.add.sprite.mock.calls as unknown as unknown[][];
     const [x, y] = calls[0] as [number, number];
-    // Then the boy sprite is created at x 150 and y 140
+    // Then the boy sprite is created at x 150 and BOY_FEET_Y (depth sort feet y)
     expect(x).toBe(150);
-    expect(y).toBe(140);
+    expect(y).toBe(BOY_FEET_Y);
     // And y lies inside the floor band
     expect(y).toBeGreaterThanOrEqual(FLOOR_TOP_Y);
     expect(y).toBeLessThanOrEqual(FLOOR_BOTTOM_Y);

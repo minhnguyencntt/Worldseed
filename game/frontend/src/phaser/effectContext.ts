@@ -1,8 +1,21 @@
 import Phaser from 'phaser';
 import type { EffectSpec } from '@game/content/schema';
 import type { EffectHandle, EffectRenderContext } from '@game/engine/renderContext';
+import { OVERLAY_DEPTH_MIN } from '../layout/roomDepth';
 
 export type ResolveKey = (id: string) => string;
+
+/** Effects stay translucent so object and boy pixels remain readable underneath. */
+export const EFFECT_MAX_ALPHA = 0.35;
+
+function effectAlpha(alpha: number | undefined): number {
+  return Math.min(alpha ?? EFFECT_MAX_ALPHA, EFFECT_MAX_ALPHA);
+}
+
+function effectDepth(depth: number): number {
+  // Effects sit above every base-y object and the boy (OVERLAY_DEPTH_MIN).
+  return Math.max(depth, OVERLAY_DEPTH_MIN);
+}
 
 // Phaser-backed implementation of the engine's EffectRenderContext.
 export function createPhaserEffectContext(
@@ -11,6 +24,7 @@ export function createPhaserEffectContext(
 ): EffectRenderContext {
   return {
     createEffect(spec: EffectSpec & { depth: number }): EffectHandle {
+      const depth = effectDepth(spec.depth);
       switch (spec.type) {
         case 'dust': {
           const { area } = spec;
@@ -32,7 +46,8 @@ export function createPhaserEffectContext(
                 },
               },
             })
-            .setDepth(spec.depth);
+            .setDepth(depth)
+            .setAlpha(effectAlpha(undefined));
           return { destroy: () => emitter.destroy() };
         }
         case 'ambientLight': {
@@ -40,8 +55,8 @@ export function createPhaserEffectContext(
             .image(0, 0, resolveKey('scene:effect-ambient-tint'))
             .setOrigin(0)
             .setDisplaySize(scene.scale.width, scene.scale.height)
-            .setDepth(spec.depth)
-            .setAlpha(spec.alpha);
+            .setDepth(depth)
+            .setAlpha(effectAlpha(spec.alpha));
           return { destroy: () => img.destroy() };
         }
         case 'moonlightShaft': {
@@ -50,8 +65,8 @@ export function createPhaserEffectContext(
             .image(area.x, area.y, resolveKey('scene:effect-shaft'))
             .setOrigin(0)
             .setDisplaySize(area.width, area.height)
-            .setDepth(spec.depth)
-            .setAlpha(spec.alpha)
+            .setDepth(depth)
+            .setAlpha(effectAlpha(spec.alpha))
             .setBlendMode('ADD');
           return { destroy: () => img.destroy() };
         }
@@ -61,8 +76,8 @@ export function createPhaserEffectContext(
             .image(area.x, area.y, resolveKey('scene:effect-door-light'))
             .setOrigin(0)
             .setDisplaySize(area.width, area.height)
-            .setDepth(spec.depth)
-            .setAlpha(spec.alpha)
+            .setDepth(depth)
+            .setAlpha(effectAlpha(spec.alpha))
             .setBlendMode('ADD');
           return { destroy: () => img.destroy() };
         }
@@ -72,8 +87,8 @@ export function createPhaserEffectContext(
             .image(spec.x, spec.y, resolveKey('scene:effect-glow'))
             .setOrigin(0.5, 0.5)
             .setDisplaySize(size, size)
-            .setDepth(spec.depth)
-            .setAlpha(spec.alpha)
+            .setDepth(depth)
+            .setAlpha(effectAlpha(spec.alpha))
             .setBlendMode('ADD');
           return { destroy: () => img.destroy() };
         }
@@ -84,8 +99,8 @@ export function createPhaserEffectContext(
             .image(w / 2, h / 2, resolveKey('scene:effect-vignette'))
             .setOrigin(0.5, 0.5)
             .setDisplaySize(w, h)
-            .setDepth(spec.depth)
-            .setAlpha(spec.alpha);
+            .setDepth(depth)
+            .setAlpha(effectAlpha(spec.alpha));
           return { destroy: () => img.destroy() };
         }
         case 'transition':

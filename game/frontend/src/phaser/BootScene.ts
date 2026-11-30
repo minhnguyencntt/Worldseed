@@ -25,6 +25,7 @@ import { useUiStore } from '../store/uiStore';
 import { setTuneEnabled, startTuneOnce, TUNE_KEY } from './tuneGuard';
 import { createStepper, type Stepper } from './stepSounds';
 import { installBoyDebugHook } from './boyDebug';
+import { applyBoyDepth } from './depthSort';
 
 export { FALLBACK_KEY, TRANSITION_FADE_MS };
 
@@ -161,12 +162,16 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     this.unsubscribe?.();
     this.unsubscribe = useGameStore.subscribe(() => this.onStateChange());
     const resolve = (id: string): string => this.resolveKey(id);
+    // Build objects (depths via applyObjectDepth), then characters (boy depth via applyBoyDepth).
     this.build = createSceneBuild(this, resolve, scene, sceneSpec);
-    setBoyX(this, scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0);
     this.inputLayer = createInputLayer(this.input, this.build.objects, this.cameras.main, this.walkDriver, this.game?.canvas ?? this.sys?.game?.canvas ?? null);
     this.characters = this.spawnCharacters(resolve);
+    // After the boy sprite exists, place him at the authored x and refresh feet-y depth.
+    setBoyX(this, scene.characters?.find((c) => c.id === 'boy')?.position.x ?? 0);
+    this.refreshBoyDepth();
     installBoyDebugHook(this, window);
     restoreBoyFromSession(this);
+    this.refreshBoyDepth();
     this.startBoyIdleAfterPreload();
     this.transitions = createTransitions(this);
     this.onStateChange();
@@ -290,6 +295,14 @@ export class BootScene extends Phaser.Scene implements BoyWalkScene {
     const state = this.readState();
     if (!state) return;
     this.build?.sync(state, useGameStore.getState().focusedObjectId);
+    // Flag changes that toggle visibleWhen keep boy depth above/below objects as before.
+    this.refreshBoyDepth();
+  }
+
+  // Re-applies boyDepth(feet y) after spawn, restore, walk steps (via boyWalk), and flag sync.
+  private refreshBoyDepth(): void {
+    const sprite = this.boySheetSprite();
+    if (sprite) applyBoyDepth(sprite);
   }
 
   // Every tune start goes through startTuneOnce, so the sound manager (shared across scene restarts) keeps one tune handle.

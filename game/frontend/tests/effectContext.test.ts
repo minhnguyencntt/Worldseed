@@ -131,7 +131,7 @@ describe('createPhaserEffectContext sprites', () => {
     expect(scene.add.image).toHaveBeenCalledWith(410, 162, 'scene:effect-door-light');
     expect(created[0].setDisplaySize).toHaveBeenCalledWith(32, 2);
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
-    expect(created[0].setAlpha).toHaveBeenCalledWith(0.5);
+    expect(created[0].setAlpha).toHaveBeenCalledWith(0.35);
     expect(created[0].setBlendMode).toHaveBeenCalledWith('ADD');
 
     handle.destroy();
@@ -159,7 +159,7 @@ describe('createPhaserEffectContext sprites', () => {
     expect(scene.add.image).toHaveBeenCalledWith(240, 135, 'scene:effect-vignette');
     expect(created[0].setDisplaySize).toHaveBeenCalledWith(480, 270);
     expect(created[0].setDepth).toHaveBeenCalledWith(DEPTH);
-    expect(created[0].setAlpha).toHaveBeenCalledWith(0.45);
+    expect(created[0].setAlpha).toHaveBeenCalledWith(0.35);
 
     handle.destroy();
     expect(created[0].destroy).toHaveBeenCalledTimes(1);
@@ -198,8 +198,8 @@ describe('createPhaserEffectContext sprites', () => {
       { x: 0, y: 0, key: 'scene:effect-ambient-tint', w: 480, h: 270, alpha: 0.15 },
       { x: 60, y: 30, key: 'scene:effect-shaft', w: 90, h: 200, alpha: 0.18 },
       { x: 96, y: 130, key: 'scene:effect-glow', w: 96, h: 96, alpha: 0.25 },
-      { x: 410, y: 162, key: 'scene:effect-door-light', w: 32, h: 2, alpha: 0.5 },
-      { x: 240, y: 135, key: 'scene:effect-vignette', w: 480, h: 270, alpha: 0.45 },
+      { x: 410, y: 162, key: 'scene:effect-door-light', w: 32, h: 2, alpha: 0.35 },
+      { x: 240, y: 135, key: 'scene:effect-vignette', w: 480, h: 270, alpha: 0.35 },
     ];
 
     expected.forEach((e, i) => {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { RenderContext, RenderHandle, RenderSpriteSpec } from '@game/engine/renderContext';
-import { OBJECT_SCALE, spriteBounds } from '../layout/roomLayout';
+import { OBJECT_SCALE, ROOM_OBJECT_SIZES, spriteBounds } from '../layout/roomLayout';
 import { applyObjectDepth } from './depthSort';
 import { displayTextStyle } from './textStyles';
 
@@ -15,8 +15,9 @@ export function createPhaserRenderContext(
         .image(spec.x, spec.y, resolveKey(spec.key))
         .setOrigin(0)
         .setScale(OBJECT_SCALE);
-      // The drawn rect in room space: spriteBounds at the object position, origin top-left, one scale for every object.
-      const bounds = spriteBounds({ x: spec.x, y: spec.y }, { x: 0, y: 0 }, OBJECT_SCALE, { width: image.width, height: image.height });
+      // Size and depth use ROOM_OBJECT_SIZES when known; otherwise the loaded texture size.
+      const size = ROOM_OBJECT_SIZES[spec.key] ?? { width: image.width, height: image.height };
+      const bounds = spriteBounds({ x: spec.x, y: spec.y }, { x: 0, y: 0 }, OBJECT_SCALE, size);
       applyObjectDepth(image, spec.key, bounds);
       // The click area is the same rect in the image's own space, whose origin is its top-left corner.
       image.setInteractive(new Phaser.Geom.Rectangle(0, 0, bounds.width, bounds.height), Phaser.Geom.Rectangle.Contains);
