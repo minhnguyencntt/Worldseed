@@ -2,6 +2,7 @@ import { parse } from 'yaml';
 import type { ObjectDef, SceneDef, WorldDef } from '@game/state/types';
 import { sceneSchema, type SceneSpec } from '@game/content/schema';
 import manifestJson from '../../../public/assets/worlds/the-boys-room/manifest.json';
+import { parseContainerContent, validateContainers } from '@game/content/containers';
 import { parseManifest } from '@game/assets/manifest';
 
 // Content is bundled at build time from game/src/content (three levels up from src/runtime).
@@ -51,6 +52,11 @@ const bedroomSpec = sceneSchema.parse(parseYaml<unknown>('scenes/bedroom.yaml'))
 if (bedroomSpec.characters === undefined || bedroomSpec.characters.length === 0) {
   throw new Error('bedroom scene is missing characters');
 }
+const containerContent = parseContainerContent(parseYaml<unknown>('scenes/bedroom.yaml'));
+world.items = containerContent.items;
+world.containers = containerContent.containers;
+validateContainers({ scenes: [scene], items: containerContent.items, containers: containerContent.containers });
+
 export const sceneSpec: BedroomSceneSpec = bedroomSpec as BedroomSceneSpec;
 
 const parsedManifest = parseManifest(manifestJson);

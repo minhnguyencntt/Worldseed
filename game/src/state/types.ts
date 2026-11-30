@@ -1,4 +1,5 @@
 import type { CharacterSpec, EffectSpec } from '../content/schema';
+import type { ContainerDef, ItemDef } from '../content/containers';
 
 export type Condition = { flag: string; equals?: boolean } | { hasItem: string };
 
@@ -12,7 +13,7 @@ export type GameEvent =
   | { type: 'discover'; object: string };
 
 export type ActionDef = {
-  id: 'inspect' | 'push' | 'search' | 'leave';
+  id: 'inspect' | 'push' | 'search' | 'leave' | 'look_inside';
   label: string;
   conditions?: Condition[];
   events: GameEvent[];
@@ -63,6 +64,8 @@ export type WorldDef = {
   scenes: string[];
   characters: { id: string; name: string }[];
   flags: string[];
+  items?: ItemDef[];
+  containers?: ContainerDef[];
 };
 
 export type GameState = {
@@ -74,4 +77,6 @@ export type GameState = {
   flags: Record<string, boolean>;
   history: string[];
   activeDialogue: string | null;
+  takenItems?: string[];
+  openedContainers?: string[];
 };

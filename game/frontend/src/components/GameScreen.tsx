@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { BootScene } from '../phaser/BootScene';
 import { useUiStore } from '../store/uiStore';
+import { ContainerHost } from './ContainerHost';
 import { ContributionSheet } from './ContributionSheet';
 import { GameLayout } from './GameLayout';
 import { HeaderOverlay } from './HeaderOverlay';
@@ -25,6 +26,7 @@ export function GameScreen() {
       scene={
         <>
           <ObjectOverlay />
+          <ContainerHost />
           <ContributionSheet
             open={sheetOpen}
             onClose={() => setSheetOpen(false)}

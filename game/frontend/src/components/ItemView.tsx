@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import manifestJson from '../../../public/assets/worlds/the-boys-room/manifest.json';
 import { humaniseId } from '../lib/storyPanelData';
 import { bodyTextStyle } from '../theme/fonts';
+import { world } from '../runtime/content';
 import { Button } from './ui/button';
 import { Frame } from './ui/Frame';
 
@@ -9,24 +10,6 @@ export interface ItemViewProps {
   itemId: string;
   onClose: () => void;
 }
-
-type ItemCatalogEntry = {
-  name: string;
-  description: string;
-  pages?: string[];
-};
-
-// Item copy shown in the inspect view. Pages drive the Page N of M controls when present.
-const ITEM_CATALOG: Record<string, ItemCatalogEntry> = {
-  'dragons-book': {
-    name: 'Dragons Book',
-    description: 'A worn adventure book filled with pencil sketches of dragons.',
-    pages: [
-      'The first page shows a sleeping dragon curled around a mountain peak.',
-      'The last page maps a hidden door behind a bookshelf in a boy\'s room.',
-    ],
-  },
-};
 
 const manifestAssets: { id: string; path: string }[] = manifestJson.assets;
 
@@ -43,7 +26,7 @@ const controlStyle = {
 } as const;
 
 export function ItemView({ itemId, onClose }: ItemViewProps) {
-  const catalog = ITEM_CATALOG[itemId];
+  const catalog = world.items?.find((i) => i.id === itemId);
   const name = catalog?.name ?? humaniseId(itemId);
   const description = catalog?.description ?? '';
   const pages = catalog?.pages;

@@ -8,6 +8,7 @@ import { useUiStore } from '../store/uiStore';
 import { activeStory } from './activeStory';
 import { playActionSound } from './actionSounds';
 import { scene } from './content';
+import { openContainerForObject } from './containers';
 import { notifySession } from './sessionAutosave';
 import { playOutcomeSounds } from './outcomeSounds';
 import { play } from './sfx';
@@ -51,6 +52,7 @@ export function performObjectAction(objectId: string, actionId: string): GameEve
     if (ran && appended === 0 && object && act) session.appendStory({ speaker: '', text: `${object.name}: ${act.label}` });
     session.setStory(activeStory(after, scene));
   }
+  if (ran && actionId === 'look_inside') openContainerForObject(objectId);
   notifySession();
   if (ran) reactToPhaser.emit('playAnimation', { target: 'boy', name: 'interact' });
   const go = events.find((e) => e.type === 'goto_scene');

@@ -14,7 +14,7 @@ const conditionSchema = z.union([
 const eventSchema = z.object({ type: z.string() }).catchall(z.unknown());
 
 const actionSchema = z.object({
-  id: z.enum(['inspect', 'push', 'search', 'leave']),
+  id: z.enum(['inspect', 'push', 'search', 'leave', 'look_inside']),
   label: z.string(),
   conditions: z.array(conditionSchema).optional(),
   events: z.array(eventSchema),

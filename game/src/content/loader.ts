@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 import type { DialogueChoice, GameEvent, SceneDef, WorldDef } from '../state/types';
+import { parseContainerContent, validateContainers, type ContainerDef, type ItemDef } from './containers';
 import { parseWorldContent, type WorldSpec } from './schema';
 
 // A world as loaded from disk: scenes are resolved from scenes/<id>.yaml into full definitions.
@@ -47,6 +48,8 @@ export function loadWorld(worldDir: string): LoadedWorld {
   };
 
   const scenes: SceneDef[] = [];
+  const items: ItemDef[] = [];
+  const containers: ContainerDef[] = [];
   for (const sceneId of world.scenes) {
     const relPath = path.join('scenes', `${sceneId}.yaml`);
     const sceneRaw = readYaml(path.join(worldDir, relPath));
@@ -65,9 +68,14 @@ export function loadWorld(worldDir: string): LoadedWorld {
       throw new Error(`${relPath} invalid: ${parsed.errors.map((e) => e.path + ': ' + e.message).join('; ')}`);
     }
     scenes.push(parsed.data as unknown as SceneDef);
+    const content = parseContainerContent(sceneRaw);
+    items.push(...content.items);
+    containers.push(...content.containers);
   }
 
-  return { ...world, scenes };
+  validateContainers({ scenes, items, containers });
+  const loaded: LoadedWorld = { ...world, scenes, items, containers };
+  return loaded;
 }
 
 function checkEvents(
