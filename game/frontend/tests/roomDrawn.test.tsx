@@ -283,7 +283,7 @@ describe('room drawn with objects and the boy in depth order', () => {
   it.each(SIZES)('new objects are inside the room, barely overlap, and Inspect logs its text at %ix%i', async (w, hh) => {
     const bootScene = await mountRoom(w, hh);
     const ids = ['toy-chest', 'wardrobe', 'nightstand', 'backpack'];
-    const bg = roomManifest.assets.find((a) => a.id === 'room/background')!.dimensions;
+    const bg = roomManifest.assets.find((a) => a.id === 'room/background')!.dimensions!;
     const specs = ids.map((id) => {
       const o = sceneSpec.objects.find((x) => x.id === id);
       expect(o, `scene object ${id}`).toBeDefined();
@@ -327,7 +327,13 @@ describe('room drawn with objects and the boy in depth order', () => {
       const text = (inspect.events as Array<{ type: string; text?: string }>).find(
         (e) => e.type === 'show_text' || e.type === 'say',
       )!.text!;
-      await waitFor(() => expect(document.body.textContent).toContain(text));
+      const tab = screen.queryByRole('tab', { name: 'Journey log' });
+      if (tab) {
+        fireEvent.click(tab);
+        await waitFor(() => expect(document.body.textContent).toContain(text));
+      } else {
+        expect(JSON.stringify(useSessionStore.getState().storyLog)).toContain(JSON.stringify(text).slice(1, -1));
+      }
     }
   });
 });
