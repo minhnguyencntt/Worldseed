@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BootScene } from '../src/phaser/BootScene';
 import { createPhaserEffectContext } from '../src/phaser/effectContext';
+import { OVERLAY_DEPTH_MIN } from '../src/layout/roomDepth';
 
 // Phaser is a browser canvas runtime; the fallback paths only need Scene.events, make.graphics,
 // load.on/image and the add.particles factory, all replaced with fakes below.
@@ -76,8 +77,9 @@ describe('BootScene resolveKey fallback', () => {
 
 describe('createPhaserEffectContext fallback key usage', () => {
   it('passes the resolved fallback key as the dust particle texture', () => {
-    const emitter = { setDepth: vi.fn(), destroy: vi.fn() };
+    const emitter = { setDepth: vi.fn(), setAlpha: vi.fn(), destroy: vi.fn() };
     emitter.setDepth.mockReturnValue(emitter);
+    emitter.setAlpha.mockReturnValue(emitter);
     const particles = vi.fn<(...args: unknown[]) => unknown>(() => emitter);
     const scene = { add: { particles } } as unknown as Phaser.Scene;
 
@@ -92,6 +94,6 @@ describe('createPhaserEffectContext fallback key usage', () => {
 
     expect(particles).toHaveBeenCalledTimes(1);
     expect(particles.mock.calls[0][2]).toBe(FALLBACK);
-    expect(emitter.setDepth).toHaveBeenCalledWith(3);
+    expect(emitter.setDepth).toHaveBeenCalledWith(Math.max(3, OVERLAY_DEPTH_MIN));
   });
 });

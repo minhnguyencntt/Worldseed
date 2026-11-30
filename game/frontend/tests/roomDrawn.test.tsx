@@ -117,7 +117,7 @@ vi.mock('../src/phaser/createGame', () => ({
     return {
       destroy: vi.fn(),
       canvas: (scene.game as { canvas: unknown }).canvas,
-      scale: { setZoom: vi.fn(), refresh: vi.fn() },
+      scale: { setZoom: vi.fn(), refresh: vi.fn(), displaySize: { width: 480, height: 270 } },
     };
   },
 }));
