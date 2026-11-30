@@ -20,6 +20,10 @@ import { disposeTestAutosaver, registerTestAutosaver } from './helpers/testAutos
 
 // chooseOption touches the game runner; the restored UI only needs it as a click target, so it is a vi.fn.
 vi.mock('../src/runtime/chooseOption', () => ({ chooseOption: vi.fn() }));
+vi.mock('../src/components/PhaserHost', () => ({ PhaserHost: () => null }));
+vi.mock('phaser', () => ({ default: {} }));
+vi.mock('../src/phaser/createGame', () => ({ createGame: vi.fn() }));
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
 
 // The browser localStorage is the only external dependency: a Map-backed fake stands in for it.
 function createFakeLocalStorage() {
