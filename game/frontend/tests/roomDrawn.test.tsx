@@ -134,7 +134,7 @@ import { getPendingWalk } from '../src/phaser/boyWalk';
 import { EFFECT_MAX_ALPHA } from '../src/phaser/effectContext';
 import { RUG_DEPTH, boyDepth, objectDepth } from '../src/layout/roomDepth';
 import { BOY_FEET_Y, OBJECT_SCALE, ROOM_OBJECT_SIZES, baseY, spriteBounds } from '../src/layout/roomLayout';
-import { scene as bedroom } from '../src/runtime/content';
+import { scene as bedroom, sceneSpec, manifest as roomManifest } from '../src/runtime/content';
 import { walkTargetX } from '@game/engine/walkTarget';
 
 const recs = (): Rec[] => h.recs as unknown as Rec[];
@@ -279,5 +279,55 @@ describe('room drawn with objects and the boy in depth order', () => {
       phaserToReact.emit('objectHover', { id: 'desk', bounds: { x: desk.position!.x, y: desk.position!.y, width: 80, height: 44 } });
     });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Inspect Desk' })).toBeInTheDocument());
+  });
+  it.each(SIZES)('new objects are inside the room, barely overlap, and Inspect logs its text at %ix%i', async (w, hh) => {
+    const bootScene = await mountRoom(w, hh);
+    const ids = ['toy-chest', 'wardrobe', 'nightstand', 'backpack'];
+    const bg = roomManifest.assets.find((a) => a.id === 'room/background')!.dimensions;
+    const specs = ids.map((id) => {
+      const o = sceneSpec.objects.find((x) => x.id === id);
+      expect(o, `scene object ${id}`).toBeDefined();
+      return o!;
+    });
+
+    // Then each object's bounds lie inside the background
+    const boxes = specs.map((o) => o.interactionBounds!);
+    for (const [i, b] of boxes.entries()) {
+      expect(b, `bounds of ${ids[i]}`).toBeDefined();
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.y).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(bg.width);
+      expect(b.y + b.height).toBeLessThanOrEqual(bg.height);
+    }
+    // And pairwise overlap is at most 4 px on one axis or in area terms
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const b = boxes[j];
+        const ox = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+        const oy = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+        expect(ox <= 4 || oy <= 4, `${ids[i]} overlaps ${ids[j]} by ${ox}x${oy}`).toBe(true);
+      }
+    }
+
+    // And tapping each object, choosing Inspect, appends its Inspect text to the story panel
+    for (const o of specs) {
+      const sprite = spriteFor(o.asset as string);
+      expect(sprite, `sprite for ${o.id}`).toBeDefined();
+      act(() => { for (const fn of sprite!.handlers.pointerdown ?? []) fn(); });
+      act(() => {
+        for (let i = 0; i < 60; i++) (bootScene.update as (t: number, d: number) => void)(i * 100, 100);
+      });
+      act(() => {
+        phaserToReact.emit('objectHover', { id: o.id, bounds: o.interactionBounds! });
+      });
+      const btn = await screen.findByRole('button', { name: `Inspect ${o.name}` });
+      fireEvent.click(btn);
+      const inspect = o.actions.find((a) => a.id === 'inspect')!;
+      const text = (inspect.events as Array<{ type: string; text?: string }>).find(
+        (e) => e.type === 'show_text' || e.type === 'say',
+      )!.text!;
+      await waitFor(() => expect(document.body.textContent).toContain(text));
+    }
   });
 });
