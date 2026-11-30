@@ -151,7 +151,7 @@ describe('App flow: story actions and choices', () => {
 
     // bedroom.yaml: 'look-around' is a follow-up node with a single 'Okay' choice, so the dialogue stays open.
     const dialogue = screen.getByRole('region', { name: 'Dialogue' });
-    expect(within(dialogue).getByText('There is a bookshelf, a computer, a bed, a window and a door.')).toBeInTheDocument();
+    expect(within(dialogue).getByText('There is a bookshelf, a computer, a bed, a nightstand, a wardrobe, a toy chest, a backpack, a window and a door.')).toBeInTheDocument();
     expect(within(dialogue).getByRole('button', { name: 'Okay' })).toBeInTheDocument();
     expect(openLogTab().getByRole('list')).toHaveTextContent('Look around the room');
   });

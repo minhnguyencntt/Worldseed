@@ -134,7 +134,7 @@ describe('session store story log', () => {
     });
     expect(afterChoice.story).toEqual({
       speaker: 'boy',
-      line: 'There is a bookshelf, a computer, a bed, a window and a door.',
+      line: 'There is a bookshelf, a computer, a bed, a nightstand, a wardrobe, a toy chest, a backpack, a window and a door.',
       choices: ['Okay'],
     });
 
