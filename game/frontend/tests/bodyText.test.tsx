@@ -76,7 +76,7 @@ describe('rendered body text at 375x812', () => {
     expect(parseFloat(String(bodyTextStyle.fontSize))).toBeGreaterThanOrEqual(16);
     expect(Number(bodyTextStyle.lineHeight)).toBeGreaterThanOrEqual(1.5);
 
-    useSessionStore.setState({ story: { speaker: 'Mum', line: 'Time for bed.', choices: [{ id: 'c1', text: 'Go to sleep' }] as never } });
+    useSessionStore.setState({ story: { speaker: 'Mum', line: 'Time for bed.', choices: ['Go to sleep'] } });
     const { container } = render(
       <>
         <StoryPanel />
