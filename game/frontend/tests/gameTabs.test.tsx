@@ -4,7 +4,6 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({
-  events: [] as Array<{ kind: string; at: string; text: string }>,
   inventory: [] as string[],
 }));
 
@@ -17,12 +16,10 @@ vi.mock('../src/phaser/createGame', () => ({
 vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
 vi.mock('../src/store/gameStore', () => ({
   useGameStore: (selector: (s: unknown) => unknown) =>
-    selector({
-      state: { inventory: fixture.inventory, history: [], events: fixture.events },
-      events: fixture.events,
-    }),
+    selector({ state: { inventory: fixture.inventory, history: [] } }),
 }));
 
+import { useSessionStore } from '../src/store/sessionStore';
 import { GameLayout } from '../src/components/GameLayout';
 import { GameTabs } from '../src/components/GameTabs';
 
@@ -35,12 +32,9 @@ function setViewport(width: number, height: number) {
 }
 
 function fill(withData: boolean) {
-  fixture.events = withData
-    ? [
-        { kind: 'dialogue', at: '2026-01-01T10:00:00.000Z', text: 'hello' },
-        { kind: 'item', at: '2026-01-01T10:05:00.000Z', text: 'found key' },
-      ]
-    : [];
+  useSessionStore.setState({
+    storyLog: withData ? [{ speaker: '', text: 'hello' }, { speaker: '', text: 'found key' }] : [],
+  });
   fixture.inventory = withData ? ['key'] : [];
 }
 
@@ -55,7 +49,10 @@ function renderLayout() {
 }
 
 describe('game tabs', () => {
-  afterEach(() => cleanup());
+  afterEach(() => {
+    cleanup();
+    useSessionStore.setState({ storyLog: [] });
+  });
 
   it.each([[375, 812], [1440, 900]])('Journey log tab renders JournalPane from the store history at %i x %i', (w, h) => {
     // Given store events and a w x h viewport, when the Journey log tab is opened,
