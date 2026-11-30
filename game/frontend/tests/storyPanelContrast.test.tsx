@@ -8,7 +8,8 @@ import { contrastRatio } from '../src/theme/contrast';
 import { surfaceColors } from '../src/theme';
 import { BODY_FONT_FAMILY, bodyTextStyle } from '../src/theme/fonts';
 
-vi.mock('phaser', () => ({ default: {} }));
+vi.mock('phaser', () => ({ default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 }, Game: class {}, Scene: class {} } }));
+const normFont = (s: string) => s.replace(/['"\s]/g, '').toLowerCase();
 
 describe('StoryPanel dialogue readability', () => {
   beforeEach(() => {
@@ -28,10 +29,10 @@ describe('StoryPanel dialogue readability', () => {
     expect(bodyTextStyle.fontSize).toBeGreaterThanOrEqual(16);
     render(<StoryPanel />);
     const speaker = screen.getByText('Mum');
-    expect(speaker.style.fontFamily).toBe(BODY_FONT_FAMILY);
+    expect(normFont(speaker.style.fontFamily)).toBe(normFont(BODY_FONT_FAMILY));
     expect(parseFloat(speaker.style.fontSize)).toBeGreaterThanOrEqual(16);
     const line = screen.getByText(/Time for bed/);
-    expect(line.style.fontFamily).toBe(BODY_FONT_FAMILY);
+    expect(normFont(line.style.fontFamily)).toBe(normFont(BODY_FONT_FAMILY));
     expect(parseFloat(line.style.fontSize)).toBeGreaterThanOrEqual(16);
   });
 });

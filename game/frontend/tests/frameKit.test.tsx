@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as uiFrames from '../src/art/uiFrames';
 import { FRAME_KIT } from '../src/art/uiFrames';
 import { UI_KIT_SPEC } from '../src/ui-kit/uiKitSpec';
@@ -12,6 +12,14 @@ import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { useUiStore } from '../src/store/uiStore';
 import { useGameStore } from '../src/store/gameStore';
+
+vi.mock('phaser', () => ({ default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 }, Game: class {}, Scene: class {} } }));
+vi.mock('../src/phaser/createGame', () => ({
+  createGame: vi.fn(() => ({ scale: { displaySize: { width: 0, height: 0 } }, destroy: vi.fn() })),
+}));
+vi.mock('../src/phaser/BootScene', () => ({ BootScene: class BootScene {} }));
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 
 describe('frame kit', () => {
   afterEach(() => {

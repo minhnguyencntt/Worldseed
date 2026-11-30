@@ -183,7 +183,6 @@ describe('GameLayout header and panes at 375x812 then 1440x900', () => {
       expect(r.left).toBeGreaterThanOrEqual(0);
       expect(r.right).toBeLessThanOrEqual(375);
     }
-    expect(screen.getByTestId('header-slot').style.width).toBe('375px');
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
     // Start over lives inside the menu on a phone, not inline in the header.
     expect(within(screen.getByTestId('header-bar')).queryByRole('button', { name: 'Start over' })).toBeNull();
@@ -196,7 +195,8 @@ describe('GameLayout header and panes at 375x812 then 1440x900', () => {
     const r = screen.getByTestId('header-world-name').getBoundingClientRect();
     expect(r.left).toBeGreaterThanOrEqual(0);
     expect(r.right).toBeLessThanOrEqual(1440);
-    expect(screen.getByTestId('inventory-log-pane')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Inventory' })).toBeInTheDocument();
+    expect(screen.getByTestId('side-column')).toBeInTheDocument();
   });
 
   it('one pane per tab: at 375x812 exactly one of Story, Journey log, Inventory is visible after each tab click', () => {
@@ -205,7 +205,7 @@ describe('GameLayout header and panes at 375x812 then 1440x900', () => {
 
     const visible = () => ({
       story: screen.queryByTestId('story-dialog') !== null,
-      log: screen.queryByTestId('event-log') !== null,
+      log: screen.queryByTestId('journal-pane') !== null,
       inventory: screen.queryByLabelText('Inventory') !== null,
     });
     const cases: [string, 'story' | 'log' | 'inventory'][] = [

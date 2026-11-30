@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GameLayout } from '../src/components/GameLayout';
+
+vi.mock('phaser', () => ({ default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 }, Game: class {}, Scene: class {} } }));
+vi.mock('../src/phaser/createGame', () => ({
+  createGame: vi.fn(() => ({ scale: { displaySize: { width: 0, height: 0 } }, destroy: vi.fn() })),
+}));
+vi.mock('../src/phaser/BootScene', () => ({ BootScene: class BootScene {} }));
+vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolve()) }));
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 
 describe('GameLayout centered dialog', () => {
   afterEach(() => {

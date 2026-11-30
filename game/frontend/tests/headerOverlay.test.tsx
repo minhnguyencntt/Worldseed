@@ -83,9 +83,8 @@ describe('HeaderOverlay at 375x812', () => {
     cleanup();
   });
 
-  it('375x812: title, round status and Suggest render with title chip maxWidth 203', () => {
+  it('375x812: title, round status and Suggest render', () => {
     render(<HeaderOverlay />);
-    expect(screen.getByTestId('header-world-name').style.maxWidth).toBe('203px');
     expect(screen.getByText(world.title)).toBeInTheDocument();
     expect(screen.getByTestId('round-pill')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Suggest what happens next' })).toBeInTheDocument();

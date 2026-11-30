@@ -66,7 +66,7 @@ vi.stubGlobal(
 // Story history is shown in the Journey log tab; the mobile layout opens on the Story tab by default.
 function openLogTab() {
   fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
-  return within(screen.getByTestId('event-log'));
+  return within(screen.getByTestId('journal-pane'));
 }
 
 describe('App flow: action menu', () => {
@@ -109,7 +109,7 @@ describe('App flow: action menu', () => {
 
     expect(screen.getByRole('tab', { name: 'Journey log' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
-    expect(screen.getByTestId('event-log')).toBeInTheDocument();
+    expect(screen.getByTestId('journal-pane')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Inventory' }));
     const inventory = screen.getByRole('list', { name: 'Inventory' });
