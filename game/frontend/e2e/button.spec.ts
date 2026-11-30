@@ -145,6 +145,46 @@ test.describe('button states and actions', () => {
   });
 });
 
+test.describe('uppercase label with readable accessible name', () => {
+  const sizes = [
+    { w: 320, h: 568 },
+    { w: 375, h: 667 },
+    { w: 390, h: 844 },
+    { w: 768, h: 1024 },
+    { w: 1366, h: 768 },
+  ];
+  for (const s of sizes) {
+    test(`label ${s.w}x${s.h}`, async ({ page }) => {
+      await page.setViewportSize({ width: s.w, height: s.h });
+      await open(page);
+      const button = page.getByRole('button', { name: 'Start adventure', exact: true });
+      await expect(button).toHaveCount(1);
+      await expect(button).toBeVisible();
+
+      const info = await button.evaluate((el) => ({
+        inner: (el as HTMLElement).innerText,
+        sw: el.scrollWidth,
+        cw: el.clientWidth,
+        sh: el.scrollHeight,
+        ch: el.clientHeight,
+      }));
+      expect(info.inner.trim()).toBe('START ADVENTURE');
+      expect(info.inner.includes('\n')).toBe(false);
+      expect(info.sw).toBeLessThanOrEqual(info.cw + 1);
+      expect(info.sh).toBeLessThanOrEqual(info.ch + 1);
+
+      const box = (await button.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(s.w + 0.5);
+      expect(box.y + box.height).toBeLessThanOrEqual(s.h + 0.5);
+      expect(await findHorizontalOverflow(page)).toEqual({ documentOverflow: false, offenders: [] });
+    });
+  }
+});
+
 test.describe('button layout at every viewport', () => {
   for (const c of cases) {
     test(`${c.name} ${c.orientation} ${c.w}x${c.h}`, async ({ page }, testInfo) => {
