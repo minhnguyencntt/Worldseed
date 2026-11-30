@@ -16,10 +16,12 @@ export function HeaderMenu({ items }: { items: { label: string; onSelect: () => 
         state={open ? 'pressed' : 'normal'}
         onClick={() => setOpen((value) => !value)}
         style={{
+          ...itemLabelStyle,
           minWidth: HEADER_CONTROL_MIN_PX,
           minHeight: HEADER_CONTROL_MIN_PX,
-          width: HEADER_CONTROL_MIN_PX,
-          height: HEADER_CONTROL_MIN_PX,
+          paddingInline: 12,
+          whiteSpace: 'nowrap',
+          fontSize: HEADER_TEXT_MIN_PX,
         }}
       >
         Menu
