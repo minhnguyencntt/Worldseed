@@ -96,6 +96,23 @@ describe('game tabs', () => {
     expect(panes()).toEqual({ story: 0, log: 0, inventory: 1 });
   });
 
+  it('one pane per tab at 375', () => {
+    setViewport(375, 812);
+    fill(true);
+    renderLayout();
+    const present = () => [
+      screen.queryAllByTestId('story-panel').length,
+      screen.queryAllByTestId('journal-pane').length,
+      screen.queryAllByRole('list', { name: 'Inventory' }).length,
+    ];
+    fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
+    expect(present()).toEqual([0, 1, 0]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Inventory' }));
+    expect(present()).toEqual([0, 0, 1]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Story' }));
+    expect(present()).toEqual([1, 0, 0]);
+  });
+
   it('desktop 1440x900 shows the story beside a Journey log / Inventory tab pair', () => {
     // Given 1440x900, then the story is visible in the side column and the tablist has two tabs.
     setViewport(1440, 900);

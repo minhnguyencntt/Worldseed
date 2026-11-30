@@ -8,6 +8,7 @@ import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { contrastRatio } from '../src/theme/contrast';
 import { themeVariables } from '../src/theme/cssVariables';
+import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY, bodyTextStyle } from '../src/theme/fonts';
 
 vi.mock('phaser', () => ({ default: {} }));
 vi.mock('../src/runtime/sessionAutosave', () => ({ notifySession: vi.fn() }));
@@ -66,6 +67,31 @@ describe('rendered body text at 375x812', () => {
     for (const el of els) {
       expect(parseFloat(getComputedStyle(el).fontSize)).toBeGreaterThanOrEqual(16);
       expect(ratio(el)).toBeGreaterThanOrEqual(1.5);
+    }
+  });
+
+  it('body text uses a non-pixel family', () => {
+    const norm = (family: string) => family.replace(/["'\s]/g, '');
+    expect(BODY_FONT_FAMILY).not.toContain('VT323');
+    expect(parseFloat(String(bodyTextStyle.fontSize))).toBeGreaterThanOrEqual(16);
+    expect(Number(bodyTextStyle.lineHeight)).toBeGreaterThanOrEqual(1.5);
+
+    useSessionStore.setState({ story: { speaker: 'Mum', line: 'Time for bed.', choices: [{ id: 'c1', text: 'Go to sleep' }] as never } });
+    const { container } = render(
+      <>
+        <StoryPanel />
+        <GameTabs tabs={['story', 'log', 'inventory']} active="story" onChange={() => {}} />
+      </>,
+    );
+    const family = (el: HTMLElement) => norm(getComputedStyle(el).fontFamily);
+    expect(family(screen.getByText(/Time for bed/))).toBe(norm(BODY_FONT_FAMILY));
+    expect(family(screen.getByText('Go to sleep'))).toBe(norm(BODY_FONT_FAMILY));
+    for (const tab of screen.getAllByRole('tab')) expect(family(tab)).toBe(norm(BODY_FONT_FAMILY));
+    const titles = Array.from(container.querySelectorAll<HTMLElement>('h1, h2'));
+    expect(titles.length).toBeGreaterThan(0);
+    for (const t of titles) {
+      expect(family(t)).toBe(norm(DISPLAY_FONT_FAMILY));
+      expect(parseFloat(getComputedStyle(t).fontSize)).toBeLessThanOrEqual(20);
     }
   });
 

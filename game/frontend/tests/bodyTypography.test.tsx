@@ -5,7 +5,7 @@ import { StoryPanel } from '../src/components/StoryPanel';
 import { GameTabs } from '../src/components/GameTabs';
 import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
-import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY, fontGrid } from '../src/theme/fonts';
+import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY, bodyTextStyle, fontGrid } from '../src/theme/fonts';
 
 vi.mock('phaser', () => ({ default: {} }));
 vi.mock('../src/runtime/sessionAutosave', () => ({ notifySession: vi.fn() }));

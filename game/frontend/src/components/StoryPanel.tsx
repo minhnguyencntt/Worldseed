@@ -45,11 +45,11 @@ function storyPanelThemeStyles() {
   }
   return {
     panel: { backgroundColor: 'var(--theme-surface)' },
-    narration: { color: 'var(--theme-text)' },
-    secondary: { color: 'var(--theme-textMuted)' },
+    narration: { color: surface.text },
+    secondary: { color: surface.textMuted },
     choice: {
       backgroundColor: 'var(--theme-accent)',
-      color: 'var(--theme-accentText)',
+      color: surface.accentText,
     },
   } as const;
 }
