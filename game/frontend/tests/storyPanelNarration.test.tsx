@@ -4,9 +4,15 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { useGameStore } from '../src/store/gameStore';
-import { surfaceColors } from '../src/theme';
+import { KIT_INK, KIT_SURFACE } from '../src/theme/pairs';
 import { contrastRatio } from '../src/theme/contrast';
 import type { GameState } from '../../src/state/types';
+
+const norm = (c: string): string => {
+  const e = document.createElement('span');
+  e.style.color = c;
+  return e.style.color;
+};
 
 // The scene is replaced with one DialogueNode so the store's activeDialogue pointer selects it.
 // StoryPanel reads the node through getActiveNode(state, scene) and the scene from runtime/content.
@@ -66,10 +72,7 @@ describe('StoryPanel narration', () => {
     render(<StoryPanel />);
 
     const el = screen.getByText('Tidy your room.');
-    const textToken = surfaceColors.storyPanel.text;
-    const panelBg = surfaceColors.storyPanel.background;
-
-    expect(el.style.color).toBe('var(--theme-text)');
-    expect(contrastRatio(textToken, panelBg)).toBeGreaterThanOrEqual(4.5);
+    expect(norm(el.style.color)).toBe(norm(KIT_INK.text));
+    expect(contrastRatio(KIT_INK.text, KIT_SURFACE.parchment)).toBeGreaterThanOrEqual(4.5);
   });
 });

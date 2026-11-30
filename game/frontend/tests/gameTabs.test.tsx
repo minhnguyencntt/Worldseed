@@ -120,7 +120,7 @@ describe('game tabs', () => {
     renderLayout();
     expect(within(screen.getByTestId('side-column')).getByTestId('story-panel')).toBeInTheDocument();
     const tabs = within(screen.getByRole('tablist')).getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Journey log', 'Inventory']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Story', 'Journey log', 'Inventory']);
   });
 
   it('tabs are 44 px tall and 8 px apart at 375x812', () => {

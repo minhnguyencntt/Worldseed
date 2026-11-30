@@ -115,7 +115,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         {!mobile ? <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>{round.id}</span> : null}
         <span data-status={round.status} style={ordinaryLabelStyle}>{roundStatusLabel(round.status)}</span>
       </span>
-      {round.status === 'OPEN' && !mobile ? (
+      {round.status === 'OPEN' ? (
         <span className="min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>
           <Countdown endsAt={round.ends_at} />
         </span>
@@ -144,7 +144,8 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
   const titleEl = (
     <span
       data-testid="header-world-name"
-      className="min-w-0"
+      data-frame="plaque"
+      className="sf-frame-plaque min-w-0"
       style={{
         color: headerText.color,
         fontFamily: fonts.display,
@@ -173,7 +174,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
       className="shrink-0 whitespace-nowrap"
       disabled={!suggest.enabled}
       aria-label="Suggest what happens next"
-      aria-describedby={suggest.enabled ? undefined : round ? 'suggest-reason' : 'round-status-empty'}
+      aria-describedby={suggest.enabled ? undefined : round || !mobile ? 'suggest-reason' : 'round-status-empty'}
       onClick={handleSuggest}
       style={{
         ...controlStyle,
@@ -187,7 +188,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     </Button>
   );
   const reasonEl =
-    !suggest.enabled && round ? (
+    !suggest.enabled && (round || !mobile) ? (
       <p
         id="suggest-reason"
         className="min-w-0 truncate"

@@ -300,8 +300,9 @@ describe('restored UI', () => {
 
     // Then the Inventory tab is selected, the panel shows its expanded body, and the inventory shows empty slots
     // (the panel falls back to the active game-state node, so only the restored speaker, line and choices are checked as absent)
-    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Story' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Inventory' }));
     const slots = screen.getAllByTestId('inventory-slot');
     expect(slots).toHaveLength(INVENTORY_SLOT_COUNT);
     for (const slot of slots) expect(slot).toHaveAttribute('data-empty', 'true');

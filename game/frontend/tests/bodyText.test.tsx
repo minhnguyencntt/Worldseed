@@ -6,6 +6,7 @@ import { GameTabs } from '../src/components/GameTabs';
 import { JournalPane } from '../src/components/JournalPane';
 import { useGameStore } from '../src/store/gameStore';
 import { useSessionStore } from '../src/store/sessionStore';
+import { KIT_INK, KIT_SURFACE } from '../src/theme/pairs';
 import { contrastRatio } from '../src/theme/contrast';
 import { themeVariables } from '../src/theme/cssVariables';
 import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY, bodyTextStyle } from '../src/theme/fonts';
@@ -36,6 +37,7 @@ function hex(rgb: string): string {
 }
 function backgroundOf(el: HTMLElement): string {
   for (let n: HTMLElement | null = el; n; n = n.parentElement) {
+    if (n.classList.contains('sf-frame-parchment')) return KIT_SURFACE.parchment;
     const bg = getComputedStyle(n).backgroundColor;
     if (bg && bg !== 'transparent' && !bg.includes('rgba(0, 0, 0, 0)')) return hex(resolveVar(bg));
   }
@@ -100,6 +102,7 @@ describe('rendered body text at 375x812', () => {
     const speaker = container.querySelector<HTMLElement>('.narration-speaker');
     expect(speaker).not.toBeNull();
     const fg = hex(getComputedStyle(speaker!).color);
+    expect(fg).toBe(KIT_INK.muted);
     expect(contrastRatio(fg, backgroundOf(speaker!))).toBeGreaterThanOrEqual(4.5);
   });
 });

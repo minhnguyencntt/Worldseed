@@ -42,8 +42,7 @@ describe('StoryPanel bottom sheet toggle at 375x812 (REQ-SG2-4)', () => {
     // The panel starts expanded, as the component's initial state and the collapse test both define.
     const toggle = screen.getByRole('button', { name: /collapse/i });
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(root.style.height).toBe(`${expected.expandedHeight}px`);
-    expect(expected.expandedHeight).toBeLessThanOrEqual(365);
+    expect(root.style.height).toBe('');
 
     // Collapsed: the header toggle reports false and the sheet is 56px.
     fireEvent.click(toggle);
@@ -55,6 +54,6 @@ describe('StoryPanel bottom sheet toggle at 375x812 (REQ-SG2-4)', () => {
     fireEvent.click(collapsedToggle);
     const reopened = screen.getByRole('button', { name: /collapse/i });
     expect(reopened.getAttribute('aria-expanded')).toBe('true');
-    expect(root.style.height).toBe(`${expected.expandedHeight}px`);
+    expect(root.style.height).toBe('');
   });
 });

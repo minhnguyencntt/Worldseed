@@ -195,6 +195,7 @@ describe('GameLayout header and panes at 375x812 then 1440x900', () => {
     const r = screen.getByTestId('header-world-name').getBoundingClientRect();
     expect(r.left).toBeGreaterThanOrEqual(0);
     expect(r.right).toBeLessThanOrEqual(1440);
+    fireEvent.click(within(screen.getByTestId('side-column')).getByRole('tab', { name: 'Inventory' }));
     expect(screen.getByRole('list', { name: 'Inventory' })).toBeInTheDocument();
     expect(screen.getByTestId('side-column')).toBeInTheDocument();
   });
@@ -294,6 +295,7 @@ describe('Real App header and side column', () => {
     expect(side.contains(box)).toBe(false);
     expect(side.parentElement).toBe(box.parentElement);
     expect(within(side).getByRole('tablist')).toBeInTheDocument();
+    fireEvent.click(within(side).getByRole('tab', { name: 'Inventory' }));
     expect(within(side).getByRole('list', { name: 'Inventory' })).toBeInTheDocument();
   });
 });

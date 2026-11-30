@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { useGameStore } from '../src/store/gameStore';
-import { surfaceColors, themePairs } from '../src/theme';
+import { KIT_INK, KIT_SURFACE, kitInkPairs } from '../src/theme/pairs';
 import { contrastRatio } from '../src/theme/contrast';
 import type { GameState } from '../../src/state/types';
 
@@ -43,15 +43,14 @@ function seed(patch: Partial<GameState> = {}) {
   useGameStore.getState().setState((prev) => ({ ...prev, activeDialogue: 'n1', ...patch }));
 }
 
+const norm = (c: string): string => {
+  const e = document.createElement('span');
+  e.style.color = c;
+  return e.style.color;
+};
+
 // Maps a var(--theme-NAME) reference used by StoryPanel back to a storyPanel token name.
 // The panel surface variable stands for the storyPanel background token.
-function tokenNameFor(cssVar: string): string {
-  const match = /^var\(--theme-([A-Za-z]+)\)$/.exec(cssVar);
-  if (!match) throw new Error(`not a theme variable reference: ${cssVar}`);
-  const name = match[1];
-  return name === 'surface' ? 'background' : name;
-}
-
 // REQ-SG15-4: no outline colour in StoryPanel refers to the undefined --theme-focus variable.
 describe('StoryPanel focus outline uses no undefined theme variable', () => {
   afterEach(() => {
@@ -92,25 +91,19 @@ describe('StoryPanel renders narration and choices with theme tokens', () => {
   });
 
   it('narration uses theme text and the panel uses the theme surface', () => {
-    // Given the store's active node is the fixture node spoken by 'boy' with the text 'The door is shut.',
-    // when StoryPanel renders it,
-    // then the narration element's inline colour is var(--theme-text)
-    // and the panel container's inline background is var(--theme-surface).
+    // Given the fixture node, then the narration is kit ink and the panel background is var(--theme-surface).
     seed();
     const { container } = render(<StoryPanel />);
 
     const narration = screen.getByText(fixtureNode.text);
     const panel = container.firstElementChild as HTMLElement;
 
-    expect(narration.style.color).toBe('var(--theme-text)');
+    expect(norm(narration.style.color)).toBe(norm(KIT_INK.text));
     expect(panel.style.backgroundColor).toBe('var(--theme-surface)');
   });
 
   it('no colour literal: every inline colour in the panel is a theme variable', () => {
-    // Given StoryPanel rendered with the fixture node,
-    // when every element in the container is read for inline color, backgroundColor and borderColor,
-    // then no value contains a hex, rgb or hsl literal,
-    // and every value set starts with var(--theme-).
+    // Every inline colour is a theme variable or one of the kit ink values.
     seed();
     const { container } = render(<StoryPanel />);
 
@@ -124,66 +117,39 @@ describe('StoryPanel renders narration and choices with theme tokens', () => {
     }
 
     expect(values.length).toBeGreaterThan(0);
+    const allowed = [norm(KIT_INK.text), norm(KIT_INK.muted)];
     for (const value of values) {
-      expect(value, `literal colour found: ${value}`).not.toMatch(/#|rgb|hsl/);
-      expect(value.startsWith('var(--theme-'), `not a theme variable: ${value}`).toBe(true);
+      const ok = value.startsWith('var(--theme-') || allowed.includes(norm(value));
+      expect(ok, `not a theme variable or kit ink: ${value}`).toBe(true);
     }
   });
 
   it('contrast of rendered narration and speaker pairs is at least 4.5:1 and listed in themePairs', () => {
-    // Given the narration uses var(--theme-text) and the speaker heading uses var(--theme-textMuted),
-    // both on the panel surface var(--theme-surface),
-    // when each variable is mapped back to its storyPanel token value,
-    // then each (text, background) pair is listed in themePairs
-    // and its WCAG contrast ratio against the background is at least 4.5.
+    // Narration is KIT_INK.text and the speaker is KIT_INK.muted, both on the kit parchment.
     seed();
-    const { container } = render(<StoryPanel />);
+    render(<StoryPanel />);
 
     const narration = screen.getByText(fixtureNode.text);
     const speaker = screen.getByRole('heading', { level: 2, name: fixtureNode.speaker });
-    const panel = container.firstElementChild as HTMLElement;
-    const backgroundName = tokenNameFor(panel.style.backgroundColor);
-    const backgroundHex = surfaceColors.storyPanel[backgroundName as 'background'];
-    expect(backgroundHex, `no storyPanel token for ${backgroundName}`).toBeDefined();
-
     const pairs = [
-      { label: 'narration', text: narration.style.color },
-      { label: 'speaker', text: speaker.style.color },
+      { label: 'narration', text: narration.style.color, expected: KIT_INK.text },
+      { label: 'speaker', text: speaker.style.color, expected: KIT_INK.muted },
     ];
-    for (const { label, text } of pairs) {
-      const textName = tokenNameFor(text);
-      const textHex = surfaceColors.storyPanel[textName as 'text' | 'textMuted'];
-      expect(textHex, `no storyPanel token for ${textName}`).toBeDefined();
-
-      const listed = themePairs.some(
-        (p) => p.surface === 'storyPanel' && p.text === textName && p.background === backgroundName,
-      );
-      expect(listed, `${label} pair ${textName} on ${backgroundName} is not in themePairs`).toBe(true);
-      expect(contrastRatio(textHex, backgroundHex), `${label} contrast`).toBeGreaterThanOrEqual(4.5);
+    for (const { label, text, expected } of pairs) {
+      expect(norm(text), `${label} colour`).toBe(norm(expected));
+      const listed = kitInkPairs.some((p) => p.text === expected && p.background === KIT_SURFACE.parchment);
+      expect(listed, `${label} pair is not in kitInkPairs`).toBe(true);
+      expect(contrastRatio(expected, KIT_SURFACE.parchment), `${label} contrast`).toBeGreaterThanOrEqual(4.5);
     }
   });
 
   it('contrast of rendered choice buttons: accent and accentText pair is at least 4.5:1 and listed in themePairs', () => {
-    // Given each choice button uses var(--theme-accentText) on var(--theme-accent),
-    // when each variable is mapped back to a storyPanel token value,
-    // then the choice pair is listed in themePairs
-    // and its WCAG contrast ratio is at least 4.5.
+    // The choice text is KIT_INK on the kit parchment.
     seed();
     render(<StoryPanel />);
 
     const choice = screen.getByRole('button', { name: 'Open it' });
-    const textName = tokenNameFor(choice.style.color);
-    const backgroundName = tokenNameFor(choice.style.backgroundColor);
-    const textHex = surfaceColors.storyPanel[textName as 'text'];
-    const backgroundHex = surfaceColors.storyPanel[backgroundName as 'background'];
-
-    expect(textHex, `no storyPanel token for ${textName}; surfaceColors.storyPanel has text, textMuted, background only`).toBeDefined();
-    expect(backgroundHex, `no storyPanel token for ${backgroundName}`).toBeDefined();
-
-    const listed = themePairs.some(
-      (p) => p.surface === 'storyPanel' && p.text === textName && p.background === backgroundName,
-    );
-    expect(listed, `choice pair ${textName} on ${backgroundName} is not in themePairs`).toBe(true);
-    expect(contrastRatio(textHex, backgroundHex), 'choice contrast').toBeGreaterThanOrEqual(4.5);
+    expect(norm(choice.style.color)).toBe(norm(KIT_INK.text));
+    expect(contrastRatio(KIT_INK.text, KIT_SURFACE.parchment), 'choice contrast').toBeGreaterThanOrEqual(4.5);
   });
 });

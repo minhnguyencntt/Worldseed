@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { StoryPanel } from '../src/components/StoryPanel';
 import { useGameStore } from '../src/store/gameStore';
-import { themePairs } from '../src/theme';
+import { KIT_INK, kitInkPairs } from '../src/theme/pairs';
 import type { GameState } from '../../src/state/types';
 
 // chooseOption touches the store and the game runner; the panel only needs it as a click handler,
@@ -37,12 +37,11 @@ function seed(patch: Partial<GameState> = {}) {
   useGameStore.getState().setState((prev) => ({ ...prev, activeDialogue: 'n1', ...patch }));
 }
 
-// Reads the theme token name out of a CSS variable string such as 'var(--theme-accent)'.
-function tokenName(cssValue: string, prefix: string): string {
-  const match = /^var\(--theme-([A-Za-z]+)\)$/.exec(cssValue.trim());
-  if (!match) throw new Error(`expected a theme variable, got "${cssValue}" (${prefix})`);
-  return match[1];
-}
+const norm = (c: string): string => {
+  const e = document.createElement('span');
+  e.style.color = c;
+  return e.style.color;
+};
 
 describe('storyChoices', () => {
   afterEach(() => {
@@ -70,9 +69,7 @@ describe('storyChoices', () => {
     render(<StoryPanel />);
 
     const choice = within(screen.getByRole('group', { name: 'Dialogue choices' })).getAllByRole('button')[0];
-    const choiceTextToken = tokenName(choice.style.color, 'choice text');
-    const choiceBgToken = tokenName(choice.style.backgroundColor, 'choice background');
-
-    expect(themePairs).toContainEqual(expect.objectContaining({ text: choiceTextToken, background: choiceBgToken }));
+    expect(norm(choice.style.color)).toBe(norm(KIT_INK.text));
+    expect(kitInkPairs.map((p) => p.id)).toContain('dialogue-text-on-kit-card');
   });
 });

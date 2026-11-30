@@ -52,7 +52,7 @@ describe('body typography at 375x812', () => {
         <GameTabs tabs={['story', 'log', 'inventory']} active="log" onChange={() => {}} />
       </>,
     );
-    const titles = new Set(Array.from(container.querySelectorAll('h1')));
+    const titles = new Set(Array.from(container.querySelectorAll('h1, h2')));
     const els = textElements(container).filter((el) => !titles.has(el as HTMLHeadingElement));
     expect(els.length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button').length).toBeGreaterThan(0);
@@ -75,7 +75,7 @@ describe('body typography at 375x812', () => {
         <GameTabs tabs={['story', 'log', 'inventory']} active="log" onChange={() => {}} />
       </>,
     );
-    const titles = Array.from(container.querySelectorAll<HTMLElement>('h1'));
+    const titles = Array.from(container.querySelectorAll<HTMLElement>('h1, h2'));
     expect(titles.length).toBeGreaterThan(0);
     for (const el of textElements(container)) {
       const usesDisplay = norm(getComputedStyle(el).fontFamily) === norm(DISPLAY_FONT_FAMILY);
@@ -100,7 +100,7 @@ describe('bodyTypography', () => {
     expect(parseFloat(String(bodyTextStyle.fontSize))).toBeGreaterThanOrEqual(16);
     expect(Number(bodyTextStyle.lineHeight)).toBeGreaterThanOrEqual(1.5);
 
-    useSessionStore.setState({ story: { speaker: 'Mum', line: 'Time for bed.', choices: [{ id: 'c1', text: 'Go to sleep' }] as never } });
+    useSessionStore.setState({ story: { speaker: 'Mum', line: 'Time for bed.', choices: ['Go to sleep'] } });
     const { container } = render(
       <>
         <StoryPanel />
