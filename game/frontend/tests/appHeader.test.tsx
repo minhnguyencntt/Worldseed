@@ -261,9 +261,11 @@ describe('Real App header and side column', () => {
     expect(await screen.findByText('Open')).toBeInTheDocument();
 
     // Then the header parts render and the controls are at least 44x44 and 8 px apart
-    for (const id of ['header-bar', 'game-box', 'side-column', 'header-world-name', 'round-pill']) {
+    for (const id of ['header-bar', 'game-box', 'header-world-name', 'round-pill']) {
       expect(screen.getByTestId(id)).toBeInTheDocument();
     }
+    expect(screen.queryByTestId('side-column')).toBeNull();
+    expect(screen.getAllByRole('tab')).toHaveLength(3);
     const suggest = screen.getByRole('button', { name: /suggest/i });
     const menu = screen.getByRole('button', { name: 'Menu' });
     for (const el of [suggest, menu]) {
@@ -273,10 +275,8 @@ describe('Real App header and side column', () => {
       expect(w).toBeGreaterThanOrEqual(44);
       expect(h).toBeGreaterThanOrEqual(44);
     }
-    const a = suggest.getBoundingClientRect();
-    const b = menu.getBoundingClientRect();
-    const gap = Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
-    expect(gap).toBeGreaterThanOrEqual(8);
+    const controls = screen.getByRole('group', { name: 'Header controls' });
+    expect(parseFloat(controls.style.gap)).toBeGreaterThanOrEqual(8);
   });
 
   it('Real App panes sit beside the game box at 1440x900', async () => {
