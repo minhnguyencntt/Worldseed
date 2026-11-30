@@ -1,0 +1,435 @@
+{
+  "intent_id": "01M8P6J2XMSZC53RTN4CTF9HV5",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8P6M1N1KM3YFB9BYQE3SQYD",
+      "kind": "intent",
+      "title": "SG-2 · Fit the action menu, panels and inventory slots to the phone",
+      "body": "Context: on a phone the bookshelf menu runs past the right edge, Look inside leaves the menu open under the container panel, panels cover the tab bar, and the inventory Inspect button sticks out of its slot. Desired: every overlay sits inside the viewport, only one is open at a time, and slots hold their content. The last check found the SG-2 work missing from the tree (OverlayArea.tsx, useOpenItem, closeOverlays, panelsPhone test), so it is re-applied on the current code.\n\n## Acceptance criteria\n- At 375x812 the bookshelf ObjectOverlay menu shows Inspect, Look inside, Push, Search and Leave, each with left >= 0 and right <= 375, wrapping rather than cut.\n- At 375x812 and 1440x900 every action button is at least HIT_MIN (roomLayout.ts) wide and tall, with at least HIT_GAP between neighbours.\n- Choosing Look inside closes the action menu and opens the container panel; at most one of menu, container panel and item view is open at any time.\n- At 375x812 the container panel and item view lie inside the viewport below the header, and after closing either the Story / Journey log / Inventory tab bar is visible and its tabs switch panes.\n- At 375x812 and 1440x900 each inventory slot contains its icon, name and Inspect button inside the slot rectangle, and Inspect is at least HIT_MIN square.\n- At 375x812 Look inside and Take work on all five containers: Take moves the item to the inventory and removes it from the panel.\n- Existing tests that assert the old overlapping menu and panel behaviour are updated to the new one.\n\n\n## Technical constraints\n- Mobile first: check 375x812 first, then 1440x900; desktop must stay as it is.\n- Controls at least 44x44 px with 8 px between neighbours; text at least 16 px, line height at least 1.5, contrast at least 4.5:1; nothing scrolls sideways or is cut off.\n- Keep the one-row header, tabs, journal, UI kit, fonts, five containers and items, Take, Inspect, book reading, the key and secret door; items and containers stay data in scenes/bedroom.yaml.\n- Older saves without takenItems or openedContainers still load.\n\n\n## Definition of done\n- All seven criteria hold on the real App code and are covered by passing unit tests.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Action menu, container panel, item view and inventory slots fit 375x812 and 1440x900, with one overlay open at a time.",
+      "description": "Context: on a phone the bookshelf menu runs past the right edge, Look inside leaves the menu open under the container panel, panels cover the tab bar, and the inventory Inspect button sticks out of its slot. Desired: every overlay sits inside the viewport, only one is open at a time, and slots hold their content. The last check found the SG-2 work missing from the tree (OverlayArea.tsx, useOpenItem, closeOverlays, panelsPhone test), so it is re-applied on the current code.",
+      "acceptance_criteria": [
+        "At 375x812 the bookshelf ObjectOverlay menu shows Inspect, Look inside, Push, Search and Leave, each with left >= 0 and right <= 375, wrapping rather than cut.",
+        "At 375x812 and 1440x900 every action button is at least HIT_MIN (roomLayout.ts) wide and tall, with at least HIT_GAP between neighbours.",
+        "Choosing Look inside closes the action menu and opens the container panel; at most one of menu, container panel and item view is open at any time.",
+        "At 375x812 the container panel and item view lie inside the viewport below the header, and after closing either the Story / Journey log / Inventory tab bar is visible and its tabs switch panes.",
+        "At 375x812 and 1440x900 each inventory slot contains its icon, name and Inspect button inside the slot rectangle, and Inspect is at least HIT_MIN square.",
+        "At 375x812 Look inside and Take work on all five containers: Take moves the item to the inventory and removes it from the panel.",
+        "Existing tests that assert the old overlapping menu and panel behaviour are updated to the new one."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first: check 375x812 first, then 1440x900; desktop must stay as it is.",
+        "Controls at least 44x44 px with 8 px between neighbours; text at least 16 px, line height at least 1.5, contrast at least 4.5:1; nothing scrolls sideways or is cut off.",
+        "Keep the one-row header, tabs, journal, UI kit, fonts, five containers and items, Take, Inspect, book reading, the key and secret door; items and containers stay data in scenes/bedroom.yaml.",
+        "Older saves without takenItems or openedContainers still load."
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "All seven criteria hold on the real App code and are covered by passing unit tests."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "PLAN",
+      "links": [
+        "trace:01M8P532SC25MYB5JQATMZ3S3P",
+        "artifact:.ai-dlc/intent/INT-046.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-046.md",
+      "artifact_id": "INT-046"
+    },
+    {
+      "id": "01M8P6M1N1AZPF3SR4GFHMP6MN",
+      "kind": "requirement",
+      "title": "Action menu, panels and inventory slots fit the phone and open one at a time",
+      "body": "Deliver the whole intent: a single OverlayArea host so only one overlay is open, a menu that wraps inside the viewport, panels below the header that leave the tab bar usable after closing, and inventory slots that contain icon, name and Inspect.\n\n## Acceptance criteria\n- At 375x812 the bookshelf menu shows all five actions with left >= 0 and right <= 375, each button >= HIT_MIN square with >= HIT_GAP between neighbours, also at 1440x900.\n- Look inside closes the menu and opens the container panel; opening the container panel, item view or menu closes the other two.\n- At 375x812 the container panel and item view are inside the viewport and below the header bottom; after closing, the tab bar is visible and its tabs switch panes.\n- Each inventory slot at 375x812 and 1440x900 has icon, name and Inspect (>= HIT_MIN) inside the slot rect.\n- Take on each of the five containers at 375x812 adds the item to useGameStore inventory and removes it from the panel.\n- Existing tests asserting the old overlapping behaviour are updated to the new one.\n\n\n## Definition of done\n- Criteria met on the current code; the SG-2 unit tests pass.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "One overlay host shows the action menu, container panel or item view inside the viewport; inventory slots contain their content.",
+      "description": "Deliver the whole intent: a single OverlayArea host so only one overlay is open, a menu that wraps inside the viewport, panels below the header that leave the tab bar usable after closing, and inventory slots that contain icon, name and Inspect.",
+      "acceptance_criteria": [
+        "At 375x812 the bookshelf menu shows all five actions with left >= 0 and right <= 375, each button >= HIT_MIN square with >= HIT_GAP between neighbours, also at 1440x900.",
+        "Look inside closes the menu and opens the container panel; opening the container panel, item view or menu closes the other two.",
+        "At 375x812 the container panel and item view are inside the viewport and below the header bottom; after closing, the tab bar is visible and its tabs switch panes.",
+        "Each inventory slot at 375x812 and 1440x900 has icon, name and Inspect (>= HIT_MIN) inside the slot rect.",
+        "Take on each of the five containers at 375x812 adds the item to useGameStore inventory and removes it from the panel.",
+        "Existing tests asserting the old overlapping behaviour are updated to the new one."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Criteria met on the current code; the SG-2 unit tests pass."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8P6M1N1KM3YFB9BYQE3SQYD",
+      "matched_feature_id": "01M8N29E5PFCWXF07DPZF5SN2M",
+      "links": [
+        "parent:01M8P6M1N1KM3YFB9BYQE3SQYD",
+        "trace:01M8N29E5PFCWXF07DPZF5SN2M",
+        "artifact:.ai-dlc/requirements/REQ-046.md"
+      ],
+      "depends_on": [
+        "01M8P6M1N1KM3YFB9BYQE3SQYD"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-046.md",
+      "artifact_id": "REQ-046"
+    },
+    {
+      "id": "01M8P6M1N1SXGQWGTAVA3FF4MX",
+      "kind": "architecture",
+      "title": "ADR: one OverlayArea host shows at most one overlay",
+      "body": "Context: the action menu, container panel and item view were mounted separately, so they overlapped and covered the tab bar on phones. Decision: OverlayArea renders exactly one of ObjectOverlay, ContainerPanel or ItemView, driven by useActiveObject, useOpenContainer and useOpenItem; closeOverlays() clears all. Why: exclusivity lives in one place and panels are laid out inside the viewport below the header. Alternatives rejected: each overlay hiding the others itself; z-index stacking. Consequences: new overlays must register with OverlayArea and closeOverlays, and must not be mounted elsewhere.\n\n## Acceptance criteria\n- New overlays are hosted by OverlayArea and cleared by closeOverlays.\n\n\n## Definition of done\n- Recorded in the architecture notes.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Menu, container panel and item view share one host and one open-state rule.",
+      "description": "Context: the action menu, container panel and item view were mounted separately, so they overlapped and covered the tab bar on phones. Decision: OverlayArea renders exactly one of ObjectOverlay, ContainerPanel or ItemView, driven by useActiveObject, useOpenContainer and useOpenItem; closeOverlays() clears all. Why: exclusivity lives in one place and panels are laid out inside the viewport below the header. Alternatives rejected: each overlay hiding the others itself; z-index stacking. Consequences: new overlays must register with OverlayArea and closeOverlays, and must not be mounted elsewhere.",
+      "acceptance_criteria": [
+        "New overlays are hosted by OverlayArea and cleared by closeOverlays."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Recorded in the architecture notes."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8P6M1N1AZPF3SR4GFHMP6MN",
+      "matched_feature_id": "01M8P532SDQTMME5VZRQ6Y0GSQ",
+      "links": [
+        "parent:01M8P6M1N1AZPF3SR4GFHMP6MN",
+        "trace:01M8P532SDQTMME5VZRQ6Y0GSQ",
+        "artifact:.ai-dlc/architecture/ADR-018.md"
+      ],
+      "depends_on": [
+        "01M8P6M1N1AZPF3SR4GFHMP6MN"
+      ],
+      "artifact_path": ".ai-dlc/architecture/ADR-018.md",
+      "artifact_id": "ADR-018"
+    },
+    {
+      "id": "01M8P6M1N1X13SX7X94CACHX63",
+      "kind": "unit",
+      "title": "Act: one OverlayArea host, wrapping menu, in-viewport panels, contained inventory slots",
+      "body": "Re-apply on the current tree (the earlier work is not there): add useOpenItem and closeOverlays, create OverlayArea as the single overlay host, make the menu wrap and clamp, lay panels below the header, and make slots contain their content. Keep the roomPhone work in ObjectOverlay, roomLayout and gameLayout.css that is already on disk.\n\n## Acceptance criteria\n- panelsPhone.test.tsx passes at 375x812 and 1440x900.\n- Existing tests that assert the old overlapping behaviour are updated to the new one.\n\n\n## Technical constraints\n- Code path: `game/frontend/src/runtime/containers.ts`\n- New file: `game/frontend/src/components/OverlayArea.tsx`\n- Code path: `game/frontend/src/components/ContainerHost.tsx`\n- Code path: `game/frontend/src/components/ContainerPanel.tsx`\n- Code path: `game/frontend/src/components/ItemView.tsx`\n- Code path: `game/frontend/src/components/InventoryTab.tsx`\n- Code path: `game/frontend/src/components/ObjectOverlay.tsx`\n- Code path: `game/frontend/src/components/GameLayout.tsx`\n- Code path: `game/frontend/src/components/GameTabs.tsx`\n- Code path: `game/frontend/src/components/GameScreen.tsx`\n- Code path: `game/frontend/src/components/gameLayout.css`\n- Code path: `game/frontend/src/lib/useActiveObject.ts`\n- Code path: `game/frontend/src/ui-layout/labelAnchor.ts`\n\n\n## Definition of done\n- The Verify tests pass and the tree contains OverlayArea, useOpenItem and closeOverlays.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Delivers all SG-2 criteria: the current code leaves the menu open under panels, lets it overflow at 375, mounts panels where they cover the tab bar, and overflows the inventory slot.",
+      "description": "Re-apply on the current tree (the earlier work is not there): add useOpenItem and closeOverlays, create OverlayArea as the single overlay host, make the menu wrap and clamp, lay panels below the header, and make slots contain their content. Keep the roomPhone work in ObjectOverlay, roomLayout and gameLayout.css that is already on disk.",
+      "acceptance_criteria": [
+        "panelsPhone.test.tsx passes at 375x812 and 1440x900.",
+        "Existing tests that assert the old overlapping behaviour are updated to the new one."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Code path: `game/frontend/src/runtime/containers.ts`",
+        "New file: `game/frontend/src/components/OverlayArea.tsx`",
+        "Code path: `game/frontend/src/components/ContainerHost.tsx`",
+        "Code path: `game/frontend/src/components/ContainerPanel.tsx`",
+        "Code path: `game/frontend/src/components/ItemView.tsx`",
+        "Code path: `game/frontend/src/components/InventoryTab.tsx`",
+        "Code path: `game/frontend/src/components/ObjectOverlay.tsx`",
+        "Code path: `game/frontend/src/components/GameLayout.tsx`",
+        "Code path: `game/frontend/src/components/GameTabs.tsx`",
+        "Code path: `game/frontend/src/components/GameScreen.tsx`",
+        "Code path: `game/frontend/src/components/gameLayout.css`",
+        "Code path: `game/frontend/src/lib/useActiveObject.ts`",
+        "Code path: `game/frontend/src/ui-layout/labelAnchor.ts`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "The Verify tests pass and the tree contains OverlayArea, useOpenItem and closeOverlays."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "ACT",
+      "parent_id": "01M8P6M1N1AZPF3SR4GFHMP6MN",
+      "matched_feature_id": "01M8N29E5PGQSBVJ6YJZYBB71G",
+      "links": [
+        "parent:01M8P6M1N1AZPF3SR4GFHMP6MN",
+        "trace:01M8N29E5PGQSBVJ6YJZYBB71G",
+        "artifact:.ai-dlc/units/UNIT-091.md"
+      ],
+      "depends_on": [
+        "01M8P6M1N1AZPF3SR4GFHMP6MN"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-091.md",
+      "artifact_id": "UNIT-091",
+      "steps": [
+        {
+          "file": "game/frontend/src/runtime/containers.ts",
+          "symbol": "new: useOpenItem, closeOverlays; openContainerForObject",
+          "lines": "new",
+          "action": "Add a zustand store useOpenItem {itemId: string|null, open(id), close()}; open(id) also sets useOpenContainer id to null. Change openContainerForObject to set useOpenItem itemId to null. Export closeOverlays() that sets both container id and itemId to null.",
+          "code": "export const closeOverlays = () => { useOpenContainer.getState().close?.(); useOpenItem.getState().close(); }",
+          "expected": "Opening a container closes the item view and opening an item closes the container panel."
+        },
+        {
+          "file": "game/frontend/src/lib/useActiveObject.ts",
+          "symbol": "useActiveObject",
+          "lines": "new",
+          "action": "Clear the active object whenever useOpenContainer id or useOpenItem itemId becomes non-null, so the action menu closes after Look inside.",
+          "expected": "After Look inside the action menu is not rendered."
+        },
+        {
+          "file": "game/frontend/src/ui-layout/labelAnchor.ts",
+          "symbol": "labelAnchor",
+          "lines": "new",
+          "action": "Clamp the returned left so left >= 0 and left + width <= viewport width, and accept a maxWidth equal to the viewport width.",
+          "expected": "The bookshelf menu never exceeds 0..375."
+        },
+        {
+          "file": "game/frontend/src/components/ObjectOverlay.tsx",
+          "symbol": "ObjectOverlay",
+          "lines": "new",
+          "action": "Render action buttons in a flex-wrap container with gap HIT_GAP, max-width of the viewport, and min-width and min-height HIT_MIN on each button, positioned through the clamped labelAnchor.",
+          "expected": "All five bookshelf actions are inside 0..375 with 44x44 buttons and 8 px gaps at both sizes."
+        },
+        {
+          "file": "game/frontend/src/components/OverlayArea.tsx",
+          "symbol": "new: OverlayArea",
+          "lines": "new",
+          "action": "Create OverlayArea that renders exactly one of: ItemView (useOpenItem itemId), else ContainerHost (open container id), else ObjectOverlay (active object). Panels are wrapped in a container positioned fixed from the header-slot bottom to the viewport bottom, with overflow-y auto and max-width 100%.",
+          "expected": "At most one overlay is mounted and panels never overlap the header."
+        },
+        {
+          "file": "game/frontend/src/components/ContainerPanel.tsx",
+          "symbol": "ContainerPanel",
+          "lines": "new",
+          "action": "Make Take and close buttons min 44x44 with 8 px gaps, rows wrap, no horizontal overflow; close calls closeOverlays.",
+          "expected": "Take works on all five containers at 375x812 and removes the item from the list."
+        },
+        {
+          "file": "game/frontend/src/components/ItemView.tsx",
+          "symbol": "ItemView",
+          "lines": "new",
+          "action": "Fit inside the host without own fixed positioning, scroll pages vertically, 44x44 close button calling closeOverlays.",
+          "expected": "Item view lies inside the viewport at 375x812."
+        },
+        {
+          "file": "game/frontend/src/components/InventoryTab.tsx",
+          "symbol": "InventoryTab",
+          "lines": "new",
+          "action": "Make slots a grid with minmax(0,1fr) columns; each slot is a column flex with min-width 0, icon, wrapping name and an Inspect button with min 44x44 inside the slot; Inspect calls useOpenItem.open(id).",
+          "expected": "Icon, name and Inspect lie inside each slot at 375x812 and 1440x900."
+        },
+        {
+          "file": "game/frontend/src/components/GameScreen.tsx",
+          "symbol": "GameScreen",
+          "lines": "new",
+          "action": "Mount OverlayArea in place of the separate ContainerHost and scene overlay mounts, so no overlay is mounted elsewhere.",
+          "expected": "The real App shows overlays only through OverlayArea."
+        },
+        {
+          "file": "game/frontend/src/components/GameLayout.tsx",
+          "symbol": "GameLayout",
+          "lines": "new",
+          "action": "Expose the header-slot element so OverlayArea positions panels from its bottom edge; render the overlay slot outside the tab bar.",
+          "expected": "Panels start below the header."
+        },
+        {
+          "file": "game/frontend/src/components/GameTabs.tsx",
+          "symbol": "GameTabs",
+          "lines": "new",
+          "action": "Give each tab min-height 44 px and keep the tab bar out of the overlay region so it is visible and tappable after closing a panel.",
+          "expected": "Tab bar is visible and tabs switch panes after closing a panel."
+        },
+        {
+          "file": "game/frontend/src/components/gameLayout.css",
+          "symbol": ".overlay-area",
+          "lines": "new",
+          "action": "Add .overlay-area rules (fixed, top at header-slot bottom, inset 0 on other sides, overflow-y auto, overflow-x hidden, safe-area padding) and keep the ≥768 px desktop layout unchanged.",
+          "expected": "No sideways scroll and no overlap with the header; desktop looks as before."
+        }
+      ]
+    },
+    {
+      "id": "01M8P6M1N1A03E3Z2MG80WPBFA",
+      "kind": "unit",
+      "title": "Verify: phone fit of menu, panels and inventory slots (unit tests, test first)",
+      "body": "Render the real App with the network, Phaser and clock mocked, as tests/roomPhone.test.tsx does. Rect and size assertions use HIT_MIN and HIT_GAP from layout/roomLayout.ts; fixtures are the bookshelf and the five containers in scenes/bedroom.yaml via world.containers.\n\n## Acceptance criteria\n- Every requirement criterion is asserted by a named test at 375x812 and, where it says so, 1440x900.\n- Old overlap-asserting tests are updated.\n\n\n## Definition of done\n- Tests are written, fail before the Act and pass after it.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Failing unit tests for the SG-2 criteria at 375x812 and 1440x900, written before the Act.",
+      "description": "Render the real App with the network, Phaser and clock mocked, as tests/roomPhone.test.tsx does. Rect and size assertions use HIT_MIN and HIT_GAP from layout/roomLayout.ts; fixtures are the bookshelf and the five containers in scenes/bedroom.yaml via world.containers.",
+      "acceptance_criteria": [
+        "Every requirement criterion is asserted by a named test at 375x812 and, where it says so, 1440x900.",
+        "Old overlap-asserting tests are updated."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests are written, fail before the Act and pass after it."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "VERIFY",
+      "parent_id": "01M8P6M1N1X13SX7X94CACHX63",
+      "links": [
+        "parent:01M8P6M1N1AZPF3SR4GFHMP6MN",
+        "trace:01M8P532SDZZ9CYH74E4M1F1Q5",
+        "artifact:.ai-dlc/units/UNIT-092.md"
+      ],
+      "depends_on": [
+        "01M8P6M1N1X13SX7X94CACHX63"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-092.md",
+      "artifact_id": "UNIT-092",
+      "steps": [
+        {
+          "file": "game/frontend/tests/helpers/phoneRects.ts",
+          "symbol": "new: setViewport, rectOf, inside",
+          "lines": "new",
+          "action": "Create helpers: setViewport(width,height) sets window.innerWidth/innerHeight and fires a resize event; rectOf(el) returns the rect from the layout stubs used in tests/roomPhone.test.tsx; inside(rect, outer) returns true when rect lies within outer.",
+          "code": "export const PHONE = { width: 375, height: 812 }; export const DESKTOP = { width: 1440, height: 900 };",
+          "command": "npx vitest run tests/panelsPhone.test.tsx",
+          "expected": "Helper is importable by panelsPhone.test.tsx."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: menu fits phone",
+          "lines": "new",
+          "action": "Test 'bookshelf menu shows five actions inside 375 and 44x44 with 8px gaps': at PHONE focus the bookshelf, assert the labels Inspect, Look inside, Push, Search, Leave, left >= 0, right <= 375, width and height >= HIT_MIN, neighbour gaps >= HIT_GAP; repeat the size and gap checks at DESKTOP.",
+          "command": "npx vitest run tests/panelsPhone.test.tsx -t 'bookshelf menu'",
+          "expected": "Fails before the Act, passes after."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: one overlay at a time",
+          "lines": "new",
+          "action": "Test 'Look inside closes the menu and opens the container panel': click Look inside, assert the menu is gone and the container panel present. Test 'opening an item view closes the container panel': call useOpenItem.getState().open(<item id from world.items>) and assert only ItemView is present. Test 'closeOverlays clears all'.",
+          "command": "npx vitest run tests/panelsPhone.test.tsx -t 'one overlay'",
+          "expected": "Imports useOpenItem and closeOverlays from src/runtime/containers; passes after the Act."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: panels below header and tab bar usable",
+          "lines": "new",
+          "action": "Test 'container panel and item view sit inside viewport below header': at PHONE assert panel rect inside 0..375 x 0..812 and top >= header-slot bottom. Test 'tab bar usable after closing': close the panel, assert the tablist is present and clicking Inventory shows the inventory pane.",
+          "command": "npx vitest run tests/panelsPhone.test.tsx -t 'panel'",
+          "expected": "Passes after the Act."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: inventory slots contain content",
+          "lines": "new",
+          "action": "Test 'inventory slot holds icon, name and Inspect': with a taken item at PHONE and DESKTOP, assert icon, name and Inspect rects are inside the slot rect and Inspect >= HIT_MIN square.",
+          "command": "npx vitest run tests/panelsPhone.test.tsx -t 'inventory slot'",
+          "expected": "Passes after the Act."
+        },
+        {
+          "file": "game/frontend/tests/panelsPhone.test.tsx",
+          "symbol": "new: Take on every container",
+          "lines": "new",
+          "action": "Test.each over world.containers at PHONE: focus the container's object, click Look inside, click Take on the first item, assert useGameStore inventory contains it and the panel no longer lists it.",
+          "command": "npx vitest run tests/panelsPhone.test.tsx -t 'Take'",
+          "expected": "Passes for all five containers after the Act."
+        },
+        {
+          "file": "game/frontend/tests/objectOverlay.test.tsx",
+          "symbol": "existing tests asserting the menu stays open behind the panel",
+          "lines": "new",
+          "action": "Update every existing test in this file and any other file in tests/ that asserts the menu staying visible after Look inside so it asserts the menu is closed and the container panel open.",
+          "command": "npx vitest run tests/objectOverlay.test.tsx",
+          "expected": "Updated tests pass after the Act."
+        }
+      ]
+    },
+    {
+      "id": "01M8P6M1N1ZKHZ8H02HDK39K1M",
+      "kind": "evidence",
+      "title": "Evidence: SG-2 phone fit unit test results",
+      "body": "Devion collects the panelsPhone and objectOverlay test results from the Verify unit.\n\n## Acceptance criteria\n- All SG-2 unit tests pass at 375x812 and 1440x900.\n\n\n## Definition of done\n- Passing results attached.\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected results of the SG-2 Verify unit tests.",
+      "description": "Devion collects the panelsPhone and objectOverlay test results from the Verify unit.",
+      "acceptance_criteria": [
+        "All SG-2 unit tests pass at 375x812 and 1440x900."
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Passing results attached."
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8P6M1N1A03E3Z2MG80WPBFA",
+      "matched_feature_id": "01M8NQNDE9CQKWHRMBP8HN5TV2",
+      "links": [
+        "parent:01M8P6M1N1A03E3Z2MG80WPBFA",
+        "trace:01M8NQNDE9CQKWHRMBP8HN5TV2",
+        "artifact:.ai-dlc/evidence/EVD-046.md"
+      ],
+      "depends_on": [
+        "01M8P6M1N1A03E3Z2MG80WPBFA"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-046.md",
+      "artifact_id": "EVD-046"
+    }
+  ],
+  "created_at": "2026-11-30T12:24:35.785052+00:00",
+  "summary": "AI · 2 NEW · 4 UPDATE · 0 UNCHANGED · 4/6 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
