@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { decodePng } from '../src/lib/pngDecode';
 import { readPngSize } from '../src/lib/pngEncode';
+import { PALETTE } from '../src/lib/palette';
 import { UI_KIT_SPEC } from '../src/ui-kit/uiKitSpec';
 
 const list: Array<any> = Array.isArray(UI_KIT_SPEC)
@@ -18,30 +19,52 @@ describe('ui kit assets', () => {
   });
 
   describe.each(list.map((e) => [e.name, e]))('%s', (_name, spec) => {
-    it('committed ui kit PNG has the UI_KIT_SPEC width and height', () => {
+    it('committed PNGs match spec size, corners and colours', () => {
       const bytes = new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../public/assets/ui', `${spec.name}.png`)));
       const size = readPngSize(bytes);
       expect(size.width).toBe(spec.width);
       expect(size.height).toBe(spec.height);
-    });
-
-    it('committed ui kit PNG corners are fully transparent', () => {
       const img = load(spec.name);
       const a = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3];
       expect(a(0, 0)).toBe(0);
       expect(a(img.width - 1, 0)).toBe(0);
       expect(a(0, img.height - 1)).toBe(0);
       expect(a(img.width - 1, img.height - 1)).toBe(0);
-    });
-
-    it('committed ui kit PNG has more than one colour', () => {
-      const img = load(spec.name);
-      const seen = new Set<number>();
+      const seen = new Set<string>();
       for (let i = 0; i < img.width * img.height; i++) {
         const o = i * 4;
-        seen.add(((img.data[o] << 24) | (img.data[o + 1] << 16) | (img.data[o + 2] << 8) | img.data[o + 3]) >>> 0);
+        if (img.data[o + 3] > 0) seen.add(`${img.data[o]},${img.data[o + 1]},${img.data[o + 2]}`);
       }
       expect(seen.size).toBeGreaterThan(1);
+    });
+
+    it('committed PNG colours are palette colours', () => {
+      const img = load(spec.name);
+      const allowed = new Set(PALETTE.map((h) => h.toLowerCase()));
+      const bad = new Set<string>();
+      for (let i = 0; i < img.width * img.height; i++) {
+        const o = i * 4;
+        if (img.data[o + 3] === 0) continue;
+        const hex = '#' + [0, 1, 2].map((k) => img.data[o + k].toString(16).padStart(2, '0')).join('');
+        if (!allowed.has(hex)) bad.add(hex);
+      }
+      expect([...bad]).toEqual([]);
+    });
+  });
+
+  describe('provenance', () => {
+    it('provenance lists every picture as image-generation', () => {
+      const dir = path.resolve(__dirname, '../src/art/ui');
+      const prov = JSON.parse(fs.readFileSync(path.join(dir, 'provenance.json'), 'utf8'));
+      expect(Object.keys(prov).sort()).toEqual(list.map((e) => e.name).sort());
+      for (const spec of list) {
+        const entry = prov[spec.name];
+        expect(entry.tool).toBe('image-generation');
+        expect(typeof entry.prompt).toBe('string');
+        expect(entry.prompt.length).toBeGreaterThan(0);
+        expect(entry.size).toEqual([spec.width, spec.height]);
+        expect(fs.existsSync(path.join(dir, `${spec.name}.png`))).toBe(true);
+      }
     });
   });
 
