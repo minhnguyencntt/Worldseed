@@ -11,14 +11,20 @@ export function createPhaserRenderContext(
 ): RenderContext {
   return {
     createSprite(spec: RenderSpriteSpec): RenderHandle {
+      const key = resolveKey(spec.key);
       const image = scene.add
-        .image(spec.x, spec.y, resolveKey(spec.key))
+        .image(spec.x, spec.y, key)
         .setOrigin(0)
-        .setScale(OBJECT_SCALE);
+        .setScale(OBJECT_SCALE)
+        .setAlpha(1)
+        .setVisible(true);
       // Size and depth use ROOM_OBJECT_SIZES when known; otherwise the loaded texture size.
       const size = ROOM_OBJECT_SIZES[spec.key] ?? { width: image.width, height: image.height };
       const bounds = spriteBounds({ x: spec.x, y: spec.y }, { x: 0, y: 0 }, OBJECT_SCALE, size);
       applyObjectDepth(image, spec.key, bounds);
+      if (!scene.textures.exists(key)) {
+        console.warn('[renderContext] missing texture', key, spec.key);
+      }
       // The click area is the same rect in the image's own space, whose origin is its top-left corner.
       if (hasSpriteSize(spec.key)) {
         image.setInteractive(new Phaser.Geom.Rectangle(0, 0, bounds.width, bounds.height), Phaser.Geom.Rectangle.Contains);

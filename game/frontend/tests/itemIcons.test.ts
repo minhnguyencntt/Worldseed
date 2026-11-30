@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { ITEM_ICON_SIZE, ITEM_SOURCES } from '../src/art/itemIcons';
 import { ART_SOURCES } from '../src/art/sources';
 import { rampIndex } from '../src/art/draw';
 import { gridToRgba, type RgbaImage } from '../src/lib/gridToRgba';
 import { PALETTE } from '../src/lib/palette';
+import { decodePng, alphaAt as pngAlphaAt } from './helpers/decodePng';
 
 const ITEM_SIZE = ITEM_ICON_SIZE;
 const OUTLINE = rampIndex('hoodie', 0);
@@ -110,6 +113,30 @@ describe('item icon sources', () => {
     const artIds = ART_SOURCES.map((s) => s.id);
     for (const source of ITEM_SOURCES) {
       expect(artIds).toContain(source.id);
+    }
+  });
+});
+
+describe('fitted old-key icon', () => {
+  it('is 16x16 with 40-110 opaque pixels and transparent corners', () => {
+    const file = resolve(process.cwd(), '../public/assets/worlds/the-boys-room/items/old-key.png');
+    expect(existsSync(file)).toBe(true);
+    const png = decodePng(new Uint8Array(readFileSync(file)));
+    expect(png.width).toBe(16);
+    expect(png.height).toBe(16);
+    let opaque = 0;
+    for (let i = 3; i < png.data.length; i += 4) {
+      if (png.data[i]! > 0) opaque++;
+    }
+    expect(opaque).toBeGreaterThanOrEqual(40);
+    expect(opaque).toBeLessThanOrEqual(110);
+    for (const [x, y] of [
+      [0, 0],
+      [15, 0],
+      [0, 15],
+      [15, 15],
+    ]) {
+      expect(pngAlphaAt(png, x, y), `corner (${x},${y})`).toBe(0);
     }
   });
 });
