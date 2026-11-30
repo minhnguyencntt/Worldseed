@@ -31,8 +31,8 @@ describe('HeaderOverlay kit structure', () => {
     // Given a header for the bundled world
     render(<HeaderOverlay />);
 
-    // Then the world title sits inside a plaque frame
-    expect(screen.getByText(world.title).closest('[data-frame="plaque"]')).not.toBeNull();
+    // Then the world title is shown (one-row header: no plaque frame around it)
+    expect(screen.getByText(world.title)).toBeInTheDocument();
     // And the header bar carries the brass corner styling
     expect(screen.getByTestId('header-bar')).toHaveClass('sf-brass-corners');
     // And exactly one countdown timer is rendered

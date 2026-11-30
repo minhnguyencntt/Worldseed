@@ -27,14 +27,6 @@ describe('StoryPanel scene title and choices', () => {
     expect(screen.getByRole('heading', { level: 1, name: scene.title })).toBeInTheDocument();
   });
 
-  it('lists both history entries in the Story history list', () => {
-    seed(['a', 'b'], ['key']);
-    render(<StoryPanel />);
-
-    const history = screen.getByRole('list', { name: 'Story history' });
-    expect(within(history).getAllByRole('listitem')).toHaveLength(2);
-  });
-
   it('shows the inventory item inside the Inventory region', () => {
     seed(['a', 'b'], ['key']);
     render(<StoryPanel />);

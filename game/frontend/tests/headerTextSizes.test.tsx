@@ -138,8 +138,8 @@ describe('HeaderOverlay fonts at 1440x900', () => {
 
   it('uses body font for labels and status and pixel font only for the title at most 20px at 1440x900', () => {
     // Given an open round at 1440x900, then status and buttons use the body font and only the title uses the pixel font.
-    window.innerWidth = 1440;
-    window.innerHeight = 900;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1440 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 900 });
     useUiStore.setState(useUiStore.getInitialState(), true);
     useUiStore.setState({ roundLoading: false, round: roundFixture, roundError: undefined });
     render(<HeaderOverlay />);

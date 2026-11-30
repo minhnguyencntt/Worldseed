@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as uiFrames from '../src/art/uiFrames';
 import { FRAME_KIT } from '../src/art/uiFrames';
@@ -113,6 +113,7 @@ describe('frame kit', () => {
     const header = render(<HeaderOverlay worldTitle="W" />);
     const bar = header.container.querySelector('header');
     expect(bar).toHaveClass('sf-frame-bar');
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveClass('sf-btn');
     header.unmount();
 
