@@ -94,8 +94,30 @@ html, body {
   min-height: 24px;
   overflow: hidden;
   background: #12285a;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.start__scene-host { position: absolute; inset: 0; }
+.start__scene-host { position: absolute; inset: 0; z-index: var(--z-L0); }
+
+/* hero scene: frame hugs the art; art is 320:180 and fits the region both ways */
+.start__hero-frame {
+  --frame-chrome: calc(2 * (var(--frame-pad) + var(--frame-border)));
+  position: relative;
+  z-index: var(--z-L10);
+  flex: none;
+  width: auto;
+}
+.start__hero {
+  display: block;
+  aspect-ratio: 320 / 180;
+  /* fallback; StartLayout snaps this to a whole multiple of 320px when it fits */
+  width: max(1px, min(100cqw - var(--frame-chrome), (100cqh - var(--frame-chrome)) * 16 / 9));
+  height: auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
 .start__scene-host canvas { display: block; }
 
 .start__panel {

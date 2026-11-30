@@ -18,6 +18,7 @@ const layout = createStartLayout({
   tagline: 'Plant a seed. Grow a world.',
   dialogue: BOY_LINES,
   button: 'Start adventure',
+  heroAlt: 'A boy on a grassy cliff looks out over a giant tree, ruins and floating islands',
 });
 document.getElementById('game')!.replaceChildren(layout.root);
 

@@ -1,12 +1,16 @@
 import { createTitle } from './Title';
 import { createDialogue } from './Dialogue';
 import { createStartButton } from './StartButton';
+import { createFrame } from './Frame';
+import './frame.css';
+import heroSceneUrl from '../art/hero-scene.webp';
 
 export interface StartLayoutText {
   title: string;
   tagline: string;
   dialogue: string;
   button: string;
+  heroAlt: string;
 }
 
 export interface StartLayout {
@@ -44,6 +48,19 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   sceneHost.className = 'start__scene-host';
   scene.appendChild(sceneHost);
 
+  // Layer A (game world): the hero scene art inside the wooden frame.
+  const hero = document.createElement('img');
+  hero.className = 'start__hero';
+  hero.setAttribute('data-hero-scene', '');
+  hero.src = heroSceneUrl;
+  hero.alt = text.heroAlt;
+  hero.width = 320;
+  hero.height = 180;
+  hero.decoding = 'async';
+  const heroFrame = createFrame(hero);
+  heroFrame.classList.add('start__hero-frame');
+  scene.appendChild(heroFrame);
+
   const panel = document.createElement('div');
   panel.className = 'start__panel';
 
@@ -68,5 +85,19 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   content.append(scene, panel);
   frame.appendChild(content);
   root.appendChild(frame);
+
+  // Integer scaling: snap the art to a whole multiple of 320x180 when it fits at 1x or more;
+  // below 1x (tiny regions) keep the CSS fractional fit.
+  const snap = () => {
+    const availW = scene.clientWidth;
+    const availH = scene.clientHeight;
+    if (!availW || !availH) return;
+    const chromeW = heroFrame.offsetWidth - hero.offsetWidth;
+    const chromeH = heroFrame.offsetHeight - hero.offsetHeight;
+    const scale = Math.floor(Math.min((availW - chromeW) / 320, (availH - chromeH) / 180));
+    hero.style.width = scale >= 1 ? `${320 * scale}px` : '';
+  };
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(snap).observe(scene);
+  requestAnimationFrame(snap);
   return { root, sceneHost, button };
 }
