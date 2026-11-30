@@ -63,8 +63,9 @@ const gapBetween = (a: Box, b: Box): number =>
   Math.max(a.x - (b.x + b.width), b.x - (a.x + a.width), a.y - (b.y + b.height), b.y - (a.y + a.height));
 
 /** One tap box per object, at least HIT_MIN square, HIT_GAP apart, inside the canvas. Lower priority value is placed first. */
-export function resolveHitBoxes(inputs: HitInput[], canvas: { width: number; height: number }): Record<string, Box> {
-  const sorted = [...inputs].sort((a, b) => a.priority - b.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+export function resolveHitBoxes(inputs: HitInput[], canvas: { width: number; height: number }, opts: { nudge?: boolean } = {}): Record<string, Box> {
+  const isNatural = (i: HitInput) => i.rect.width >= HIT_MIN && i.rect.height >= HIT_MIN;
+  const sorted = [...inputs].sort((a, b) => Number(isNatural(b)) - Number(isNatural(a)) || a.priority - b.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const placed: Box[] = [];
   const out: Record<string, Box> = {};
   const clampN = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
@@ -81,7 +82,7 @@ export function resolveHitBoxes(inputs: HitInput[], canvas: { width: number; hei
       height,
     };
     let chosen = ideal;
-    if (!free(ideal)) {
+    if (opts.nudge && !isNatural(input) && !free(ideal)) {
       const offsets: Array<[number, number]> = [];
       for (let x = 0; x <= maxX; x += 2) for (let y = 0; y <= maxY; y += 2) offsets.push([x, y]);
       offsets.sort((a, b) => {

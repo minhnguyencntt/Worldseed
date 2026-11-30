@@ -115,11 +115,11 @@ export function ObjectOverlay({ game: gameProp }: { game?: Phaser.Game | null } 
     const rect = { x: e.sb.x * kx0, y: e.sb.y * ky0, width: e.sb.width * kx0, height: e.sb.height * ky0 };
     return { id: e.id, rect, priority: rect.width * rect.height };
   });
-  const hitBoxes = resolveHitBoxes(hitInputs, { width: roomRect.width, height: roomRect.height });
+  const hitBoxes = resolveHitBoxes(hitInputs, { width: roomRect.width, height: roomRect.height }, { nudge: roomRect.width < 768 });
   const hitLayer = (
     <div
       data-testid="object-hit-layer"
-      style={{ position: 'fixed', left: roomRect.x, top: roomRect.y, width: roomRect.width, height: roomRect.height, pointerEvents: 'none', zIndex: 10 }}
+      style={{ position: 'fixed', left: 0, top: 0, width: 0, height: 0, pointerEvents: 'none', zIndex: 10 }}
     >
       {entries.map((e) => {
         const box = hitBoxes[e.id];
@@ -130,7 +130,7 @@ export function ObjectOverlay({ game: gameProp }: { game?: Phaser.Game | null } 
             tabIndex={-1}
             aria-label={e.name}
             data-testid={`object-hit-${e.id}`}
-            style={{ position: 'absolute', left: box.x, top: box.y, width: box.width, height: box.height, pointerEvents: 'auto', background: 'transparent', border: 0, padding: 0, cursor: 'pointer', touchAction: 'manipulation' }}
+            style={{ position: 'absolute', left: roomRect.x + box.x, top: roomRect.y + box.y, width: box.width, height: box.height, pointerEvents: 'auto', background: 'transparent', border: 0, padding: 0, cursor: 'pointer', touchAction: 'manipulation' }}
             onClick={() => phaserToReact.emit('objectClick', { id: e.id, bounds: e.sb })}
           />
         );
