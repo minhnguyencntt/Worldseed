@@ -112,6 +112,96 @@ async function checkLayout(page: Page, w: number, h: number, orientation: string
   expect(btn.height).toBeGreaterThanOrEqual(44);
 }
 
+const UNBROKEN = 'W'.repeat(300);
+const LONG_TITLE = `${UNBROKEN} ${'WORLDSEED '.repeat(30)}`;
+const LONG_TAGLINE = `${'x'.repeat(250)} ${'Plant a seed and grow a world. '.repeat(15)}`;
+const LONG_DIALOGUE = `${'Z'.repeat(250)} ${'HELLO TRAVELER I FOUND A TINY SEED. '.repeat(30)}`;
+
+// Long title, tagline and dialogue at each of the 8 required viewports (exact sizes).
+for (const v of VIEWPORTS) {
+  test.describe(`long text ${v.name} ${v.width}x${v.height}`, () => {
+    test.use({ viewport: { width: v.width, height: v.height } });
+
+    test('title, tagline and dialogue wrap inside their boxes', async ({ page }, info) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/?dialogue=${encodeURIComponent(LONG_DIALOGUE)}`);
+      await expect(page.locator('[data-start-screen]')).toBeVisible();
+      await page.evaluate(
+        ({ t, g }) => {
+          document.querySelector('[data-title]')!.textContent = t;
+          document.querySelector('[data-tagline]')!.textContent = g;
+        },
+        { t: LONG_TITLE, g: LONG_TAGLINE },
+      );
+      // let the typewriter finish / skip so the whole text is in the DOM
+      await page.keyboard.press('Space');
+      await expect(page.locator('[data-dialogue-text]')).toContainText('Z'.repeat(250));
+
+      const m = await page.evaluate(() => {
+        const d = document.documentElement;
+        return {
+          sw: d.scrollWidth,
+          cw: d.clientWidth,
+          sh: d.scrollHeight,
+          ch: d.clientHeight,
+          bsw: document.body.scrollWidth,
+          bsh: document.body.scrollHeight,
+          scrollX: window.scrollX,
+          scrollY: window.scrollY,
+        };
+      });
+      expect(m.sw).toBeLessThanOrEqual(m.cw);
+      expect(m.bsw).toBeLessThanOrEqual(m.cw);
+      expect(m.sh).toBeLessThanOrEqual(m.ch);
+      expect(m.bsh).toBeLessThanOrEqual(m.ch);
+      expect(m.scrollX).toBe(0);
+      expect(m.scrollY).toBe(0);
+
+      const sels = ['[data-title]', '[data-tagline]', '[data-dialogue]', '[data-region="button"]'];
+      for (const s of sels) {
+        const b = await box(page, s);
+        expect(b.width, `${s} width`).toBeGreaterThan(0);
+        expect(b.height, `${s} height`).toBeGreaterThan(0);
+        expect(b.x, `${s} left`).toBeGreaterThanOrEqual(-0.5);
+        expect(b.y, `${s} top`).toBeGreaterThanOrEqual(-0.5);
+        expect(b.x + b.width, `${s} right`).toBeLessThanOrEqual(v.width + 0.5);
+        expect(b.y + b.height, `${s} bottom`).toBeLessThanOrEqual(v.height + 0.5);
+      }
+      expect(await findOverlaps(page, sels)).toEqual([]);
+
+      // text stays inside its own box: element content may scroll, but never spill past its box
+      const spill = await page.evaluate(() => {
+        const out: string[] = [];
+        for (const s of ['[data-title]', '[data-tagline]', '[data-dialogue-text]']) {
+          const el = document.querySelector(s) as HTMLElement;
+          const cs = getComputedStyle(el);
+          const scrolls = /(auto|scroll)/.test(cs.overflowX + cs.overflowY);
+          // horizontal: content must never exceed the box
+          if (el.scrollWidth > el.clientWidth + 1 && !/(auto|scroll)/.test(cs.overflowX)) out.push(`${s} x-spill`);
+          // vertical: content may exceed only when the box scrolls (itself or an ancestor within the screen)
+          if (el.scrollHeight > el.clientHeight + 1 && !scrolls) {
+            let p: HTMLElement | null = el.parentElement;
+            let ok = false;
+            while (p && p !== document.body) {
+              const pc = getComputedStyle(p);
+              if (/(auto|scroll)/.test(pc.overflowY) && p.scrollHeight > p.clientHeight) ok = true;
+              p = p.parentElement;
+            }
+            if (!ok) out.push(`${s} y-spill`);
+          }
+        }
+        return out;
+      });
+      expect(spill).toEqual([]);
+
+      const fs = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-dialogue-text]')!).fontSize));
+      expect(fs).toBeGreaterThanOrEqual(16);
+
+      await page.screenshot({ path: info.outputPath(`long-text-${v.name}.png`) });
+    });
+  });
+}
+
 for (const c of cases) {
   test.describe(`${c.name} ${c.w}x${c.h} ${c.orientation}`, () => {
     test.use({ viewport: { width: c.w, height: c.h } });
