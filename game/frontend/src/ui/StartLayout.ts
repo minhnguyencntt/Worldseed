@@ -1,5 +1,8 @@
+import { createTitle } from './Title';
+
 export interface StartLayoutText {
   title: string;
+  tagline: string;
   dialogue: string;
   button: string;
 }
@@ -45,9 +48,7 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   const title = document.createElement('header');
   title.className = 'start__title';
   title.setAttribute('data-region', 'title');
-  const h1 = document.createElement('h1');
-  h1.textContent = text.title;
-  title.appendChild(h1);
+  title.appendChild(createTitle(text.title, text.tagline).root);
 
   const dialogue = document.createElement('section');
   dialogue.className = 'start__dialogue';

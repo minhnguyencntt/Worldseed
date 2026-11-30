@@ -9,7 +9,8 @@ class BootScene extends Phaser.Scene {
 }
 
 const layout = createStartLayout({
-  title: 'Worldseed',
+  title: 'WORLDSEED',
+  tagline: 'Plant a seed. Grow a world.',
   dialogue: 'A small seed, a big world. Are you ready to begin your journey?',
   button: 'Start',
 });
