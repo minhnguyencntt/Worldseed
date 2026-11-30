@@ -263,10 +263,10 @@ describe('restored UI', () => {
     // When the layout renders with its tabs and journal
     render(createElement(GameLayout, { scene: createElement('div'), story: createElement('div') }));
 
-    // Then the Journey log tab is selected and its rows list the entries newest first (the EventLogTab order),
+    // Then the Journey log tab is selected and its rows list the entries newest first (the JournalPane order),
     // so the last saved entry c is on top; each row keeps its speaker prefix
     expect(screen.getByRole('tab', { name: 'Journey log' })).toHaveAttribute('aria-selected', 'true');
-    const rows = within(screen.getByTestId('event-log')).getAllByTestId('event-row');
+    const rows = within(screen.getByTestId('journal-pane')).getAllByTestId('event-row');
     expect(rows.map((row) => row.querySelector('span')?.textContent)).toEqual(['Mum: c', 'Mum: b', 'Mum: a']);
   });
 
