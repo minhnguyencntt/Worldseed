@@ -327,7 +327,7 @@ describe('action and outcome sounds once', () => {
     ['inspect', ['inspect']],
     ['push', ['push']],
     ['leave', ['leave']],
-    ['search', ['search', 'secret-reveal', 'nothing-found']],
+    ['search', ['search', 'secret-reveal', 'pickup']],
   ];
 
   beforeEach(() => {

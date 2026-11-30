@@ -76,7 +76,7 @@ describe('dragons book flow with null round', () => {
     act(() => {
       phaserToReact.emit('objectClick', { id: 'bookshelf', bounds: { x: 250, y: 118, width: 40, height: 72 } });
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Search Bookshelf' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Search Bookshelf' }));
 
     expect(useGameStore.getState().state?.inventory).toContain('dragons-book');
 
@@ -85,7 +85,7 @@ describe('dragons book flow with null round', () => {
     const icon = list.querySelector('img[src*="dragons-book"]');
     expect(icon).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Inspect/ }));
+    fireEvent.click(within(list).getByRole('button', { name: 'Inspect' }));
 
     const view = screen.getByTestId('item-view');
     const picture = within(view).getByRole('img', { name: 'Dragons Book' });
