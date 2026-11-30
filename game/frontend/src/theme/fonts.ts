@@ -1,8 +1,8 @@
 import displayUrl from '../../public/fonts/PressStart2P-Regular.woff2?url';
 import { bodyText } from './tokens';
 
-export const DISPLAY_FONT_FAMILY = "'Press Start 2P', monospace";
-export const BODY_FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+import { DISPLAY_FONT_FAMILY, BODY_FONT_FAMILY } from './fontFamilies';
+export { DISPLAY_FONT_FAMILY, BODY_FONT_FAMILY };
 
 export const fonts = { display: DISPLAY_FONT_FAMILY, body: BODY_FONT_FAMILY } as const;
 

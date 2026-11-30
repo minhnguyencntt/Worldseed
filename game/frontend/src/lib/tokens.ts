@@ -1,5 +1,5 @@
 import { PALETTE_RAMPS } from './palette';
-import { BODY_FONT_FAMILY } from '../theme/fonts';
+import { BODY_FONT_FAMILY } from '../theme/fontFamilies';
 
 export const COLOR_TOKENS = {
   ink: PALETTE_RAMPS.indigo,

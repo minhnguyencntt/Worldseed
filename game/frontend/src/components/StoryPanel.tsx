@@ -181,7 +181,7 @@ export function StoryPanel() {
             <div className="narration" style={theme.narration}>
               <h2
                 className="font-pixel narration-speaker"
-                style={{ ...theme.secondary, ...bodyText }}
+                style={{ ...theme.secondary, ...bodyText, fontFamily: fonts.display, fontSize: fontSizes.display.md, lineHeight: bodyTextStyle.lineHeight }}
               >
                 {story.speaker}
               </h2>
