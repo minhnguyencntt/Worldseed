@@ -13,7 +13,11 @@ import { play as sfxPlay } from '../runtime/sfx';
 import { fonts, fontSizes, surfaceColors } from '../theme';
 import { BODY_FONT_FAMILY, bodyTextStyle } from '../theme/fonts';
 import { createTypewriterThrottle } from '../runtime/typewriterThrottle';
+import { KIT_INK as KIT_INK_TOKENS } from '../theme/pairs';
 import { Button } from './ui/button';
+
+const KIT_INK = KIT_INK_TOKENS.text;
+const KIT_INK_MUTED = KIT_INK_TOKENS.muted;
 import { Frame } from './ui/Frame';
 
 // Width cap for the story panel when it is docked beside the room (REQ-SG2-3).
@@ -37,6 +41,8 @@ function usePlacement(): StoryPanelPlacement {
   return storyPanelPlacement(viewport.width, viewport.height);
 }
 
+// Dark ink for text on the cream parchment (#f0e6be) and mustard plaque (#d9a93a) kit surfaces.
+
 // Theme colours as CSS variables published by cssVariables.ts; the guard checks the tokens exist before use.
 function storyPanelThemeStyles() {
   const surface = surfaceColors.storyPanel;
@@ -45,8 +51,8 @@ function storyPanelThemeStyles() {
   }
   return {
     panel: { backgroundColor: 'var(--theme-surface)' },
-    narration: { color: surface.text },
-    secondary: { color: surface.textMuted },
+    narration: { color: KIT_INK },
+    secondary: { color: KIT_INK_MUTED },
     choice: {
       backgroundColor: 'var(--theme-accent)',
       color: surface.accentText,
@@ -107,16 +113,18 @@ function StoryPanelHeader({
 }) {
   return (
     <div data-testid='story-panel-header' className="flex items-center justify-between gap-sf-2">
-      <h1 className="text-[14px] whitespace-nowrap" style={{ fontFamily: fonts.display, fontSize: fontSizes.display.md }}>{title}</h1>
-      <button
+      <h1 className="text-[14px] whitespace-nowrap min-w-0 truncate"  style={{ fontFamily: fonts.display, fontSize: fontSizes.display.md }}>{title}</h1>
+      <Button
         type='button'
+        variant="frame"
+        className="shrink-0 min-h-[44px] min-w-[44px]"
         aria-expanded={expanded}
         aria-controls={expanded ? 'story-panel-body' : undefined}
         onClick={onToggle}
         style={bodyText}
       >
         {expanded ? 'Collapse' : 'Expand'}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -147,14 +155,14 @@ export function StoryPanel() {
       ? { ...theme.panel, width: STORY_PANEL_DOCKED_WIDTH_PX, maxWidth: STORY_PANEL_DOCKED_WIDTH_PX }
       : {
           ...theme.panel,
-          height: expanded ? placement.expandedHeight : placement.collapsedHeight,
+          ...(expanded ? { flex: '1 1 auto', minHeight: 0 } : { height: placement.collapsedHeight }),
         };
 
   return (
     <Frame
       kind="panel"
       data-ui-block="story"
-      className="story-content sf-frame-panel flex flex-col gap-sf-3 overflow-y-auto"
+      className="story-content sf-frame-panel flex flex-col gap-sf-2 p-sf-3 box-border overflow-y-auto"
       style={sheetStyle}
     >
       <StoryPanelHeader
@@ -167,7 +175,7 @@ export function StoryPanel() {
       />
       {expanded && (<div id='story-panel-body' className="flex flex-col gap-sf-3">
       {story && (
-        <section className="dialogue sf-frame-parchment" aria-label="Dialogue">
+        <section className="dialogue sf-frame-parchment p-sf-2" aria-label="Dialogue">
           <div className="flex items-start gap-2">
             {portraitPath(story.speaker) && (
               <img

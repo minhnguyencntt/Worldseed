@@ -30,11 +30,11 @@ export function nineSliceStyle(name: string): CSSProperties {
   return {
     borderImageSource: `url(/assets/ui/${name}.png)`,
     borderImageSlice: String(spec.border.top),
-    borderImageWidth: String(spec.border.top),
+    borderImageWidth: '1',
     borderImageRepeat: 'stretch',
     borderStyle: 'solid',
-    borderWidth: '1px',
-    background: 'transparent',
+    borderWidth: `${spec.border.top}px`,
+    boxSizing: 'border-box',
   };
 }
 

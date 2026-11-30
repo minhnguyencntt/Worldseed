@@ -16,7 +16,7 @@ const fillStyle: CSSProperties = { position: 'relative', flex: 1, minHeight: 0 }
 const fillChildStyle: CSSProperties = { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' };
 
 const MOBILE_TABS: readonly GameTabName[] = ['story', 'log', 'inventory'];
-const DESKTOP_TABS: readonly GameTabName[] = ['log', 'inventory'];
+const DESKTOP_TABS: readonly GameTabName[] = MOBILE_TABS;
 
 // Stable fallback so the store selector returns the same reference while no game state exists.
 const NO_ITEMS: string[] = [];
@@ -66,15 +66,15 @@ export function GameLayout({
   }, []);
 
   const storyDialog = (
-    <div data-testid="story-dialog" className="sf-dialog sf-frame-panel" style={{ ...themeVariables, width: '100%', maxWidth: '100%', maxHeight: 'none', overflow: 'auto', padding: 0, border: 'none' }}>
+    <div data-testid="story-dialog" className="sf-dialog sf-frame-panel" style={{ ...themeVariables, width: '100%', maxWidth: '100%', maxHeight: 'none', overflow: 'auto', padding: 0, border: 'none', display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, paddingBottom: 'env(safe-area-inset-bottom)' }}>
       {story}
     </div>
   );
 
   // Desktop journal/inventory pane: the Journey log when it is active, otherwise the Inventory (the story is always shown there).
-  const desktopActive: GameTabName = active === 'log' ? 'log' : 'inventory';
+  const desktopActive: GameTabName = active;
   const pane = (name: GameTabName) =>
-    name === 'log' ? <JournalPane events={journalEvents} /> : <InventoryTab inventory={inventory} />;
+    name === 'story' ? storyDialog : name === 'log' ? <JournalPane events={journalEvents} /> : <InventoryTab inventory={inventory} />;
 
   return (
     <div data-testid="game-layout" className="game-layout bg-sf-ink-1" style={themeVariables}>
@@ -87,7 +87,6 @@ export function GameLayout({
       </main>
       {wide ? (
         <div data-testid="side-column" className="game-panes">
-          <div style={{ flex: '0 1 auto', minHeight: 0, overflow: 'auto' }}>{storyDialog}</div>
           <GameTabs tabs={DESKTOP_TABS} active={desktopActive} onChange={setActive} />
           <div style={fillStyle}>
             <div style={fillChildStyle}>{pane(desktopActive)}</div>
@@ -97,7 +96,7 @@ export function GameLayout({
         <div className="game-panes">
           <GameTabs tabs={MOBILE_TABS} active={active} onChange={setActive} />
           <div style={fillStyle}>
-            <div style={fillChildStyle}>{active === 'story' ? storyDialog : pane(active)}</div>
+            <div style={fillChildStyle}>{pane(active)}</div>
           </div>
         </div>
       )}

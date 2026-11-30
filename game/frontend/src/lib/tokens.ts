@@ -45,3 +45,6 @@ export function tokensToCssVars(): Record<string, string> {
   vars['--sf-size-lg'] = TYPE_TOKENS.sizeLg;
   return vars;
 }
+
+// Border width of each kit frame, equal to its nine-slice size.
+export const FRAME_BORDER_PX = { panel: 8, bar: 8, parchment: 8, plaque: 6, slot: 6, button: 6 } as const;

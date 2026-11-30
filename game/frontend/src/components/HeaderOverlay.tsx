@@ -32,7 +32,7 @@ function Countdown({ endsAt }: { endsAt: string }) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  return <span role="timer" style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{formatCountdown(endsAt, now)}</span>;
+  return <span role="timer" style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>{formatCountdown(endsAt, now)}</span>;
 }
 
 function roundStatusLabel(status: string): string {
@@ -72,6 +72,9 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
   const controlStyle = {
     minWidth: HEADER_CONTROL_MIN_PX,
     minHeight: HEADER_CONTROL_MIN_PX,
+    flexShrink: 0,
+    width: 'auto',
+    lineHeight: bodyTextStyle.lineHeight,
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -94,32 +97,32 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
     onSuggest?.();
   };
 
-  const ordinaryLabelStyle = { ...bodyTextStyle, fontSize: HEADER_TEXT_MIN_PX } as const;
+  const ordinaryLabelStyle = { ...bodyTextStyle, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight } as const;
 
   const roundStatus = error ? (
     <>
-      <span data-testid="round-pill" data-state="error" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
-        <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Round unavailable: {error}</span>
+      <span data-testid="round-pill" data-state="error" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>
+        <span role="alert" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>Round unavailable: {error}</span>
       </span>
       <Button type="button" variant="frame" className="shrink-0 whitespace-nowrap" onClick={() => { void loadRound(); }} style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, ...ordinaryLabelStyle }}><span style={ordinaryLabelStyle}>Retry</span></Button>
     </>
   ) : loading ? (
-    <span data-testid="round-pill" data-state="loading" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>Loading round…</span>
+    <span data-testid="round-pill" data-state="loading" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>Loading round…</span>
   ) : round ? (
     <>
-      <span data-testid="round-pill" data-state="ready" className="sf-pill min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
+      <span data-testid="round-pill" data-state="ready" className="sf-pill min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>
         <span data-testid="round-dot" data-status={round.status} className="sf-dot" aria-hidden="true" />
-        {!mobile ? <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>{round.id}</span> : null}
+        {!mobile ? <span style={{ fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>{round.id}</span> : null}
         <span data-status={round.status} style={ordinaryLabelStyle}>{roundStatusLabel(round.status)}</span>
       </span>
       {round.status === 'OPEN' && !mobile ? (
-        <span className="min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>
+        <span className="min-w-0" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>
           <Countdown endsAt={round.ends_at} />
         </span>
       ) : null}
     </>
   ) : (
-    <span data-testid="round-pill" data-state="empty" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}><span id="round-status-empty" style={{ fontSize: HEADER_TEXT_MIN_PX }}>No active round</span></span>
+    <span data-testid="round-pill" data-state="empty" className="sf-pill min-w-0" style={{ color: headerText.color, backgroundColor: headerText.backgroundColor, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}><span id="round-status-empty" style={{ fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>{mobile ? 'No round' : 'No active round'}</span></span>
   );
 
   const soundButton = (
@@ -148,7 +151,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         display: 'flex',
         flexWrap: 'nowrap',
         alignItems: 'center',
-        gap: PANE_GAP,
+        gap: 10,
         height: 56,
         minHeight: 56,
         overflow: 'hidden',
@@ -157,7 +160,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         color: headerText.color,
       }}
     >
-      {!mobile ? <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}>StoryForge</span> : null}
+      {!mobile ? <span className="sf-logo font-pixel shrink-0 whitespace-nowrap" style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}>StoryForge</span> : null}
       <span
         data-testid="header-world-name"
         className="min-w-0 truncate"
@@ -165,6 +168,7 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
           color: headerText.color,
           fontFamily: fonts.display,
           fontSize: HEADER_TEXT_MIN_PX,
+          lineHeight: bodyTextStyle.lineHeight,
           minWidth: 0,
           flex: '1 1 0',
           overflow: 'hidden',
@@ -201,12 +205,12 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         <p
           id="suggest-reason"
           className="min-w-0 truncate"
-          style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX }}
+          style={{ color: headerText.color, fontFamily: fonts.display, fontSize: HEADER_TEXT_MIN_PX, lineHeight: bodyTextStyle.lineHeight, whiteSpace: 'nowrap' }}
         >
           {suggest.reason}
         </p>
       )}
-      <div role="group" aria-label="Header controls" className="ml-auto flex items-center shrink-0 whitespace-nowrap" style={{ gap: PANE_GAP }}>
+      <div role="group" aria-label="Header controls" className="ml-auto flex items-center shrink-0 whitespace-nowrap" style={{ gap: 10 }}>
         {mobile ? (
           <HeaderMenu
             items={[

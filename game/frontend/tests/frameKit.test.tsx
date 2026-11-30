@@ -148,7 +148,8 @@ describe('frame kit', () => {
     const el = container.firstElementChild as HTMLElement;
     expect(el.style.borderImageSource).toContain('panel-normal.png');
     expect(el.style.borderImageSlice).toBe(String(spec.border.top));
-    expect(el.style.borderImageWidth).toBe(String(spec.border.top));
+    expect(el.style.borderImageWidth).toBe('1');
+    expect(el.style.borderWidth).toBe(`${spec.border.top}px`);
   });
 
   it('normal button draws button-normal', () => {
