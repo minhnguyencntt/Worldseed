@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { getCurrentRound } from '../src/api/client';
 import { HeaderOverlay } from '../src/components/HeaderOverlay';
+import { GameLayout } from '../src/components/GameLayout';
 import { startOver } from '../src/runtime/startOver';
 import { roundFixture } from './fixtures/api';
 import { useUiStore } from '../src/store/uiStore';
@@ -143,6 +144,100 @@ describe('HeaderOverlay Start over control', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Start over' }));
 
     // Then StartOverDialog calls startOver exactly once
+    expect(startOver).toHaveBeenCalledTimes(1);
+  });
+});
+
+function setViewport(width: number, height: number) {
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+  Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+}
+
+function renderLayout() {
+  return render(
+    <GameLayout header={<HeaderOverlay />} scene={<div data-testid="scene" />} story={<p>Story content</p>} />,
+  );
+}
+
+describe('GameLayout header and panes at 375x812 then 1440x900', () => {
+  beforeEach(() => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useUiStore.setState({ round: roundFixture, roundLoading: false, roundError: undefined });
+    vi.mocked(startOver).mockReset();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('header fits 375x812: world title, round status and Menu button lie within x 0..375', () => {
+    setViewport(375, 812);
+    renderLayout();
+
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    const title = screen.getByTestId('header-world-name');
+    const status = screen.getByText('Open');
+    for (const el of [title, status, menu]) {
+      const r = el.getBoundingClientRect();
+      expect(r.left).toBeGreaterThanOrEqual(0);
+      expect(r.right).toBeLessThanOrEqual(375);
+    }
+    expect(screen.getByTestId('header-slot').style.width).toBe('375px');
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(375);
+    // Start over lives inside the menu on a phone, not inline in the header.
+    expect(within(screen.getByTestId('header-bar')).queryByRole('button', { name: 'Start over' })).toBeNull();
+  });
+
+  it('header fits 1440x900: Menu is not needed and the header stays within x 0..1440', () => {
+    setViewport(1440, 900);
+    renderLayout();
+
+    const r = screen.getByTestId('header-world-name').getBoundingClientRect();
+    expect(r.left).toBeGreaterThanOrEqual(0);
+    expect(r.right).toBeLessThanOrEqual(1440);
+    expect(screen.getByTestId('inventory-log-pane')).toBeInTheDocument();
+  });
+
+  it('one pane per tab: at 375x812 exactly one of Story, Journey log, Inventory is visible after each tab click', () => {
+    setViewport(375, 812);
+    renderLayout();
+
+    const visible = () => ({
+      story: screen.queryByTestId('story-dialog') !== null,
+      log: screen.queryByTestId('event-log') !== null,
+      inventory: screen.queryByLabelText('Inventory') !== null,
+    });
+    const cases: [string, 'story' | 'log' | 'inventory'][] = [
+      ['Journey log', 'log'],
+      ['Inventory', 'inventory'],
+      ['Story', 'story'],
+    ];
+    for (const [label, key] of cases) {
+      fireEvent.click(screen.getByRole('tab', { name: label }));
+      const v = visible();
+      expect(Object.values(v).filter(Boolean)).toHaveLength(1);
+      expect(v[key]).toBe(true);
+    }
+  });
+
+  it('start over confirmation: at 375x812 the dialog appears from the menu and state resets only after confirm', () => {
+    setViewport(375, 812);
+    renderLayout();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByText('Start over'));
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('Start over? Your progress will be lost.')).toBeInTheDocument();
+    expect(startOver).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(startOver).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByText('Start over'));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Start over' }));
     expect(startOver).toHaveBeenCalledTimes(1);
   });
 });
