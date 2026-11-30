@@ -1,6 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type Phaser from 'phaser';
-import { createGame } from '../phaser/createGame';
 import { loadFonts } from '../theme/loadFonts';
 import { useUiStore } from '../store/uiStore';
 
@@ -17,12 +16,17 @@ export function PhaserHost({ parent, scenes }: PhaserHostProps) {
 
   useEffect(() => {
     let cancelled = false;
-    void loadFonts().then(() => {
-      const box = parent.current;
-      if (cancelled || gameRef.current || !box) return;
-      gameRef.current = createGame(box, scenes ?? []);
-      useUiStore.getState().setGame(gameRef.current);
-    });
+    void loadFonts()
+      .then(() => import('../phaser/createGame'))
+      .then(({ createGame }) => {
+        const box = parent.current;
+        if (cancelled || gameRef.current || !box) return;
+        gameRef.current = createGame(box, scenes ?? []);
+        useUiStore.getState().setGame(gameRef.current);
+      })
+      .catch((error: unknown) => {
+        console.error('PhaserHost: failed to create the game', error);
+      });
     return () => {
       cancelled = true;
       useUiStore.getState().setGame(null);
