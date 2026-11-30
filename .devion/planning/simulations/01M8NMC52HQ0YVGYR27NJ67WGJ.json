@@ -1,0 +1,466 @@
+{
+  "intent_id": "01M8NMC52HQ0YVGYR27NJ67WGJ",
+  "lifecycle_chain": [
+    "intent",
+    "requirement",
+    "unit",
+    "evidence"
+  ],
+  "status": "applied",
+  "nodes": [
+    {
+      "id": "01M8NMEG3RDKQAJ0DMFCKPVFCJ",
+      "kind": "intent",
+      "title": "SG-3 · Containers and loot with save support",
+      "body": "Context: the room is drawn and furnished (SG-2) but nothing can be opened. Outcome: a container offers 'Look inside', a mobile-first ContainerPanel lists its items with icon and name, 'Take' moves an item to the inventory, and taken items and opened containers survive a reload. Why: loot is the core exploration reward, and containers and items must be world data so a new world can declare its own.\n\n## Acceptance criteria\n- Items and container contents are declared in world content and validateWorld rejects an undeclared item id\n- Look inside, Take and the full-inventory message work in the real App at 375x812 and 1440x900\n- Taken items and opened containers survive serialize/deserialize and the session snapshot; an older save loads\n- The old key and the secret door flows still work\n\n\n## Technical constraints\n- Mobile first: 375x812, 360x640, 390x844, then 768x1024 and 1440x900; controls at least 44x44 px with 8 px gaps; text at least 16 px, line height at least 1.5, contrast at least 4.5:1\n- Keep the shell (one-row header, tabs, journal, UI kit), the story, the sounds, the backend and the Begin screen unchanged\n- Items, containers and texts are data in world content, not code\n- Item icons are generated with the image tool in the room's pixel-art style and fitted by script; nothing is drawn in code\n\n\n## Definition of done\n- Requirement REQ-SG3 is met and verified by unit tests\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Furniture in the boy's room holds items the player can look at, take and keep across reloads.",
+      "description": "Context: the room is drawn and furnished (SG-2) but nothing can be opened. Outcome: a container offers 'Look inside', a mobile-first ContainerPanel lists its items with icon and name, 'Take' moves an item to the inventory, and taken items and opened containers survive a reload. Why: loot is the core exploration reward, and containers and items must be world data so a new world can declare its own.",
+      "acceptance_criteria": [
+        "Items and container contents are declared in world content and validateWorld rejects an undeclared item id",
+        "Look inside, Take and the full-inventory message work in the real App at 375x812 and 1440x900",
+        "Taken items and opened containers survive serialize/deserialize and the session snapshot; an older save loads",
+        "The old key and the secret door flows still work"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Mobile first: 375x812, 360x640, 390x844, then 768x1024 and 1440x900; controls at least 44x44 px with 8 px gaps; text at least 16 px, line height at least 1.5, contrast at least 4.5:1",
+        "Keep the shell (one-row header, tabs, journal, UI kit), the story, the sounds, the backend and the Begin screen unchanged",
+        "Items, containers and texts are data in world content, not code",
+        "Item icons are generated with the image tool in the room's pixel-art style and fitted by script; nothing is drawn in code"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Requirement REQ-SG3 is met and verified by unit tests"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "matched_feature_id": "01M8M6FF2TJX9QC0ZVX4NNT335",
+      "links": [
+        "trace:01M8M6FF2TJX9QC0ZVX4NNT335",
+        "artifact:.ai-dlc/intent/INT-037.md"
+      ],
+      "depends_on": [],
+      "artifact_path": ".ai-dlc/intent/INT-037.md",
+      "artifact_id": "INT-037"
+    },
+    {
+      "id": "01M8NMEG3RQ0MTTMRGTG2JKAJ7",
+      "kind": "requirement",
+      "title": "Players look inside furniture, take items and keep them across reloads",
+      "body": "The whole of SG-3: world schema and bedroom data for items and containers, the 'Look inside' action, ContainerPanel with Take and Close, GameState openedContainers and takenItems with save version 2 and migration, and the old flows kept.\n\n## Acceptance criteria\n- worldSchema accepts an items list (id, name, description, icon asset id) and objectSchema accepts contents (item ids); validateWorld returns an error for any contents id missing from the world items\n- bedroom.yaml declares at least five containers (bookshelf with a dragon book, desk drawer, toy chest, wardrobe, backpack) with one to three items each, items declared in world.yaml, icons registered in the manifest\n- A container object lists a 'Look inside' action; choosing it opens ContainerPanel listing each item not in takenItems with its icon (from the manifest asset id) and name\n- Take calls addItem; the item leaves the panel and a later Look inside; when the inventory is full (INVENTORY_CAPACITY) it stays and the panel shows a message\n- GameState has openedContainers and takenItems, both in serializeState/deserializeState and the session snapshot; CURRENT_VERSION is raised to 2 and migrate loads a v1 save with both as empty lists\n- After taking an item and restoring from the saved session the item is in the inventory, not in the container, and the container stays opened\n- ContainerPanel at 375x812 has no page scroll; Take and Close are at least 44x44 px with 8 px between; text is 16 px or more in BODY_FONT_FAMILY; Close and Escape close it\n- The old key under the pillow still opens the door, searching the bookshelf still opens the secret door; existing tests asserting old action lists are updated to the new ones\n- Tests render the real App at 375x812 and 1440x900 for Look inside, Take, the inventory tab after taking and the save keeping taken items\n\n\n## Definition of done\n- All criteria hold in the real App and unit tests pass\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Story",
+      "summary": "Containers and loot with save support, wired into the real App.",
+      "description": "The whole of SG-3: world schema and bedroom data for items and containers, the 'Look inside' action, ContainerPanel with Take and Close, GameState openedContainers and takenItems with save version 2 and migration, and the old flows kept.",
+      "acceptance_criteria": [
+        "worldSchema accepts an items list (id, name, description, icon asset id) and objectSchema accepts contents (item ids); validateWorld returns an error for any contents id missing from the world items",
+        "bedroom.yaml declares at least five containers (bookshelf with a dragon book, desk drawer, toy chest, wardrobe, backpack) with one to three items each, items declared in world.yaml, icons registered in the manifest",
+        "A container object lists a 'Look inside' action; choosing it opens ContainerPanel listing each item not in takenItems with its icon (from the manifest asset id) and name",
+        "Take calls addItem; the item leaves the panel and a later Look inside; when the inventory is full (INVENTORY_CAPACITY) it stays and the panel shows a message",
+        "GameState has openedContainers and takenItems, both in serializeState/deserializeState and the session snapshot; CURRENT_VERSION is raised to 2 and migrate loads a v1 save with both as empty lists",
+        "After taking an item and restoring from the saved session the item is in the inventory, not in the container, and the container stays opened",
+        "ContainerPanel at 375x812 has no page scroll; Take and Close are at least 44x44 px with 8 px between; text is 16 px or more in BODY_FONT_FAMILY; Close and Escape close it",
+        "The old key under the pillow still opens the door, searching the bookshelf still opens the secret door; existing tests asserting old action lists are updated to the new ones",
+        "Tests render the real App at 375x812 and 1440x900 for Look inside, Take, the inventory tab after taking and the save keeping taken items"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "All criteria hold in the real App and unit tests pass"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "PLAN",
+      "parent_id": "01M8NMEG3RDKQAJ0DMFCKPVFCJ",
+      "matched_feature_id": "01M8M3T7PHVPFMZH52TEN93Z8N",
+      "links": [
+        "parent:01M8NMEG3RDKQAJ0DMFCKPVFCJ",
+        "trace:01M8M3T7PHVPFMZH52TEN93Z8N",
+        "artifact:.ai-dlc/requirements/REQ-037.md"
+      ],
+      "depends_on": [
+        "01M8NMEG3RDKQAJ0DMFCKPVFCJ"
+      ],
+      "artifact_path": ".ai-dlc/requirements/REQ-037.md",
+      "artifact_id": "REQ-037"
+    },
+    {
+      "id": "01M8NMEG3R669E2GJHB88A6B4D",
+      "kind": "architecture",
+      "title": "ADR: Container contents are world data; taken and opened state live in GameState and save v2",
+      "body": "Context: several components (content, state, runtime, UI) share containers and loot. Decision: items live in world.yaml, contents on objects in scene YAML; pure rules in game/src/systems/containers.ts; GameState carries openedContainers and takenItems (item ids) and save CURRENT_VERSION becomes 2 with migrate filling empty lists. Why: content stays data, rules stay pure and testable, one save path covers reload. Alternatives rejected: container state in React or uiStore (lost on reload); items hard-coded in code. Consequences: new worlds declare items and contents; later item view (SG-4) reads the same world items; any new GameState field needs a migrate step.\n\n## Acceptance criteria\n- The decision is reflected in the Act tickets\n\n\n## Definition of done\n- ADR recorded\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Where container data and loot state live.",
+      "description": "Context: several components (content, state, runtime, UI) share containers and loot. Decision: items live in world.yaml, contents on objects in scene YAML; pure rules in game/src/systems/containers.ts; GameState carries openedContainers and takenItems (item ids) and save CURRENT_VERSION becomes 2 with migrate filling empty lists. Why: content stays data, rules stay pure and testable, one save path covers reload. Alternatives rejected: container state in React or uiStore (lost on reload); items hard-coded in code. Consequences: new worlds declare items and contents; later item view (SG-4) reads the same world items; any new GameState field needs a migrate step.",
+      "acceptance_criteria": [
+        "The decision is reflected in the Act tickets"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "ADR recorded"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "NEW",
+      "stage": "PLAN",
+      "parent_id": "01M8NMEG3RQ0MTTMRGTG2JKAJ7",
+      "links": [
+        "parent:01M8NMEG3RQ0MTTMRGTG2JKAJ7",
+        "artifact:.ai-dlc/architecture/ADR-008.md"
+      ],
+      "depends_on": [
+        "01M8NMEG3RQ0MTTMRGTG2JKAJ7"
+      ],
+      "artifact_path": ".ai-dlc/architecture/ADR-008.md",
+      "artifact_id": "ADR-008"
+    },
+    {
+      "id": "01M8NMEG3RZF7KJ5HV2PC35HBV",
+      "kind": "unit",
+      "title": "Act: containers, loot, ContainerPanel and save v2",
+      "body": "Delivers REQ-SG3: today the schema has no items or contents, GameState has no opened or taken lists, and no panel or Look inside action exists. Locate the exact file for each named symbol under the given directory before editing.\n\n## Acceptance criteria\n- All REQ-SG3 acceptance criteria hold\n- Existing tests asserting the old behaviour are updated to the new one\n\n\n## Technical constraints\n- Items, containers and texts are data in world content\n- Mobile first: 44 px controls, 8 px gaps, 16 px BODY_FONT_FAMILY text, 4.5:1 contrast\n- Keep shell, story, sounds, backend and Begin screen unchanged\n- Code path: `game/src/content/schema.ts`\n- Code path: `game/src/content/loader.ts`\n- Code path: `game/src/content/worlds/the-boys-room/world.yaml`\n- Code path: `game/src/content/worlds/the-boys-room/scenes/bedroom.yaml`\n- Code path: `game/src/state/types.ts`\n- New file: `game/src/state/serialize.ts`\n- New file: `game/src/state/state.ts`\n- New file: `game/src/systems/containers.ts`\n- Code path: `game/frontend/src/runtime/sessionSnapshot.ts`\n- Code path: `game/frontend/src/runtime/objectActions.ts`\n- New file: `game/frontend/src/runtime/containerActions.ts`\n- Code path: `game/frontend/src/store/uiStore.ts`\n- New file: `game/frontend/src/components/ContainerPanel.tsx`\n- Code path: `game/frontend/src/components/GameScreen.tsx`\n- Code path: `game/frontend/scripts/room-fit-jobs.json`\n- Code path: `game/public/assets/worlds/the-boys-room/manifest.json`\n- New file: `game/public/assets/worlds/the-boys-room/items/dragon-book.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/storybook.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/comic.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/pencil-case.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/marbles.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/toy-car.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/tin-robot.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/sweater.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/scarf.png`\n- Code path: `game/public/assets/worlds/the-boys-room/items/flashlight.png`\n- New file: `game/public/assets/worlds/the-boys-room/items/lunch-box.png`\n\n\n## Definition of done\n- Look inside, Take and reload behave as specified in the real App at 375x812 and 1440x900\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Deliver REQ-SG3 end to end.",
+      "description": "Delivers REQ-SG3: today the schema has no items or contents, GameState has no opened or taken lists, and no panel or Look inside action exists. Locate the exact file for each named symbol under the given directory before editing.",
+      "acceptance_criteria": [
+        "All REQ-SG3 acceptance criteria hold",
+        "Existing tests asserting the old behaviour are updated to the new one"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "Items, containers and texts are data in world content",
+        "Mobile first: 44 px controls, 8 px gaps, 16 px BODY_FONT_FAMILY text, 4.5:1 contrast",
+        "Keep shell, story, sounds, backend and Begin screen unchanged",
+        "Code path: `game/src/content/schema.ts`",
+        "Code path: `game/src/content/loader.ts`",
+        "Code path: `game/src/content/worlds/the-boys-room/world.yaml`",
+        "Code path: `game/src/content/worlds/the-boys-room/scenes/bedroom.yaml`",
+        "Code path: `game/src/state/types.ts`",
+        "New file: `game/src/state/serialize.ts`",
+        "New file: `game/src/state/state.ts`",
+        "New file: `game/src/systems/containers.ts`",
+        "Code path: `game/frontend/src/runtime/sessionSnapshot.ts`",
+        "Code path: `game/frontend/src/runtime/objectActions.ts`",
+        "New file: `game/frontend/src/runtime/containerActions.ts`",
+        "Code path: `game/frontend/src/store/uiStore.ts`",
+        "New file: `game/frontend/src/components/ContainerPanel.tsx`",
+        "Code path: `game/frontend/src/components/GameScreen.tsx`",
+        "Code path: `game/frontend/scripts/room-fit-jobs.json`",
+        "Code path: `game/public/assets/worlds/the-boys-room/manifest.json`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/dragon-book.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/storybook.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/comic.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/pencil-case.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/marbles.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/toy-car.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/tin-robot.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/sweater.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/scarf.png`",
+        "Code path: `game/public/assets/worlds/the-boys-room/items/flashlight.png`",
+        "New file: `game/public/assets/worlds/the-boys-room/items/lunch-box.png`"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Look inside, Take and reload behave as specified in the real App at 375x812 and 1440x900"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "NEW",
+      "stage": "ACT",
+      "parent_id": "01M8NMEG3RQ0MTTMRGTG2JKAJ7",
+      "links": [
+        "parent:01M8NMEG3RQ0MTTMRGTG2JKAJ7",
+        "artifact:.ai-dlc/units/UNIT-073.md"
+      ],
+      "depends_on": [
+        "01M8NMEG3RQ0MTTMRGTG2JKAJ7"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-073.md",
+      "artifact_id": "UNIT-073",
+      "steps": [
+        {
+          "file": "game/src/content/schema.ts",
+          "symbol": "worldSchema, objectSchema, action id enum",
+          "lines": "new",
+          "action": "Add itemSchema { id, name, description, icon } (icon = asset id string) and worldSchema field items: z.array(itemSchema).default([]); add objectSchema field contents: z.array(z.string()).optional(); add 'look_inside' to the action id enum.",
+          "code": "items: z.array(itemSchema).default([]), contents: z.array(z.string()).optional()",
+          "expected": "Scene and world YAML with items and contents parse; look_inside is a valid action id"
+        },
+        {
+          "file": "game/src/content/loader.ts",
+          "symbol": "validateWorld",
+          "lines": "new",
+          "action": "Add a rule: for every scene object with contents, push an error naming the object and item id for each id not in world.items; also error when an item icon is not a string. (Edit the file under game/src/content/ that exports validateWorld.)",
+          "expected": "validateWorld returns an error for an undeclared contents id"
+        },
+        {
+          "file": "game/src/state/types.ts",
+          "symbol": "GameState, ActionDef, ObjectDef, WorldDef",
+          "lines": "new",
+          "action": "Add openedContainers: string[] and takenItems: string[] to GameState; add 'look_inside' to ActionDef id; add contents?: string[] to ObjectDef; add items: ItemDef[] (id, name, description, icon) to WorldDef.",
+          "expected": "Types compile with the new fields"
+        },
+        {
+          "file": "game/src/state/state.ts",
+          "symbol": "createInitialState",
+          "lines": "new",
+          "action": "Initialise openedContainers and takenItems to [] (edit the file exporting createInitialState under game/src/state/).",
+          "expected": "A new run has both lists empty"
+        },
+        {
+          "file": "game/src/state/serialize.ts",
+          "symbol": "CURRENT_VERSION, serializeState, deserializeState, migrate",
+          "lines": "new",
+          "action": "Set CURRENT_VERSION to 2; serialize and validate openedContainers and takenItems as string arrays; in migrate add a 1 -> 2 step that sets both to [] when missing (edit the file exporting these under game/src/state/).",
+          "expected": "A v1 save loads with empty lists; v2 round-trips both lists"
+        },
+        {
+          "file": "game/src/systems/containers.ts",
+          "symbol": "new: lookInside, takeFromContainer, remainingContents",
+          "lines": "new",
+          "action": "Create pure functions: remainingContents(state, object) returns object.contents without takenItems; lookInside(state, id) adds id to openedContainers once; takeFromContainer(world, state, containerId, itemId) returns state unchanged with message 'Your bag is full.' when isInventoryFull, else addItem(state, itemId), appends itemId to takenItems and returns message null.",
+          "expected": "Rules behave as the containers tests assert, reading INVENTORY_CAPACITY through isInventoryFull"
+        },
+        {
+          "file": "game/frontend/src/runtime/sessionSnapshot.ts",
+          "symbol": "buildSnapshot, parseSnapshot",
+          "lines": "new",
+          "action": "Include the state's openedContainers and takenItems when building the snapshot, and make parseSnapshot load a snapshot or legacy save without them via migrate with empty lists.",
+          "expected": "Reload from the session restores taken items and opened containers; an old snapshot still loads"
+        },
+        {
+          "file": "game/frontend/src/store/uiStore.ts",
+          "symbol": "UiState",
+          "lines": "new",
+          "action": "Add openContainerId: string | null, openContainer(id) and closeContainer().",
+          "expected": "UI can open and close the panel by container id"
+        },
+        {
+          "file": "game/frontend/src/runtime/containerActions.ts",
+          "symbol": "new: takeItem",
+          "lines": "new",
+          "action": "takeItem(containerId, itemId) reads useGameStore state, calls takeFromContainer, writes the new state to useGameStore, calls notifySession, and returns the message.",
+          "expected": "Take updates the store and schedules the save"
+        },
+        {
+          "file": "game/frontend/src/runtime/objectActions.ts",
+          "symbol": "performObjectAction",
+          "lines": "new",
+          "action": "When the action id is 'look_inside', call lookInside on the game state, write it to useGameStore and call useUiStore.openContainer(object id) instead of running events.",
+          "expected": "Choosing Look inside opens the panel and marks the container opened"
+        },
+        {
+          "file": "game/frontend/src/components/ContainerPanel.tsx",
+          "symbol": "new: ContainerPanel",
+          "lines": "new",
+          "action": "Build with ui/dialog: shows the object name, one row per remainingContents item with its icon (manifest asset for item.icon), name, and a Take button; message text from takeItem shown below; a Close button. Take and Close min 44x44 px, gap 8 px, font 16 px, line-height 1.5, BODY_FONT_FAMILY, max-height 100dvh minus safe-area with no page scroll; Escape closes it; closes via useUiStore.closeContainer.",
+          "expected": "Panel lists remaining items; Take removes the row; closes by Close and Escape"
+        },
+        {
+          "file": "game/frontend/src/components/GameScreen.tsx",
+          "symbol": "GameScreen",
+          "lines": "new",
+          "action": "Render <ContainerPanel /> whenever useUiStore openContainerId is not null so the real App reaches it.",
+          "expected": "Look inside in the App shows the panel at 375x812 and 1440x900"
+        },
+        {
+          "file": "game/src/content/worlds/the-boys-room/world.yaml",
+          "symbol": "items",
+          "lines": "new",
+          "action": "Declare items dragon-book, storybook, comic, pencil-case, marbles, toy-car, tin-robot, sweater, scarf, flashlight, lunch-box, each with name, short description and icon 'item:<id>'.",
+          "expected": "validateWorld finds every contents id declared"
+        },
+        {
+          "file": "game/src/content/worlds/the-boys-room/scenes/bedroom.yaml",
+          "symbol": "objects bookshelf, desk, toy-chest, wardrobe, backpack",
+          "lines": "new",
+          "action": "Add contents and a look_inside action labelled 'Look inside' (no events) to: bookshelf [dragon-book, storybook, comic]; desk [pencil-case, marbles]; toy-chest [toy-car, tin-robot]; wardrobe [sweater, scarf]; backpack [flashlight, lunch-box]. Keep bookshelf search -> secret door and the pillow old-key add_item untouched.",
+          "expected": "Five containers with one to three items each; old flows unchanged"
+        },
+        {
+          "file": "game/frontend/scripts/room-fit-jobs.json",
+          "symbol": "jobs",
+          "lines": "new",
+          "action": "Generate each of the 11 item icons with the image tool in the room's pixel-art style and palette (reference an existing object picture), save the sources under game/frontend/scripts/room-source/items/<id>.png, add one fit job per icon (transparent background, 32x32) writing game/public/assets/worlds/the-boys-room/items/<id>.png, and run the fitSprites script so manifest.json gets asset ids 'item:<id>'.",
+          "expected": "11 icon files exist at the fitted size with transparent backgrounds and manifest entries"
+        }
+      ]
+    },
+    {
+      "id": "01M8NMEG3RFXHSCGDQCKNXZME0",
+      "kind": "unit",
+      "title": "Verify: container content, rules, save and panel unit tests",
+      "body": "Unit tests with real in-memory world content and a fake localStorage; no network, server or browser. Covers every acceptance criterion of REQ-SG3.\n\n## Acceptance criteria\n- Each REQ-SG3 criterion is asserted by a named test\n- Existing tests that assert the old bookshelf/desk action lists are updated to include Look inside\n\n\n## Technical constraints\n- UI tests check 375x812 first and 1440x900\n- Mobile first sizes: 44 px controls, 8 px gaps, 16 px text\n\n\n## Definition of done\n- Tests written, red until the Act lands, then green\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Write failing tests from the spec before the Act lands.",
+      "description": "Unit tests with real in-memory world content and a fake localStorage; no network, server or browser. Covers every acceptance criterion of REQ-SG3.",
+      "acceptance_criteria": [
+        "Each REQ-SG3 criterion is asserted by a named test",
+        "Existing tests that assert the old bookshelf/desk action lists are updated to include Look inside"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [
+        "UI tests check 375x812 first and 1440x900",
+        "Mobile first sizes: 44 px controls, 8 px gaps, 16 px text"
+      ],
+      "dependencies": [],
+      "definition_of_done": [
+        "Tests written, red until the Act lands, then green"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": true,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8NMEG3RZF7KJ5HV2PC35HBV",
+      "matched_feature_id": "01M8M6FF2T0D1RK09NSTM3WMZA",
+      "links": [
+        "parent:01M8NMEG3RQ0MTTMRGTG2JKAJ7",
+        "trace:01M8M6FF2T0D1RK09NSTM3WMZA",
+        "artifact:.ai-dlc/units/UNIT-074.md"
+      ],
+      "depends_on": [
+        "01M8NMEG3RZF7KJ5HV2PC35HBV"
+      ],
+      "artifact_path": ".ai-dlc/units/UNIT-074.md",
+      "artifact_id": "UNIT-074",
+      "steps": [
+        {
+          "file": "game/tests/containers.test.ts",
+          "symbol": "new: containers rules tests",
+          "lines": "new",
+          "action": "Import { lookInside, takeFromContainer, remainingContents } from '../src/systems/containers' (signatures: lookInside(state, containerId) -> state; takeFromContainer(world, state, containerId, itemId) -> { state, message: string | null }; remainingContents(state, objectSpec) -> string[]). Add tests: 'lookInside marks opened once'; 'take adds item via addItem and records takenItems'; 'taken item absent from remainingContents'; 'full inventory (INVENTORY_CAPACITY items) leaves item in container and returns a non-empty message'.",
+          "code": "it('full inventory keeps item', () => { const full = fillInventory(state, INVENTORY_CAPACITY); const r = takeFromContainer(world, full, 'toy-chest', 'toy-car'); expect(r.state.takenItems).not.toContain('toy-car'); expect(r.message).toBeTruthy(); });",
+          "command": "cd game && npx vitest run tests/containers.test.ts",
+          "expected": "Four tests fail now and pass once the Act lands"
+        },
+        {
+          "file": "game/tests/containersContent.test.ts",
+          "symbol": "new: containers content tests",
+          "lines": "new",
+          "action": "Using loadWorld on game/src/content/worlds/the-boys-room: test 'validateWorld rejects a contents id not in world items' by cloning the world with contents ['ghost-item'] and expecting an error naming ghost-item; test 'bedroom declares five containers with 1-3 items each' for objects bookshelf, desk, toy-chest, wardrobe, backpack, each contents length 1..3 and every id in world.items, bookshelf containing 'dragon-book'; test 'every item icon is a manifest asset'; test 'each container has a Look inside action'.",
+          "command": "cd game && npx vitest run tests/containersContent.test.ts",
+          "expected": "Tests fail now and pass after the Act"
+        },
+        {
+          "file": "game/tests/containersSave.test.ts",
+          "symbol": "new: save format tests",
+          "lines": "new",
+          "action": "Add tests: 'CURRENT_VERSION is 2'; 'serialize/deserialize round-trips openedContainers and takenItems'; 'migrate loads a v1 save without the lists as empty arrays' (v1 JSON built from serializeState output with version 1 and both fields removed).",
+          "command": "cd game && npx vitest run tests/containersSave.test.ts",
+          "expected": "Tests fail now and pass after the Act"
+        },
+        {
+          "file": "game/tests/bedroomFurnished.test.ts",
+          "symbol": "existing bedroom action tests",
+          "lines": "new",
+          "action": "Change any assertion of the bookshelf or desk action list to include the action id 'look_inside' labelled 'Look inside'; keep the search-bookshelf secret door and pillow key assertions.",
+          "command": "cd game && npx vitest run tests/bedroomFurnished.test.ts",
+          "expected": "Updated assertions pass after the Act"
+        },
+        {
+          "file": "game/frontend/tests/containerPanel.test.tsx",
+          "symbol": "new: container panel App tests",
+          "lines": "new",
+          "action": "Render the real App (as appFlow.test.tsx does) at 375x812 then 1440x900 with an in-memory localStorage. Add tests: 'Look inside opens ContainerPanel listing icon and name'; 'Take moves the item to the inventory tab and removes it from the panel and a second Look inside'; 'full inventory shows message and keeps item'; 'Take and Close have min-height and min-width 44px, 8px gap, font-size 16px'; 'Close button and Escape close the panel'; 'reload from saved session keeps taken item in inventory and container opened' (unmount, remount App reading the session snapshot written by flushSessionNow); 'old key under pillow and secret door flows still work'. Import ContainerPanel from '../src/components/ContainerPanel' where needed.",
+          "command": "cd game/frontend && npx vitest run tests/containerPanel.test.tsx",
+          "expected": "Tests fail now and pass after the Act at both viewports"
+        },
+        {
+          "file": "game/frontend/tests/appFlow.test.tsx",
+          "symbol": "existing action list assertions",
+          "lines": "new",
+          "action": "Update any assertion of the bookshelf action list to include 'Look inside' beside Inspect and Search.",
+          "command": "cd game/frontend && npx vitest run tests/appFlow.test.tsx",
+          "expected": "Passes with the new action list after the Act"
+        }
+      ]
+    },
+    {
+      "id": "01M8NMEG3R7ERA9XGB2JMX4JQ6",
+      "kind": "evidence",
+      "title": "Evidence: SG-3 containers and loot test results",
+      "body": "Devion collects the results of the VERIFY-SG3 unit tests as evidence for REQ-SG3.\n\n## Acceptance criteria\n- Verify unit tests for REQ-SG3 pass\n\n\n## Definition of done\n- Test results attached\n\n\n## Clarifying questions\n- None\n",
+      "issue_type": "Task",
+      "summary": "Collected from the Verify unit test results.",
+      "description": "Devion collects the results of the VERIFY-SG3 unit tests as evidence for REQ-SG3.",
+      "acceptance_criteria": [
+        "Verify unit tests for REQ-SG3 pass"
+      ],
+      "scope": {
+        "in_scope": [],
+        "out_of_scope": [],
+        "preserve": []
+      },
+      "technical_constraints": [],
+      "dependencies": [],
+      "definition_of_done": [
+        "Test results attached"
+      ],
+      "non_functional": [],
+      "clarifying_questions": [],
+      "ready_for_development": false,
+      "change": "UPDATE",
+      "stage": "VERIFY",
+      "parent_id": "01M8NMEG3RFXHSCGDQCKNXZME0",
+      "matched_feature_id": "01M8M6FF2VA673SZMVQEKD6NGX",
+      "links": [
+        "parent:01M8NMEG3RFXHSCGDQCKNXZME0",
+        "trace:01M8M6FF2VA673SZMVQEKD6NGX",
+        "artifact:.ai-dlc/evidence/EVD-037.md"
+      ],
+      "depends_on": [
+        "01M8NMEG3RFXHSCGDQCKNXZME0"
+      ],
+      "artifact_path": ".ai-dlc/evidence/EVD-037.md",
+      "artifact_id": "EVD-037"
+    }
+  ],
+  "created_at": "2026-11-30T07:06:59.617064+00:00",
+  "summary": "AI · 2 NEW · 4 UPDATE · 0 UNCHANGED · 4/6 Ready",
+  "ready_for_development": false,
+  "source": "plan_agent",
+  "agent_run": {
+    "status": "completed",
+    "agent": {
+      "name": "atlas",
+      "phase": "Plan",
+      "model": "sonnet",
+      "skills": [
+        "aidlc-plan@v1"
+      ]
+    },
+    "skill": "jira-act@v1",
+    "detail": "Plan agent returned Jira-ready tickets"
+  }
+}
