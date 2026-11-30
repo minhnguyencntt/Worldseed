@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { parseManifest } from '@game/assets/manifest';
 import { planPreload } from '@game/engine/planPreload';
 import { decodePng, alphaAt } from './helpers/decodePng';
@@ -26,7 +26,7 @@ describe('room furniture art', () => {
       const entry = assets.find((a) => a.id === `objects/${id}`);
       expect(entry, `manifest entry for ${id}`).toBeDefined();
       if (!entry) continue;
-      const file = fileURLToPath(new URL(`../../public/assets/${entry.path}`, import.meta.url));
+      const file = resolve(process.cwd(), '..', 'public/assets', entry.path);
       const png = decodePng(new Uint8Array(readFileSync(file)));
 
       // Then the PNG size and interaction bounds equal the manifest dimensions
