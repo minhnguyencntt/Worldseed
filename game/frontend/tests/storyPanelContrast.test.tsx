@@ -7,7 +7,7 @@ import { useSessionStore } from '../src/store/sessionStore';
 import { contrastRatio } from '../src/theme/contrast';
 import { surfaceColors } from '../src/theme';
 import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY, bodyTextStyle } from '../src/theme/fonts';
-import { themePairs, pairsBelowContrast } from '../src/theme/pairs';
+import { kitInkPairs } from '../src/theme/pairs';
 
 vi.mock('phaser', () => ({ default: { AUTO: 0, Scale: { FIT: 3, CENTER_BOTH: 1 }, Game: class {}, Scene: class {} } }));
 const normFont = (s: string) => s.replace(/['"\s]/g, '').toLowerCase();
@@ -50,17 +50,12 @@ describe('storyPanelContrast', () => {
     // and StoryPanel at 375x812 renders both in those pair colours on the card.
     window.innerWidth = 375;
     window.innerHeight = 812;
-    const dialogue = themePairs.find((p) => p.id === 'dialogue-text-on-card')!;
-    const speakerPair = themePairs.find((p) => p.id === 'speaker-name-on-background')!;
-    expect(dialogue).toBeDefined();
+    const dialoguePair = kitInkPairs.find((p) => p.id === 'dialogue-text-on-kit-card')!;
+    const speakerPair = kitInkPairs.find((p) => p.id === 'speaker-name-on-card')!;
+    expect(dialoguePair).toBeDefined();
     expect(speakerPair).toBeDefined();
-    const below = pairsBelowContrast([dialogue, speakerPair]);
-    expect(below).not.toContain('dialogue-text-on-card');
-    expect(below).not.toContain('speaker-name-on-background');
 
     render(<StoryPanel />);
-    const fg = (p: typeof dialogue) => (surfaceColors as any)[p.surface][p.text] as string;
-    const bg = (p: typeof dialogue) => (surfaceColors as any)[p.surface][p.background] as string;
     const rgb = (c: string) => {
       const d = document.createElement('div');
       d.style.color = c;
@@ -68,9 +63,9 @@ describe('storyPanelContrast', () => {
     };
     const line = screen.getByText(/Time for bed/);
     const speaker = screen.getByText('Mum');
-    expect(rgb(getComputedStyle(line).color)).toBe(rgb(fg(dialogue)));
-    expect(rgb(getComputedStyle(speaker).color)).toBe(rgb(fg(speakerPair)));
-    expect(contrastRatio(fg(dialogue), bg(dialogue))).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(fg(speakerPair), bg(speakerPair))).toBeGreaterThanOrEqual(4.5);
+    expect(rgb(getComputedStyle(line).color)).toBe(rgb(dialoguePair.text));
+    expect(rgb(getComputedStyle(speaker).color)).toBe(rgb(speakerPair.text));
+    expect(contrastRatio(dialoguePair.text, dialoguePair.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(speakerPair.text, speakerPair.background)).toBeGreaterThanOrEqual(4.5);
   });
 });

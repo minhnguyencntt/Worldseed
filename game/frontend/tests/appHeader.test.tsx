@@ -314,13 +314,13 @@ describe('appHeader', () => {
     mockedGetCurrentRound.mockResolvedValue(null as never);
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
-    await screen.findAllByText(/no active round|no round is open/i);
+    await screen.findAllByText(/^no round$|no active round|no round is open/i);
 
     const header = screen.getByTestId('header-bar');
     const h = parseFloat(header.style.height || header.style.minHeight);
     expect(h).toBeLessThanOrEqual(56);
     expect(header.style.height === '' ? true : parseFloat(header.style.height) <= 56).toBe(true);
-    expect(screen.getAllByText(/no active round|no round is open/i)).toHaveLength(1);
+    expect(screen.getAllByText(/^no round$|no active round|no round is open/i)).toHaveLength(1);
 
     const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
     const r = suggest.getBoundingClientRect();
