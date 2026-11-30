@@ -13,7 +13,7 @@ import { phaserToReact } from '../phaser/events';
 import { actionGroupRect } from '../lib/anchor';
 import { labelAnchor, type Rect } from '../ui-layout/labelAnchor';
 import { Button } from './ui/button';
-import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, hasSpriteSize, spriteBounds } from '../layout/roomLayout';
+import { ROOM_W, ROOM_H, ROOM_OBJECT_SIZES, hasSpriteSize, spriteBounds, resolveHitBoxes, type HitInput } from '../layout/roomLayout';
 import { Frame } from './ui/Frame';
 import { fonts, fontSizes } from '../theme';
 import { FRAME_KIT } from '../art/uiFrames';
@@ -21,7 +21,6 @@ import { FRAME_KIT } from '../art/uiFrames';
 const PLAQUE_FRAME = FRAME_KIT.find((f) => f.id === 'ui/frame-plaque')!;
 const ACTION_GROUP_WIDTH = 200;
 const ACTION_GROUP_HEIGHT = 40;
-const MIN_HIT = 44;
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
@@ -103,32 +102,41 @@ export function ObjectOverlay({ game: gameProp }: { game?: Phaser.Game | null } 
 
   const view = getSceneView(state, scene);
 
-  // One tap target per visible object: its sprite rect grown around its centre to at least 44x44, kept inside the room.
+  // One tap target per visible object, placed by resolveHitBoxes: at least 44x44, 8 px apart, inside the room.
   const kx0 = roomRect.width / ROOM_W;
   const ky0 = roomRect.height / ROOM_H;
-  const hitLayer = view.flatMap((o) => {
+  const entries = view.flatMap((o) => {
     const sp = sceneSpec.objects.find((s) => s.id === o.id);
     if (!sp || !hasSpriteSize(sp.asset)) return [];
     const sb = spriteBounds(sp.position, { x: 0, y: 0 }, sp.scale, ROOM_OBJECT_SIZES[sp.asset]);
-    const w = Math.min(Math.max(sb.width * kx0, MIN_HIT), roomRect.width);
-    const h = Math.min(Math.max(sb.height * ky0, MIN_HIT), roomRect.height);
-    const cx = roomRect.x + (sb.x + sb.width / 2) * kx0;
-    const cy = roomRect.y + (sb.y + sb.height / 2) * ky0;
-    const left = clamp(cx - w / 2, roomRect.x, roomRect.x + roomRect.width - w);
-    const top = clamp(cy - h / 2, roomRect.y, roomRect.y + roomRect.height - h);
-    return [(
-      <div
-        key={o.id}
-        role="button"
-        tabIndex={-1}
-        aria-label={o.name}
-        data-testid={`object-hit-${o.id}`}
-        className="fixed z-10"
-        style={{ left, top, width: w, height: h, cursor: 'pointer', touchAction: 'manipulation' }}
-        onClick={() => phaserToReact.emit('objectClick', { id: o.id, bounds: { x: left, y: top, width: w, height: h } })}
-      />
-    )];
+    return [{ id: o.id, name: o.name, sb }];
   });
+  const hitInputs: HitInput[] = entries.map((e) => {
+    const rect = { x: e.sb.x * kx0, y: e.sb.y * ky0, width: e.sb.width * kx0, height: e.sb.height * ky0 };
+    return { id: e.id, rect, priority: rect.width * rect.height };
+  });
+  const hitBoxes = resolveHitBoxes(hitInputs, { width: roomRect.width, height: roomRect.height });
+  const hitLayer = (
+    <div
+      data-testid="object-hit-layer"
+      style={{ position: 'fixed', left: roomRect.x, top: roomRect.y, width: roomRect.width, height: roomRect.height, pointerEvents: 'none', zIndex: 10 }}
+    >
+      {entries.map((e) => {
+        const box = hitBoxes[e.id];
+        return (
+          <button
+            key={e.id}
+            type="button"
+            tabIndex={-1}
+            aria-label={e.name}
+            data-testid={`object-hit-${e.id}`}
+            style={{ position: 'absolute', left: box.x, top: box.y, width: box.width, height: box.height, pointerEvents: 'auto', background: 'transparent', border: 0, padding: 0, cursor: 'pointer', touchAction: 'manipulation' }}
+            onClick={() => phaserToReact.emit('objectClick', { id: e.id, bounds: e.sb })}
+          />
+        );
+      })}
+    </div>
+  );
 
   if (!activeId) return <>{hitLayer}</>;
   const object = view.find((o) => o.id === activeId);

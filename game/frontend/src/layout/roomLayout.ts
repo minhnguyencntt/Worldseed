@@ -54,3 +54,48 @@ export const FLOOR_TOP_Y = 140;
 
 /** Bottom of the floor band (room y). Object base y values must stay within [FLOOR_TOP_Y, FLOOR_BOTTOM_Y]. */
 export const FLOOR_BOTTOM_Y = 264;
+
+export const HIT_MIN = 44;
+export const HIT_GAP = 8;
+export type HitInput = { id: string; rect: Box; priority: number };
+
+const gapBetween = (a: Box, b: Box): number =>
+  Math.max(a.x - (b.x + b.width), b.x - (a.x + a.width), a.y - (b.y + b.height), b.y - (a.y + a.height));
+
+/** One tap box per object, at least HIT_MIN square, HIT_GAP apart, inside the canvas. Lower priority value is placed first. */
+export function resolveHitBoxes(inputs: HitInput[], canvas: { width: number; height: number }): Record<string, Box> {
+  const sorted = [...inputs].sort((a, b) => a.priority - b.priority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const placed: Box[] = [];
+  const out: Record<string, Box> = {};
+  const clampN = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+  const free = (b: Box) => placed.every((p) => gapBetween(b, p) >= HIT_GAP);
+  for (const input of sorted) {
+    const width = Math.min(Math.max(HIT_MIN, input.rect.width), canvas.width);
+    const height = Math.min(Math.max(HIT_MIN, input.rect.height), canvas.height);
+    const maxX = canvas.width - width;
+    const maxY = canvas.height - height;
+    const ideal: Box = {
+      x: clampN(input.rect.x + input.rect.width / 2 - width / 2, 0, maxX),
+      y: clampN(input.rect.y + input.rect.height / 2 - height / 2, 0, maxY),
+      width,
+      height,
+    };
+    let chosen = ideal;
+    if (!free(ideal)) {
+      const offsets: Array<[number, number]> = [];
+      for (let x = 0; x <= maxX; x += 2) for (let y = 0; y <= maxY; y += 2) offsets.push([x, y]);
+      offsets.sort((a, b) => {
+        const da = (a[0] - ideal.x) ** 2 + (a[1] - ideal.y) ** 2;
+        const db = (b[0] - ideal.x) ** 2 + (b[1] - ideal.y) ** 2;
+        return da - db || a[0] - b[0] || a[1] - b[1];
+      });
+      for (const [x, y] of offsets) {
+        const cand = { x, y, width, height };
+        if (free(cand)) { chosen = cand; break; }
+      }
+    }
+    placed.push(chosen);
+    out[input.id] = chosen;
+  }
+  return out;
+}
