@@ -83,12 +83,20 @@ describe('gameLayout tabs', () => {
 describe('GameLayout Story pane', () => {
   afterEach(cleanup);
 
-  it.each([[375, 812], [1440, 900]])('Story pane renders no journey-log bar at %i x %i', (w, h) => {
+  async function assertNoLogBar(w: number, h: number) {
     // Given the real StoryPanel in GameLayout on the story tab, then no 'Nothing has happened yet' log bar shows.
     setViewport(w, h);
     render(<GameLayout header={<div />} scene={<div />} story={<StoryPanel />} />);
     if (w === 375) fireEvent.click(screen.getByRole('tab', { name: 'Story' }));
     expect(screen.queryByText('Nothing has happened yet')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
+  }
+
+  it('Story pane renders no journey-log bar at 375 x 812', async () => {
+    await assertNoLogBar(375, 812);
+  });
+
+  it('Story pane renders no journey-log bar at 1440 x 900', async () => {
+    await assertNoLogBar(1440, 900);
   });
 });

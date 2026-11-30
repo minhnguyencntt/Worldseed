@@ -182,4 +182,19 @@ describe('JournalPane tab content', () => {
     expect(screen.getByText('middle action')).toBeInTheDocument();
     expect(screen.queryByTestId('event-empty')).toBeNull();
   });
+
+  it('selecting the log tab shows JournalPane and the story tab shows only the story', async () => {
+    // Given 375x812 with events, then Journey log shows JournalPane, and Story shows the story with no log bar.
+    window.innerWidth = 375;
+    window.innerHeight = 812;
+    useSessionStore.setState({ storyLog: [{ speaker: '', text: 'hello' }, { speaker: '', text: 'found key' }] });
+    render(<GameLayout header={<div />} scene={<div />} story={<div data-testid='story-panel' />} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
+    expect(screen.getByTestId('journal-pane')).toBeInTheDocument();
+    expect(screen.queryByTestId('story-panel')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Story' }));
+    expect(screen.getByTestId('story-panel')).toBeInTheDocument();
+    expect(screen.queryByTestId('journal-pane')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
+  });
 });
