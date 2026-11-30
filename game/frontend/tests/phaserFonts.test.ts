@@ -46,8 +46,10 @@ describe('Phaser text styles and font gating', () => {
     loadFontsMock.mockReturnValue(new Promise<void>((r) => { resolve = r; }));
     createGameMock.mockReturnValue({ destroy: vi.fn(), scale: { setZoom: vi.fn(), refresh: vi.fn() } });
 
-    // When PhaserHost mounts
-    render(createElement(PhaserHost));
+    // When PhaserHost mounts with a parent box (required RefObject)
+    const box = document.createElement('div');
+    document.body.appendChild(box);
+    render(createElement(PhaserHost, { parent: { current: box } }));
     await Promise.resolve();
 
     // Then createGame has not been called yet
@@ -57,5 +59,7 @@ describe('Phaser text styles and font gating', () => {
     // When loadFonts resolves
     resolve();
     await vi.waitFor(() => expect(createGameMock).toHaveBeenCalledTimes(1));
+    expect(createGameMock.mock.calls[0][0]).toBe(box);
+    box.remove();
   });
 });
