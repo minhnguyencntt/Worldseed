@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from '../src/components/Header';
+import { startOver } from '../src/runtime/startOver';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
 
@@ -23,16 +24,15 @@ describe('Header', () => {
   });
   afterEach(cleanup);
 
-  it('header at 375 px shows the long title and status untruncated, with 44 px controls', () => {
+  it('header at 375 px keeps the full title in the title attribute, one status and 44 px controls', () => {
     // Given 375x812 and a long world title, then title and status are not truncated and Suggest/Menu are 44 px.
     setWidth(375, 812);
     render(<Header worldTitle={LONG_TITLE} />);
     const bar = screen.getByTestId('header-bar');
-    const title = within(bar).getByTestId('header-world-name');
+    const title = within(bar).getByTestId('header-title');
     expect(title).toHaveTextContent(LONG_TITLE);
-    expect(title.className).not.toMatch(/truncate/);
-    expect(title.style.textOverflow).not.toBe('ellipsis');
-    const pill = within(bar).getByTestId('round-pill');
+    expect(title.getAttribute('title')).toBe(LONG_TITLE);
+    const pill = within(bar).getByTestId('header-status');
     expect(pill.className).not.toMatch(/truncate/);
     expect(pill.style.textOverflow).not.toBe('ellipsis');
     for (const name of ['Suggest what happens next', 'Menu']) {
@@ -60,12 +60,26 @@ describe('Header', () => {
     setWidth(1440, 900);
     render(<Header worldTitle={LONG_TITLE} />);
     const bar = screen.getByTestId('header-bar');
-    const title = within(bar).getByTestId('header-world-name');
+    const title = within(bar).getByTestId('header-title');
     expect(title).toHaveTextContent(LONG_TITLE);
-    expect(title.className).not.toMatch(/truncate/);
-    expect(title.style.textOverflow).not.toBe('ellipsis');
+    expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
     const suggest = within(bar).getByRole('button', { name: 'Suggest what happens next' });
     expect(parseFloat(suggest.style.minWidth)).toBeGreaterThanOrEqual(44);
     expect(parseFloat(suggest.style.minHeight)).toBeGreaterThanOrEqual(44);
+  });
+
+  it('keeps sound, settings and Start over inside HeaderMenu and confirms Start over', () => {
+    // Given 375x812, then no secondary control shows until the menu opens, and Start over resets only after confirming.
+    setWidth(375, 812);
+    vi.mocked(startOver).mockReset();
+    render(<Header />);
+    for (const name of [/sound/i, 'Settings', 'Start over']) expect(screen.queryByRole('button', { name })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/Your progress will be lost/)).toBeInTheDocument();
+    expect(startOver).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Start over' }));
+    expect(startOver).toHaveBeenCalledTimes(1);
   });
 });

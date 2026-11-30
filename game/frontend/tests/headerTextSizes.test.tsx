@@ -5,7 +5,7 @@ import { HeaderMenu } from '../src/components/HeaderMenu';
 import { HEADER_CONTROL_MIN_PX, HEADER_TEXT_MIN_PX } from '../src/components/headerMetrics';
 import { useUiStore } from '../src/store/uiStore';
 import { roundFixture } from './fixtures/api';
-import { fontGrid, fontSizes } from '../src/theme/fonts';
+import { BODY_FONT_FAMILY, DISPLAY_FONT_FAMILY, fontGrid, fontSizes } from '../src/theme/fonts';
 
 // All network calls are mocked: the round store's loader must never reach a real server.
 vi.mock('../src/api/client');
@@ -101,7 +101,7 @@ describe('HeaderOverlay rendered sizes sit on the font grid', () => {
       const size = parseFloat(el.style.fontSize);
       expect(Number.isFinite(size)).toBe(true);
       expect(size).toBeGreaterThanOrEqual(HEADER_TEXT_MIN_PX);
-      expect(size % fontGrid.display).toBe(0);
+      if (el.style.fontFamily.includes('Press Start')) expect(size % fontGrid.display).toBe(0);
     }
     expect(Number.isFinite(HEADER_TEXT_MIN_PX)).toBe(true);
     expect(HEADER_TEXT_MIN_PX % fontGrid.display).toBe(0);
@@ -130,5 +130,29 @@ describe('HeaderMenu trigger style', () => {
     expect(trigger.style.whiteSpace).toBe('nowrap');
     expect(trigger.style.width).toBe('');
     expect(trigger.style.height).toBe('');
+  });
+});
+
+describe('HeaderOverlay fonts at 1440x900', () => {
+  afterEach(cleanup);
+
+  it('uses body font for labels and status and pixel font only for the title at most 20px at 1440x900', () => {
+    // Given an open round at 1440x900, then status and buttons use the body font and only the title uses the pixel font.
+    window.innerWidth = 1440;
+    window.innerHeight = 900;
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useUiStore.setState({ roundLoading: false, round: roundFixture, roundError: undefined });
+    render(<HeaderOverlay />);
+    const norm = (v: string) => v.replace(/["']/g, '').replace(/\s+/g, ' ').trim();
+    const status = screen.getByTestId('header-status');
+    expect(norm(getComputedStyle(status).fontFamily)).toBe(norm(BODY_FONT_FAMILY));
+    for (const name of ['Suggest what happens next', 'Menu']) {
+      expect(norm(getComputedStyle(screen.getByRole('button', { name })).fontFamily)).toBe(norm(BODY_FONT_FAMILY));
+    }
+    const title = screen.getByTestId('header-title');
+    expect(norm(getComputedStyle(title).fontFamily)).toBe(norm(DISPLAY_FONT_FAMILY));
+    const size = parseFloat(title.style.fontSize);
+    expect(size).toBeLessThanOrEqual(20);
+    expect(size % fontGrid.display).toBe(0);
   });
 });

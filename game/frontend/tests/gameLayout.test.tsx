@@ -12,6 +12,7 @@ vi.mock('../src/theme/loadFonts', () => ({ loadFonts: vi.fn(() => Promise.resolv
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 
 import { GameLayout } from '../src/components/GameLayout';
+import { StoryPanel } from '../src/components/StoryPanel';
 
 function setViewport(width: number, height: number) {
   window.innerWidth = width;
@@ -76,5 +77,18 @@ describe('gameLayout tabs', () => {
       fireEvent.click(screen.getByRole('tab', { name }));
       expect(count(), name).toBe(1);
     }
+  });
+});
+
+describe('GameLayout Story pane', () => {
+  afterEach(cleanup);
+
+  it.each([[375, 812], [1440, 900]])('Story pane renders no journey-log bar at %i x %i', (w, h) => {
+    // Given the real StoryPanel in GameLayout on the story tab, then no 'Nothing has happened yet' log bar shows.
+    setViewport(w, h);
+    render(<GameLayout header={<div />} scene={<div />} story={<StoryPanel />} />);
+    if (w === 375) fireEvent.click(screen.getByRole('tab', { name: 'Story' }));
+    expect(screen.queryByText('Nothing has happened yet')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
   });
 });

@@ -123,6 +123,20 @@ describe('game tabs', () => {
     expect(tabs.map((t) => t.textContent)).toEqual(['Story', 'Journey log', 'Inventory']);
   });
 
+  it('selecting the log tab shows JournalPane and the story tab shows only the story', () => {
+    // Given 375x812 with events, then Journey log shows JournalPane, and Story shows the story with no log bar.
+    setViewport(375, 812);
+    fill(true);
+    renderLayout();
+    fireEvent.click(screen.getByRole('tab', { name: 'Journey log' }));
+    expect(screen.getByTestId('journal-pane')).toBeInTheDocument();
+    expect(screen.queryByTestId('story-panel')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Story' }));
+    expect(screen.getByTestId('story-panel')).toBeInTheDocument();
+    expect(screen.queryByTestId('journal-pane')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Event log' })).toBeNull();
+  });
+
   it('tabs are 44 px tall and 8 px apart at 375x812', () => {
     setViewport(375, 812);
     render(<GameTabs tabs={['story', 'log', 'inventory']} active='story' onChange={vi.fn()} />);

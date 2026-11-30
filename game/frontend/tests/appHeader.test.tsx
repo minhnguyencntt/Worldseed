@@ -7,6 +7,7 @@ import { HeaderOverlay } from '../src/components/HeaderOverlay';
 import { GameLayout } from '../src/components/GameLayout';
 import { startOver } from '../src/runtime/startOver';
 import { roundFixture } from './fixtures/api';
+import { world } from '../src/runtime/content';
 import { useUiStore } from '../src/store/uiStore';
 
 vi.mock('../src/api/client', async (importOriginal) => {
@@ -319,10 +320,8 @@ describe('appHeader', () => {
     await screen.findAllByText(/^no round$|no active round|no round is open/i);
 
     const header = screen.getByTestId('header-bar');
-    // Two-row compact layout: height is auto with a 56 px minimum, nothing is clipped.
-    expect(header.style.height).toBe('auto');
-    expect(parseFloat(header.style.minHeight)).toBe(56);
-    expect(header.style.overflow).not.toBe('hidden');
+    // One-row header: at most 56 px tall.
+    expect(parseFloat(header.style.height || header.style.maxHeight)).toBeLessThanOrEqual(56);
     expect(screen.getByLabelText('Menu')).toBeInTheDocument();
     expect(screen.getAllByText(/^no round$|no active round|no round is open/i)).toHaveLength(1);
 
@@ -362,7 +361,37 @@ describe('appHeader', () => {
     for (const c of controls) {
       expect(parseFloat(c.style.minHeight || c.style.height), c.textContent ?? '').toBeGreaterThanOrEqual(44);
     }
-    expect(header.style.height).toBe('auto');
-    expect(parseFloat(header.style.minHeight)).toBe(56);
+    expect(parseFloat(header.style.height || header.style.maxHeight)).toBeLessThanOrEqual(64);
+  });
+});
+
+describe('App one-row header at 375x812', () => {
+  beforeEach(() => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    mockedGetCurrentRound.mockReset();
+  });
+  afterEach(cleanup);
+
+  it('renders one header row with title, one status, Suggest and Menu at 375x812', async () => {
+    // Given the real App at 375x812 with no round, when BEGIN is pressed,
+    // then one banner holds the title, one 'No round' status, Suggest and Menu, at most 56 px tall.
+    setViewport(375, 812);
+    mockedGetCurrentRound.mockResolvedValue(null as never);
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'BEGIN' }));
+    await screen.findByText('No round');
+
+    expect(screen.getAllByRole('banner')).toHaveLength(1);
+    expect(screen.queryByTestId('header-row-2')).toBeNull();
+    expect(screen.getAllByTestId('header-status')).toHaveLength(1);
+    expect(screen.getByTestId('header-status')).toHaveTextContent('No round');
+    expect(screen.getByTestId('header-title')).toHaveAttribute('title', world.title);
+    expect(screen.getByRole('button', { name: 'Suggest what happens next' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
+    const bar = screen.getByRole('banner');
+    const slot = screen.getByTestId('header-slot');
+    expect(parseFloat(bar.style.height || bar.style.maxHeight)).toBeLessThanOrEqual(56);
+    const slotMax = slot.style.height || slot.style.maxHeight;
+    if (slotMax) expect(parseFloat(slotMax)).toBeLessThanOrEqual(56);
   });
 });

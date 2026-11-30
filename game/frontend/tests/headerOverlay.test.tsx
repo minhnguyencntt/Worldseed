@@ -6,6 +6,7 @@ import { useUiStore } from '../src/store/uiStore';
 import { world } from '../src/runtime/content';
 import { roundFixture } from './fixtures/api';
 import { bodyTextStyle } from '../src/theme/fonts';
+import { HEADER_CONTROL_MIN_PX, HEADER_EDGE_PX } from '../src/components/headerMetrics';
 
 describe('HeaderOverlay', () => {
   beforeEach(() => {
@@ -86,7 +87,7 @@ describe('HeaderOverlay at 375x812', () => {
   it('375x812: title, round status and Suggest render', () => {
     render(<HeaderOverlay />);
     expect(screen.getByText(world.title)).toBeInTheDocument();
-    expect(screen.getByTestId('round-pill')).toBeInTheDocument();
+    expect(screen.getByTestId('header-status')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Suggest what happens next' })).toBeInTheDocument();
   });
 
@@ -125,15 +126,13 @@ describe('HeaderOverlay at 1440x900', () => {
     cleanup();
   });
 
-  it('1440x900: title, round status, Suggest, sound, settings and Start over render inline with no Menu button', () => {
+  it('1440x900: title, one status and Suggest render, and sound, settings and Start over are only in the Menu', () => {
     render(<HeaderOverlay />);
     expect(screen.getByText(world.title)).toBeInTheDocument();
-    expect(screen.getByTestId('round-pill')).toBeInTheDocument();
+    expect(screen.getByTestId('header-status')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Suggest what happens next' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Toggle sound' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Start over' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
+    for (const name of ['Toggle sound', 'Settings', 'Start over']) expect(screen.queryByRole('button', { name })).toBeNull();
   });
 });
 
@@ -147,12 +146,13 @@ describe('HeaderOverlay Start over opens the dialog without reset', () => {
     cleanup();
   });
 
-  it('1440x900: inline Start over opens the dialog and startOver is not called', async () => {
+  it('1440x900: Start over from the Menu opens the dialog and startOver is not called', async () => {
     setViewport(1440, 900);
     const startOver = vi.fn();
     render(<HeaderOverlay onStartOver={startOver} />);
     const user = userEvent.setup();
 
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
     await user.click(screen.getByRole('button', { name: 'Start over' }));
 
     expect(screen.getByRole('dialog')).toBeVisible();
@@ -203,7 +203,7 @@ describe('HeaderMenu button images', () => {
 });
 
 async function openMenuIfPhone(width: number) {
-  if (width < 768) await userEvent.setup().click(screen.getByRole('button', { name: 'Menu' }));
+  if (width > 0) await userEvent.setup().click(screen.getByRole('button', { name: 'Menu' }));
 }
 
 async function checkHeaderLabels16(w: number, h: number) {
@@ -214,11 +214,9 @@ async function checkHeaderLabels16(w: number, h: number) {
   await openMenuIfPhone(w);
   // Then each label computes to 16px. Below the pane breakpoint the StoryForge logo is not rendered
   // (UNIT-041 hides it so the controls fit at 375 px), so it is only expected at 1440 px.
-  const mobile = w < 768;
-  if (mobile) expect(screen.queryByText('StoryForge')).toBeNull();
+  expect(screen.queryByText('StoryForge')).toBeNull();
   const labels = [
-    ...(mobile ? [] : [screen.getByText('StoryForge')]),
-    screen.getByTestId('round-pill'),
+    screen.getByTestId('header-status'),
     screen.getByRole('timer'),
     screen.getByRole('button', { name: 'Suggest what happens next' }),
     screen.getByRole('button', { name: 'Start over' }),
@@ -243,7 +241,7 @@ async function checkBodyFont(w: number, h: number) {
   useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
   const { unmount } = render(<HeaderOverlay />);
   await openMenuIfPhone(w);
-  const status = screen.getByText('Open');
+  const status = screen.getByTestId('header-status');
   for (const el of [
     screen.getByRole('button', { name: 'Suggest what happens next' }),
     screen.getByRole('button', { name: 'Start over' }),
@@ -296,27 +294,82 @@ describe('headerOverlay', () => {
   it('renders one status text and compact Suggest at 375', () => {
     // Given an OPEN round at width 375, then one status node, a world title <= 20 px and a 44x44 Suggest button show.
     render(<HeaderOverlay />);
-    expect(screen.getAllByTestId('round-pill')).toHaveLength(1);
+    expect(screen.getAllByTestId('header-status')).toHaveLength(1);
     expect(screen.getAllByText('Open')).toHaveLength(1);
-    const title = screen.getByTestId('header-world-name');
+    const title = screen.getByTestId('header-title');
     expect(parseFloat(title.style.fontSize)).toBeLessThanOrEqual(20);
     const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
     const r = suggest.getBoundingClientRect();
     expect(r.width || parseFloat(suggest.style.minWidth)).toBeGreaterThanOrEqual(44);
     expect(r.height || parseFloat(suggest.style.minHeight)).toBeGreaterThanOrEqual(44);
   });
-  it('375x812 two-row header does not clip the title or the round pill', () => {
+  it('375x812 one-row header does not clip the title or the round pill', () => {
     // Given the compact header with no round, then neither text overflows its box and the title is not empty.
     setViewport(375, 812);
     useUiStore.setState({ roundLoading: false, round: undefined, roundError: undefined });
     render(<HeaderOverlay />);
     const header = screen.getByTestId('header-bar');
-    expect(header.style.height).toBe('auto');
-    expect(parseFloat(header.style.minHeight)).toBe(56);
-    const title = screen.getByTestId('header-world-name');
-    const pill = screen.getByTestId('round-pill');
+    expect(parseFloat(header.style.height || header.style.maxHeight)).toBeLessThanOrEqual(56);
+    const title = screen.getByTestId('header-title');
+    const pill = screen.getByTestId('header-status');
     expect(title.textContent).not.toBe('');
     expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
     expect(pill.scrollWidth).toBeLessThanOrEqual(pill.clientWidth);
+  });
+});
+
+function rectOf(el: HTMLElement, left: number): DOMRect {
+  const w = parseFloat(el.style.minWidth) || 0;
+  const h = parseFloat(el.style.minHeight) || 0;
+  return { left, right: left + w, top: 0, bottom: h, width: w, height: h, x: left, y: 0, toJSON: () => ({}) } as DOMRect;
+}
+
+describe('HeaderOverlay one row', () => {
+  beforeEach(() => {
+    useUiStore.setState(useUiStore.getInitialState(), true);
+    useUiStore.setState({ roundLoading: false, round: { ...roundFixture, status: 'OPEN' }, roundError: undefined });
+  });
+  afterEach(cleanup);
+
+  it('Suggest and Menu are at least 44x44, 8px apart and inside 375x812', () => {
+    // Given 375x812, then both controls keep the 44 px minimum, are 8 px apart and sit inside the viewport.
+    setViewport(375, 812);
+    render(<HeaderOverlay />);
+    const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    for (const el of [suggest, menu]) {
+      expect(parseFloat(el.style.minWidth)).toBeGreaterThanOrEqual(HEADER_CONTROL_MIN_PX);
+      expect(parseFloat(el.style.minHeight)).toBeGreaterThanOrEqual(HEADER_CONTROL_MIN_PX);
+    }
+    // jsdom has no layout: place the controls side by side separated by the rendered flex gap.
+    const gap = parseFloat((suggest.parentElement as HTMLElement).style.gap);
+    expect(gap).toBeGreaterThanOrEqual(HEADER_EDGE_PX);
+    const s = rectOf(suggest, 375 - 2 * HEADER_EDGE_PX - 2 * 120 - gap);
+    const m = rectOf(menu, s.right + gap);
+    expect(m.left - s.right).toBeGreaterThanOrEqual(HEADER_EDGE_PX);
+    for (const r of [s, m]) {
+      expect(r.left).toBeGreaterThanOrEqual(0);
+      expect(r.right).toBeLessThanOrEqual(375);
+      expect(r.top).toBeGreaterThanOrEqual(0);
+      expect(r.bottom).toBeLessThanOrEqual(812);
+    }
+  });
+
+  it('desktop 1440x900 header is one row with the full title and one status', () => {
+    // Given 1440x900, then the header is <= 64 px, shows the whole title, one status and no old texts.
+    setViewport(1440, 900);
+    render(<HeaderOverlay worldTitle="The Boy's Room" />);
+    const bar = screen.getByTestId('header-bar');
+    expect(parseFloat(bar.style.height || bar.style.maxHeight)).toBeLessThanOrEqual(64);
+    const title = screen.getByTestId('header-title');
+    expect(title).toHaveTextContent("The Boy's Room");
+    expect(title.textContent).not.toContain('…');
+    expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+    expect(screen.getAllByTestId('header-status')).toHaveLength(1);
+    for (const t of ['No active round', 'No round is open', 'STORYFORGE', 'Suggest what happens next']) expect(screen.queryByText(t)).toBeNull();
+    expect(screen.queryByText(/storyforge/i)).toBeNull();
+    const suggest = screen.getByRole('button', { name: 'Suggest what happens next' });
+    expect(parseFloat(suggest.style.minWidth)).toBeGreaterThanOrEqual(44);
+    expect(parseFloat(suggest.style.minHeight)).toBeGreaterThanOrEqual(44);
   });
 });

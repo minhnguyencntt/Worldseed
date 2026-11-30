@@ -170,3 +170,16 @@ describe('journalPane', () => {
     for (const img of Array.from(container.querySelectorAll('img'))) expect(img.getAttribute('src')).toBeTruthy();
   });
 });
+
+describe('JournalPane tab content', () => {
+  it('Journey log tab still shows entries and its empty text', () => {
+    // Given no events, the empty text shows; given two events, both show.
+    const { unmount } = render(<JournalPane events={[]} />);
+    expect(screen.getByText('Nothing has happened yet.')).toBeInTheDocument();
+    unmount();
+    render(<JournalPane events={[events[0], events[1]]} />);
+    expect(screen.getByText('oldest talk')).toBeInTheDocument();
+    expect(screen.getByText('middle action')).toBeInTheDocument();
+    expect(screen.queryByTestId('event-empty')).toBeNull();
+  });
+});
