@@ -152,8 +152,8 @@ export function HeaderOverlay({ onSuggest, suggestRef, worldTitle }: HeaderOverl
         flex: '1 1 auto',
         minWidth: mobile ? HEADER_TITLE_MIN_PX : 0,
         flexShrink: mobile ? 0 : 1,
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
+        overflow: 'visible',
+        textOverflow: 'clip',
         whiteSpace: 'nowrap',
       }}
     >

@@ -35,7 +35,7 @@ export function InventoryTab({ inventory }: InventoryTabProps) {
           data-testid='inventory-slot'
           data-state={slot.id === null ? 'empty' : 'filled'}
           data-empty={slot.id === null}
-          style={{ minWidth: 44, minHeight: 44, display: 'flex', alignItems: 'center', gap: 4, padding: 4 }}
+          style={{ minWidth: 44, minHeight: 44, display: 'flex', alignItems: 'center', gap: 4, padding: 4, background: slot.id === null ? 'transparent' : undefined }}
         >
           {slot.id !== null && (
             <>
