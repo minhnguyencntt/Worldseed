@@ -1,4 +1,5 @@
 import { createTitle } from './Title';
+import { createDialogue } from './Dialogue';
 
 export interface StartLayoutText {
   title: string;
@@ -53,9 +54,8 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   const dialogue = document.createElement('section');
   dialogue.className = 'start__dialogue';
   dialogue.setAttribute('data-region', 'dialogue');
-  const p = document.createElement('p');
-  p.textContent = text.dialogue;
-  dialogue.appendChild(p);
+  const dialogueText = new URLSearchParams(location.search).get('dialogue') ?? text.dialogue;
+  dialogue.appendChild(createDialogue(dialogueText).root);
 
   const buttonRegion = document.createElement('div');
   buttonRegion.className = 'start__button';

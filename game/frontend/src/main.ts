@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import './ui/screen.css';
 import { createStartLayout } from './ui/StartLayout';
+import { BOY_LINES } from './ui/Dialogue';
 
 class BootScene extends Phaser.Scene {
   constructor() {
@@ -11,7 +12,7 @@ class BootScene extends Phaser.Scene {
 const layout = createStartLayout({
   title: 'WORLDSEED',
   tagline: 'Plant a seed. Grow a world.',
-  dialogue: 'A small seed, a big world. Are you ready to begin your journey?',
+  dialogue: BOY_LINES,
   button: 'Start',
 });
 document.getElementById('game')!.replaceChildren(layout.root);
