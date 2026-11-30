@@ -143,10 +143,25 @@ describe('room on a phone', () => {
       expect(el, `overlay element for ${o.id}`).not.toBeNull();
       const b = spriteBounds(o.position, { x: 0, y: 0 }, o.scale, ROOM_OBJECT_SIZES[o.asset]);
       const r = rectOf(el!);
-      expect(r.left, `${o.id} left`).toBeCloseTo(DESKTOP_CANVAS.left + b.x * k, 1);
-      expect(r.top, `${o.id} top`).toBeCloseTo(DESKTOP_CANVAS.top + b.y * k, 1);
-      expect(r.width, `${o.id} width`).toBeCloseTo(b.width * k, 1);
-      expect(r.height, `${o.id} height`).toBeCloseTo(b.height * k, 1);
+      const MIN = 44;
+      const rawW = b.width * k, rawH = b.height * k;
+      const w = Math.min(Math.max(rawW, MIN), DESKTOP_CANVAS.width);
+      const h = Math.min(Math.max(rawH, MIN), DESKTOP_CANVAS.height);
+      const cx = DESKTOP_CANVAS.left + b.x * k + rawW / 2;
+      const cy = DESKTOP_CANVAS.top + b.y * k + rawH / 2;
+      const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+      const left = clamp(cx - w / 2, DESKTOP_CANVAS.left, DESKTOP_CANVAS.left + DESKTOP_CANVAS.width - w);
+      const top = clamp(cy - h / 2, DESKTOP_CANVAS.top, DESKTOP_CANVAS.top + DESKTOP_CANVAS.height - h);
+      expect(r.left, `${o.id} left`).toBeCloseTo(left, 1);
+      expect(r.top, `${o.id} top`).toBeCloseTo(top, 1);
+      expect(r.width, `${o.id} width`).toBeCloseTo(w, 1);
+      expect(r.height, `${o.id} height`).toBeCloseTo(h, 1);
+      if (rawW >= MIN && rawH >= MIN) {
+        expect(r.left, `${o.id} raw left`).toBeCloseTo(DESKTOP_CANVAS.left + b.x * k, 1);
+        expect(r.top, `${o.id} raw top`).toBeCloseTo(DESKTOP_CANVAS.top + b.y * k, 1);
+        expect(r.width, `${o.id} raw width`).toBeCloseTo(rawW, 1);
+        expect(r.height, `${o.id} raw height`).toBeCloseTo(rawH, 1);
+      }
     }
   });
 });
