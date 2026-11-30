@@ -1467,3 +1467,23 @@ describe('BootScene sequential floor clicks (UNIT-999)', () => {
     }
   });
 });
+
+describe('bootScene existing tests', () => {
+  beforeEach(() => {
+    useGameStore.setState({ state: makeState() });
+  });
+
+  it('create() adds a character:boy-sheet sprite so the boy is drawn', () => {
+    const boot = new BootScene();
+    boot.create();
+    const addSprite = (boot as unknown as { add: { sprite: ReturnType<typeof vi.fn> } }).add.sprite;
+    expect(addSprite.mock.calls.some((call: unknown[]) => call[2] === 'character:boy-sheet')).toBe(true);
+  });
+
+  it('boySheetSprite() returns the boy sprite after create()', () => {
+    const boot = new BootScene();
+    boot.create();
+    const sprite = (boot as unknown as { boySheetSprite(): { anims: unknown } | undefined }).boySheetSprite();
+    expect(sprite).toBeDefined();
+  });
+});
