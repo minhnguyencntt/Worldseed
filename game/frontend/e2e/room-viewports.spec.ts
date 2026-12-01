@@ -82,6 +82,19 @@ for (const vp of VIEWPORTS) {
       }
       expect(overlaps, 'no overlap').toEqual([]);
 
+      // (3) the room canvas is readable and fills its frame (320x568 minimum 240x135)
+      const canvas = await page.evaluate(() => {
+        const c = document.querySelector('[data-room-viewport] canvas')!.getBoundingClientRect();
+        const f = document.querySelector('[data-room-viewport]')!.getBoundingClientRect();
+        return { w: c.width, h: c.height, fw: f.width, fh: f.height };
+      });
+      if (vp.width === 320 && vp.height === 568) {
+        expect(canvas.w, 'room canvas width at 320x568').toBeGreaterThanOrEqual(240);
+        expect(canvas.h, 'room canvas height at 320x568').toBeGreaterThanOrEqual(135);
+      }
+      expect(canvas.w, 'canvas fills frame width').toBeGreaterThanOrEqual(canvas.fw * 0.9);
+      expect(canvas.h, 'canvas fills frame height').toBeGreaterThanOrEqual(canvas.fh * 0.9);
+
     });
   });
 }
