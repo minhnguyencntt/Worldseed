@@ -94,7 +94,7 @@ describe('RoomScene restores the saved state on load', () => {
   it('puts the boy at the saved position', async () => {
     const key = await savedKey();
     setup({
-      [key]: JSON.stringify({ position: { x: 125, y: 105 }, looted: ['bed'], inventory: [], journal: [] }),
+      [key]: JSON.stringify({ screen: 'room', position: { x: 125, y: 105 }, looted: ['bed'], inventory: [], journal: [] }),
     });
     const { scene, sprites } = await makeScene();
     scene.create();
