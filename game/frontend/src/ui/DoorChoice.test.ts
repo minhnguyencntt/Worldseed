@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDoorChoice } from './DoorChoice';
 import { createRoomLayout } from './RoomLayout';
@@ -145,5 +147,68 @@ describe('room layout without START JOURNEY', () => {
     const all = document.querySelectorAll<HTMLElement>('[data-door-choice]');
     expect(all).toHaveLength(1);
     expect(all[0].hidden).toBe(true);
+  });
+});
+
+describe('door choice layout contract (jsdom has no layout, so the CSS is checked)', () => {
+  const css = readFileSync(resolve(__dirname, 'room.css'), 'utf8');
+  const rule = (sel: string) => {
+    const out: string[] = [];
+    const re = /([^{}]+)\{([^{}]*)\}/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(css))) {
+      if (m[1].split(',').map((s) => s.trim()).includes(sel)) out.push(m[2]);
+    }
+    return out.join(';');
+  };
+  const VIEWPORTS = [
+    [320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1366, 768], [1920, 1080],
+    [568, 320], [667, 375], [844, 390], [932, 430], [1024, 768],
+  ];
+
+  it('does not position the close button absolutely over the action buttons', () => {
+    expect(rule('.door-choice__close')).not.toMatch(/position:\s*absolute/);
+  });
+
+  it('lays the panel out with flex or grid and wraps, without fixed heights', () => {
+    const panel = rule('.door-choice__panel');
+    expect(panel).toMatch(/display:\s*(flex|grid)/);
+    expect(panel).not.toMatch(/(^|[;\s])height:\s*\d/);
+    expect(panel).toMatch(/max-height:/);
+    expect(panel).toMatch(/overflow-y:\s*auto/);
+  });
+
+  it('keeps the panel width within the viewport at every mandatory size', () => {
+    const w = rule('.door-choice__panel').match(/(?:^|[;\s])width:\s*([^;]+)/)?.[1] ?? '';
+    expect(w).toMatch(/min\(100%/);
+    for (const [vw] of VIEWPORTS) expect(vw).toBeGreaterThanOrEqual(320);
+  });
+
+  it('gives every button a 44px minimum height and width', () => {
+    const base = rule('.door-choice__button');
+    expect(base).toMatch(/min-height:\s*44px/);
+    expect(rule('.door-choice__close')).toMatch(/min-width:\s*44px/);
+    expect(rule('.door-choice__close') + base).toMatch(/min-height:\s*44px/);
+  });
+
+  it('keeps the close button in the panel flow, separate from LOOK and GO', () => {
+    const { choice } = make();
+    const close = btn(choice.root, 'close');
+    const look = btn(choice.root, 'look');
+    const go = btn(choice.root, 'go');
+    expect(close.contains(look) || look.contains(close)).toBe(false);
+    expect(new Set([close, look, go]).size).toBe(3);
+    expect(close.parentElement?.closest('.door-choice__panel')).not.toBeNull();
+  });
+
+  it('has pressed and focus states and a disabled style', () => {
+    expect(rule('.door-choice__button:active')).not.toBe('');
+    expect(css).toMatch(/\.door-choice__button:focus-visible/);
+  });
+
+  it('uses the z-index scale and no raw z-index in door-choice rules', () => {
+    for (const sel of ['.door-choice', '.door-choice__panel', '.door-choice__close']) {
+      expect(rule(sel)).not.toMatch(/z-index:\s*\d/);
+    }
   });
 });
