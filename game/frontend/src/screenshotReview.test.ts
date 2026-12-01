@@ -35,12 +35,24 @@ describe('VERIFICATION.md Screenshot review', () => {
     });
   }
 
-  it('states whether the 320x568 dialogue last line is fully visible or clipped', () => {
-    const lines = body.split('\n').filter((l) => l.includes('320x568'));
-    const joined = lines.join('\n').toLowerCase();
-    expect(joined).toMatch(/last line/);
-    expect(joined).toMatch(/fully visible|not fully visible|clipped|cut off|not clipped|unclipped/);
-  });
+  for (const vp of VIEWPORTS) {
+    it(`entry for ${vp} notes overlap, clipping, overflow and hidden controls`, () => {
+      const entry = (body.split('\n').find((l) => /^\s*(-|\*|\d+\.|###|####)/.test(l) && l.includes(vp)) ?? '').toLowerCase();
+      expect(entry).toMatch(/overlap/);
+      expect(entry).toMatch(/clip/);
+      expect(entry).toMatch(/overflow/);
+      expect(entry).toMatch(/hidden|button|control/);
+    });
+  }
+
+  for (const vp of ['320x568', '375x667']) {
+    it(`states whether the ${vp} dialogue last line is fully visible or clipped`, () => {
+      const lines = body.split('\n').filter((l) => l.includes(vp));
+      const joined = lines.join('\n').toLowerCase();
+      expect(joined).toMatch(/last line/);
+      expect(joined).toMatch(/fully visible|not fully visible|clipped|cut off|not clipped|unclipped/);
+    });
+  }
 
   it('notes overlap, clipping, horizontal overflow and hidden controls', () => {
     const b = body.toLowerCase();
