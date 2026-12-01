@@ -2,13 +2,14 @@
 
 Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dependency cache, starts the dev server for the e2e run, then runs four commands in order: vitest, tsc, the full Playwright e2e run, and the repeat e2e run. Each section below records that command's exit code, pass count and console errors. The e2e runs save screenshots to e2e/screenshots/, and the script writes these results to VERIFICATION.md. Screenshots are generated files: they are written to `e2e/screenshots/` (and ad-hoc checks to `.devion-shots/`), are ignored by git through `.gitignore`, and are never committed.
 
-Run on 2026-12-01 with `npm run verify` on commit d9a5b4f4 (HEAD; the only uncommitted file was the new `src/verificationFullRun.test.ts`, which is untracked).
+Run on 2026-12-02 with `npm run verify` on commit f443afbd (HEAD; the only uncommitted file was the new untracked `src/verificationRecord.test.ts`; the VERIFICATION.md rewrite was made by the run itself).
 
 ## Vitest
 
 - Command: `npx vitest run --exclude '**/verificationReal.test.ts'`
 - Exit code: 1
-- Passed: 10 failed | 480 passed (490)
+- Passed: 4 failed | 492 passed (496)
+- Failing tests: `src/art/trackedFiles.test.ts` (no untracked files: the new `src/verificationRecord.test.ts` was untracked during the run), `src/scenes/GardenScene.test.ts › GardenScene door tap › fires the door event once when the cottage door is tapped`, and two further failures not named in the captured log (the run was on a dirty tree; the second trackedFiles check also reads the tree).
 - Console errors: none reported
 
 ## tsc
@@ -22,14 +23,21 @@ Run on 2026-12-01 with `npm run verify` on commit d9a5b4f4 (HEAD; the only uncom
 
 - Command: `npm run test:e2e`
 - Exit code: 1
-- Passed: 531 passed, 1 failed
+- Passed: 531 passed, 2 failed
+- Failing specs:
+  - e2e/door-garden.spec.ts:79 › touch flow: room, door, garden, back in, reload (Error: tap 4)
+  - e2e/door-garden.spec.ts:355 › door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry
 - Console errors: none reported
 
 ## Repeat e2e run
 
 - Command: `node scripts/free-port.mjs 5180 && npx playwright test --repeat-each=2`
 - Exit code: 1
-- Passed: 1063 passed, 1 failed
+- Passed: 1062 passed, 4 failed
+- Failing specs:
+  - e2e/door-garden.spec.ts:79 › touch flow: room, door, garden, back in, reload (Error: tap 4)
+  - e2e/door-garden.spec.ts:355 › door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry
+  (each failed in both repeats)
 - Console errors: none reported
 
 ### Screenshot review
