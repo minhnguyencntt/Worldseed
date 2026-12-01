@@ -185,3 +185,38 @@ for (const vp of VIEWPORTS) {
     });
   });
 }
+
+test.describe('door choice buttons at 320x568', () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test('LOOK OUTSIDE, GO OUTSIDE and close are inside the viewport, at least 44x44, and do not intersect', async ({ page }) => {
+    test.setTimeout(90000);
+    await enterRoom(page);
+    await openDoorChoice(page);
+    const names = ['look', 'go', 'close'] as const;
+    const boxes: { name: string; x: number; y: number; width: number; height: number }[] = [];
+    for (const name of names) {
+      const loc = page.locator(`[data-door-choice] [data-action="${name}"]`);
+      await expect(loc).toBeVisible();
+      const b = await loc.boundingBox();
+      if (!b) throw new Error(`no box for ${name}`);
+      boxes.push({ name, ...b });
+    }
+    for (const b of boxes) {
+      expect(b.x, `${b.name} left`).toBeGreaterThanOrEqual(0);
+      expect(b.y, `${b.name} top`).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width, `${b.name} right`).toBeLessThanOrEqual(320);
+      expect(b.y + b.height, `${b.name} bottom`).toBeLessThanOrEqual(568);
+      expect(b.width, `${b.name} width`).toBeGreaterThanOrEqual(44);
+      expect(b.height, `${b.name} height`).toBeGreaterThanOrEqual(44);
+    }
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const c = boxes[j];
+        const overlap = a.x < c.x + c.width && c.x < a.x + a.width && a.y < c.y + c.height && c.y < a.y + a.height;
+        expect(overlap, `${a.name} overlaps ${c.name}`).toBe(false);
+      }
+    }
+  });
+});
