@@ -2,7 +2,7 @@
 // VERIFICATION.md from their real output. The report functions are pure and
 // exported; main only runs when this file is executed directly.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -63,8 +63,8 @@ export function buildSection({ title, command, kind, exitCode, output }) {
 }
 
 const DEFAULT_INTRO =
-  '# Verification\n\nEach section below comes from a command run on this tree. ' +
-  'A command that was not run says "not run" and carries no numbers.\n\n';
+  '# Verification\n\n' +
+  'Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dependency cache, starts the dev server for the e2e run, then runs four commands in order: vitest, tsc, the full Playwright e2e run, and the repeat e2e run. Each section below records that command\'s exit code, pass count and console errors. The e2e runs save screenshots to e2e/screenshots/, and the script writes these results to VERIFICATION.md.\n\n';
 
 /**
  * Join sections into the whole document. Pure function of the existing text and
@@ -92,10 +92,17 @@ function run(command, cwd) {
   return { exitCode: typeof r.status === 'number' ? r.status : 1, output };
 }
 
-export function main() {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const plan = [
-    { title: 'Vitest', command: 'npx vitest run', kind: 'vitest' },
+/** Remove the Vite dependency cache so a stale one cannot cause a 504 Outdated Optimize Dep. */
+export function clearViteCache(root) {
+  const dir = resolve(root, 'node_modules', '.vite');
+  rmSync(dir, { recursive: true, force: true });
+  console.log(`removed Vite cache: ${dir}`);
+}
+
+/** The steps that run before VERIFICATION.md is rewritten. The vitest step skips the record check, which would read the previous run's record. */
+export function buildPlan() {
+  return [
+    { title: 'Vitest', command: "npx vitest run --exclude '**/verificationReal.test.ts'", kind: 'vitest' },
     { title: 'tsc', command: 'npx tsc --noEmit', kind: 'tsc' },
     { title: 'Full e2e run', command: 'npm run test:e2e', kind: 'playwright' },
     {
@@ -104,7 +111,17 @@ export function main() {
       kind: 'playwright',
     },
   ];
-  const sections = plan.map((p) => {
+}
+
+/** The real-results check, run once the new VERIFICATION.md exists. */
+export function recordCheckCommand() {
+  return 'npx vitest run src/verificationReal.test.ts';
+}
+
+export function main() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  clearViteCache(root);
+  const sections = buildPlan().map((p) => {
     console.log(`running: ${p.command}`);
     const { exitCode, output } = run(p.command, root);
     console.log(`  exit code ${exitCode}`);
@@ -115,6 +132,13 @@ export function main() {
   const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
   writeFileSync(file, buildDocument(sections, existing));
   console.log('wrote VERIFICATION.md');
+  console.log(`running: ${recordCheckCommand()}`);
+  const check = run(recordCheckCommand(), root);
+  console.log(`  exit code ${check.exitCode}`);
+  if (check.exitCode !== 0) {
+    console.log(check.output.split('\n').slice(-40).join('\n'));
+    process.exitCode = check.exitCode;
+  }
 }
 
 const entry = process.argv[1] ? resolve(process.argv[1]) : '';

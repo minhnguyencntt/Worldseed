@@ -58,7 +58,12 @@ const inside = (px: number, py: number, r: Box) =>
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 430, height: 932 },
+  { width: 768, height: 1024 },
+  { width: 844, height: 390 },
   { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
 ];
 
 for (const vp of VIEWPORTS) {

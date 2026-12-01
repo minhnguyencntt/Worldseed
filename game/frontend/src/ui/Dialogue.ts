@@ -45,6 +45,8 @@ export function createDialogue(initial: string): DialogueParts {
   let raf = 0;
   const render = () => {
     body.textContent = visibleText(text, count);
+    // Keep the newest line in view: the text area scrolls to its bottom on every update.
+    body.scrollTop = body.scrollHeight;
   };
 
   const tick = () => {
@@ -87,6 +89,17 @@ export function createDialogue(initial: string): DialogueParts {
 
   render();
   if (!isComplete(text, count)) raf = requestAnimationFrame(tick);
+  // The panel is attached and laid out after creation, so scroll again once it has a size.
+  const settle = requestAnimationFrame(() => {
+    body.scrollTop = body.scrollHeight;
+  });
+  const sizeObserver =
+    typeof ResizeObserver === 'function'
+      ? new ResizeObserver(() => {
+          body.scrollTop = body.scrollHeight;
+        })
+      : null;
+  sizeObserver?.observe(body);
 
   return {
     root,
@@ -101,6 +114,8 @@ export function createDialogue(initial: string): DialogueParts {
     },
     destroy() {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(settle);
+      sizeObserver?.disconnect();
       root.removeEventListener('click', onPointer);
       document.removeEventListener('keydown', onKey, true);
     },
