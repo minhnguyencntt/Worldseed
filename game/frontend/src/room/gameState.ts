@@ -9,9 +9,12 @@ export interface GameState {
   journal: string[];
 }
 
+/** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
+export const DEFAULT_SPAWN: Point = { x: 160, y: 130 };
+
 export function createDefaultState(): GameState {
   return {
-    position: { x: 160, y: 130 },
+    position: { ...DEFAULT_SPAWN },
     looted: new Set<string>(),
     inventory: [],
     journal: [],

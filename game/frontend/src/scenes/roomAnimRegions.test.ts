@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { DEFAULT_SPAWN } from '../room/gameState';
 import birdData from '../art/room/bird.json';
 import glowData from '../art/room/shell-glow.json';
 import boyData from '../art/boy/boy-idle.json';
@@ -45,9 +44,7 @@ describe('bird and glow regions under reduced motion', () => {
   const bird = sprites.find((s) => s.key === 'bird')!;
   const glow = sprites.find((s) => s.key === 'shell-glow')!;
 
-  const src = readFileSync(resolve(__dirname, 'RoomScene.ts'), 'utf8');
-  const m = src.match(/BOY_START\s*=\s*\{\s*x:\s*(\d+),\s*y:\s*(\d+)\s*\}/);
-  const boy = rect(Number(m![1]), Number(m![2]), boyData.frameWidth, boyData.frameHeight);
+  const boy = rect(DEFAULT_SPAWN.x, DEFAULT_SPAWN.y, boyData.frameWidth, boyData.frameHeight);
 
   it('the boy at his spawn does not cover the bird region', () => {
     expect(overlaps(rect(bird.x, bird.y, birdData.frameWidth, birdData.frameHeight), boy)).toBe(false);

@@ -5,7 +5,7 @@ import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
-import { loadState, saveState, type GameState } from '../room/gameState';
+import { DEFAULT_SPAWN, loadState, saveState, type GameState } from '../room/gameState';
 import { isFree } from '../room/pathfinding';
 import { createRoomAnimations, loadRoomAnimationSheets } from './roomAnimations';
 import roomShellUrl from '../art/room/room-shell.webp';
@@ -52,7 +52,7 @@ const FURNITURE: { key: string; url: string; x: number; y: number }[] = [
 ];
 
 // Fallback spot when no position is saved; must equal the default in gameState.ts. Its sprite (32x48, bottom-centre) stays clear of the bird region (y 44-82).
-const BOY_START = { x: 160, y: 130 };
+const BOY_START = DEFAULT_SPAWN;
 const WALK_SPEED = 60; // room pixels per second
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 

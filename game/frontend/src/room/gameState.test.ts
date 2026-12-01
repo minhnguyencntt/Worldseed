@@ -38,6 +38,11 @@ describe('gameState persistence', () => {
     expect(loaded).toEqual(state);
   });
 
+  it('pins the default spawn at (160,130)', () => {
+    expect(createDefaultState().position).toEqual({ x: 160, y: 130 });
+    expect(loadState().position).toEqual({ x: 160, y: 130 });
+  });
+
   it('gives the default state when nothing is saved', () => {
     expect(loadState()).toEqual(createDefaultState());
   });

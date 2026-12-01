@@ -111,6 +111,32 @@ describe('RoomScene restores the saved state on load', () => {
     expect(boy.y).toBe(130);
   });
 
+  it('fresh game: state and sprite sit at (160,130), the cell is free, the sprite clears the bird', async () => {
+    const { createDefaultState } = await import('../room/gameState');
+    const { buildGrid, CELL_SIZE } = await import('../room/walkController');
+    const { isFree } = await import('../room/pathfinding');
+    const { boysRoom } = await import('../room/rooms/boysRoom');
+    const boyData = (await import('../art/boy/boy-idle.json')).default;
+    const birdData = (await import('../art/room/bird.json')).default;
+
+    expect(createDefaultState().position).toEqual({ x: 160, y: 130 });
+
+    const { scene, sprites } = await makeScene();
+    scene.create();
+    const boy = sprites.find((s) => s.key === 'boy-idle');
+    const bird = sprites.find((s) => s.key === 'bird');
+    expect([boy.x, boy.y]).toEqual([160, 130]);
+
+    const cell = { x: Math.floor(160 / CELL_SIZE), y: Math.floor(130 / CELL_SIZE) };
+    expect(isFree(buildGrid(boysRoom), cell)).toBe(true);
+
+    // Bottom-centre anchored sprites.
+    const b = { l: boy.x - boyData.frameWidth / 2, r: boy.x + boyData.frameWidth / 2, t: boy.y - boyData.frameHeight, d: boy.y };
+    const w = { l: bird.x - birdData.frameWidth / 2, r: bird.x + birdData.frameWidth / 2, t: bird.y - birdData.frameHeight, d: bird.y };
+    const overlap = b.l < w.r && b.r > w.l && b.t < w.d && b.d > w.t;
+    expect(overlap).toBe(false);
+  });
+
   it('falls back to a fresh game on corrupted saved data without errors', async () => {
     const key = await savedKey();
     setup({ [key]: '{not json' });
