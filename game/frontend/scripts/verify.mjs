@@ -2,7 +2,7 @@
 // VERIFICATION.md from their real output. The report functions are pure and
 // exported; main only runs when this file is executed directly.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,17 +34,73 @@ export function parsePlaywrightOutput(text) {
   const failed = f ? Number(f[1]) : 0;
   const consoleErrors = (t.match(/^\s*console error:/gim) ?? []).length;
   const line = `${passed} passed` + (failed ? `, ${failed} failed` : '');
-  return { passed, failed, line, consoleErrors };
+  const failingSpecs = [];
+  const failingDetails = [];
+  const header = /^\s*\d+\)\s.*?(\S+\.spec\.\w+):(\d+):\d+\s+›.*$/gm;
+  const heads = [...t.matchAll(header)];
+  heads.forEach((m, i) => {
+    const id = `${m[1]}:${m[2]}`;
+    if (failingSpecs.includes(id)) return;
+    failingSpecs.push(id);
+    const end = i + 1 < heads.length ? heads[i + 1].index : t.length;
+    const block = t.slice(m.index + m[0].length, end);
+    const first = block.split('\n').map((l) => l.trim()).find((l) => l !== '' && !/^\d+\s+(failed|passed)\b/.test(l));
+    failingDetails.push({ spec: id, message: first ?? '' });
+  });
+  return { passed, failed, line, consoleErrors, failingSpecs, failingDetails };
+}
+
+/** Screenshot files that have no verdict line ("- `file`: PASS|FAIL ...") in the record. */
+export function findUnreviewed(files, doc) {
+  const reviewed = new Set();
+  for (const m of String(doc ?? '').matchAll(/^\s*[-*]\s+`([^`]+)`\s*:\s*(?:PASS|FAIL)\b/gim)) {
+    reviewed.add(m[1]);
+  }
+  return (files ?? []).filter((f) => !reviewed.has(f));
+}
+
+/** Exit code after the Playwright runs: nonzero when a screenshot has no verdict or any run failed. */
+export function verifyExitCode(files, doc, failures) {
+  const missing = findUnreviewed(files, doc);
+  return { code: missing.length > 0 || failures > 0 ? 1 : 0, missing };
+}
+
+/** True when a status path is inside game/frontend (paths may be relative to it or to the repo root). */
+function insideFrontend(path) {
+  if (path.startsWith('../') || path.startsWith('/')) return false;
+  if (path.startsWith('game/')) return path.startsWith('game/frontend/');
+  return true;
+}
+
+/** Check the text of `git status --porcelain`: clean, or the changed and untracked file names. */
+export function checkTree(status) {
+  const files = [];
+  for (const line of String(status ?? '').split('\n')) {
+    if (!line.trim()) continue;
+    const code = line.slice(0, 2);
+    let path = line.slice(3);
+    if (/[RC]/.test(code)) {
+      const i = path.lastIndexOf(' -> ');
+      if (i >= 0) path = path.slice(i + 4);
+    }
+    path = path.trim();
+    if (path.length >= 2 && path.startsWith('"') && path.endsWith('"')) {
+      path = path.slice(1, -1).replace(/\\(["\\])/g, '$1');
+    }
+    if (path && insideFrontend(path)) files.push(path);
+  }
+  return { clean: files.length === 0, files };
 }
 
 /** Build one VERIFICATION.md section. exitCode null/undefined => not run. */
-export function buildSection({ title, command, kind, exitCode, output }) {
+export function buildSection({ title, command, kind, exitCode, output, screenshots, existing }) {
   const head = `## ${title}\n\n- Command: \`${command}\`\n`;
   if (exitCode === null || exitCode === undefined) {
     return `${head}- Exit code: ${NOT_RUN}\n- Passed: ${NOT_RUN}\n- Console errors: ${NOT_RUN}\n`;
   }
   let passed;
   let consoleErrors = 'none reported';
+  let failingList = '';
   if (kind === 'vitest') {
     const r = parseVitestOutput(output);
     passed = r ? r.line : 'no test summary found in the output';
@@ -58,8 +114,18 @@ export function buildSection({ title, command, kind, exitCode, output }) {
     const r = parsePlaywrightOutput(output);
     passed = r ? r.line : 'no test summary found in the output';
     if (r && r.consoleErrors > 0) consoleErrors = `${r.consoleErrors} console errors reported`;
+    if (r && r.failingSpecs.length > 0) {
+      failingList = `- Failing specs:\n${r.failingDetails.map((d) => `  - ${d.spec}${d.message ? ` — ${d.message}` : ''}`).join('\n')}\n`;
+    }
   }
-  return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n`;
+  let unreviewedList = '';
+  if (screenshots) {
+    const todo = findUnreviewed(screenshots, existing);
+    if (todo.length > 0) {
+      unreviewedList = `\n### Unreviewed screenshots\n\n${todo.map((f) => `- \`${f}\``).join('\n')}\n`;
+    }
+  }
+  return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n${failingList}${unreviewedList}`;
 }
 
 const DEFAULT_INTRO =
@@ -92,6 +158,20 @@ function run(command, cwd) {
   return { exitCode: typeof r.status === 'number' ? r.status : 1, output };
 }
 
+/** Delete only the .png files directly in dir; a missing dir is fine and the folder stays. */
+export function clearScreenshots(dir) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch (e) {
+    if (e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')) return;
+    throw e;
+  }
+  for (const entry of entries) {
+    if (entry.isFile() && entry.name.endsWith('.png')) unlinkSync(resolve(dir, entry.name));
+  }
+}
+
 /** Remove the Vite dependency cache so a stale one cannot cause a 504 Outdated Optimize Dep. */
 export function clearViteCache(root) {
   const dir = resolve(root, 'node_modules', '.vite');
@@ -120,16 +200,30 @@ export function recordCheckCommand() {
 
 export function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const git = spawnSync('git status --porcelain -- .', { cwd: root, shell: true, encoding: 'utf8' });
+  const tree = checkTree(git.stdout ?? '');
+  if (!tree.clean) {
+    console.error('working tree is not clean; commit or remove these files first:');
+    for (const f of tree.files) console.error(`  ${f}`);
+    process.exit(1);
+  }
   clearViteCache(root);
+  const file = resolve(root, 'VERIFICATION.md');
+  const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const shotDir = resolve(root, 'e2e', 'screenshots');
+  clearScreenshots(shotDir);
+  const listShots = () => (existsSync(shotDir) ? readdirSync(shotDir).filter((f) => /\.(png|webp|jpe?g)$/i.test(f)).sort() : []);
+  let failures = 0;
   const sections = buildPlan().map((p) => {
     console.log(`running: ${p.command}`);
     const { exitCode, output } = run(p.command, root);
     console.log(`  exit code ${exitCode}`);
-    if (exitCode !== 0) console.log(output.split('\n').slice(-40).join('\n'));
-    return buildSection({ ...p, exitCode, output });
+    if (exitCode !== 0) {
+      failures += 1;
+      console.log(output.split('\n').slice(-40).join('\n'));
+    }
+    return buildSection({ ...p, exitCode, output, ...(p.title === 'Full e2e run' ? { screenshots: listShots(), existing } : {}) });
   });
-  const file = resolve(root, 'VERIFICATION.md');
-  const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
   writeFileSync(file, buildDocument(sections, existing));
   console.log('wrote VERIFICATION.md');
   console.log(`running: ${recordCheckCommand()}`);
@@ -137,8 +231,14 @@ export function main() {
   console.log(`  exit code ${check.exitCode}`);
   if (check.exitCode !== 0) {
     console.log(check.output.split('\n').slice(-40).join('\n'));
-    process.exitCode = check.exitCode;
+    failures += 1;
   }
+  const result = verifyExitCode(listShots(), existing, failures);
+  if (result.missing.length > 0) {
+    console.error('screenshots with no verdict line in VERIFICATION.md:');
+    for (const f of result.missing) console.error(`  ${f}`);
+  }
+  process.exitCode = result.code || check.exitCode || 0;
 }
 
 const entry = process.argv[1] ? resolve(process.argv[1]) : '';

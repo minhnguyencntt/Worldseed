@@ -19,9 +19,10 @@ export function createDialogue(initial: string): DialogueParts {
   const root = document.createElement('div');
   root.className = 'dialogue';
   root.setAttribute('data-dialogue', '');
+  root.setAttribute('aria-label', 'Dialogue');
+  root.setAttribute('aria-live', 'polite');
   // Design: the dialogue box is about a fifth of the screen (18-22%). Longer text scrolls inside
   // the text area. The floor of 7.5rem keeps room for a 64px portrait or 4 lines of 16px text.
-  root.style.maxHeight = 'max(7.5rem, 22dvh)';
 
   const portrait = document.createElement('img');
   portrait.className = 'dialogue__portrait';
@@ -43,10 +44,14 @@ export function createDialogue(initial: string): DialogueParts {
   const start = performance.now();
   let count = revealCount(text, 0, { reducedMotion: reduced });
   let raf = 0;
+  // While typing, the newest line stays in view; once the text is complete the first line is
+  // shown and the rest is reachable by scrolling, so the start of a line is never clipped.
+  const followText = () => {
+    body.scrollTop = isComplete(text, count) ? 0 : body.scrollHeight;
+  };
   const render = () => {
     body.textContent = visibleText(text, count);
-    // Keep the newest line in view: the text area scrolls to its bottom on every update.
-    body.scrollTop = body.scrollHeight;
+    followText();
   };
 
   const tick = () => {
@@ -90,14 +95,10 @@ export function createDialogue(initial: string): DialogueParts {
   render();
   if (!isComplete(text, count)) raf = requestAnimationFrame(tick);
   // The panel is attached and laid out after creation, so scroll again once it has a size.
-  const settle = requestAnimationFrame(() => {
-    body.scrollTop = body.scrollHeight;
-  });
+  const settle = requestAnimationFrame(followText);
   const sizeObserver =
     typeof ResizeObserver === 'function'
-      ? new ResizeObserver(() => {
-          body.scrollTop = body.scrollHeight;
-        })
+      ? new ResizeObserver(followText)
       : null;
   sizeObserver?.observe(body);
 

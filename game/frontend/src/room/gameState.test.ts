@@ -12,6 +12,7 @@ function makeStorage() {
 }
 
 const sampleState = (): GameState => ({
+  screen: 'room',
   position: { x: 120, y: 85 },
   looted: new Set(['chest:key']),
   inventory: [{ id: 'key', name: 'Brass key', description: 'Opens something.', icon: 'key' }],
@@ -79,5 +80,49 @@ describe('gameState persistence', () => {
     });
     expect(() => saveState(sampleState())).not.toThrow();
     expect(loadState()).toEqual(createDefaultState());
+  });
+
+  it('restores the garden screen and position after a round trip', () => {
+    const state: GameState = { ...sampleState(), screen: 'garden', position: { x: 42, y: 77 } };
+    saveState(state);
+    const loaded = loadState();
+    expect(loaded.screen).toBe('garden');
+    expect(loaded.position).toEqual({ x: 42, y: 77 });
+    expect(loaded).toEqual(state);
+  });
+
+  it('loads an old-format save (no screen) as the room', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        position: { x: 120, y: 85 },
+        looted: ['chest:key'],
+        inventory: [],
+        journal: ['Woke up in my room.'],
+      }),
+    );
+    let loaded!: GameState;
+    expect(() => (loaded = loadState())).not.toThrow();
+    expect(loaded.screen).toBe('room');
+    expect(loaded.position).toEqual(createDefaultState().position);
+    expect([...loaded.looted]).toEqual(['chest:key']);
+    expect(loaded.journal).toEqual(['Woke up in my room.']);
+  });
+
+  it('defaults to the room screen', () => {
+    expect(createDefaultState().screen).toBe('room');
+  });
+
+  it('falls back to the room for an unknown or malformed screen value', () => {
+    for (const screen of ['dungeon', '', 7, null, {}, ['garden']]) {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ screen, position: { x: 10, y: 20 }, looted: [], inventory: [], journal: [] }),
+      );
+      let loaded!: GameState;
+      expect(() => (loaded = loadState()), JSON.stringify(screen)).not.toThrow();
+      expect(loaded.screen, JSON.stringify(screen)).toBe('room');
+      expect(loaded.position, JSON.stringify(screen)).toEqual(createDefaultState().position);
+    }
   });
 });

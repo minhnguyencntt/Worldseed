@@ -117,7 +117,7 @@ async function makeScene(hooks: Record<string, (...a: any[]) => void>) {
     },
   });
   const tap = (roomX: number, roomY: number) =>
-    handlers.pointerdown({ event: { clientX: roomX * 2, clientY: roomY * 2 } });
+    handlers.pointerdown({ worldX: roomX, worldY: roomY });
   return { scene, boysRoom, tap, keyHandlers };
 }
 
@@ -147,6 +147,7 @@ describe('object tap: the boy arrives without console errors', () => {
       const backpack: string[] = [];
       const { scene, tap } = await makeScene({
         onObjectReady: (id) => void ready.push(id),
+        onDoorReady: () => void ready.push('door'),
         onBackpack: () => void backpack.push('backpack'),
         onLeaveObject: () => {},
       });
@@ -164,6 +165,7 @@ describe('object tap: the boy arrives without console errors', () => {
     const ready: string[] = [];
     const { scene, boysRoom, tap } = await makeScene({
       onObjectReady: (id) => void ready.push(id),
+        onDoorReady: () => void ready.push('door'),
       onLeaveObject: () => {},
     });
     scene.create();

@@ -13,8 +13,8 @@ import { findHorizontalOverflow } from './geometry';
 //   - With reduced motion there is no fade: the switch is immediate.
 const START = '[data-start-screen]';
 const BUTTON = '[data-region="button"] button';
-const OVERLAYS = ['[data-region="title"]', '[data-region="dialogue"]', '[data-region="button"]', BUTTON, START];
-const SCENE = '[data-scene="placeholder"]';
+const OVERLAYS = ['[data-start-screen] [data-region="title"]', '[data-start-screen] [data-region="dialogue"]', '[data-start-screen] [data-region="button"]', `[data-start-screen] ${BUTTON}`, START];
+const SCENE = '[data-room-screen]';
 
 const cases = VIEWPORTS.flatMap((v) => [
   { name: v.name, orientation: 'portrait', w: Math.min(v.width, v.height), h: Math.max(v.width, v.height) },
@@ -47,13 +47,9 @@ async function open(page: Page) {
 
 const opacities = (page: Page) => page.evaluate(() => (window as unknown as { __opacities: number[] }).__opacities);
 
-// START ADVENTURE opens the room screen; START JOURNEY on it leads to the placeholder scene.
-const JOURNEY = '[data-room-screen] button:has-text("Start journey")';
+// START ADVENTURE opens the room screen, which is the game's first scene.
 async function toPlaceholder(page: Page) {
   await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
-  if ((await page.locator(SCENE).count()) === 0) {
-    await page.locator(JOURNEY).click();
-  }
 }
 
 async function expectCleanSwitch(page: Page, w: number) {

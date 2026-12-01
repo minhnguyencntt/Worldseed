@@ -16,6 +16,8 @@ export default defineConfig({
     strictPort: true,
   },
   test: {
+    // Dialogue.test.ts has no jsdom docblock and must not be edited, so pick its environment here.
+    environmentMatchGlobs: [['src/ui/Dialogue.test.ts', 'jsdom']],
     // Playwright specs live in e2e/ and run with `npm run test:e2e`.
     // e2eSuite.test.ts runs the whole Playwright suite (~2 min), so it only runs when
     // named explicitly: `npx vitest run src/e2eSuite.test.ts`. The plain unit run skips it.

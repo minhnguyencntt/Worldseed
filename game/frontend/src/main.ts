@@ -3,10 +3,16 @@ import './ui/screen.css';
 import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
-import { createPlaceholderScene } from './scenes/PlaceholderScene';
 import { boysRoom } from './room/rooms/boysRoom';
-import { loadState } from './room/gameState';
+import { loadState, saveState } from './room/gameState';
+import { gardenRoom } from './room/rooms/gardenRoom';
+import { createGardenLayout } from './ui/GardenLayout';
+import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
+import { createInventoryPane } from './ui/InventoryPane';
+import { mountInventoryButton } from './ui/InventoryButton';
+import { createOutsideView } from './ui/OutsideView';
+import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 
 const FADE_MS = 400;
@@ -44,49 +50,143 @@ window.addEventListener(START_EVENT, () => {
   starting = true;
   setStartButtonLoading(layout.button, true);
   const roomState = loadState();
-  const room = createRoomLayout({
-    title: 'Journey Log',
-    subtitle: 'Day 0 • The Departure',
-    dialogue: BOY_LINES,
-    button: 'Start journey',
-    room: boysRoom,
-    state: roomState,
-    onStart: () => {
-      roomGame.destroy(true);
-      room.destroy();
-      room.root.remove();
-      host.prepend(createPlaceholderScene());
-    },
-  });
-  host.prepend(room.root);
   // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
   const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
   debugWindow.Phaser ??= {};
   const debugGames = (debugWindow.Phaser.GAMES ??= []);
-  // Game world layer: its own Phaser canvas inside the room viewport.
-  const roomGame = new Phaser.Game({
-    type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL, and it avoids WebGL ReadPixels console warnings
-    parent: room.viewport,
-    pixelArt: true,
-    transparent: true,
-    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-    scene: [RoomScene],
-  });
-  debugGames.push(roomGame);
-  // Readiness signal: set once a frame has rendered with scene objects on screen. Specs wait for
-  // this instead of reading pixels back from the WebGL canvas (default drawing-buffer setting).
-  const markReady = () => {
-    const drawn = roomGame.scene.getScenes(true).some((s) => s.children.list.length > 0);
-    if (!drawn) return;
-    room.viewport.dataset.canvasReady = 'true';
-    roomGame.events.off(Phaser.Core.Events.POST_RENDER, markReady);
+  const newGame = (parent: HTMLElement, scene: typeof Phaser.Scene) =>
+    new Phaser.Game({
+      type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL
+      parent,
+      pixelArt: true,
+      transparent: true,
+      scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+      scene: [scene],
+    });
+  let activeRoom: ReturnType<typeof createRoomLayout> | null = null;
+
+  const mountRoom = (ctx: ScreenContext): ScreenHandle => {
+    const room = createRoomLayout({
+      title: 'Journey Log',
+      subtitle: 'Day 0 • The Departure',
+      dialogue: BOY_LINES,
+      room: boysRoom,
+      state: roomState,
+      onLookOutside: () => {
+        room.doorChoice.close();
+        createOutsideView({
+          host,
+          state: roomState,
+          // The room was hidden (0x0) while the garden was open: re-measure the canvas.
+          onBack: () => {
+            const remeasure = () => {
+              const r = room.viewport.getBoundingClientRect();
+              // Phaser may keep the 0x0 it measured while hidden: set the size explicitly, then refresh.
+              if (r.width > 0 && r.height > 0) roomGame.scale.resize(r.width, r.height);
+              roomGame.scale.refresh();
+            };
+            remeasure();
+            requestAnimationFrame(remeasure);
+          },
+          createWorld: (viewport, gardenState) => {
+            const g = newGame(viewport, GardenScene);
+            g.registry.set(GARDEN_STATE_KEY, gardenState);
+            return { destroy: () => g.destroy(true) };
+          },
+        });
+      },
+      onGoOutside: () => {
+        room.doorChoice.close();
+        if (!roomState.journal.includes('Stepped outside')) roomState.journal.push('Stepped outside');
+        ctx.goTo('garden');
+      },
+    });
+    activeRoom = room;
+    const roomGame = newGame(room.viewport, RoomScene);
+    debugGames.push(roomGame);
+    // Readiness signal: set once a frame has rendered with scene objects on screen.
+    const markReady = () => {
+      const drawn = roomGame.scene.getScenes(true).some((sc) => sc.children.list.length > 0);
+      if (!drawn) return;
+      room.viewport.dataset.canvasReady = 'true';
+      roomGame.events.off(Phaser.Core.Events.POST_RENDER, markReady);
+    };
+    roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
+    roomGame.registry.set(GAME_STATE_KEY, roomState);
+    roomGame.registry.set(ROOM_HOOKS_KEY, {
+      onObjectReady: (id: string) => room.actions?.open(id),
+      onDoorReady: () => room.doorChoice.open(),
+      onLeaveObject: () => room.actions?.close(),
+    });
+    return {
+      root: room.root,
+      refresh: () => roomGame.scale.refresh(),
+      destroy: () => {
+        if (activeRoom === room) activeRoom = null;
+        const i = debugGames.indexOf(roomGame);
+        if (i >= 0) debugGames.splice(i, 1);
+        roomGame.destroy(true);
+        room.destroy();
+      },
+    };
   };
-  roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
-  roomGame.registry.set(GAME_STATE_KEY, roomState);
-  roomGame.registry.set(ROOM_HOOKS_KEY, {
-    onBackpack: () => room.inventory?.open(),
-    onObjectReady: (id: string) => room.actions?.open(id),
-    onLeaveObject: () => room.actions?.close(),
+
+  const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
+  const mountGarden =(ctx: ScreenContext): ScreenHandle => {
+    const garden = createGardenLayout({ dialogue: ['THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?'] });
+    const gardenGame = newGame(garden.viewport, GardenScene);
+    debugGames.push(gardenGame);
+    gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
+    gardenGame.registry.set(GARDEN_HOOKS_KEY, {
+      onDoorTap: () => ctx.goTo('room'),
+      onGateTap: () => garden.say(GATE_LINE),
+    });
+    // Existing persistence path: save the boy's position on the garden whenever it changes.
+    let last = '';
+    const timer = setInterval(() => {
+      const key = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+      if (key === last) return;
+      last = key;
+      saveState(roomState);
+    }, 300);
+    return {
+      root: garden.root,
+      refresh: () => gardenGame.scale.refresh(),
+      destroy: () => {
+        clearInterval(timer);
+        saveState(roomState);
+        const i = debugGames.indexOf(gardenGame);
+        if (i >= 0) debugGames.splice(i, 1);
+        gardenGame.destroy(true);
+        garden.destroy();
+      },
+    };
+  };
+
+  const manager = createScreenManager({
+    host,
+    state: roomState,
+    spawns: {
+      room: { x: boysRoom.objects.find((o) => o.id === 'door')!.position.x, y: boysRoom.objects.find((o) => o.id === 'door')!.position.y },
+      garden: gardenRoom.spawn ?? { x: 165, y: 65 },
+    },
+    screens: { room: mountRoom, garden: mountGarden },
+  });
+  manager.restore();
+  let hudPane: ReturnType<typeof createInventoryPane> | null = null;
+  mountInventoryButton(host, {
+    onOpen: () => {
+      // Room visible: its own pane. Garden / outside view (room absent or hidden): a shared pane on the host.
+      if (activeRoom && !activeRoom.root.hidden && activeRoom.inventory) {
+        activeRoom.inventory.open();
+        return;
+      }
+      if (!hudPane) {
+        hudPane = createInventoryPane({ state: roomState });
+        host.appendChild(hudPane.root);
+      }
+      hudPane.open();
+    },
   });
   const root = layout.root;
   const finish = () => {

@@ -95,7 +95,7 @@ for (const vp of VIEWPORTS) {
       await expect(text).toHaveText(/you take the travel cloak/i, { timeout: 10000 });
 
       // inventory
-      await tapRoom(page, 110, 150);
+      await page.getByRole('button', { name: 'Open inventory' }).click();
       const inventory = page.locator('[data-inventory]');
       await expect(inventory).toBeVisible({ timeout: 15000 });
       await expect(inventory.locator('[data-item="travel-cloak"]')).toHaveCount(1);

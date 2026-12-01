@@ -40,7 +40,7 @@ test.describe('composed room screen', () => {
     await expect(room.getByRole('heading', { name: /journey log/i })).toBeVisible();
     await expect(room.getByText(/^day 0 • the departure$/i)).toBeVisible();
 
-    // dialogue panel with portrait (loaded and drawn) and one START JOURNEY button
+    // dialogue panel with portrait (loaded and drawn)
     const dialogue = room.locator('[data-region="dialogue"]');
     await expect(dialogue).toBeVisible();
     const portrait = dialogue.locator('[data-dialogue-portrait]');
@@ -52,8 +52,6 @@ test.describe('composed room screen', () => {
     expect(pBox!.width).toBeGreaterThan(0);
     expect(pBox!.height).toBeGreaterThan(0);
     await expect(dialogue.locator('[data-dialogue-text]')).toBeVisible();
-    await expect(page.getByRole('button', { name: /start journey/i })).toHaveCount(1);
-    await expect(page.getByRole('button', { name: /start journey/i })).toBeVisible();
 
     // Phaser canvas
     await expect(room.locator('[data-region="viewport"] canvas')).toBeVisible();

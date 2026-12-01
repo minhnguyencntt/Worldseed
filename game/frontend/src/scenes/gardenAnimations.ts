@@ -1,0 +1,82 @@
+import type Phaser from 'phaser';
+import hensData from '../art/garden-hens.json';
+import hensUrl from '../art/garden-hens.png';
+import washingData from '../art/garden-washing.json';
+import washingUrl from '../art/garden-washing.png';
+import leavesData from '../art/garden-leaves.json';
+import leavesUrl from '../art/garden-leaves.png';
+import cloudsData from '../art/garden-clouds.json';
+import cloudsUrl from '../art/garden-clouds.png';
+import glowData from '../art/garden-shell-glow.json';
+import glowUrl from '../art/garden-shell-glow.png';
+
+interface SheetData {
+  frameWidth: number;
+  frameHeight: number;
+  frameCount: number;
+  fps: number;
+}
+
+interface Effect {
+  key: string;
+  url: string;
+  data: SheetData;
+  /** Bottom-centre anchor in garden pixels. */
+  x: number;
+  y: number;
+}
+
+export interface TargetArea {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** Named areas of the 320x180 garden art that each animation sprite must stay inside. */
+export const GARDEN_TARGET_AREAS = {
+  /** Washing line with hanging clothes, left of the cottage. */
+  washing: { x: 62, y: 84, width: 70, height: 34 },
+  /** The Game Shell standing beside the path, left of the pond. */
+  shellGlow: { x: 172, y: 104, width: 36, height: 38 },
+  /** Open grass between the flower bed and the path, above the fence. */
+  hens: { x: 100, y: 104, width: 40, height: 34 },
+  /** Canopy of the right-hand oak. */
+  leaves: { x: 225, y: 10, width: 85, height: 80 },
+} satisfies Record<string, TargetArea>;
+
+const A = GARDEN_TARGET_AREAS;
+/** Bottom-centre anchor that puts a frame of the given size at the bottom-centre of an area. */
+const anchor = (a: TargetArea, _frameWidth: number) => ({ x: a.x + a.width / 2, y: a.y + a.height });
+
+export const GARDEN_EFFECTS: Effect[] = [
+  { key: 'garden-clouds', url: cloudsUrl, data: cloudsData, x: 80, y: 34 },
+  { key: 'garden-leaves', url: leavesUrl, data: leavesData, ...anchor(A.leaves, 64) },
+  { key: 'garden-washing', url: washingUrl, data: washingData, ...anchor(A.washing, 64) },
+  { key: 'garden-hens', url: hensUrl, data: hensData, ...anchor(A.hens, 32) },
+  { key: 'garden-shell-glow', url: glowUrl, data: glowData, ...anchor(A.shellGlow, 32) },
+];
+
+export function loadGardenAnimationSheets(scene: Phaser.Scene): void {
+  for (const e of GARDEN_EFFECTS) {
+    scene.load.spritesheet(e.key, e.url, { frameWidth: e.data.frameWidth, frameHeight: e.data.frameHeight });
+  }
+}
+
+/** Register looping frame animations and add their sprites; under reduced motion they hold frame 0. */
+export function createGardenAnimations(scene: Phaser.Scene, reduceMotion: boolean): Phaser.GameObjects.Sprite[] {
+  return GARDEN_EFFECTS.map((e) => {
+    const animKey = `${e.key}-loop`;
+    if (!scene.anims.exists(animKey)) {
+      scene.anims.create({
+        key: animKey,
+        frames: scene.anims.generateFrameNumbers(e.key, { start: 0, end: e.data.frameCount - 1 }),
+        frameRate: e.data.fps,
+        repeat: -1,
+      });
+    }
+    const sprite = scene.add.sprite(e.x, e.y, e.key, 0).setOrigin(0.5, 1);
+    if (!reduceMotion) sprite.play(animKey);
+    return sprite;
+  });
+}

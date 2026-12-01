@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { findHorizontalOverflow } from './geometry';
+import { waitForLayoutSettled } from './settle';
 
 // Markup contract for the framed hero scene on the start screen:
 //   [data-region="scene"] holds a wooden frame (.frame, with [data-frame-content] and four
@@ -18,7 +19,9 @@ const SIZES = [
   { width: 390, height: 844 },
   { width: 1366, height: 768 },
   { width: 320, height: 568 },
+  { width: 375, height: 667 },
   { width: 768, height: 1024 },
+  { width: 1920, height: 1080 },
 ];
 
 async function open(page: Page) {
@@ -34,6 +37,7 @@ async function open(page: Page) {
 }
 
 const box = async (page: Page, sel: string) => {
+  await waitForLayoutSettled(page);
   const b = await page.locator(sel).first().boundingBox();
   expect(b, `${sel} should have a box`).not.toBeNull();
   return b!;
@@ -61,10 +65,26 @@ for (const size of SIZES) {
       const scene = await box(page, SCENE);
       expect(scene.width).toBeGreaterThan(0);
       expect(Math.abs(scene.width / scene.height - 320 / 180)).toBeLessThan(0.02);
+      await waitForLayoutSettled(page);
       const rendering = await page.locator(SCENE).evaluate((el) => getComputedStyle(el).imageRendering);
       expect(['pixelated', 'crisp-edges']).toContain(rendering);
       // integer scaling whenever the art is shown at 1x or larger
       if (scene.width >= 320) expect(scene.width % 320).toBeLessThan(0.01);
+    });
+
+    test('covers at least 90% of its frame without horizontal overflow', async ({ page }) => {
+      await open(page);
+      const frame = await box(page, FRAME);
+      const scene = await box(page, SCENE);
+      const coverage = (scene.width * scene.height) / (frame.width * frame.height);
+      expect(coverage, `hero covers ${(coverage * 100).toFixed(1)}% of its frame`).toBeGreaterThanOrEqual(0.9);
+      await waitForLayoutSettled(page);
+      const sw = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(sw.scroll).toBeLessThanOrEqual(size.width);
+      expect(sw.scroll).toBeLessThanOrEqual(sw.client);
     });
 
     test('overlaps none of the title, dialogue or button', async ({ page }) => {
@@ -80,11 +100,13 @@ for (const size of SIZES) {
 
     test('has no horizontal overflow', async ({ page }) => {
       await open(page);
+      await waitForLayoutSettled(page);
       const sw = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
         client: document.documentElement.clientWidth,
       }));
       expect(sw.scroll).toBeLessThanOrEqual(sw.client);
+      await waitForLayoutSettled(page);
       const report = await findHorizontalOverflow(page);
       expect(report.documentOverflow).toBe(false);
     });

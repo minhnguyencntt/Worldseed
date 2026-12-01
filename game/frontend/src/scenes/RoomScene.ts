@@ -3,9 +3,10 @@ import boyIdleData from '../art/boy/boy-idle.json';
 import boyIdleUrl from '../art/boy/boy-idle.webp';
 import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
-import { boysRoom } from '../room/rooms/boysRoom';
+import { boysRoom, doorWalkTarget } from '../room/rooms/boysRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { DEFAULT_SPAWN, loadState, saveState, type GameState } from '../room/gameState';
+import { tapToWorld } from '../room/tapToWorld';
 import { isFree } from '../room/pathfinding';
 import { createRoomAnimations, loadRoomAnimationSheets } from './roomAnimations';
 import roomShellUrl from '../art/room/room-shell.webp';
@@ -23,6 +24,8 @@ export interface RoomHooks {
   onObjectReady?(objectId: string): void;
   /** The boy reached the backpack: open the inventory instead of the action bar. */
   onBackpack?(): void;
+  /** The boy reached the door: offer LOOK OUTSIDE / GO OUTSIDE. */
+  onDoorReady?(): void;
   /** A tap or key that is not about an object. */
   onLeaveObject?(): void;
 }
@@ -64,6 +67,7 @@ export class RoomScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingObject?: string;
+  private lastTap?: { at: number; x: number; y: number };
   private state?: GameState;
   private savedSig = '';
 
@@ -129,17 +133,41 @@ export class RoomScene extends Phaser.Scene {
     this.showAnimation();
 
     const onPointer = (pointer: Phaser.Input.Pointer) => {
-      // Map from the live canvas rect, not Phaser's cached bounds, which go stale after a resize.
+      // The page layout can shift (dialogue growing, controls appearing) between two frames:
+      // re-measure the canvas now so this tap maps to the room point under the finger.
+      this.scale.updateBounds();
+      const ev = pointer.event as MouseEvent | TouchEvent | undefined;
+      const src = ev && 'changedTouches' in ev && ev.changedTouches?.length ? ev.changedTouches[0] : (ev as MouseEvent | undefined);
       const canvas = this.game.canvas;
-      const rect = canvas.getBoundingClientRect();
-      const ev = pointer.event as MouseEvent | undefined;
-      if (!ev || rect.width === 0 || rect.height === 0) return;
-      const { width, height } = this.scale.gameSize;
-      const sx = ((ev.clientX - rect.left) * width) / rect.width;
-      const sy = ((ev.clientY - rect.top) * height) / rect.height;
-      const cam = this.cameras.main;
-      const world = cam.getWorldPoint(sx, sy);
-      this.handleTap({ x: world.x, y: world.y });
+      // Current canvas rectangle on every event; the room sits centred in it at camera zoom.
+      const r = canvas?.getBoundingClientRect();
+      let point: { x: number; y: number } | null;
+      if (src && Number.isFinite(src.clientX) && r) {
+        const css = r.width / this.scale.gameSize.width;
+        const zoom = this.cameras.main.zoom * css;
+        const roomRect = {
+          left: r.left + (r.width - ROOM_WIDTH * zoom) / 2,
+          top: r.top + (r.height - ROOM_HEIGHT * zoom) / 2,
+          width: ROOM_WIDTH * zoom,
+          height: ROOM_HEIGHT * zoom,
+        };
+        point = tapToWorld({ clientX: src.clientX, clientY: src.clientY }, roomRect, boysRoom);
+      } else {
+        // No client coordinates (synthetic pointer): Phaser's own world point, mapped 1:1.
+        point = tapToWorld(
+          { clientX: pointer.worldX, clientY: pointer.worldY },
+          { left: 0, top: 0, width: boysRoom.width, height: boysRoom.height },
+          boysRoom,
+        );
+      }
+      if (!point) return;
+      // One touch can reach us as several pointer events: one tap starts exactly one walk.
+      const now = performance.now();
+      const last = this.lastTap;
+      // Only a few ms apart counts as the same touch; a real second tap is never dropped.
+      if (last && now - last.at < 40 && Math.hypot(last.x - pointer.x, last.y - pointer.y) < 8) return;
+      this.lastTap = { at: now, x: pointer.x, y: pointer.y };
+      this.handleTap(point);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -173,6 +201,7 @@ export class RoomScene extends Phaser.Scene {
       this.state = undefined;
       this.walker = undefined;
       this.pendingObject = undefined;
+      this.lastTap = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       for (const o of this.objects) o.destroy();
@@ -185,7 +214,10 @@ export class RoomScene extends Phaser.Scene {
     const boy = this.boy;
     const walker = this.walker;
     if (!boy || !walker) return;
-    const target = walker.position;
+    // The page layout can shift under the canvas (dialogue typing, panes) without a window
+    // resize; keep Phaser's canvas bounds current so a tap maps to the room point under the finger.
+    this.scale.updateBounds();
+    let target = walker.position;
     const dx = target.x - boy.x;
     const dy = target.y - boy.y;
     const dist = Math.hypot(dx, dy);
@@ -193,7 +225,12 @@ export class RoomScene extends Phaser.Scene {
     if (dist <= stepLen) {
       boy.x = target.x;
       boy.y = target.y;
-      if (walker.state === 'walking') walker.advance();
+      if (walker.state === 'walking') {
+        walker.advance();
+        // The walker moved on to its next cell: the arrival check below must use it,
+        // not the cell the boy just left (else the door opens one cell early).
+        target = walker.position;
+      }
       this.persist();
     } else {
       boy.x += (dx / dist) * stepLen;
@@ -203,7 +240,7 @@ export class RoomScene extends Phaser.Scene {
     if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
       const id = this.pendingObject;
       this.pendingObject = undefined;
-      if (id === 'backpack' && this.hooks()?.onBackpack) this.hooks()!.onBackpack!();
+      if (id === 'door') this.hooks()?.onDoorReady?.();
       else this.hooks()?.onObjectReady?.(id);
     }
   }
@@ -244,7 +281,7 @@ export class RoomScene extends Phaser.Scene {
       return;
     }
     this.hooks()?.onLeaveObject?.();
-    const spot = this.spotNextTo(best);
+    const spot = best.id === 'door' ? doorWalkTarget(boysRoom) : this.spotNextTo(best);
     const moving = spot ? walker.tapTo(spot) : false;
     this.pendingObject = best.id;
     // Already standing there (or unreachable): controls show right away on the next update.

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { VIEWPORTS } from './viewports';
 
 // Inventory and journey panes at the eight required viewports, with many entries: each pane fits the
-// viewport, scrolls inside itself (not the page), CLOSE is >= 44x44 and exactly one primary button shows.
+// viewport, scrolls inside itself (not the page), CLOSE is >= 44x44.
 // Self-contained: seeds its own storage in its own browser context and needs no other spec.
 const STORAGE_KEY = 'worldseed.gameState.v1';
 const ROOM = '[data-room-screen]';
@@ -65,11 +65,6 @@ async function checkPane(page: Page, kind: 'inventory' | 'journey', size: string
     const before = scroll.scrollTop;
     scroll.scrollTop = 200;
     const after = scroll.scrollTop;
-    const primary = Array.from(document.querySelectorAll<HTMLElement>('.start-button')).filter((b) => {
-      const r = b.getBoundingClientRect();
-      const cs = getComputedStyle(b);
-      return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
-    }).length;
     return {
       panel: { left: pr.left, top: pr.top, right: pr.right, bottom: pr.bottom },
       scrollClient: scroll.clientHeight,
@@ -83,7 +78,6 @@ async function checkPane(page: Page, kind: 'inventory' | 'journey', size: string
       winScrollY: window.scrollY,
       vw: window.innerWidth,
       vh: window.innerHeight,
-      primary,
     };
   }, kind);
 
@@ -97,7 +91,6 @@ async function checkPane(page: Page, kind: 'inventory' | 'journey', size: string
   expect(geo.scrollHeight, `${kind}: list has more content than fits`).toBeGreaterThan(geo.scrollClient);
   expect(['auto', 'scroll'], `${kind}: list scrolls inside itself`).toContain(geo.overflowY);
   expect(geo.scrolled, `${kind}: list scrollTop moves`).toBe(true);
-  expect(geo.primary, `${kind}: one visible primary button`).toBe(1);
 
   const close = root.locator('[data-action="close"]');
   await expect(close).toBeVisible();
@@ -123,7 +116,7 @@ for (const vp of VIEWPORTS) {
   test.describe(`panes at ${size}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    test('inventory and journey pane fit, scroll inside, CLOSE >= 44px, one primary button', async ({ page }) => {
+    test('inventory and journey pane fit, scroll inside, CLOSE >= 44px', async ({ page }) => {
       test.setTimeout(90000);
       const errors = collectErrors(page);
 
@@ -142,8 +135,8 @@ for (const vp of VIEWPORTS) {
       await expect(page.locator(`${ROOM} [data-region="viewport"] canvas`)).toBeVisible({ timeout: 10000 });
       await page.evaluate(() => document.fonts.ready);
 
-      // inventory: tap the backpack, the boy walks there, the pane opens
-      await tapRoom(page, 110, 150);
+      // inventory: the bag button opens the pane
+      await page.getByRole('button', { name: 'Open inventory' }).click();
       await checkPane(page, 'inventory', size);
       await page.locator('[data-inventory] [data-action="close"]').click();
       await expect(page.locator('[data-inventory]')).toBeHidden();

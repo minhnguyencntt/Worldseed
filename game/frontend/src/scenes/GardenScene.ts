@@ -1,0 +1,252 @@
+import Phaser from 'phaser';
+import boyIdleData from '../art/boy/boy-idle.json';
+import boyIdleUrl from '../art/boy/boy-idle.webp';
+import boyWalkData from '../art/boy/boy-walk.json';
+import boyWalkUrl from '../art/boy/boy-walk.webp';
+import gardenUrl from '../art/garden-scene.webp';
+import { gardenRoom } from '../room/rooms/gardenRoom';
+import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
+import { loadState, type GameState } from '../room/gameState';
+import { nearestFreeCell } from '../room/pathfinding';
+import { tapToWorld } from '../room/tapToWorld';
+import { createGardenAnimations, loadGardenAnimationSheets } from './gardenAnimations';
+
+export const GARDEN_SCENE_KEY = 'garden';
+export const GARDEN_HOOKS_KEY = 'gardenHooks';
+export const GARDEN_STATE_KEY = 'gameState';
+export interface GardenHooks {
+  /** The boy stands at the cottage door after it was tapped. */
+  onDoorTap?(): void;
+  /** The boy stands at the garden gate after it was tapped. */
+  onGateTap?(): void;
+}
+
+export const GARDEN_WIDTH = gardenRoom.width;
+export const GARDEN_HEIGHT = gardenRoom.height;
+const DOOR_TAP_RADIUS = 8;
+const GATE_TAP_RADIUS = 18;
+const WALK_SPEED = 60;
+const DIRECTION_ORDER = boyIdleData.directions as Direction[];
+
+/** Largest whole multiple of the garden that fits; below 1 only when it cannot fit at 1x. */
+export function getGardenZoom(width: number, height: number): number {
+  if (!(width > 0) || !(height > 0)) return 1;
+  const fit = Math.min(width / GARDEN_WIDTH, height / GARDEN_HEIGHT);
+  return fit >= 1 ? Math.floor(fit) : fit;
+}
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+function carve(r: Rect, c: Rect): Rect[] {
+  if (c.x >= r.x + r.width || c.x + c.width <= r.x || c.y >= r.y + r.height || c.y + c.height <= r.y) return [r];
+  const out: Rect[] = [];
+  const cx1 = Math.max(r.x, c.x);
+  const cx2 = Math.min(r.x + r.width, c.x + c.width);
+  const cy1 = Math.max(r.y, c.y);
+  const cy2 = Math.min(r.y + r.height, c.y + c.height);
+  if (cy1 > r.y) out.push({ x: r.x, y: r.y, width: r.width, height: cy1 - r.y });
+  if (cy2 < r.y + r.height) out.push({ x: r.x, y: cy2, width: r.width, height: r.y + r.height - cy2 });
+  if (cx1 > r.x) out.push({ x: r.x, y: cy1, width: cx1 - r.x, height: cy2 - cy1 });
+  if (cx2 < r.x + r.width) out.push({ x: cx2, y: cy1, width: r.x + r.width - cx2, height: cy2 - cy1 });
+  return out;
+}
+
+/** The walk room: the cottage door's own cell is walkable so the boy can stand at the door. */
+function walkRoom(): typeof gardenRoom {
+  const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
+  if (!door) return gardenRoom;
+  const cell: Rect = {
+    x: Math.floor(door.position.x / CELL_SIZE) * CELL_SIZE,
+    y: Math.floor(door.position.y / CELL_SIZE) * CELL_SIZE,
+    width: CELL_SIZE,
+    height: CELL_SIZE,
+  };
+  return { ...gardenRoom, blocked: gardenRoom.blocked.flatMap((r) => carve(r, cell)) };
+}
+
+export class GardenScene extends Phaser.Scene {
+  private objects: Phaser.GameObjects.GameObject[] = [];
+  private onResize?: () => void;
+  private boy?: Phaser.GameObjects.Sprite;
+  private walker?: WalkController;
+  private reduceMotion = false;
+  private shownAnim = '';
+  private pendingDoor = false;
+  private pendingGate = false;
+  private state?: GameState;
+
+  constructor() {
+    super(GARDEN_SCENE_KEY);
+  }
+
+  preload(): void {
+    this.load.image('garden-scene', gardenUrl);
+    loadGardenAnimationSheets(this);
+    this.load.spritesheet('boy-idle', boyIdleUrl, { frameWidth: boyIdleData.frameWidth, frameHeight: boyIdleData.frameHeight });
+    this.load.spritesheet('boy-walk', boyWalkUrl, { frameWidth: boyWalkData.frameWidth, frameHeight: boyWalkData.frameHeight });
+  }
+
+  create(): void {
+    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.objects = [];
+    this.objects.push(this.add.image(0, 0, 'garden-scene').setOrigin(0, 0));
+    this.objects.push(...createGardenAnimations(this, this.reduceMotion));
+
+    const shared = this.game?.registry?.get(GARDEN_STATE_KEY) as GameState | undefined;
+    const state = shared ?? loadState();
+    this.state = state;
+    const spawn = gardenRoom.spawn ?? { x: 160, y: 100 };
+    const start = state.screen === 'garden' && state.position ? { x: state.position.x, y: state.position.y } : { ...spawn };
+    const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
+    this.objects.push(boy);
+    this.boy = boy;
+    this.walker = createWalkController({ room: walkRoom(), start });
+
+    for (const { kind, sheet, data } of [
+      { kind: 'idle', sheet: 'boy-idle', data: boyIdleData },
+      { kind: 'walk', sheet: 'boy-walk', data: boyWalkData },
+    ]) {
+      DIRECTION_ORDER.forEach((dir, row) => {
+        const key = `boy-${kind}-${dir}`;
+        if (this.anims.exists(key)) return;
+        this.anims.create({
+          key,
+          frames: this.anims.generateFrameNumbers(sheet, {
+            start: row * data.framesPerDirection,
+            end: row * data.framesPerDirection + data.framesPerDirection - 1,
+          }),
+          frameRate: data.fps,
+          repeat: -1,
+        });
+      });
+    }
+    this.shownAnim = '';
+    this.showAnimation();
+
+    const onPointer = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: gardenRoom.width, height: gardenRoom.height }, gardenRoom);
+      if (point) this.handleTap(point);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const dir = directionForKey(event.key);
+      if (!dir || !this.boy || !this.walker) return;
+      event.preventDefault();
+      const p = this.walker.position;
+      if (this.boy.x !== p.x || this.boy.y !== p.y) return;
+      this.pendingDoor = false;
+      this.pendingGate = false;
+      this.walker.step(dir);
+    };
+    this.input?.on('pointerdown', onPointer);
+    this.input?.keyboard?.on('keydown', onKey);
+
+    this.onResize = () => {
+      this.scale.updateBounds();
+      this.fit();
+    };
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
+    this.fit();
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input?.off('pointerdown', onPointer);
+      this.input?.keyboard?.off('keydown', onKey);
+      if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      this.onResize = undefined;
+      this.boy = undefined;
+      this.walker = undefined;
+      this.state = undefined;
+      this.pendingDoor = false;
+      this.pendingGate = false;
+      for (const o of this.objects) {
+        (o as Phaser.GameObjects.Sprite).anims?.stop?.();
+        o.destroy();
+      }
+      this.objects = [];
+    });
+  }
+
+  update(_time: number, delta: number): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    let budget = this.reduceMotion ? Infinity : (WALK_SPEED * delta) / 1000;
+    for (let guard = 0; guard < 1000; guard++) {
+      const target = walker.position;
+      const dx = target.x - boy.x;
+      const dy = target.y - boy.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > budget) {
+        boy.x += (dx / dist) * budget;
+        boy.y += (dy / dist) * budget;
+        break;
+      }
+      boy.x = target.x;
+      boy.y = target.y;
+      budget -= dist;
+      if (walker.state !== 'walking') break;
+      walker.advance();
+    }
+    if (walker.state === 'idle' && this.state && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.state.screen = 'garden';
+      this.state.position = { x: boy.x, y: boy.y };
+    }
+    this.showAnimation();
+    if (this.pendingDoor && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingDoor = false;
+      (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onDoorTap?.();
+    }
+    if (this.pendingGate && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingGate = false;
+      (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onGateTap?.();
+    }
+  }
+
+  private handleTap(point: { x: number; y: number }): void {
+    const walker = this.walker;
+    if (!walker) return;
+    const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
+    this.pendingDoor = false;
+    this.pendingGate = false;
+    const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
+    if (gate && Math.hypot(gate.position.x - point.x, gate.position.y - point.y) <= GATE_TAP_RADIUS) {
+      this.pendingGate = true;
+      if (!walker.tapTo({ x: gate.position.x, y: gate.position.y })) walker.cancel();
+      return;
+    }
+    if (door && Math.hypot(door.position.x - point.x, door.position.y - point.y) <= DOOR_TAP_RADIUS) {
+      this.pendingDoor = true;
+      if (!walker.tapTo({ x: door.position.x, y: door.position.y })) walker.cancel();
+      return;
+    }
+    // A tap on a blocked prop (well, wheelbarrow, ...) walks to the nearest free cell beside it.
+    const grid = buildGrid(gardenRoom);
+    const free = nearestFreeCell(grid, { x: Math.floor(point.x / CELL_SIZE), y: Math.floor(point.y / CELL_SIZE) });
+    if (!free) return;
+    walker.tapTo({ x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 });
+  }
+
+  private showAnimation(): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    const moving = walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y;
+    const kind = moving ? 'walk' : 'idle';
+    const key = `boy-${kind}-${walker.facing}`;
+    if (key === this.shownAnim) return;
+    this.shownAnim = key;
+    if (this.reduceMotion) {
+      const row = Math.max(0, DIRECTION_ORDER.indexOf(walker.facing));
+      boy.setTexture(`boy-${kind}`, row * boyIdleData.framesPerDirection);
+    } else {
+      boy.play(key);
+    }
+  }
+
+  private fit(): void {
+    const { width, height } = this.scale.gameSize;
+    const cam = this.cameras.main;
+    cam.setZoom(getGardenZoom(width, height));
+    cam.centerOn(GARDEN_WIDTH / 2, GARDEN_HEIGHT / 2);
+  }
+}

@@ -5,13 +5,11 @@ import { createRoomLayout } from './RoomLayout';
 
 const LINES = 'HELLO, TRAVELER! I FOUND A TINY SEED. WILL YOU HELP ME GROW A WORLD?';
 
-function build(dialogue = LINES, onStart: () => void = () => {}) {
+function build(dialogue = LINES) {
   const layout = createRoomLayout({
     title: 'Journey Log',
     subtitle: 'Day 0 • The Departure',
     dialogue,
-    button: 'Start journey',
-    onStart,
   });
   document.body.replaceChildren(layout.root);
   return layout;
@@ -74,13 +72,10 @@ describe('createRoomLayout', () => {
     expect(text.getAttribute('aria-label')).toBe(long);
   });
 
-  it('has exactly one primary button, labelled START JOURNEY', () => {
-    const { root, button } = build();
-    const buttons = root.querySelectorAll('button');
-    expect(buttons.length).toBe(1);
-    expect(buttons[0]).toBe(button);
-    expect((button.textContent ?? '').trim().toUpperCase()).toBe('START JOURNEY');
-    expect(root.querySelectorAll('[role="button"], a[href], input[type="button"]').length).toBe(0);
+  it('has no START JOURNEY button', () => {
+    const { root } = build();
+    expect((root.textContent ?? '').toUpperCase()).not.toContain('START JOURNEY');
+    expect(root.querySelector('.start-button')).toBeNull();
   });
 
   it('has no extra HUD icons or buttons beyond the one button', () => {
@@ -88,18 +83,48 @@ describe('createRoomLayout', () => {
     expect(root.querySelectorAll('[data-hud], [data-icon], [data-status-bar]').length).toBe(0);
   });
 
-  it('calls onStart when START JOURNEY is clicked', () => {
-    const onStart = vi.fn();
-    const { button } = build(LINES, onStart);
-    button.click();
-    expect(onStart).toHaveBeenCalledTimes(1);
-  });
-
   it('builds the layout from regions, not absolutely positioned primary content', () => {
     const { root } = build();
-    for (const sel of ['[data-signboard]', '[data-region="viewport"]', '[data-region="dialogue"]', 'button']) {
+    for (const sel of ['[data-signboard]', '[data-region="viewport"]', '[data-region="dialogue"]']) {
       const el = root.querySelector(sel) as HTMLElement;
       expect(el.style.position).not.toBe('absolute');
+    }
+  });
+});
+
+describe('createRoomLayout Inspect', () => {
+  async function load() {
+    const { boysRoom } = await import('../room/rooms/boysRoom');
+    const { createDefaultState } = await import('../room/gameState');
+    return { boysRoom, createDefaultState };
+  }
+
+  it('has interactive objects, including the map', async () => {
+    const { boysRoom } = await load();
+    expect(boysRoom.objects.length).toBeGreaterThan(0);
+    expect(boysRoom.objects.some((o) => o.id === 'map')).toBe(true);
+  });
+
+  it('shows each object\'s inspect text in the Dialogue panel after Inspect is pressed', async () => {
+    const { boysRoom, createDefaultState } = await load();
+    expect(boysRoom.objects.length).toBeGreaterThan(0);
+    for (const object of boysRoom.objects) {
+      const layout = createRoomLayout({
+        title: 'Journey Log',
+        subtitle: 'Day 0 • The Departure',
+        dialogue: LINES,
+        room: boysRoom,
+        state: createDefaultState(),
+      });
+      document.body.replaceChildren(layout.root);
+      layout.actions!.open(object.id);
+      const button = layout.root.querySelector('[data-action="inspect"]') as HTMLButtonElement;
+      expect(button, `Inspect button for ${object.id}`).not.toBeNull();
+      button.click();
+      const dialogue = layout.root.querySelector('[data-region="dialogue"]')!;
+      const text = (dialogue.textContent ?? '').replace(/\s+/g, ' ');
+      expect(text, object.id).toContain(object.inspect.replace(/\s+/g, ' '));
+      layout.destroy();
     }
   });
 });

@@ -258,7 +258,15 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
       px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) + px(cs.borderRightWidth);
     const chromeH =
       px(cs.paddingTop) + px(cs.paddingBottom) + px(cs.borderTopWidth) + px(cs.borderBottomWidth);
-    const size = getSceneSize(availW - chromeW, availH - chromeH);
+    const rw = availW - chromeW;
+    const rh = availH - chromeH;
+    let size = getSceneSize(rw, rh);
+    // Whole multiples keep pixels crisp, but when one leaves the frame mostly empty
+    // (e.g. 2x in a wide desktop region), fill the 16:9 fit instead; pixelated rendering stays on.
+    const fitW = Math.floor(Math.min(rw, (rh * 16) / 9));
+    if (fitW > 0 && size.width < fitW * 0.9) {
+      size = { width: fitW, height: Math.floor((fitW * 9) / 16) };
+    }
     if (size.width > 0) {
       hero.style.width = `${size.width}px`;
       hero.style.height = `${size.height}px`;

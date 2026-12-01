@@ -11,7 +11,6 @@ const REGIONS = {
   signboard: '[data-signboard]',
   room: '[data-room-viewport]',
   dialogue: '[data-region="dialogue"]',
-  button: '.start-button',
 } as const;
 
 test('the room spec covers the 8 required viewports', () => {
@@ -26,7 +25,7 @@ for (const vp of VIEWPORTS) {
   test.describe(`room at ${size}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    test('fits, no overlap, one primary button, screenshot saved', async ({ page }) => {
+    test('fits, no overlap, screenshot saved', async ({ page }) => {
       await page.goto('/');
       await page.getByRole('button', { name: /start adventure/i }).click();
       await expect(page.locator('[data-room-screen]')).toBeVisible();
@@ -49,11 +48,6 @@ for (const vp of VIEWPORTS) {
           const r = el.getBoundingClientRect();
           rects[name] = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
         }
-        const visible = Array.from(document.querySelectorAll<HTMLElement>('.start-button')).filter((b) => {
-          const r = b.getBoundingClientRect();
-          const cs = getComputedStyle(b);
-          return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
-        }).length;
         return {
           scrollWidth: doc.scrollWidth,
           scrollHeight: doc.scrollHeight,
@@ -63,7 +57,6 @@ for (const vp of VIEWPORTS) {
           bodyScrollHeight: document.body.scrollHeight,
           vw: window.innerWidth,
           vh: window.innerHeight,
-          visiblePrimary: visible,
           rects,
         };
       }, REGIONS);
@@ -74,7 +67,7 @@ for (const vp of VIEWPORTS) {
       expect(geo.bodyScrollWidth, 'no horizontal scroll on body').toBeLessThanOrEqual(geo.clientWidth);
       expect(geo.bodyScrollHeight, 'no vertical scroll on body').toBeLessThanOrEqual(geo.clientHeight);
 
-      // (2) no overlap among signboard, room, dialogue and button
+      // (2) no overlap among signboard, room and dialogue
       const names = Object.keys(REGIONS);
       expect(Object.keys(geo.rects).sort(), 'all regions found').toEqual([...names].sort());
       const overlaps: string[] = [];
@@ -89,16 +82,19 @@ for (const vp of VIEWPORTS) {
       }
       expect(overlaps, 'no overlap').toEqual([]);
 
-      // (3) exactly one primary button, >= 44x44, inside the viewport
-      expect(geo.visiblePrimary, 'one visible primary button').toBe(1);
-      const btn = await page.locator('.start-button:visible').boundingBox();
-      expect(btn, 'button has a box').not.toBeNull();
-      expect(btn!.width, 'button width >= 44').toBeGreaterThanOrEqual(44);
-      expect(btn!.height, 'button height >= 44').toBeGreaterThanOrEqual(44);
-      expect(btn!.x).toBeGreaterThanOrEqual(-0.5);
-      expect(btn!.y).toBeGreaterThanOrEqual(-0.5);
-      expect(btn!.x + btn!.width).toBeLessThanOrEqual(geo.vw + 0.5);
-      expect(btn!.y + btn!.height).toBeLessThanOrEqual(geo.vh + 0.5);
+      // (3) the room canvas is readable and fills its frame (320x568 minimum 240x135)
+      const canvas = await page.evaluate(() => {
+        const c = document.querySelector('[data-room-viewport] canvas')!.getBoundingClientRect();
+        const f = document.querySelector('[data-room-viewport]')!.getBoundingClientRect();
+        return { w: c.width, h: c.height, fw: f.width, fh: f.height };
+      });
+      if (vp.width === 320 && vp.height === 568) {
+        expect(canvas.w, 'room canvas width at 320x568').toBeGreaterThanOrEqual(240);
+        expect(canvas.h, 'room canvas height at 320x568').toBeGreaterThanOrEqual(135);
+      }
+      expect(canvas.w, 'canvas fills frame width').toBeGreaterThanOrEqual(canvas.fw * 0.9);
+      expect(canvas.h, 'canvas fills frame height').toBeGreaterThanOrEqual(canvas.fh * 0.9);
+
     });
   });
 }

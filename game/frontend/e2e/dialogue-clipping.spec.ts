@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { waitForLayoutSettled } from './settle';
 
 // The longest dialogue text (the table's inspect line) must be fully reachable once the typewriter
 // finishes: the text area grows or scrolls on purpose, the last line sits inside the viewport,
@@ -19,6 +20,7 @@ const SIZES = [
 ];
 
 async function tapRoom(page: Page, rx: number, ry: number): Promise<void> {
+  await waitForLayoutSettled(page);
   const canvas = page.locator(`${ROOM} [data-region="viewport"] canvas`);
   const box = await canvas.boundingBox();
   if (!box) throw new Error('room canvas has no box');
@@ -48,6 +50,7 @@ for (const vp of SIZES) {
       test.setTimeout(90000);
       await page.goto('/');
       expect(await page.evaluate(() => localStorage.length), 'localStorage is cleared at start').toBe(0);
+      await waitForLayoutSettled(page);
       await page.getByRole('button', { name: /start adventure/i }).click();
       await expect(page.locator(`${ROOM} [data-region="viewport"] canvas`)).toBeVisible();
 
@@ -57,11 +60,13 @@ for (const vp of SIZES) {
         await tapRoom(page, 240, 110);
         await expect(inspectBtn).toBeVisible({ timeout: 2000 });
       }).toPass({ timeout: 30000 });
+      await waitForLayoutSettled(page);
       await inspectBtn.click();
       // typewriter finished: the whole text is present
       await expect(page.locator(TEXT)).toHaveText(LONGEST, { timeout: 10000 });
       await page.evaluate(() => document.fonts.ready);
 
+      await waitForLayoutSettled(page);
       const geo = await page.evaluate(
         ({ textSel, panelSel, barSel }) => {
           const text = document.querySelector<HTMLElement>(textSel)!;
@@ -143,6 +148,74 @@ for (const vp of SIZES) {
         expect(b.h, info).toBeGreaterThanOrEqual(44);
       }
       expect(geo.hOverflow, 'no horizontal overflow').toBeLessThanOrEqual(0);
+    });
+  });
+}
+
+// Start screen: every dialogue line is visible or reachable by scrolling, at the four spec viewports.
+const START_SIZES = [
+  { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
+];
+
+for (const vp of START_SIZES) {
+  test.describe(`start dialogue at ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    test('every line is visible or reachable, text is 16px+, nothing overflows horizontally', async ({ page }) => {
+      await page.addInitScript(() => {
+        try {
+          localStorage.clear();
+        } catch {
+          /* storage unavailable */
+        }
+      });
+      await page.goto('/');
+      const dialogue = page.locator('[data-region="dialogue"]');
+      await expect(dialogue).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const lines = dialogue.locator('p');
+      await expect(lines.first()).toBeVisible();
+
+      await waitForLayoutSettled(page);
+      const geo = await dialogue.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const doc = document.documentElement;
+        return {
+          sh: el.scrollHeight,
+          ch: el.clientHeight,
+          sw: el.scrollWidth,
+          cw: el.clientWidth,
+          oy: cs.overflowY,
+          docScroll: doc.scrollWidth,
+          vw: window.innerWidth,
+        };
+      });
+      const info = JSON.stringify(geo);
+      expect(geo.docScroll, `no horizontal overflow: ${info}`).toBeLessThanOrEqual(geo.vw);
+      expect(geo.sw, info).toBeLessThanOrEqual(geo.cw + 1);
+      if (geo.sh > geo.ch + 1) expect(['auto', 'scroll'], `clipped text must scroll: ${info}`).toContain(geo.oy);
+
+      const n = await lines.count();
+      expect(n).toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) {
+        const line = lines.nth(i);
+        // wait for the typewriter to finish this line's text
+        await expect(line).not.toHaveText('', { timeout: 15000 });
+        await line.scrollIntoViewIfNeeded();
+        await waitForLayoutSettled(page);
+        const b = (await line.boundingBox())!;
+        const d = (await dialogue.boundingBox())!;
+        expect(b.y, `line ${i} top inside dialogue`).toBeGreaterThanOrEqual(d.y - 1);
+        expect(b.y + b.height, `line ${i} bottom inside dialogue`).toBeLessThanOrEqual(d.y + d.height + 1);
+        expect(b.x + b.width, `line ${i} inside viewport width`).toBeLessThanOrEqual(vp.width + 1);
+        const fs = await line.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+        expect(fs).toBeGreaterThanOrEqual(16);
+        const ellipsis = await line.evaluate((e) => getComputedStyle(e).textOverflow);
+        expect(ellipsis).not.toBe('ellipsis');
+      }
     });
   });
 }
