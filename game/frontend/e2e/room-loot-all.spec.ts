@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { waitForLayoutSettled } from './settle';
 
 // Search and loot every lootable object (bookshelf, bed, pillow, table) from a fresh state,
 // then check the inventory lists every item with icon, name and description,
@@ -34,6 +35,7 @@ const ITEMS = [
 
 async function enterRoom(page: Page): Promise<void> {
   await expect(page.locator(START)).toBeVisible();
+  await waitForLayoutSettled(page);
   await page.getByRole('button', { name: /start adventure/i }).click();
   await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
   await expect(page.locator(ROOM)).toBeVisible();
@@ -42,6 +44,7 @@ async function enterRoom(page: Page): Promise<void> {
 
 /** Tap a point given in room coordinates (320x180) on the Phaser canvas, mirroring its integer zoom. */
 async function tapRoom(page: Page, rx: number, ry: number): Promise<void> {
+  await waitForLayoutSettled(page);
   const canvas = page.locator(`${ROOM} [data-region="viewport"] canvas`);
   const box = await canvas.boundingBox();
   if (!box) throw new Error('room canvas has no box');
@@ -71,6 +74,7 @@ test.describe(`search and loot every lootable object at ${vp.width}x${vp.height}
     await page.goto('/');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
+    await waitForLayoutSettled(page);
     await enterRoom(page);
 
     const text = page.locator(DIALOGUE_TEXT);
@@ -78,8 +82,10 @@ test.describe(`search and loot every lootable object at ${vp.width}x${vp.height}
     // search and loot each object
     for (const o of OBJECTS) {
       await tapObjectAndWaitForBar(page, o);
+      await waitForLayoutSettled(page);
       await page.locator(`${BAR} [data-action="search"]`).click();
       await expect(text, `${o.label}: search text`).toHaveText(o.search, { timeout: 10000 });
+      await waitForLayoutSettled(page);
       await page.locator(`${BAR} [data-action="loot"]`).click();
       await expect(text, `${o.label}: loot text`).toHaveText(o.taken, { timeout: 10000 });
     }
@@ -87,7 +93,9 @@ test.describe(`search and loot every lootable object at ${vp.width}x${vp.height}
     // the bag button must be the topmost element at its center, at least 44x44
     const bag = page.getByRole('button', { name: 'Open inventory' });
     await expect(bag).toBeVisible();
+    await waitForLayoutSettled(page);
     await bag.scrollIntoViewIfNeeded();
+    await waitForLayoutSettled(page);
     const hit = await bag.evaluate((el) => {
       const r = el.getBoundingClientRect();
       const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -105,6 +113,7 @@ test.describe(`search and loot every lootable object at ${vp.width}x${vp.height}
     expect(hit.inside).toBe(true);
 
     // open the inventory by tapping the bag button
+    await waitForLayoutSettled(page);
     await bag.tap().catch(() => bag.click());
     const inventory = page.locator('[data-inventory]');
     await expect(inventory).toBeVisible({ timeout: 15000 });
@@ -118,12 +127,14 @@ test.describe(`search and loot every lootable object at ${vp.width}x${vp.height}
       await expect(icon).toBeVisible();
       await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     }
+    await waitForLayoutSettled(page);
     await inventory.locator('[data-action="close"]').click();
     await expect(inventory).toBeHidden();
 
     // each object now reports empty
     for (const o of OBJECTS) {
       await tapObjectAndWaitForBar(page, o);
+      await waitForLayoutSettled(page);
       await page.locator(`${BAR} [data-action="loot"]`).click();
       await expect(text, `${o.label}: empty`).toHaveText(/is empty/i, { timeout: 10000 });
     }

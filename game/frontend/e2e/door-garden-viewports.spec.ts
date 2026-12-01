@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VIEWPORTS } from './viewports';
+import { waitForLayoutSettled } from './settle';
 
 // Room, door choice, LOOK OUTSIDE view and garden at every mandatory viewport (plus a landscape phone):
 // DOM geometry assertions (overflow, clipping, overlap, touch size, inside the viewport) and a screenshot each.
@@ -21,6 +22,7 @@ interface Rect { x: number; y: number; w: number; h: number }
 interface Item { label: string; rect: Rect; sw: number; cw: number; sh: number; ch: number; kind: 'control' | 'text' }
 
 async function collect(page: Page): Promise<{ doc: { sw: number; cw: number; bsw: number }; items: Item[] }> {
+  await waitForLayoutSettled(page);
   return page.evaluate(() => {
     const visible = (el: Element): boolean => {
       for (let e: Element | null = el; e; e = e.parentElement) {
@@ -105,6 +107,7 @@ async function assertGeometry(page: Page, vw: number, vh: number): Promise<void>
 }
 
 async function clickWorld(page: Page, canvas: string, rx: number, ry: number): Promise<void> {
+  await waitForLayoutSettled(page);
   const box = await page.locator(canvas).boundingBox();
   if (!box) throw new Error('canvas has no box');
   const fit = Math.min(box.width / 320, box.height / 180);
@@ -116,6 +119,7 @@ async function enterRoom(page: Page): Promise<void> {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await waitForLayoutSettled(page);
   await page.getByRole('button', { name: /start adventure/i }).click();
   await expect(page.locator('[data-start-screen]')).toHaveCount(0, { timeout: 5000 });
   await expect(page.locator(ROOM_CANVAS)).toBeVisible({ timeout: 15000 });
@@ -128,6 +132,7 @@ async function openDoorChoice(page: Page): Promise<void> {
 }
 
 async function shot(page: Page, view: ViewName, name: string): Promise<void> {
+  await waitForLayoutSettled(page);
   await page.screenshot({ path: path.join(SHOTS_DIR, `door-garden-${view}-${name}.png`) });
 }
 
@@ -168,6 +173,7 @@ for (const vp of VIEWPORTS) {
 
     run('outside', async (page) => {
       await openDoorChoice(page);
+      await waitForLayoutSettled(page);
       await page.locator('[data-door-choice] [data-action="look"]').click();
       await expect(page.locator(GARDEN)).toBeVisible();
       await expect(page.locator(GARDEN_CANVAS)).toBeVisible();
@@ -177,6 +183,7 @@ for (const vp of VIEWPORTS) {
 
     run('garden', async (page) => {
       await openDoorChoice(page);
+      await waitForLayoutSettled(page);
       await page.locator('[data-door-choice] [data-action="go"]').click();
       await expect(page.locator(GARDEN)).toBeVisible();
       await expect(page.locator(ROOM)).toHaveCount(0);
@@ -198,6 +205,7 @@ test.describe('door choice buttons at 320x568', () => {
     for (const name of names) {
       const loc = page.locator(`[data-door-choice] [data-action="${name}"]`);
       await expect(loc).toBeVisible();
+      await waitForLayoutSettled(page);
       const b = await loc.boundingBox();
       if (!b) throw new Error(`no box for ${name}`);
       boxes.push({ name, ...b });
