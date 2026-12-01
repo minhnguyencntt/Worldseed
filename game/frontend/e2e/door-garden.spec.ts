@@ -404,3 +404,18 @@ test('door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry', as
     await expect(choice, `tap ${tap} hidden after close`).toBeHidden();
   }
 });
+
+test('touch tap on the door: choice shows and the boy stops in front of the door, not on it', async ({ page }) => {
+  test.setTimeout(120000);
+  const DOOR_TARGET_ROW = 175;
+  await enterRoom(page);
+  await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+  await expect(page.locator('[data-door-choice]')).toBeVisible({ timeout: 30000 });
+  await expect
+    .poll(async () => (await saved(page))?.position.y ?? 0, { timeout: 15000 })
+    .toBeGreaterThanOrEqual(DOOR_TARGET_ROW);
+  const pos = (await saved(page))!.position;
+  // the door prop sits at DOOR (its row is above the target row): the boy is below it
+  expect(pos.y).toBeGreaterThan(DOOR.y);
+  expect(pos.y).toBeGreaterThanOrEqual(DOOR_TARGET_ROW);
+});
