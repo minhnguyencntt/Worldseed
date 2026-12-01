@@ -136,12 +136,30 @@ export class RoomScene extends Phaser.Scene {
       // The page layout can shift (dialogue growing, controls appearing) between two frames:
       // re-measure the canvas now so this tap maps to the room point under the finger.
       this.scale.updateBounds();
-      const ev = pointer.event as MouseEvent | undefined;
-      if (ev && Number.isFinite(ev.pageX)) {
-        this.input?.manager?.transformPointer(pointer, ev.pageX, ev.pageY, false);
-        pointer.updateWorldPoint(this.cameras.main);
+      const ev = pointer.event as MouseEvent | TouchEvent | undefined;
+      const src = ev && 'changedTouches' in ev && ev.changedTouches?.length ? ev.changedTouches[0] : (ev as MouseEvent | undefined);
+      const canvas = this.game.canvas;
+      // Current canvas rectangle on every event; the room sits centred in it at camera zoom.
+      const r = canvas?.getBoundingClientRect();
+      let point: { x: number; y: number } | null;
+      if (src && Number.isFinite(src.clientX) && r) {
+        const css = r.width / this.scale.gameSize.width;
+        const zoom = this.cameras.main.zoom * css;
+        const roomRect = {
+          left: r.left + (r.width - ROOM_WIDTH * zoom) / 2,
+          top: r.top + (r.height - ROOM_HEIGHT * zoom) / 2,
+          width: ROOM_WIDTH * zoom,
+          height: ROOM_HEIGHT * zoom,
+        };
+        point = tapToWorld({ clientX: src.clientX, clientY: src.clientY }, roomRect, boysRoom);
+      } else {
+        // No client coordinates (synthetic pointer): Phaser's own world point, mapped 1:1.
+        point = tapToWorld(
+          { clientX: pointer.worldX, clientY: pointer.worldY },
+          { left: 0, top: 0, width: boysRoom.width, height: boysRoom.height },
+          boysRoom,
+        );
       }
-      const point = tapToWorld(pointer, boysRoom);
       if (!point) return;
       // One touch can reach us as several pointer events: one tap starts exactly one walk.
       const now = performance.now();

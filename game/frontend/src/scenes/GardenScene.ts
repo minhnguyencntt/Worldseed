@@ -124,7 +124,7 @@ export class GardenScene extends Phaser.Scene {
     this.showAnimation();
 
     const onPointer = (pointer: Phaser.Input.Pointer) => {
-      const point = tapToWorld(pointer, gardenRoom);
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: gardenRoom.width, height: gardenRoom.height }, gardenRoom);
       if (point) this.handleTap(point);
     };
     const onKey = (event: KeyboardEvent) => {
