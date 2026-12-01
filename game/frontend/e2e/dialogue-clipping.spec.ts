@@ -1,0 +1,122 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// The longest dialogue text (the table's inspect line) must be fully reachable once the typewriter
+// finishes: the text area grows or scrolls on purpose, the last line sits inside the viewport,
+// and the dialogue panel never intersects the action bar. Checked with DOM geometry.
+const ROOM = '[data-room-screen]';
+const TEXT = `${ROOM} [data-region="dialogue"] [data-dialogue-text]`;
+const PANEL = `${ROOM} [data-region="dialogue"]`;
+const BAR = `${ROOM} [data-action-bar]`;
+const LONGEST =
+  'A sturdy table. A retro handheld Game Shell glows soft green, sprouts growing from its top.';
+
+const SIZES = [
+  { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1366, height: 768 },
+];
+
+async function tapRoom(page: Page, rx: number, ry: number): Promise<void> {
+  const canvas = page.locator(`${ROOM} [data-region="viewport"] canvas`);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('room canvas has no box');
+  const fit = Math.min(box.width / 320, box.height / 180);
+  const zoom = fit >= 1 ? Math.floor(fit) : fit;
+  await page.mouse.click(box.x + box.width / 2 + (rx - 160) * zoom, box.y + box.height / 2 + (ry - 90) * zoom);
+}
+
+for (const vp of SIZES) {
+  test.describe(`dialogue clipping at ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    test('last line is not clipped and does not overlap the action bar', async ({ page }) => {
+      test.setTimeout(90000);
+      await page.goto('/');
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.getByRole('button', { name: /start adventure/i }).click();
+      await expect(page.locator(`${ROOM} [data-region="viewport"] canvas`)).toBeVisible();
+
+      await tapRoom(page, 240, 110);
+      const inspectBtn = page.locator(`${BAR} [data-action="inspect"]`);
+      await expect(inspectBtn).toBeVisible({ timeout: 30000 });
+      await inspectBtn.click();
+      // typewriter finished: the whole text is present
+      await expect(page.locator(TEXT)).toHaveText(LONGEST, { timeout: 10000 });
+      await page.evaluate(() => document.fonts.ready);
+
+      const geo = await page.evaluate(
+        ({ textSel, panelSel, barSel }) => {
+          const text = document.querySelector<HTMLElement>(textSel)!;
+          const panel = document.querySelector<HTMLElement>(panelSel)!;
+          const bar = document.querySelector<HTMLElement>(barSel)!;
+          const lastLine = () => {
+            const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT);
+            let last: Text | null = null;
+            while (walker.nextNode()) if ((walker.currentNode.textContent ?? '').trim()) last = walker.currentNode as Text;
+            const range = document.createRange();
+            range.selectNodeContents(last!);
+            const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+            const r = rects[rects.length - 1];
+            return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+          };
+          const overflowY = getComputedStyle(text).overflowY;
+          const scrollable = overflowY === 'auto' || overflowY === 'scroll';
+          const fits = text.scrollHeight <= text.clientHeight + 1;
+          // reach the end the way a player would
+          text.scrollTop = text.scrollHeight;
+          const line = lastLine();
+          const t = text.getBoundingClientRect();
+          const p = panel.getBoundingClientRect();
+          const b = bar.getBoundingClientRect();
+          const overlapW = Math.min(p.right, b.right) - Math.max(p.left, b.left);
+          const overlapH = Math.min(p.bottom, b.bottom) - Math.max(p.top, b.top);
+          const buttons = Array.from(bar.querySelectorAll<HTMLElement>('button')).map((el) => {
+            const r = el.getBoundingClientRect();
+            return { w: r.width, h: r.height };
+          });
+          const doc = document.documentElement;
+          return {
+            fits,
+            scrollable,
+            line,
+            t: { top: t.top, bottom: t.bottom },
+            barVisible: b.width > 0 && b.height > 0,
+            overlapW,
+            overlapH,
+            lineHitsBar:
+              line.left < b.right && line.right > b.left && line.top < b.bottom && line.bottom > b.top,
+            fontSize: parseFloat(getComputedStyle(text).fontSize),
+            buttons,
+            hOverflow: doc.scrollWidth - window.innerWidth,
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+          };
+        },
+        { textSel: TEXT, panelSel: PANEL, barSel: BAR },
+      );
+
+      const info = JSON.stringify(geo);
+      expect(geo.barVisible, 'action bar is visible').toBe(true);
+      expect(geo.fits || geo.scrollable, `text area grows or scrolls on purpose: ${info}`).toBe(true);
+      expect(geo.fontSize).toBeGreaterThanOrEqual(16);
+      // last line inside the viewport and inside the text area (once scrolled to the end)
+      expect(geo.line.top, info).toBeGreaterThanOrEqual(0);
+      expect(geo.line.left, info).toBeGreaterThanOrEqual(0);
+      expect(geo.line.right, info).toBeLessThanOrEqual(geo.vw);
+      expect(geo.line.bottom, info).toBeLessThanOrEqual(geo.vh);
+      expect(geo.line.top, info).toBeGreaterThanOrEqual(geo.t.top - 1);
+      expect(geo.line.bottom, info).toBeLessThanOrEqual(geo.t.bottom + 1);
+      // no intersection of the dialogue panel (and so its last line) with the action bar
+      expect(geo.overlapW > 0 && geo.overlapH > 0, `panel overlaps action bar: ${info}`).toBe(false);
+      expect(geo.lineHitsBar, `last line overlaps action bar: ${info}`).toBe(false);
+      for (const b of geo.buttons) {
+        expect(b.w, info).toBeGreaterThanOrEqual(44);
+        expect(b.h, info).toBeGreaterThanOrEqual(44);
+      }
+      expect(geo.hOverflow, 'no horizontal overflow').toBeLessThanOrEqual(0);
+    });
+  });
+}
