@@ -386,13 +386,6 @@ test('door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry', as
     await expect(choice.locator('[data-action="go"]')).toHaveText(/go outside/i);
   }
 
-  for (let tap = 1; tap <= 5; tap++) {
-    await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
-    await expectChoiceGeometry(`tap ${tap}`);
-    await choice.locator('[data-action="close"]').tap();
-    await expect(choice, `tap ${tap} closes`).toBeHidden();
-  }
-
   await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
   await expectChoiceGeometry('before look');
   await choice.locator('[data-action="look"]').tap();
@@ -402,6 +395,12 @@ test('door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry', as
   await expect(page.locator(ROOM_CANVAS)).toBeVisible();
   await expect(choice).toBeHidden();
 
-  await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
-  await expectChoiceGeometry('after BACK');
+
+  for (let tap = 1; tap <= 5; tap++) {
+    await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+    await expectChoiceGeometry(`tap ${tap} after BACK`);
+    await expect(choice, `tap ${tap} visible`).toBeVisible();
+    await choice.locator('[data-action="close"]').tap();
+    await expect(choice, `tap ${tap} hidden after close`).toBeHidden();
+  }
 });
