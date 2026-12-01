@@ -1,5 +1,6 @@
 import { createInventoryPane, type InventoryPane } from './InventoryPane';
 import './room.css';
+import { createJourneyPane, type JourneyPane } from './JourneyPane';
 import { createSignboard } from './Signboard';
 import { createDialogue } from './Dialogue';
 import { createActionBar, type ActionBar } from './ActionBar';
@@ -27,6 +28,7 @@ export interface RoomLayout {
   /** Object controls; present when room and state were given. */
   actions?: ActionBar;
   inventory?: InventoryPane;
+  journey?: JourneyPane;
   destroy(): void;
 }
 
@@ -39,7 +41,8 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   const frame = document.createElement('div');
   frame.className = 'room__frame';
 
-  const board = createSignboard(text.title, text.subtitle);
+  const journey = text.state ? createJourneyPane({ state: text.state }) : undefined;
+  const board = createSignboard(text.title, text.subtitle, journey ? () => journey.open() : undefined);
 
   const viewportRegion = document.createElement('section');
   viewportRegion.className = 'room__viewport-region';
@@ -92,21 +95,24 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   let inventory: InventoryPane | undefined;
   if (text.state) {
     inventory = createInventoryPane({ state: text.state });
-    root.style.position = 'relative';
   }
+  if (text.state) root.style.position = 'relative';
   frame.append(board.root, viewportRegion, dialogueRegion, action);
   root.appendChild(frame);
   if (inventory) root.appendChild(inventory.root);
+  if (journey) root.appendChild(journey.root);
   return {
     root,
     viewport,
     button,
     actions,
     inventory,
+    journey,
     say: (t) => dialogue.setText(t),
     destroy: () => {
       actions?.destroy();
       inventory?.destroy();
+      journey?.destroy();
       dialogue.destroy();
     },
   };

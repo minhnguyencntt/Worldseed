@@ -5,7 +5,7 @@ export interface SignboardParts {
 }
 
 /** Wooden signboard with iron rivets: live pixel-font title and a gold subtitle. */
-export function createSignboard(titleText: string, subtitleText: string): SignboardParts {
+export function createSignboard(titleText: string, subtitleText: string, onTap?: () => void): SignboardParts {
   const root = document.createElement('header');
   root.className = 'signboard';
   root.setAttribute('data-signboard', '');
@@ -19,7 +19,23 @@ export function createSignboard(titleText: string, subtitleText: string): Signbo
 
   const title = document.createElement('h1');
   title.className = 'signboard__title';
-  title.textContent = titleText;
+  if (onTap) {
+    const tap = document.createElement('button');
+    tap.type = 'button';
+    tap.className = 'signboard__tap';
+    tap.setAttribute('data-testid', 'journey-signboard');
+    tap.textContent = titleText;
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'touchstart']) {
+      tap.addEventListener(type, (e) => e.stopPropagation());
+    }
+    tap.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onTap();
+    });
+    title.appendChild(tap);
+  } else {
+    title.textContent = titleText;
+  }
 
   const subtitle = document.createElement('p');
   subtitle.className = 'signboard__subtitle';
