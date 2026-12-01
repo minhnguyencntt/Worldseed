@@ -28,10 +28,10 @@ interface Effect {
 
 export const GARDEN_EFFECTS: Effect[] = [
   { key: 'garden-clouds', url: cloudsUrl, data: cloudsData, x: 80, y: 34 },
-  { key: 'garden-leaves', url: leavesUrl, data: leavesData, x: 250, y: 60 },
-  { key: 'garden-washing', url: washingUrl, data: washingData, x: 60, y: 90 },
-  { key: 'garden-hens', url: hensUrl, data: hensData, x: 230, y: 150 },
-  { key: 'garden-shell-glow', url: glowUrl, data: glowData, x: 120, y: 140 },
+  { key: 'garden-leaves', url: leavesUrl, data: leavesData, x: 270, y: 76 },
+  { key: 'garden-washing', url: washingUrl, data: washingData, x: 75, y: 108 },
+  { key: 'garden-hens', url: hensUrl, data: hensData, x: 105, y: 160 },
+  { key: 'garden-shell-glow', url: glowUrl, data: glowData, x: 135, y: 150 },
 ];
 
 export function loadGardenAnimationSheets(scene: Phaser.Scene): void {

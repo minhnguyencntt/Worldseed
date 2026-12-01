@@ -217,3 +217,65 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
 
   expect(errors).toEqual([]);
 });
+
+test.describe('garden animations', () => {
+  const KEYS = ['garden-clouds', 'garden-leaves', 'garden-washing', 'garden-hens', 'garden-shell-glow'];
+
+  async function enterGarden(page: Page): Promise<void> {
+    await page.goto('/');
+    await page.evaluate((key) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify({ screen: 'garden', position: { x: 165, y: 65 }, inventory: [], journal: [], looted: [] }),
+      );
+    }, STORAGE_KEY);
+    await page.reload();
+    await page.getByRole('button', { name: /start adventure/i }).tap();
+    await expect(page.locator(GARDEN_CANVAS)).toBeVisible({ timeout: 15000 });
+  }
+
+  function readSprites(page: Page) {
+    return page.evaluate((keys) => {
+      const games = (window as any).Phaser?.GAMES ?? [];
+      const out: Record<string, { frame: string | number; playing: boolean; x: number; y: number }> = {};
+      for (const g of games) {
+        for (const scene of g.scene.getScenes(false)) {
+          for (const o of scene.children?.list ?? []) {
+            const k = o.texture?.key;
+            if (keys.includes(k)) {
+              out[k] = { frame: o.frame.name, playing: !!o.anims?.isPlaying, x: o.x, y: o.y };
+            }
+          }
+        }
+      }
+      return out;
+    }, KEYS);
+  }
+
+  test('reduced motion shows a still frame for every effect', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await enterGarden(page);
+    await expect.poll(async () => Object.keys(await readSprites(page)).length).toBe(KEYS.length);
+    const a = await readSprites(page);
+    await page.waitForTimeout(1500);
+    const b = await readSprites(page);
+    for (const k of KEYS) {
+      expect(a[k].playing, k).toBe(false);
+      expect(b[k].frame, k).toBe(a[k].frame);
+    }
+  });
+
+  test('normal motion animates and effects sit inside the garden', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await enterGarden(page);
+    await expect.poll(async () => Object.keys(await readSprites(page)).length).toBe(KEYS.length);
+    const s = await readSprites(page);
+    for (const k of KEYS) {
+      expect(s[k].playing, k).toBe(true);
+      expect(s[k].x).toBeGreaterThan(0);
+      expect(s[k].x).toBeLessThan(320);
+      expect(s[k].y).toBeGreaterThan(0);
+      expect(s[k].y).toBeLessThanOrEqual(180);
+    }
+  });
+});
