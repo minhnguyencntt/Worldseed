@@ -1,6 +1,9 @@
 import './room.css';
 import { createSignboard } from './Signboard';
 import { createDialogue } from './Dialogue';
+import { createActionBar, type ActionBar } from './ActionBar';
+import type { Room } from '../room/types';
+import type { GameState } from '../room/gameState';
 
 export interface RoomLayoutText {
   title: string;
@@ -8,6 +11,9 @@ export interface RoomLayoutText {
   dialogue: string;
   button: string;
   onStart: () => void;
+  /** Room and state for the object controls; without them no controls are made. */
+  room?: Room;
+  state?: GameState;
 }
 
 export interface RoomLayout {
@@ -15,6 +21,10 @@ export interface RoomLayout {
   /** Host for the room scene (game world layer). */
   viewport: HTMLElement;
   button: HTMLButtonElement;
+  /** Replaces the dialogue panel text. */
+  say(text: string): void;
+  /** Object controls; present when room and state were given. */
+  actions?: ActionBar;
   destroy(): void;
 }
 
@@ -63,9 +73,31 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   label.textContent = text.button;
   button.appendChild(label);
   button.addEventListener('click', () => text.onStart());
+  let actions: ActionBar | undefined;
+  if (text.room && text.state) {
+    actions = createActionBar({
+      room: text.room,
+      state: text.state,
+      say: (t) => dialogue.setText(t),
+      onChange: (id) => {
+        button.hidden = id !== null;
+      },
+    });
+    action.appendChild(actions.root);
+  }
   action.appendChild(button);
 
   frame.append(board.root, viewportRegion, dialogueRegion, action);
   root.appendChild(frame);
-  return { root, viewport, button, destroy: () => dialogue.destroy() };
+  return {
+    root,
+    viewport,
+    button,
+    actions,
+    say: (t) => dialogue.setText(t),
+    destroy: () => {
+      actions?.destroy();
+      dialogue.destroy();
+    },
+  };
 }

@@ -8,11 +8,14 @@ export const BOY_LINES =
 
 export interface DialogueParts {
   root: HTMLElement;
+  /** Replaces the whole panel text and shows it in full. */
+  setText(next: string): void;
   destroy(): void;
 }
 
 /** Renders the dialogue panel and wires input. Typing logic lives in typewriter.ts. */
-export function createDialogue(text: string): DialogueParts {
+export function createDialogue(initial: string): DialogueParts {
+  let text = initial;
   const root = document.createElement('div');
   root.className = 'dialogue';
   root.setAttribute('data-dialogue', '');
@@ -84,6 +87,15 @@ export function createDialogue(text: string): DialogueParts {
 
   return {
     root,
+    setText(next: string) {
+      cancelAnimationFrame(raf);
+      text = next;
+      body.setAttribute('aria-label', text);
+      // Answers show in full at once so they are never half-typed when read.
+      count = skipCount(text);
+      raf = 0;
+      render();
+    },
     destroy() {
       cancelAnimationFrame(raf);
       root.removeEventListener('click', onPointer);

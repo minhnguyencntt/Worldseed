@@ -4,8 +4,10 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { createPlaceholderScene } from './scenes/PlaceholderScene';
+import { boysRoom } from './room/rooms/boysRoom';
+import { createDefaultState } from './room/gameState';
 import { createRoomLayout } from './ui/RoomLayout';
-import { RoomScene } from './scenes/RoomScene';
+import { RoomScene, ROOM_HOOKS_KEY } from './scenes/RoomScene';
 
 const FADE_MS = 400;
 
@@ -41,11 +43,14 @@ window.addEventListener(START_EVENT, () => {
   if (starting) return;
   starting = true;
   setStartButtonLoading(layout.button, true);
+  const roomState = createDefaultState();
   const room = createRoomLayout({
     title: 'Journey Log',
     subtitle: 'Day 0 • The Departure',
     dialogue: BOY_LINES,
     button: 'Start journey',
+    room: boysRoom,
+    state: roomState,
     onStart: () => {
       roomGame.destroy(true);
       room.destroy();
@@ -62,6 +67,10 @@ window.addEventListener(START_EVENT, () => {
     transparent: true,
     scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
     scene: [RoomScene],
+  });
+  roomGame.registry.set(ROOM_HOOKS_KEY, {
+    onObjectReady: (id: string) => room.actions?.open(id),
+    onLeaveObject: () => room.actions?.close(),
   });
   const root = layout.root;
   const finish = () => {

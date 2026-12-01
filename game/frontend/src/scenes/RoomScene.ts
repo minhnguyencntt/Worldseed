@@ -4,7 +4,8 @@ import boyIdleUrl from '../art/boy/boy-idle.webp';
 import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import { boysRoom } from '../room/rooms/boysRoom';
-import { createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
+import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
+import { isFree } from '../room/pathfinding';
 import roomShellUrl from '../art/room/room-shell.webp';
 import bedUrl from '../art/room/bed.webp';
 import wardrobeUrl from '../art/room/wardrobe.webp';
@@ -15,6 +16,15 @@ import mapUrl from '../art/room/map.webp';
 import backpackUrl from '../art/room/backpack.webp';
 
 export const ROOM_SCENE_KEY = 'room';
+export interface RoomHooks {
+  /** The boy stands next to the tapped object. */
+  onObjectReady?(objectId: string): void;
+  /** A tap or key that is not about an object. */
+  onLeaveObject?(): void;
+}
+export const ROOM_HOOKS_KEY = 'roomHooks';
+const OBJECT_TAP_RADIUS = 18;
+
 export const ROOM_WIDTH = 320;
 export const ROOM_HEIGHT = 180;
 
@@ -47,6 +57,7 @@ export class RoomScene extends Phaser.Scene {
   private walker?: WalkController;
   private reduceMotion = false;
   private shownAnim = '';
+  private pendingObject?: string;
 
   constructor() {
     super(ROOM_SCENE_KEY);
@@ -111,7 +122,7 @@ export class RoomScene extends Phaser.Scene {
       const sy = ((ev.clientY - rect.top) * height) / rect.height;
       const cam = this.cameras.main;
       const world = cam.getWorldPoint(sx, sy);
-      this.walker?.tapTo({ x: world.x, y: world.y });
+      this.handleTap({ x: world.x, y: world.y });
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -124,6 +135,8 @@ export class RoomScene extends Phaser.Scene {
       // One step per press: ignore keys while the sprite is still gliding to its cell.
       const p = walker.position;
       if (boy.x !== p.x || boy.y !== p.y) return;
+      this.pendingObject = undefined;
+      this.hooks()?.onLeaveObject?.();
       walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -141,6 +154,7 @@ export class RoomScene extends Phaser.Scene {
       this.input?.keyboard?.off('keydown', onKey);
       this.boy = undefined;
       this.walker = undefined;
+      this.pendingObject = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       for (const o of this.objects) o.destroy();
@@ -167,6 +181,59 @@ export class RoomScene extends Phaser.Scene {
       boy.y += (dy / dist) * stepLen;
     }
     this.showAnimation();
+    if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
+      const id = this.pendingObject;
+      this.pendingObject = undefined;
+      this.hooks()?.onObjectReady?.(id);
+    }
+  }
+
+  private hooks(): RoomHooks | undefined {
+    return this.game.registry.get(ROOM_HOOKS_KEY) as RoomHooks | undefined;
+  }
+
+  /** Tap on an object: walk next to it, then report it. Any other tap walks and closes the controls. */
+  private handleTap(point: { x: number; y: number }): void {
+    const walker = this.walker;
+    if (!walker) return;
+    let best: { id: string; d: number; x: number; y: number } | undefined;
+    for (const o of boysRoom.objects) {
+      const d = Math.hypot(o.position.x - point.x, o.position.y - point.y);
+      if (d <= OBJECT_TAP_RADIUS && (!best || d < best.d)) best = { id: o.id, d, x: o.position.x, y: o.position.y };
+    }
+    this.pendingObject = undefined;
+    if (!best) {
+      this.hooks()?.onLeaveObject?.();
+      walker.tapTo(point);
+      return;
+    }
+    this.hooks()?.onLeaveObject?.();
+    const spot = this.spotNextTo(best);
+    const moving = spot ? walker.tapTo(spot) : false;
+    this.pendingObject = best.id;
+    // Already standing there (or unreachable): controls show right away on the next update.
+    if (!moving) walker.cancel();
+  }
+
+  /** Free cell centre closest to the object, preferring the one the boy can reach by the shortest walk. */
+  private spotNextTo(o: { x: number; y: number }): { x: number; y: number } | undefined {
+    const walker = this.walker;
+    if (!walker) return undefined;
+    const grid = buildGrid(boysRoom);
+    const here = walker.cell;
+    let best: { x: number; y: number; score: number } | undefined;
+    for (let cy = 0; cy < grid.rows; cy++) {
+      for (let cx = 0; cx < grid.cols; cx++) {
+        if (!isFree(grid, { x: cx, y: cy })) continue;
+        const px = cx * CELL_SIZE + CELL_SIZE / 2;
+        const py = cy * CELL_SIZE + CELL_SIZE / 2;
+        const near = Math.hypot(px - o.x, py - o.y);
+        if (near > CELL_SIZE * 3) continue;
+        const score = near * 2 + Math.hypot(cx - here.x, cy - here.y) * 0.1;
+        if (!best || score < best.score) best = { x: px, y: py, score };
+      }
+    }
+    return best;
   }
 
   /** Sprite is moving while it is not on its cell or the controller is walking. */
