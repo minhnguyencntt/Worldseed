@@ -31,11 +31,23 @@ for (const vp of SIZES) {
   test.describe(`dialogue clipping at ${vp.width}x${vp.height}`, () => {
     test.use({ viewport: vp });
 
+    // Clear saved state before every run (also with --repeat-each) so the game starts fresh
+    // and the Inspect button is found. The init script runs before the app loads on each navigation.
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        try {
+          localStorage.clear();
+          sessionStorage.clear();
+        } catch {
+          /* storage unavailable */
+        }
+      });
+    });
+
     test('last line is not clipped and does not overlap the action bar', async ({ page }) => {
       test.setTimeout(90000);
       await page.goto('/');
-      await page.evaluate(() => localStorage.clear());
-      await page.reload();
+      expect(await page.evaluate(() => localStorage.length), 'localStorage is cleared at start').toBe(0);
       await page.getByRole('button', { name: /start adventure/i }).click();
       await expect(page.locator(`${ROOM} [data-region="viewport"] canvas`)).toBeVisible();
 
