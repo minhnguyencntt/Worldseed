@@ -6,7 +6,7 @@ const STORAGE_KEY = 'worldseed.gameState.v1';
 const ROOM = '[data-room-screen]';
 const START = '[data-start-screen]';
 const DIALOGUE_TEXT = '[data-region="dialogue"] [data-dialogue-text]';
-const SPAWN = { x: 160, y: 120 };
+const SPAWN = { x: 160, y: 130 };
 
 interface Saved {
   position: { x: number; y: number };

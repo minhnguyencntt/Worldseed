@@ -51,7 +51,8 @@ const FURNITURE: { key: string; url: string; x: number; y: number }[] = [
   { key: 'door', url: doorUrl, x: 160, y: 180 },
 ];
 
-const BOY_START = { x: 160, y: 120 };
+// Fallback spot when no position is saved; must equal the default in gameState.ts. Its sprite (32x48, bottom-centre) stays clear of the bird region (y 44-82).
+const BOY_START = { x: 160, y: 130 };
 const WALK_SPEED = 60; // room pixels per second
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 
@@ -98,7 +99,7 @@ export class RoomScene extends Phaser.Scene {
     const state = shared ?? loadState();
     this.state = state;
     this.savedSig = this.signature(state);
-    const start = { x: state.position.x, y: state.position.y };
+    const start = state.position ? { x: state.position.x, y: state.position.y } : { ...BOY_START };
     const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
     this.objects.push(boy);
 

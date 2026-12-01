@@ -108,7 +108,7 @@ describe('RoomScene restores the saved state on load', () => {
     expect(() => scene.create()).not.toThrow();
     const boy = sprites.find((s) => s.key === 'boy-idle');
     expect(boy.x).toBe(160);
-    expect(boy.y).toBe(120);
+    expect(boy.y).toBe(130);
   });
 
   it('falls back to a fresh game on corrupted saved data without errors', async () => {
@@ -118,7 +118,7 @@ describe('RoomScene restores the saved state on load', () => {
     expect(() => scene.create()).not.toThrow();
     const boy = sprites.find((s) => s.key === 'boy-idle');
     expect(boy.x).toBe(160);
-    expect(boy.y).toBe(120);
+    expect(boy.y).toBe(130);
   });
 
   it('falls back to a fresh game on outdated saved data', async () => {
@@ -128,7 +128,7 @@ describe('RoomScene restores the saved state on load', () => {
     expect(() => scene.create()).not.toThrow();
     const boy = sprites.find((s) => s.key === 'boy-idle');
     expect(boy.x).toBe(160);
-    expect(boy.y).toBe(120);
+    expect(boy.y).toBe(130);
   });
 });
 

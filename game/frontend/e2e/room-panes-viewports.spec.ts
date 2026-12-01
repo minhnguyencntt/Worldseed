@@ -24,7 +24,7 @@ function seed() {
     icon: ITEM_ICONS[i % ITEM_ICONS.length],
   }));
   const journal = Array.from({ length: 60 }, (_, i) => `Journal entry ${i + 1}: the boy wrote down something long enough to wrap onto more than one line.`);
-  return { position: { x: 160, y: 120 }, looted: [], inventory, journal };
+  return { position: { x: 160, y: 130 }, looted: [], inventory, journal };
 }
 
 function collectErrors(page: Page): string[] {

@@ -11,7 +11,7 @@ export interface GameState {
 
 export function createDefaultState(): GameState {
   return {
-    position: { x: 160, y: 120 },
+    position: { x: 160, y: 130 },
     looted: new Set<string>(),
     inventory: [],
     journal: [],

@@ -77,7 +77,7 @@ for (const vp of VIEWPORTS) {
               const raw = localStorage.getItem('worldseed.gameState.v1');
               if (!raw) return false;
               const p = JSON.parse(raw).position;
-              return !!p && (p.x !== 160 || p.y !== 120);
+              return !!p && (p.x !== 160 || p.y !== 130);
             }),
           { timeout: 15000 },
         )
