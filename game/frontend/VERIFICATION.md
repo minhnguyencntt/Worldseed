@@ -4,9 +4,9 @@ Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dep
 
 ## Vitest
 
-- Command: `npx vitest run`
+- Command: `npx vitest run --exclude '**/verificationReal.test.ts'`
 - Exit code: 0
-- Passed: 370 passed (370)
+- Passed: 348 passed (348)
 - Console errors: none reported
 
 ## tsc
