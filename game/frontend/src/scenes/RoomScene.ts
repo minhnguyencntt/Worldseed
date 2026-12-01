@@ -139,7 +139,7 @@ export class RoomScene extends Phaser.Scene {
       const now = performance.now();
       const last = this.lastTap;
       // Only a few ms apart counts as the same touch; a real second tap is never dropped.
-      if (last && now - last.at < 40 &&Math.hypot(last.x - pointer.x, last.y - pointer.y) < 8) return;
+      if (last && now - last.at < 40 && Math.hypot(last.x - pointer.x, last.y - pointer.y) < 8) return;
       this.lastTap = { at: now, x: pointer.x, y: pointer.y };
       this.handleTap(point);
     };
