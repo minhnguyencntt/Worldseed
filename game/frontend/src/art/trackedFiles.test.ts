@@ -29,4 +29,16 @@ describe('frontend files are tracked in git', () => {
     const untracked = git('ls-files', '--others', '--exclude-standard')
     expect(untracked).toEqual([])
   })
+
+  it('commits no generated screenshots and ignores the screenshot directory', () => {
+    const shots = tracked.filter((f) => /(^|\/)screenshots\//.test(f))
+    expect(shots).toEqual([])
+    const ignored = git('check-ignore', 'e2e/screenshots/room-320x568.png')
+    expect(ignored).toEqual(['e2e/screenshots/room-320x568.png'])
+  })
+
+  it('has no modified source files', () => {
+    const modified = git('diff', '--name-only', 'HEAD', '--', '.')
+    expect(modified).toEqual([])
+  })
 })
