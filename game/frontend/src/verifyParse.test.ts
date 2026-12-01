@@ -11,6 +11,7 @@ type Parsed = {
   failingSpecs: string[];
 };
 type Mod = {
+  findUnreviewed: (files: string[], doc: string) => string[];
   parsePlaywrightOutput: (t: string) => Parsed | null;
   buildSection: (o: {
     title: string;
@@ -18,6 +19,8 @@ type Mod = {
     kind: 'playwright';
     exitCode?: number | null;
     output?: string;
+    screenshots?: string[];
+    existing?: string;
   }) => string;
 };
 
@@ -99,5 +102,86 @@ describe('failing Playwright specs by name', () => {
     });
     expect(s).toContain('12 passed');
     expect(s).not.toMatch(/\.spec\.ts:\d+/);
+  });
+});
+
+const V = (f: string, v = 'PASS') => `- \`${f}\`: ${v} — 390x844. No clipping.`;
+const DOC = (...files: string[]) =>
+  ['# Verification', '', '### Screenshot verdicts', ...files.map((f) => V(f))].join('\n') + '\n';
+
+describe('findUnreviewed', () => {
+  const files = ['a.png', 'b.png', 'c.png'];
+
+  it('is empty when every file has a verdict', () => {
+    expect(mod.findUnreviewed(files, DOC('a.png', 'b.png', 'c.png'))).toEqual([]);
+  });
+
+  it('lists only the files without a verdict, in folder order', () => {
+    expect(mod.findUnreviewed(files, DOC('a.png', 'c.png'))).toEqual(['b.png']);
+    expect(mod.findUnreviewed(files, DOC('b.png'))).toEqual(['a.png', 'c.png']);
+  });
+
+  it('lists every file when none has a verdict', () => {
+    expect(mod.findUnreviewed(files, DOC())).toEqual(files);
+    expect(mod.findUnreviewed(files, '')).toEqual(files);
+  });
+
+  it('is empty for an empty screenshots folder', () => {
+    expect(mod.findUnreviewed([], DOC('a.png'))).toEqual([]);
+    expect(mod.findUnreviewed([], '')).toEqual([]);
+  });
+
+  it('counts a FAIL verdict as reviewed and ignores a name that only appears in prose', () => {
+    const doc = DOC() + V('a.png', 'FAIL') + '\nSee b.png for details, and `c.png` is mentioned here.\n';
+    expect(mod.findUnreviewed(files, doc)).toEqual(['b.png', 'c.png']);
+  });
+
+  it('does not change or rewrite the existing verdict lines', () => {
+    const doc = DOC('a.png', 'c.png');
+    const before = doc;
+    mod.findUnreviewed(files, doc);
+    expect(doc).toBe(before);
+    const section = mod.buildSection({
+      title: 'Full Playwright run',
+      command: 'npx playwright test',
+      kind: 'playwright',
+      exitCode: 0,
+      output: PASSING,
+      screenshots: files,
+      existing: doc,
+    });
+    for (const f of ['a.png', 'c.png']) expect(section).not.toContain(V(f));
+  });
+});
+
+describe('buildSection Unreviewed screenshots', () => {
+  const build = (screenshots: string[], existing: string) =>
+    mod.buildSection({
+      title: 'Full Playwright run',
+      command: 'npx playwright test',
+      kind: 'playwright',
+      exitCode: 0,
+      output: PASSING,
+      screenshots,
+      existing,
+    });
+
+  it('lists the files without a verdict under an Unreviewed screenshots heading', () => {
+    const s = build(['a.png', 'b.png', 'c.png'], DOC('a.png'));
+    expect(s).toMatch(/Unreviewed screenshots/);
+    const tail = s.slice(s.indexOf('Unreviewed screenshots'));
+    expect(tail).toContain('b.png');
+    expect(tail).toContain('c.png');
+    expect(tail).not.toContain('a.png');
+  });
+
+  it('has no Unreviewed list when all are reviewed or the folder is empty', () => {
+    expect(build(['a.png'], DOC('a.png'))).not.toContain('Unreviewed screenshots');
+    expect(build([], DOC())).not.toContain('Unreviewed screenshots');
+  });
+
+  it('adds no command section: the heading is not a level-two heading', () => {
+    const s = build(['a.png'], DOC());
+    expect(s.match(/^## /gm)?.length).toBe(1);
   });
 });

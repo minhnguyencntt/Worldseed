@@ -2,7 +2,7 @@
 // VERIFICATION.md from their real output. The report functions are pure and
 // exported; main only runs when this file is executed directly.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -43,8 +43,17 @@ export function parsePlaywrightOutput(text) {
   return { passed, failed, line, consoleErrors, failingSpecs };
 }
 
+/** Screenshot files that have no verdict line ("- `file`: PASS|FAIL ...") in the record. */
+export function findUnreviewed(files, doc) {
+  const reviewed = new Set();
+  for (const m of String(doc ?? '').matchAll(/^\s*[-*]\s+`([^`]+)`\s*:\s*(?:PASS|FAIL)\b/gim)) {
+    reviewed.add(m[1]);
+  }
+  return (files ?? []).filter((f) => !reviewed.has(f));
+}
+
 /** Build one VERIFICATION.md section. exitCode null/undefined => not run. */
-export function buildSection({ title, command, kind, exitCode, output }) {
+export function buildSection({ title, command, kind, exitCode, output, screenshots, existing }) {
   const head = `## ${title}\n\n- Command: \`${command}\`\n`;
   if (exitCode === null || exitCode === undefined) {
     return `${head}- Exit code: ${NOT_RUN}\n- Passed: ${NOT_RUN}\n- Console errors: ${NOT_RUN}\n`;
@@ -69,7 +78,14 @@ export function buildSection({ title, command, kind, exitCode, output }) {
       failingList = `- Failing specs:\n${r.failingSpecs.map((x) => `  - ${x}`).join('\n')}\n`;
     }
   }
-  return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n${failingList}`;
+  let unreviewedList = '';
+  if (screenshots) {
+    const todo = findUnreviewed(screenshots, existing);
+    if (todo.length > 0) {
+      unreviewedList = `\n### Unreviewed screenshots\n\n${todo.map((f) => `- \`${f}\``).join('\n')}\n`;
+    }
+  }
+  return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n${failingList}${unreviewedList}`;
 }
 
 const DEFAULT_INTRO =
@@ -131,15 +147,17 @@ export function recordCheckCommand() {
 export function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   clearViteCache(root);
+  const file = resolve(root, 'VERIFICATION.md');
+  const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const shotDir = resolve(root, 'e2e', 'screenshots');
+  const shots = existsSync(shotDir) ? readdirSync(shotDir).filter((f) => /\.(png|webp|jpe?g)$/i.test(f)).sort() : [];
   const sections = buildPlan().map((p) => {
     console.log(`running: ${p.command}`);
     const { exitCode, output } = run(p.command, root);
     console.log(`  exit code ${exitCode}`);
     if (exitCode !== 0) console.log(output.split('\n').slice(-40).join('\n'));
-    return buildSection({ ...p, exitCode, output });
+    return buildSection({ ...p, exitCode, output, ...(p.title === 'Full e2e run' ? { screenshots: shots, existing } : {}) });
   });
-  const file = resolve(root, 'VERIFICATION.md');
-  const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
   writeFileSync(file, buildDocument(sections, existing));
   console.log('wrote VERIFICATION.md');
   console.log(`running: ${recordCheckCommand()}`);
