@@ -10,6 +10,7 @@
   --inset-r: env(safe-area-inset-right, 0px);
   --inset-b: env(safe-area-inset-bottom, 0px);
   --inset-l: env(safe-area-inset-left, 0px);
+  /* 1× of corner-ornament.webp (20px art); keep integer multiples only */
   --ornament: 20px;
 }
 
@@ -51,30 +52,22 @@ html, body {
   z-index: var(--z-L10);
 }
 
-/* art drawn in code: must stretch to any size */
+/* generated corner-ornament.webp, mirrored for the other three corners */
 .start__ornament {
   position: absolute;
+  display: block;
   width: var(--ornament);
   height: var(--ornament);
   pointer-events: none;
   z-index: var(--z-L20);
-  border: 0 solid var(--line);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
 }
-.start__ornament::after {
-  content: '';
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  background: var(--line);
-}
-.start__ornament--tl { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; }
-.start__ornament--tr { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; }
-.start__ornament--bl { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; }
-.start__ornament--br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; }
-.start__ornament--tl::after { top: 8px; left: 8px; }
-.start__ornament--tr::after { top: 8px; right: 8px; }
-.start__ornament--bl::after { bottom: 8px; left: 8px; }
-.start__ornament--br::after { bottom: 8px; right: 8px; }
+.start__ornament--tl { top: 0; left: 0; }
+.start__ornament--tr { top: 0; right: 0; transform: scaleX(-1); }
+.start__ornament--bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.start__ornament--br { bottom: 0; right: 0; transform: scale(-1, -1); }
 
 /* portrait: stacked */
 .start__content {
@@ -147,7 +140,8 @@ html, body {
 
 /* short landscape (phones): give the text panel most of the width and tighten the ring */
 @media (orientation: landscape) and (max-height: 480px) {
-  :root { --ornament: 12px; }
+  /* keep 1× integer scale of the 20px art */
+  :root { --ornament: 20px; }
   .start__content { gap: var(--space-sm); padding: calc(var(--ornament) + 2px); }
   .start__scene { flex: 1 1 0; }
   .start__panel { flex: 4 1 0; gap: var(--space-xs); }

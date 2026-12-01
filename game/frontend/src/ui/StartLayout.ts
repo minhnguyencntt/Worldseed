@@ -7,12 +7,16 @@ import { isAnimationAllowed, subscribe } from './motion';
 import './frame.css';
 import './sprite.css';
 import heroSceneUrl from '../art/hero-scene.webp';
+import cornerOrnamentUrl from '../art/corner-ornament.webp';
 import boyIdleUrl from '../art/boy-idle.webp';
 import boyIdleJson from '../art/boy-idle.json';
 import treeLeavesUrl from '../art/tree-leaves.webp';
 import treeLeavesJson from '../art/tree-leaves.json';
 import cloudsUrl from '../art/clouds.webp';
 import cloudsJson from '../art/clouds.json';
+
+/** Intrinsic size of corner-ornament.webp (1× display size). */
+const ORNAMENT_PX = 20;
 
 export interface StartLayoutText {
   title: string;
@@ -55,10 +59,16 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   frame.className = 'start__frame';
 
   for (const c of CORNERS) {
-    const o = document.createElement('span');
+    const o = document.createElement('img');
     o.className = `start__ornament start__ornament--${c}`;
     o.setAttribute('data-ornament', c);
     o.setAttribute('aria-hidden', 'true');
+    o.src = cornerOrnamentUrl;
+    o.alt = '';
+    o.width = ORNAMENT_PX;
+    o.height = ORNAMENT_PX;
+    o.decoding = 'async';
+    o.draggable = false;
     frame.appendChild(o);
   }
 
