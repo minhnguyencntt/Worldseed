@@ -4,11 +4,14 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
-import { loadState } from './room/gameState';
+import { loadState, saveState } from './room/gameState';
+import { gardenRoom } from './room/rooms/gardenRoom';
+import { createGardenLayout } from './ui/GardenLayout';
+import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
 import { mountInventoryButton } from './ui/InventoryButton';
 import { createOutsideView } from './ui/OutsideView';
-import { GardenScene, GARDEN_STATE_KEY } from './scenes/GardenScene';
+import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 
 const FADE_MS = 400;
@@ -46,68 +49,114 @@ window.addEventListener(START_EVENT, () => {
   starting = true;
   setStartButtonLoading(layout.button, true);
   const roomState = loadState();
-  const room = createRoomLayout({
-    title: 'Journey Log',
-    subtitle: 'Day 0 • The Departure',
-    dialogue: BOY_LINES,
-    room: boysRoom,
-    state: roomState,
-    onLookOutside: () => {
-      room.doorChoice.close();
-      createOutsideView({
-        host,
-        state: roomState,
-        onBack: () => {},
-        createWorld: (viewport, gardenState) => {
-          const g = new Phaser.Game({
-            type: Phaser.CANVAS,
-            parent: viewport,
-            pixelArt: true,
-            transparent: true,
-            scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-            scene: [GardenScene],
-          });
-          g.registry.set(GARDEN_STATE_KEY, gardenState);
-          return { destroy: () => g.destroy(true) };
-        },
-      });
-    },
-    onGoOutside: () => {
-      room.doorChoice.close();
-      room.say('Deep breath. The road is waiting.');
-    },
-  });
-  host.prepend(room.root);
-  mountInventoryButton(host, { onOpen: () => room.inventory?.open() });
   // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
   const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
   debugWindow.Phaser ??= {};
   const debugGames = (debugWindow.Phaser.GAMES ??= []);
-  // Game world layer: its own Phaser canvas inside the room viewport.
-  const roomGame = new Phaser.Game({
-    type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL, and it avoids WebGL ReadPixels console warnings
-    parent: room.viewport,
-    pixelArt: true,
-    transparent: true,
-    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-    scene: [RoomScene],
-  });
-  debugGames.push(roomGame);
-  // Readiness signal: set once a frame has rendered with scene objects on screen. Specs wait for
-  // this instead of reading pixels back from the WebGL canvas (default drawing-buffer setting).
-  const markReady = () => {
-    const drawn = roomGame.scene.getScenes(true).some((s) => s.children.list.length > 0);
-    if (!drawn) return;
-    room.viewport.dataset.canvasReady = 'true';
-    roomGame.events.off(Phaser.Core.Events.POST_RENDER, markReady);
+  const newGame = (parent: HTMLElement, scene: typeof Phaser.Scene) =>
+    new Phaser.Game({
+      type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL
+      parent,
+      pixelArt: true,
+      transparent: true,
+      scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+      scene: [scene],
+    });
+  let activeRoom: ReturnType<typeof createRoomLayout> | null = null;
+
+  const mountRoom = (ctx: ScreenContext): ScreenHandle => {
+    const room = createRoomLayout({
+      title: 'Journey Log',
+      subtitle: 'Day 0 • The Departure',
+      dialogue: BOY_LINES,
+      room: boysRoom,
+      state: roomState,
+      onLookOutside: () => {
+        room.doorChoice.close();
+        createOutsideView({
+          host,
+          state: roomState,
+          onBack: () => {},
+          createWorld: (viewport, gardenState) => {
+            const g = newGame(viewport, GardenScene);
+            g.registry.set(GARDEN_STATE_KEY, gardenState);
+            return { destroy: () => g.destroy(true) };
+          },
+        });
+      },
+      onGoOutside: () => {
+        room.doorChoice.close();
+        ctx.goTo('garden');
+      },
+    });
+    activeRoom = room;
+    const roomGame = newGame(room.viewport, RoomScene);
+    debugGames.push(roomGame);
+    // Readiness signal: set once a frame has rendered with scene objects on screen.
+    const markReady = () => {
+      const drawn = roomGame.scene.getScenes(true).some((sc) => sc.children.list.length > 0);
+      if (!drawn) return;
+      room.viewport.dataset.canvasReady = 'true';
+      roomGame.events.off(Phaser.Core.Events.POST_RENDER, markReady);
+    };
+    roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
+    roomGame.registry.set(GAME_STATE_KEY, roomState);
+    roomGame.registry.set(ROOM_HOOKS_KEY, {
+      onObjectReady: (id: string) => room.actions?.open(id),
+      onDoorReady: () => room.doorChoice.open(),
+      onLeaveObject: () => room.actions?.close(),
+    });
+    return {
+      root: room.root,
+      destroy: () => {
+        if (activeRoom === room) activeRoom = null;
+        const i = debugGames.indexOf(roomGame);
+        if (i >= 0) debugGames.splice(i, 1);
+        roomGame.destroy(true);
+        room.destroy();
+      },
+    };
   };
-  roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
-  roomGame.registry.set(GAME_STATE_KEY, roomState);
-  roomGame.registry.set(ROOM_HOOKS_KEY, {
-    onObjectReady: (id: string) => room.actions?.open(id),
-    onDoorReady: () => room.doorChoice.open(),
-    onLeaveObject: () => room.actions?.close(),
+
+  const mountGarden = (ctx: ScreenContext): ScreenHandle => {
+    const garden = createGardenLayout({ dialogue: ['Fresh air. The garden is quiet.'] });
+    garden.bag.remove(); // the global HUD bag stays the only one
+    const gardenGame = newGame(garden.viewport, GardenScene);
+    debugGames.push(gardenGame);
+    gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
+    gardenGame.registry.set(GARDEN_HOOKS_KEY, { onDoorTap: () => ctx.goTo('room') });
+    // Existing persistence path: save the boy's position on the garden whenever it changes.
+    let last = '';
+    const timer = setInterval(() => {
+      const key = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+      if (key === last) return;
+      last = key;
+      saveState(roomState);
+    }, 300);
+    return {
+      root: garden.root,
+      destroy: () => {
+        clearInterval(timer);
+        saveState(roomState);
+        const i = debugGames.indexOf(gardenGame);
+        if (i >= 0) debugGames.splice(i, 1);
+        gardenGame.destroy(true);
+        garden.destroy();
+      },
+    };
+  };
+
+  const manager = createScreenManager({
+    host,
+    state: roomState,
+    spawns: {
+      room: { x: boysRoom.objects.find((o) => o.id === 'door')!.position.x, y: boysRoom.objects.find((o) => o.id === 'door')!.position.y },
+      garden: gardenRoom.spawn ?? { x: 165, y: 65 },
+    },
+    screens: { room: mountRoom, garden: mountGarden },
   });
+  manager.restore();
+  mountInventoryButton(host, { onOpen: () => activeRoom?.inventory?.open() });
   const root = layout.root;
   const finish = () => {
     root.remove();
