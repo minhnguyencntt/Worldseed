@@ -79,3 +79,50 @@ describe('verify clears the Vite dependency cache', () => {
     expect(clearAt).toBeLessThan(runAt);
   });
 });
+
+const STALE_FAILED_RECORD =
+  '# Verification\n\n## Vitest\n\n- Command: `npx vitest run`\n- Exit code: 1\n- Passed: 300 passed, 18 failed\n- Console errors: none reported\n';
+
+describe('verify does not block on its own stale record', () => {
+  it('the vitest step skips the check of the existing VERIFICATION.md', async () => {
+    const mod = (await loadVerify()) as unknown as {
+      buildPlan: () => { title: string; command: string; kind: string }[];
+    };
+    const root = makeRoot();
+    writeFileSync(join(root, 'VERIFICATION.md'), STALE_FAILED_RECORD);
+    const step = mod.buildPlan().find((p) => p.kind === 'vitest');
+    expect(step).toBeDefined();
+    expect(step!.command).toMatch(/vitest run/);
+    expect(step!.command).toMatch(/--exclude[ =]\S*verificationReal/);
+  });
+
+  it('runs the record check again after the new record is written', async () => {
+    const mod = (await loadVerify()) as unknown as {
+      buildPlan: () => { title: string; command: string; kind: string }[];
+      recordCheckCommand: () => string;
+    };
+    expect(mod.recordCheckCommand()).toMatch(/vitest run\s+\S*verificationReal/);
+    const src = readFileSync(scriptPath, 'utf8');
+    const body = src.slice(src.indexOf('export function main'));
+    const writeAt = body.indexOf("writeFileSync(file");
+    const checkAt = body.indexOf('recordCheckCommand()');
+    expect(writeAt).toBeGreaterThan(-1);
+    expect(checkAt).toBeGreaterThan(writeAt);
+  });
+
+  it('the record check is not one of the steps that run before the write', async () => {
+    const mod = (await loadVerify()) as unknown as {
+      buildPlan: () => { command: string }[];
+    };
+    for (const p of mod.buildPlan()) {
+      expect(p.command).not.toMatch(/vitest run\s+\S*verificationReal/);
+    }
+  });
+
+  it('the final check still fails the run on a real failure', () => {
+    const src = readFileSync(scriptPath, 'utf8');
+    const body = src.slice(src.indexOf('export function main'));
+    expect(body.slice(body.indexOf('recordCheckCommand()'))).toMatch(/process\.exit(Code)?\b/);
+  });
+});
+

@@ -99,11 +99,10 @@ export function clearViteCache(root) {
   console.log(`removed Vite cache: ${dir}`);
 }
 
-export function main() {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  clearViteCache(root);
-  const plan = [
-    { title: 'Vitest', command: 'npx vitest run', kind: 'vitest' },
+/** The steps that run before VERIFICATION.md is rewritten. The vitest step skips the record check, which would read the previous run's record. */
+export function buildPlan() {
+  return [
+    { title: 'Vitest', command: "npx vitest run --exclude '**/verificationReal.test.ts'", kind: 'vitest' },
     { title: 'tsc', command: 'npx tsc --noEmit', kind: 'tsc' },
     { title: 'Full e2e run', command: 'npm run test:e2e', kind: 'playwright' },
     {
@@ -112,7 +111,17 @@ export function main() {
       kind: 'playwright',
     },
   ];
-  const sections = plan.map((p) => {
+}
+
+/** The real-results check, run once the new VERIFICATION.md exists. */
+export function recordCheckCommand() {
+  return 'npx vitest run src/verificationReal.test.ts';
+}
+
+export function main() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  clearViteCache(root);
+  const sections = buildPlan().map((p) => {
     console.log(`running: ${p.command}`);
     const { exitCode, output } = run(p.command, root);
     console.log(`  exit code ${exitCode}`);
@@ -123,6 +132,13 @@ export function main() {
   const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
   writeFileSync(file, buildDocument(sections, existing));
   console.log('wrote VERIFICATION.md');
+  console.log(`running: ${recordCheckCommand()}`);
+  const check = run(recordCheckCommand(), root);
+  console.log(`  exit code ${check.exitCode}`);
+  if (check.exitCode !== 0) {
+    console.log(check.output.split('\n').slice(-40).join('\n'));
+    process.exitCode = check.exitCode;
+  }
 }
 
 const entry = process.argv[1] ? resolve(process.argv[1]) : '';
