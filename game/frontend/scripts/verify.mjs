@@ -2,7 +2,7 @@
 // VERIFICATION.md from their real output. The report functions are pure and
 // exported; main only runs when this file is executed directly.
 import { spawnSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,12 +62,22 @@ export function buildSection({ title, command, kind, exitCode, output }) {
   return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n`;
 }
 
-/** Join sections into the whole document. */
-export function buildDocument(sections) {
-  const intro =
-    '# Verification\n\nEach section below comes from a command run on this tree. ' +
-    'A command that was not run says "not run" and carries no numbers.\n\n';
-  return intro + sections.join('\n');
+const DEFAULT_INTRO =
+  '# Verification\n\nEach section below comes from a command run on this tree. ' +
+  'A command that was not run says "not run" and carries no numbers.\n\n';
+
+/**
+ * Join sections into the whole document. Pure function of the existing text and
+ * the new sections: the existing intro and everything from the Screenshot review
+ * heading on are kept byte for byte; only the command sections are replaced.
+ */
+export function buildDocument(sections, existing = '') {
+  const text = String(existing ?? '');
+  const firstSection = text.search(/^## /m);
+  const intro = firstSection > 0 ? text.slice(0, firstSection) : DEFAULT_INTRO;
+  const reviewAt = text.search(/^#{2,3}[ \t]+Screenshot review\b/im);
+  const review = reviewAt >= 0 ? text.slice(reviewAt) : '';
+  return intro + sections.join('\n') + (review ? '\n' + review : '');
 }
 
 function run(command, cwd) {
@@ -101,8 +111,9 @@ export function main() {
     if (exitCode !== 0) console.log(output.split('\n').slice(-40).join('\n'));
     return buildSection({ ...p, exitCode, output });
   });
-  const doc = buildDocument(sections);
-  writeFileSync(resolve(root, 'VERIFICATION.md'), doc);
+  const file = resolve(root, 'VERIFICATION.md');
+  const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  writeFileSync(file, buildDocument(sections, existing));
   console.log('wrote VERIFICATION.md');
 }
 

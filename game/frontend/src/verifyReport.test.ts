@@ -270,3 +270,102 @@ describe('buildDocument passes the verificationDoc format checks', () => {
     expect(line(found[0].body, 'Exit code')).toBe('0');
   });
 });
+
+/**
+ * buildDocument(sections, existingText) is a pure function of the existing
+ * VERIFICATION.md text and the new sections: it rewrites only the four command
+ * sections and keeps everything from the Screenshot review heading on, byte for byte.
+ */
+describe('buildDocument keeps the Screenshot review', () => {
+  const STALE = (name: string) =>
+    `## ${name}\n\n- Command: \`old\`\n- Exit code: not run\n- Passed: not run\n- Console errors: not run\n`;
+
+  // Odd content: blank lines, trailing spaces, tabs, a table, no final newline.
+  const REVIEW =
+    '### Screenshot review\n\n' +
+    'Opened 3 images.   \n\n\n' +
+    '| Viewport | Signboard |\n|---|---|\n| 320x568 | ok \t|\n' +
+    '  indented line with trailing spaces   \n' +
+    '\n- Defect: last line clipped  \n\nfinal line without newline';
+
+  const INTRO = '# Verification\n\nHand-written intro.  \n\n';
+
+  const sectionsOut = () => [
+    m.buildSection({ title: 'vitest', command: CMD.vitest, kind: 'vitest', exitCode: 0, output: VITEST_OK }),
+    m.buildSection({ title: 'tsc', command: CMD.tsc, kind: 'tsc', exitCode: 0, output: '' }),
+    m.buildSection({ title: 'Full e2e run', command: CMD.e2e, kind: 'playwright', exitCode: 0, output: PW_OK }),
+    m.buildSection({ title: 'Repeat e2e run', command: CMD.repeat, kind: 'playwright', exitCode: 1, output: PW_FAIL }),
+  ];
+
+  const build = (existing: string) =>
+    (m.buildDocument as (s: string[], e?: string) => string)(sectionsOut(), existing);
+
+  function sec(doc: string, heading: RegExp): string {
+    const parts = doc.split(/^## /m).slice(1);
+    const hit = parts.find((p) => heading.test(p.split('\n')[0]));
+    expect(hit).toBeDefined();
+    return hit!;
+  }
+
+  it('review nested under the last command section is byte-for-byte unchanged', () => {
+    const existing =
+      INTRO + STALE('vitest') + '\n' + STALE('tsc') + '\n' + STALE('Full e2e run') + '\n' +
+      STALE('Repeat e2e run') + '\n' + REVIEW;
+    const out = build(existing);
+
+    expect(out.endsWith(REVIEW)).toBe(true);
+    expect(out.slice(out.indexOf('### Screenshot review'))).toBe(REVIEW);
+    expect(out.startsWith(INTRO)).toBe(true);
+
+    const vit = sec(out, /vitest/i);
+    expect(line(vit, 'Command')).toContain('npx vitest run');
+    expect(line(vit, 'Exit code')).toBe('0');
+    expect(line(vit, 'Passed')).toMatch(/284 passed/);
+    expect(line(vit, 'Console errors')).toBeTruthy();
+
+    const tsc = sec(out, /tsc/i);
+    expect(line(tsc, 'Command')).toContain('tsc');
+    expect(line(tsc, 'Exit code')).toBe('0');
+    expect(line(tsc, 'Passed')).toMatch(/passed/i);
+
+    const full = sec(out, /full/i);
+    expect(line(full, 'Exit code')).toBe('0');
+    expect(line(full, 'Passed')).toMatch(/441 passed/);
+
+    const rep = sec(out, /repeat/i);
+    expect(line(rep, 'Command')).toContain('--repeat-each=2');
+    expect(line(rep, 'Exit code')).toBe('1');
+    expect(line(rep, 'Passed')).toMatch(/9 passed/);
+    expect(line(rep, 'Console errors')).toBeTruthy();
+
+    // old stale values are gone from the command sections
+    expect(out.slice(0, out.indexOf('### Screenshot review'))).not.toMatch(/Command: `old`/);
+  });
+
+  it('review as its own ## section is byte-for-byte unchanged', () => {
+    const review = '## Screenshot review\n\nText  \n\n\nlast line no newline';
+    const existing =
+      INTRO + STALE('vitest') + '\n' + STALE('tsc') + '\n' + STALE('Full e2e run') + '\n' +
+      STALE('Repeat e2e run') + '\n' + review;
+    const out = build(existing);
+    expect(out.endsWith(review)).toBe(true);
+    expect(line(sec(out, /vitest/i), 'Passed')).toMatch(/284 passed/);
+    expect(line(sec(out, /repeat/i), 'Exit code')).toBe('1');
+  });
+
+  it('does not invent a Screenshot review when the file has none', () => {
+    const existing =
+      INTRO + STALE('vitest') + '\n' + STALE('tsc') + '\n' + STALE('Full e2e run') + '\n' +
+      STALE('Repeat e2e run');
+    const out = build(existing);
+    expect(out).not.toMatch(/screenshot review/i);
+    expect(line(sec(out, /vitest/i), 'Passed')).toMatch(/284 passed/);
+    expect(line(sec(out, /repeat/i), 'Exit code')).toBe('1');
+  });
+
+  it('is pure: the same input gives the same output', () => {
+    const existing = INTRO + STALE('vitest') + '\n' + STALE('tsc') + '\n' + STALE('Full e2e run') + '\n' +
+      STALE('Repeat e2e run') + '\n' + REVIEW;
+    expect(build(existing)).toBe(build(existing));
+  });
+});
