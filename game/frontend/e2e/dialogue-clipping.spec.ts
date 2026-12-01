@@ -51,9 +51,12 @@ for (const vp of SIZES) {
       await page.getByRole('button', { name: /start adventure/i }).click();
       await expect(page.locator(`${ROOM} [data-region="viewport"] canvas`)).toBeVisible();
 
-      await tapRoom(page, 240, 110);
       const inspectBtn = page.locator(`${BAR} [data-action="inspect"]`);
-      await expect(inspectBtn).toBeVisible({ timeout: 30000 });
+      // Under load the room can ignore a tap made before its scene is ready: tap again until it registers.
+      await expect(async () => {
+        await tapRoom(page, 240, 110);
+        await expect(inspectBtn).toBeVisible({ timeout: 2000 });
+      }).toPass({ timeout: 30000 });
       await inspectBtn.click();
       // typewriter finished: the whole text is present
       await expect(page.locator(TEXT)).toHaveText(LONGEST, { timeout: 10000 });
