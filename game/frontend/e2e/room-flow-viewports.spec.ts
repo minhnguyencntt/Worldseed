@@ -69,7 +69,19 @@ for (const vp of VIEWPORTS) {
 
       // walk
       await tapRoom(page, 200, 150);
-      await page.waitForTimeout(1500);
+      // the position is saved only when the boy settles on a cell, so wait for it to leave the spawn
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const raw = localStorage.getItem('worldseed.gameState.v1');
+              if (!raw) return false;
+              const p = JSON.parse(raw).position;
+              return !!p && (p.x !== 160 || p.y !== 120);
+            }),
+          { timeout: 15000 },
+        )
+        .toBe(true);
 
       // inspect, search, loot the wardrobe
       await tapObjectAndWaitForBar(page, 270, 50);
