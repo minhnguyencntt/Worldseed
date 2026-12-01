@@ -3,6 +3,7 @@ import { createDialogue } from './Dialogue';
 import { createStartButton } from './StartButton';
 import { createFrame } from './Frame';
 import { createSpritePlayer, type SpriteData } from './Sprite';
+import { isAnimationAllowed, subscribe } from './motion';
 import './frame.css';
 import './sprite.css';
 import heroSceneUrl from '../art/hero-scene.webp';
@@ -10,6 +11,8 @@ import boyIdleUrl from '../art/boy-idle.webp';
 import boyIdleJson from '../art/boy-idle.json';
 import treeLeavesUrl from '../art/tree-leaves.webp';
 import treeLeavesJson from '../art/tree-leaves.json';
+import cloudsUrl from '../art/clouds.webp';
+import cloudsJson from '../art/clouds.json';
 
 export interface StartLayoutText {
   title: string;
@@ -36,6 +39,11 @@ const BOY_TOP = 72;
 /** Leaf canopy overlay on the giant tree in the 320×180 hero art. */
 const LEAVES_LEFT = 168;
 const LEAVES_TOP = 2;
+
+/** Drifting cloud band in the 320×180 hero sky (art pixels). */
+const CLOUD_TOP = 4;
+/** Seconds for one full left→right pass across the sky. */
+const CLOUD_DRIFT_SECONDS = 48;
 
 /** Builds the start screen shell: frame, four corner ornaments and the four regions. */
 export function createStartLayout(text: StartLayoutText): StartLayout {
@@ -81,6 +89,8 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   stack.style.display = 'block';
   stack.style.width = 'fit-content';
   stack.style.maxWidth = '100%';
+  // Clip world overlays (drifting clouds) to the scene art frame.
+  stack.style.overflow = 'hidden';
   stack.appendChild(hero);
 
   const mountSheet = (
@@ -91,6 +101,7 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
       top: number;
       className: string;
       attr: string;
+      parent?: HTMLElement;
     },
   ) => {
     const el = document.createElement('div');
@@ -117,20 +128,77 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
     };
     showFrame(0);
     const player = createSpritePlayer(data, showFrame);
-    stack.appendChild(el);
-    return player;
+    (opts.parent ?? stack).appendChild(el);
+    return { el, player };
   };
 
-  const idleData = boyIdleJson as SpriteData;
-  const idlePlayer = mountSheet(idleData, boyIdleUrl, {
+  const cloudsData = cloudsJson as SpriteData;
+  // Sky clip layer: keeps the drifting cloud sprite inside the hero art bounds.
+  const sky = document.createElement('div');
+  sky.className = 'start__sky';
+  sky.setAttribute('data-sky', '');
+  sky.setAttribute('aria-hidden', 'true');
+  sky.style.position = 'absolute';
+  sky.style.left = '0';
+  sky.style.top = '0';
+  sky.style.width = '100%';
+  sky.style.height = '100%';
+  sky.style.overflow = 'hidden';
+  sky.style.pointerEvents = 'none';
+  stack.appendChild(sky);
+
+  const { el: cloudEl, player: cloudsPlayer } = mountSheet(cloudsData, cloudsUrl, {
+    left: 0,
+    top: CLOUD_TOP,
+    className: 'start__clouds',
+    attr: 'data-clouds',
+    parent: sky,
+  });
+
+  // Slow horizontal drift across the sky; rests when reduced motion is preferred.
+  const cloudTravel = 320 - cloudsData.frameWidth;
+  let cloudProgress = 0;
+  let cloudRaf = 0;
+  let cloudLast = 0;
+  const placeCloud = (progress: number) => {
+    const x = ((progress % 1) * cloudTravel) / 320;
+    cloudEl.style.left = `${x * 100}%`;
+  };
+  placeCloud(0);
+  const stopCloudDrift = () => {
+    if (cloudRaf) cancelAnimationFrame(cloudRaf);
+    cloudRaf = 0;
+    cloudLast = 0;
+  };
+  const tickCloud = (now: number) => {
+    if (!cloudLast) cloudLast = now;
+    const dt = Math.min(0.05, (now - cloudLast) / 1000);
+    cloudLast = now;
+    cloudProgress = (cloudProgress + dt / CLOUD_DRIFT_SECONDS) % 1;
+    placeCloud(cloudProgress);
+    cloudRaf = requestAnimationFrame(tickCloud);
+  };
+  const applyCloudMotion = (allowed: boolean) => {
+    if (allowed) {
+      if (!cloudRaf) {
+        cloudLast = 0;
+        cloudRaf = requestAnimationFrame(tickCloud);
+      }
+    } else {
+      stopCloudDrift();
+    }
+  };
+  const unsubCloudMotion = subscribe(applyCloudMotion);
+  applyCloudMotion(isAnimationAllowed());
+
+  const { player: idlePlayer } = mountSheet(boyIdleJson as SpriteData, boyIdleUrl, {
     left: BOY_LEFT,
     top: BOY_TOP,
     className: 'start__boy-idle',
     attr: 'data-boy-idle',
   });
 
-  const leavesData = treeLeavesJson as SpriteData;
-  const leavesPlayer = mountSheet(leavesData, treeLeavesUrl, {
+  const { player: leavesPlayer } = mountSheet(treeLeavesJson as SpriteData, treeLeavesUrl, {
     left: LEAVES_LEFT,
     top: LEAVES_TOP,
     className: 'start__tree-leaves',
@@ -139,6 +207,7 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
 
   const heroFrame = createFrame(stack);
   heroFrame.classList.add('start__hero-frame');
+  heroFrame.setAttribute('data-scene-frame', '');
   scene.appendChild(heroFrame);
 
   const panel = document.createElement('div');
@@ -184,6 +253,9 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
     sceneHost,
     button,
     destroy: () => {
+      stopCloudDrift();
+      unsubCloudMotion();
+      cloudsPlayer.destroy();
       idlePlayer.destroy();
       leavesPlayer.destroy();
     },
