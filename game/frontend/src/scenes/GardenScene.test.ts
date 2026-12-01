@@ -61,11 +61,12 @@ async function makeScene(hooks: Record<string, (...a: any[]) => void>) {
     load: { image: () => {}, spritesheet: (key: string, _u: string, config: any) => void sheets.push({ key, config }) },
     add: {
       image: () => chain(),
-      sprite: (x: number, y: number, key: string) => {
+      sprite: (x: number, y: number, key: string, frame?: number) => {
         const s = chain({
           x,
           y,
           key,
+          frameArg: frame,
           played: [] as string[],
           play: (k: string) => {
             if (!created.has(k)) throw new Error(`Missing animation: ${k}`);
@@ -279,6 +280,72 @@ describe('GardenScene animation positions match the art (320x180 art coordinates
       const s = sprites.find((x: any) => x.key === e.key);
       expect(s.x, e.key).toBe(e.x);
       expect(s.y, e.key).toBe(e.y);
+    }
+  });
+});
+
+describe('GardenScene animation target areas', () => {
+  const AREA_FOR: Record<string, string> = {
+    'garden-washing': 'washing',
+    'garden-shell-glow': 'shellGlow',
+    'garden-hens': 'hens',
+    'garden-leaves': 'leaves',
+  };
+
+  it('names a target area (x, y, width, height) for washing, shellGlow, hens and leaves', async () => {
+    const { GARDEN_TARGET_AREAS } = await import('./gardenAnimations');
+    for (const name of Object.values(AREA_FOR)) {
+      const a = (GARDEN_TARGET_AREAS as any)[name];
+      expect(a, `${name} area`).toBeTruthy();
+      for (const k of ['x', 'y', 'width', 'height']) expect(Number.isFinite(a[k]), `${name}.${k}`).toBe(true);
+      expect(a.width).toBeGreaterThan(0);
+      expect(a.height).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps each sprite bounds (bottom-centre origin, frame size) inside its target area', async () => {
+    const { GARDEN_EFFECTS, GARDEN_TARGET_AREAS } = await import('./gardenAnimations');
+    for (const [key, name] of Object.entries(AREA_FOR)) {
+      const e = GARDEN_EFFECTS.find((x) => x.key === key)!;
+      const a = (GARDEN_TARGET_AREAS as any)[name];
+      const left = e.x - e.data.frameWidth / 2;
+      const right = e.x + e.data.frameWidth / 2;
+      const top = e.y - e.data.frameHeight;
+      const bottom = e.y;
+      expect(left, `${key} left`).toBeGreaterThanOrEqual(a.x);
+      expect(right, `${key} right`).toBeLessThanOrEqual(a.x + a.width);
+      expect(top, `${key} top`).toBeGreaterThanOrEqual(a.y);
+      expect(bottom, `${key} bottom`).toBeLessThanOrEqual(a.y + a.height);
+    }
+  });
+
+  it('places the created sprites inside the target areas whatever the canvas scale', async () => {
+    const { GARDEN_EFFECTS, GARDEN_TARGET_AREAS } = await import('./gardenAnimations');
+    for (const size of [{ width: 320, height: 180 }, { width: 960, height: 540 }]) {
+      const { scene, sprites } = await makeScene({});
+      scene.scale.gameSize = size;
+      scene.create();
+      for (const [key, name] of Object.entries(AREA_FOR)) {
+        const e = GARDEN_EFFECTS.find((x) => x.key === key)!;
+        const a = (GARDEN_TARGET_AREAS as any)[name];
+        const s = sprites.find((x: any) => x.key === key);
+        expect(s.x - e.data.frameWidth / 2, `${key} left @${size.width}`).toBeGreaterThanOrEqual(a.x);
+        expect(s.x + e.data.frameWidth / 2, `${key} right @${size.width}`).toBeLessThanOrEqual(a.x + a.width);
+        expect(s.y - e.data.frameHeight, `${key} top @${size.width}`).toBeGreaterThanOrEqual(a.y);
+        expect(s.y, `${key} bottom @${size.width}`).toBeLessThanOrEqual(a.y + a.height);
+      }
+    }
+  });
+
+  it('under reduced motion every animation sprite is created on frame 0 and never plays', async () => {
+    setMotion(true);
+    const { scene, sprites } = await makeScene({});
+    scene.create();
+    for (const key of SHEETS) {
+      const s = sprites.find((x: any) => x.key === key);
+      expect(s, `${key} sprite`).toBeTruthy();
+      expect(s.frameArg, `${key} frame`).toBe(0);
+      expect(s.played, `${key} played`).toEqual([]);
     }
   });
 });
