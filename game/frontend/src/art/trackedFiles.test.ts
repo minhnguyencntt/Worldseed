@@ -37,6 +37,26 @@ describe('frontend files are tracked in git', () => {
     expect(ignored).toEqual(['e2e/screenshots/room-320x568.png'])
   })
 
+  it('tracks no png, jpg or webp under any check or screenshot output folder', () => {
+    const imgs = tracked.filter(
+      (f) =>
+        /\.(png|jpe?g|webp)$/i.test(f) &&
+        /(^|\/)(screenshots?|checks?|\.devion-shots|test-results)\//.test(f),
+    )
+    expect(imgs).toEqual([])
+  })
+
+  it('ignores every screenshot output path', () => {
+    const paths = [
+      'e2e/screenshots/start-320x568.png',
+      'e2e/screenshots/flow-1920x1080.png',
+      'e2e/screenshots/anim-position-390x844.png',
+      '.devion-shots/check.png',
+    ]
+    const ignored = git('check-ignore', ...paths)
+    expect(ignored).toEqual(paths)
+  })
+
   it('has no modified source files', () => {
     const modified = git('diff', '--name-only', 'HEAD', '--', '.', ':(exclude)VERIFICATION.md')
     expect(modified).toEqual([])
