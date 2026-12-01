@@ -56,8 +56,14 @@ async function tapObjectAndWaitForBar(page: Page, o: LootObject): Promise<void> 
   await expect(page.locator(`${BAR} [data-action="search"]`)).toBeVisible({ timeout: 15000 });
 }
 
-test.describe('search and loot every lootable object', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
+const VIEWPORTS = [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+];
+
+for (const vp of VIEWPORTS) {
+test.describe(`search and loot every lootable object at ${vp.width}x${vp.height}`, () => {
+  test.use({ viewport: vp });
 
   test('bookshelf, bed, pillow and table give all six items, then each object is empty', async ({ page }) => {
     test.setTimeout(150000);
@@ -78,8 +84,28 @@ test.describe('search and loot every lootable object', () => {
       await expect(text, `${o.label}: loot text`).toHaveText(o.taken, { timeout: 10000 });
     }
 
-    // open the inventory from the bag button
-    await page.getByRole('button', { name: 'Open inventory' }).click();
+    // the bag button must be the topmost element at its center, at least 44x44
+    const bag = page.getByRole('button', { name: 'Open inventory' });
+    await expect(bag).toBeVisible();
+    await bag.scrollIntoViewIfNeeded();
+    const hit = await bag.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return {
+        ok: !!top && (top === el || el.contains(top)),
+        topTag: top ? `${top.tagName}.${(top as HTMLElement).className}` : null,
+        w: r.width,
+        h: r.height,
+        inside: r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight,
+      };
+    });
+    expect(hit.ok, `bag button covered by ${hit.topTag}`).toBe(true);
+    expect(hit.w).toBeGreaterThanOrEqual(44);
+    expect(hit.h).toBeGreaterThanOrEqual(44);
+    expect(hit.inside).toBe(true);
+
+    // open the inventory by tapping the bag button
+    await bag.tap().catch(() => bag.click());
     const inventory = page.locator('[data-inventory]');
     await expect(inventory).toBeVisible({ timeout: 15000 });
 
@@ -103,3 +129,4 @@ test.describe('search and loot every lootable object', () => {
     }
   });
 });
+}
