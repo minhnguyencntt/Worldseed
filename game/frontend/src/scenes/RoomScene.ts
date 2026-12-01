@@ -138,7 +138,8 @@ export class RoomScene extends Phaser.Scene {
       // One touch can reach us as several pointer events: one tap starts exactly one walk.
       const now = performance.now();
       const last = this.lastTap;
-      if (last && now - last.at < 150 && Math.hypot(last.x - pointer.x, last.y - pointer.y) < 8) return;
+      // Only a few ms apart counts as the same touch; a real second tap is never dropped.
+      if (last && now - last.at < 40 &&Math.hypot(last.x - pointer.x, last.y - pointer.y) < 8) return;
       this.lastTap = { at: now, x: pointer.x, y: pointer.y };
       this.handleTap(point);
     };
