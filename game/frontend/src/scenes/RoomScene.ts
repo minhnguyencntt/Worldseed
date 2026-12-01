@@ -7,6 +7,7 @@ import { boysRoom } from '../room/rooms/boysRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { loadState, saveState, type GameState } from '../room/gameState';
 import { isFree } from '../room/pathfinding';
+import { createRoomAnimations, loadRoomAnimationSheets } from './roomAnimations';
 import roomShellUrl from '../art/room/room-shell.webp';
 import bedUrl from '../art/room/bed.webp';
 import wardrobeUrl from '../art/room/wardrobe.webp';
@@ -72,6 +73,7 @@ export class RoomScene extends Phaser.Scene {
   preload(): void {
     this.load.image('room-shell', roomShellUrl);
     for (const f of FURNITURE) this.load.image(f.key, f.url);
+    loadRoomAnimationSheets(this);
     this.load.spritesheet('boy-idle', boyIdleUrl, {
       frameWidth: boyIdleData.frameWidth,
       frameHeight: boyIdleData.frameHeight,
@@ -88,6 +90,9 @@ export class RoomScene extends Phaser.Scene {
     for (const f of FURNITURE) {
       this.objects.push(this.add.image(f.x, f.y, f.key).setOrigin(0.5, 1));
     }
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.objects.push(...createRoomAnimations(this, reduce));
 
     const shared = this.game?.registry?.get(GAME_STATE_KEY) as GameState | undefined;
     const state = shared ?? loadState();
