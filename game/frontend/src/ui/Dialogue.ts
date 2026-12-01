@@ -19,6 +19,8 @@ export function createDialogue(initial: string): DialogueParts {
   const root = document.createElement('div');
   root.className = 'dialogue';
   root.setAttribute('data-dialogue', '');
+  root.setAttribute('aria-label', 'Dialogue');
+  root.setAttribute('aria-live', 'polite');
   // Design: the dialogue box is about a fifth of the screen (18-22%). Longer text scrolls inside
   // the text area. The floor of 7.5rem keeps room for a 64px portrait or 4 lines of 16px text.
 
