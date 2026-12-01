@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { TUNIC, BROWN } from './boy-colours';
 
 // The three images that show the protagonist, as served by Vite.
 const BOY_IMAGES = [
@@ -10,10 +11,7 @@ const BOY_IMAGES = [
 // Only pixels at least this opaque are counted.
 const ALPHA_MIN = 200;
 
-// Forest-green tunic (HSV: hue in degrees, saturation and value 0..1).
-const TUNIC = { hueMin: 70, hueMax: 160, satMin: 0.25, valMin: 0.2, valMax: 0.85 };
-// Brown hair, headband, belt and boots.
-const BROWN = { hueMin: 10, hueMax: 45, satMin: 0.3, valMin: 0.15, valMax: 0.75 };
+// Tunic and brown ranges are shared with boy-measure.spec.ts (see boy-colours.ts).
 
 // Minimum number of classified pixels per image (the portrait is only 48x48).
 const MIN_TUNIC_PIXELS = 20;
