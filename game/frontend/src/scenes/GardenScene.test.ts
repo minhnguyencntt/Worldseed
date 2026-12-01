@@ -231,6 +231,58 @@ describe('GardenScene animations', () => {
   });
 });
 
+describe('GardenScene animation positions match the art (320x180 art coordinates)', () => {
+  const eff = async (key: string) => {
+    const { GARDEN_EFFECTS } = await import('./gardenAnimations');
+    const e = GARDEN_EFFECTS.find((x) => x.key === key)!;
+    return { x: e.x, y: e.y, w: e.data.frameWidth, h: e.data.frameHeight };
+  };
+  const overlaps = (a: number[], b: number[]) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+
+  it('hens stand on grass: clear of pond, path, fence, flower bed and cottage', async () => {
+    const h = await eff('garden-hens');
+    const feet = [h.x - h.w / 4, h.y - 4, h.x + h.w / 4, h.y];
+    for (const [name, r] of Object.entries({
+      pond: [198, 112, 265, 142],
+      path: [146, 95, 168, 180],
+      fence: [0, 143, 320, 180],
+      flowerBed: [50, 103, 106, 136],
+      cottage: [100, 0, 220, 100],
+    })) expect(overlaps(feet, r as number[]), `hens feet overlap ${name}`).toBe(false);
+    expect(h.x).toBeGreaterThan(0);
+    expect(h.x).toBeLessThan(320);
+  });
+
+  it('leaves sit over the right oak canopy', async () => {
+    const l = await eff('garden-leaves');
+    expect(l.x).toBeGreaterThanOrEqual(250);
+    expect(l.x).toBeLessThanOrEqual(315);
+    expect(l.y).toBeGreaterThanOrEqual(55);
+    expect(l.y).toBeLessThanOrEqual(105);
+  });
+
+  it('washing and shell glow stay inside the garden art and every effect is inside 320x180', async () => {
+    for (const key of ['garden-washing', 'garden-shell-glow', 'garden-hens', 'garden-leaves', 'garden-clouds']) {
+      const e = await eff(key);
+      expect(e.x - e.w / 2, key).toBeGreaterThanOrEqual(-1);
+      expect(e.x + e.w / 2, key).toBeLessThanOrEqual(321);
+      expect(e.y - e.h, key).toBeGreaterThanOrEqual(-1);
+      expect(e.y, key).toBeLessThanOrEqual(180);
+    }
+  });
+
+  it('sprites are created at the effect art coordinates, not viewport pixels', async () => {
+    const { scene, sprites } = await makeScene({});
+    scene.create();
+    const { GARDEN_EFFECTS } = await import('./gardenAnimations');
+    for (const e of GARDEN_EFFECTS) {
+      const s = sprites.find((x: any) => x.key === e.key);
+      expect(s.x, e.key).toBe(e.x);
+      expect(s.y, e.key).toBe(e.y);
+    }
+  });
+});
+
 describe('GardenScene shutdown', () => {
   it('removes the listeners it added', async () => {
     const { scene, listeners, removed, shutdown } = await makeScene({});
