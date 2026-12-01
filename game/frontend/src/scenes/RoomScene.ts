@@ -1,6 +1,10 @@
 import Phaser from 'phaser';
 import boyIdleData from '../art/boy/boy-idle.json';
 import boyIdleUrl from '../art/boy/boy-idle.webp';
+import boyWalkData from '../art/boy/boy-walk.json';
+import boyWalkUrl from '../art/boy/boy-walk.webp';
+import { boysRoom } from '../room/rooms/boysRoom';
+import { createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import roomShellUrl from '../art/room/room-shell.webp';
 import bedUrl from '../art/room/bed.webp';
 import wardrobeUrl from '../art/room/wardrobe.webp';
@@ -33,11 +37,16 @@ const FURNITURE: { key: string; url: string; x: number; y: number }[] = [
 ];
 
 const BOY_START = { x: 160, y: 120 };
-const IDLE_ANIM = 'boy-idle-down';
+const WALK_SPEED = 60; // room pixels per second
+const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 
 export class RoomScene extends Phaser.Scene {
   private objects: Phaser.GameObjects.GameObject[] = [];
   private onResize?: () => void;
+  private boy?: Phaser.GameObjects.Sprite;
+  private walker?: WalkController;
+  private reduceMotion = false;
+  private shownAnim = '';
 
   constructor() {
     super(ROOM_SCENE_KEY);
@@ -49,6 +58,10 @@ export class RoomScene extends Phaser.Scene {
     this.load.spritesheet('boy-idle', boyIdleUrl, {
       frameWidth: boyIdleData.frameWidth,
       frameHeight: boyIdleData.frameHeight,
+    });
+    this.load.spritesheet('boy-walk', boyWalkUrl, {
+      frameWidth: boyWalkData.frameWidth,
+      frameHeight: boyWalkData.frameHeight,
     });
   }
 
@@ -62,31 +75,116 @@ export class RoomScene extends Phaser.Scene {
     const boy = this.add.sprite(BOY_START.x, BOY_START.y, 'boy-idle', 0).setOrigin(0.5, 1);
     this.objects.push(boy);
 
-    if (!this.anims.exists(IDLE_ANIM)) {
-      this.anims.create({
-        key: IDLE_ANIM,
-        frames: this.anims.generateFrameNumbers('boy-idle', {
-          start: 0,
-          end: boyIdleData.framesPerDirection - 1,
-        }),
-        frameRate: boyIdleData.fps,
-        repeat: -1,
+    this.boy = boy;
+    this.walker = createWalkController({ room: boysRoom, start: BOY_START });
+    const kinds = [
+      { kind: 'idle', sheet: 'boy-idle', data: boyIdleData },
+      { kind: 'walk', sheet: 'boy-walk', data: boyWalkData },
+    ];
+    for (const { kind, sheet, data } of kinds) {
+      DIRECTION_ORDER.forEach((dir, row) => {
+        const key = `boy-${kind}-${dir}`;
+        if (this.anims.exists(key)) return;
+        this.anims.create({
+          key,
+          frames: this.anims.generateFrameNumbers(sheet, {
+            start: row * data.framesPerDirection,
+            end: row * data.framesPerDirection + data.framesPerDirection - 1,
+          }),
+          frameRate: data.fps,
+          repeat: -1,
+        });
       });
     }
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce) boy.play(IDLE_ANIM);
+    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.shownAnim = '';
+    this.showAnimation();
 
-    this.onResize = () => this.fit();
+    const onPointer = (pointer: Phaser.Input.Pointer) => {
+      // Map from the live canvas rect, not Phaser's cached bounds, which go stale after a resize.
+      const canvas = this.game.canvas;
+      const rect = canvas.getBoundingClientRect();
+      const ev = pointer.event as MouseEvent | undefined;
+      if (!ev || rect.width === 0 || rect.height === 0) return;
+      const { width, height } = this.scale.gameSize;
+      const sx = ((ev.clientX - rect.left) * width) / rect.width;
+      const sy = ((ev.clientY - rect.top) * height) / rect.height;
+      const cam = this.cameras.main;
+      const world = cam.getWorldPoint(sx, sy);
+      this.walker?.tapTo({ x: world.x, y: world.y });
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const dir = directionForKey(event.key);
+      if (!dir) return;
+      event.preventDefault();
+      const boy = this.boy;
+      const walker = this.walker;
+      if (!boy || !walker) return;
+      // One step per press: ignore keys while the sprite is still gliding to its cell.
+      const p = walker.position;
+      if (boy.x !== p.x || boy.y !== p.y) return;
+      walker.step(dir);
+    };
+    this.input?.on('pointerdown', onPointer);
+    this.input?.keyboard?.on('keydown', onKey);
+
+    this.onResize = () => {
+      this.scale.updateBounds();
+      this.fit();
+    };
     this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
     this.fit();
 
     const cleanup = () => {
+      this.input?.off('pointerdown', onPointer);
+      this.input?.keyboard?.off('keydown', onKey);
+      this.boy = undefined;
+      this.walker = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       for (const o of this.objects) o.destroy();
       this.objects = [];
     };
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+  }
+
+  update(_time: number, delta: number): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    const target = walker.position;
+    const dx = target.x - boy.x;
+    const dy = target.y - boy.y;
+    const dist = Math.hypot(dx, dy);
+    const stepLen = this.reduceMotion ? Infinity : (WALK_SPEED * delta) / 1000;
+    if (dist <= stepLen) {
+      boy.x = target.x;
+      boy.y = target.y;
+      if (walker.state === 'walking') walker.advance();
+    } else {
+      boy.x += (dx / dist) * stepLen;
+      boy.y += (dy / dist) * stepLen;
+    }
+    this.showAnimation();
+  }
+
+  /** Sprite is moving while it is not on its cell or the controller is walking. */
+  private showAnimation(): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    const moving = walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y;
+    const kind = moving ? 'walk' : 'idle';
+    const key = `boy-${kind}-${walker.facing}`;
+    if (key === this.shownAnim) return;
+    this.shownAnim = key;
+    if (this.reduceMotion) {
+      const row = Math.max(0, DIRECTION_ORDER.indexOf(walker.facing));
+      boy.setTexture(`boy-${kind}`, row * boyIdleData.framesPerDirection);
+    } else {
+      boy.play(key);
+    }
   }
 
   /** Integer-zoom the room and centre it in the canvas. */
