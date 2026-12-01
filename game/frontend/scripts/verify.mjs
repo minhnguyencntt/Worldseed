@@ -52,6 +52,12 @@ export function findUnreviewed(files, doc) {
   return (files ?? []).filter((f) => !reviewed.has(f));
 }
 
+/** Exit code after the Playwright runs: nonzero when a screenshot has no verdict or any run failed. */
+export function verifyExitCode(files, doc, failures) {
+  const missing = findUnreviewed(files, doc);
+  return { code: missing.length > 0 || failures > 0 ? 1 : 0, missing };
+}
+
 /** Check the text of `git status --porcelain`: clean, or the changed and untracked file names. */
 export function checkTree(status) {
   const files = [];
@@ -178,11 +184,15 @@ export function main() {
   const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
   const shotDir = resolve(root, 'e2e', 'screenshots');
   const shots = existsSync(shotDir) ? readdirSync(shotDir).filter((f) => /\.(png|webp|jpe?g)$/i.test(f)).sort() : [];
+  let failures = 0;
   const sections = buildPlan().map((p) => {
     console.log(`running: ${p.command}`);
     const { exitCode, output } = run(p.command, root);
     console.log(`  exit code ${exitCode}`);
-    if (exitCode !== 0) console.log(output.split('\n').slice(-40).join('\n'));
+    if (exitCode !== 0) {
+      failures += 1;
+      console.log(output.split('\n').slice(-40).join('\n'));
+    }
     return buildSection({ ...p, exitCode, output, ...(p.title === 'Full e2e run' ? { screenshots: shots, existing } : {}) });
   });
   writeFileSync(file, buildDocument(sections, existing));
@@ -192,8 +202,14 @@ export function main() {
   console.log(`  exit code ${check.exitCode}`);
   if (check.exitCode !== 0) {
     console.log(check.output.split('\n').slice(-40).join('\n'));
-    process.exitCode = check.exitCode;
+    failures += 1;
   }
+  const result = verifyExitCode(shots, existing, failures);
+  if (result.missing.length > 0) {
+    console.error('screenshots with no verdict line in VERIFICATION.md:');
+    for (const f of result.missing) console.error(`  ${f}`);
+  }
+  process.exitCode = result.code || check.exitCode || 0;
 }
 
 const entry = process.argv[1] ? resolve(process.argv[1]) : '';

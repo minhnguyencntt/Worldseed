@@ -222,3 +222,43 @@ describe('checkTree (git status --porcelain)', () => {
     expect(r.files).toEqual(['src/my file.ts', 'src/other file.ts']);
   });
 });
+
+describe('verifyExitCode (screenshots without a verdict fail verify)', () => {
+  type R = { code: number; missing: string[] };
+  const exit = (files: string[], doc: string, failures: number) =>
+    (mod as unknown as { verifyExitCode: (f: string[], d: string, n: number) => R }).verifyExitCode(
+      files,
+      doc,
+      failures,
+    );
+
+  it('is nonzero and names the one file with no verdict', () => {
+    const r = exit(['a.png', 'b.png', 'c.png'], DOC('a.png', 'c.png'), 0);
+    expect(r.code).not.toBe(0);
+    expect(r.missing).toEqual(['b.png']);
+  });
+
+  it('is zero when every file has a verdict and there are no failures', () => {
+    const r = exit(['a.png', 'b.png'], DOC('a.png', 'b.png'), 0);
+    expect(r.code).toBe(0);
+    expect(r.missing).toEqual([]);
+  });
+
+  it('does not count a verdict for a longer name as a verdict for its substring', () => {
+    const r = exit(['room.png', 'room-door.png'], DOC('room-door.png'), 0);
+    expect(r.code).not.toBe(0);
+    expect(r.missing).toEqual(['room.png']);
+  });
+
+  it('is zero for an empty screenshot list with no failures', () => {
+    const r = exit([], DOC(), 0);
+    expect(r.code).toBe(0);
+    expect(r.missing).toEqual([]);
+  });
+
+  it('is nonzero when failures exist even with every verdict present', () => {
+    const r = exit(['a.png'], DOC('a.png'), 3);
+    expect(r.code).not.toBe(0);
+    expect(r.missing).toEqual([]);
+  });
+});
