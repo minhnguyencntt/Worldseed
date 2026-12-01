@@ -146,3 +146,69 @@ for (const vp of SIZES) {
     });
   });
 }
+
+// Start screen: every dialogue line is visible or reachable by scrolling, at the four spec viewports.
+const START_SIZES = [
+  { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
+];
+
+for (const vp of START_SIZES) {
+  test.describe(`start dialogue at ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    test('every line is visible or reachable, text is 16px+, nothing overflows horizontally', async ({ page }) => {
+      await page.addInitScript(() => {
+        try {
+          localStorage.clear();
+        } catch {
+          /* storage unavailable */
+        }
+      });
+      await page.goto('/');
+      const dialogue = page.locator('[data-region="dialogue"]');
+      await expect(dialogue).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const lines = dialogue.locator('p');
+      await expect(lines.first()).toBeVisible();
+
+      const geo = await dialogue.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const doc = document.documentElement;
+        return {
+          sh: el.scrollHeight,
+          ch: el.clientHeight,
+          sw: el.scrollWidth,
+          cw: el.clientWidth,
+          oy: cs.overflowY,
+          docScroll: doc.scrollWidth,
+          vw: window.innerWidth,
+        };
+      });
+      const info = JSON.stringify(geo);
+      expect(geo.docScroll, `no horizontal overflow: ${info}`).toBeLessThanOrEqual(geo.vw);
+      expect(geo.sw, info).toBeLessThanOrEqual(geo.cw + 1);
+      if (geo.sh > geo.ch + 1) expect(['auto', 'scroll'], `clipped text must scroll: ${info}`).toContain(geo.oy);
+
+      const n = await lines.count();
+      expect(n).toBeGreaterThan(0);
+      for (let i = 0; i < n; i++) {
+        const line = lines.nth(i);
+        // wait for the typewriter to finish this line's text
+        await expect(line).not.toHaveText('', { timeout: 15000 });
+        await line.scrollIntoViewIfNeeded();
+        const b = (await line.boundingBox())!;
+        const d = (await dialogue.boundingBox())!;
+        expect(b.y, `line ${i} top inside dialogue`).toBeGreaterThanOrEqual(d.y - 1);
+        expect(b.y + b.height, `line ${i} bottom inside dialogue`).toBeLessThanOrEqual(d.y + d.height + 1);
+        expect(b.x + b.width, `line ${i} inside viewport width`).toBeLessThanOrEqual(vp.width + 1);
+        const fs = await line.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+        expect(fs).toBeGreaterThanOrEqual(16);
+        const ellipsis = await line.evaluate((e) => getComputedStyle(e).textOverflow);
+        expect(ellipsis).not.toBe('ellipsis');
+      }
+    });
+  });
+}
