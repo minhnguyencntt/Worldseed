@@ -1,3 +1,4 @@
+import { createInventoryPane, type InventoryPane } from './InventoryPane';
 import './room.css';
 import { createSignboard } from './Signboard';
 import { createDialogue } from './Dialogue';
@@ -25,6 +26,7 @@ export interface RoomLayout {
   say(text: string): void;
   /** Object controls; present when room and state were given. */
   actions?: ActionBar;
+  inventory?: InventoryPane;
   destroy(): void;
 }
 
@@ -87,16 +89,24 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   }
   action.appendChild(button);
 
+  let inventory: InventoryPane | undefined;
+  if (text.state) {
+    inventory = createInventoryPane({ state: text.state });
+    root.style.position = 'relative';
+  }
   frame.append(board.root, viewportRegion, dialogueRegion, action);
   root.appendChild(frame);
+  if (inventory) root.appendChild(inventory.root);
   return {
     root,
     viewport,
     button,
     actions,
+    inventory,
     say: (t) => dialogue.setText(t),
     destroy: () => {
       actions?.destroy();
+      inventory?.destroy();
       dialogue.destroy();
     },
   };

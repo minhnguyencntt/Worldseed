@@ -20,6 +20,8 @@ export const ROOM_SCENE_KEY = 'room';
 export interface RoomHooks {
   /** The boy stands next to the tapped object. */
   onObjectReady?(objectId: string): void;
+  /** The boy reached the backpack: open the inventory instead of the action bar. */
+  onBackpack?(): void;
   /** A tap or key that is not about an object. */
   onLeaveObject?(): void;
 }
@@ -195,7 +197,8 @@ export class RoomScene extends Phaser.Scene {
     if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
       const id = this.pendingObject;
       this.pendingObject = undefined;
-      this.hooks()?.onObjectReady?.(id);
+      if (id === 'backpack' && this.hooks()?.onBackpack) this.hooks()!.onBackpack!();
+      else this.hooks()?.onObjectReady?.(id);
     }
   }
 

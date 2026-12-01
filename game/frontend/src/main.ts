@@ -70,6 +70,7 @@ window.addEventListener(START_EVENT, () => {
   });
   roomGame.registry.set(GAME_STATE_KEY, roomState);
   roomGame.registry.set(ROOM_HOOKS_KEY, {
+    onBackpack: () => room.inventory?.open(),
     onObjectReady: (id: string) => room.actions?.open(id),
     onLeaveObject: () => room.actions?.close(),
   });
