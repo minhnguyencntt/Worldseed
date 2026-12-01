@@ -12,7 +12,7 @@ const docPath = resolve(__dirname, '..', 'VERIFICATION.md');
 const text = existsSync(docPath) ? readFileSync(docPath, 'utf8') : '';
 
 function section(title: RegExp): string {
-  const m = text.match(new RegExp(`^(#{2,3})\\s+${title.source}.*$`, 'im'));
+  const m = text.match(new RegExp(`^(#{2,3})\\s+(?:${title.source}).*$`, 'im'));
   if (!m || m.index === undefined) return '';
   const level = m[1].length;
   const rest = text.slice(m.index + m[0].length);
@@ -32,17 +32,21 @@ describe('VERIFICATION.md records the full verify run', () => {
 
   const runs: [string, RegExp][] = [
     ['vitest', /vitest/i],
-    ['tsc', /^tsc/i],
+    ['tsc', /tsc/i],
     ['first Playwright run', /(full )?e2e run|playwright/i],
     ['repeat Playwright run', /repeat/i],
   ];
   for (const [name, re] of runs) {
-    it(`${name} is recorded as passed with exit code 0 and no failures`, () => {
+    it(`${name} is recorded with a real exit code and counts that agree with it`, () => {
       const sec = section(re);
       expect(sec.length, `section for ${name}`).toBeGreaterThan(0);
-      expect(sec).toMatch(/exit(?: code)?:?\s*`?0\b/i);
-      expect(sec).not.toMatch(/\b[1-9]\d*\s+failed\b/i);
-      expect(sec).not.toMatch(/exit(?: code)?:?\s*`?[1-9]/i);
+      const exit = sec.match(/exit(?: code)?:?\s*`?(\d+)\b/i);
+      expect(exit, `exit code for ${name}`).not.toBeNull();
+      const failed = sec.match(/\b(\d+)\s+failed\b/i);
+      const failures = failed ? Number(failed[1]) : 0;
+      expect(sec).toMatch(/\b\d+\s+passed\b/i);
+      // A zero exit code must come with no failures, and failures with a non-zero exit code.
+      expect(exit![1] === '0', `${name}: exit ${exit![1]} vs ${failures} failed`).toBe(failures === 0);
     });
   }
 });

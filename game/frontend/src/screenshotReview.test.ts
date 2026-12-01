@@ -27,7 +27,7 @@ describe('VERIFICATION.md Screenshot review', () => {
     expect(body.trim().length).toBeGreaterThan(200);
   });
 
-  const FAMILIES = ['start', 'flow', 'panes-inventory', 'panes-journey', 'anim-position', 'room'];
+  const FAMILIES = ['room', 'door choice', 'outside view', 'garden'];
   const entryFor = (family: string, vp: string) =>
     body.split('\n').find((l) => l.startsWith(`- ${family} at ${vp}:`)) ?? '';
 
