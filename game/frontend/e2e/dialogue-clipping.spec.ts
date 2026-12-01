@@ -80,8 +80,8 @@ for (const vp of SIZES) {
           const overflowY = getComputedStyle(text).overflowY;
           const scrollable = overflowY === 'auto' || overflowY === 'scroll';
           const fits = text.scrollHeight <= text.clientHeight + 1;
-          // reach the end the way a player would
-          text.scrollTop = text.scrollHeight;
+          // measure BEFORE any scrolling: the app itself must have scrolled to the bottom
+          const atBottomGap = text.scrollHeight - (text.scrollTop + text.clientHeight);
           const line = lastLine();
           const t = text.getBoundingClientRect();
           const p = panel.getBoundingClientRect();
@@ -93,7 +93,16 @@ for (const vp of SIZES) {
             return { w: r.width, h: r.height };
           });
           const doc = document.documentElement;
+          const interactive = Array.from(
+            document.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [role="button"]'),
+          ).filter((el) => !panel.contains(el) && el.getBoundingClientRect().width > 0);
+          const hitControls = interactive.filter((el) => {
+            const r = el.getBoundingClientRect();
+            return p.left < r.right && p.right > r.left && p.top < r.bottom && p.bottom > r.top;
+          }).length;
           return {
+            atBottomGap,
+            hitControls,
             fits,
             scrollable,
             line,
@@ -114,6 +123,8 @@ for (const vp of SIZES) {
       );
 
       const info = JSON.stringify(geo);
+      expect(Math.abs(geo.atBottomGap), `text area is scrolled to its bottom without help: ${info}`).toBeLessThanOrEqual(1);
+      expect(geo.hitControls, `dialogue overlaps another control: ${info}`).toBe(0);
       expect(geo.barVisible, 'action bar is visible').toBe(true);
       expect(geo.fits || geo.scrollable, `text area grows or scrolls on purpose: ${info}`).toBe(true);
       expect(geo.fontSize).toBeGreaterThanOrEqual(16);
