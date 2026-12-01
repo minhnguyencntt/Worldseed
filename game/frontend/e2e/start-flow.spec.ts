@@ -65,6 +65,16 @@ async function expectCleanSwitch(page: Page, w: number) {
 test.describe('start flow', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  test('dev server on port 5180 shows the start screen, START ADVENTURE leads to the placeholder scene, no console errors', async ({ page }) => {
+    await open(page);
+    expect(new URL(page.url()).port).toBe('5180');
+    await expect(page.locator(START)).toBeVisible();
+    await page.getByRole('button', { name: /start adventure/i }).click();
+    await expect(page.locator(SCENE)).toBeVisible();
+    await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
+    expect(errors.get(page)).toEqual([]);
+  });
+
   test('before activation there is no placeholder scene', async ({ page }) => {
     await open(page);
     await expect(page.locator(SCENE)).toHaveCount(0);
