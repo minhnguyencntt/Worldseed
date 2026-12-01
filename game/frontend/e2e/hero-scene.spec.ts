@@ -19,6 +19,7 @@ const SIZES = [
   { width: 1366, height: 768 },
   { width: 320, height: 568 },
   { width: 768, height: 1024 },
+  { width: 1920, height: 1080 },
 ];
 
 async function open(page: Page) {
@@ -65,6 +66,20 @@ for (const size of SIZES) {
       expect(['pixelated', 'crisp-edges']).toContain(rendering);
       // integer scaling whenever the art is shown at 1x or larger
       if (scene.width >= 320) expect(scene.width % 320).toBeLessThan(0.01);
+    });
+
+    test('covers at least 90% of its frame without horizontal overflow', async ({ page }) => {
+      await open(page);
+      const frame = await box(page, FRAME);
+      const scene = await box(page, SCENE);
+      const coverage = (scene.width * scene.height) / (frame.width * frame.height);
+      expect(coverage, `hero covers ${(coverage * 100).toFixed(1)}% of its frame`).toBeGreaterThanOrEqual(0.9);
+      const sw = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(sw.scroll).toBeLessThanOrEqual(size.width);
+      expect(sw.scroll).toBeLessThanOrEqual(sw.client);
     });
 
     test('overlaps none of the title, dialogue or button', async ({ page }) => {

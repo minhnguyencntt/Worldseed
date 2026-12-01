@@ -79,12 +79,16 @@ html, body {
   gap: var(--space-sm);
   padding: var(--space-lg);
   padding: calc(var(--ornament) + var(--space-xs));
+  overflow-x: hidden;
+  overflow-y: auto; /* small screens scroll instead of squeezing the hero art */
+  container-type: inline-size;
 }
 
 .start__scene {
   position: relative;
   flex: 1 1 0;
-  min-height: 24px;
+  /* never shorter than a 16:9 art box at the region's width plus the frame border */
+  min-height: max(24px, calc((100cqw - 2 * var(--space-xs)) * 9 / 16 + 2 * var(--space-xs)));
   overflow: hidden;
   background: #12285a;
   container-type: size;
@@ -95,7 +99,11 @@ html, body {
 .start__scene-host { position: absolute; inset: 0; z-index: var(--z-L0); }
 
 /* hero scene: frame hugs the art; art is 320:180 and fits the region both ways */
-.start__hero-frame {
+.start .start__hero-frame {
+  /* thin frame: wood border only, so the art fills >= 90% of the frame box */
+  --frame-pad: 0px;
+  --frame-border: var(--space-xs);
+  --frame-corner: var(--space-xs);
   --frame-chrome: calc(2 * (var(--frame-pad) + var(--frame-border)));
   position: relative;
   z-index: var(--z-L10);
