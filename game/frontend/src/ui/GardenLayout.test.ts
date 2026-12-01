@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createGardenLayout } from './GardenLayout';
+import { mountInventoryButton } from './InventoryButton';
 
 const LINES = ['WHAT A LOVELY MORNING!', 'THE HENS ARE UP EARLY.', 'LET US SEE WHAT THE GARDEN HOLDS.'];
 
@@ -46,11 +47,17 @@ describe('createGardenLayout', () => {
     expect(norm(root.querySelector('[data-region="dialogue"]')!.textContent)).toContain(long);
   });
 
-  it('has a labelled bag button', () => {
+  it('has no bag button of its own (main.ts mounts the single one)', () => {
     const { root } = build();
-    const bag = root.querySelector('button[aria-label]');
-    expect(bag).not.toBeNull();
-    expect(bag!.getAttribute('aria-label')).toMatch(/inventory|bag/i);
+    expect(root.querySelectorAll('[aria-label="Open inventory"]')).toHaveLength(0);
+    expect(root.querySelectorAll('[aria-label*="nventory"], [data-inventory-button]')).toHaveLength(0);
+  });
+
+  it('leaves exactly one Open inventory element when the global button is mounted', () => {
+    const { root } = build();
+    mountInventoryButton(document.body, { onOpen: () => {} });
+    expect(document.querySelectorAll('[aria-label="Open inventory"]')).toHaveLength(1);
+    expect(root.contains(document.querySelector('[aria-label="Open inventory"]'))).toBe(false);
   });
 
   it('has no START EXPLORING button', () => {

@@ -1,18 +1,15 @@
 import './room.css';
 import { createSignboard } from './Signboard';
 import { createDialogue } from './Dialogue';
-import { createInventoryButton } from './InventoryButton';
 
 export interface GardenLayoutText {
   dialogue: string[];
-  onOpenInventory?: () => void;
 }
 
 export interface GardenLayout {
   root: HTMLElement;
   /** Host for the garden scene (game world layer). */
   viewport: HTMLElement;
-  bag: HTMLButtonElement;
   say(text: string): void;
   destroy(): void;
 }
@@ -20,7 +17,7 @@ export interface GardenLayout {
 export const GARDEN_TITLE = 'OUTSIDE THE COTTAGE';
 export const GARDEN_SUBTITLE = 'THE HOME GARDEN • STEPPING OUT';
 
-/** Garden screen: signboard, wooden-framed viewport, dialogue and the bag button. No gold button. */
+/** Garden screen: signboard, wooden-framed viewport, dialogue. No bag (mounted once by main.ts), no gold button. */
 export function createGardenLayout(text: GardenLayoutText): GardenLayout {
   const root = document.createElement('main');
   root.className = 'room garden';
@@ -55,18 +52,14 @@ export function createGardenLayout(text: GardenLayoutText): GardenLayout {
   dialogue.setText(text.dialogue.join(' ')); // shown in full at once, never half-typed
   dialogueRegion.appendChild(dialogue.root);
 
-  const bag = createInventoryButton({ onOpen: () => text.onOpenInventory?.() });
-
   frame.append(board.root, viewportRegion, dialogueRegion);
-  root.append(frame, bag.root);
+  root.append(frame);
 
   return {
     root,
     viewport,
-    bag: bag.root,
     say: (t) => dialogue.setText(t),
     destroy: () => {
-      bag.destroy();
       dialogue.destroy();
     },
   };

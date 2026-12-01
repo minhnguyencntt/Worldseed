@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInventoryButton, mountInventoryButton } from './InventoryButton';
+import { createGardenLayout } from './GardenLayout';
 import { createRoomLayout } from './RoomLayout';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { createDefaultState } from '../room/gameState';
@@ -93,5 +94,36 @@ describe('room layout', () => {
     });
     document.body.appendChild(room.root);
     expect(room.root.querySelectorAll('[aria-label*="nventory"]')).toHaveLength(0);
+  });
+});
+
+describe('one bag button on every screen', () => {
+  it('opens the pane from the garden and leaves exactly one Open inventory element', () => {
+    const onOpen = vi.fn();
+    const garden = createGardenLayout({ dialogue: ['HELLO'] });
+    document.body.appendChild(garden.root);
+    mountInventoryButton(document.body, { onOpen });
+    const all = document.querySelectorAll('[aria-label="Open inventory"]');
+    expect(all).toHaveLength(1);
+    (all[0] as HTMLButtonElement).click();
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('has one element across room and garden mounted together', () => {
+    const room = createRoomLayout({
+      title: 'Journey Log',
+      subtitle: 'Day 0',
+      dialogue: ['Hi'],
+      room: boysRoom,
+      state: createDefaultState(),
+    });
+    document.body.append(room.root, createGardenLayout({ dialogue: ['HI'] }).root);
+    mountInventoryButton(document.body, { onOpen: () => {} });
+    expect(document.querySelectorAll('[aria-label="Open inventory"]')).toHaveLength(1);
+  });
+
+  it('lives outside any screen root so it is the same element on every screen', () => {
+    const b = mountInventoryButton(document.body, { onOpen: () => {} });
+    expect(b.root.parentElement).toBe(document.body);
   });
 });

@@ -9,6 +9,7 @@ import { gardenRoom } from './room/rooms/gardenRoom';
 import { createGardenLayout } from './ui/GardenLayout';
 import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
+import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton } from './ui/InventoryButton';
 import { createOutsideView } from './ui/OutsideView';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
@@ -121,7 +122,6 @@ window.addEventListener(START_EVENT, () => {
 
   const mountGarden = (ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({ dialogue: ['Fresh air. The garden is quiet.'] });
-    garden.bag.remove(); // the global HUD bag stays the only one
     const gardenGame = newGame(garden.viewport, GardenScene);
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
@@ -158,7 +158,21 @@ window.addEventListener(START_EVENT, () => {
     screens: { room: mountRoom, garden: mountGarden },
   });
   manager.restore();
-  mountInventoryButton(host, { onOpen: () => activeRoom?.inventory?.open() });
+  let hudPane: ReturnType<typeof createInventoryPane> | null = null;
+  mountInventoryButton(host, {
+    onOpen: () => {
+      // Room visible: its own pane. Garden / outside view (room absent or hidden): a shared pane on the host.
+      if (activeRoom && !activeRoom.root.hidden && activeRoom.inventory) {
+        activeRoom.inventory.open();
+        return;
+      }
+      if (!hudPane) {
+        hudPane = createInventoryPane({ state: roomState });
+        host.appendChild(hudPane.root);
+      }
+      hudPane.open();
+    },
+  });
   const root = layout.root;
   const finish = () => {
     root.remove();

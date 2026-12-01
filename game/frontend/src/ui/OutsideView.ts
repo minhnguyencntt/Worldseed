@@ -25,8 +25,6 @@ export interface OutsideView {
 export function createOutsideView(options: OutsideViewOptions): OutsideView {
   const { host, state } = options;
   const layout = createGardenLayout({ dialogue: [LOOK_OUTSIDE_LINE] });
-  // The global HUD bag button stays the only one.
-  layout.bag.remove();
   layout.destroy();
 
   const action = document.createElement('div');
