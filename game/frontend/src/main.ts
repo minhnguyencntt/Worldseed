@@ -5,6 +5,7 @@ import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { createPlaceholderScene } from './scenes/PlaceholderScene';
 import { createRoomLayout } from './ui/RoomLayout';
+import { RoomScene } from './scenes/RoomScene';
 
 const FADE_MS = 400;
 
@@ -46,12 +47,22 @@ window.addEventListener(START_EVENT, () => {
     dialogue: BOY_LINES,
     button: 'Start journey',
     onStart: () => {
+      roomGame.destroy(true);
       room.destroy();
       room.root.remove();
       host.prepend(createPlaceholderScene());
     },
   });
   host.prepend(room.root);
+  // Game world layer: its own Phaser canvas inside the room viewport.
+  const roomGame = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: room.viewport,
+    pixelArt: true,
+    transparent: true,
+    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+    scene: [RoomScene],
+  });
   const root = layout.root;
   const finish = () => {
     root.remove();
