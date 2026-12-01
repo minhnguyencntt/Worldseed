@@ -24,8 +24,8 @@ export const BIRD_KEY = 'bird';
 export const SHELL_GLOW_KEY = 'shell-glow';
 
 const EFFECTS: Effect[] = [
-  { key: BIRD_KEY, url: birdUrl, data: birdData, x: 160, y: 40 }, // window sill
-  { key: SHELL_GLOW_KEY, url: glowUrl, data: glowData, x: 236, y: 120 }, // Game Shell on the table
+  { key: BIRD_KEY, url: birdUrl, data: birdData, x: 160, y: 82 }, // window sill
+  { key: SHELL_GLOW_KEY, url: glowUrl, data: glowData, x: 222, y: 102 }, // Game Shell on the table
 ];
 
 export function loadRoomAnimationSheets(scene: Phaser.Scene): void {

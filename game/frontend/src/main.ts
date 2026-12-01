@@ -59,6 +59,10 @@ window.addEventListener(START_EVENT, () => {
     },
   });
   host.prepend(room.root);
+  // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
+  const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
+  debugWindow.Phaser ??= {};
+  const debugGames = (debugWindow.Phaser.GAMES ??= []);
   // Game world layer: its own Phaser canvas inside the room viewport.
   const roomGame = new Phaser.Game({
     type: Phaser.AUTO,
@@ -68,6 +72,7 @@ window.addEventListener(START_EVENT, () => {
     scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
     scene: [RoomScene],
   });
+  debugGames.push(roomGame);
   roomGame.registry.set(GAME_STATE_KEY, roomState);
   roomGame.registry.set(ROOM_HOOKS_KEY, {
     onBackpack: () => room.inventory?.open(),
