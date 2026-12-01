@@ -117,7 +117,7 @@ async function makeScene(hooks: Record<string, (...a: any[]) => void>) {
     },
   });
   const tap = (roomX: number, roomY: number) =>
-    handlers.pointerdown({ event: { clientX: roomX * 2, clientY: roomY * 2 } });
+    handlers.pointerdown({ worldX: roomX, worldY: roomY });
   return { scene, boysRoom, tap, keyHandlers };
 }
 

@@ -6,6 +6,7 @@ import boyWalkUrl from '../art/boy/boy-walk.webp';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { DEFAULT_SPAWN, loadState, saveState, type GameState } from '../room/gameState';
+import { tapToWorld } from '../room/tapToWorld';
 import { isFree } from '../room/pathfinding';
 import { createRoomAnimations, loadRoomAnimationSheets } from './roomAnimations';
 import roomShellUrl from '../art/room/room-shell.webp';
@@ -129,17 +130,8 @@ export class RoomScene extends Phaser.Scene {
     this.showAnimation();
 
     const onPointer = (pointer: Phaser.Input.Pointer) => {
-      // Map from the live canvas rect, not Phaser's cached bounds, which go stale after a resize.
-      const canvas = this.game.canvas;
-      const rect = canvas.getBoundingClientRect();
-      const ev = pointer.event as MouseEvent | undefined;
-      if (!ev || rect.width === 0 || rect.height === 0) return;
-      const { width, height } = this.scale.gameSize;
-      const sx = ((ev.clientX - rect.left) * width) / rect.width;
-      const sy = ((ev.clientY - rect.top) * height) / rect.height;
-      const cam = this.cameras.main;
-      const world = cam.getWorldPoint(sx, sy);
-      this.handleTap({ x: world.x, y: world.y });
+      const point = tapToWorld(pointer, boysRoom);
+      if (point) this.handleTap(point);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
