@@ -5,8 +5,9 @@ import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import gardenUrl from '../art/garden-scene.webp';
 import { gardenRoom } from '../room/rooms/gardenRoom';
-import { createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
+import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { loadState, type GameState } from '../room/gameState';
+import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import { createGardenAnimations, loadGardenAnimationSheets } from './gardenAnimations';
 
@@ -172,7 +173,11 @@ export class GardenScene extends Phaser.Scene {
       if (!walker.tapTo({ x: door.position.x, y: door.position.y })) walker.cancel();
       return;
     }
-    walker.tapTo(point);
+    // A tap on a blocked prop (well, wheelbarrow, ...) walks to the nearest free cell beside it.
+    const grid = buildGrid(gardenRoom);
+    const free = nearestFreeCell(grid, { x: Math.floor(point.x / CELL_SIZE), y: Math.floor(point.y / CELL_SIZE) });
+    if (!free) return;
+    walker.tapTo({ x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 });
   }
 
   private showAnimation(): void {

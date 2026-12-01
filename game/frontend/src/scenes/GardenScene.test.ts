@@ -361,3 +361,63 @@ describe('GardenScene shutdown', () => {
     }
   });
 });
+
+describe('GardenScene well and wheelbarrow taps', () => {
+  it.each([
+    ['well', 232, 104],
+    ['wheelbarrow', 57, 130],
+  ])('the boy stops on a free cell beside the %s', async (_n, x, y) => {
+    const { scene, tap, boy } = await makeScene({});
+    scene.create();
+    tap(x, y);
+    for (let i = 0; i < 600; i++) scene.update(0, 50);
+    const { buildGrid, CELL_SIZE } = await import('../room/walkController');
+    const { isFree } = await import('../room/pathfinding');
+    const { gardenRoom } = await import('../room/rooms/gardenRoom');
+    const b = boy();
+    expect(isFree(buildGrid(gardenRoom), { x: Math.floor(b.x / CELL_SIZE), y: Math.floor(b.y / CELL_SIZE) })).toBe(true);
+    expect(Math.hypot(b.x - x, b.y - y)).toBeLessThanOrEqual(40);
+  });
+});
+
+describe('GardenScene animation anchors on the new art', () => {
+  const find = async (key: string) => {
+    const { GARDEN_EFFECTS } = await import('./gardenAnimations');
+    return GARDEN_EFFECTS.find((x) => x.key === key)!;
+  };
+
+  it('washing hangs on the washing line left of the cottage', async () => {
+    const e = await find('garden-washing');
+    expect(e.x).toBeGreaterThanOrEqual(75);
+    expect(e.x).toBeLessThanOrEqual(110);
+    expect(e.y).toBeGreaterThanOrEqual(100);
+    expect(e.y).toBeLessThanOrEqual(122);
+  });
+
+  it('glow sits on the Game Shell beside the path', async () => {
+    const e = await find('garden-shell-glow');
+    expect(e.x).toBeGreaterThanOrEqual(178);
+    expect(e.x).toBeLessThanOrEqual(200);
+    expect(e.y).toBeGreaterThanOrEqual(120);
+    expect(e.y).toBeLessThanOrEqual(145);
+  });
+
+  it('hens stand clear of the well and the wheelbarrow', async () => {
+    const e = await find('garden-hens');
+    const w = e.data.frameWidth / 2;
+    const feet = [e.x - w / 2, e.y - 4, e.x + w / 2, e.y];
+    for (const r of [[215, 66, 250, 110], [40, 116, 76, 142]])
+      expect(feet[0] < r[2] && feet[2] > r[0] && feet[1] < r[3] && feet[3] > r[1]).toBe(false);
+  });
+
+  it('every animation holds frame 0 under reduced motion', async () => {
+    setMotion(true);
+    const { scene, sprites } = await makeScene({});
+    scene.create();
+    for (const key of SHEETS) {
+      const s = sprites.find((x: any) => x.key === key);
+      expect(s.frameArg, key).toBe(0);
+      expect(s.played, key).toEqual([]);
+    }
+  });
+});

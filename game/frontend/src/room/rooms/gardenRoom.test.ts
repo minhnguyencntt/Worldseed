@@ -133,3 +133,46 @@ describe('gardenRoom data', () => {
     }
   });
 });
+
+// Props read off garden-scene.webp (320x180): roofed well right of the cottage, wheelbarrow lower-left.
+describe('gardenRoom well and wheelbarrow', () => {
+  const well = { x: 232, y: 104 };
+  const wheelbarrow = { x: 57, y: 130 };
+  const chebyshev = (a: Cell, b: Cell) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  const touchesBlocked = (grid: ReturnType<typeof buildGrid>, c: Cell) => {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && !isFree(grid, { x: c.x + dx, y: c.y + dy })) return true;
+    return false;
+  };
+
+  it('blocks the cells under the well and the wheelbarrow', () => {
+    const grid = buildGrid(gardenRoom);
+    for (const p of [well, { x: 225, y: 104 }, { x: 240, y: 104 }]) expect(isFree(grid, cellOf(p)), `well ${p.x},${p.y}`).toBe(false);
+    for (const p of [wheelbarrow, { x: 48, y: 128 }, { x: 66, y: 128 }]) expect(isFree(grid, cellOf(p)), `wheelbarrow ${p.x},${p.y}`).toBe(false);
+  });
+
+  it.each([
+    ['well', well],
+    ['wheelbarrow', wheelbarrow],
+  ])('a tap on the %s ends on a free cell beside it, reachable from the spawn', (_n, p) => {
+    const grid = buildGrid(gardenRoom);
+    const tapped = cellOf(p);
+    const end = nearestFreeCell(grid, tapped)!;
+    expect(end).not.toBeNull();
+    expect(isFree(grid, end)).toBe(true);
+    expect(chebyshev(end, tapped)).toBeLessThanOrEqual(3);
+    expect(touchesBlocked(grid, end)).toBe(true);
+    const path = findPath(grid, cellOf(gardenRoom.spawn!), end);
+    expect(path).not.toBeNull();
+    expect(path![path!.length - 1]).toEqual(end);
+  });
+
+  it('keeps a path from spawn to door and back with the new blocks', () => {
+    const grid = buildGrid(gardenRoom);
+    const spawn = cellOf(gardenRoom.spawn!);
+    const d = nearestFreeCell(grid, cellOf(door().position))!;
+    expect(isFree(grid, spawn)).toBe(true);
+    expect(findPath(grid, spawn, d)).not.toBeNull();
+    expect(findPath(grid, d, spawn)).not.toBeNull();
+  });
+});
