@@ -91,3 +91,40 @@ describe('createRoomLayout', () => {
     }
   });
 });
+
+describe('createRoomLayout Inspect', () => {
+  async function load() {
+    const { boysRoom } = await import('../room/rooms/boysRoom');
+    const { createDefaultState } = await import('../room/gameState');
+    return { boysRoom, createDefaultState };
+  }
+
+  it('has interactive objects, including the map', async () => {
+    const { boysRoom } = await load();
+    expect(boysRoom.objects.length).toBeGreaterThan(0);
+    expect(boysRoom.objects.some((o) => o.id === 'map')).toBe(true);
+  });
+
+  it('shows each object\'s inspect text in the Dialogue panel after Inspect is pressed', async () => {
+    const { boysRoom, createDefaultState } = await load();
+    expect(boysRoom.objects.length).toBeGreaterThan(0);
+    for (const object of boysRoom.objects) {
+      const layout = createRoomLayout({
+        title: 'Journey Log',
+        subtitle: 'Day 0 • The Departure',
+        dialogue: LINES,
+        room: boysRoom,
+        state: createDefaultState(),
+      });
+      document.body.replaceChildren(layout.root);
+      layout.actions!.open(object.id);
+      const button = layout.root.querySelector('[data-action="inspect"]') as HTMLButtonElement;
+      expect(button, `Inspect button for ${object.id}`).not.toBeNull();
+      button.click();
+      const dialogue = layout.root.querySelector('[data-region="dialogue"]')!;
+      const text = (dialogue.textContent ?? '').replace(/\s+/g, ' ');
+      expect(text, object.id).toContain(object.inspect.replace(/\s+/g, ' '));
+      layout.destroy();
+    }
+  });
+});
