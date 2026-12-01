@@ -335,3 +335,19 @@ test('room works normally after LOOK OUTSIDE and BACK', async ({ page }) => {
   await expect(choice.locator('[data-action="look"]')).toBeVisible();
   await expect(choice.locator('[data-action="go"]')).toBeVisible();
 });
+
+test('touch phone: 5 door taps in a row each open the choice exactly once', async ({ page }) => {
+  test.setTimeout(180000);
+  await enterRoom(page);
+  const choice = page.locator('[data-door-choice]');
+  for (let tap = 1; tap <= 5; tap++) {
+    await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+    await expect(choice, `tap ${tap} shows the choice`).toBeVisible({ timeout: 30000 });
+    await expect(choice, `tap ${tap} shows one choice`).toHaveCount(1);
+    await choice.locator('[data-action="close"]').tap();
+    await expect(choice, `tap ${tap} closes`).toBeHidden();
+    // the same tap must not reopen the choice later
+    await page.waitForTimeout(700);
+    await expect(choice, `tap ${tap} does not reopen`).toBeHidden();
+  }
+});

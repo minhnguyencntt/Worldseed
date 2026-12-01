@@ -67,6 +67,7 @@ export class RoomScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingObject?: string;
+  private lastTap?: { at: number; x: number; y: number };
   private state?: GameState;
   private savedSig = '';
 
@@ -133,7 +134,13 @@ export class RoomScene extends Phaser.Scene {
 
     const onPointer = (pointer: Phaser.Input.Pointer) => {
       const point = tapToWorld(pointer, boysRoom);
-      if (point) this.handleTap(point);
+      if (!point) return;
+      // One touch can reach us as several pointer events: one tap starts exactly one walk.
+      const now = performance.now();
+      const last = this.lastTap;
+      if (last && now - last.at < 150 && Math.hypot(last.x - pointer.x, last.y - pointer.y) < 8) return;
+      this.lastTap = { at: now, x: pointer.x, y: pointer.y };
+      this.handleTap(point);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -167,6 +174,7 @@ export class RoomScene extends Phaser.Scene {
       this.state = undefined;
       this.walker = undefined;
       this.pendingObject = undefined;
+      this.lastTap = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       for (const o of this.objects) o.destroy();
