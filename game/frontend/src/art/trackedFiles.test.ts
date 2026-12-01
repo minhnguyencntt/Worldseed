@@ -1,0 +1,32 @@
+import { execFileSync } from 'node:child_process'
+import { readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const root = resolve(__dirname, '../..')
+const git = (...args: string[]) =>
+  execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean)
+
+describe('frontend files are tracked in git', () => {
+  const tracked = git('ls-files')
+
+  it('tracks the boy colour helper and the boy measurements JSON', () => {
+    expect(tracked).toContain('e2e/boy-colours.ts')
+    expect(tracked).toContain('e2e/boy-measurements.json')
+  })
+
+  it('tracks every e2e spec', () => {
+    const specs = readdirSync(resolve(root, 'e2e'))
+      .filter((f) => f.endsWith('.spec.ts'))
+      .map((f) => `e2e/${f}`)
+    expect(specs.length).toBeGreaterThan(0)
+    expect(tracked).toEqual(expect.arrayContaining(specs))
+  })
+
+  it('has no untracked files that are not ignored', () => {
+    const untracked = git('ls-files', '--others', '--exclude-standard')
+    expect(untracked).toEqual([])
+  })
+})
