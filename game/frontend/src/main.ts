@@ -78,7 +78,16 @@ window.addEventListener(START_EVENT, () => {
           host,
           state: roomState,
           // The room was hidden (0x0) while the garden was open: re-measure the canvas.
-          onBack: () => roomGame.scale.refresh(),
+          onBack: () => {
+            const remeasure = () => {
+              const r = room.viewport.getBoundingClientRect();
+              // Phaser may keep the 0x0 it measured while hidden: set the size explicitly, then refresh.
+              if (r.width > 0 && r.height > 0) roomGame.scale.resize(r.width, r.height);
+              roomGame.scale.refresh();
+            };
+            remeasure();
+            requestAnimationFrame(remeasure);
+          },
           createWorld: (viewport, gardenState) => {
             const g = newGame(viewport, GardenScene);
             g.registry.set(GARDEN_STATE_KEY, gardenState);
@@ -88,6 +97,7 @@ window.addEventListener(START_EVENT, () => {
       },
       onGoOutside: () => {
         room.doorChoice.close();
+        if (!roomState.journal.includes('Stepped outside')) roomState.journal.push('Stepped outside');
         ctx.goTo('garden');
       },
     });
@@ -123,7 +133,7 @@ window.addEventListener(START_EVENT, () => {
 
   const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
   const mountGarden =(ctx: ScreenContext): ScreenHandle => {
-    const garden = createGardenLayout({ dialogue: ['Fresh air. The garden is quiet.'] });
+    const garden = createGardenLayout({ dialogue: ['THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?'] });
     const gardenGame = newGame(garden.viewport, GardenScene);
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
