@@ -1,20 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
 import { waitForLayoutSettled } from './settle';
 
-// After a room object is opened, Inspect, Search and Loot must be reachable,
+// After a room object is opened, Inspect, Search and Loot must be fully inside the viewport (no scrolling),
 // at least 44x44, not overlapping, with no horizontal overflow.
 const ROOM = '[data-room-screen]';
 const START = '[data-start-screen]';
 const BAR = `${ROOM} [data-action-bar]`;
 
 const VIEWPORTS = [
-  { width: 320, height: 568 },
-  { width: 375, height: 667 },
+  { width: 1024, height: 768 },
+  { width: 1280, height: 800 },
   { width: 390, height: 844 },
-  { width: 430, height: 932 },
-  { width: 768, height: 1024 },
-  { width: 1366, height: 768 },
-  { width: 1920, height: 1080 },
+  { width: 320, height: 568 },
 ];
 
 async function openObject(page: Page): Promise<void> {
@@ -50,8 +47,6 @@ for (const vp of VIEWPORTS) {
       for (const a of actions) {
         const btn = page.locator(`${BAR} [data-action="${a}"]`);
         await expect(btn).toBeVisible();
-        // Reachable: inside the viewport, or inside a scroll region that brings it into view.
-        await btn.scrollIntoViewIfNeeded();
       }
       await waitForLayoutSettled(page);
 

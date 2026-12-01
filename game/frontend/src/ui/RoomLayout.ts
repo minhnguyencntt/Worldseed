@@ -92,7 +92,11 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
     inventory = createInventoryPane({ state: text.state });
   }
   if (text.state) root.style.position = 'relative';
-  frame.append(board.root, viewportRegion, dialogueRegion, action);
+  // the scene column scrolls on its own; the action region keeps its own row below it so it is never pushed off screen
+  const scene = document.createElement('div');
+  scene.className = 'room__scene';
+  scene.append(board.root, viewportRegion, dialogueRegion);
+  frame.append(scene, action);
   root.appendChild(frame);
   if (inventory) root.appendChild(inventory.root);
   if (journey) root.appendChild(journey.root);
