@@ -32,6 +32,35 @@ export function getGardenZoom(width: number, height: number): number {
   return fit >= 1 ? Math.floor(fit) : fit;
 }
 
+type Rect = { x: number; y: number; width: number; height: number };
+
+function carve(r: Rect, c: Rect): Rect[] {
+  if (c.x >= r.x + r.width || c.x + c.width <= r.x || c.y >= r.y + r.height || c.y + c.height <= r.y) return [r];
+  const out: Rect[] = [];
+  const cx1 = Math.max(r.x, c.x);
+  const cx2 = Math.min(r.x + r.width, c.x + c.width);
+  const cy1 = Math.max(r.y, c.y);
+  const cy2 = Math.min(r.y + r.height, c.y + c.height);
+  if (cy1 > r.y) out.push({ x: r.x, y: r.y, width: r.width, height: cy1 - r.y });
+  if (cy2 < r.y + r.height) out.push({ x: r.x, y: cy2, width: r.width, height: r.y + r.height - cy2 });
+  if (cx1 > r.x) out.push({ x: r.x, y: cy1, width: cx1 - r.x, height: cy2 - cy1 });
+  if (cx2 < r.x + r.width) out.push({ x: cx2, y: cy1, width: r.x + r.width - cx2, height: cy2 - cy1 });
+  return out;
+}
+
+/** The walk room: the cottage door's own cell is walkable so the boy can stand at the door. */
+function walkRoom(): typeof gardenRoom {
+  const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
+  if (!door) return gardenRoom;
+  const cell: Rect = {
+    x: Math.floor(door.position.x / CELL_SIZE) * CELL_SIZE,
+    y: Math.floor(door.position.y / CELL_SIZE) * CELL_SIZE,
+    width: CELL_SIZE,
+    height: CELL_SIZE,
+  };
+  return { ...gardenRoom, blocked: gardenRoom.blocked.flatMap((r) => carve(r, cell)) };
+}
+
 export class GardenScene extends Phaser.Scene {
   private objects: Phaser.GameObjects.GameObject[] = [];
   private onResize?: () => void;
@@ -67,7 +96,7 @@ export class GardenScene extends Phaser.Scene {
     const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
     this.objects.push(boy);
     this.boy = boy;
-    this.walker = createWalkController({ room: gardenRoom, start });
+    this.walker = createWalkController({ room: walkRoom(), start });
 
     for (const { kind, sheet, data } of [
       { kind: 'idle', sheet: 'boy-idle', data: boyIdleData },

@@ -180,6 +180,30 @@ describe('GardenScene door tap', () => {
     expect(doors).toHaveLength(1);
   });
 
+  it('fires once per tap when the boy already stands at the door (five taps)', async () => {
+    const doors: unknown[] = [];
+    const { scene, tap } = await makeScene({ onDoorTap: () => void doors.push(1) });
+    scene.create();
+    for (let i = 1; i <= 5; i++) {
+      tap(165, 95);
+      for (let j = 0; j < 600; j++) scene.update(0, 50);
+      expect(doors).toHaveLength(i);
+    }
+  });
+
+  it('walks the boy to the door and fires once when he starts far away', async () => {
+    const doors: unknown[] = [];
+    const { scene, tap, boy } = await makeScene({ onDoorTap: () => void doors.push(1) });
+    scene.create();
+    tap(165, 170);
+    for (let j = 0; j < 600; j++) scene.update(0, 50);
+    doors.length = 0;
+    tap(165, 95);
+    for (let j = 0; j < 600; j++) scene.update(0, 50);
+    expect(Math.hypot(boy().x - 165, boy().y - 95)).toBeLessThan(6);
+    expect(doors).toHaveLength(1);
+  });
+
   it('does not fire the door event for a tap on the path', async () => {
     const doors: unknown[] = [];
     const { scene, tap } = await makeScene({ onDoorTap: () => void doors.push(1) });
