@@ -14,8 +14,8 @@ const ALPHA_MIN = 200;
 // Tunic and brown ranges are shared with boy-measure.spec.ts (see boy-colours.ts).
 
 // Minimum number of classified pixels per image (the portrait is only 48x48).
-const MIN_TUNIC_PIXELS = 20;
-const MIN_BROWN_PIXELS = 40;
+const MIN_TUNIC_PIXELS = 100;
+const MIN_BROWN_PIXELS = 300;
 
 // Max Euclidean RGB distance between the mean tunic colours of any two images.
 const MAX_TUNIC_DISTANCE = 60;
