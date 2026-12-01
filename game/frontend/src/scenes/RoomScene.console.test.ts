@@ -147,6 +147,7 @@ describe('object tap: the boy arrives without console errors', () => {
       const backpack: string[] = [];
       const { scene, tap } = await makeScene({
         onObjectReady: (id) => void ready.push(id),
+        onDoorReady: () => void ready.push('door'),
         onBackpack: () => void backpack.push('backpack'),
         onLeaveObject: () => {},
       });
@@ -164,6 +165,7 @@ describe('object tap: the boy arrives without console errors', () => {
     const ready: string[] = [];
     const { scene, boysRoom, tap } = await makeScene({
       onObjectReady: (id) => void ready.push(id),
+        onDoorReady: () => void ready.push('door'),
       onLeaveObject: () => {},
     });
     scene.create();

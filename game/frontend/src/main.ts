@@ -3,7 +3,6 @@ import './ui/screen.css';
 import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
-import { createPlaceholderScene } from './scenes/PlaceholderScene';
 import { boysRoom } from './room/rooms/boysRoom';
 import { loadState } from './room/gameState';
 import { createRoomLayout } from './ui/RoomLayout';
@@ -49,14 +48,15 @@ window.addEventListener(START_EVENT, () => {
     title: 'Journey Log',
     subtitle: 'Day 0 • The Departure',
     dialogue: BOY_LINES,
-    button: 'Start journey',
     room: boysRoom,
     state: roomState,
-    onStart: () => {
-      roomGame.destroy(true);
-      room.destroy();
-      room.root.remove();
-      host.prepend(createPlaceholderScene());
+    onLookOutside: () => {
+      room.doorChoice.close();
+      room.say('Golden daylight, a garden path and the long road beyond. Time to go.');
+    },
+    onGoOutside: () => {
+      room.doorChoice.close();
+      room.say('Deep breath. The road is waiting.');
     },
   });
   host.prepend(room.root);
@@ -87,6 +87,7 @@ window.addEventListener(START_EVENT, () => {
   roomGame.registry.set(GAME_STATE_KEY, roomState);
   roomGame.registry.set(ROOM_HOOKS_KEY, {
     onObjectReady: (id: string) => room.actions?.open(id),
+    onDoorReady: () => room.doorChoice.open(),
     onLeaveObject: () => room.actions?.close(),
   });
   const root = layout.root;

@@ -102,13 +102,10 @@ describe('createActionBar', () => {
 
 describe('RoomLayout dialogue and action bar', () => {
   it('say() replaces the dialogue panel text with the full answer', () => {
-    const onStart = vi.fn();
     const layout = createRoomLayout({
       title: 'Journey Log',
       subtitle: 'Day 0 • The Departure',
       dialogue: 'HELLO',
-      button: 'Start journey',
-      onStart,
     });
     document.body.replaceChildren(layout.root);
     layout.say('Behind the clothes hangs a sturdy travel cloak.');
@@ -117,15 +114,13 @@ describe('RoomLayout dialogue and action bar', () => {
     expect((text.textContent ?? '').length).toBeGreaterThan(0);
   });
 
-  it('keeps one start button and no object controls until an object is tapped', () => {
+  it('keeps no start button and no object controls until an object is tapped', () => {
     const layout = createRoomLayout({
       title: 'Journey Log',
       subtitle: 'Day 0 • The Departure',
       dialogue: 'HELLO',
-      button: 'Start journey',
-      onStart: () => {},
     });
     document.body.replaceChildren(layout.root);
-    expect(layout.root.querySelectorAll('button').length).toBe(1);
+    expect(layout.root.querySelectorAll('.start-button').length).toBe(0);
   });
 });

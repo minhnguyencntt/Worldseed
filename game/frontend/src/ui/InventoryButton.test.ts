@@ -88,10 +88,8 @@ describe('room layout', () => {
       title: 'Journey Log',
       subtitle: 'Day 0',
       dialogue: ['Hi'],
-      button: 'Start journey',
       room: boysRoom,
       state: createDefaultState(),
-      onStart: () => {},
     });
     document.body.appendChild(room.root);
     expect(room.root.querySelectorAll('[aria-label*="nventory"]')).toHaveLength(0);
