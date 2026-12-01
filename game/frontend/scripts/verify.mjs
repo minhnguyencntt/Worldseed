@@ -35,12 +35,19 @@ export function parsePlaywrightOutput(text) {
   const consoleErrors = (t.match(/^\s*console error:/gim) ?? []).length;
   const line = `${passed} passed` + (failed ? `, ${failed} failed` : '');
   const failingSpecs = [];
-  const header = /^\s*\d+\)\s.*?(\S+\.spec\.\w+):(\d+):\d+\s+›/gm;
-  for (const m of t.matchAll(header)) {
+  const failingDetails = [];
+  const header = /^\s*\d+\)\s.*?(\S+\.spec\.\w+):(\d+):\d+\s+›.*$/gm;
+  const heads = [...t.matchAll(header)];
+  heads.forEach((m, i) => {
     const id = `${m[1]}:${m[2]}`;
-    if (!failingSpecs.includes(id)) failingSpecs.push(id);
-  }
-  return { passed, failed, line, consoleErrors, failingSpecs };
+    if (failingSpecs.includes(id)) return;
+    failingSpecs.push(id);
+    const end = i + 1 < heads.length ? heads[i + 1].index : t.length;
+    const block = t.slice(m.index + m[0].length, end);
+    const first = block.split('\n').map((l) => l.trim()).find((l) => l !== '' && !/^\d+\s+(failed|passed)\b/.test(l));
+    failingDetails.push({ spec: id, message: first ?? '' });
+  });
+  return { passed, failed, line, consoleErrors, failingSpecs, failingDetails };
 }
 
 /** Screenshot files that have no verdict line ("- `file`: PASS|FAIL ...") in the record. */
@@ -108,7 +115,7 @@ export function buildSection({ title, command, kind, exitCode, output, screensho
     passed = r ? r.line : 'no test summary found in the output';
     if (r && r.consoleErrors > 0) consoleErrors = `${r.consoleErrors} console errors reported`;
     if (r && r.failingSpecs.length > 0) {
-      failingList = `- Failing specs:\n${r.failingSpecs.map((x) => `  - ${x}`).join('\n')}\n`;
+      failingList = `- Failing specs:\n${r.failingDetails.map((d) => `  - ${d.spec}${d.message ? ` — ${d.message}` : ''}`).join('\n')}\n`;
     }
   }
   let unreviewedList = '';

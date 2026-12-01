@@ -316,3 +316,81 @@ describe('clearScreenshots', () => {
     expect(() => mod.clearScreenshots(dir)).not.toThrow();
   });
 });
+
+type Detailed = Parsed & { failingDetails: { spec: string; message: string }[] };
+
+const ESC = String.fromCharCode(27);
+const WITH_ERRORS = `
+Running 12 tests using 2 workers
+
+  1) [chromium] › e2e/door-garden.spec.ts:79:5 › touch flow ─────────────────
+
+    ${ESC}[31mError: ${ESC}[39mexpect(locator).toBeVisible() failed
+
+    Locator: .door-choice
+
+  2) [chromium] › e2e/room-loot-all.spec.ts:62:3 › loots everything ──────────
+
+    Error: Test timeout of 30000ms exceeded.
+
+  2) [mobile] › e2e/room-loot-all.spec.ts:62:3 › loots everything ────────────
+
+    Error: Test timeout of 30000ms exceeded.
+
+  2 failed
+  10 passed (30s)
+`;
+
+describe('first error line of each failing spec', () => {
+  it('keeps file:line in failingSpecs and records each first error line once', () => {
+    const r = mod.parsePlaywrightOutput(WITH_ERRORS) as Detailed;
+    expect(r.failingSpecs).toEqual(['e2e/door-garden.spec.ts:79', 'e2e/room-loot-all.spec.ts:62']);
+    expect(r.failingDetails).toEqual([
+      { spec: 'e2e/door-garden.spec.ts:79', message: 'Error: expect(locator).toBeVisible() failed' },
+      { spec: 'e2e/room-loot-all.spec.ts:62', message: 'Error: Test timeout of 30000ms exceeded.' },
+    ]);
+  });
+
+  it('prints the message after the file:line, once per spec', () => {
+    const s = run(WITH_ERRORS);
+    const lines = s.split('\n');
+    const a = lines.filter((l) => l.includes('e2e/door-garden.spec.ts:79'));
+    const b = lines.filter((l) => l.includes('e2e/room-loot-all.spec.ts:62'));
+    expect(a).toHaveLength(1);
+    expect(b).toHaveLength(1);
+    expect(a[0].indexOf('e2e/door-garden.spec.ts:79')).toBeLessThan(
+      a[0].indexOf('Error: expect(locator).toBeVisible() failed'),
+    );
+    expect(b[0].indexOf('e2e/room-loot-all.spec.ts:62')).toBeLessThan(
+      b[0].indexOf('Error: Test timeout of 30000ms exceeded.'),
+    );
+    expect(s).not.toContain(ESC);
+  });
+
+  it('keeps the file:line entry with no message when a failing test shows no error line', () => {
+    const out = `
+  1) [chromium] › e2e/a.spec.ts:5:1 › no error shown ─────────
+
+  1 failed
+  3 passed (5s)
+`;
+    const r = mod.parsePlaywrightOutput(out) as Detailed;
+    expect(r.failingSpecs).toEqual(['e2e/a.spec.ts:5']);
+    expect(r.failingDetails).toEqual([{ spec: 'e2e/a.spec.ts:5', message: '' }]);
+    expect(run(out)).toContain('e2e/a.spec.ts:5');
+  });
+
+  it('prints no failing list for an all-passing output', () => {
+    const r = mod.parsePlaywrightOutput(PASSING) as Detailed;
+    expect(r.failingDetails).toEqual([]);
+    const s = mod.buildSection({
+      title: 'Full Playwright run',
+      command: 'npx playwright test',
+      kind: 'playwright',
+      exitCode: 0,
+      output: PASSING,
+    });
+    expect(s).not.toMatch(/failing/i);
+    expect(s).not.toMatch(/\.spec\.ts:\d+/);
+  });
+});
