@@ -27,7 +27,7 @@ const layout = createStartLayout({
 document.getElementById('game')!.replaceChildren(layout.root);
 
 const game = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: Phaser.CANVAS,
   parent: layout.sceneHost,
   pixelArt: true,
   transparent: true,
@@ -65,7 +65,7 @@ window.addEventListener(START_EVENT, () => {
   const debugGames = (debugWindow.Phaser.GAMES ??= []);
   // Game world layer: its own Phaser canvas inside the room viewport.
   const roomGame = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL, and it avoids WebGL ReadPixels console warnings
     parent: room.viewport,
     pixelArt: true,
     transparent: true,
