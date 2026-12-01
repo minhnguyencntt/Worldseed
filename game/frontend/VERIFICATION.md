@@ -6,7 +6,7 @@ Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dep
 
 - Command: `npx vitest run`
 - Exit code: 0
-- Passed: 337 passed (337)
+- Passed: 361 passed (361)
 - Console errors: none reported
 
 ## tsc
@@ -34,14 +34,14 @@ Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dep
 
 Source: the screenshots in `e2e/screenshots/` written by the final verify run (all files share one timestamp, 16:21). This review only reads those files; it ran nothing new. All eight viewports are present, and I opened all eight `room-*` images and looked at each. The dialogue text in these shots is the full line "HELLO, TRAVELER! I FOUND A TINY SEED. WILL YOU HELP ME GROW A WORLD?". The other families (`start-*`, `flow-*`, `panes-*`, `anim-position-*`) are outside this review.
 
-- 320x568: the last line of the dialogue is NOT fully visible, it is clipped. Only "HELLO, TRAVELER! I FOUND A TINY SEED." fits in four lines, and the next line ("WILL YOU...") is cut off at the bottom edge of the box, so "HELP ME GROW A WORLD?" is hidden below it. The panel scrolls inside itself, so nothing is lost, but the end of the text cannot be read without scrolling. Signboard, room, boy and START JOURNEY button are visible, with no overlap and no horizontal overflow. Severity: medium.
-- 375x667: the dialogue is clipped, showing four lines up to "HELP ME GROW A"; the last word "WORLD?" is hidden and needs a scroll inside the box. Signboard, room, boy and button are visible, no overlap, no horizontal overflow. Severity: low.
-- 390x844: the dialogue is fully visible in four lines, ending "WORLD?". No clipping, no overlap, no horizontal overflow; the button is visible. The room is drawn small with empty navy bands above and below inside its frame. Severity: low.
-- 430x932: the dialogue is fully visible in four lines, ending "GROW A WORLD?". No clipping, overlap or horizontal overflow; the button is visible. Large empty navy bands around the room. Severity: low.
-- 768x1024: the dialogue is fully visible in two lines. No clipping, overlap or horizontal overflow; the button is visible. Empty navy band under the room. Severity: none.
-- 844x390: landscape layout with the signboard and dialogue on the left and the room on the right; the dialogue is fully visible in four lines. The START JOURNEY button sits under the dialogue and is visible. No overlap, clipping or horizontal overflow. Severity: none.
-- 1366x768: the dialogue is fully visible on one line. Signboard, room and button are visible; no overlap, clipping or horizontal overflow. Severity: none.
-- 1920x1080: the dialogue is fully visible on one line. Signboard, room and button are visible; no overlap, clipping or horizontal overflow. Severity: none.
+- 320x568: the last line of the dialogue is NOT fully visible, it is clipped. Only "HELLO, TRAVELER! I FOUND A TINY SEED." fits in four lines, and the next line ("WILL YOU...") is cut off at the bottom edge of the box, so "HELP ME GROW A WORLD?" is hidden below it. The panel scrolls inside itself, so nothing is lost, but the end of the text cannot be read without scrolling. Signboard, room objects, boy and START JOURNEY button are visible, with no overlap and no horizontal overflow. Severity: medium.
+- 375x667: the dialogue is clipped, showing four lines up to "HELP ME GROW A"; the last word "WORLD?" is hidden and needs a scroll inside the box. Signboard, room objects, boy and button are visible, no overlap, no horizontal overflow. Severity: low.
+- 390x844: the dialogue is fully visible in four lines, ending "WORLD?". No clipping, no overlap, no horizontal overflow; the button is visible. The room is drawn small with empty navy bands above and below inside its frame. Signboard, room objects, boy and button are all visible.Severity: low.
+- 430x932: the dialogue is fully visible in four lines, ending "GROW A WORLD?". No clipping, overlap or horizontal overflow; the button is visible. Large empty navy bands around the room. Signboard, room objects, boy and button are all visible.Severity: low.
+- 768x1024: the dialogue is fully visible in two lines. No clipping, overlap or horizontal overflow; the button is visible. Empty navy band under the room. Signboard, room objects, boy and button are all visible.Severity: none.
+- 844x390: landscape layout with the signboard and dialogue on the left and the room on the right; the dialogue is fully visible in four lines. The START JOURNEY button sits under the dialogue and is visible. No overlap, clipping or horizontal overflow. Signboard, room objects, boy and button are all visible.Severity: none.
+- 1366x768: the dialogue is fully visible on one line. Signboard, room objects, boy and button are visible; no overlap, clipping or horizontal overflow. Severity: none.
+- 1920x1080: the dialogue is fully visible on one line. Signboard, room objects, boy and button are visible; no overlap, clipping or horizontal overflow. Severity: none.
 
 Defects:
 
