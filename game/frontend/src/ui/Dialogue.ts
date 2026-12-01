@@ -1,0 +1,91 @@
+import './dialogue.css';
+import { revealCount, skipCount, visibleText, isComplete } from './typewriter';
+
+const PORTRAIT_URL = new URL('../art/boy-portrait.webp', import.meta.url).href;
+
+export const BOY_LINES =
+  'HELLO, TRAVELER! I FOUND A TINY SEED. WILL YOU HELP ME GROW A WORLD?';
+
+export interface DialogueParts {
+  root: HTMLElement;
+  destroy(): void;
+}
+
+/** Renders the dialogue panel and wires input. Typing logic lives in typewriter.ts. */
+export function createDialogue(text: string): DialogueParts {
+  const root = document.createElement('div');
+  root.className = 'dialogue';
+  root.setAttribute('data-dialogue', '');
+
+  const portrait = document.createElement('img');
+  portrait.className = 'dialogue__portrait';
+  portrait.setAttribute('data-dialogue-portrait', '');
+  portrait.src = PORTRAIT_URL;
+  portrait.alt = '';
+  portrait.draggable = false;
+
+  const body = document.createElement('p');
+  body.className = 'dialogue__text';
+  body.setAttribute('data-dialogue-text', '');
+  body.setAttribute('aria-label', text);
+
+  root.append(portrait, body);
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = performance.now();
+  let count = revealCount(text, 0, { reducedMotion: reduced });
+  let raf = 0;
+  const render = () => {
+    body.textContent = visibleText(text, count);
+  };
+
+  const tick = () => {
+    count = revealCount(text, performance.now() - start, { reducedMotion: reduced });
+    render();
+    raf = isComplete(text, count) ? 0 : requestAnimationFrame(tick);
+  };
+
+  /** Skips the typing once; returns true when it consumed the input. */
+  const skip = (): boolean => {
+    if (isComplete(text, count)) return false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    count = skipCount(text);
+    render();
+    return true;
+  };
+
+  const onPointer = (e: Event) => {
+    if (skip()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // Tab moves focus, and Enter/Space on a button activate it: show the whole text but leave the key alone.
+    if (e.key === 'Tab' || (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' '))) {
+      skip();
+      return;
+    }
+    if (skip()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  root.addEventListener('click', onPointer);
+  document.addEventListener('keydown', onKey, true);
+
+  render();
+  if (!isComplete(text, count)) raf = requestAnimationFrame(tick);
+
+  return {
+    root,
+    destroy() {
+      cancelAnimationFrame(raf);
+      root.removeEventListener('click', onPointer);
+      document.removeEventListener('keydown', onKey, true);
+    },
+  };
+}

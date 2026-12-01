@@ -1,0 +1,148 @@
+@import './tokens.css';
+
+:root {
+  --navy: #0b1a3a;
+  --navy-deep: #07122a;
+  --line: #c9a54b;
+  --line-soft: #7d6a35;
+  --px: 2px;
+  --inset-t: env(safe-area-inset-top, 0px);
+  --inset-r: env(safe-area-inset-right, 0px);
+  --inset-b: env(safe-area-inset-bottom, 0px);
+  --inset-l: env(safe-area-inset-left, 0px);
+  /* 1× of corner-ornament.webp (20px art); keep integer multiples only */
+  --ornament: 20px;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--navy);
+}
+
+.start {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  background: var(--navy);
+  color: #f3ecd2;
+  font-family: ui-monospace, 'Courier New', monospace;
+  padding: var(--inset-t) var(--inset-r) var(--inset-b) var(--inset-l);
+}
+
+.start *, .start *::before, .start *::after { box-sizing: border-box; min-width: 0; }
+
+/* thin double pixel border: outer line, gap, inner line */
+.start__frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  margin: var(--space-xs);
+  padding: calc(var(--px) * 4);
+  background: var(--navy-deep);
+  border: var(--px) solid var(--line);
+  outline: var(--px) solid var(--line-soft);
+  outline-offset: calc(var(--px) * -4);
+  z-index: var(--z-L10);
+}
+
+/* generated corner-ornament.webp, mirrored for the other three corners */
+.start__ornament {
+  position: absolute;
+  display: block;
+  width: var(--ornament);
+  height: var(--ornament);
+  pointer-events: none;
+  z-index: var(--z-L20);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  user-select: none;
+}
+.start__ornament--tl { top: 0; left: 0; }
+.start__ornament--tr { top: 0; right: 0; transform: scaleX(-1); }
+.start__ornament--bl { bottom: 0; left: 0; transform: scaleY(-1); }
+.start__ornament--br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+/* portrait: stacked */
+.start__content {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  padding: calc(var(--ornament) + var(--space-xs));
+}
+
+.start__scene {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 24px;
+  overflow: hidden;
+  background: #12285a;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.start__scene-host { position: absolute; inset: 0; z-index: var(--z-L0); }
+
+/* hero scene: frame hugs the art; art is 320:180 and fits the region both ways */
+.start__hero-frame {
+  --frame-chrome: calc(2 * (var(--frame-pad) + var(--frame-border)));
+  position: relative;
+  z-index: var(--z-L10);
+  flex: none;
+  width: auto;
+}
+.start__hero {
+  display: block;
+  aspect-ratio: 320 / 180;
+  /* fallback; StartLayout snaps this to a whole multiple of 320px when it fits */
+  width: max(1px, min(100cqw - var(--frame-chrome), (100cqh - var(--frame-chrome)) * 16 / 9));
+  height: auto;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+.start__scene-host canvas { display: block; }
+
+.start__panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.start__title { flex: 0 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; overflow-wrap: anywhere; }
+.start__dialogue { flex: 0 20 auto; min-height: 24px; overflow-y: auto; overflow-wrap: anywhere; }
+.start__title { text-align: center; }
+.start__dialogue p {
+  margin: 0;
+  font-size: var(--font-body);
+  line-height: 1.4;
+}
+.start__button { flex: none; display: flex; justify-content: center; }
+
+/* landscape: scene on one side */
+@media (orientation: landscape) {
+  .start__content { flex-direction: row; gap: var(--space-md); }
+  .start__scene { flex: 1 1 0; min-height: 0; }
+  .start__panel { flex: 1 1 0; justify-content: center; }
+}
+
+/* short landscape (phones): give the text panel most of the width and tighten the ring */
+@media (orientation: landscape) and (max-height: 480px) {
+  /* keep 1× integer scale of the 20px art */
+  :root { --ornament: 20px; }
+  .start__content { gap: var(--space-sm); padding: calc(var(--ornament) + 2px); }
+  .start__scene { flex: 1 1 0; }
+  .start__panel { flex: 4 1 0; gap: var(--space-xs); }
+}
