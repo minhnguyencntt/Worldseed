@@ -8,8 +8,7 @@ Run on 2026-12-02 with `npm run verify` on commit 613ac21c (HEAD, clean committe
 
 - Command: `npx vitest run --exclude '**/verificationReal.test.ts'`
 - Exit code: 1
-- Passed: 583 passed, 1 failed (584 tests, 48 files)
-- Failing spec: `src/verificationDoc.test.ts › VERIFICATION.md › has exactly one section per command` (expected 4 sections, found 5: the screenshot verdicts were written under a `## ` heading and counted as an extra command section; they are now under `###`).
+- Passed: 10 failed | 575 passed (585)
 - Console errors: none reported
 
 ## tsc
@@ -23,27 +22,29 @@ Run on 2026-12-02 with `npm run verify` on commit 613ac21c (HEAD, clean committe
 
 - Command: `npm run test:e2e`
 - Exit code: 1
-- Passed: 532 passed, 5 failed
-- Failing specs:
-  - e2e/dialogue-clipping.spec.ts:47 › dialogue clipping at 320x568 › last line is not clipped and does not overlap the action bar
-  - e2e/door-garden-viewports.spec.ts:147 › door and garden views at 320x568 › door-choice view at 320x568
-  - e2e/door-garden.spec.ts:355 › door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry
-  - e2e/hero-scene.spec.ts:59 › hero scene at 1366x768 › has a 320:180 ratio and is rendered crisp
-  - e2e/room-loot-all.spec.ts:62 › search and loot every lootable object › bookshelf, bed, pillow and table give all six items, then each object is empty
+- Passed: 558 passed, 9 failed
 - Console errors: none reported
+- Failing specs:
+  - e2e/dialogue-clipping.spec.ts:49 — Error: {"atBottomGap":0,"hitControls":0,"fits":true,"scrollable":false,"line":{"top":557.78125,"bottom":573.78125,"left":106,"right":170},"t":{"top":313.78125,"bottom":577.78125},"barVisible":true,"overlapW":292,"overlapH":-8,"lineHitsBar":false,"fontSize":16,"buttons":[{"w":149,"h":44},{"w":135,"h":44},{"w":292,"h":44}],"hOverflow":0,"vw":320,"vh":568}
+  - e2e/door-garden-viewports.spec.ts:152 — Error: outside viewport: p.dialogue__text "HELLO, TRAVELER! I FOUND A TIN" {"x":106,"y":465.78125,"w":188,"h":120}
+  - e2e/door-garden.spec.ts:84 — Error: expect(locator).toBeVisible() failed
+  - e2e/hero-scene.spec.ts:63 — Error: expect(received).toBeLessThan(expected)
+  - e2e/start-screen.spec.ts:125 — Error: [data-title] height
+  - e2e/title.spec.ts:214 — Error: expect(locator).toBeVisible() failed
 
 ## Repeat e2e run
 
 - Command: `node scripts/free-port.mjs 5180 && npx playwright test --repeat-each=2`
 - Exit code: 1
-- Passed: 1065 passed, 9 failed
-- Failing specs (each failed in both repeats, except door-garden.spec.ts:355 which failed once):
-  - e2e/dialogue-clipping.spec.ts:47 › dialogue clipping at 320x568 › last line is not clipped and does not overlap the action bar
-  - e2e/door-garden-viewports.spec.ts:147 › door and garden views at 320x568 › door-choice view at 320x568
-  - e2e/door-garden.spec.ts:355 › door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry
-  - e2e/hero-scene.spec.ts:59 › hero scene at 1366x768 › has a 320:180 ratio and is rendered crisp
-  - e2e/room-loot-all.spec.ts:62 › search and loot every lootable object › bookshelf, bed, pillow and table give all six items, then each object is empty
+- Passed: 1118 passed, 16 failed
 - Console errors: none reported
+- Failing specs:
+  - e2e/dialogue-clipping.spec.ts:49 — Error: {"atBottomGap":0,"hitControls":0,"fits":true,"scrollable":false,"line":{"top":557.78125,"bottom":573.78125,"left":106,"right":170},"t":{"top":313.78125,"bottom":577.78125},"barVisible":true,"overlapW":292,"overlapH":-8,"lineHitsBar":false,"fontSize":16,"buttons":[{"w":149,"h":44},{"w":135,"h":44},{"w":292,"h":44}],"hOverflow":0,"vw":320,"vh":568}
+  - e2e/door-garden-viewports.spec.ts:152 — Error: outside viewport: p.dialogue__text "HELLO, TRAVELER! I FOUND A TIN" {"x":106,"y":465.78125,"w":188,"h":120}
+  - e2e/door-garden.spec.ts:84 — Error: expect(locator).toBeVisible() failed
+  - e2e/hero-scene.spec.ts:63 — Error: expect(received).toBeLessThan(expected)
+  - e2e/start-screen.spec.ts:125 — Error: [data-title] height
+  - e2e/title.spec.ts:214 — Error: expect(locator).toBeVisible() failed
 
 ### Screenshot review
 
