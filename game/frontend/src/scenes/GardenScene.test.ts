@@ -214,6 +214,108 @@ describe('GardenScene door tap', () => {
   });
 });
 
+describe('GardenScene gate tap', () => {
+  const run = (scene: any, n = 600) => {
+    for (let i = 0; i < n; i++) scene.update(0, 50);
+  };
+  const GATE = { x: 160, y: 170 };
+
+  it('walks the boy to the gate from far away and fires onGateTap once, never onDoorTap', async () => {
+    const gates: number[] = [];
+    const doors: number[] = [];
+    const { scene, tap, boy } = await makeScene({
+      onGateTap: () => void gates.push(1),
+      onDoorTap: () => void doors.push(1),
+    });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    scene.update(0, 50);
+    expect(gates).toHaveLength(0);
+    run(scene);
+    expect(Math.hypot(boy().x - GATE.x, boy().y - GATE.y)).toBeLessThan(10);
+    expect(gates).toHaveLength(1);
+    expect(doors).toHaveLength(0);
+  });
+
+  it('five taps from far away fire onGateTap five times and onDoorTap zero', async () => {
+    const gates: number[] = [];
+    const doors: number[] = [];
+    const { scene, tap, boy } = await makeScene({
+      onGateTap: () => void gates.push(1),
+      onDoorTap: () => void doors.push(1),
+    });
+    scene.create();
+    for (let i = 1; i <= 5; i++) {
+      tap(165, 105);
+      tap(165, 105);
+      run(scene);
+      tap(GATE.x, GATE.y);
+      run(scene);
+      expect(gates).toHaveLength(i);
+    }
+    expect(doors).toHaveLength(0);
+    expect(Math.hypot(boy().x - GATE.x, boy().y - GATE.y)).toBeLessThan(10);
+  });
+
+  it('five taps while the boy already stands at the gate fire exactly five times', async () => {
+    const gates: number[] = [];
+    const doors: number[] = [];
+    const { scene, tap, boy } = await makeScene({
+      onGateTap: () => void gates.push(1),
+      onDoorTap: () => void doors.push(1),
+    });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    run(scene);
+    gates.length = 0;
+    for (let i = 1; i <= 5; i++) {
+      tap(GATE.x, GATE.y);
+      run(scene);
+      expect(gates).toHaveLength(i);
+    }
+    expect(doors).toHaveLength(0);
+    expect(Math.hypot(boy().x - GATE.x, boy().y - GATE.y)).toBeLessThan(10);
+  });
+
+  it('a new tap while still walking leaves no stale arrival callback', async () => {
+    const gates: number[] = [];
+    const { scene, tap } = await makeScene({ onGateTap: () => void gates.push(1) });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    run(scene, 3);
+    tap(GATE.x, GATE.y); // retap mid-walk
+    run(scene);
+    expect(gates).toHaveLength(1);
+  });
+
+  it('tapping elsewhere mid-walk cancels the gate arrival', async () => {
+    const gates: number[] = [];
+    const { scene, tap } = await makeScene({ onGateTap: () => void gates.push(1) });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    run(scene, 3);
+    tap(165, 120);
+    run(scene);
+    expect(gates).toHaveLength(0);
+  });
+
+  it('gate taps do not affect later door taps', async () => {
+    const gates: number[] = [];
+    const doors: number[] = [];
+    const { scene, tap } = await makeScene({
+      onGateTap: () => void gates.push(1),
+      onDoorTap: () => void doors.push(1),
+    });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    run(scene);
+    tap(165, 95);
+    run(scene);
+    expect(gates).toHaveLength(1);
+    expect(doors).toHaveLength(1);
+  });
+});
+
 describe('GardenScene animations', () => {
   it('builds looping frame animations from each sprite sheet json and plays them', async () => {
     const { scene, animConfigs, sheets, sprites } = await makeScene({});

@@ -17,11 +17,14 @@ export const GARDEN_STATE_KEY = 'gameState';
 export interface GardenHooks {
   /** The boy stands at the cottage door after it was tapped. */
   onDoorTap?(): void;
+  /** The boy stands at the garden gate after it was tapped. */
+  onGateTap?(): void;
 }
 
 export const GARDEN_WIDTH = gardenRoom.width;
 export const GARDEN_HEIGHT = gardenRoom.height;
-const DOOR_TAP_RADIUS = 18;
+const DOOR_TAP_RADIUS = 8;
+const GATE_TAP_RADIUS = 18;
 const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 
@@ -69,6 +72,7 @@ export class GardenScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingDoor = false;
+  private pendingGate = false;
   private state?: GameState;
 
   constructor() {
@@ -131,6 +135,7 @@ export class GardenScene extends Phaser.Scene {
       const p = this.walker.position;
       if (this.boy.x !== p.x || this.boy.y !== p.y) return;
       this.pendingDoor = false;
+      this.pendingGate = false;
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -152,6 +157,7 @@ export class GardenScene extends Phaser.Scene {
       this.walker = undefined;
       this.state = undefined;
       this.pendingDoor = false;
+      this.pendingGate = false;
       for (const o of this.objects) {
         (o as Phaser.GameObjects.Sprite).anims?.stop?.();
         o.destroy();
@@ -190,6 +196,10 @@ export class GardenScene extends Phaser.Scene {
       this.pendingDoor = false;
       (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onDoorTap?.();
     }
+    if (this.pendingGate && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingGate = false;
+      (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onGateTap?.();
+    }
   }
 
   private handleTap(point: { x: number; y: number }): void {
@@ -197,6 +207,13 @@ export class GardenScene extends Phaser.Scene {
     if (!walker) return;
     const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
     this.pendingDoor = false;
+    this.pendingGate = false;
+    const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
+    if (gate && Math.hypot(gate.position.x - point.x, gate.position.y - point.y) <= GATE_TAP_RADIUS) {
+      this.pendingGate = true;
+      if (!walker.tapTo({ x: gate.position.x, y: gate.position.y })) walker.cancel();
+      return;
+    }
     if (door && Math.hypot(door.position.x - point.x, door.position.y - point.y) <= DOOR_TAP_RADIUS) {
       this.pendingDoor = true;
       if (!walker.tapTo({ x: door.position.x, y: door.position.y })) walker.cancel();
