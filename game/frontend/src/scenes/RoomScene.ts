@@ -133,6 +133,14 @@ export class RoomScene extends Phaser.Scene {
     this.showAnimation();
 
     const onPointer = (pointer: Phaser.Input.Pointer) => {
+      // The page layout can shift (dialogue growing, controls appearing) between two frames:
+      // re-measure the canvas now so this tap maps to the room point under the finger.
+      this.scale.updateBounds();
+      const ev = pointer.event as MouseEvent | undefined;
+      if (ev && Number.isFinite(ev.pageX)) {
+        this.input?.manager?.transformPointer(pointer, ev.pageX, ev.pageY, false);
+        pointer.updateWorldPoint(this.cameras.main);
+      }
       const point = tapToWorld(pointer, boysRoom);
       if (!point) return;
       // One touch can reach us as several pointer events: one tap starts exactly one walk.
