@@ -109,8 +109,10 @@
 .room__bracket--br { bottom: 0; right: 0; }
 
 /* dialogue + action: full text is always shown, the screen scrolls if needed */
-.room .dialogue__text { overflow-y: visible; }
+.room:not(.garden) .dialogue { max-height: none; } /* the screen scrolls instead of clipping the text */
+.room:not(.garden) .dialogue__text { overflow: visible; }
 /* garden: the panel is bounded, so its text region scrolls and every line stays reachable */
+.garden .dialogue { max-height: max(9rem, 34dvh); } /* bounded: long text scrolls inside, the normal lines fit */
 .garden .dialogue__text { overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; }
 .garden .room__dialogue { min-height: 0; }
 .room__dialogue { flex: none; display: flex; }
@@ -283,3 +285,9 @@ html, body { overscroll-behavior: none; }
   font-size: var(--font-section);
 }
 .room[hidden] { display: none; }
+
+/* short landscape: the room is two columns, so the choice sits over the scene column and leaves the dialogue clear */
+@media (orientation: landscape) and (max-height: 480px) {
+  .door-choice { justify-content: flex-end; }
+  .door-choice__panel { width: min(46%, 320px); }
+}
