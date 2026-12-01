@@ -6,7 +6,7 @@ Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dep
 
 - Command: `npx vitest run --exclude '**/verificationReal.test.ts'`
 - Exit code: 0
-- Passed: 348 passed (348)
+- Passed: 476 passed (476)
 - Console errors: none reported
 
 ## tsc
@@ -19,15 +19,15 @@ Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dep
 ## Full e2e run
 
 - Command: `npm run test:e2e`
-- Exit code: 0
-- Passed: 452 passed
+- Exit code: 1
+- Passed: 519 passed, 10 failed
 - Console errors: none reported
 
 ## Repeat e2e run
 
 - Command: `node scripts/free-port.mjs 5180 && npx playwright test --repeat-each=2`
-- Exit code: 0
-- Passed: 904 passed
+- Exit code: 1
+- Passed: 1036 passed, 22 failed
 - Console errors: none reported
 
 ### Screenshot review
