@@ -1,0 +1,300 @@
+import Phaser from 'phaser';
+import boyIdleData from '../art/boy/boy-idle.json';
+import boyIdleUrl from '../art/boy/boy-idle.webp';
+import boyWalkData from '../art/boy/boy-walk.json';
+import boyWalkUrl from '../art/boy/boy-walk.webp';
+import { boysRoom } from '../room/rooms/boysRoom';
+import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
+import { DEFAULT_SPAWN, loadState, saveState, type GameState } from '../room/gameState';
+import { isFree } from '../room/pathfinding';
+import { createRoomAnimations, loadRoomAnimationSheets } from './roomAnimations';
+import roomShellUrl from '../art/room/room-shell.webp';
+import bedUrl from '../art/room/bed.webp';
+import wardrobeUrl from '../art/room/wardrobe.webp';
+import shelvesUrl from '../art/room/shelves.webp';
+import tableUrl from '../art/room/table.webp';
+import doorUrl from '../art/room/door.webp';
+import mapUrl from '../art/room/map.webp';
+import backpackUrl from '../art/room/backpack.webp';
+
+export const ROOM_SCENE_KEY = 'room';
+export interface RoomHooks {
+  /** The boy stands next to the tapped object. */
+  onObjectReady?(objectId: string): void;
+  /** The boy reached the backpack: open the inventory instead of the action bar. */
+  onBackpack?(): void;
+  /** A tap or key that is not about an object. */
+  onLeaveObject?(): void;
+}
+export const ROOM_HOOKS_KEY = 'roomHooks';
+export const GAME_STATE_KEY = 'gameState';
+const OBJECT_TAP_RADIUS = 18;
+
+export const ROOM_WIDTH = 320;
+export const ROOM_HEIGHT = 180;
+
+/** Largest whole multiple of the room that fits; below 1 only when the room cannot fit at 1x. */
+export function getRoomZoom(width: number, height: number): number {
+  if (!(width > 0) || !(height > 0)) return 1;
+  const fit = Math.min(width / ROOM_WIDTH, height / ROOM_HEIGHT);
+  return fit >= 1 ? Math.floor(fit) : fit;
+}
+
+/** Furniture images with their bottom-centre anchor inside the 320x180 room. */
+const FURNITURE: { key: string; url: string; x: number; y: number }[] = [
+  { key: 'shelves', url: shelvesUrl, x: 60, y: 62 },
+  { key: 'map', url: mapUrl, x: 200, y: 48 },
+  { key: 'wardrobe', url: wardrobeUrl, x: 270, y: 70 },
+  { key: 'bed', url: bedUrl, x: 50, y: 118 },
+  { key: 'table', url: tableUrl, x: 240, y: 128 },
+  { key: 'backpack', url: backpackUrl, x: 110, y: 160 },
+  { key: 'door', url: doorUrl, x: 160, y: 180 },
+];
+
+// Fallback spot when no position is saved; must equal the default in gameState.ts. Its sprite (32x48, bottom-centre) stays clear of the bird region (y 44-82).
+const BOY_START = DEFAULT_SPAWN;
+const WALK_SPEED = 60; // room pixels per second
+const DIRECTION_ORDER = boyIdleData.directions as Direction[];
+
+export class RoomScene extends Phaser.Scene {
+  private objects: Phaser.GameObjects.GameObject[] = [];
+  private onResize?: () => void;
+  private boy?: Phaser.GameObjects.Sprite;
+  private walker?: WalkController;
+  private reduceMotion = false;
+  private shownAnim = '';
+  private pendingObject?: string;
+  private state?: GameState;
+  private savedSig = '';
+
+  constructor() {
+    super(ROOM_SCENE_KEY);
+  }
+
+  preload(): void {
+    this.load.image('room-shell', roomShellUrl);
+    for (const f of FURNITURE) this.load.image(f.key, f.url);
+    loadRoomAnimationSheets(this);
+    this.load.spritesheet('boy-idle', boyIdleUrl, {
+      frameWidth: boyIdleData.frameWidth,
+      frameHeight: boyIdleData.frameHeight,
+    });
+    this.load.spritesheet('boy-walk', boyWalkUrl, {
+      frameWidth: boyWalkData.frameWidth,
+      frameHeight: boyWalkData.frameHeight,
+    });
+  }
+
+  create(): void {
+    this.objects = [];
+    this.objects.push(this.add.image(0, 0, 'room-shell').setOrigin(0, 0));
+    for (const f of FURNITURE) {
+      this.objects.push(this.add.image(f.x, f.y, f.key).setOrigin(0.5, 1));
+    }
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.objects.push(...createRoomAnimations(this, reduce));
+
+    const shared = this.game?.registry?.get(GAME_STATE_KEY) as GameState | undefined;
+    const state = shared ?? loadState();
+    this.state = state;
+    this.savedSig = this.signature(state);
+    const start = state.position ? { x: state.position.x, y: state.position.y } : { ...BOY_START };
+    const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
+    this.objects.push(boy);
+
+    this.boy = boy;
+    this.walker = createWalkController({ room: boysRoom, start });
+    const kinds = [
+      { kind: 'idle', sheet: 'boy-idle', data: boyIdleData },
+      { kind: 'walk', sheet: 'boy-walk', data: boyWalkData },
+    ];
+    for (const { kind, sheet, data } of kinds) {
+      DIRECTION_ORDER.forEach((dir, row) => {
+        const key = `boy-${kind}-${dir}`;
+        if (this.anims.exists(key)) return;
+        this.anims.create({
+          key,
+          frames: this.anims.generateFrameNumbers(sheet, {
+            start: row * data.framesPerDirection,
+            end: row * data.framesPerDirection + data.framesPerDirection - 1,
+          }),
+          frameRate: data.fps,
+          repeat: -1,
+        });
+      });
+    }
+    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.shownAnim = '';
+    this.showAnimation();
+
+    const onPointer = (pointer: Phaser.Input.Pointer) => {
+      // Map from the live canvas rect, not Phaser's cached bounds, which go stale after a resize.
+      const canvas = this.game.canvas;
+      const rect = canvas.getBoundingClientRect();
+      const ev = pointer.event as MouseEvent | undefined;
+      if (!ev || rect.width === 0 || rect.height === 0) return;
+      const { width, height } = this.scale.gameSize;
+      const sx = ((ev.clientX - rect.left) * width) / rect.width;
+      const sy = ((ev.clientY - rect.top) * height) / rect.height;
+      const cam = this.cameras.main;
+      const world = cam.getWorldPoint(sx, sy);
+      this.handleTap({ x: world.x, y: world.y });
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const dir = directionForKey(event.key);
+      if (!dir) return;
+      event.preventDefault();
+      const boy = this.boy;
+      const walker = this.walker;
+      if (!boy || !walker) return;
+      // One step per press: ignore keys while the sprite is still gliding to its cell.
+      const p = walker.position;
+      if (boy.x !== p.x || boy.y !== p.y) return;
+      this.pendingObject = undefined;
+      this.hooks()?.onLeaveObject?.();
+      walker.step(dir);
+    };
+    this.input?.on('pointerdown', onPointer);
+    this.input?.keyboard?.on('keydown', onKey);
+
+    this.onResize = () => {
+      this.scale.updateBounds();
+      this.fit();
+    };
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
+    this.fit();
+
+    const cleanup = () => {
+      this.input?.off('pointerdown', onPointer);
+      this.input?.keyboard?.off('keydown', onKey);
+      this.boy = undefined;
+      this.state = undefined;
+      this.walker = undefined;
+      this.pendingObject = undefined;
+      if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      this.onResize = undefined;
+      for (const o of this.objects) o.destroy();
+      this.objects = [];
+    };
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+  }
+
+  update(_time: number, delta: number): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    const target = walker.position;
+    const dx = target.x - boy.x;
+    const dy = target.y - boy.y;
+    const dist = Math.hypot(dx, dy);
+    const stepLen = this.reduceMotion ? Infinity : (WALK_SPEED * delta) / 1000;
+    if (dist <= stepLen) {
+      boy.x = target.x;
+      boy.y = target.y;
+      if (walker.state === 'walking') walker.advance();
+      this.persist();
+    } else {
+      boy.x += (dx / dist) * stepLen;
+      boy.y += (dy / dist) * stepLen;
+    }
+    this.showAnimation();
+    if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
+      const id = this.pendingObject;
+      this.pendingObject = undefined;
+      if (id === 'backpack' && this.hooks()?.onBackpack) this.hooks()!.onBackpack!();
+      else this.hooks()?.onObjectReady?.(id);
+    }
+  }
+
+  private signature(s: GameState): string {
+    return `${s.position.x},${s.position.y}|${s.looted.size}|${s.inventory.length}|${s.journal.length}`;
+  }
+
+  /** Save whenever position, loot, inventory or journal changed since the last save. */
+  private persist(): void {
+    const boy = this.boy;
+    const state = this.state;
+    if (!boy || !state) return;
+    if (this.walker?.state === 'idle') state.position = { x: boy.x, y: boy.y };
+    const sig = this.signature(state);
+    if (sig === this.savedSig) return;
+    this.savedSig = sig;
+    saveState(state);
+  }
+
+  private hooks(): RoomHooks | undefined {
+    return this.game.registry.get(ROOM_HOOKS_KEY) as RoomHooks | undefined;
+  }
+
+  /** Tap on an object: walk next to it, then report it. Any other tap walks and closes the controls. */
+  private handleTap(point: { x: number; y: number }): void {
+    const walker = this.walker;
+    if (!walker) return;
+    let best: { id: string; d: number; x: number; y: number } | undefined;
+    for (const o of boysRoom.objects) {
+      const d = Math.hypot(o.position.x - point.x, o.position.y - point.y);
+      if (d <= OBJECT_TAP_RADIUS && (!best || d < best.d)) best = { id: o.id, d, x: o.position.x, y: o.position.y };
+    }
+    this.pendingObject = undefined;
+    if (!best) {
+      this.hooks()?.onLeaveObject?.();
+      walker.tapTo(point);
+      return;
+    }
+    this.hooks()?.onLeaveObject?.();
+    const spot = this.spotNextTo(best);
+    const moving = spot ? walker.tapTo(spot) : false;
+    this.pendingObject = best.id;
+    // Already standing there (or unreachable): controls show right away on the next update.
+    if (!moving) walker.cancel();
+  }
+
+  /** Free cell centre closest to the object, preferring the one the boy can reach by the shortest walk. */
+  private spotNextTo(o: { x: number; y: number }): { x: number; y: number } | undefined {
+    const walker = this.walker;
+    if (!walker) return undefined;
+    const grid = buildGrid(boysRoom);
+    const here = walker.cell;
+    let best: { x: number; y: number; score: number } | undefined;
+    for (let cy = 0; cy < grid.rows; cy++) {
+      for (let cx = 0; cx < grid.cols; cx++) {
+        if (!isFree(grid, { x: cx, y: cy })) continue;
+        const px = cx * CELL_SIZE + CELL_SIZE / 2;
+        const py = cy * CELL_SIZE + CELL_SIZE / 2;
+        const near = Math.hypot(px - o.x, py - o.y);
+        if (near > CELL_SIZE * 3) continue;
+        const score = near * 2 + Math.hypot(cx - here.x, cy - here.y) * 0.1;
+        if (!best || score < best.score) best = { x: px, y: py, score };
+      }
+    }
+    return best;
+  }
+
+  /** Sprite is moving while it is not on its cell or the controller is walking. */
+  private showAnimation(): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    const moving = walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y;
+    const kind = moving ? 'walk' : 'idle';
+    const key = `boy-${kind}-${walker.facing}`;
+    if (key === this.shownAnim) return;
+    this.shownAnim = key;
+    if (this.reduceMotion) {
+      const row = Math.max(0, DIRECTION_ORDER.indexOf(walker.facing));
+      boy.setTexture(`boy-${kind}`, row * boyIdleData.framesPerDirection);
+    } else {
+      boy.play(key);
+    }
+  }
+
+  /** Integer-zoom the room and centre it in the canvas. */
+  private fit(): void {
+    const { width, height } = this.scale.gameSize;
+    const cam = this.cameras.main;
+    cam.setZoom(getRoomZoom(width, height));
+    cam.centerOn(ROOM_WIDTH / 2, ROOM_HEIGHT / 2);
+  }
+}

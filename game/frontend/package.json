@@ -5,12 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:force": "rm -rf node_modules/.vite && npx vite --force --port 5180",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "clean:strays": "node scripts/clean-strays.mjs",
     "pretest": "npm run clean:strays",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "verify": "node scripts/verify.mjs",
+    "free-port":"node scripts/free-port.mjs 5180",
+    "pretest:e2e": "npm run free-port",
+    "test:e2e": "npm run free-port && playwright test"
   },
   "dependencies": {
     "phaser": "^3.90.0"
@@ -18,6 +22,7 @@
   "devDependencies": {
     "@playwright/test": "^1.49.0",
     "@types/node": "^22.0.0",
+    "jsdom": "^25.0.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
     "vitest": "^3.0.0"

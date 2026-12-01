@@ -8,14 +8,20 @@ export const BOY_LINES =
 
 export interface DialogueParts {
   root: HTMLElement;
+  /** Replaces the whole panel text and shows it in full. */
+  setText(next: string): void;
   destroy(): void;
 }
 
 /** Renders the dialogue panel and wires input. Typing logic lives in typewriter.ts. */
-export function createDialogue(text: string): DialogueParts {
+export function createDialogue(initial: string): DialogueParts {
+  let text = initial;
   const root = document.createElement('div');
   root.className = 'dialogue';
   root.setAttribute('data-dialogue', '');
+  // Design: the dialogue box is about a fifth of the screen (18-22%). Longer text scrolls inside
+  // the text area. The floor of 7.5rem keeps room for a 64px portrait or 4 lines of 16px text.
+  root.style.maxHeight = 'max(7.5rem, 22dvh)';
 
   const portrait = document.createElement('img');
   portrait.className = 'dialogue__portrait';
@@ -31,7 +37,9 @@ export function createDialogue(text: string): DialogueParts {
 
   root.append(portrait, body);
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   let count = revealCount(text, 0, { reducedMotion: reduced });
   let raf = 0;
@@ -82,6 +90,15 @@ export function createDialogue(text: string): DialogueParts {
 
   return {
     root,
+    setText(next: string) {
+      cancelAnimationFrame(raf);
+      text = next;
+      body.setAttribute('aria-label', text);
+      // Answers show in full at once so they are never half-typed when read.
+      count = skipCount(text);
+      raf = 0;
+      render();
+    },
     destroy() {
       cancelAnimationFrame(raf);
       root.removeEventListener('click', onPointer);

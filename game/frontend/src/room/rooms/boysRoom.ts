@@ -1,0 +1,143 @@
+import type { Room } from '../types';
+
+export const boysRoom: Room = {
+  id: 'boys-room',
+  name: "The Boy's Room",
+  width: 320,
+  height: 180,
+  objects: [
+    {
+      id: 'bookshelf',
+      name: 'Bookshelf',
+      position: { x: 60, y: 40 },
+      inspect: 'Wall shelves packed with books, jars, plants, a crystal and a tiny dragon figurine.',
+      search: 'Behind a row of books you find a folded letter and a worn old book.',
+      loot: [
+        {
+          id: 'letter',
+          name: 'Letter',
+          description: 'A sealed letter with a green sprout stamped in the wax.',
+          icon: 'letter',
+        },
+        {
+          id: 'old-book',
+          name: 'Old Book',
+          description: 'A cracked leather book of tales about the Known world.',
+          icon: 'old-book',
+        },
+      ],
+    },
+    {
+      id: 'window',
+      name: 'Window',
+      position: { x: 160, y: 25 },
+      inspect: 'An arched window. Golden daylight spills across the wooden floor.',
+      search: 'Just the stone sill and a little dust. Nothing hides here.',
+      loot: [],
+    },
+    {
+      id: 'wardrobe',
+      name: 'Wardrobe',
+      position: { x: 270, y: 50 },
+      inspect: 'An open wardrobe with clothes hanging inside.',
+      search: 'Behind the clothes hangs a sturdy travel cloak.',
+      loot: [
+        {
+          id: 'travel-cloak',
+          name: 'Travel Cloak',
+          description: 'A warm green-brown cloak made for long roads.',
+          icon: 'travel-cloak',
+        },
+      ],
+    },
+    {
+      id: 'bed',
+      name: 'Bed',
+      position: { x: 50, y: 100 },
+      inspect: 'My patchwork bed. Still warm.',
+      search: 'You dig under the blanket and find a few coins.',
+      loot: [
+        {
+          id: 'coins',
+          name: 'Coins',
+          description: 'A small handful of copper and silver coins.',
+          icon: 'coins',
+        },
+      ],
+    },
+    {
+      id: 'pillow',
+      name: 'Pillow',
+      position: { x: 35, y: 90 },
+      inspect: 'A lumpy pillow. Something crinkles inside.',
+      search: 'Tucked in the pillowcase is a stash of coins.',
+      loot: [
+        {
+          id: 'coins',
+          name: 'Coins',
+          description: 'A small handful of copper and silver coins.',
+          icon: 'coins',
+        },
+      ],
+    },
+    {
+      id: 'table',
+      name: 'Table',
+      position: { x: 240, y: 110 },
+      inspect:
+        'A sturdy table. A retro handheld Game Shell glows soft green, sprouts growing from its top.',
+      search: 'You find the Game Shell, an open journal and a feather quill.',
+      loot: [
+        {
+          id: 'game-shell',
+          name: 'Game Shell',
+          description: 'A retro handheld console with a cyan-emerald glow and tiny green sprouts.',
+          icon: 'game-shell',
+        },
+        {
+          id: 'journal',
+          name: 'Journal',
+          description: 'A leather-bound journal to record the journey.',
+          icon: 'journal',
+        },
+        {
+          id: 'quill',
+          name: 'Quill',
+          description: 'A feather quill, ready to write.',
+          icon: 'quill',
+        },
+      ],
+    },
+    {
+      id: 'map',
+      name: 'Map',
+      position: { x: 200, y: 30 },
+      inspect: 'A map of the Known world. A green mark glows far away.',
+      search: 'You trace the roads with a finger. Nothing hidden behind it.',
+      loot: [],
+    },
+    {
+      id: 'door',
+      name: 'Door',
+      position: { x: 160, y: 170 },
+      inspect: 'A heavy wooden door. Beyond it, the road.',
+      search: 'The door is solid. No keys or secrets here.',
+      loot: [],
+    },
+    {
+      id: 'backpack',
+      name: 'Backpack',
+      position: { x: 110, y: 150 },
+      inspect: 'My packed explorer backpack with a bedroll, boots and a walking staff.',
+      search: 'Everything is already packed. Nothing else to take.',
+      loot: [],
+    },
+  ],
+  blocked: [
+    { x: 0, y: 0, width: 320, height: 40 },
+    { x: 20, y: 80, width: 60, height: 40 },
+    { x: 250, y: 30, width: 40, height: 40 },
+    { x: 220, y: 100, width: 40, height: 25 },
+    { x: 95, y: 140, width: 30, height: 25 },
+  ],
+};

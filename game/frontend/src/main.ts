@@ -4,6 +4,10 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { createPlaceholderScene } from './scenes/PlaceholderScene';
+import { boysRoom } from './room/rooms/boysRoom';
+import { loadState } from './room/gameState';
+import { createRoomLayout } from './ui/RoomLayout';
+import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 
 const FADE_MS = 400;
 
@@ -23,7 +27,7 @@ const layout = createStartLayout({
 document.getElementById('game')!.replaceChildren(layout.root);
 
 const game = new Phaser.Game({
-  type: Phaser.AUTO,
+  type: Phaser.CANVAS,
   parent: layout.sceneHost,
   pixelArt: true,
   transparent: true,
@@ -39,7 +43,51 @@ window.addEventListener(START_EVENT, () => {
   if (starting) return;
   starting = true;
   setStartButtonLoading(layout.button, true);
-  host.prepend(createPlaceholderScene());
+  const roomState = loadState();
+  const room = createRoomLayout({
+    title: 'Journey Log',
+    subtitle: 'Day 0 • The Departure',
+    dialogue: BOY_LINES,
+    button: 'Start journey',
+    room: boysRoom,
+    state: roomState,
+    onStart: () => {
+      roomGame.destroy(true);
+      room.destroy();
+      room.root.remove();
+      host.prepend(createPlaceholderScene());
+    },
+  });
+  host.prepend(room.root);
+  // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
+  const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
+  debugWindow.Phaser ??= {};
+  const debugGames = (debugWindow.Phaser.GAMES ??= []);
+  // Game world layer: its own Phaser canvas inside the room viewport.
+  const roomGame = new Phaser.Game({
+    type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL, and it avoids WebGL ReadPixels console warnings
+    parent: room.viewport,
+    pixelArt: true,
+    transparent: true,
+    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+    scene: [RoomScene],
+  });
+  debugGames.push(roomGame);
+  // Readiness signal: set once a frame has rendered with scene objects on screen. Specs wait for
+  // this instead of reading pixels back from the WebGL canvas (default drawing-buffer setting).
+  const markReady = () => {
+    const drawn = roomGame.scene.getScenes(true).some((s) => s.children.list.length > 0);
+    if (!drawn) return;
+    room.viewport.dataset.canvasReady = 'true';
+    roomGame.events.off(Phaser.Core.Events.POST_RENDER, markReady);
+  };
+  roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
+  roomGame.registry.set(GAME_STATE_KEY, roomState);
+  roomGame.registry.set(ROOM_HOOKS_KEY, {
+    onBackpack: () => room.inventory?.open(),
+    onObjectReady: (id: string) => room.actions?.open(id),
+    onLeaveObject: () => room.actions?.close(),
+  });
   const root = layout.root;
   const finish = () => {
     root.remove();

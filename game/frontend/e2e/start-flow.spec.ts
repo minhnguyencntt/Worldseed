@@ -47,8 +47,17 @@ async function open(page: Page) {
 
 const opacities = (page: Page) => page.evaluate(() => (window as unknown as { __opacities: number[] }).__opacities);
 
-async function expectCleanSwitch(page: Page, w: number) {
+// START ADVENTURE opens the room screen; START JOURNEY on it leads to the placeholder scene.
+const JOURNEY = '[data-room-screen] button:has-text("Start journey")';
+async function toPlaceholder(page: Page) {
   await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
+  if ((await page.locator(SCENE).count()) === 0) {
+    await page.locator(JOURNEY).click();
+  }
+}
+
+async function expectCleanSwitch(page: Page, w: number) {
+  await toPlaceholder(page);
   for (const sel of OVERLAYS) await expect(page.locator(sel)).toHaveCount(0);
   await expect(page.locator(SCENE)).toHaveCount(1);
   await expect(page.locator(SCENE)).toBeVisible();
@@ -70,6 +79,7 @@ test.describe('start flow', () => {
     expect(new URL(page.url()).port).toBe('5180');
     await expect(page.locator(START)).toBeVisible();
     await page.getByRole('button', { name: /start adventure/i }).click();
+    await toPlaceholder(page);
     await expect(page.locator(SCENE)).toBeVisible();
     await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
     expect(errors.get(page)).toEqual([]);
@@ -98,7 +108,7 @@ test.describe('start flow', () => {
     await page.locator(BUTTON).click();
     // right after the click the fade has started but the screen is still attached
     await expect(page.locator(START)).toHaveCount(1);
-    await expect(page.locator(SCENE)).toHaveCount(1);
+    await expect(page.locator('[data-room-screen]')).toHaveCount(1);
     await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
   });
 
