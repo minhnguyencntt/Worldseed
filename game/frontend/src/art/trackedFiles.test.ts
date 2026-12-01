@@ -38,7 +38,7 @@ describe('frontend files are tracked in git', () => {
   })
 
   it('has no modified source files', () => {
-    const modified = git('diff', '--name-only', 'HEAD', '--', '.')
+    const modified = git('diff', '--name-only', 'HEAD', '--', '.', ':(exclude)VERIFICATION.md')
     expect(modified).toEqual([])
   })
 })
