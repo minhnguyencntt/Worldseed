@@ -1,4 +1,5 @@
 import { test, expect, devices, type Page } from '@playwright/test';
+import { waitForLayoutSettled } from './settle';
 
 // Whole touch flow on a mobile profile, using tap() only:
 // floor + object taps, bag button, door choice, LOOK OUTSIDE, GO OUTSIDE,
@@ -37,11 +38,13 @@ async function expectNoOldButtons(page: Page): Promise<void> {
 }
 
 async function noHorizontalOverflow(page: Page): Promise<void> {
+  await waitForLayoutSettled(page);
   const o = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(o).toBe(false);
 }
 
 async function toClient(page: Page, canvas: string, rx: number, ry: number): Promise<Pt> {
+  await waitForLayoutSettled(page);
   const box = await page.locator(canvas).boundingBox();
   if (!box) throw new Error('canvas has no box');
   const fit = Math.min(box.width / 320, box.height / 180);
@@ -55,6 +58,7 @@ async function tapWorld(page: Page, canvas: string, rx: number, ry: number): Pro
 }
 
 async function expectTouchTarget(page: Page, selector: string): Promise<void> {
+  await waitForLayoutSettled(page);
   const box = await page.locator(selector).first().boundingBox();
   expect(box).not.toBeNull();
   expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -65,6 +69,7 @@ async function enterRoom(page: Page): Promise<void> {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
+  await waitForLayoutSettled(page);
   await page.getByRole('button', { name: /start adventure/i }).tap();
   await expect(page.locator('[data-start-screen]')).toHaveCount(0, { timeout: 5000 });
   await expect(page.locator(ROOM_CANVAS)).toBeVisible();
@@ -106,9 +111,11 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   const bag = page.getByRole('button', { name: 'Open inventory' });
   await expect(bag).toHaveCount(1);
   await expectTouchTarget(page, '[data-inventory-button]');
+  await waitForLayoutSettled(page);
   await bag.tap();
   const pane = page.locator('[data-inventory]');
   await expect(pane).toBeVisible();
+  await waitForLayoutSettled(page);
   await pane.locator('[data-action="close"]').tap();
   await expect(pane).toBeHidden();
 
@@ -122,6 +129,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   await noHorizontalOverflow(page);
 
   // close the choice, then reopen by tapping the door again
+  await waitForLayoutSettled(page);
   await choice.locator('[data-action="close"]').tap();
   await expect(choice).toBeHidden();
   const before = await saved(page);
@@ -131,6 +139,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   await tapWorld(page, ROOM_CANVAS, 150, 140);
   await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
   await expect(choice).toBeVisible({ timeout: 30000 });
+  await waitForLayoutSettled(page);
   await choice.locator('[data-action="look"]').tap();
   const back = page.locator('[data-action="back"]');
   await expect(back).toBeVisible();
@@ -141,6 +150,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   await expectNoOldButtons(page);
   await noHorizontalOverflow(page);
   expect((await saved(page))?.screen).toBe('room');
+  await waitForLayoutSettled(page);
   await back.tap();
   await expect(page.locator(GARDEN)).toHaveCount(0);
   await expect(page.locator(ROOM)).toBeVisible();
@@ -150,6 +160,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
 
   // GO OUTSIDE: garden at the cottage door
   await walkToDoor(page);
+  await waitForLayoutSettled(page);
   await choice.locator('[data-action="go"]').tap();
   await expect(page.locator(GARDEN)).toBeVisible();
   await expect(page.locator(ROOM)).toHaveCount(0);
@@ -182,6 +193,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   const gardenBefore = (await saved(page))!;
   await page.reload();
   // after reload the start screen comes back; entering resumes the saved screen
+  await waitForLayoutSettled(page);
   await page.getByRole('button', { name: /start adventure/i }).tap();
   await expect(page.locator(GARDEN_CANVAS)).toBeVisible({ timeout: 10000 });
   await expect(page.locator(ROOM)).toHaveCount(0);
@@ -204,6 +216,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   await expect(page.locator('[data-room-viewport][data-canvas-ready="true"]')).toBeVisible({ timeout: 15000 });
   const roomBefore = (await saved(page))!;
   await page.reload();
+  await waitForLayoutSettled(page);
   await page.getByRole('button', { name: /start adventure/i }).tap();
   await expect(page.locator(ROOM_CANVAS)).toBeVisible({ timeout: 10000 });
   await expect(page.locator(GARDEN)).toHaveCount(0);
@@ -230,6 +243,7 @@ test.describe('garden animations', () => {
       );
     }, STORAGE_KEY);
     await page.reload();
+    await waitForLayoutSettled(page);
     await page.getByRole('button', { name: /start adventure/i }).tap();
     await expect(page.locator(GARDEN_CANVAS)).toBeVisible({ timeout: 15000 });
   }
@@ -286,6 +300,7 @@ test('door walk is reliable: 10 taps with a reload between runs', async ({ page 
   for (let run = 0; run < 10; run++) {
     if (run > 0) {
       await page.reload();
+      await waitForLayoutSettled(page);
       await page.getByRole('button', { name: /start adventure/i }).tap();
       await expect(page.locator('[data-room-viewport][data-canvas-ready="true"]')).toBeVisible({ timeout: 15000 });
     }
@@ -294,6 +309,7 @@ test('door walk is reliable: 10 taps with a reload between runs', async ({ page 
     const pos = (await saved(page))?.position;
     expect(pos, `run ${run + 1} position`).toBeTruthy();
     expect(Math.hypot(pos!.x - DOOR.x, pos!.y - DOOR.y), `run ${run + 1} reached door`).toBeLessThan(25);
+    await waitForLayoutSettled(page);
     await page.locator('[data-door-choice] [data-action="close"]').tap();
     await expect(page.locator('[data-door-choice]')).toBeHidden();
   }
@@ -305,13 +321,16 @@ test('room works normally after LOOK OUTSIDE and BACK', async ({ page }) => {
   await walkToDoor(page);
   const before = (await saved(page))!.position;
   const choice = page.locator('[data-door-choice]');
+  await waitForLayoutSettled(page);
   await choice.locator('[data-action="look"]').tap();
   await expect(page.locator(GARDEN_CANVAS)).toBeVisible();
+  await waitForLayoutSettled(page);
   await page.locator('[data-action="back"]').tap();
   await expect(page.locator(GARDEN)).toHaveCount(0);
 
   // the room canvas is sized
   await expect(page.locator(ROOM_CANVAS)).toBeVisible();
+  await waitForLayoutSettled(page);
   const box = await page.locator(ROOM_CANVAS).boundingBox();
   expect(box!.width).toBeGreaterThan(0);
   expect(box!.height).toBeGreaterThan(0);
@@ -344,6 +363,7 @@ test('touch phone: 5 door taps in a row each open the choice exactly once', asyn
     await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
     await expect(choice, `tap ${tap} shows the choice`).toBeVisible({ timeout: 30000 });
     await expect(choice, `tap ${tap} shows one choice`).toHaveCount(1);
+    await waitForLayoutSettled(page);
     await choice.locator('[data-action="close"]').tap();
     await expect(choice, `tap ${tap} closes`).toBeHidden();
     // the same tap must not reopen the choice later
@@ -361,6 +381,7 @@ test('door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry', as
   async function expectChoiceGeometry(label: string): Promise<void> {
     await expect(choice, label).toBeVisible({ timeout: 30000 });
     await expect(choice, `${label} single`).toHaveCount(1);
+    await waitForLayoutSettled(page);
     const boxes: { x: number; y: number; width: number; height: number }[] = [];
     for (const a of ['look', 'go', 'close']) {
       const btn = choice.locator(`[data-action="${a}"]`);
@@ -388,8 +409,10 @@ test('door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry', as
 
   await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
   await expectChoiceGeometry('before look');
+  await waitForLayoutSettled(page);
   await choice.locator('[data-action="look"]').tap();
   await expect(page.locator(GARDEN_CANVAS)).toBeVisible();
+  await waitForLayoutSettled(page);
   await page.locator('[data-action="back"]').tap();
   await expect(page.locator(GARDEN)).toHaveCount(0);
   await expect(page.locator(ROOM_CANVAS)).toBeVisible();
@@ -400,6 +423,7 @@ test('door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry', as
     await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
     await expectChoiceGeometry(`tap ${tap} after BACK`);
     await expect(choice, `tap ${tap} visible`).toBeVisible();
+    await waitForLayoutSettled(page);
     await choice.locator('[data-action="close"]').tap();
     await expect(choice, `tap ${tap} hidden after close`).toBeHidden();
   }

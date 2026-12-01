@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { waitForLayoutSettled } from './settle';
 
 // The longest dialogue text (the table's inspect line) must be fully reachable once the typewriter
 // finishes: the text area grows or scrolls on purpose, the last line sits inside the viewport,
@@ -19,6 +20,7 @@ const SIZES = [
 ];
 
 async function tapRoom(page: Page, rx: number, ry: number): Promise<void> {
+  await waitForLayoutSettled(page);
   const canvas = page.locator(`${ROOM} [data-region="viewport"] canvas`);
   const box = await canvas.boundingBox();
   if (!box) throw new Error('room canvas has no box');
@@ -48,6 +50,7 @@ for (const vp of SIZES) {
       test.setTimeout(90000);
       await page.goto('/');
       expect(await page.evaluate(() => localStorage.length), 'localStorage is cleared at start').toBe(0);
+      await waitForLayoutSettled(page);
       await page.getByRole('button', { name: /start adventure/i }).click();
       await expect(page.locator(`${ROOM} [data-region="viewport"] canvas`)).toBeVisible();
 
@@ -57,11 +60,13 @@ for (const vp of SIZES) {
         await tapRoom(page, 240, 110);
         await expect(inspectBtn).toBeVisible({ timeout: 2000 });
       }).toPass({ timeout: 30000 });
+      await waitForLayoutSettled(page);
       await inspectBtn.click();
       // typewriter finished: the whole text is present
       await expect(page.locator(TEXT)).toHaveText(LONGEST, { timeout: 10000 });
       await page.evaluate(() => document.fonts.ready);
 
+      await waitForLayoutSettled(page);
       const geo = await page.evaluate(
         ({ textSel, panelSel, barSel }) => {
           const text = document.querySelector<HTMLElement>(textSel)!;
@@ -174,6 +179,7 @@ for (const vp of START_SIZES) {
       const lines = dialogue.locator('p');
       await expect(lines.first()).toBeVisible();
 
+      await waitForLayoutSettled(page);
       const geo = await dialogue.evaluate((el) => {
         const cs = getComputedStyle(el);
         const doc = document.documentElement;
@@ -199,6 +205,7 @@ for (const vp of START_SIZES) {
         // wait for the typewriter to finish this line's text
         await expect(line).not.toHaveText('', { timeout: 15000 });
         await line.scrollIntoViewIfNeeded();
+        await waitForLayoutSettled(page);
         const b = (await line.boundingBox())!;
         const d = (await dialogue.boundingBox())!;
         expect(b.y, `line ${i} top inside dialogue`).toBeGreaterThanOrEqual(d.y - 1);
