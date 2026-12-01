@@ -2,14 +2,14 @@
 
 Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dependency cache, starts the dev server for the e2e run, then runs four commands in order: vitest, tsc, the full Playwright e2e run, and the repeat e2e run. Each section below records that command's exit code, pass count and console errors. The e2e runs save screenshots to e2e/screenshots/, and the script writes these results to VERIFICATION.md. Screenshots are generated files: they are written to `e2e/screenshots/` (and ad-hoc checks to `.devion-shots/`), are ignored by git through `.gitignore`, and are never committed.
 
-Run on 2026-12-02 with `npm run verify` on commit f443afbd (HEAD; the only uncommitted file was the new untracked `src/verificationRecord.test.ts`; the VERIFICATION.md rewrite was made by the run itself).
+Run on 2026-12-02 with `npm run verify` on commit 613ac21c (HEAD, clean committed tree; the run itself rewrote this file). The first attempt was stopped by a tool time limit during the repeat e2e run; the results below are from the second, complete run. The run did not pass.
 
 ## Vitest
 
 - Command: `npx vitest run --exclude '**/verificationReal.test.ts'`
 - Exit code: 1
-- Passed: 4 failed | 492 passed (496)
-- Failing tests: `src/art/trackedFiles.test.ts` (no untracked files: the new `src/verificationRecord.test.ts` was untracked during the run), `src/scenes/GardenScene.test.ts › GardenScene door tap › fires the door event once when the cottage door is tapped`, and two further failures not named in the captured log (the run was on a dirty tree; the second trackedFiles check also reads the tree).
+- Passed: 583 passed, 1 failed (584 tests, 48 files)
+- Failing spec: `src/verificationDoc.test.ts › VERIFICATION.md › has exactly one section per command` (expected 4 sections, found 5: the `## Screenshot verdicts` section counts as an extra command section).
 - Console errors: none reported
 
 ## tsc
@@ -23,21 +23,26 @@ Run on 2026-12-02 with `npm run verify` on commit f443afbd (HEAD; the only uncom
 
 - Command: `npm run test:e2e`
 - Exit code: 1
-- Passed: 531 passed, 2 failed
+- Passed: 532 passed, 5 failed
 - Failing specs:
-  - e2e/door-garden.spec.ts:79 › touch flow: room, door, garden, back in, reload (Error: tap 4)
+  - e2e/dialogue-clipping.spec.ts:47 › dialogue clipping at 320x568 › last line is not clipped and does not overlap the action bar
+  - e2e/door-garden-viewports.spec.ts:147 › door and garden views at 320x568 › door-choice view at 320x568
   - e2e/door-garden.spec.ts:355 › door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry
+  - e2e/hero-scene.spec.ts:59 › hero scene at 1366x768 › has a 320:180 ratio and is rendered crisp
+  - e2e/room-loot-all.spec.ts:62 › search and loot every lootable object › bookshelf, bed, pillow and table give all six items, then each object is empty
 - Console errors: none reported
 
 ## Repeat e2e run
 
 - Command: `node scripts/free-port.mjs 5180 && npx playwright test --repeat-each=2`
 - Exit code: 1
-- Passed: 1062 passed, 4 failed
-- Failing specs:
-  - e2e/door-garden.spec.ts:79 › touch flow: room, door, garden, back in, reload (Error: tap 4)
+- Passed: 1065 passed, 9 failed
+- Failing specs (each failed in both repeats, except door-garden.spec.ts:355 which failed once):
+  - e2e/dialogue-clipping.spec.ts:47 › dialogue clipping at 320x568 › last line is not clipped and does not overlap the action bar
+  - e2e/door-garden-viewports.spec.ts:147 › door and garden views at 320x568 › door-choice view at 320x568
   - e2e/door-garden.spec.ts:355 › door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry
-  (each failed in both repeats)
+  - e2e/hero-scene.spec.ts:59 › hero scene at 1366x768 › has a 320:180 ratio and is rendered crisp
+  - e2e/room-loot-all.spec.ts:62 › search and loot every lootable object › bookshelf, bed, pillow and table give all six items, then each object is empty
 - Console errors: none reported
 
 ### Screenshot review
