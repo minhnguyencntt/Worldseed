@@ -3,6 +3,8 @@ import type { Point } from '../room/types';
 
 export interface ScreenHandle {
   root: HTMLElement;
+  /** Called right after the root is attached to the host, so sizes can be re-measured. */
+  refresh?(): void;
   /** Stops timers, listeners, overlays and Phaser games the screen owns. */
   destroy(): void;
 }
@@ -50,6 +52,7 @@ export function createScreenManager(options: ScreenManagerOptions): ScreenManage
     current = id;
     handle = screens[id]({ state, goTo: show });
     host.prepend(handle.root);
+    handle.refresh?.();
   };
 
   function show(id: ScreenId): void {

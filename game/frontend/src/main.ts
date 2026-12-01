@@ -108,6 +108,7 @@ window.addEventListener(START_EVENT, () => {
     });
     return {
       root: room.root,
+      refresh: () => roomGame.scale.refresh(),
       destroy: () => {
         if (activeRoom === room) activeRoom = null;
         const i = debugGames.indexOf(roomGame);
@@ -135,6 +136,7 @@ window.addEventListener(START_EVENT, () => {
     }, 300);
     return {
       root: garden.root,
+      refresh: () => gardenGame.scale.refresh(),
       destroy: () => {
         clearInterval(timer);
         saveState(roomState);

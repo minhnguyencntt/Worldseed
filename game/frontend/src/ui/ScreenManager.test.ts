@@ -198,3 +198,55 @@ describe('ScreenManager persistence', () => {
     expect(state.position).toEqual({ x: 90, y: 100 });
   });
 });
+
+describe('ScreenManager attaches before sizing', () => {
+  const build = (state: GameState) => {
+    const host = document.createElement('div');
+    document.body.replaceChildren(host);
+    const log: { id: ScreenId; connected: boolean; parent: Element | null }[] = [];
+    const make = (id: ScreenId) => (): ScreenHandle => {
+      const root = document.createElement('main');
+      root.setAttribute('data-screen', id);
+      return {
+        root,
+        destroy: () => {},
+        refresh: () => log.push({ id, connected: root.isConnected, parent: root.parentElement }),
+      } as ScreenHandle;
+    };
+    const manager = createScreenManager({
+      host,
+      state,
+      spawns: SPAWNS,
+      screens: { room: make('room'), garden: make('garden') },
+    });
+    return { host, manager, log };
+  };
+
+  it('refreshes the screen after its root is attached when GO OUTSIDE shows the garden', () => {
+    const { host, manager, log } = build(createDefaultState());
+    manager.restore();
+    manager.show('garden');
+    const g = log.filter((l) => l.id === 'garden');
+    expect(g).toHaveLength(1);
+    expect(g[0].connected).toBe(true);
+    expect(g[0].parent).toBe(host);
+  });
+
+  it('refreshes the screen after its root is attached when restoring a saved garden', () => {
+    const state = createDefaultState();
+    state.screen = 'garden';
+    const { host, manager, log } = build(state);
+    manager.restore();
+    expect(log).toHaveLength(1);
+    expect(log[0]).toMatchObject({ id: 'garden', connected: true });
+    expect(log[0].parent).toBe(host);
+  });
+
+  it('refreshes each screen once per mount', () => {
+    const { manager, log } = build(createDefaultState());
+    manager.restore();
+    manager.show('garden');
+    manager.show('room');
+    expect(log.map((l) => l.id)).toEqual(['room', 'garden', 'room']);
+  });
+});
