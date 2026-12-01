@@ -140,4 +140,23 @@ describe('door tap: the choice opens once per tap, also after LOOK OUTSIDE and B
     const { tapOnce } = await run(door, scene, tap, ready);
     for (let i = 1; i <= 5; i++) expect(tapOnce(), `tap ${i}`).toBe(1);
   });
+
+  it('a tap while the boy already stands at the door reports at once, exactly once, and five taps give five choices', async () => {
+    const ready: string[] = [];
+    const { scene, boysRoom, tap } = await makeScene({ onDoorReady: () => void ready.push('door'), onObjectReady: () => {}, onLeaveObject: () => {} });
+    scene.create();
+    const door = boysRoom.objects.find((o) => o.id === 'door')!.position;
+    const { tapOnce } = await run(door, scene, tap, ready);
+    expect(tapOnce(), 'walk to the door').toBe(1);
+    // the boy now stands at the door with the choice closed
+    for (let i = 1; i <= 5; i++) {
+      const before = ready.length;
+      tap(door.x, door.y);
+      scene.update(0, 50); // a single frame: no walk-to-door completion is pending
+      expect(ready.length - before, `tap ${i} reports in the first frame`).toBe(1);
+      for (let f = 0; f < 40; f++) scene.update(0, 50);
+      expect(ready.length - before, `tap ${i} reports exactly once`).toBe(1);
+    }
+    expect(ready.length).toBe(6);
+  });
 });
