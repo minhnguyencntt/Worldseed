@@ -53,36 +53,83 @@ describe('gardenRoom data', () => {
     for (const c of path!) expect(isFree(grid, c), `blocked ${c.x},${c.y}`).toBe(true);
   });
 
-  it('keeps the spawn below the cottage wall base, never on roof or walls', () => {
-    const cottage = gardenRoom.blocked.find((b) => b.x <= door().position.x && door().position.x < b.x + b.width && b.y < door().position.y)!;
-    expect(cottage).toBeDefined();
-    const wallBase = cottage.y + cottage.height;
-    expect(gardenRoom.spawn!.y).toBeGreaterThanOrEqual(wallBase);
+  // Positions below are read off garden-scene.webp (320x180): cottage walls end near y=100,
+  // door sits at the wall base around x=160, oaks frame both sides, flower bed lower-left,
+  // pond lower-right, picket fence along the bottom with the gate at x=160.
+  const WALL_BASE = 100;
+  const solid: Array<[string, number, number]> = [
+    ['cottage wall', 120, 70],
+    ['cottage roof', 150, 30],
+    ['cottage window', 125, 80],
+    ['left oak', 30, 50],
+    ['right oak', 250, 40],
+    ['far right oak', 290, 80],
+    ['flower bed', 75, 125],
+    ['pond / well', 230, 125],
+    ['fence left', 50, 165],
+    ['fence right', 250, 165],
+  ];
+
+  it('blocks the cottage, oaks, beds, pond and fence from the art', () => {
+    const grid = buildGrid(gardenRoom);
+    for (const [name, x, y] of solid) expect(isFree(grid, cellOf({ x, y })), name).toBe(false);
   });
 
-  it('blocks every roof and wall cell of the cottage', () => {
+  it('keeps the door, spawn and path cells free', () => {
     const grid = buildGrid(gardenRoom);
-    for (let y = 10; y < 50; y += CELL_SIZE) {
-      for (let x = 100; x < 220; x += CELL_SIZE) {
-        expect(isFree(grid, cellOf({ x, y })), `cell ${x},${y}`).toBe(false);
-      }
+    expect(isFree(grid, cellOf(gardenRoom.spawn!))).toBe(true);
+    for (const y of [110, 130, 150]) expect(isFree(grid, cellOf({ x: 160, y })), `path y=${y}`).toBe(true);
+    const d = nearestFreeCell(grid, cellOf(door().position))!;
+    expect(d).not.toBeNull();
+    expect(Math.abs(d.x * CELL_SIZE - door().position.x)).toBeLessThanOrEqual(2 * CELL_SIZE);
+    expect(Math.abs(d.y * CELL_SIZE - door().position.y)).toBeLessThanOrEqual(2 * CELL_SIZE);
+  });
+
+  it('places the door at the cottage wall base and the spawn just below it', () => {
+    expect(door().position.y).toBeGreaterThanOrEqual(85);
+    expect(door().position.y).toBeLessThanOrEqual(WALL_BASE + 5);
+    expect(Math.abs(door().position.x - 160)).toBeLessThanOrEqual(15);
+    expect(gardenRoom.spawn!.y).toBeGreaterThanOrEqual(WALL_BASE);
+    expect(gardenRoom.spawn!.y - door().position.y).toBeLessThanOrEqual(30);
+  });
+
+  it('stops the boy on free cells when sent to door, path, beds and pond', () => {
+    const grid = buildGrid(gardenRoom);
+    const start = cellOf(gardenRoom.spawn!);
+    const targets: Array<[string, { x: number; y: number }]> = [
+      ['door', door().position],
+      ['path', { x: 160, y: 140 }],
+      ['beds', { x: 75, y: 125 }],
+      ['well / pond', { x: 230, y: 125 }],
+    ];
+    for (const [name, t] of targets) {
+      const end = nearestFreeCell(grid, cellOf(t));
+      expect(end, name).not.toBeNull();
+      expect(isFree(grid, end!), name).toBe(true);
+      const path = findPath(grid, start, end!);
+      expect(path, name).not.toBeNull();
+      expect(path![path!.length - 1], name).toEqual(end);
+      for (const c of path!) expect(isFree(grid, c), `${name} ${c.x},${c.y}`).toBe(true);
     }
   });
 
-  it('snaps a tap on the roof to a free cell below the wall base', () => {
+  it('keeps door and spawn reachable from each other and from the gate', () => {
     const grid = buildGrid(gardenRoom);
-    for (const p of [{ x: 160, y: 15 }, { x: 110, y: 30 }, { x: 210, y: 45 }, { x: 165, y: 40 }]) {
+    const spawn = cellOf(gardenRoom.spawn!);
+    const door1 = nearestFreeCell(grid, cellOf(door().position))!;
+    const gateCell = nearestFreeCell(grid, cellOf(gate().position))!;
+    expect(findPath(grid, spawn, door1)).not.toBeNull();
+    expect(findPath(grid, door1, spawn)).not.toBeNull();
+    expect(findPath(grid, gateCell, door1)).not.toBeNull();
+  });
+
+  it('snaps a tap on the roof to a free cell at or below the wall base', () => {
+    const grid = buildGrid(gardenRoom);
+    for (const p of [{ x: 160, y: 15 }, { x: 125, y: 40 }, { x: 200, y: 50 }, { x: 165, y: 70 }, { x: 140, y: 90 }]) {
       const c = nearestFreeCell(grid, cellOf(p));
-      expect(c).not.toBeNull();
+      expect(c, `tap ${p.x},${p.y}`).not.toBeNull();
       expect(isFree(grid, c!)).toBe(true);
-      expect(c!.y * CELL_SIZE, `tap ${p.x},${p.y}`).toBeGreaterThanOrEqual(50);
+      expect(c!.y * CELL_SIZE, `tap ${p.x},${p.y}`).toBeGreaterThanOrEqual(WALL_BASE - CELL_SIZE);
     }
-  });
-
-  it('can reach the door from the gate (door is reachable)', () => {
-    const grid = buildGrid(gardenRoom);
-    const from = nearestFreeCell(grid, cellOf(gate().position))!;
-    const front = cellOf(gardenRoom.spawn!);
-    expect(findPath(grid, from, front)).not.toBeNull();
   });
 });

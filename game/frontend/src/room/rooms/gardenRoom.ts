@@ -15,21 +15,22 @@ export const gardenRoom: Room = {
   width: 320,
   height: 180,
   objects: [
-    object('cottage-door', 'Cottage Door', 165, 55, 'The round wooden door of the cottage.', 'Nothing hides here.'),
+    object('cottage-door', 'Cottage Door', 165, 95, 'The round wooden door of the cottage.', 'Nothing hides here.'),
     object('garden-gate', 'Garden Gate', 160, 170, 'A gate in the fence leading out to the road.', 'Nothing hides here.'),
   ],
   blocked: [
-    // cottage roof, walls and the skyline behind it (the door cell in front stays free)
-    { x: 0, y: 0, width: 320, height: 50 },
-    // hedges and trees on the sides
-    { x: 0, y: 0, width: 40, height: 180 },
-    { x: 280, y: 0, width: 40, height: 180 },
-    // flower bed and pond
-    { x: 60, y: 90, width: 50, height: 30 },
-    { x: 210, y: 100, width: 40, height: 30 },
-    // fence either side of the gate
-    { x: 40, y: 160, width: 90, height: 20 },
-    { x: 190, y: 160, width: 90, height: 20 },
+    // cottage roof, walls, chimney and the oak canopies behind it; wall base is y=100
+    { x: 0, y: 0, width: 320, height: 100 },
+    // oak trunks left and right
+    { x: 0, y: 100, width: 50, height: 40 },
+    { x: 265, y: 100, width: 55, height: 40 },
+    // flower bed and washing line posts
+    { x: 50, y: 110, width: 50, height: 30 },
+    // Game Shell (well) and pond
+    { x: 180, y: 110, width: 85, height: 30 },
+    // fence either side of the gate (gate gap x 140-175)
+    { x: 0, y: 140, width: 140, height: 40 },
+    { x: 175, y: 140, width: 145, height: 40 },
   ],
-  spawn: { x: 165, y: 65 },
+  spawn: { x: 165, y: 105 },
 };
