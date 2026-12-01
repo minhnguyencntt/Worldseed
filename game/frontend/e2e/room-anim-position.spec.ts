@@ -1,4 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
+import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SHOTS_DIR = path.join(__dirname, 'screenshots');
 
 // The bird must sit on the window sill and the Game Shell glow on the Game Shell (table).
 // Positions are read from the running Phaser scene (room pixels, 320x180), not from screenshots.
@@ -98,8 +104,13 @@ for (const vp of VIEWPORTS) {
       const glowCentre = { x: glow.bounds.x + glow.bounds.width / 2, y: glow.bounds.y + glow.bounds.height / 2 };
       expect(inside(glowCentre.x, glowCentre.y, table), 'glow centre inside table').toBe(true);
 
-      const shot = testInfo.outputPath(`room-anim-position-${vp.width}x${vp.height}.png`);
+      // review screenshot kept with the team's other review screenshots
+      mkdirSync(SHOTS_DIR, { recursive: true });
+      const shot = path.join(SHOTS_DIR, `anim-position-${vp.width}x${vp.height}.png`);
+      rmSync(shot, { force: true });
       await page.screenshot({ path: shot });
+      expect(existsSync(shot), `screenshot saved at ${shot}`).toBe(true);
+      expect(statSync(shot).size, 'screenshot is not empty').toBeGreaterThan(1000);
       await testInfo.attach(`room-anim-position-${vp.width}x${vp.height}`, { path: shot, contentType: 'image/png' });
 
       expect(errors).toEqual([]);
