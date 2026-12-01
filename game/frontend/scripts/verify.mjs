@@ -34,7 +34,13 @@ export function parsePlaywrightOutput(text) {
   const failed = f ? Number(f[1]) : 0;
   const consoleErrors = (t.match(/^\s*console error:/gim) ?? []).length;
   const line = `${passed} passed` + (failed ? `, ${failed} failed` : '');
-  return { passed, failed, line, consoleErrors };
+  const failingSpecs = [];
+  const header = /^\s*\d+\)\s.*?(\S+\.spec\.\w+):(\d+):\d+\s+›/gm;
+  for (const m of t.matchAll(header)) {
+    const id = `${m[1]}:${m[2]}`;
+    if (!failingSpecs.includes(id)) failingSpecs.push(id);
+  }
+  return { passed, failed, line, consoleErrors, failingSpecs };
 }
 
 /** Build one VERIFICATION.md section. exitCode null/undefined => not run. */
@@ -45,6 +51,7 @@ export function buildSection({ title, command, kind, exitCode, output }) {
   }
   let passed;
   let consoleErrors = 'none reported';
+  let failingList = '';
   if (kind === 'vitest') {
     const r = parseVitestOutput(output);
     passed = r ? r.line : 'no test summary found in the output';
@@ -58,8 +65,11 @@ export function buildSection({ title, command, kind, exitCode, output }) {
     const r = parsePlaywrightOutput(output);
     passed = r ? r.line : 'no test summary found in the output';
     if (r && r.consoleErrors > 0) consoleErrors = `${r.consoleErrors} console errors reported`;
+    if (r && r.failingSpecs.length > 0) {
+      failingList = `- Failing specs:\n${r.failingSpecs.map((x) => `  - ${x}`).join('\n')}\n`;
+    }
   }
-  return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n`;
+  return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n${failingList}`;
 }
 
 const DEFAULT_INTRO =
