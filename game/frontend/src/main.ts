@@ -121,12 +121,16 @@ window.addEventListener(START_EVENT, () => {
     };
   };
 
-  const mountGarden = (ctx: ScreenContext): ScreenHandle => {
+  const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
+  const mountGarden =(ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({ dialogue: ['Fresh air. The garden is quiet.'] });
     const gardenGame = newGame(garden.viewport, GardenScene);
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
-    gardenGame.registry.set(GARDEN_HOOKS_KEY, { onDoorTap: () => ctx.goTo('room') });
+    gardenGame.registry.set(GARDEN_HOOKS_KEY, {
+      onDoorTap: () => ctx.goTo('room'),
+      onGateTap: () => garden.say(GATE_LINE),
+    });
     // Existing persistence path: save the boy's position on the garden whenever it changes.
     let last = '';
     const timer = setInterval(() => {

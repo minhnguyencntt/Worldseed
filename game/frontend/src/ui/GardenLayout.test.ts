@@ -60,6 +60,49 @@ describe('createGardenLayout', () => {
     expect(root.contains(document.querySelector('[aria-label="Open inventory"]'))).toBe(false);
   });
 
+  describe('gate line', () => {
+    const GATE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
+
+    it('shows the gate line in full in the dialogue, with no ellipsis truncation', () => {
+      const layout = build();
+      layout.say(GATE);
+      const text = norm(layout.root.querySelector('[data-region="dialogue"]')!.textContent);
+      expect(text).toContain(GATE);
+      expect(text.trimEnd().endsWith('DAY.')).toBe(true);
+    });
+
+    it('keeps the screen the garden after the gate line', () => {
+      const layout = build();
+      const viewport = layout.viewport;
+      layout.say(GATE);
+      expect(layout.root.hasAttribute('data-garden-screen')).toBe(true);
+      expect(layout.root.classList.contains('garden')).toBe(true);
+      expect(layout.viewport).toBe(viewport);
+      expect(layout.root.contains(viewport)).toBe(true);
+      const text = norm(layout.root.querySelector('[data-signboard]')!.textContent);
+      expect(text).toContain('OUTSIDE THE COTTAGE');
+      expect(text).toContain('THE HOME GARDEN • STEPPING OUT');
+      expect(layout.root.querySelectorAll('[data-region="viewport"]')).toHaveLength(1);
+      expect(layout.root.querySelectorAll('[data-region="dialogue"]')).toHaveLength(1);
+    });
+
+    it('adds no gold button or other button after the gate line', () => {
+      const layout = build();
+      const before = layout.root.querySelectorAll('button').length;
+      layout.say(GATE);
+      expect(layout.root.querySelectorAll('button')).toHaveLength(before);
+      expect(layout.root.querySelector('.start-button')).toBeNull();
+      expect(layout.root.querySelector('[class*="gold"], [class*="cta"], [data-cta]')).toBeNull();
+    });
+
+    it('replaces an earlier line with the gate line', () => {
+      const layout = build(['WHAT A LOVELY MORNING!']);
+      layout.say(GATE);
+      const text = norm(layout.root.querySelector('[data-region="dialogue"]')!.textContent);
+      expect(text).toContain(GATE);
+    });
+  });
+
   it('has no START EXPLORING button', () => {
     const { root } = build();
     expect(norm(root.textContent)).not.toContain('START EXPLORING');
