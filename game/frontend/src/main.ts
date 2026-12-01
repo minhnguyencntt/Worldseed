@@ -73,6 +73,15 @@ window.addEventListener(START_EVENT, () => {
     scene: [RoomScene],
   });
   debugGames.push(roomGame);
+  // Readiness signal: set once a frame has rendered with scene objects on screen. Specs wait for
+  // this instead of reading pixels back from the WebGL canvas (default drawing-buffer setting).
+  const markReady = () => {
+    const drawn = roomGame.scene.getScenes(true).some((s) => s.children.list.length > 0);
+    if (!drawn) return;
+    room.viewport.dataset.canvasReady = 'true';
+    roomGame.events.off(Phaser.Core.Events.POST_RENDER, markReady);
+  };
+  roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
   roomGame.registry.set(GAME_STATE_KEY, roomState);
   roomGame.registry.set(ROOM_HOOKS_KEY, {
     onBackpack: () => room.inventory?.open(),

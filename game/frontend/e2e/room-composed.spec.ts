@@ -124,7 +124,10 @@ test.describe('composed room screen', () => {
       expect(s.visible && s.alpha > 0 && s.w > 0 && s.h > 0, `object ${id} drawn by ${DRAWN_BY[id]}`).toBe(true);
     }
 
-    // the canvas really painted something (not blank): analyse an element screenshot
+    // the canvas rendered: main.ts sets data-canvas-ready on the viewport after the first drawn frame
+    await expect(room.locator('[data-room-viewport]')).toHaveAttribute('data-canvas-ready', 'true');
+
+    // and it really painted something (not blank): analyse an element screenshot
     const png = await room.locator('[data-region="viewport"] canvas').screenshot();
     const painted = await page.evaluate(async (b64: string) => {
       const img = new Image();
