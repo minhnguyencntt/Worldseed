@@ -5,8 +5,9 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   use: { baseURL: 'http://localhost:5180' },
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run dev:force',
     url: 'http://localhost:5180',
-    reuseExistingServer: true,
+    reuseExistingServer: false,
+    timeout: 120_000,
   },
 });
