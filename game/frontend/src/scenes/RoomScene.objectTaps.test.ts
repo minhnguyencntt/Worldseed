@@ -172,3 +172,47 @@ describe('every interactive object opens when tapped by mouse or touch', async (
     expect(objects).toEqual(['map']);
   });
 });
+
+describe('boy restored at (165,135) reaches every object and the floor', () => {
+  async function restoredRig() {
+    const { STORAGE_KEY } = await import('../room/gameState');
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ screen: 'room', position: { x: 165, y: 135 }, looted: [], inventory: [], journal: [] }),
+    );
+    return rig();
+  }
+
+  const targets = ['map', 'bookshelf', 'bed', 'table', 'wardrobe', 'pillow'];
+  for (const id of targets) {
+    it(`tap on ${id} ends on a free cell beside it and fires the ready hook once`, async () => {
+      const { boysRoom, tap, objects, scene } = await restoredRig();
+      const { buildGrid, CELL_SIZE } = await import('../room/walkController');
+      const { isFree } = await import('../room/pathfinding');
+      expect(scene.walker.position).toEqual({ x: 165, y: 135 });
+      const o = boysRoom.objects.find((x) => x.id === id)!;
+      tap('touch', o.position.x, o.position.y);
+      expect(objects).toEqual([id]);
+      const p = scene.walker.position;
+      const cell = { x: Math.floor(p.x / CELL_SIZE), y: Math.floor(p.y / CELL_SIZE) };
+      expect(isFree(buildGrid(boysRoom), cell)).toBe(true);
+      expect(Math.hypot(p.x - o.position.x, p.y - o.position.y)).toBeLessThanOrEqual(CELL_SIZE * 3);
+    });
+  }
+
+  for (const spot of [{ x: 30, y: 160 }, { x: 250, y: 150 }, { x: 60, y: 60 }]) {
+    it(`floor tap at (${spot.x},${spot.y}) ends at the nearest free cell`, async () => {
+      const { boysRoom, tap, objects, scene } = await restoredRig();
+      const { buildGrid, CELL_SIZE } = await import('../room/walkController');
+      const { nearestFreeCell } = await import('../room/pathfinding');
+      const want = nearestFreeCell(buildGrid(boysRoom), {
+        x: Math.floor(spot.x / CELL_SIZE),
+        y: Math.floor(spot.y / CELL_SIZE),
+      })!;
+      tap('mouse', spot.x, spot.y);
+      const p = scene.walker.position;
+      expect({ x: Math.floor(p.x / CELL_SIZE), y: Math.floor(p.y / CELL_SIZE) }).toEqual(want);
+      expect(objects).toEqual([]);
+    });
+  }
+});
