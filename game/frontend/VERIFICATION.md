@@ -9,7 +9,7 @@ Run on 2026-12-02 with `npm run verify` on commit 613ac21c (HEAD, clean committe
 - Command: `npx vitest run --exclude '**/verificationReal.test.ts'`
 - Exit code: 1
 - Passed: 583 passed, 1 failed (584 tests, 48 files)
-- Failing spec: `src/verificationDoc.test.ts › VERIFICATION.md › has exactly one section per command` (expected 4 sections, found 5: the `## Screenshot verdicts` section counts as an extra command section).
+- Failing spec: `src/verificationDoc.test.ts › VERIFICATION.md › has exactly one section per command` (expected 4 sections, found 5: the screenshot verdicts were written under a `## ` heading and counted as an extra command section; they are now under `###`).
 - Console errors: none reported
 
 ## tsc
@@ -98,7 +98,7 @@ Source: fresh screenshots from the final verify run in `e2e/screenshots/` (door-
 - garden at 1366x768: no overlap, no clipping, no horizontal overflow and no hidden controls reported by the geometry assertions.
 - garden at 1920x1080: no overlap, no clipping, no horizontal overflow and no hidden controls reported by the geometry assertions.
 
-## Screenshot verdicts (every file in e2e/screenshots/)
+### Screenshot verdicts (every file in e2e/screenshots/)
 
 Reviewed 2026-12-02: all 80 screenshots in e2e/screenshots/ (written by the latest verify run, after the start-screen and room-art fixes) were opened one by one with the image viewer, and each has exactly one verdict line below with its viewport. Each line covers clipping, overlap, the boy and the roof, animations on their art, and whether a START EXPLORING button or the retired journey-start button is present (none is; the start screen has START ADVENTURE only). Typewriter lines caught mid-typing are not counted as clipping. This section replaces the earlier screenshot verdicts, which were written before the round 7 fixes. Totals: 78 pass, 2 fail.
 
