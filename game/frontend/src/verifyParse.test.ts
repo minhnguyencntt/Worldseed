@@ -11,6 +11,7 @@ type Parsed = {
   failingSpecs: string[];
 };
 type Mod = {
+  checkTree: (status: string) => { clean: boolean; files: string[] };
   findUnreviewed: (files: string[], doc: string) => string[];
   parsePlaywrightOutput: (t: string) => Parsed | null;
   buildSection: (o: {
@@ -183,5 +184,41 @@ describe('buildSection Unreviewed screenshots', () => {
   it('adds no command section: the heading is not a level-two heading', () => {
     const s = build(['a.png'], DOC());
     expect(s.match(/^## /gm)?.length).toBe(1);
+  });
+});
+
+describe('checkTree (git status --porcelain)', () => {
+  it('reports clean for empty or whitespace-only status', () => {
+    expect(mod.checkTree('')).toEqual({ clean: true, files: [] });
+    expect(mod.checkTree('  \n\n')).toEqual({ clean: true, files: [] });
+  });
+
+  it('reports modified files by name', () => {
+    const r = mod.checkTree(' M src/a.ts\nM  src/b.ts\nMM src/c.ts\n');
+    expect(r.clean).toBe(false);
+    expect(r.files).toEqual(['src/a.ts', 'src/b.ts', 'src/c.ts']);
+  });
+
+  it('reports untracked files by name', () => {
+    const r = mod.checkTree('?? src/new.ts\n?? scripts/tmp.mjs\n');
+    expect(r.clean).toBe(false);
+    expect(r.files).toEqual(['src/new.ts', 'scripts/tmp.mjs']);
+  });
+
+  it('reports a mixed list', () => {
+    const r = mod.checkTree(' M src/a.ts\n?? src/new.ts\n D src/gone.ts\n');
+    expect(r.clean).toBe(false);
+    expect(r.files).toEqual(['src/a.ts', 'src/new.ts', 'src/gone.ts']);
+  });
+
+  it('uses the new name of a rename line', () => {
+    const r = mod.checkTree('R  src/old.ts -> src/renamed.ts\n');
+    expect(r.clean).toBe(false);
+    expect(r.files).toEqual(['src/renamed.ts']);
+  });
+
+  it('handles paths with spaces, quoted or not', () => {
+    const r = mod.checkTree('?? "src/my file.ts"\n M src/other file.ts\n');
+    expect(r.files).toEqual(['src/my file.ts', 'src/other file.ts']);
   });
 });

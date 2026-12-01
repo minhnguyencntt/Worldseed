@@ -52,6 +52,26 @@ export function findUnreviewed(files, doc) {
   return (files ?? []).filter((f) => !reviewed.has(f));
 }
 
+/** Check the text of `git status --porcelain`: clean, or the changed and untracked file names. */
+export function checkTree(status) {
+  const files = [];
+  for (const line of String(status ?? '').split('\n')) {
+    if (!line.trim()) continue;
+    const code = line.slice(0, 2);
+    let path = line.slice(3);
+    if (/[RC]/.test(code)) {
+      const i = path.lastIndexOf(' -> ');
+      if (i >= 0) path = path.slice(i + 4);
+    }
+    path = path.trim();
+    if (path.length >= 2 && path.startsWith('"') && path.endsWith('"')) {
+      path = path.slice(1, -1).replace(/\\(["\\])/g, '$1');
+    }
+    if (path) files.push(path);
+  }
+  return { clean: files.length === 0, files };
+}
+
 /** Build one VERIFICATION.md section. exitCode null/undefined => not run. */
 export function buildSection({ title, command, kind, exitCode, output, screenshots, existing }) {
   const head = `## ${title}\n\n- Command: \`${command}\`\n`;
@@ -146,6 +166,13 @@ export function recordCheckCommand() {
 
 export function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const git = spawnSync('git status --porcelain', { cwd: root, shell: true, encoding: 'utf8' });
+  const tree = checkTree(git.stdout ?? '');
+  if (!tree.clean) {
+    console.error('working tree is not clean; commit or remove these files first:');
+    for (const f of tree.files) console.error(`  ${f}`);
+    process.exit(1);
+  }
   clearViteCache(root);
   const file = resolve(root, 'VERIFICATION.md');
   const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
