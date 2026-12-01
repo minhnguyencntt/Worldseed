@@ -8,6 +8,8 @@ import './sprite.css';
 import heroSceneUrl from '../art/hero-scene.webp';
 import boyIdleUrl from '../art/boy-idle.webp';
 import boyIdleJson from '../art/boy-idle.json';
+import treeLeavesUrl from '../art/tree-leaves.webp';
+import treeLeavesJson from '../art/tree-leaves.json';
 
 export interface StartLayoutText {
   title: string;
@@ -30,6 +32,10 @@ const CORNERS = ['tl', 'tr', 'bl', 'br'] as const;
 /** Boy idle overlay position in the 320×180 hero art (feet on the cliff). */
 const BOY_LEFT = 80;
 const BOY_TOP = 72;
+
+/** Leaf canopy overlay on the giant tree in the 320×180 hero art. */
+const LEAVES_LEFT = 168;
+const LEAVES_TOP = 2;
 
 /** Builds the start screen shell: frame, four corner ornaments and the four regions. */
 export function createStartLayout(text: StartLayoutText): StartLayout {
@@ -59,7 +65,7 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   scene.appendChild(sceneHost);
 
   // Layer A (game world): the hero scene art inside the wooden frame,
-  // with the generated boy-idle sheet aligned over the baked-in boy.
+  // with generated sprite sheets aligned over the baked-in boy and tree canopy.
   const hero = document.createElement('img');
   hero.className = 'start__hero';
   hero.setAttribute('data-hero-scene', '');
@@ -77,32 +83,59 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   stack.style.maxWidth = '100%';
   stack.appendChild(hero);
 
-  const idleData = boyIdleJson as SpriteData;
-  const boy = document.createElement('div');
-  boy.className = 'sprite start__boy-idle';
-  boy.setAttribute('data-boy-idle', '');
-  boy.setAttribute('data-frame', '0');
-  boy.setAttribute('aria-hidden', 'true');
-  boy.style.position = 'absolute';
-  boy.style.left = `${(BOY_LEFT / 320) * 100}%`;
-  boy.style.top = `${(BOY_TOP / 180) * 100}%`;
-  boy.style.width = `${(idleData.frameWidth / 320) * 100}%`;
-  boy.style.height = `${(idleData.frameHeight / 180) * 100}%`;
-  boy.style.backgroundImage = `url("${boyIdleUrl}")`;
-  boy.style.backgroundRepeat = 'no-repeat';
-  boy.style.backgroundSize = `${idleData.frameCount * 100}% 100%`;
-  boy.style.backgroundPosition = '0 0';
-  boy.style.imageRendering = 'pixelated';
-  boy.style.pointerEvents = 'none';
-  const showFrame = (i: number) => {
-    // Percent offset is (container - image) * p, so frame i sits at i / (N - 1).
-    const p = idleData.frameCount > 1 ? (i / (idleData.frameCount - 1)) * 100 : 0;
-    boy.style.backgroundPosition = `${p}% 0`;
-    boy.setAttribute('data-frame', String(i));
+  const mountSheet = (
+    data: SpriteData,
+    sheetUrl: string,
+    opts: {
+      left: number;
+      top: number;
+      className: string;
+      attr: string;
+    },
+  ) => {
+    const el = document.createElement('div');
+    el.className = `sprite ${opts.className}`;
+    el.setAttribute(opts.attr, '');
+    el.setAttribute('data-frame', '0');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.position = 'absolute';
+    el.style.left = `${(opts.left / 320) * 100}%`;
+    el.style.top = `${(opts.top / 180) * 100}%`;
+    el.style.width = `${(data.frameWidth / 320) * 100}%`;
+    el.style.height = `${(data.frameHeight / 180) * 100}%`;
+    el.style.backgroundImage = `url("${sheetUrl}")`;
+    el.style.backgroundRepeat = 'no-repeat';
+    el.style.backgroundSize = `${data.frameCount * 100}% 100%`;
+    el.style.backgroundPosition = '0 0';
+    el.style.imageRendering = 'pixelated';
+    el.style.pointerEvents = 'none';
+    const showFrame = (i: number) => {
+      // Percent offset is (container - image) * p, so frame i sits at i / (N - 1).
+      const p = data.frameCount > 1 ? (i / (data.frameCount - 1)) * 100 : 0;
+      el.style.backgroundPosition = `${p}% 0`;
+      el.setAttribute('data-frame', String(i));
+    };
+    showFrame(0);
+    const player = createSpritePlayer(data, showFrame);
+    stack.appendChild(el);
+    return player;
   };
-  showFrame(0);
-  const idlePlayer = createSpritePlayer(idleData, showFrame);
-  stack.appendChild(boy);
+
+  const idleData = boyIdleJson as SpriteData;
+  const idlePlayer = mountSheet(idleData, boyIdleUrl, {
+    left: BOY_LEFT,
+    top: BOY_TOP,
+    className: 'start__boy-idle',
+    attr: 'data-boy-idle',
+  });
+
+  const leavesData = treeLeavesJson as SpriteData;
+  const leavesPlayer = mountSheet(leavesData, treeLeavesUrl, {
+    left: LEAVES_LEFT,
+    top: LEAVES_TOP,
+    className: 'start__tree-leaves',
+    attr: 'data-tree-leaves',
+  });
 
   const heroFrame = createFrame(stack);
   heroFrame.classList.add('start__hero-frame');
@@ -146,5 +179,13 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(snap).observe(scene);
   requestAnimationFrame(snap);
-  return { root, sceneHost, button, destroy: () => idlePlayer.destroy() };
+  return {
+    root,
+    sceneHost,
+    button,
+    destroy: () => {
+      idlePlayer.destroy();
+      leavesPlayer.destroy();
+    },
+  };
 }
