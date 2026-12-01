@@ -4,6 +4,7 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { createPlaceholderScene } from './scenes/PlaceholderScene';
+import { createRoomLayout } from './ui/RoomLayout';
 
 const FADE_MS = 400;
 
@@ -39,7 +40,18 @@ window.addEventListener(START_EVENT, () => {
   if (starting) return;
   starting = true;
   setStartButtonLoading(layout.button, true);
-  host.prepend(createPlaceholderScene());
+  const room = createRoomLayout({
+    title: 'Journey Log',
+    subtitle: 'Day 0 • The Departure',
+    dialogue: BOY_LINES,
+    button: 'Start journey',
+    onStart: () => {
+      room.destroy();
+      room.root.remove();
+      host.prepend(createPlaceholderScene());
+    },
+  });
+  host.prepend(room.root);
   const root = layout.root;
   const finish = () => {
     root.remove();

@@ -31,7 +31,9 @@ export function createDialogue(text: string): DialogueParts {
 
   root.append(portrait, body);
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = performance.now();
   let count = revealCount(text, 0, { reducedMotion: reduced });
   let raf = 0;
