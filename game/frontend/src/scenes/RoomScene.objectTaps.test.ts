@@ -1,0 +1,174 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('phaser', () => {
+  class Scene {
+    sys: { settings: { key: string } };
+    constructor(config?: string | { key: string }) {
+      const key = typeof config === 'string' ? config : (config?.key ?? '');
+      this.sys = { settings: { key } };
+    }
+  }
+  const Phaser = {
+    Scene,
+    Scenes: { Events: { SHUTDOWN: 'shutdown', DESTROY: 'destroy' } },
+    Scale: { Events: { RESIZE: 'resize' } },
+    Math: { Clamp: (v: number, a: number, b: number) => Math.min(Math.max(v, a), b) },
+  };
+  return { default: Phaser, ...Phaser };
+});
+
+function makeStorage() {
+  const data = new Map<string, string>();
+  return {
+    getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+    setItem: (k: string, v: string) => void data.set(k, String(v)),
+    removeItem: (k: string) => void data.delete(k),
+    clear: () => data.clear(),
+  };
+}
+
+function chain(extra: Record<string, unknown> = {}): any {
+  const target: any = { ...extra };
+  return new Proxy(target, {
+    get(t, prop: string) {
+      if (prop in t) return t[prop];
+      if (prop === 'destroy') return () => {};
+      return () => new Proxy(t, this as ProxyHandler<any>);
+    },
+    set(t, prop: string, value) {
+      t[prop] = value;
+      return true;
+    },
+  });
+}
+
+/** Scene rig that, like Phaser, throws when an animation or texture is used that was never created. */
+async function makeScene(hooks: Record<string, (...a: any[]) => void>) {
+  vi.resetModules();
+  const mod = await import('./RoomScene');
+  const { boysRoom } = await import('../room/rooms/boysRoom');
+  const scene: any = new mod.RoomScene();
+  const created = new Set<string>();
+  const handlers: Record<string, (...a: any[]) => void> = {};
+  const keyHandlers: Record<string, (e: any) => void> = {};
+  const once: Record<string, () => void> = {};
+  const sprite = (x: number, y: number, key: string) =>
+    chain({
+      x,
+      y,
+      key,
+      play: (k: string) => {
+        if (!created.has(k)) throw new Error(`Missing animation: ${k}`);
+      },
+    });
+  const registry = new Map<string, unknown>([[mod.ROOM_HOOKS_KEY, hooks]]);
+  Object.assign(scene, {
+    load: { image: () => {}, spritesheet: () => {} },
+    add: { image: () => chain(), sprite },
+    anims: {
+      create: (c: { key: string }) => void created.add(c.key),
+      exists: (k: string) => created.has(k),
+      generateFrameNumbers: () => [],
+    },
+    cameras: {
+      main: chain({ getWorldPoint: (sx: number, sy: number) => ({ x: sx / 2, y: sy / 2 }) }),
+    },
+    scale: { on: () => {}, off: () => {}, gameSize: { width: 640, height: 360 }, updateBounds: () => {} },
+    events: { on: () => {}, once: (ev: string, fn: any) => void (once[ev] = fn), off: () => {} },
+    input: {
+      on: (ev: string, fn: any) => void (handlers[ev] = fn),
+      off: (ev: string, fn: any) => void (handlers[ev] === fn && delete handlers[ev]),
+      keyboard: { on: (ev: string, fn: any) => void (keyHandlers[ev] = fn), off: () => {} },
+    },
+    game: {
+      registry: { get: (k: string) => registry.get(k), set: (k: string, v: unknown) => void registry.set(k, v) },
+      canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 640, height: 360 }) },
+    },
+  });
+  const tap = (roomX: number, roomY: number) =>
+    handlers.pointerdown({ worldX: roomX, worldY: roomY });
+  return { scene, boysRoom, tap, once, handlers };
+}
+
+
+beforeEach(() => {
+  const mql = { matches: false, addEventListener: () => {}, removeEventListener: () => {} };
+  const storage = makeStorage();
+  vi.stubGlobal('window', { matchMedia: vi.fn(() => mql), localStorage: storage });
+  vi.stubGlobal('localStorage', storage);
+  vi.stubGlobal('matchMedia', vi.fn(() => mql));
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+type Kind = 'mouse' | 'touch';
+const pointer = (kind: Kind, x: number, y: number) => ({
+  worldX: x,
+  worldY: y,
+  x: x * 2,
+  y: y * 2,
+  wasTouch: kind === 'touch',
+  event: { pointerType: kind },
+});
+
+async function rig() {
+  const objects: string[] = [];
+  const doors: string[] = [];
+  const made = await makeScene({
+    onObjectReady: (id: string) => void objects.push(id),
+    onDoorReady: () => void doors.push('door'),
+    onLeaveObject: () => {},
+  });
+  made.scene.create();
+  let now = 1000;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  const settle = () => {
+    for (let i = 0; i < 800; i++) made.scene.update(0, 50);
+  };
+  const tap = (kind: Kind, x: number, y: number) => {
+    now += 500;
+    made.handlers.pointerdown(pointer(kind, x, y));
+    settle();
+  };
+  return { ...made, objects, doors, tap, settle };
+}
+
+describe('every interactive object opens when tapped by mouse or touch', async () => {
+  const { boysRoom } = await import('../room/rooms/boysRoom');
+  const ids = boysRoom.objects.filter((o) => o.id !== 'door').map((o) => o.id);
+  expect(ids).toContain('map');
+
+  for (const kind of ['mouse', 'touch'] as Kind[]) {
+    for (const id of ids) {
+      it(`${kind} tap on ${id} fires the object hook once for ${id}`, async () => {
+        const { boysRoom, tap, objects, doors } = await rig();
+        const o = boysRoom.objects.find((x) => x.id === id)!;
+        tap(kind, o.position.x, o.position.y);
+        expect(objects).toEqual([id]);
+        expect(doors).toEqual([]);
+      });
+    }
+
+    it(`${kind} tap on the door fires the door hook once and no object hook`, async () => {
+      const { boysRoom, tap, objects, doors } = await rig();
+      const d = boysRoom.objects.find((x) => x.id === 'door')!;
+      tap(kind, d.position.x, d.position.y);
+      expect(doors).toEqual(['door']);
+      expect(objects).toEqual([]);
+    });
+  }
+
+  it('a touch that also arrives as a duplicate mouse event a few ms later fires once', async () => {
+    const { boysRoom, handlers, settle, objects } = await rig();
+    const o = boysRoom.objects.find((x) => x.id === 'map')!;
+    let now = 9000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    handlers.pointerdown(pointer('touch', o.position.x, o.position.y));
+    now += 5;
+    handlers.pointerdown(pointer('mouse', o.position.x, o.position.y));
+    settle();
+    expect(objects).toEqual(['map']);
+  });
+});
