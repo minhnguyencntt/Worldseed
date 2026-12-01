@@ -53,6 +53,10 @@ for (const vp of VIEWPORTS) {
         return !img || (img.complete && img.naturalWidth > 0);
       });
 
+      // skip the typewriter dialogue (any key shows the whole text), then let it settle
+      await page.keyboard.press('x');
+      await page.waitForTimeout(100);
+
       mkdirSync(SHOTS_DIR, { recursive: true });
       const file = path.join(SHOTS_DIR, `start-${size}.png`);
       await page.screenshot({ path: file });
@@ -109,6 +113,15 @@ for (const vp of VIEWPORTS) {
         }
       }
       expect(overlaps, 'no overlap among main regions').toEqual([]);
+
+      const btn = await page.locator('[data-region="button"] button').first().boundingBox();
+      expect(btn, 'button has a box').not.toBeNull();
+      expect(btn!.width, 'button width >= 44').toBeGreaterThanOrEqual(44);
+      expect(btn!.height, 'button height >= 44').toBeGreaterThanOrEqual(44);
+      expect(btn!.x, 'button inside viewport (left)').toBeGreaterThanOrEqual(-0.5);
+      expect(btn!.y, 'button inside viewport (top)').toBeGreaterThanOrEqual(-0.5);
+      expect(btn!.x + btn!.width, 'button inside viewport (right)').toBeLessThanOrEqual(geo.vw + 0.5);
+      expect(btn!.y + btn!.height, 'button inside viewport (bottom)').toBeLessThanOrEqual(geo.vh + 0.5);
     });
   });
 }
