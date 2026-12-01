@@ -78,8 +78,8 @@ test.describe('search and loot every lootable object', () => {
       await expect(text, `${o.label}: loot text`).toHaveText(o.taken, { timeout: 10000 });
     }
 
-    // open the inventory from the backpack
-    await tapRoom(page, 110, 150);
+    // open the inventory from the bag button
+    await page.getByRole('button', { name: 'Open inventory' }).click();
     const inventory = page.locator('[data-inventory]');
     await expect(inventory).toBeVisible({ timeout: 15000 });
 

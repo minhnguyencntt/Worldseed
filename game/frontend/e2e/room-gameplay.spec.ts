@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // Gameplay walk-through: tap the floor, tap the wardrobe, Search then Loot, open the inventory
-// from the backpack, reload, then check the restored state and that the console stayed clean.
+// from the bag button, reload, then check the restored state and that the console stayed clean.
 const STORAGE_KEY = 'worldseed.gameState.v1';
 const ROOM = '[data-room-screen]';
 const START = '[data-start-screen]';
@@ -96,8 +96,8 @@ test.describe('room gameplay with reload', () => {
     await expect(text).toHaveText(/you take the travel cloak/i, { timeout: 10000 });
     await expect.poll(async () => (await saved(page))?.inventory.map((i) => i.id)).toEqual(['travel-cloak']);
 
-    // 3. open the inventory from the backpack: icon, name and description of the cloak
-    await tapRoom(page, 110, 150);
+    // 3. open the inventory from the bag button: icon, name and description of the cloak
+    await page.getByRole('button', { name: 'Open inventory' }).click();
     const inventory = page.locator('[data-inventory]');
     await expect(inventory).toBeVisible({ timeout: 30000 });
     const cloak = inventory.locator('[data-item="travel-cloak"]');
@@ -140,7 +140,7 @@ test.describe('room gameplay with reload', () => {
     await expect.poll(async () => (await saved(page))?.inventory.length).toBe(1);
 
     // the cloak is still in the backpack, with the journal entries kept
-    await tapRoom(page, 110, 150);
+    await page.getByRole('button', { name: 'Open inventory' }).click();
     await expect(inventory).toBeVisible({ timeout: 30000 });
     const restored = inventory.locator('[data-item="travel-cloak"]');
     await expect(restored.locator('.inventory__name')).toHaveText('Travel Cloak');
