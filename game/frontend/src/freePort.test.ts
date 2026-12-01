@@ -83,6 +83,30 @@ describe('free-port script', () => {
     expect(await isListening(port)).toBe(false);
   }, 40000);
 
+  it('exports freePort, which frees a held port', async () => {
+    // @ts-expect-error plain .mjs script without type declarations
+    const mod = (await import('../scripts/free-port.mjs')) as {
+      freePort: (port?: number) => Promise<boolean>;
+    };
+    expect(typeof mod.freePort).toBe('function');
+    const port = await pickFreePort();
+    holder = await holdPort(port);
+    expect(await isListening(port)).toBe(true);
+
+    await expect(mod.freePort(port)).resolves.toBe(true);
+
+    expect(await isListening(port)).toBe(false);
+  }, 40000);
+
+  it('freePort does not throw on an unused port', async () => {
+    // @ts-expect-error plain .mjs script without type declarations
+    const mod =(await import('../scripts/free-port.mjs')) as {
+      freePort: (port?: number) => Promise<boolean>;
+    };
+    const port = await pickFreePort();
+    await expect(mod.freePort(port)).resolves.toBe(true);
+  }, 40000);
+
   it('is wired into package.json before the e2e commands', () => {
     const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;
