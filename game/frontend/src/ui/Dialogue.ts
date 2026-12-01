@@ -42,10 +42,14 @@ export function createDialogue(initial: string): DialogueParts {
   const start = performance.now();
   let count = revealCount(text, 0, { reducedMotion: reduced });
   let raf = 0;
+  // While typing, the newest line stays in view; once the text is complete the first line is
+  // shown and the rest is reachable by scrolling, so the start of a line is never clipped.
+  const followText = () => {
+    body.scrollTop = isComplete(text, count) ? 0 : body.scrollHeight;
+  };
   const render = () => {
     body.textContent = visibleText(text, count);
-    // Keep the newest line in view: the text area scrolls to its bottom on every update.
-    body.scrollTop = body.scrollHeight;
+    followText();
   };
 
   const tick = () => {
@@ -89,14 +93,10 @@ export function createDialogue(initial: string): DialogueParts {
   render();
   if (!isComplete(text, count)) raf = requestAnimationFrame(tick);
   // The panel is attached and laid out after creation, so scroll again once it has a size.
-  const settle = requestAnimationFrame(() => {
-    body.scrollTop = body.scrollHeight;
-  });
+  const settle = requestAnimationFrame(followText);
   const sizeObserver =
     typeof ResizeObserver === 'function'
-      ? new ResizeObserver(() => {
-          body.scrollTop = body.scrollHeight;
-        })
+      ? new ResizeObserver(followText)
       : null;
   sizeObserver?.observe(body);
 
