@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultState } from '../gameState';
-import { boysRoom } from './boysRoom';
+import { buildGrid, CELL_SIZE } from '../walkController';
+import { findPath, isFree } from '../pathfinding';
+import { boysRoom, doorWalkTarget } from './boysRoom';
 
 const filled = (s: unknown) => typeof s === 'string' && s.trim().length > 0;
 
@@ -89,5 +91,53 @@ describe('boysRoom data', () => {
         `spawn on object ${o.id}`,
       ).toBe(false);
     }
+  });
+});
+
+describe('boysRoom door walk target', () => {
+  const door = boysRoom.objects.find((o) => o.id === 'door')!;
+  const toCell = (p: { x: number; y: number }) => ({
+    x: Math.floor(p.x / CELL_SIZE),
+    y: Math.floor(p.y / CELL_SIZE),
+  });
+  // Bottom edge of the blocked area that covers the door prop (or the door point itself).
+  const doorAreaBottom = () => {
+    const areas = boysRoom.blocked.filter(
+      (b) =>
+        door.position.x >= b.x &&
+        door.position.x < b.x + b.width &&
+        b.y <= door.position.y + 10 &&
+        b.y + b.height >= door.position.y - 40,
+    );
+    return areas.length ? Math.max(...areas.map((b) => b.y + b.height)) : door.position.y;
+  };
+
+  it('is a free cell inside the room', () => {
+    const target = doorWalkTarget(boysRoom);
+    const grid = buildGrid(boysRoom);
+    expect(isFree(grid, toCell(target))).toBe(true);
+    expect(target.x).toBeGreaterThanOrEqual(0);
+    expect(target.x).toBeLessThan(boysRoom.width);
+    expect(target.y).toBeLessThan(boysRoom.height);
+  });
+
+  it('lies below the door blocked area, so the feet do not overlap the door', () => {
+    const target = doorWalkTarget(boysRoom);
+    expect(toCell(target).y * CELL_SIZE).toBeGreaterThanOrEqual(doorAreaBottom());
+  });
+
+  it('stays in front of the door horizontally', () => {
+    const target = doorWalkTarget(boysRoom);
+    expect(Math.abs(target.x - door.position.x)).toBeLessThanOrEqual(CELL_SIZE);
+  });
+
+  it('is reachable from the spawn with a path ending on the target cell', () => {
+    const grid = buildGrid(boysRoom);
+    const spawn = toCell(createDefaultState().position);
+    const goal = toCell(doorWalkTarget(boysRoom));
+    const path = findPath(grid, spawn, goal);
+    expect(path).not.toBeNull();
+    expect(path!.length).toBeGreaterThan(0);
+    expect(path![path!.length - 1]).toEqual(goal);
   });
 });

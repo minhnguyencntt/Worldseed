@@ -1,4 +1,6 @@
-import type { Room } from '../types';
+import type { Point, Room } from '../types';
+import { buildGrid, CELL_SIZE } from '../walkController';
+import { isFree } from '../pathfinding';
 
 export const boysRoom: Room = {
   id: 'boys-room',
@@ -141,3 +143,21 @@ export const boysRoom: Room = {
     { x: 95, y: 140, width: 30, height: 25 },
   ],
 };
+
+/**
+ * Where the boy stops for the door: the centre of a free cell in front of the
+ * door prop (at or below its blocked area), so his feet are not on the door.
+ */
+export function doorWalkTarget(room: Room): Point {
+  const door = room.objects.find((o) => o.id === 'door');
+  if (!door) throw new Error('room has no door');
+  const grid = buildGrid(room);
+  const col = Math.floor(door.position.x / CELL_SIZE);
+  const maxRow = Math.floor((room.height - 1) / CELL_SIZE);
+  for (let row = Math.floor(door.position.y / CELL_SIZE); row <= maxRow; row++) {
+    if (isFree(grid, { x: col, y: row })) {
+      return { x: col * CELL_SIZE + CELL_SIZE / 2, y: row * CELL_SIZE + CELL_SIZE / 2 };
+    }
+  }
+  return { ...door.position };
+}
