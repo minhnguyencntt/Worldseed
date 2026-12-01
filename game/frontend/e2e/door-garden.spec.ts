@@ -351,3 +351,57 @@ test('touch phone: 5 door taps in a row each open the choice exactly once', asyn
     await expect(choice, `tap ${tap} does not reopen`).toBeHidden();
   }
 });
+
+test('door choice shows 5 times, after LOOK OUTSIDE and BACK, with geometry', async ({ page }) => {
+  test.setTimeout(240000);
+  await enterRoom(page);
+  const choice = page.locator('[data-door-choice]');
+  const vp = page.viewportSize()!;
+
+  async function expectChoiceGeometry(label: string): Promise<void> {
+    await expect(choice, label).toBeVisible({ timeout: 30000 });
+    await expect(choice, `${label} single`).toHaveCount(1);
+    const boxes: { x: number; y: number; width: number; height: number }[] = [];
+    for (const a of ['look', 'go', 'close']) {
+      const btn = choice.locator(`[data-action="${a}"]`);
+      await expect(btn, `${label} ${a}`).toBeVisible();
+      const b = await btn.boundingBox();
+      expect(b, `${label} ${a} box`).not.toBeNull();
+      expect(b!.width, `${label} ${a} width`).toBeGreaterThanOrEqual(44);
+      expect(b!.height, `${label} ${a} height`).toBeGreaterThanOrEqual(44);
+      expect(b!.x).toBeGreaterThanOrEqual(0);
+      expect(b!.y).toBeGreaterThanOrEqual(0);
+      expect(b!.x + b!.width).toBeLessThanOrEqual(vp.width);
+      expect(b!.y + b!.height).toBeLessThanOrEqual(vp.height);
+      boxes.push(b!);
+    }
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i], c = boxes[j];
+        const overlap = a.x < c.x + c.width && c.x < a.x + a.width && a.y < c.y + c.height && c.y < a.y + a.height;
+        expect(overlap, `${label} buttons ${i}/${j} overlap`).toBe(false);
+      }
+    }
+    await expect(choice.locator('[data-action="look"]')).toHaveText(/look outside/i);
+    await expect(choice.locator('[data-action="go"]')).toHaveText(/go outside/i);
+  }
+
+  for (let tap = 1; tap <= 5; tap++) {
+    await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+    await expectChoiceGeometry(`tap ${tap}`);
+    await choice.locator('[data-action="close"]').tap();
+    await expect(choice, `tap ${tap} closes`).toBeHidden();
+  }
+
+  await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+  await expectChoiceGeometry('before look');
+  await choice.locator('[data-action="look"]').tap();
+  await expect(page.locator(GARDEN_CANVAS)).toBeVisible();
+  await page.locator('[data-action="back"]').tap();
+  await expect(page.locator(GARDEN)).toHaveCount(0);
+  await expect(page.locator(ROOM_CANVAS)).toBeVisible();
+  await expect(choice).toBeHidden();
+
+  await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+  await expectChoiceGeometry('after BACK');
+});
