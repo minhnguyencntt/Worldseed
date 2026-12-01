@@ -221,6 +221,31 @@ describe('checkTree (git status --porcelain)', () => {
     const r = mod.checkTree('?? "src/my file.ts"\n M src/other file.ts\n');
     expect(r.files).toEqual(['src/my file.ts', 'src/other file.ts']);
   });
+
+  it('reports clean when every entry is outside game/frontend', () => {
+    const r = mod.checkTree(' M ../../playbook.json\n?? ../../scripts/\n');
+    expect(r).toEqual({ clean: true, files: [] });
+  });
+
+  it('reports a modified file inside game/frontend and lists it', () => {
+    const r = mod.checkTree(' M ../../playbook.json\n M src/a.ts\n');
+    expect(r.clean).toBe(false);
+    expect(r.files).toEqual(['src/a.ts']);
+  });
+
+  it('reports an untracked file inside game/frontend and lists it', () => {
+    const r = mod.checkTree('?? ../../scripts/\n?? src/new.ts\n');
+    expect(r.clean).toBe(false);
+    expect(r.files).toEqual(['src/new.ts']);
+  });
+
+  it('lists only the frontend files from a mixed set', () => {
+    const r = mod.checkTree(
+      ' M ../../playbook.json\n M src/a.ts\n?? ../../scripts/\n?? e2e/new.spec.ts\n D ../../README.md\n',
+    );
+    expect(r.clean).toBe(false);
+    expect(r.files).toEqual(['src/a.ts', 'e2e/new.spec.ts']);
+  });
 });
 
 describe('verifyExitCode (screenshots without a verdict fail verify)', () => {

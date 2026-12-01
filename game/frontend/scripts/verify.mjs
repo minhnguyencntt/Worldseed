@@ -58,6 +58,13 @@ export function verifyExitCode(files, doc, failures) {
   return { code: missing.length > 0 || failures > 0 ? 1 : 0, missing };
 }
 
+/** True when a status path is inside game/frontend (paths may be relative to it or to the repo root). */
+function insideFrontend(path) {
+  if (path.startsWith('../') || path.startsWith('/')) return false;
+  if (path.startsWith('game/')) return path.startsWith('game/frontend/');
+  return true;
+}
+
 /** Check the text of `git status --porcelain`: clean, or the changed and untracked file names. */
 export function checkTree(status) {
   const files = [];
@@ -73,7 +80,7 @@ export function checkTree(status) {
     if (path.length >= 2 && path.startsWith('"') && path.endsWith('"')) {
       path = path.slice(1, -1).replace(/\\(["\\])/g, '$1');
     }
-    if (path) files.push(path);
+    if (path && insideFrontend(path)) files.push(path);
   }
   return { clean: files.length === 0, files };
 }
@@ -172,7 +179,7 @@ export function recordCheckCommand() {
 
 export function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const git = spawnSync('git status --porcelain', { cwd: root, shell: true, encoding: 'utf8' });
+  const git = spawnSync('git status --porcelain -- .', { cwd: root, shell: true, encoding: 'utf8' });
   const tree = checkTree(git.stdout ?? '');
   if (!tree.clean) {
     console.error('working tree is not clean; commit or remove these files first:');
