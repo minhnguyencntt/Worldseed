@@ -175,7 +175,7 @@ describe('GardenScene door tap', () => {
     const doors: unknown[] = [];
     const { scene, tap } = await makeScene({ onDoorTap: (...a: unknown[]) => void doors.push(a) });
     scene.create();
-    tap(165, 55);
+    tap(165, 95);
     for (let i = 0; i < 600; i++) scene.update(0, 50);
     expect(doors).toHaveLength(1);
   });
