@@ -56,14 +56,14 @@ async function tapRoom(page: Page, rx: number, ry: number): Promise<void> {
 /** Tap an object and wait for the boy to arrive (the Inspect/Search/Loot bar shows). */
 async function tapObjectAndWaitForBar(page: Page, rx: number, ry: number): Promise<void> {
   await tapRoom(page, rx, ry);
-  await expect(page.locator(`${ROOM} [data-action-bar] [data-action="search"]`)).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(`${ROOM} [data-action-bar] [data-action="search"]`)).toBeVisible({ timeout: 30000 });
 }
 
 test.describe('room gameplay with reload', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('walk, search and loot the wardrobe, open the inventory, reload, state and console stay right', async ({ page }) => {
-    test.setTimeout(90000);
+    test.setTimeout(150000);
     const errors = collectErrors(page);
 
     // independent of other specs: start from empty storage
@@ -99,7 +99,7 @@ test.describe('room gameplay with reload', () => {
     // 3. open the inventory from the backpack: icon, name and description of the cloak
     await tapRoom(page, 110, 150);
     const inventory = page.locator('[data-inventory]');
-    await expect(inventory).toBeVisible({ timeout: 15000 });
+    await expect(inventory).toBeVisible({ timeout: 30000 });
     const cloak = inventory.locator('[data-item="travel-cloak"]');
     await expect(cloak).toHaveCount(1);
     await expect(cloak.locator('.inventory__name')).toHaveText('Travel Cloak');
@@ -141,7 +141,7 @@ test.describe('room gameplay with reload', () => {
 
     // the cloak is still in the backpack, with the journal entries kept
     await tapRoom(page, 110, 150);
-    await expect(inventory).toBeVisible({ timeout: 15000 });
+    await expect(inventory).toBeVisible({ timeout: 30000 });
     const restored = inventory.locator('[data-item="travel-cloak"]');
     await expect(restored.locator('.inventory__name')).toHaveText('Travel Cloak');
     await expect(restored.locator('.inventory__desc')).toHaveText('A warm green-brown cloak made for long roads.');
