@@ -34,4 +34,6 @@ export interface Room {
   height: number;
   objects: RoomObject[];
   blocked: BlockedArea[];
+  /** Where the boy appears when he enters the room. */
+  spawn?: Point;
 }
