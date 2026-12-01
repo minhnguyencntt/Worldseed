@@ -27,22 +27,24 @@ describe('VERIFICATION.md Screenshot review', () => {
     expect(body.trim().length).toBeGreaterThan(200);
   });
 
-  for (const vp of VIEWPORTS) {
-    it(`has an entry for ${vp}`, () => {
-      const entry = body.split('\n').find((l) => /^\s*(-|\*|\d+\.|###|####)/.test(l) && l.includes(vp));
-      expect(entry, `no entry line for ${vp}`).toBeTruthy();
-      expect(entry!.length).toBeGreaterThan(vp.length + 20);
-    });
-  }
+  const FAMILIES = ['start', 'flow', 'panes-inventory', 'panes-journey', 'anim-position', 'room'];
+  const entryFor = (family: string, vp: string) =>
+    body.split('\n').find((l) => l.startsWith(`- ${family} at ${vp}:`)) ?? '';
 
-  for (const vp of VIEWPORTS) {
-    it(`entry for ${vp} notes overlap, clipping, overflow and hidden controls`, () => {
-      const entry = (body.split('\n').find((l) => /^\s*(-|\*|\d+\.|###|####)/.test(l) && l.includes(vp)) ?? '').toLowerCase();
-      expect(entry).toMatch(/overlap/);
-      expect(entry).toMatch(/clip/);
-      expect(entry).toMatch(/overflow/);
-      expect(entry).toMatch(/hidden|button|control/);
-    });
+  for (const family of FAMILIES) {
+    for (const vp of VIEWPORTS) {
+      it(`${family} at ${vp} has an entry noting overlap, clipping, overflow and hidden controls`, () => {
+        const raw = entryFor(family, vp);
+        expect(raw, `no entry line for ${family} at ${vp}`).toBeTruthy();
+        expect(raw.length).toBeGreaterThan(family.length + vp.length + 40);
+        const entry = raw.toLowerCase();
+        expect(entry).toMatch(/overlap/);
+        expect(entry).toMatch(/clip/);
+        expect(entry).toMatch(/overflow/);
+        expect(entry).toMatch(/hidden controls/);
+        expect(entry).not.toMatch(/no screenshot|could not be checked|coverage gap/);
+      });
+    }
   }
 
   for (const vp of ['320x568', '375x667']) {
