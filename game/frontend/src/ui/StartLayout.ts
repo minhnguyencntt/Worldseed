@@ -6,6 +6,7 @@ import { createSpritePlayer, type SpriteData } from './Sprite';
 import { isAnimationAllowed, subscribe } from './motion';
 import './frame.css';
 import './sprite.css';
+import { getSceneSize } from './sceneScale';
 import heroSceneUrl from '../art/hero-scene.webp';
 import cornerOrnamentUrl from '../art/corner-ornament.webp';
 import boyIdleUrl from '../art/boy-idle.webp';
@@ -245,24 +246,38 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   frame.appendChild(content);
   root.appendChild(frame);
 
-  // Integer scaling: snap the art to a whole multiple of 320x180 when it fits at 1x or more;
-  // below 1x (tiny regions) keep the CSS fractional fit.
+  // Integer scaling: whole multiples of 320x180 when one fits, else a 16:9 fit (see sceneScale.ts).
   const snap = () => {
     const availW = scene.clientWidth;
     const availH = scene.clientHeight;
     if (!availW || !availH) return;
-    const chromeW = heroFrame.offsetWidth - hero.offsetWidth;
-    const chromeH = heroFrame.offsetHeight - hero.offsetHeight;
-    const scale = Math.floor(Math.min((availW - chromeW) / 320, (availH - chromeH) / 180));
-    hero.style.width = scale >= 1 ? `${320 * scale}px` : '';
+    // Chrome comes from computed padding + border, never from the (possibly shrunk) rendered art.
+    const cs = getComputedStyle(heroFrame);
+    const px = (v: string) => parseFloat(v) || 0;
+    const chromeW =
+      px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) + px(cs.borderRightWidth);
+    const chromeH =
+      px(cs.paddingTop) + px(cs.paddingBottom) + px(cs.borderTopWidth) + px(cs.borderBottomWidth);
+    const size = getSceneSize(availW - chromeW, availH - chromeH);
+    if (size.width > 0) {
+      hero.style.width = `${size.width}px`;
+      hero.style.height = `${size.height}px`;
+      stack.style.maxWidth = 'none';
+    }
   };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(snap).observe(scene);
+  window.addEventListener('resize', snap);
+  window.addEventListener('orientationchange', snap);
+  window.visualViewport?.addEventListener('resize', snap);
   requestAnimationFrame(snap);
   return {
     root,
     sceneHost,
     button,
     destroy: () => {
+      window.removeEventListener('resize', snap);
+      window.removeEventListener('orientationchange', snap);
+      window.visualViewport?.removeEventListener('resize', snap);
       stopCloudDrift();
       unsubCloudMotion();
       cloudsPlayer.destroy();
