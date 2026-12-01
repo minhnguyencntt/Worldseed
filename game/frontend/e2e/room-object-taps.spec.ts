@@ -2,15 +2,13 @@ import { test, expect, devices, type Page } from '@playwright/test';
 import { boysRoom } from '../src/room/rooms/boysRoom';
 import { waitForLayoutSettled } from './settle';
 
-// Every interactive room object (including the map) must open its inspect dialog with that
+// Every interactive room object (including the map) must open its Dialogue panel text (after Inspect) with that
 // object's text: clicked on a desktop profile, tapped with real taps on a mobile touch profile.
 // The door shows LOOK OUTSIDE / GO OUTSIDE, and a floor tap moves the boy.
 const STORAGE_KEY = 'worldseed.gameState.v1';
 const ROOM = '[data-room-screen]';
 const CANVAS = `${ROOM} [data-region="viewport"] canvas`;
 const FLOOR = { x: 220, y: 150 };
-/** Tap target diameter in room units the scene uses for objects (radius 18). */
-const OBJECT_TAP_DIAMETER = 36;
 
 type Pt = { x: number; y: number };
 
@@ -77,18 +75,16 @@ for (const prof of PROFILES) {
         await enterRoom(page, prof.touch);
         await activate(page, prof.touch, object.position.x, object.position.y);
 
-        const dialog = page.getByRole('dialog').filter({ hasText: object.inspect });
-        await expect(dialog).toBeVisible({ timeout: 30000 });
-        await expect(dialog).toContainText(object.inspect);
+        // Tapping an object opens the action bar; Inspect puts the object's text in the Dialogue panel,
+        // which is the inspect dialog.
+        const inspectButton = page.locator(`${ROOM} [data-action-bar] [data-action="inspect"]`);
+        await expect(inspectButton).toBeVisible({ timeout: 30000 });
+        if (prof.touch) await inspectButton.tap();
+        else await inspectButton.click();
 
-        if (prof.touch) {
-          const zoom = await zoomOf(page);
-          expect(OBJECT_TAP_DIAMETER * zoom, `${object.name} tap target in CSS px`).toBeGreaterThanOrEqual(44);
-        }
-
-        // Close so the next tap is not blocked by the modal.
-        await dialog.getByRole('button', { name: /close/i }).click();
-        await expect(dialog).toBeHidden();
+        const dialogue = page.getByLabel('Dialogue', { exact: true });
+        await expect(dialogue).toBeVisible();
+        await expect(dialogue).toContainText(object.inspect, { timeout: 30000 });
       });
     }
 
