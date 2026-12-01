@@ -2,7 +2,7 @@
 // VERIFICATION.md from their real output. The report functions are pure and
 // exported; main only runs when this file is executed directly.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -151,6 +151,20 @@ function run(command, cwd) {
   return { exitCode: typeof r.status === 'number' ? r.status : 1, output };
 }
 
+/** Delete only the .png files directly in dir; a missing dir is fine and the folder stays. */
+export function clearScreenshots(dir) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch (e) {
+    if (e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')) return;
+    throw e;
+  }
+  for (const entry of entries) {
+    if (entry.isFile() && entry.name.endsWith('.png')) unlinkSync(resolve(dir, entry.name));
+  }
+}
+
 /** Remove the Vite dependency cache so a stale one cannot cause a 504 Outdated Optimize Dep. */
 export function clearViteCache(root) {
   const dir = resolve(root, 'node_modules', '.vite');
@@ -190,7 +204,8 @@ export function main() {
   const file = resolve(root, 'VERIFICATION.md');
   const existing = existsSync(file) ? readFileSync(file, 'utf8') : '';
   const shotDir = resolve(root, 'e2e', 'screenshots');
-  const shots = existsSync(shotDir) ? readdirSync(shotDir).filter((f) => /\.(png|webp|jpe?g)$/i.test(f)).sort() : [];
+  clearScreenshots(shotDir);
+  const listShots = () => (existsSync(shotDir) ? readdirSync(shotDir).filter((f) => /\.(png|webp|jpe?g)$/i.test(f)).sort() : []);
   let failures = 0;
   const sections = buildPlan().map((p) => {
     console.log(`running: ${p.command}`);
@@ -200,7 +215,7 @@ export function main() {
       failures += 1;
       console.log(output.split('\n').slice(-40).join('\n'));
     }
-    return buildSection({ ...p, exitCode, output, ...(p.title === 'Full e2e run' ? { screenshots: shots, existing } : {}) });
+    return buildSection({ ...p, exitCode, output, ...(p.title === 'Full e2e run' ? { screenshots: listShots(), existing } : {}) });
   });
   writeFileSync(file, buildDocument(sections, existing));
   console.log('wrote VERIFICATION.md');
@@ -211,7 +226,7 @@ export function main() {
     console.log(check.output.split('\n').slice(-40).join('\n'));
     failures += 1;
   }
-  const result = verifyExitCode(shots, existing, failures);
+  const result = verifyExitCode(listShots(), existing, failures);
   if (result.missing.length > 0) {
     console.error('screenshots with no verdict line in VERIFICATION.md:');
     for (const f of result.missing) console.error(`  ${f}`);

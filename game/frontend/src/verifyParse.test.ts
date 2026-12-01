@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, it, expect, beforeAll } from 'vitest';
-import { resolve } from 'node:path';
+import { resolve, join } from 'node:path';
+import { mkdtempSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 type Parsed = {
@@ -11,6 +13,7 @@ type Parsed = {
   failingSpecs: string[];
 };
 type Mod = {
+  clearScreenshots: (dir: string) => void;
   checkTree: (status: string) => { clean: boolean; files: string[] };
   findUnreviewed: (files: string[], doc: string) => string[];
   parsePlaywrightOutput: (t: string) => Parsed | null;
@@ -285,5 +288,31 @@ describe('verifyExitCode (screenshots without a verdict fail verify)', () => {
     const r = exit(['a.png'], DOC('a.png'), 3);
     expect(r.code).not.toBe(0);
     expect(r.missing).toEqual([]);
+  });
+});
+
+describe('clearScreenshots', () => {
+  it('deletes only .png files directly in the folder', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'shots-'));
+    try {
+      writeFileSync(join(dir, 'a.png'), 'x');
+      writeFileSync(join(dir, 'b.png'), 'x');
+      writeFileSync(join(dir, 'notes.txt'), 'x');
+      mkdirSync(join(dir, 'sub'));
+      writeFileSync(join(dir, 'sub', 'c.png'), 'x');
+      mod.clearScreenshots(dir);
+      expect(existsSync(join(dir, 'a.png'))).toBe(false);
+      expect(existsSync(join(dir, 'b.png'))).toBe(false);
+      expect(existsSync(join(dir, 'notes.txt'))).toBe(true);
+      expect(existsSync(join(dir, 'sub', 'c.png'))).toBe(true);
+      expect(existsSync(dir)).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('does not throw for a missing folder', () => {
+    const dir = join(tmpdir(), 'shots-missing-' + Date.now());
+    expect(() => mod.clearScreenshots(dir)).not.toThrow();
   });
 });
