@@ -2,7 +2,7 @@
 // VERIFICATION.md from their real output. The report functions are pure and
 // exported; main only runs when this file is executed directly.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -92,8 +92,16 @@ function run(command, cwd) {
   return { exitCode: typeof r.status === 'number' ? r.status : 1, output };
 }
 
+/** Remove the Vite dependency cache so a stale one cannot cause a 504 Outdated Optimize Dep. */
+export function clearViteCache(root) {
+  const dir = resolve(root, 'node_modules', '.vite');
+  rmSync(dir, { recursive: true, force: true });
+  console.log(`removed Vite cache: ${dir}`);
+}
+
 export function main() {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  clearViteCache(root);
   const plan = [
     { title: 'Vitest', command: 'npx vitest run', kind: 'vitest' },
     { title: 'tsc', command: 'npx tsc --noEmit', kind: 'tsc' },
