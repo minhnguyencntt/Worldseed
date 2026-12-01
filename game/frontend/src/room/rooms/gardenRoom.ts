@@ -19,8 +19,8 @@ export const gardenRoom: Room = {
     object('garden-gate', 'Garden Gate', 160, 170, 'A gate in the fence leading out to the road.', 'Nothing hides here.'),
   ],
   blocked: [
-    // cottage walls (the door cell in front stays free)
-    { x: 100, y: 10, width: 120, height: 40 },
+    // cottage roof, walls and the skyline behind it (the door cell in front stays free)
+    { x: 0, y: 0, width: 320, height: 50 },
     // hedges and trees on the sides
     { x: 0, y: 0, width: 40, height: 180 },
     { x: 280, y: 0, width: 40, height: 180 },
