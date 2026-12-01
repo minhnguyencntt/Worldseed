@@ -7,6 +7,8 @@ import { boysRoom } from './room/rooms/boysRoom';
 import { loadState } from './room/gameState';
 import { createRoomLayout } from './ui/RoomLayout';
 import { mountInventoryButton } from './ui/InventoryButton';
+import { createOutsideView } from './ui/OutsideView';
+import { GardenScene, GARDEN_STATE_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 
 const FADE_MS = 400;
@@ -52,7 +54,23 @@ window.addEventListener(START_EVENT, () => {
     state: roomState,
     onLookOutside: () => {
       room.doorChoice.close();
-      room.say('Golden daylight, a garden path and the long road beyond. Time to go.');
+      createOutsideView({
+        host,
+        state: roomState,
+        onBack: () => {},
+        createWorld: (viewport, gardenState) => {
+          const g = new Phaser.Game({
+            type: Phaser.CANVAS,
+            parent: viewport,
+            pixelArt: true,
+            transparent: true,
+            scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+            scene: [GardenScene],
+          });
+          g.registry.set(GARDEN_STATE_KEY, gardenState);
+          return { destroy: () => g.destroy(true) };
+        },
+      });
     },
     onGoOutside: () => {
       room.doorChoice.close();
