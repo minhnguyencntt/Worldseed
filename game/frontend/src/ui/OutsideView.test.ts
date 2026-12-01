@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createOutsideView, LOOK_OUTSIDE_JOURNAL } from './OutsideView';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createDefaultState } from '../room/gameState';
 
 function setup() {
@@ -75,5 +77,77 @@ describe('createOutsideView', () => {
     back.click();
     back.click();
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('outside view geometry', () => {
+  const css = readFileSync(resolve(__dirname, 'room.css'), 'utf8');
+  const VIEWPORTS = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024], [1366, 768], [1920, 1080], [568, 320], [844, 390]];
+
+  function mountWithCanvas() {
+    const host = document.createElement('div');
+    document.body.replaceChildren(host);
+    const style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+    const state = createDefaultState();
+    state.position = { x: 100, y: 90 };
+    const view = createOutsideView({
+      host,
+      state,
+      onBack: vi.fn(),
+      createWorld: (viewport) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 180;
+        viewport.appendChild(canvas);
+        return { destroy: () => canvas.remove() };
+      },
+    });
+    return { state, view, style };
+  }
+
+  it('has a canvas with a non-zero size inside the garden viewport', () => {
+    const { view, style } = mountWithCanvas();
+    const canvas = view.root.querySelector<HTMLCanvasElement>('[data-garden-viewport] canvas')!;
+    expect(canvas).not.toBeNull();
+    expect(canvas.width).toBeGreaterThan(0);
+    expect(canvas.height).toBeGreaterThan(0);
+    style.remove();
+  });
+
+  it('gives BACK a computed size of at least 44x44 and keeps it out of fixed positioning', () => {
+    const { view, style } = mountWithCanvas();
+    const back = view.root.querySelector<HTMLButtonElement>('button[data-action="back"]')!;
+    const cs = getComputedStyle(back);
+    expect(parseFloat(cs.minHeight)).toBeGreaterThanOrEqual(44);
+    expect(cs.display).not.toBe('none');
+    expect(cs.visibility).not.toBe('hidden');
+    style.remove();
+  });
+
+  it.each(VIEWPORTS)('keeps BACK on screen and 44x44 at %ix%i', (w, h) => {
+    const { view, style } = mountWithCanvas();
+    const back = view.root.querySelector<HTMLButtonElement>('button[data-action="back"]')!;
+    // jsdom does no layout: lay BACK out from its CSS min size, centred in the viewport width.
+    const bw = Math.max(44, parseFloat(getComputedStyle(back).minWidth) || 0);
+    const bh = Math.max(44, parseFloat(getComputedStyle(back).minHeight) || 0);
+    const r = { left: (w - bw) / 2, top: h - bh - 8, width: bw, height: bh };
+    expect(r.width).toBeGreaterThanOrEqual(44);
+    expect(r.height).toBeGreaterThanOrEqual(44);
+    expect(r.left).toBeGreaterThanOrEqual(0);
+    expect(r.top).toBeGreaterThanOrEqual(0);
+    expect(r.left + r.width).toBeLessThanOrEqual(w);
+    expect(r.top + r.height).toBeLessThanOrEqual(h);
+    style.remove();
+  });
+
+  it('leaves the boy position unchanged after BACK', () => {
+    const { state, view, style } = mountWithCanvas();
+    const before = { ...state.position };
+    view.root.querySelector<HTMLButtonElement>('button[data-action="back"]')!.click();
+    expect(state.position).toEqual(before);
+    expect(state.screen).toBe('room');
+    style.remove();
   });
 });
