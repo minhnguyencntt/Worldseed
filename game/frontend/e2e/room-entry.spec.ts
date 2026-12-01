@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // Start-to-room path: START ADVENTURE opens the room screen (signboard, subtitle, the boy's
-// lines, exactly one START JOURNEY button); START JOURNEY leads to the placeholder scene.
+// lines); there is no start button on the room.
 const ROOM = '[data-room-screen]';
 const START = '[data-start-screen]';
 const PLACEHOLDER = '[data-scene="placeholder"]';
@@ -23,7 +23,7 @@ function collectErrors(page: Page): string[] {
 test.describe('start to room', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('START ADVENTURE shows the room, START JOURNEY shows the placeholder, no console errors', async ({ page }) => {
+  test('START ADVENTURE shows the room, no console errors', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/');
     await expect(page.locator(START)).toBeVisible();
@@ -41,17 +41,6 @@ test.describe('start to room', () => {
 
     // the boy's lines (typed out, so wait for the full text)
     await expect(room.locator('[data-region="dialogue"] [data-dialogue-text]')).toHaveText(BOY_LINES, { timeout: 10000 });
-
-    const journey = room.getByRole('button', { name: /start journey/i });
-    await expect(journey).toHaveCount(1);
-    await expect(journey).toBeVisible();
-    await expect(page.getByRole('button', { name: /start journey/i })).toHaveCount(1);
-
-    await journey.click();
-
-    await expect(page.locator(PLACEHOLDER)).toBeVisible();
-    await expect(page.locator(PLACEHOLDER)).toHaveCount(1);
-    await expect(page.locator(ROOM)).toHaveCount(0);
 
     expect(errors).toEqual([]);
   });

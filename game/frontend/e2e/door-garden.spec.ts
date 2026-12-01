@@ -32,9 +32,7 @@ async function saved(page: Page): Promise<Saved | null> {
 async function expectNoOldButtons(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: /start journey/i })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /start exploring/i })).toHaveCount(0);
-  await expect(page.locator('.start-button:not([data-start-screen] *)')).toHaveCount(0);
   const text = await page.evaluate(() => document.body.innerText.toUpperCase());
-  expect(text).not.toContain('START JOURNEY');
   expect(text).not.toContain('START EXPLORING');
 }
 

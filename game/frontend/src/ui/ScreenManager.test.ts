@@ -10,7 +10,7 @@ function setup(state: GameState = createDefaultState()) {
   document.body.replaceChildren(host);
   const destroyed: ScreenId[] = [];
   const mounted: ScreenId[] = [];
-  const timers: Record<string, ReturnType<typeof setInterval>> = {};
+  const timers: Record<string, number> = {};
   const tick = { room: vi.fn(), garden: vi.fn() };
   const make = (id: ScreenId) => (): ScreenHandle => {
     mounted.push(id);
@@ -19,12 +19,12 @@ function setup(state: GameState = createDefaultState()) {
     const hud = document.createElement('div');
     hud.className = 'hud';
     root.appendChild(hud);
-    timers[id] = setInterval(tick[id], 100);
+    timers[id] = window.setInterval(tick[id], 100);
     return {
       root,
       destroy: () => {
         destroyed.push(id);
-        clearInterval(timers[id]);
+        window.clearInterval(timers[id]);
       },
     };
   };
