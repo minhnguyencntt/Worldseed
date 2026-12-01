@@ -151,3 +151,46 @@ describe('outside view geometry', () => {
     style.remove();
   });
 });
+
+describe('BACK restores the room', () => {
+  it('shows the room again before onBack runs, so the caller can refresh the canvas scale', () => {
+    const host = document.createElement('div');
+    const room = document.createElement('main');
+    room.setAttribute('data-room-screen', '');
+    host.appendChild(room);
+    document.body.replaceChildren(host);
+    let hiddenAtOnBack: boolean | null = null;
+    let gardenPresentAtOnBack: boolean | null = null;
+    const view = createOutsideView({
+      host,
+      state: createDefaultState(),
+      onBack: () => {
+        hiddenAtOnBack = room.hidden;
+        gardenPresentAtOnBack = host.querySelector('[data-garden-screen]') !== null;
+      },
+      createWorld: () => ({ destroy: () => {} }),
+    });
+    expect(room.hidden).toBe(true);
+    view.root.querySelector<HTMLButtonElement>('button[data-action="back"]')!.click();
+    expect(hiddenAtOnBack).toBe(false);
+    expect(gardenPresentAtOnBack).toBe(false);
+    expect(room.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('can be opened and closed again repeatedly without leaving the room hidden', () => {
+    const host = document.createElement('div');
+    const room = document.createElement('main');
+    room.setAttribute('data-room-screen', '');
+    host.appendChild(room);
+    document.body.replaceChildren(host);
+    const state = createDefaultState();
+    state.position = { x: 120, y: 100 };
+    for (let i = 0; i < 3; i++) {
+      const view = createOutsideView({ host, state, onBack: () => {}, createWorld: () => ({ destroy: () => {} }) });
+      view.root.querySelector<HTMLButtonElement>('button[data-action="back"]')!.click();
+      expect(room.hidden).toBe(false);
+    }
+    expect(state.position).toEqual({ x: 120, y: 100 });
+    expect(host.querySelectorAll('[data-garden-screen]')).toHaveLength(0);
+  });
+});

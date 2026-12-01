@@ -279,3 +279,59 @@ test.describe('garden animations', () => {
     }
   });
 });
+
+test('door walk is reliable: 10 taps with a reload between runs', async ({ page }) => {
+  test.setTimeout(300000);
+  await enterRoom(page);
+  for (let run = 0; run < 10; run++) {
+    if (run > 0) {
+      await page.reload();
+      await page.getByRole('button', { name: /start adventure/i }).tap();
+      await expect(page.locator('[data-room-viewport][data-canvas-ready="true"]')).toBeVisible({ timeout: 15000 });
+    }
+    await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+    await expect(page.locator('[data-door-choice]'), `run ${run + 1}`).toBeVisible({ timeout: 15000 });
+    const pos = (await saved(page))?.position;
+    expect(pos, `run ${run + 1} position`).toBeTruthy();
+    expect(Math.hypot(pos!.x - DOOR.x, pos!.y - DOOR.y), `run ${run + 1} reached door`).toBeLessThan(25);
+    await page.locator('[data-door-choice] [data-action="close"]').tap();
+    await expect(page.locator('[data-door-choice]')).toBeHidden();
+  }
+});
+
+test('room works normally after LOOK OUTSIDE and BACK', async ({ page }) => {
+  test.setTimeout(120000);
+  await enterRoom(page);
+  await walkToDoor(page);
+  const before = (await saved(page))!.position;
+  const choice = page.locator('[data-door-choice]');
+  await choice.locator('[data-action="look"]').tap();
+  await expect(page.locator(GARDEN_CANVAS)).toBeVisible();
+  await page.locator('[data-action="back"]').tap();
+  await expect(page.locator(GARDEN)).toHaveCount(0);
+
+  // the room canvas is sized
+  await expect(page.locator(ROOM_CANVAS)).toBeVisible();
+  const box = await page.locator(ROOM_CANVAS).boundingBox();
+  expect(box!.width).toBeGreaterThan(0);
+  expect(box!.height).toBeGreaterThan(0);
+
+  // the boy is where he was
+  const after = (await saved(page))!.position;
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(2);
+
+  // a floor tap moves him
+  await tapWorld(page, ROOM_CANVAS, 80, 130);
+  await expect
+    .poll(async () => {
+      const p = (await saved(page))!.position;
+      return Math.hypot(p.x - before.x, p.y - before.y);
+    }, { timeout: 15000 })
+    .toBeGreaterThan(10);
+
+  // tapping the door offers the choices again
+  await tapWorld(page, ROOM_CANVAS, DOOR.x, DOOR.y);
+  await expect(choice).toBeVisible({ timeout: 30000 });
+  await expect(choice.locator('[data-action="look"]')).toBeVisible();
+  await expect(choice.locator('[data-action="go"]')).toBeVisible();
+});

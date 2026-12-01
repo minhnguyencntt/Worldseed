@@ -77,7 +77,8 @@ window.addEventListener(START_EVENT, () => {
         createOutsideView({
           host,
           state: roomState,
-          onBack: () => {},
+          // The room was hidden (0x0) while the garden was open: re-measure the canvas.
+          onBack: () => roomGame.scale.refresh(),
           createWorld: (viewport, gardenState) => {
             const g = newGame(viewport, GardenScene);
             g.registry.set(GARDEN_STATE_KEY, gardenState);

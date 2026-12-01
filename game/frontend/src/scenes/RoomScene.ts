@@ -179,7 +179,10 @@ export class RoomScene extends Phaser.Scene {
     const boy = this.boy;
     const walker = this.walker;
     if (!boy || !walker) return;
-    const target = walker.position;
+    // The page layout can shift under the canvas (dialogue typing, panes) without a window
+    // resize; keep Phaser's canvas bounds current so a tap maps to the room point under the finger.
+    this.scale.updateBounds();
+    let target = walker.position;
     const dx = target.x - boy.x;
     const dy = target.y - boy.y;
     const dist = Math.hypot(dx, dy);
@@ -187,7 +190,12 @@ export class RoomScene extends Phaser.Scene {
     if (dist <= stepLen) {
       boy.x = target.x;
       boy.y = target.y;
-      if (walker.state === 'walking') walker.advance();
+      if (walker.state === 'walking') {
+        walker.advance();
+        // The walker moved on to its next cell: the arrival check below must use it,
+        // not the cell the boy just left (else the door opens one cell early).
+        target = walker.position;
+      }
       this.persist();
     } else {
       boy.x += (dx / dist) * stepLen;
