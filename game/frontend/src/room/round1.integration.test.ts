@@ -67,7 +67,7 @@ describe('round 1 room modules together', () => {
     expect(loot(boysRoom, state, 'bed').items).toEqual([]);
     search(boysRoom, state, 'bed');
     const result = loot(boysRoom, state, 'bed');
-    expect(result.items.map((i) => i.id)).toEqual(['bedroll']);
+    expect(result.items.map((i) => i.id)).toEqual(['coins']);
     expect(loot(boysRoom, state, 'bed')).toEqual({ items: [], empty: true });
 
     saveState(state);
