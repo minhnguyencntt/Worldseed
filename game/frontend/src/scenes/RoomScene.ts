@@ -5,6 +5,7 @@ import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
+import { loadState, saveState, type GameState } from '../room/gameState';
 import { isFree } from '../room/pathfinding';
 import roomShellUrl from '../art/room/room-shell.webp';
 import bedUrl from '../art/room/bed.webp';
@@ -23,6 +24,7 @@ export interface RoomHooks {
   onLeaveObject?(): void;
 }
 export const ROOM_HOOKS_KEY = 'roomHooks';
+export const GAME_STATE_KEY = 'gameState';
 const OBJECT_TAP_RADIUS = 18;
 
 export const ROOM_WIDTH = 320;
@@ -58,6 +60,8 @@ export class RoomScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingObject?: string;
+  private state?: GameState;
+  private savedSig = '';
 
   constructor() {
     super(ROOM_SCENE_KEY);
@@ -83,11 +87,16 @@ export class RoomScene extends Phaser.Scene {
       this.objects.push(this.add.image(f.x, f.y, f.key).setOrigin(0.5, 1));
     }
 
-    const boy = this.add.sprite(BOY_START.x, BOY_START.y, 'boy-idle', 0).setOrigin(0.5, 1);
+    const shared = this.game?.registry?.get(GAME_STATE_KEY) as GameState | undefined;
+    const state = shared ?? loadState();
+    this.state = state;
+    this.savedSig = this.signature(state);
+    const start = { x: state.position.x, y: state.position.y };
+    const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
     this.objects.push(boy);
 
     this.boy = boy;
-    this.walker = createWalkController({ room: boysRoom, start: BOY_START });
+    this.walker = createWalkController({ room: boysRoom, start });
     const kinds = [
       { kind: 'idle', sheet: 'boy-idle', data: boyIdleData },
       { kind: 'walk', sheet: 'boy-walk', data: boyWalkData },
@@ -153,6 +162,7 @@ export class RoomScene extends Phaser.Scene {
       this.input?.off('pointerdown', onPointer);
       this.input?.keyboard?.off('keydown', onKey);
       this.boy = undefined;
+      this.state = undefined;
       this.walker = undefined;
       this.pendingObject = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
@@ -176,6 +186,7 @@ export class RoomScene extends Phaser.Scene {
       boy.x = target.x;
       boy.y = target.y;
       if (walker.state === 'walking') walker.advance();
+      this.persist();
     } else {
       boy.x += (dx / dist) * stepLen;
       boy.y += (dy / dist) * stepLen;
@@ -186,6 +197,22 @@ export class RoomScene extends Phaser.Scene {
       this.pendingObject = undefined;
       this.hooks()?.onObjectReady?.(id);
     }
+  }
+
+  private signature(s: GameState): string {
+    return `${s.position.x},${s.position.y}|${s.looted.size}|${s.inventory.length}|${s.journal.length}`;
+  }
+
+  /** Save whenever position, loot, inventory or journal changed since the last save. */
+  private persist(): void {
+    const boy = this.boy;
+    const state = this.state;
+    if (!boy || !state) return;
+    if (this.walker?.state === 'idle') state.position = { x: boy.x, y: boy.y };
+    const sig = this.signature(state);
+    if (sig === this.savedSig) return;
+    this.savedSig = sig;
+    saveState(state);
   }
 
   private hooks(): RoomHooks | undefined {
