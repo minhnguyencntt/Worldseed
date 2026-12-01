@@ -1,0 +1,110 @@
+// Runs vitest, tsc, the full e2e suite and a repeat e2e run, then writes
+// VERIFICATION.md from their real output. The report functions are pure and
+// exported; main only runs when this file is executed directly.
+import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const NOT_RUN = 'not run';
+// eslint-disable-next-line no-control-regex
+const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
+
+function clean(text) {
+  return String(text ?? '').replace(ANSI, '');
+}
+
+/** Parse the "Tests" summary line of a vitest run. */
+export function parseVitestOutput(text) {
+  const m = clean(text).match(/^\s*Tests\s+(.*)$/m);
+  if (!m) return null;
+  const passed = Number((m[1].match(/(\d+)\s+passed/) ?? [])[1] ?? 0);
+  const failed = Number((m[1].match(/(\d+)\s+failed/) ?? [])[1] ?? 0);
+  if (!/\d/.test(m[1])) return null;
+  return { passed, failed, line: m[1].trim() };
+}
+
+/** Parse the summary of a Playwright run and count reported console errors. */
+export function parsePlaywrightOutput(text) {
+  const t = clean(text);
+  const p = t.match(/^\s*(\d+)\s+passed\b/m);
+  const f = t.match(/^\s*(\d+)\s+failed\b/m);
+  if (!p && !f) return null;
+  const passed = p ? Number(p[1]) : 0;
+  const failed = f ? Number(f[1]) : 0;
+  const consoleErrors = (t.match(/^\s*console error:/gim) ?? []).length;
+  const line = `${passed} passed` + (failed ? `, ${failed} failed` : '');
+  return { passed, failed, line, consoleErrors };
+}
+
+/** Build one VERIFICATION.md section. exitCode null/undefined => not run. */
+export function buildSection({ title, command, kind, exitCode, output }) {
+  const head = `## ${title}\n\n- Command: \`${command}\`\n`;
+  if (exitCode === null || exitCode === undefined) {
+    return `${head}- Exit code: ${NOT_RUN}\n- Passed: ${NOT_RUN}\n- Console errors: ${NOT_RUN}\n`;
+  }
+  let passed;
+  let consoleErrors = 'none reported';
+  if (kind === 'vitest') {
+    const r = parseVitestOutput(output);
+    passed = r ? r.line : 'no test summary found in the output';
+  } else if (kind === 'tsc') {
+    if (exitCode === 0) passed = '1 passed (no type errors)';
+    else {
+      const n = (clean(output).match(/error TS\d+/g) ?? []).length;
+      passed = `0 passed (${n} type errors)`;
+    }
+  } else {
+    const r = parsePlaywrightOutput(output);
+    passed = r ? r.line : 'no test summary found in the output';
+    if (r && r.consoleErrors > 0) consoleErrors = `${r.consoleErrors} console errors reported`;
+  }
+  return `${head}- Exit code: ${exitCode}\n- Passed: ${passed}\n- Console errors: ${consoleErrors}\n`;
+}
+
+/** Join sections into the whole document. */
+export function buildDocument(sections) {
+  const intro =
+    '# Verification\n\nEach section below comes from a command run on this tree. ' +
+    'A command that was not run says "not run" and carries no numbers.\n\n';
+  return intro + sections.join('\n');
+}
+
+function run(command, cwd) {
+  const r = spawnSync(command, {
+    cwd,
+    shell: true,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', CI: '' },
+  });
+  const output = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
+  return { exitCode: typeof r.status === 'number' ? r.status : 1, output };
+}
+
+export function main() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const plan = [
+    { title: 'Vitest', command: 'npx vitest run', kind: 'vitest' },
+    { title: 'tsc', command: 'npx tsc --noEmit', kind: 'tsc' },
+    { title: 'Full e2e run', command: 'npm run test:e2e', kind: 'playwright' },
+    {
+      title: 'Repeat e2e run',
+      command: 'node scripts/free-port.mjs 5180 && npx playwright test --repeat-each=2',
+      kind: 'playwright',
+    },
+  ];
+  const sections = plan.map((p) => {
+    console.log(`running: ${p.command}`);
+    const { exitCode, output } = run(p.command, root);
+    console.log(`  exit code ${exitCode}`);
+    if (exitCode !== 0) console.log(output.split('\n').slice(-40).join('\n'));
+    return buildSection({ ...p, exitCode, output });
+  });
+  const doc = buildDocument(sections);
+  writeFileSync(resolve(root, 'VERIFICATION.md'), doc);
+  console.log('wrote VERIFICATION.md');
+}
+
+const entry = process.argv[1] ? resolve(process.argv[1]) : '';
+if (entry === fileURLToPath(import.meta.url)) main();
