@@ -9,7 +9,7 @@ const GARDEN = '[data-garden-screen]';
 const ROOM_CANVAS = `${ROOM} [data-region="viewport"] canvas`;
 const GARDEN_CANVAS = `${GARDEN} [data-region="viewport"] canvas`;
 const DOOR = { x: 160, y: 170 };
-const GARDEN_SPAWN = { x: 165, y: 65 };
+const GARDEN_SPAWN = { x: 165, y: 105 };
 
 type Pt = { x: number; y: number };
 type Saved = { screen: string; position: Pt; inventory: unknown[]; journal: string[]; looted: string[] };
@@ -162,7 +162,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   await noHorizontalOverflow(page);
 
   // garden walking by tapping
-  await tapWorld(page, GARDEN_CANVAS, 165, 130);
+  await tapWorld(page, GARDEN_CANVAS, 165, 150);
   await expect
     .poll(async () => {
       const p = (await saved(page))?.position;
@@ -193,7 +193,7 @@ test('touch flow: room, door, garden, back in, reload', async ({ page }) => {
   await expectNoOldButtons(page);
 
   // going back in: tap the cottage door
-  await tapWorld(page, GARDEN_CANVAS, 165, 55);
+  await tapWorld(page, GARDEN_CANVAS, 165, 95);
   await expect(page.locator(ROOM)).toBeVisible({ timeout: 30000 });
   await expect(page.locator(GARDEN)).toHaveCount(0);
   await expect.poll(async () => (await saved(page))?.screen).toBe('room');
