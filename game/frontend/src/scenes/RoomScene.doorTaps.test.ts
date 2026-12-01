@@ -160,3 +160,44 @@ describe('door tap: the choice opens once per tap, also after LOOK OUTSIDE and B
     expect(ready.length).toBe(6);
   });
 });
+
+describe('door tap: the boy stops on doorWalkTarget(room), not on the door prop', () => {
+  const rig = async () => {
+    const ready: { x: number; y: number }[] = [];
+    const made = await makeScene({ onDoorReady: () => {}, onObjectReady: () => {}, onLeaveObject: () => {} });
+    const { doorWalkTarget } = await import('../room/rooms/boysRoom');
+    const hooks = { onDoorReady: () => void ready.push({ x: made.scene.boy.x, y: made.scene.boy.y }), onObjectReady: () => {}, onLeaveObject: () => {} };
+    made.scene.game.registry.set((await import('./RoomScene')).ROOM_HOOKS_KEY, hooks);
+    made.scene.create();
+    return { ...made, ready, target: doorWalkTarget(made.boysRoom) };
+  };
+
+  it('a tap from elsewhere ends at (165,175) with onDoorReady called exactly once', async () => {
+    const { scene, boysRoom, tap, ready, target } = await rig();
+    expect(target).toEqual({ x: 165, y: 175 });
+    vi.spyOn(performance, 'now').mockReturnValue(5000);
+    const door = boysRoom.objects.find((o) => o.id === 'door')!.position;
+    tap(door.x, door.y);
+    for (let i = 0; i < 800; i++) scene.update(0, 50);
+    expect({ x: scene.boy.x, y: scene.boy.y }).toEqual(target);
+    expect(ready).toEqual([target]);
+  });
+
+  it('with the boy already at (165,175), five taps give exactly five calls', async () => {
+    const { scene, boysRoom, tap, ready, target } = await rig();
+    let now = 5000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const door = boysRoom.objects.find((o) => o.id === 'door')!.position;
+    now += 200;
+    tap(door.x, door.y);
+    for (let i = 0; i < 800; i++) scene.update(0, 50);
+    expect(ready.length).toBe(1);
+    for (let n = 1; n <= 5; n++) {
+      now += 200;
+      tap(door.x, door.y);
+      for (let i = 0; i < 40; i++) scene.update(0, 50);
+      expect(ready.length, `after tap ${n}`).toBe(1 + n);
+      expect({ x: scene.boy.x, y: scene.boy.y }).toEqual(target);
+    }
+  });
+});

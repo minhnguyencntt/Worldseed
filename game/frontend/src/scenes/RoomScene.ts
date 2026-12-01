@@ -3,7 +3,7 @@ import boyIdleData from '../art/boy/boy-idle.json';
 import boyIdleUrl from '../art/boy/boy-idle.webp';
 import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
-import { boysRoom } from '../room/rooms/boysRoom';
+import { boysRoom, doorWalkTarget } from '../room/rooms/boysRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { DEFAULT_SPAWN, loadState, saveState, type GameState } from '../room/gameState';
 import { tapToWorld } from '../room/tapToWorld';
@@ -263,7 +263,7 @@ export class RoomScene extends Phaser.Scene {
       return;
     }
     this.hooks()?.onLeaveObject?.();
-    const spot = this.spotNextTo(best);
+    const spot = best.id === 'door' ? doorWalkTarget(boysRoom) : this.spotNextTo(best);
     const moving = spot ? walker.tapTo(spot) : false;
     this.pendingObject = best.id;
     // Already standing there (or unreachable): controls show right away on the next update.
