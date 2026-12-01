@@ -7,6 +7,7 @@ import { createPlaceholderScene } from './scenes/PlaceholderScene';
 import { boysRoom } from './room/rooms/boysRoom';
 import { loadState } from './room/gameState';
 import { createRoomLayout } from './ui/RoomLayout';
+import { mountInventoryButton } from './ui/InventoryButton';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 
 const FADE_MS = 400;
@@ -59,6 +60,7 @@ window.addEventListener(START_EVENT, () => {
     },
   });
   host.prepend(room.root);
+  mountInventoryButton(host, { onOpen: () => room.inventory?.open() });
   // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
   const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
   debugWindow.Phaser ??= {};
@@ -84,7 +86,6 @@ window.addEventListener(START_EVENT, () => {
   roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
   roomGame.registry.set(GAME_STATE_KEY, roomState);
   roomGame.registry.set(ROOM_HOOKS_KEY, {
-    onBackpack: () => room.inventory?.open(),
     onObjectReady: (id: string) => room.actions?.open(id),
     onLeaveObject: () => room.actions?.close(),
   });

@@ -195,8 +195,7 @@ export class RoomScene extends Phaser.Scene {
     if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
       const id = this.pendingObject;
       this.pendingObject = undefined;
-      if (id === 'backpack' && this.hooks()?.onBackpack) this.hooks()!.onBackpack!();
-      else this.hooks()?.onObjectReady?.(id);
+      this.hooks()?.onObjectReady?.(id);
     }
   }
 

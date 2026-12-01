@@ -10,7 +10,7 @@ import type { GameState } from '../room/gameState';
 export interface RoomLayoutText {
   title: string;
   subtitle: string;
-  dialogue: string;
+  dialogue: string | string[];
   button: string;
   onStart: () => void;
   /** Room and state for the object controls; without them no controls are made. */
@@ -64,7 +64,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   const dialogueRegion = document.createElement('section');
   dialogueRegion.className = 'room__dialogue';
   dialogueRegion.setAttribute('data-region', 'dialogue');
-  const dialogue = createDialogue(text.dialogue);
+  const dialogue = createDialogue(Array.isArray(text.dialogue) ? text.dialogue.join(' ') : text.dialogue);
   dialogueRegion.appendChild(dialogue.root);
 
   const action = document.createElement('div');
