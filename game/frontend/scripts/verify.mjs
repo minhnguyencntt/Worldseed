@@ -63,8 +63,8 @@ export function buildSection({ title, command, kind, exitCode, output }) {
 }
 
 const DEFAULT_INTRO =
-  '# Verification\n\nEach section below comes from a command run on this tree. ' +
-  'A command that was not run says "not run" and carries no numbers.\n\n';
+  '# Verification\n\n' +
+  'Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dependency cache, starts the dev server for the e2e run, then runs four commands in order: vitest, tsc, the full Playwright e2e run, and the repeat e2e run. Each section below records that command\'s exit code, pass count and console errors. The e2e runs save screenshots to e2e/screenshots/, and the script writes these results to VERIFICATION.md.\n\n';
 
 /**
  * Join sections into the whole document. Pure function of the existing text and

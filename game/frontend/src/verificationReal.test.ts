@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 /**
  * VERIFICATION.md must hold the real results of `npm run free-port && npm run verify`:
@@ -53,6 +54,63 @@ describe('VERIFICATION.md holds real results', () => {
       it('records the console-error result', () => {
         expect(line(sec?.body ?? '', 'Console errors').length).toBeGreaterThan(0);
       });
+    });
+  });
+});
+
+const BAD_INTRO: [string, RegExp][] = [
+  ['a missing shell', /\bno\s+shell\b|\bshell\b[^.\n]*\b(missing|unavailable|absent)\b|\b(without|lacked|lacking)\b[^.\n]*\bshell\b/i],
+  ['results that were not run', /not\s+(been\s+)?run\b|never\s+run\b|wasn'?t\s+run|were\s+not\s+run/i],
+  ['earlier sessions', /earlier\s+(sessions?|tickets?)/i],
+  ['no real results', /no\s+real\b|nothing\s+here\s+is\s+invented/i],
+];
+
+function introOf(doc: string): string {
+  const at = doc.search(/^## /m);
+  return at >= 0 ? doc.slice(0, at) : doc;
+}
+
+describe('VERIFICATION.md intro describes the real scripted run', () => {
+  const real = introOf(text);
+
+  BAD_INTRO.forEach(([name, re]) => {
+    it(`the file intro has no statement about ${name}`, () => {
+      expect(real).not.toMatch(re);
+    });
+  });
+
+  it('the file intro names the script and the checks it runs', () => {
+    expect(real).toMatch(/verify/i);
+    expect(real).toMatch(/vitest/i);
+    expect(real).toMatch(/tsc/i);
+    expect(real).toMatch(/e2e|playwright/i);
+    expect(real).toMatch(/screenshot/i);
+  });
+
+  describe('builder default intro', () => {
+    let built = '';
+    it('is built by buildDocument without an existing file', async () => {
+      const mod = await import(/* @vite-ignore */ pathToFileURL(resolve(__dirname, '../scripts/verify.mjs')).href);
+      built = introOf(mod.buildDocument(['## Vitest\n\n- Exit code: 0\n'], ''));
+      expect(built.length).toBeGreaterThan(0);
+    });
+
+    BAD_INTRO.forEach(([name, re]) => {
+      it(`has no statement about ${name}`, async () => {
+        const mod = await import(/* @vite-ignore */ pathToFileURL(resolve(__dirname, '../scripts/verify.mjs')).href);
+        const intro = introOf(mod.buildDocument(['## Vitest\n\n- Exit code: 0\n'], ''));
+        expect(intro).not.toMatch(re);
+      });
+    });
+
+    it('names the checks, the screenshots and where results go', async () => {
+      const mod = await import(/* @vite-ignore */ pathToFileURL(resolve(__dirname, '../scripts/verify.mjs')).href);
+      const intro = introOf(mod.buildDocument(['## Vitest\n\n- Exit code: 0\n'], ''));
+      expect(intro).toMatch(/vitest/i);
+      expect(intro).toMatch(/tsc/i);
+      expect(intro).toMatch(/e2e|playwright/i);
+      expect(intro).toMatch(/screenshots?/i);
+      expect(intro).toMatch(/VERIFICATION\.md/);
     });
   });
 });

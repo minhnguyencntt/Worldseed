@@ -1,6 +1,6 @@
 # Verification
 
-Taken only from the outputs of the earlier tickets. The earlier sessions had no shell, so none of the four commands has a real exit code or a pass count on record. Nothing here is invented.
+Written by `npm run verify` (scripts/verify.mjs). The script clears the Vite dependency cache, starts the dev server for the e2e run, then runs four commands in order: vitest, tsc, the full Playwright e2e run, and the repeat e2e run. Each section below records that command's exit code, pass count and console errors. The e2e runs save screenshots to e2e/screenshots/, and the script writes these results to VERIFICATION.md.
 
 ## Vitest
 
