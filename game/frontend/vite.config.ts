@@ -5,6 +5,10 @@ export default defineConfig({
     port: 5180,
     strictPort: true,
   },
+  optimizeDeps: {
+    // Pre-bundle phaser at startup so a stale cached bundle never 504s.
+    include: ['phaser'],
+  },
   preview: {
     port: 5180,
     strictPort: true,
