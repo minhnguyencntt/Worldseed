@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { villageRoom } from '../room/rooms/villageRoom';
+import { villageRoom, villageStalls, type VillageStall } from '../room/rooms/villageRoom';
+import { CELL_SIZE } from '../room/walkController';
 
 vi.mock('phaser', () => {
   class Scene {
@@ -226,51 +227,86 @@ describe('VillageScene return point', () => {
   });
 });
 
-// Contract (shop stalls): the two shop cottages on either side of the square are the stalls. A tap
-// on one of them calls the onStall hook (the shop opens); ordinary ground taps do not.
-const STALLS = villageRoom.blocked.filter((r) => r.x > 0 && r.y > 0 && r.y < 100);
-const stallCentre = (r: { x: number; y: number; width: number; height: number }) => ({
-  x: r.x + r.width / 2,
-  y: r.y + r.height / 2,
-});
+// Contract (shop stalls): each stall in villageStalls is tapped in its tap area. The boy walks to that
+// stall's walk point and, once he stands there, onStall runs with the shopId of the stall he reached.
+// Ordinary ground taps and the winter gate never open a shop.
+const COCOA = villageStalls.find((s) => s.shopId === 'hot-cocoa')!;
+const SLED = villageStalls.find((s) => s.shopId === 'skates-and-sleds')!;
+const tapCentre = (r: VillageStall) => ({ x: r.tap.x + r.tap.width / 2, y: r.tap.y + r.tap.height / 2 });
 
 describe('VillageScene shop stalls', () => {
-  it('has two shop cottages to tap', () => {
-    expect(STALLS).toHaveLength(2);
-  });
-
-  it('opens the shop when the left cottage is tapped', async () => {
+  it('the cocoa stall opens the hot cocoa shop', async () => {
     const opened: unknown[] = [];
-    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    const { scene, tap, settle } = await makeScene({ onStall: (id: unknown) => void opened.push(id) });
     scene.create();
-    const c = stallCentre(STALLS[0]);
+    const c = tapCentre(COCOA);
     tap(c.x, c.y);
     settle();
-    expect(opened).toHaveLength(1);
+    expect(opened).toEqual(['hot-cocoa']);
   });
 
-  it('opens the shop when the right cottage is tapped', async () => {
+  it('the sled stall opens the skates and sleds shop', async () => {
     const opened: unknown[] = [];
-    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    const { scene, tap, settle } = await makeScene({ onStall: (id: unknown) => void opened.push(id) });
     scene.create();
-    const c = stallCentre(STALLS[1]);
+    const c = tapCentre(SLED);
     tap(c.x, c.y);
     settle();
-    expect(opened).toHaveLength(1);
+    expect(opened).toEqual(['skates-and-sleds']);
   });
 
-  it('does not open the shop for an ordinary tap on the village ground', async () => {
+  it('tapping the cocoa stall and then the sled stall opens each shop in turn', async () => {
     const opened: unknown[] = [];
-    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    const { scene, tap, settle } = await makeScene({ onStall: (id: unknown) => void opened.push(id) });
+    scene.create();
+    const cocoa = tapCentre(COCOA);
+    tap(cocoa.x, cocoa.y);
+    settle();
+    const sled = tapCentre(SLED);
+    tap(sled.x, sled.y);
+    settle();
+    expect(opened).toEqual(['hot-cocoa', 'skates-and-sleds']);
+  });
+
+  it('walks the boy to the stall he tapped, and he is standing there when its shop opens', async () => {
+    let at: { x: number; y: number } | null = null;
+    const { scene, tap, boy, settle } = await makeScene({
+      onStall: () => {
+        at = { x: boy().x, y: boy().y };
+      },
+    });
+    scene.create();
+    const c = tapCentre(SLED);
+    tap(c.x, c.y);
+    settle();
+    expect(at).not.toBeNull();
+    expect(Math.hypot(at!.x - SLED.walk.x, at!.y - SLED.walk.y)).toBeLessThan(2 * CELL_SIZE);
+  });
+
+  it('every stall in the village opens its own shop', async () => {
+    for (const stall of villageStalls) {
+      const opened: unknown[] = [];
+      const { scene, tap, settle } = await makeScene({ onStall: (id: unknown) => void opened.push(id) });
+      scene.create();
+      const c = tapCentre(stall);
+      tap(c.x, c.y);
+      settle();
+      expect(opened, `${stall.shopId} stall`).toEqual([stall.shopId]);
+    }
+  });
+
+  it('does not open a shop for an ordinary tap on the village ground', async () => {
+    const opened: unknown[] = [];
+    const { scene, tap, settle } = await makeScene({ onStall: (id: unknown) => void opened.push(id) });
     scene.create();
     tap(160, 120);
     settle();
     expect(opened).toEqual([]);
   });
 
-  it('does not open the shop for a tap on the winter gate', async () => {
+  it('does not open a shop for a tap on the winter gate', async () => {
     const opened: unknown[] = [];
-    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    const { scene, tap, settle } = await makeScene({ onStall: (id: unknown) => void opened.push(id) });
     scene.create();
     tap(RETURN_POINT.x, RETURN_POINT.y);
     settle();
@@ -280,7 +316,7 @@ describe('VillageScene shop stalls', () => {
   it('does not throw when a stall is tapped and no hooks are registered', async () => {
     const { scene, tap, settle } = await makeScene({});
     scene.create();
-    const c = stallCentre(STALLS[0]);
+    const c = tapCentre(COCOA);
     tap(c.x, c.y);
     expect(() => settle()).not.toThrow();
   });

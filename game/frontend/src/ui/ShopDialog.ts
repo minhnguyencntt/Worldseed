@@ -1,10 +1,12 @@
 import './shopDialog.css';
 import type { GameState } from '../room/gameState';
-import { buy, SHOP_GOODS, type ShopGood } from '../room/shops';
+import { buy, SHOPS, type ShopGood } from '../room/shops';
 import { touchTarget } from './tokens';
 
 export interface ShopDialogOptions {
   state: GameState;
+  /** The stall to open: the id of a shop in SHOPS. Its goods are listed and its name is the heading. */
+  shopId: string;
   /** Runs after a purchase goes through. A refused purchase does not call it. */
   onChange?(): void;
   /** Runs once, when the shop closes. */
@@ -26,13 +28,15 @@ export function refusalLine(good: ShopGood): string {
 }
 
 /**
- * Layer C interaction overlay: the market stall. Lists every good with its picture, name and
- * price, and the purse amount. Tapping an affordable good buys it; an unaffordable one is refused
+ * Layer C interaction overlay: the market stall. Lists the stall's goods with their pictures, names
+ * and prices, and the purse amount. Tapping an affordable good buys it; an unaffordable one is refused
  * kindly and changes nothing. CLOSE, Escape and a tap on the backdrop close it without buying.
  * The backdrop swallows pointer and touch input so the village behind it never receives them.
  */
 export function openShopDialog(options: ShopDialogOptions): ShopDialog {
   const { state } = options;
+  const shop = SHOPS.find((s) => s.id === options.shopId);
+  const shopGoods = shop?.goods ?? [];
   const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   let closed = false;
 
@@ -55,7 +59,7 @@ export function openShopDialog(options: ShopDialogOptions): ShopDialog {
   head.className = 'shop-dialog__head';
   const title = document.createElement('h2');
   title.className = 'shop-dialog__title';
-  title.textContent = 'Market Stall';
+  title.textContent = shop?.name ?? 'Market Stall';
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'shop-dialog__close';
@@ -73,7 +77,7 @@ export function openShopDialog(options: ShopDialogOptions): ShopDialog {
   purseCoins.textContent = 'COINS';
   purse.append(purseLabel, ' ', purseValue, ' ', purseCoins);
 
-  const goods = SHOP_GOODS.map((good) => {
+  const goods = shopGoods.map((good) => {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'shop-dialog__good';
@@ -123,7 +127,7 @@ export function openShopDialog(options: ShopDialogOptions): ShopDialog {
   };
 
   goods.forEach((row, i) => {
-    const good = SHOP_GOODS[i];
+    const good = shopGoods[i];
     row.addEventListener('click', (e) => {
       e.stopPropagation();
       tryBuy(good);

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import boyIdleData from '../art/winter-boy-idle.json';
-import { villageRoom } from '../room/rooms/villageRoom';
+import { villageRoom, villageStalls, type VillageStall } from '../room/rooms/villageRoom';
 import { buildGrid, CELL_SIZE, createWalkController, type Direction, type WalkController } from '../room/walkController';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
@@ -20,8 +20,8 @@ export const VILLAGE_HOOKS_KEY = 'villageHooks';
 export interface VillageHooks {
   /** The boy stands at the winter gate after it was tapped: the winter garden shows again. */
   onReturn?(): void;
-  /** The boy stands at a shop stall after it was tapped: the shop opens. */
-  onStall?(): void;
+  /** The boy stands at a shop stall after it was tapped: that stall's shop opens. */
+  onStall?(shopId: string): void;
 }
 
 const VILLAGE_WIDTH = villageRoom.width;
@@ -31,15 +31,19 @@ const WALK_SPEED = 60;
 const GATE_RADIUS = 16;
 const GATE = villageRoom.objects.find((o) => o.id === 'winter-gate')!.position;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
-/** The two shop cottages on either side of the square are the stalls. */
-const STALLS = villageRoom.blocked.filter((r) => r.x > 0 && r.y > 0 && r.y < 100);
-
 function isGateTap(point: Point): boolean {
   return Math.hypot(GATE.x - point.x, GATE.y - point.y) <= GATE_RADIUS;
 }
 
-function isStallTap(point: Point): boolean {
-  return STALLS.some((r) => point.x >= r.x && point.x <= r.x + r.width && point.y >= r.y && point.y <= r.y + r.height);
+/** The stall whose tap area holds the point, if any. */
+function stallAt(point: Point): VillageStall | undefined {
+  return villageStalls.find(
+    (s) =>
+      point.x >= s.tap.x &&
+      point.x <= s.tap.x + s.tap.width &&
+      point.y >= s.tap.y &&
+      point.y <= s.tap.y + s.tap.height,
+  );
 }
 
 export class VillageScene extends Phaser.Scene {
@@ -50,7 +54,8 @@ export class VillageScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingReturn = false;
-  private pendingStall = false;
+  /** The shop of the stall the boy is walking to, null when no stall was tapped. */
+  private pendingStall: string | null = null;
 
   constructor() {
     super(VILLAGE_SCENE_KEY);
@@ -76,7 +81,7 @@ export class VillageScene extends Phaser.Scene {
     this.objects.push(boy);
     this.boy = boy;
     this.pendingReturn = false;
-    this.pendingStall = false;
+    this.pendingStall = null;
     this.shownAnim = '';
     this.showAnimation();
 
@@ -104,7 +109,7 @@ export class VillageScene extends Phaser.Scene {
       this.boy = undefined;
       this.walker = undefined;
       this.pendingReturn = false;
-      this.pendingStall = false;
+      this.pendingStall = null;
       for (const o of this.objects) {
         (o as Phaser.GameObjects.Sprite).anims?.stop?.();
         o.destroy();
@@ -143,9 +148,10 @@ export class VillageScene extends Phaser.Scene {
       const hooks = this.game.registry.get(VILLAGE_HOOKS_KEY) as VillageHooks | undefined;
       hooks?.onReturn?.();
     } else if (this.pendingStall) {
-      this.pendingStall = false;
+      const shopId = this.pendingStall;
+      this.pendingStall = null;
       const hooks = this.game.registry.get(VILLAGE_HOOKS_KEY) as VillageHooks | undefined;
-      hooks?.onStall?.();
+      hooks?.onStall?.(shopId);
     }
   }
 
@@ -153,15 +159,16 @@ export class VillageScene extends Phaser.Scene {
     const walker = this.walker;
     if (!walker) return;
     this.pendingReturn = false;
-    this.pendingStall = false;
+    this.pendingStall = null;
     if (isGateTap(point)) {
       this.pendingReturn = true;
       this.walkNear(GATE);
       return;
     }
-    if (isStallTap(point)) {
-      this.pendingStall = true;
-      this.walkNear(point);
+    const stall = stallAt(point);
+    if (stall) {
+      this.pendingStall = stall.shopId;
+      this.walkNear(stall.walk);
       return;
     }
     this.walkNear(point);

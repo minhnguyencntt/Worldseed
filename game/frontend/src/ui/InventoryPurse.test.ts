@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createInventoryPane } from './InventoryPane';
 import { createDefaultState, type GameState } from '../room/gameState';
+import { buy, SHOP_GOODS } from '../room/shops';
 
 // Contract (inventory purse): the backpack shows the purse amount in [data-purse] whenever it is
 // opened, so a coin find or a purchase is visible the next time the boy looks in his backpack.
@@ -40,5 +44,36 @@ describe('backpack purse', () => {
     document.body.replaceChildren(pane.root);
     pane.open();
     expect(pane.root.querySelector('[data-purse]')!.textContent).toMatch(/\b0\b/);
+  });
+});
+
+// Contract (bought items): a good bought in a shop shows its picture in the backpack. The picture is
+// the good's file in the shop art folder, public/art/shop/<icon>.webp.
+
+const SHOP_ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../public/art/shop');
+
+describe('backpack pictures for bought goods', () => {
+  it('shows the picture of a bought good', () => {
+    state.purse = 100;
+    const cocoa = SHOP_GOODS.find((g) => g.id === 'hot-cocoa')!;
+    buy(state, cocoa.id);
+    const pane = createInventoryPane({ state });
+    document.body.replaceChildren(pane.root);
+    pane.open();
+    const src = pane.root.querySelector(`[data-item="${cocoa.id}"] img`)?.getAttribute('src') ?? '';
+    expect(src).toMatch(new RegExp(`(^|/)art/shop/${cocoa.icon}\\.webp$`));
+  });
+
+  it('finds a picture in the shop art folder for every good sold', () => {
+    state.purse = 1000;
+    for (const g of SHOP_GOODS) buy(state, g.id);
+    const pane = createInventoryPane({ state });
+    document.body.replaceChildren(pane.root);
+    pane.open();
+    for (const g of SHOP_GOODS) {
+      const src = pane.root.querySelector(`[data-item="${g.id}"] img`)?.getAttribute('src') ?? '';
+      expect(src, `${g.id} picture`).toMatch(new RegExp(`(^|/)art/shop/${g.icon}\\.webp$`));
+      expect(existsSync(join(SHOP_ART_DIR, `${g.icon}.webp`)), `${g.id} file exists`).toBe(true);
+    }
   });
 });

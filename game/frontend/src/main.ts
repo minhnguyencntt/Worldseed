@@ -360,10 +360,11 @@ function mountGame(): void {
     manager.show('garden');
   };
   // A tap on a market stall: the shop opens over the village; purchases are saved as they happen.
-  const openShop = () => {
+  const openShop = (shopId: string) => {
     activeShop?.close();
     activeShop = openShopDialog({
       state: store.state,
+      shopId,
       onChange: () => saveState(store.state),
       onClose: () => {
         activeShop = null;
