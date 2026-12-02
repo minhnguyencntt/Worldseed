@@ -19,6 +19,8 @@ export interface ActionBar {
   root: HTMLElement;
   open(objectId: string): void;
   close(): void;
+  /** The object whose controls are showing, or null when none is open. */
+  openObjectId(): string | null;
   destroy(): void;
 }
 
@@ -88,6 +90,7 @@ export function createActionBar(options: ActionBarOptions): ActionBar {
       options.onChange?.(objectId);
     },
     close,
+    openObjectId: () => current,
     destroy() {
       alive = false;
       root.replaceChildren();

@@ -12,7 +12,11 @@ import { createRoomLayout } from './ui/RoomLayout';
 import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton } from './ui/InventoryButton';
 import { mountStartOverButton } from './ui/StartOverButton';
+import { mountWhatNextButton } from './ui/WhatNextButton';
 import { openConfirmDialog } from './ui/ConfirmDialog';
+import { openSuggestionDialog, type SuggestionDialog } from './ui/SuggestionDialog';
+import { listRecentSuggestions, postSuggestion } from './ui/suggestionsClient';
+import type { SuggestionScreen } from './ui/suggestionTarget';
 import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView } from './ui/OutsideView';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
@@ -150,6 +154,10 @@ function mountGame(): void {
       scene: [scene],
     });
   let activeRoom: ReturnType<typeof createRoomLayout> | null = null;
+  let activeGarden: ReturnType<typeof createGardenLayout> | null = null;
+  // The idea dialog opened by the shell WHAT NEXT? button; closed when the game is torn down.
+  let suggestion: SuggestionDialog | null = null;
+  let mountedAlive = true;
 
   const mountRoom = (ctx: ScreenContext): ScreenHandle => {
     const room = createRoomLayout({
@@ -237,6 +245,7 @@ function mountGame(): void {
       dialogue: [takeSavedLine('THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?')],
       store,
     });
+    activeGarden = garden;
     const gardenGame = newGame(garden.viewport, GardenScene);
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
@@ -258,6 +267,7 @@ function mountGame(): void {
       refresh: () => gardenGame.scale.refresh(),
       destroy: () => {
         clearInterval(timer);
+        if (activeGarden === garden) activeGarden = null;
         saveState(roomState);
         const i = debugGames.indexOf(gardenGame);
         if (i >= 0) debugGames.splice(i, 1);
@@ -299,7 +309,46 @@ function mountGame(): void {
     },
   });
 
+  // Shell WHAT NEXT?: the idea dialog for the screen on show, with the open object or door chosen.
+  // Reads the screen from the saved state: 'outside' while the outside view is open over the room.
+  const openWhatNext = () => {
+    const shown = roomState.screen;
+    let screen: SuggestionScreen;
+    let roomId: string;
+    let objectId: string | undefined;
+    let say: (text: string) => void;
+    if (shown === 'garden') {
+      screen = 'garden';
+      roomId = gardenRoom.id;
+      say = (t) => activeGarden?.say(t);
+    } else {
+      screen = shown === 'outside' ? 'outside' : 'room';
+      roomId = boysRoom.id;
+      // A door choice open over the room is the door; otherwise the object whose controls are showing.
+      objectId = shown === 'outside' ? 'door' : activeRoom?.doorChoice.isOpen() ? 'door' : activeRoom?.actions?.openObjectId() ?? undefined;
+      say = (t) => activeRoom?.say(t);
+    }
+    const target = { screen, roomId, objectId: objectId ?? '' };
+    void listRecentSuggestions(target).then((recent) => {
+      if (!mountedAlive) return;
+      suggestion?.close();
+      suggestion = openSuggestionDialog({
+        screen,
+        objectId,
+        recent,
+        onSend: async (submission) => {
+          await postSuggestion({ ...target, objectId: submission.objectId, action: submission.action, prompt: submission.prompt });
+          if (mountedAlive) say('Your idea was saved.');
+        },
+      });
+    });
+  };
+  const whatNextButton = mountWhatNextButton(host, { onOpen: openWhatNext });
+
   teardownGame = () => {
+    mountedAlive = false;
+    suggestion?.close();
+    suggestion = null;
     // Close the outside view first: its close re-measures the room, which must still be mounted.
     outsideView?.close();
     outsideView = null;
@@ -308,6 +357,7 @@ function mountGame(): void {
     hudPane = null;
     inventoryButton.destroy();
     startOverButton.destroy();
+    whatNextButton.destroy();
   };
 
   // Reload while looking outside: the room is mounted underneath, so the outside view reopens over it.
