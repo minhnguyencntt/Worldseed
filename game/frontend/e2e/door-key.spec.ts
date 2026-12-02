@@ -107,9 +107,11 @@ function scenario(input: Input): void {
     await expect(page.locator(GARDEN_CANVAS)).toBeVisible();
     await expect.poll(async () => (await saved(page))?.screen).toBe('garden');
 
-    // reload: the garden comes back, and the boy can still go back in and out through the door
+    // reload: a saved game resumes on the garden without the start button, and the boy can
+    // still go back in and out through the door
     await page.reload();
-    await startGame(page, input);
+    await waitForLayoutSettled(page);
+    await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
     await expect(page.locator(GARDEN_CANVAS)).toBeVisible({ timeout: 15000 });
     await expect(page.locator(ROOM)).toHaveCount(0);
 
