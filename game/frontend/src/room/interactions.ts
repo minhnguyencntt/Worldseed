@@ -68,7 +68,10 @@ export function loot(room: Room, state: StateTarget, objectId: string): LootResu
 
   const items = object.loot.map((i) => ({ ...i }));
   change(state, (s) => {
-    s.inventory.push(...items.map((i) => ({ ...i })));
+    for (const i of items) {
+      if (i.coins !== undefined) s.purse += i.coins;
+      else s.inventory.push({ ...i });
+    }
     s.looted.add(object.id);
     s.journal.push(`Looted ${object.name}: ${items.map((i) => i.name).join(', ')}`);
   });

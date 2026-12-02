@@ -4,6 +4,8 @@ export interface LootItem {
   description: string;
   /** Name of the icon art, never text baked into an image. */
   icon: string;
+  /** A coin find: looting adds this amount to the purse instead of adding an inventory item. */
+  coins?: number;
 }
 
 export interface Point {
@@ -29,6 +31,8 @@ export interface RoomObject {
   /** What SEARCH says once the loot is taken; the general line is used when absent. */
   searchEmpty?: string;
   loot: LootItem[];
+  /** For a gate: the id of the room it leads to. */
+  target?: string;
 }
 
 export interface Room {
