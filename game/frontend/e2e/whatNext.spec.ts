@@ -295,10 +295,22 @@ for (const vp of FIT_VIEWPORTS) {
         }).length;
       });
       expect(visible).toBeGreaterThanOrEqual(2);
-      for (const sel of ['button:has-text("CANCEL")', 'button:has-text("SEND")']) {
-        const b = await page.locator(`${DIALOG} ${sel}`).boundingBox();
-        expect(b!.y + b!.height).toBeLessThanOrEqual(vp.height + 0.5);
-        expect(b!.y).toBeGreaterThanOrEqual(0);
+      const controls: Array<[string, string]> = [
+        [`${DIALOG} h2`, 'object name'],
+        [`${DIALOG} [data-action="inspect"]`, 'INSPECT'],
+        [`${DIALOG} [data-action="search"]`, 'SEARCH'],
+        [`${DIALOG} [data-action="loot"]`, 'LOOT'],
+        [PROMPT, 'prompt'],
+        [`${DIALOG} button:has-text("CANCEL")`, 'CANCEL'],
+        [`${DIALOG} button:has-text("SEND")`, 'SEND'],
+      ];
+      for (const [selector, label] of controls) {
+        const b = await page.locator(selector).first().boundingBox();
+        expect(b, `${label} has a box`).not.toBeNull();
+        expect(b!.x, `${label} left`).toBeGreaterThanOrEqual(0);
+        expect(b!.y, `${label} top`).toBeGreaterThanOrEqual(0);
+        expect(b!.x + b!.width, `${label} right`).toBeLessThanOrEqual(vp.width + 0.5);
+        expect(b!.y + b!.height, `${label} bottom`).toBeLessThanOrEqual(vp.height + 0.5);
       }
     });
   });
