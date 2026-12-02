@@ -86,6 +86,21 @@ function setup(initial: Record<string, string> = {}) {
 beforeEach(() => setup());
 afterEach(() => vi.unstubAllGlobals());
 
+function versioned(over: Record<string, unknown> = {}) {
+  return JSON.stringify({
+    version: 2,
+    started: true,
+    screen: 'room',
+    position: { x: 160, y: 130 },
+    facing: 'down',
+    dialogueLine: '',
+    looted: [],
+    inventory: [],
+    journal: [],
+    ...over,
+  });
+}
+
 async function savedKey() {
   return (await import('../room/gameState')).STORAGE_KEY;
 }
@@ -94,7 +109,7 @@ describe('RoomScene restores the saved state on load', () => {
   it('puts the boy at the saved position', async () => {
     const key = await savedKey();
     setup({
-      [key]: JSON.stringify({ screen: 'room', position: { x: 125, y: 105 }, looted: ['bed'], inventory: [], journal: [] }),
+      [key]: versioned({ position: { x: 125, y: 105 }, looted: ['bed'] }),
     });
     const { scene, sprites } = await makeScene();
     scene.create();
@@ -158,12 +173,23 @@ describe('RoomScene restores the saved state on load', () => {
   });
 });
 
+describe('RoomScene reads the versioned store', () => {
+  it('ignores an unversioned save with a position', async () => {
+    const key = await savedKey();
+    setup({ [key]: JSON.stringify({ position: { x: 125, y: 105 }, looted: [], inventory: [], journal: [] }) });
+    const { scene, sprites } = await makeScene();
+    scene.create();
+    const boy = sprites.find((s) => s.key === 'boy-idle');
+    expect([boy.x, boy.y]).toEqual([160, 130]);
+  });
+});
+
 describe('RoomScene saves after each action', () => {
   it('saves the new position once the boy has moved, keeping loot and journal', async () => {
     const key = await savedKey();
     const item = { id: 'coins', name: 'Coins', description: 'Shiny.', icon: 'coins' };
     setup({
-      [key]: JSON.stringify({
+      [key]: versioned({
         position: { x: 125, y: 105 },
         looted: ['bed'],
         inventory: [item],
@@ -179,7 +205,9 @@ describe('RoomScene saves after each action', () => {
     expect(boy.x).not.toBe(125);
 
     const saved = JSON.parse(storage.getItem(key)!);
+    expect(saved.version).toBe(2);
     expect(saved.position).toEqual({ x: boy.x, y: boy.y });
+    expect(saved.facing).toBe('right');
     expect(saved.looted).toEqual(['bed']);
     expect(saved.inventory).toEqual([item]);
     expect(saved.journal).toEqual(['Searched the bed.']);
