@@ -42,13 +42,19 @@ export const boysRoom: Room = {
       name: 'Wardrobe',
       position: { x: 270, y: 50 },
       inspect: 'An open wardrobe with clothes hanging inside.',
-      search: 'Behind the clothes hangs a sturdy travel cloak.',
+      search: 'Behind the clothes you find a travel cloak and a wooden practice sword.',
       loot: [
         {
           id: 'travel-cloak',
           name: 'Travel Cloak',
           description: 'A warm green-brown cloak made for long roads.',
           icon: 'travel-cloak',
+        },
+        {
+          id: 'wooden-practice-sword',
+          name: 'Wooden Practice Sword',
+          description: 'A blunt oak sword, worn smooth from practice.',
+          icon: 'wooden-practice-sword',
         },
       ],
     },

@@ -8,7 +8,7 @@ const filled = (s: unknown) => typeof s === 'string' && s.trim().length > 0;
 
 const EXPECTED_LOOT: Record<string, string[]> = {
   bookshelf: ['letter', 'old book'],
-  wardrobe: ['travel cloak'],
+  wardrobe: ['travel cloak', 'SWORD'],
   bed: ['coins'],
   pillow: ['coins'],
   table: ['game shell', 'journal', 'quill'],
@@ -37,8 +37,12 @@ describe('boysRoom data', () => {
 
   it('loot per object matches the goal exactly', () => {
     for (const o of boysRoom.objects) {
-      const names = o.loot.map((l) => norm(l.name)).sort();
-      expect(names, `${o.id} loot`).toEqual([...EXPECTED_LOOT[o.id]].sort());
+      const expected = EXPECTED_LOOT[o.id];
+      const names = o.loot
+        .map((l) => norm(l.name))
+        .map((n) => (expected.includes('SWORD') && n.includes('sword') ? 'SWORD' : n))
+        .sort();
+      expect(names, `${o.id} loot`).toEqual([...expected].sort());
     }
   });
 

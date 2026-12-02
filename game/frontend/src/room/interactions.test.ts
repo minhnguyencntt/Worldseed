@@ -1,5 +1,8 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { createDefaultState } from './gameState';
+import { beforeEach } from 'vitest';
+import { createDefaultState, createStateStore, loadState } from './gameState';
+import { boysRoom } from './rooms/boysRoom';
 import { inspect, isEmpty, loot, search } from './interactions';
 import type { Room } from './types';
 
@@ -103,5 +106,47 @@ describe('object with nothing to loot', () => {
     expect(result.items).toEqual([]);
     expect(result.empty).toBe(true);
     expect(state.inventory).toEqual([]);
+  });
+});
+
+describe('boys room wardrobe', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('search names the travel cloak and the sword in one short sentence', () => {
+    const state = createDefaultState();
+    const { text } = search(boysRoom, state, 'wardrobe');
+    expect(text).toMatch(/travel cloak/i);
+    expect(text).toMatch(/sword/i);
+    expect(text.split(/[.!?]+\s*/).filter((x) => x.trim()).length).toBe(1);
+    expect(text.length).toBeLessThanOrEqual(120);
+  });
+
+  it('loot gives the cloak and the sword once each, a second loot gives nothing', () => {
+    const state = createDefaultState();
+    search(boysRoom, state, 'wardrobe');
+    const first = loot(boysRoom, state, 'wardrobe');
+    expect(first.items).toHaveLength(2);
+    const names = state.inventory.map((i) => i.name.toLowerCase());
+    expect(names.filter((n) => n.includes('travel cloak'))).toHaveLength(1);
+    expect(names.filter((n) => n.includes('sword'))).toHaveLength(1);
+    const sword = state.inventory.find((i) => /sword/i.test(i.name))!;
+    expect(sword.description.trim().length).toBeGreaterThan(0);
+    expect(sword.icon.trim().length).toBeGreaterThan(0);
+
+    const second = loot(boysRoom, state, 'wardrobe');
+    expect(second.items).toEqual([]);
+    expect(second.empty).toBe(true);
+    expect(state.inventory).toHaveLength(2);
+  });
+
+  it('both items persist after reload', () => {
+    const store = createStateStore();
+    search(boysRoom, store, 'wardrobe');
+    loot(boysRoom, store, 'wardrobe');
+    const saved = loadState();
+    const names = saved.inventory.map((i) => i.name.toLowerCase());
+    expect(names.some((n) => n.includes('travel cloak'))).toBe(true);
+    expect(names.some((n) => n.includes('sword'))).toBe(true);
+    expect(saved.looted.has('wardrobe')).toBe(true);
   });
 });
