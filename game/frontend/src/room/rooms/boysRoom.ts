@@ -97,7 +97,7 @@ export const boysRoom: Room = {
       position: { x: 240, y: 110 },
       inspect:
         'A sturdy table. A retro handheld Game Shell glows soft green, sprouts growing from its top.',
-      search: 'You find the Game Shell, an open journal and a feather quill.',
+      search: 'You find the Game Shell, an open journal, a feather quill and a small old key.',
       loot: [
         {
           id: 'game-shell',
@@ -116,6 +116,12 @@ export const boysRoom: Room = {
           name: 'Quill',
           description: 'A feather quill, ready to write.',
           icon: 'quill',
+        },
+        {
+          id: 'old-key',
+          name: 'Old Key',
+          description: 'A small old key with a worn brass bow.',
+          icon: 'old-key',
         },
       ],
     },
