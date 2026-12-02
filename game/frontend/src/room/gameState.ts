@@ -55,6 +55,20 @@ export function createDefaultState(): GameState {
   };
 }
 
+/**
+ * Journal lines the game writes only when the boy has been outside (going out, unlocking the
+ * door, or looking out). A locked-door try is deliberately not here.
+ */
+const OUTSIDE_JOURNAL_LINES = new Set([
+  'Stepped outside',
+  'Unlocked the door',
+  'Looked out of the door',
+]);
+
+/** Whether a journal shows the boy has been outside. */
+const journalShowsOutside = (journal: string[]): boolean =>
+  journal.some((line) => OUTSIDE_JOURNAL_LINES.has(line) || /garden/i.test(line));
+
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -147,9 +161,9 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       screen,
       position: { x: position.x, y: position.y },
       facing,
-      // Saves from before the door field: unlocked only if the boy is or was outside.
-      // The screen is the only record of him going out in those saves.
-      doorUnlocked: doorUnlocked ?? screen !== 'room',
+      // Saves from before the door field: unlocked only if the boy is or was outside,
+      // shown by the screen or by the journal. A locked-door try does not count.
+      doorUnlocked: doorUnlocked ?? (screen !== 'room' || journalShowsOutside(journal)),
       dialogueLine,
       looted: new Set(looted),
       inventory: inventory.map((i) => ({ ...i })),
