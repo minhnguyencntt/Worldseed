@@ -12,11 +12,20 @@ import { createRoomLayout } from './ui/RoomLayout';
 import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton } from './ui/InventoryButton';
 import { mountStartOverButton } from './ui/StartOverButton';
-import { LOOK_OUTSIDE_JOURNAL, createOutsideView } from './ui/OutsideView';
+import { openConfirmDialog } from './ui/ConfirmDialog';
+import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView } from './ui/OutsideView';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
+import type { Point } from './room/types';
 
 const FADE_MS = 400;
+
+/** The boy's first spawn in the room: the door's position. */
+const doorObject = boysRoom.objects.find((o) => o.id === 'door')!;
+const ROOM_SPAWN: Point = { x: doorObject.position.x, y: doorObject.position.y };
+
+/** Tears down the mounted game screens, panes and HUD; set while a game is mounted. */
+let teardownGame: (() => void) | null = null;
 
 class BootScene extends Phaser.Scene {
   constructor() {
@@ -63,6 +72,8 @@ function showStartScreen(): void {
     setStartButtonLoading(layout.button, true);
     store.update((s) => {
       s.started = true;
+      s.screen = 'room';
+      s.position = { ...ROOM_SPAWN };
     });
     mountGame();
 
@@ -96,9 +107,22 @@ function showStartScreen(): void {
   });
 }
 
+/**
+ * START OVER confirmed: tears down the screens and HUD first (their teardown may save the old
+ * state), then deletes the save and shows the start screen with an empty game.
+ */
+function resetGame(): void {
+  teardownGame?.();
+  teardownGame = null;
+  store.reset();
+  showStartScreen();
+}
+
 /** Mounts the game screens (room or garden) at the saved screen and position, and the HUD. */
 function mountGame(): void {
   const roomState = store.state;
+  let outsideView: OutsideView | null = null;
+  let hudPane: ReturnType<typeof createInventoryPane> | null = null;
   // Dialogue line saved before the reload; the first screen mounted shows it instead of its default.
   let savedLine = roomState.dialogueLine;
   const takeSavedLine = (fallback: string): string => {
@@ -135,7 +159,7 @@ function mountGame(): void {
         store.update((s) => {
           if (!s.journal.includes(LOOK_OUTSIDE_JOURNAL)) s.journal.push(LOOK_OUTSIDE_JOURNAL);
         });
-        createOutsideView({
+        outsideView = createOutsideView({
           host,
           state: roomState,
           // The room was hidden (0x0) while the garden was open: re-measure the canvas.
@@ -234,15 +258,14 @@ function mountGame(): void {
     host,
     store,
     spawns: {
-      room: { x: boysRoom.objects.find((o) => o.id === 'door')!.position.x, y: boysRoom.objects.find((o) => o.id === 'door')!.position.y },
+      room: ROOM_SPAWN,
       garden: gardenRoom.spawn ?? { x: 165, y: 65 },
     },
     screens: { room: mountRoom, garden: mountGarden },
   });
   // Mounts the saved screen with the saved position, looted objects, inventory and journal.
   manager.restore();
-  let hudPane: ReturnType<typeof createInventoryPane> | null = null;
-  mountInventoryButton(host, {
+  const inventoryButton = mountInventoryButton(host, {
     onOpen: () => {
       // Room visible: its own pane. Garden / outside view (room absent or hidden): a shared pane on the host.
       if (activeRoom && !activeRoom.root.hidden && activeRoom.inventory) {
@@ -256,11 +279,21 @@ function mountGame(): void {
       hudPane.open();
     },
   });
-  // Beside the bag on the room, outside view and garden. Reset the save, then reload to the start screen.
-  mountStartOverButton(host, {
+  // Beside the bag on the room, outside view and garden. The confirm dialog decides whether to reset.
+  const startOverButton = mountStartOverButton(host, {
     onStartOver: () => {
-      store.reset();
-      location.reload();
+      openConfirmDialog({ onConfirm: resetGame });
     },
   });
+
+  teardownGame = () => {
+    // Close the outside view first: its close re-measures the room, which must still be mounted.
+    outsideView?.close();
+    outsideView = null;
+    manager.clear();
+    hudPane?.destroy();
+    hudPane = null;
+    inventoryButton.destroy();
+    startOverButton.destroy();
+  };
 }

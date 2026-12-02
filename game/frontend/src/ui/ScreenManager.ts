@@ -28,6 +28,8 @@ export interface ScreenManager {
   restore(): void;
   /** Switches screen: the boy arrives at that screen's spawn and the state is saved. */
   show(id: ScreenId): void;
+  /** Destroys the mounted screen, if any, and leaves no screen mounted. */
+  clear(): void;
 }
 
 /** Owns which game screen is mounted: one at a time, the old one is destroyed and removed first. */
@@ -72,5 +74,9 @@ export function createScreenManager(options: ScreenManagerOptions): ScreenManage
       mount(store.state.screen);
     },
     show,
+    clear() {
+      unmount();
+      current = null;
+    },
   };
 }
