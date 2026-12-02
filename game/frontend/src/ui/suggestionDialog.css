@@ -58,6 +58,46 @@
   color: var(--color-gold);
 }
 
+/* Target: screen name, chosen object and CHANGE; the object list opens inside this row. */
+.suggestion-dialog__target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs) var(--space-sm);
+  min-width: 0;
+}
+
+.suggestion-dialog__place {
+  margin: 0;
+  font-size: var(--font-secondary);
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: var(--color-wood-light);
+}
+
+.suggestion-dialog__chosen {
+  margin: 0;
+  font-size: var(--font-body);
+  line-height: 1.5;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.suggestion-dialog__objects {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+}
+
+.suggestion-dialog__objects[hidden] {
+  display: none;
+}
+
 .suggestion-dialog__actions,
 .suggestion-dialog__footer {
   display: flex;
@@ -208,7 +248,7 @@
   .suggestion-dialog__panel {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto auto;
     gap: calc(var(--space-xs) / 2);
     align-items: center;
     padding: var(--space-sm);
@@ -217,16 +257,17 @@
   }
   .suggestion-dialog__title { grid-column: 1 / -1; grid-row: 1; font-size: var(--font-section); line-height: 1.2; }
   /* the three choices share one row: 14px labels with no side padding fit 280px */
-  .suggestion-dialog__actions { grid-column: 1 / -1; grid-row: 2; }
+  .suggestion-dialog__target { grid-column: 1 / -1; grid-row: 2; }
+  .suggestion-dialog__actions { grid-column: 1 / -1; grid-row: 3; }
   .suggestion-dialog__actions .suggestion-dialog__button { font-size: var(--font-secondary); padding-left: 0; padding-right: 0; }
-  .suggestion-dialog__label { grid-column: 1; grid-row: 3; line-height: 1.2; }
-  .suggestion-dialog__count { grid-column: 2; grid-row: 3; justify-self: end; line-height: 1.2; }
-  .suggestion-dialog__prompt { grid-column: 1 / -1; grid-row: 4; height: 3rem; min-height: 2.5rem; }
-  .suggestion-dialog__recent { grid-column: 1 / -1; grid-row: 5; align-self: stretch; min-height: 0; overflow: hidden; }
+  .suggestion-dialog__label { grid-column: 1; grid-row: 4; line-height: 1.2; }
+  .suggestion-dialog__count { grid-column: 2; grid-row: 4; justify-self: end; line-height: 1.2; }
+  .suggestion-dialog__prompt { grid-column: 1 / -1; grid-row: 5; height: 3rem; min-height: 2.5rem; }
+  .suggestion-dialog__recent { grid-column: 1 / -1; grid-row: 6; align-self: stretch; min-height: 0; overflow: hidden; }
   .suggestion-dialog__recent .suggestion-dialog__section-title { line-height: 1.2; }
   .suggestion-dialog__list { flex: 1 1 0; min-height: 0; line-height: 1.2; padding-left: var(--space-sm); }
-  .suggestion-dialog__error { grid-column: 1 / -1; grid-row: 6; }
-  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 7; }
+  .suggestion-dialog__error { grid-column: 1 / -1; grid-row: 7; }
+  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 8; }
 }
 
 /* Short landscape phones (height 420px or less, 480px or wider): the whole dialog fits the height
@@ -242,7 +283,7 @@
   .suggestion-dialog__panel {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
     /* no row gap: the rows are already separated by their own borders and padding, and the idea
        list needs the height to show two ideas */
     gap: 0;
@@ -254,20 +295,21 @@
   }
   .suggestion-dialog__title { grid-column: 1 / -1; grid-row: 1; font-size: var(--font-section); line-height: 1.1; }
   /* the three choices and the two footer buttons share row 2, each at its own end */
-  .suggestion-dialog__actions { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .suggestion-dialog__target { grid-column: 1 / -1; grid-row: 2; }
+  .suggestion-dialog__actions { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
   .suggestion-dialog__actions .suggestion-dialog__button,
   .suggestion-dialog__footer .suggestion-dialog__button { font-size: var(--font-secondary); padding-left: var(--space-xs); padding-right: var(--space-xs); }
-  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
-  .suggestion-dialog__label { grid-column: 1; grid-row: 3; align-self: center; line-height: 1.2; }
-  .suggestion-dialog__count { grid-column: 2; grid-row: 3; justify-self: end; line-height: 1.2; }
+  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 3; justify-self: end; }
+  .suggestion-dialog__label { grid-column: 1; grid-row: 4; align-self: center; line-height: 1.2; }
+  .suggestion-dialog__count { grid-column: 2; grid-row: 4; justify-self: end; line-height: 1.2; }
   .suggestion-dialog__recent .suggestion-dialog__section-title { line-height: 1.2; }
-  .suggestion-dialog__prompt { grid-column: 1 / -1; grid-row: 4; height: 2.5rem; min-height: 2.5rem; min-width: 0; }
-  .suggestion-dialog__recent { grid-column: 1 / -1; grid-row: 5; align-self: stretch; min-height: 0; overflow: hidden; }
+  .suggestion-dialog__prompt { grid-column: 1 / -1; grid-row: 5; height: 2.5rem; min-height: 2.5rem; min-width: 0; }
+  .suggestion-dialog__recent { grid-column: 1 / -1; grid-row: 6; align-self: stretch; min-height: 0; overflow: hidden; }
   .suggestion-dialog__recent .suggestion-dialog__list {
     flex: 1 1 0;
     min-height: 0;
     max-height: none;
     padding-left: var(--space-md);
   }
-  .suggestion-dialog__error { grid-column: 1 / -1; grid-row: 6; }
+  .suggestion-dialog__error { grid-column: 1 / -1; grid-row: 7; }
 }

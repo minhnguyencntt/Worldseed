@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openSuggestionDialog } from './SuggestionDialog';
+import { boysRoom } from '../room/rooms/boysRoom';
+import { createDoorChoice } from './DoorChoice';
 
 const backdrop = () => document.querySelector<HTMLElement>('[data-suggestion-dialog]');
 const panel = () => document.querySelector<HTMLElement>('[data-suggestion-panel]')!;
@@ -19,7 +21,8 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 function open(over: Partial<Parameters<typeof openSuggestionDialog>[0]> = {}) {
   const onSend = vi.fn().mockResolvedValue(undefined);
   const d = openSuggestionDialog({
-    objectName: 'Old Wardrobe',
+    screen: 'room',
+    objectId: 'wardrobe',
     recent: ['look behind it', 'check the pockets'],
     onSend,
     ...over,
@@ -32,13 +35,67 @@ beforeEach(() => {
 });
 
 describe('openSuggestionDialog', () => {
-  it('names the object, offers the three actions and lists recent ideas', () => {
+  it('names the screen and the chosen object, offers the four actions and lists recent ideas', () => {
     open();
     const text = panel().textContent!;
-    expect(text).toContain('Old Wardrobe');
-    for (const a of ['INSPECT', 'SEARCH', 'LOOT']) expect(button(a)).toBeTruthy();
+    expect(text).toContain(boysRoom.name);
+    expect(text).toContain(boysRoom.objects.find((o) => o.id === 'wardrobe')!.name);
+    for (const a of ['INSPECT', 'SEARCH', 'LOOT', 'ANYTHING']) expect(button(a)).toBeTruthy();
     expect(text).toContain('look behind it');
     expect(text).toContain('check the pockets');
+  });
+
+  it('shows the door as the target when opened for the door', () => {
+    open({ screen: 'outside', objectId: 'door' });
+    expect(panel().textContent).toContain('Door');
+  });
+
+  it('lets the player change the object, including anything here', async () => {
+    const { onSend } = open();
+    button('CHANGE').click();
+    const other = boysRoom.objects.find((o) => o.id !== 'wardrobe')!;
+    button(other.name).click();
+    expect(panel().textContent).toContain(other.name);
+    button('ANYTHING').click();
+    type('idea');
+    button('SEND').click();
+    await flush();
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(onSend.mock.calls[0][0]).toMatchObject({ objectId: other.id, action: 'ANYTHING', prompt: 'idea' });
+  });
+
+  it('sends an empty object id when anything here is chosen', async () => {
+    const { onSend } = open();
+    button('CHANGE').click();
+    button('Anything here').click();
+    type('idea');
+    button('SEND').click();
+    await flush();
+    expect(onSend.mock.calls[0][0]).toMatchObject({ objectId: '' });
+  });
+
+  it('opens over the door choice and leaves it unchanged after SEND', async () => {
+    const door = createDoorChoice({ onLook: vi.fn(), onGo: vi.fn() });
+    document.body.appendChild(door.root);
+    door.open();
+    const { onSend } = open({ screen: 'room', objectId: 'door' });
+    type('a bell on the door');
+    button('SEND').click();
+    await flush();
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(backdrop()).toBeNull();
+    expect(door.isOpen()).toBe(true);
+    expect(door.root.hidden).toBe(false);
+  });
+
+  it('leaves the door choice unchanged when cancelled', () => {
+    const door = createDoorChoice({ onLook: vi.fn(), onGo: vi.fn() });
+    document.body.appendChild(door.root);
+    door.open();
+    const { onSend } = open({ screen: 'room', objectId: 'door' });
+    button('CANCEL').click();
+    expect(onSend).not.toHaveBeenCalled();
+    expect(door.isOpen()).toBe(true);
   });
 
   it('limits the prompt to 500 characters and shows the remaining count', () => {
@@ -65,7 +122,7 @@ describe('openSuggestionDialog', () => {
     button('SEND').click();
     await flush();
     expect(onSend).toHaveBeenCalledTimes(1);
-    expect(onSend.mock.calls[0]).toEqual(expect.arrayContaining(['loot', 'take the key']));
+    expect(onSend.mock.calls[0][0]).toMatchObject({ objectId: 'wardrobe', action: 'LOOT', prompt: 'take the key' });
   });
 
   it('closes on CANCEL, Escape and a backdrop tap without calling onSend', () => {
@@ -127,7 +184,7 @@ describe('openSuggestionDialog', () => {
   });
 
   it('wraps long content and never clips it: the panel scrolls, text wraps', () => {
-    open({ recent: ['x'.repeat(400)], objectName: 'Very '.repeat(40) });
+    open({ recent: ['x'.repeat(400)] });
     const style = document.documentElement.outerHTML;
     expect(style).toBeTruthy();
     const p = panel();

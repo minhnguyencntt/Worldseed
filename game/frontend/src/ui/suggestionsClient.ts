@@ -1,14 +1,19 @@
-import type { SuggestionAction } from './SuggestionDialog';
+import type { SuggestionScreen, SuggestionTargetAction } from './suggestionTarget';
 
 /** Ideas shown in the dialog for one object. */
 export const RECENT_LIMIT = 5;
 
 const SUGGESTIONS_URL = '/api/suggestions';
 
-export interface PostSuggestionInput {
+/** Which screen, room and object an idea is about. objectId is empty for anything here. */
+export interface SuggestionTargetRef {
+  screen: SuggestionScreen;
   roomId: string;
   objectId: string;
-  action: SuggestionAction;
+}
+
+export interface PostSuggestionInput extends SuggestionTargetRef {
+  action: SuggestionTargetAction;
   prompt: string;
 }
 
@@ -18,6 +23,7 @@ export async function postSuggestion(input: PostSuggestionInput): Promise<void> 
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
+      screen: input.screen,
       roomId: input.roomId,
       objectId: input.objectId,
       action: input.action,
@@ -28,12 +34,16 @@ export async function postSuggestion(input: PostSuggestionInput): Promise<void> 
 }
 
 /**
- * The latest ideas for one object, newest first. Resolves to an empty list when listing fails,
- * so the dialog still opens.
+ * The latest ideas for one screen and object, newest first. Resolves to an empty list when listing
+ * fails, so the dialog still opens.
  */
-export async function listRecentSuggestions(roomId: string, objectId: string): Promise<string[]> {
+export async function listRecentSuggestions(target: SuggestionTargetRef): Promise<string[]> {
   try {
-    const params = new URLSearchParams({ roomId, objectId });
+    const params = new URLSearchParams({
+      screen: target.screen,
+      roomId: target.roomId,
+      objectId: target.objectId,
+    });
     const res = await fetch(`${SUGGESTIONS_URL}?${params.toString()}`);
     if (!res.ok) return [];
     const rows = (await res.json()) as Array<{ prompt?: unknown }>;

@@ -1,20 +1,36 @@
 import './suggestionDialog.css';
 import { touchTarget } from './tokens';
+import {
+  buildSuggestionTarget,
+  SUGGESTION_ACTION_CHOICES,
+  type SuggestionScreen,
+  type SuggestionTargetAction,
+} from './suggestionTarget';
 
-export const SUGGESTION_ACTIONS = ['inspect', 'search', 'loot'] as const;
-export type SuggestionAction = (typeof SUGGESTION_ACTIONS)[number];
+export type SuggestionAction = SuggestionTargetAction;
 export const SUGGESTION_MAX_LENGTH = 500;
 
+/** What the dialog hands to onSend when the player sends an idea. */
+export interface SuggestionSubmission {
+  screen: SuggestionScreen;
+  /** The chosen object or door id; empty when the idea is about anything here. */
+  objectId: string;
+  action: SuggestionAction;
+  prompt: string;
+}
+
 export interface SuggestionDialogOptions {
-  /** Name of the object the player is suggesting something for. Shown as typed. */
-  objectName: string;
-  /** Ideas already given for this object, newest first. */
+  /** The screen the idea is about. */
+  screen: SuggestionScreen;
+  /** The object or door the dialog opens for. Omit it for anything here. */
+  objectId?: string;
+  /** Ideas already given for this screen and object, newest first. */
   recent?: string[];
   /**
-   * Called with the chosen action and the trimmed idea. Resolve when the idea is saved; reject to
-   * keep the dialog open with an error so the player can retry.
+   * Called with the chosen object, action and the trimmed idea. Resolve when the idea is saved;
+   * reject to keep the dialog open with an error so the player can retry.
    */
-  onSend: (action: SuggestionAction, prompt: string) => void | Promise<void>;
+  onSend: (submission: SuggestionSubmission) => void | Promise<void>;
 }
 
 export interface SuggestionDialog {
@@ -24,26 +40,27 @@ export interface SuggestionDialog {
   close(): void;
 }
 
-const ACTION_LABELS: Record<SuggestionAction, string> = {
-  inspect: 'INSPECT',
-  search: 'SEARCH',
-  loot: 'LOOT',
-};
 const SEND_ERROR = 'COULD NOT SEND. CHECK THE CONNECTION AND TRY AGAIN.';
 const KEY_EVENTS = ['keydown', 'keyup', 'keypress'] as const;
 
 /**
- * Layer C interaction overlay: a game-styled dialog where the player picks INSPECT, SEARCH or LOOT
- * and types an idea for one object. While open it owns all keys and pointer input, so arrows and
- * WASD typed in the prompt never reach the game. CANCEL, Escape and a tap on the backdrop close it
- * without calling onSend; SEND closes it only after onSend resolves.
+ * Layer C interaction overlay: a game-styled dialog where the player picks INSPECT, SEARCH, LOOT
+ * or ANYTHING, optionally changes the object, and types an idea. While open it owns all keys and
+ * pointer input, so arrows and WASD typed in the prompt never reach the game. CANCEL, Escape and a
+ * tap on the backdrop close it without calling onSend; SEND closes it only after onSend resolves.
  */
 export function openSuggestionDialog(options: SuggestionDialogOptions): SuggestionDialog {
   const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const target = buildSuggestionTarget(options.screen, options.objectId);
   const recent = options.recent ?? [];
   let closed = false;
   let sending = false;
-  let selected: SuggestionAction = 'inspect';
+  let selected: SuggestionAction = 'INSPECT';
+  let chosenId = target.object?.id ?? '';
+
+  const chosenName = () => target.choices.find((c) => c.id === chosenId)?.name ?? 'Anything here';
+  const titleText = () =>
+    chosenId === '' ? 'What do you try here?' : `What do you try with the ${chosenName()}?`;
 
   const backdrop = document.createElement('div');
   backdrop.className = 'suggestion-dialog';
@@ -63,7 +80,44 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
   const title = document.createElement('h2');
   title.id = 'suggestion-dialog-title';
   title.className = 'suggestion-dialog__title';
-  title.textContent = `What do you try with the ${options.objectName}?`;
+  title.textContent = titleText();
+
+  // Target: the screen name, the chosen object and a way to change it
+  const targetRow = document.createElement('div');
+  targetRow.className = 'suggestion-dialog__target';
+  targetRow.setAttribute('data-suggestion-target', '');
+  const place = document.createElement('p');
+  place.className = 'suggestion-dialog__place';
+  place.textContent = target.screenName;
+  const chosen = document.createElement('p');
+  chosen.className = 'suggestion-dialog__chosen';
+  chosen.setAttribute('data-suggestion-chosen', '');
+  chosen.textContent = chosenName();
+  const change = makeButton('CHANGE', 'suggestion-dialog__button suggestion-dialog__button--secondary');
+  change.setAttribute('aria-expanded', 'false');
+  change.setAttribute('aria-controls', 'suggestion-dialog-objects');
+  const objects = document.createElement('div');
+  objects.id = 'suggestion-dialog-objects';
+  objects.className = 'suggestion-dialog__objects';
+  objects.setAttribute('role', 'group');
+  objects.setAttribute('aria-label', 'Object');
+  objects.hidden = true;
+  const objectButtons = new Map<string, HTMLButtonElement>();
+  for (const choice of target.choices) {
+    const b = makeButton(choice.name, 'suggestion-dialog__button suggestion-dialog__choice');
+    b.setAttribute('data-object', choice.id);
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pickObject(choice.id);
+    });
+    objectButtons.set(choice.id, b);
+    objects.appendChild(b);
+  }
+  change.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setObjectsOpen(objects.hidden);
+  });
+  targetRow.append(place, chosen, change, objects);
 
   // Action choice
   const actionGroup = document.createElement('div');
@@ -71,8 +125,8 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
   actionGroup.setAttribute('role', 'group');
   actionGroup.setAttribute('aria-label', 'Action');
   const actionButtons = new Map<SuggestionAction, HTMLButtonElement>();
-  for (const action of SUGGESTION_ACTIONS) {
-    const b = makeButton(ACTION_LABELS[action], 'suggestion-dialog__button suggestion-dialog__choice');
+  for (const action of SUGGESTION_ACTION_CHOICES) {
+    const b = makeButton(action, 'suggestion-dialog__button suggestion-dialog__choice');
     b.setAttribute('data-action', action);
     b.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -136,12 +190,25 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
   const send = makeButton('SEND', 'suggestion-dialog__button suggestion-dialog__button--primary');
   footer.append(cancel, send);
 
-  panel.append(title, actionGroup, promptLabel, prompt, count, recentSection, error, footer);
+  panel.append(title, targetRow, actionGroup, promptLabel, prompt, count, recentSection, error, footer);
   backdrop.appendChild(panel);
 
   function select(action: SuggestionAction) {
     selected = action;
     for (const [a, b] of actionButtons) b.setAttribute('aria-pressed', String(a === action));
+  }
+
+  function pickObject(id: string) {
+    chosenId = id;
+    chosen.textContent = chosenName();
+    title.textContent = titleText();
+    for (const [oid, b] of objectButtons) b.setAttribute('aria-pressed', String(oid === id));
+    setObjectsOpen(false);
+  }
+
+  function setObjectsOpen(open: boolean) {
+    objects.hidden = !open;
+    change.setAttribute('aria-expanded', String(open));
   }
 
   function refresh() {
@@ -166,7 +233,7 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
     error.textContent = '';
     refresh();
     try {
-      await options.onSend(selected, text);
+      await options.onSend({ screen: options.screen, objectId: chosenId, action: selected, prompt: text });
       sending = false;
       close();
     } catch {
@@ -213,6 +280,7 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
   }
 
   select(selected);
+  pickObject(chosenId);
   refresh();
   for (const t of KEY_EVENTS) window.addEventListener(t, onKey, true);
   // First in the body so the open dialog's controls come before the game's controls in document
