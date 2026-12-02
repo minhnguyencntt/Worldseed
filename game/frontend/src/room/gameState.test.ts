@@ -1,128 +1,261 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STORAGE_KEY, createDefaultState, loadState, saveState, type GameState } from './gameState';
+import { describe, expect, it } from 'vitest';
+import {
+  STATE_VERSION,
+  STORAGE_KEY,
+  createDefaultState,
+  createStateStore,
+  loadState,
+  resetState,
+  saveState,
+  type GameState,
+} from './gameState';
 
 function makeStorage() {
   const data = new Map<string, string>();
   return {
+    data,
     getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
     setItem: (k: string, v: string) => void data.set(k, String(v)),
     removeItem: (k: string) => void data.delete(k),
-    clear: () => data.clear(),
   };
 }
 
+const throwingStorage = () => ({
+  getItem: (): string | null => {
+    throw new Error('denied');
+  },
+  setItem: (): void => {
+    throw new Error('quota');
+  },
+  removeItem: (): void => {
+    throw new Error('denied');
+  },
+});
+
 const sampleState = (): GameState => ({
-  screen: 'room',
-  position: { x: 120, y: 85 },
+  ...createDefaultState(),
+  started: true,
+  screen: 'garden',
+  position: { x: 42, y: 77 },
+  facing: 'left' as GameState['facing'],
+  dialogueLine: 'The door is locked.',
   looted: new Set(['chest:key']),
   inventory: [{ id: 'key', name: 'Brass key', description: 'Opens something.', icon: 'key' }],
   journal: ['Woke up in my room.', 'Found a brass key in the chest.'],
 });
 
-describe('gameState persistence', () => {
-  beforeEach(() => {
-    vi.stubGlobal('localStorage', makeStorage());
+/** The persisted JSON of a state, with the given overrides, for hand-made saves. */
+const rawSave = (over: Record<string, unknown> = {}) => {
+  const s = sampleState();
+  return JSON.stringify({
+    version: STATE_VERSION,
+    started: s.started,
+    screen: s.screen,
+    position: s.position,
+    facing: s.facing,
+    dialogueLine: s.dialogueLine,
+    looted: [...s.looted],
+    inventory: s.inventory,
+    journal: s.journal,
+    ...over,
   });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+};
 
-  it('save then load gives an equal state', () => {
+describe('gameState load', () => {
+  it('restores every field from current-version data', () => {
+    const storage = makeStorage();
     const state = sampleState();
-    saveState(state);
-    const loaded = loadState();
-    expect(loaded.position).toEqual(state.position);
-    expect(loaded.looted).toBeInstanceOf(Set);
-    expect([...loaded.looted]).toEqual(['chest:key']);
-    expect(loaded.inventory).toEqual(state.inventory);
-    expect(loaded.journal).toEqual(state.journal);
-    expect(loaded).toEqual(state);
+    saveState(state, storage);
+    expect(loadState(storage)).toEqual(state);
   });
 
-  it('pins the default spawn at (160,130)', () => {
-    expect(createDefaultState().position).toEqual({ x: 160, y: 130 });
-    expect(loadState().position).toEqual({ x: 160, y: 130 });
-  });
-
-  it('gives the default state when nothing is saved', () => {
-    expect(loadState()).toEqual(createDefaultState());
-  });
-
-  it('falls back to the default state on corrupt JSON', () => {
-    localStorage.setItem(STORAGE_KEY, '{not json');
-    expect(loadState()).toEqual(createDefaultState());
-  });
-
-  it('falls back to the default state on valid JSON with the wrong shape', () => {
-    for (const bad of [
-      '42',
-      'null',
-      '[]',
-      '{}',
-      JSON.stringify({ position: 'here', looted: [], inventory: [], journal: [] }),
-      JSON.stringify({ position: { x: 1, y: 2 }, looted: 'nope', inventory: [], journal: [] }),
-      JSON.stringify({ position: { x: 1, y: 2 }, looted: [], inventory: {}, journal: [] }),
-      JSON.stringify({ position: { x: 1, y: 2 }, looted: [], inventory: [], journal: [1, 2] }),
-    ]) {
-      localStorage.setItem(STORAGE_KEY, bad);
-      expect(loadState(), bad).toEqual(createDefaultState());
-    }
-  });
-
-  it('does not throw when localStorage is unavailable', () => {
-    vi.stubGlobal('localStorage', {
-      getItem: () => {
-        throw new Error('denied');
-      },
-      setItem: () => {
-        throw new Error('denied');
-      },
-    });
-    expect(() => saveState(sampleState())).not.toThrow();
-    expect(loadState()).toEqual(createDefaultState());
-  });
-
-  it('restores the garden screen and position after a round trip', () => {
-    const state: GameState = { ...sampleState(), screen: 'garden', position: { x: 42, y: 77 } };
-    saveState(state);
-    const loaded = loadState();
+  it('restores every field from hand-written current-version JSON', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, rawSave());
+    const loaded = loadState(storage);
+    expect(loaded.started).toBe(true);
     expect(loaded.screen).toBe('garden');
     expect(loaded.position).toEqual({ x: 42, y: 77 });
-    expect(loaded).toEqual(state);
-  });
-
-  it('loads an old-format save (no screen) as the room', () => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        position: { x: 120, y: 85 },
-        looted: ['chest:key'],
-        inventory: [],
-        journal: ['Woke up in my room.'],
-      }),
-    );
-    let loaded!: GameState;
-    expect(() => (loaded = loadState())).not.toThrow();
-    expect(loaded.screen).toBe('room');
-    expect(loaded.position).toEqual(createDefaultState().position);
+    expect(loaded.facing).toBe('left');
+    expect(loaded.dialogueLine).toBe('The door is locked.');
+    expect(loaded.looted).toBeInstanceOf(Set);
     expect([...loaded.looted]).toEqual(['chest:key']);
-    expect(loaded.journal).toEqual(['Woke up in my room.']);
+    expect(loaded.inventory).toHaveLength(1);
+    expect(loaded.journal).toHaveLength(2);
   });
 
-  it('defaults to the room screen', () => {
-    expect(createDefaultState().screen).toBe('room');
+  it('has a fresh game that is not started, in the room, with nothing collected', () => {
+    const fresh = createDefaultState();
+    expect(fresh.started).toBe(false);
+    expect(fresh.screen).toBe('room');
+    expect(fresh.looted.size).toBe(0);
+    expect(fresh.inventory).toEqual([]);
+    expect(fresh.journal).toEqual([]);
   });
 
-  it('falls back to the room for an unknown or malformed screen value', () => {
-    for (const screen of ['dungeon', '', 7, null, {}, ['garden']]) {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ screen, position: { x: 10, y: 20 }, looted: [], inventory: [], journal: [] }),
-      );
+  it('returns a fresh game when nothing is saved', () => {
+    expect(loadState(makeStorage())).toEqual(createDefaultState());
+  });
+
+  it('returns a fresh game for old-version data', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, rawSave({ version: STATE_VERSION - 1 }));
+    expect(loadState(storage)).toEqual(createDefaultState());
+  });
+
+  it('returns a fresh game for data without a version', () => {
+    const storage = makeStorage();
+    const data = JSON.parse(rawSave());
+    delete data.version;
+    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    expect(loadState(storage)).toEqual(createDefaultState());
+  });
+
+  it('returns a fresh game for invalid JSON without throwing', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, '{not json');
+    expect(() => loadState(storage)).not.toThrow();
+    expect(loadState(storage)).toEqual(createDefaultState());
+  });
+
+  it('returns a fresh game when any field has the wrong type', () => {
+    const bad: Record<string, unknown>[] = [
+      { started: 'yes' },
+      { screen: 'dungeon' },
+      { screen: 7 },
+      { position: 'here' },
+      { position: { x: 'a', y: 2 } },
+      { position: { x: 1 } },
+      { facing: 5 },
+      { dialogueLine: 12 },
+      { looted: 'nope' },
+      { looted: [1, 2] },
+      { inventory: {} },
+      { inventory: [{ id: 'x' }] },
+      { journal: [1, 2] },
+      { journal: 'text' },
+    ];
+    for (const over of bad) {
+      const storage = makeStorage();
+      storage.setItem(STORAGE_KEY, rawSave(over));
       let loaded!: GameState;
-      expect(() => (loaded = loadState()), JSON.stringify(screen)).not.toThrow();
-      expect(loaded.screen, JSON.stringify(screen)).toBe('room');
-      expect(loaded.position, JSON.stringify(screen)).toEqual(createDefaultState().position);
+      expect(() => (loaded = loadState(storage)), JSON.stringify(over)).not.toThrow();
+      expect(loaded, JSON.stringify(over)).toEqual(createDefaultState());
     }
+  });
+
+  it('returns a fresh game for wrongly-shaped JSON values', () => {
+    for (const raw of ['42', 'null', '[]', '{}', '"text"', 'true']) {
+      const storage = makeStorage();
+      storage.setItem(STORAGE_KEY, raw);
+      expect(loadState(storage), raw).toEqual(createDefaultState());
+    }
+  });
+
+  it('never throws when storage throws, and returns a fresh game', () => {
+    expect(() => loadState(throwingStorage())).not.toThrow();
+    expect(loadState(throwingStorage())).toEqual(createDefaultState());
+  });
+
+  it('returns a new object each time so a fresh game is never shared', () => {
+    const storage = makeStorage();
+    const a = loadState(storage);
+    const b = loadState(storage);
+    expect(a).not.toBe(b);
+    expect(a.looted).not.toBe(b.looted);
+    expect(a.inventory).not.toBe(b.inventory);
+    expect(a.journal).not.toBe(b.journal);
+    expect(a.position).not.toBe(b.position);
+    a.journal.push('changed');
+    a.looted.add('x');
+    a.position.x = 999;
+    const c = loadState(storage);
+    expect(c.journal).toEqual([]);
+    expect(c.looted.size).toBe(0);
+    expect(c.position).toEqual(createDefaultState().position);
+    expect(createDefaultState()).not.toBe(createDefaultState());
+  });
+});
+
+describe('gameState save and reset', () => {
+  it('writes the state under the storage key with the current version', () => {
+    const storage = makeStorage();
+    saveState(sampleState(), storage);
+    const raw = storage.getItem(STORAGE_KEY);
+    expect(raw).not.toBeNull();
+    expect(JSON.parse(raw!).version).toBe(STATE_VERSION);
+  });
+
+  it('does not throw when storage throws on save or reset', () => {
+    expect(() => saveState(sampleState(), throwingStorage())).not.toThrow();
+    expect(() => resetState(throwingStorage())).not.toThrow();
+  });
+
+  it('reset deletes the saved key', () => {
+    const storage = makeStorage();
+    saveState(sampleState(), storage);
+    expect(storage.data.has(STORAGE_KEY)).toBe(true);
+    resetState(storage);
+    expect(storage.data.has(STORAGE_KEY)).toBe(false);
+    expect(loadState(storage)).toEqual(createDefaultState());
+  });
+});
+
+describe('gameState store (save on change)', () => {
+  it('starts from the saved state', () => {
+    const storage = makeStorage();
+    saveState(sampleState(), storage);
+    expect(createStateStore(storage).state).toEqual(sampleState());
+  });
+
+  it('starts fresh and writes nothing until something changes', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    expect(store.state).toEqual(createDefaultState());
+    expect(storage.data.has(STORAGE_KEY)).toBe(false);
+  });
+
+  it('saves every change to storage', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.started = true;
+      s.journal.push('Woke up.');
+    });
+    expect(store.state.started).toBe(true);
+    let saved = loadState(storage);
+    expect(saved.started).toBe(true);
+    expect(saved.journal).toEqual(['Woke up.']);
+
+    store.update((s) => {
+      s.looted.add('chest:key');
+      s.position = { x: 5, y: 6 };
+    });
+    saved = loadState(storage);
+    expect([...saved.looted]).toEqual(['chest:key']);
+    expect(saved.position).toEqual({ x: 5, y: 6 });
+    expect(saved.journal).toEqual(['Woke up.']);
+  });
+
+  it('keeps playing when storage throws on a change', () => {
+    const store = createStateStore(throwingStorage());
+    expect(() =>
+      store.update((s) => {
+        s.started = true;
+      }),
+    ).not.toThrow();
+    expect(store.state.started).toBe(true);
+  });
+
+  it('reset deletes the save and returns to a fresh game', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.started = true;
+    });
+    expect(storage.data.has(STORAGE_KEY)).toBe(true);
+    store.reset();
+    expect(storage.data.has(STORAGE_KEY)).toBe(false);
+    expect(store.state).toEqual(createDefaultState());
   });
 });
