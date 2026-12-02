@@ -1,7 +1,19 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createScreenManager, type ScreenHandle } from './ScreenManager';
-import { createDefaultState, loadState, saveState, type GameState, type ScreenId } from '../room/gameState';
+import { createDefaultState, loadState, saveState, type GameState, type ScreenId, type StateStore } from '../room/gameState';
+
+// Wraps a state object as a store, keeping the same object so tests can read it directly.
+const storeOf = (state: GameState): StateStore => ({
+  get state() {
+    return state;
+  },
+  update(change) {
+    change(state);
+    saveState(state);
+  },
+  reset() {},
+});
 
 const SPAWNS = { room: { x: 40, y: 50 }, garden: { x: 165, y: 65 } };
 
@@ -30,7 +42,7 @@ function setup(state: GameState = createDefaultState()) {
   };
   const manager = createScreenManager({
     host,
-    state,
+    store: storeOf(state),
     spawns: SPAWNS,
     screens: { room: make('room'), garden: make('garden') },
   });
@@ -79,7 +91,7 @@ describe('ScreenManager switching', () => {
     let goTo: (id: ScreenId) => void = () => {};
     const manager = createScreenManager({
       host,
-      state: createDefaultState(),
+      store: storeOf(createDefaultState()),
       spawns: SPAWNS,
       screens: {
         room: (ctx) => {
@@ -215,7 +227,7 @@ describe('ScreenManager attaches before sizing', () => {
     };
     const manager = createScreenManager({
       host,
-      state,
+      store: storeOf(state),
       spawns: SPAWNS,
       screens: { room: make('room'), garden: make('garden') },
     });

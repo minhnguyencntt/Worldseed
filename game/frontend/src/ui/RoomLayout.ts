@@ -6,7 +6,7 @@ import { createDialogue } from './Dialogue';
 import { createActionBar, type ActionBar } from './ActionBar';
 import { createDoorChoice, type DoorChoice } from './DoorChoice';
 import type { Room } from '../room/types';
-import type { GameState } from '../room/gameState';
+import type { GameState, StateStore } from '../room/gameState';
 
 export interface RoomLayoutText {
   title: string;
@@ -18,6 +18,8 @@ export interface RoomLayoutText {
   /** Room and state for the object controls; without them no controls are made. */
   room?: Room;
   state?: GameState;
+  /** Store for the object controls: their changes are saved at once. */
+  store?: StateStore;
 }
 
 export interface RoomLayout {
@@ -67,16 +69,19 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   const dialogueRegion = document.createElement('section');
   dialogueRegion.className = 'room__dialogue';
   dialogueRegion.setAttribute('data-region', 'dialogue');
-  const dialogue = createDialogue(Array.isArray(text.dialogue) ? text.dialogue.join(' ') : text.dialogue);
+  const dialogue = createDialogue('', text.store);
+  // Shown in full at once (like the garden), so a saved line is never half-typed on reload.
+  dialogue.setText(Array.isArray(text.dialogue) ? text.dialogue.join(' ') : text.dialogue);
   dialogueRegion.appendChild(dialogue.root);
 
   const action = document.createElement('div');
   action.className = 'room__action';
   action.setAttribute('data-region', 'action');
   let actions: ActionBar | undefined;
-  if (text.room && text.state) {
+  if (text.room && (text.store || text.state)) {
     actions = createActionBar({
       room: text.room,
+      store: text.store,
       state: text.state,
       say: (t) => dialogue.setText(t),
     });

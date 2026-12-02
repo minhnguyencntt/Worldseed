@@ -1,5 +1,5 @@
 import { createGardenLayout } from './GardenLayout';
-import { createDefaultState, type GameState } from '../room/gameState';
+import { createDefaultState, saveState, type GameState } from '../room/gameState';
 
 export const LOOK_OUTSIDE_JOURNAL = 'Looked out of the door';
 export const LOOK_OUTSIDE_LINE = 'Golden daylight, a garden path and the long road beyond.';
@@ -44,6 +44,9 @@ export function createOutsideView(options: OutsideViewOptions): OutsideView {
   host.appendChild(layout.root);
 
   if (!state.journal.includes(LOOK_OUTSIDE_JOURNAL)) state.journal.push(LOOK_OUTSIDE_JOURNAL);
+  // Saved on open so a reload while looking outside reopens this view.
+  state.screen = 'outside';
+  saveState(state);
 
   const world = options.createWorld(layout.viewport, createDefaultState());
 
@@ -54,6 +57,9 @@ export function createOutsideView(options: OutsideViewOptions): OutsideView {
     world.destroy();
     layout.root.remove();
     if (roomScreen) roomScreen.hidden = false;
+    // BACK returns to the room and saves it as the screen.
+    state.screen = 'room';
+    saveState(state);
     options.onBack();
   };
   back.addEventListener('click', close);

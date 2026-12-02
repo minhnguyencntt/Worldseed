@@ -1,5 +1,6 @@
 import { createTitle } from './Title';
 import { createDialogue } from './Dialogue';
+import type { StateStore } from '../room/gameState';
 import { createStartButton } from './StartButton';
 import { createFrame } from './Frame';
 import { createSpritePlayer, type SpriteData } from './Sprite';
@@ -25,6 +26,8 @@ export interface StartLayoutText {
   dialogue: string;
   button: string;
   heroAlt: string;
+  /** Store that saves the dialogue line shown on the start screen. */
+  store?: StateStore;
 }
 
 export interface StartLayout {
@@ -233,7 +236,7 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   dialogue.className = 'start__dialogue';
   dialogue.setAttribute('data-region', 'dialogue');
   const dialogueText = new URLSearchParams(location.search).get('dialogue') ?? text.dialogue;
-  dialogue.appendChild(createDialogue(dialogueText).root);
+  dialogue.appendChild(createDialogue(dialogueText, text.store).root);
 
   const buttonRegion = document.createElement('div');
   buttonRegion.className = 'start__button';

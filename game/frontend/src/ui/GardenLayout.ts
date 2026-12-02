@@ -1,9 +1,12 @@
 import './room.css';
 import { createSignboard } from './Signboard';
 import { createDialogue } from './Dialogue';
+import type { StateStore } from '../room/gameState';
 
 export interface GardenLayoutText {
   dialogue: string[];
+  /** Store that saves the dialogue line shown in the garden. */
+  store?: StateStore;
 }
 
 export interface GardenLayout {
@@ -48,7 +51,7 @@ export function createGardenLayout(text: GardenLayoutText): GardenLayout {
   const dialogueRegion = document.createElement('section');
   dialogueRegion.className = 'room__dialogue';
   dialogueRegion.setAttribute('data-region', 'dialogue');
-  const dialogue = createDialogue('');
+  const dialogue = createDialogue('', text.store);
   dialogue.setText(text.dialogue.join(' ')); // shown in full at once, never half-typed
   dialogueRegion.appendChild(dialogue.root);
 

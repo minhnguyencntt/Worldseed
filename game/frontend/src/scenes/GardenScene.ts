@@ -190,6 +190,7 @@ export class GardenScene extends Phaser.Scene {
     if (walker.state === 'idle' && this.state && boy.x === walker.position.x && boy.y === walker.position.y) {
       this.state.screen = 'garden';
       this.state.position = { x: boy.x, y: boy.y };
+      this.state.facing = walker.facing;
     }
     this.showAnimation();
     if (this.pendingDoor && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {

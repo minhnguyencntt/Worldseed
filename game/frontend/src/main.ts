@@ -4,18 +4,28 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
-import { loadState, saveState } from './room/gameState';
+import { createStateStore, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
 import { createGardenLayout } from './ui/GardenLayout';
 import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
 import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton } from './ui/InventoryButton';
-import { createOutsideView } from './ui/OutsideView';
+import { mountStartOverButton } from './ui/StartOverButton';
+import { openConfirmDialog } from './ui/ConfirmDialog';
+import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView } from './ui/OutsideView';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
+import type { Point } from './room/types';
 
 const FADE_MS = 400;
+
+/** The boy's first spawn in the room: the door's position. */
+const doorObject = boysRoom.objects.find((o) => o.id === 'door')!;
+const ROOM_SPAWN: Point = { x: doorObject.position.x, y: doorObject.position.y };
+
+/** Tears down the mounted game screens, panes and HUD; set while a game is mounted. */
+let teardownGame: (() => void) | null = null;
 
 class BootScene extends Phaser.Scene {
   constructor() {
@@ -23,33 +33,109 @@ class BootScene extends Phaser.Scene {
   }
 }
 
-const layout = createStartLayout({
-  title: 'WORLDSEED',
-  tagline: 'Plant a seed. Grow a world.',
-  dialogue: BOY_LINES,
-  button: 'Start adventure',
-  heroAlt: 'A boy on a grassy cliff looks out over a giant tree, ruins and floating islands',
-});
-document.getElementById('game')!.replaceChildren(layout.root);
-
-const game = new Phaser.Game({
-  type: Phaser.CANVAS,
-  parent: layout.sceneHost,
-  pixelArt: true,
-  transparent: true,
-  scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-  scene: [BootScene],
-});
-
-// Start flow: the first activation fades the start screen out over the placeholder scene,
-// later activations are ignored. The overlays are removed when the fade ends (or is cancelled).
 const host = document.getElementById('game')!;
-let starting = false;
-window.addEventListener(START_EVENT, () => {
-  if (starting) return;
-  starting = true;
-  setStartButtonLoading(layout.button, true);
-  const roomState = loadState();
+
+// Every change to the game goes through this store, which saves it. A saved started game
+// resumes directly on its saved screen; a missing, old or broken save shows the start screen.
+const store = createStateStore();
+if (store.state.started) {
+  mountGame();
+} else {
+  showStartScreen();
+}
+
+/** Start screen: the first START press fades it out over the placeholder scene and starts the game. */
+function showStartScreen(): void {
+  const layout = createStartLayout({
+    title: 'WORLDSEED',
+    tagline: 'Plant a seed. Grow a world.',
+    dialogue: BOY_LINES,
+    button: 'Start adventure',
+    heroAlt: 'A boy on a grassy cliff looks out over a giant tree, ruins and floating islands',
+    store,
+  });
+  host.replaceChildren(layout.root);
+
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS,
+    parent: layout.sceneHost,
+    pixelArt: true,
+    transparent: true,
+    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+    scene: [BootScene],
+  });
+
+  // The overlays are removed when the fade ends (or is cancelled); later activations are ignored.
+  let starting = false;
+  window.addEventListener(START_EVENT, () => {
+    if (starting) return;
+    starting = true;
+    setStartButtonLoading(layout.button, true);
+    store.update((s) => {
+      s.started = true;
+      s.screen = 'room';
+      s.position = { ...ROOM_SPAWN };
+    });
+    mountGame();
+
+    const root = layout.root;
+    const finish = () => {
+      root.remove();
+      game.destroy(true);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    root.style.position = 'relative';
+    root.style.zIndex = 'var(--z-L30)';
+    root.style.transition = `opacity ${FADE_MS}ms linear`;
+    root.style.pointerEvents = 'none';
+    void root.offsetWidth;
+    root.style.opacity = '0';
+    let done = false;
+    const once = () => {
+      if (done) return;
+      done = true;
+      finish();
+    };
+    const onRootOpacity = (e: TransitionEvent) => {
+      if (e.target === root && e.propertyName === 'opacity') once();
+    };
+    root.addEventListener('transitionend', onRootOpacity);
+    root.addEventListener('transitioncancel', onRootOpacity);
+    setTimeout(once, FADE_MS + 200);
+  });
+}
+
+/**
+ * START OVER confirmed: tears down the screens and HUD first (their teardown may save the old
+ * state), then deletes the save and shows the start screen with an empty game.
+ */
+function resetGame(): void {
+  teardownGame?.();
+  teardownGame = null;
+  store.reset();
+  showStartScreen();
+}
+
+/** Mounts the game screens (room or garden) at the saved screen and position, and the HUD. */
+function mountGame(): void {
+  const roomState = store.state;
+  let outsideView: OutsideView | null = null;
+  let hudPane: ReturnType<typeof createInventoryPane> | null = null;
+  // Opens the outside view over the mounted room; set by mountRoom. Used by LOOK OUTSIDE and on reload.
+  let openOutside: (() => void) | null = null as (() => void) | null;
+  // A saved outside view reopens on load, over the room, once the room is mounted.
+  const reopenOutside = roomState.screen === 'outside';
+  // Dialogue line saved before the reload; the first screen mounted shows it instead of its default.
+  let savedLine = roomState.dialogueLine;
+  const takeSavedLine = (fallback: string): string => {
+    const line = savedLine || fallback;
+    savedLine = '';
+    return line;
+  };
+
   // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
   const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
   debugWindow.Phaser ??= {};
@@ -69,39 +155,53 @@ window.addEventListener(START_EVENT, () => {
     const room = createRoomLayout({
       title: 'Journey Log',
       subtitle: 'Day 0 • The Departure',
-      dialogue: BOY_LINES,
+      dialogue: takeSavedLine(BOY_LINES),
       room: boysRoom,
       state: roomState,
+      store,
       onLookOutside: () => {
         room.doorChoice.close();
-        createOutsideView({
-          host,
-          state: roomState,
-          // The room was hidden (0x0) while the garden was open: re-measure the canvas.
-          onBack: () => {
-            const remeasure = () => {
-              const r = room.viewport.getBoundingClientRect();
-              // Phaser may keep the 0x0 it measured while hidden: set the size explicitly, then refresh.
-              if (r.width > 0 && r.height > 0) roomGame.scale.resize(r.width, r.height);
-              roomGame.scale.refresh();
-            };
-            remeasure();
-            requestAnimationFrame(remeasure);
-          },
-          createWorld: (viewport, gardenState) => {
-            const g = newGame(viewport, GardenScene);
-            g.registry.set(GARDEN_STATE_KEY, gardenState);
-            return { destroy: () => g.destroy(true) };
-          },
-        });
+        openOutsideView();
       },
       onGoOutside: () => {
         room.doorChoice.close();
-        if (!roomState.journal.includes('Stepped outside')) roomState.journal.push('Stepped outside');
+        if (!roomState.journal.includes('Stepped outside')) {
+          store.update((s) => {
+            s.journal.push('Stepped outside');
+          });
+        }
         ctx.goTo('garden');
       },
     });
     activeRoom = room;
+    const openOutsideView = () => {
+      // Journal entry goes through the store so it is saved at once.
+      store.update((s) => {
+        if (!s.journal.includes(LOOK_OUTSIDE_JOURNAL)) s.journal.push(LOOK_OUTSIDE_JOURNAL);
+      });
+      // createOutsideView saves the outside screen on open and the room on BACK.
+      outsideView = createOutsideView({
+        host,
+        state: roomState,
+        // The room was hidden (0x0) while the garden was open: re-measure the canvas.
+        onBack: () => {
+          const remeasure = () => {
+            const r = room.viewport.getBoundingClientRect();
+            // Phaser may keep the 0x0 it measured while hidden: set the size explicitly, then refresh.
+            if (r.width > 0 && r.height > 0) roomGame.scale.resize(r.width, r.height);
+            roomGame.scale.refresh();
+          };
+          remeasure();
+          requestAnimationFrame(remeasure);
+        },
+        createWorld: (viewport, gardenState) => {
+          const g = newGame(viewport, GardenScene);
+          g.registry.set(GARDEN_STATE_KEY, gardenState);
+          return { destroy: () => g.destroy(true) };
+        },
+      });
+    };
+    openOutside = openOutsideView;
     const roomGame = newGame(room.viewport, RoomScene);
     debugGames.push(roomGame);
     // Readiness signal: set once a frame has rendered with scene objects on screen.
@@ -132,8 +232,11 @@ window.addEventListener(START_EVENT, () => {
   };
 
   const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
-  const mountGarden =(ctx: ScreenContext): ScreenHandle => {
-    const garden = createGardenLayout({ dialogue: ['THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?'] });
+  const mountGarden = (ctx: ScreenContext): ScreenHandle => {
+    const garden = createGardenLayout({
+      dialogue: [takeSavedLine('THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?')],
+      store,
+    });
     const gardenGame = newGame(garden.viewport, GardenScene);
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
@@ -142,7 +245,8 @@ window.addEventListener(START_EVENT, () => {
       onGateTap: () => garden.say(GATE_LINE),
     });
     // Existing persistence path: save the boy's position on the garden whenever it changes.
-    let last = '';
+    // Starts from the current key so the first tick does not re-write the state it was mounted with.
+    let last = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
     const timer = setInterval(() => {
       const key = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
       if (key === last) return;
@@ -165,16 +269,16 @@ window.addEventListener(START_EVENT, () => {
 
   const manager = createScreenManager({
     host,
-    state: roomState,
+    store,
     spawns: {
-      room: { x: boysRoom.objects.find((o) => o.id === 'door')!.position.x, y: boysRoom.objects.find((o) => o.id === 'door')!.position.y },
+      room: ROOM_SPAWN,
       garden: gardenRoom.spawn ?? { x: 165, y: 65 },
     },
     screens: { room: mountRoom, garden: mountGarden },
   });
+  // Mounts the saved screen with the saved position, looted objects, inventory and journal.
   manager.restore();
-  let hudPane: ReturnType<typeof createInventoryPane> | null = null;
-  mountInventoryButton(host, {
+  const inventoryButton = mountInventoryButton(host, {
     onOpen: () => {
       // Room visible: its own pane. Garden / outside view (room absent or hidden): a shared pane on the host.
       if (activeRoom && !activeRoom.root.hidden && activeRoom.inventory) {
@@ -188,31 +292,24 @@ window.addEventListener(START_EVENT, () => {
       hudPane.open();
     },
   });
-  const root = layout.root;
-  const finish = () => {
-    root.remove();
-    game.destroy(true);
+  // Beside the bag on the room, outside view and garden. The confirm dialog decides whether to reset.
+  const startOverButton = mountStartOverButton(host, {
+    onStartOver: () => {
+      openConfirmDialog({ onConfirm: resetGame });
+    },
+  });
+
+  teardownGame = () => {
+    // Close the outside view first: its close re-measures the room, which must still be mounted.
+    outsideView?.close();
+    outsideView = null;
+    manager.clear();
+    hudPane?.destroy();
+    hudPane = null;
+    inventoryButton.destroy();
+    startOverButton.destroy();
   };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    finish();
-    return;
-  }
-  root.style.position = 'relative';
-  root.style.zIndex = 'var(--z-L30)';
-  root.style.transition = `opacity ${FADE_MS}ms linear`;
-  root.style.pointerEvents = 'none';
-  void root.offsetWidth;
-  root.style.opacity = '0';
-  let done = false;
-  const once = () => {
-    if (done) return;
-    done = true;
-    finish();
-  };
-  const onRootOpacity = (e: TransitionEvent) => {
-    if (e.target === root && e.propertyName === 'opacity') once();
-  };
-  root.addEventListener('transitionend', onRootOpacity);
-  root.addEventListener('transitioncancel', onRootOpacity);
-  setTimeout(once, FADE_MS + 200);
-});
+
+  // Reload while looking outside: the room is mounted underneath, so the outside view reopens over it.
+  if (reopenOutside) openOutside?.();
+}

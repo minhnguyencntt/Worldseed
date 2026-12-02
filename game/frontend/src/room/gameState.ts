@@ -1,16 +1,36 @@
 import type { LootItem, Point } from './types';
 
+/** localStorage key holding the saved game. */
 export const STORAGE_KEY = 'worldseed.gameState.v1';
 
-export const SCREEN_IDS = ['room', 'garden'] as const;
-export type ScreenId = (typeof SCREEN_IDS)[number];
+/** Bump when the saved shape changes; older or unversioned saves load as a fresh game. */
+export const STATE_VERSION = 2;
 
-const isScreenId = (v: unknown): v is ScreenId => SCREEN_IDS.includes(v as ScreenId);
+/** Screens a save can name. 'outside' is the LOOK OUTSIDE view over the room; it reopens on load. */
+export const SCREEN_IDS = ['room', 'garden', 'outside'] as const;
+export type SavedScreen = (typeof SCREEN_IDS)[number];
+/** Screens the game mounts. The outside view is an overlay on the room, not a mounted screen. */
+export type ScreenId = Exclude<SavedScreen, 'outside'>;
+
+export const FACINGS = ['up', 'down', 'left', 'right'] as const;
+export type Facing = (typeof FACINGS)[number];
+
+/** Minimal storage surface, so tests can pass an in-memory fake. */
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
 
 export interface GameState {
+  /** Whether the boy's story has begun. */
+  started: boolean;
   /** Screen the boy is on; `position` is his position on that screen. */
-  screen: ScreenId;
+  screen: SavedScreen;
   position: Point;
+  facing: Facing;
+  /** The dialogue line currently shown, empty when none. */
+  dialogueLine: string;
   looted: Set<string>;
   inventory: LootItem[];
   journal: string[];
@@ -21,8 +41,11 @@ export const DEFAULT_SPAWN: Point = { x: 160, y: 130 };
 
 export function createDefaultState(): GameState {
   return {
+    started: false,
     screen: 'room',
     position: { ...DEFAULT_SPAWN },
+    facing: 'down',
+    dialogueLine: '',
     looted: new Set<string>(),
     inventory: [],
     journal: [],
@@ -34,7 +57,13 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 
 const isString = (v: unknown): v is string => typeof v === 'string';
 
+const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
+
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+const isScreenId = (v: unknown): v is SavedScreen => SCREEN_IDS.includes(v as SavedScreen);
+
+const isFacing = (v: unknown): v is Facing => FACINGS.includes(v as Facing);
 
 function isLootItem(v: unknown): v is LootItem {
   return (
@@ -46,39 +75,73 @@ function isLootItem(v: unknown): v is LootItem {
   );
 }
 
-export function saveState(state: GameState): void {
+/** localStorage when it is reachable; undefined in private mode or outside a browser. */
+function defaultStorage(): StorageLike | undefined {
+  try {
+    return globalThis.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Writes the state. Storage errors are ignored so play continues without saving. */
+export function saveState(state: GameState, storage: StorageLike | undefined = defaultStorage()): void {
   try {
     const data = {
+      version: STATE_VERSION,
+      started: state.started,
       screen: state.screen,
       position: { x: state.position.x, y: state.position.y },
+      facing: state.facing,
+      dialogueLine: state.dialogueLine,
       looted: [...state.looted],
       inventory: state.inventory,
       journal: state.journal,
     };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    storage?.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // storage unavailable or full: ignore
+  }
+}
+
+/** Deletes the saved game. Storage errors are ignored. */
+export function resetState(storage: StorageLike | undefined = defaultStorage()): void {
+  try {
+    storage?.removeItem(STORAGE_KEY);
   } catch {
     // storage unavailable: ignore
   }
 }
 
-export function loadState(): GameState {
+/**
+ * Reads the saved game. Missing, old-version, unparsable or wrongly-shaped data
+ * returns a fresh game. Never throws; always returns a new object.
+ */
+export function loadState(storage: StorageLike | undefined = defaultStorage()): GameState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === null || raw === undefined) return createDefaultState();
+    const raw = storage?.getItem(STORAGE_KEY);
+    if (typeof raw !== 'string') return createDefaultState();
     const data: unknown = JSON.parse(raw);
-    if (!isObject(data)) return createDefaultState();
-    const { position, looted, inventory, journal } = data;
+    if (!isObject(data) || data.version !== STATE_VERSION) return createDefaultState();
+
+    const { started, screen, position, facing, dialogueLine, looted, inventory, journal } = data;
+    if (!isBoolean(started)) return createDefaultState();
+    if (!isScreenId(screen)) return createDefaultState();
     if (!isObject(position) || !isNumber(position.x) || !isNumber(position.y)) {
       return createDefaultState();
     }
+    if (!isFacing(facing)) return createDefaultState();
+    if (!isString(dialogueLine)) return createDefaultState();
     if (!Array.isArray(looted) || !looted.every(isString)) return createDefaultState();
     if (!Array.isArray(inventory) || !inventory.every(isLootItem)) return createDefaultState();
     if (!Array.isArray(journal) || !journal.every(isString)) return createDefaultState();
-    // Old-format or invalid screen: fall back to the room at its default spawn.
-    const validScreen = isScreenId(data.screen);
+
     return {
-      screen: validScreen ? (data.screen as ScreenId) : 'room',
-      position: validScreen ? { x: position.x, y: position.y } : { ...DEFAULT_SPAWN },
+      started,
+      screen,
+      position: { x: position.x, y: position.y },
+      facing,
+      dialogueLine,
       looted: new Set(looted),
       inventory: inventory.map((i) => ({ ...i })),
       journal: [...journal],
@@ -86,4 +149,30 @@ export function loadState(): GameState {
   } catch {
     return createDefaultState();
   }
+}
+
+export interface StateStore {
+  readonly state: GameState;
+  /** Applies a change to the state and saves it. */
+  update(change: (state: GameState) => void): void;
+  /** Deletes the save and returns to a fresh game. */
+  reset(): void;
+}
+
+/** Holds the current state and saves it on every change. Nothing is written until a change happens. */
+export function createStateStore(storage: StorageLike | undefined = defaultStorage()): StateStore {
+  let current = loadState(storage);
+  return {
+    get state() {
+      return current;
+    },
+    update(change) {
+      change(current);
+      saveState(current, storage);
+    },
+    reset() {
+      resetState(storage);
+      current = createDefaultState();
+    },
+  };
 }

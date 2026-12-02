@@ -1,5 +1,6 @@
 import './dialogue.css';
 import { revealCount, skipCount, visibleText, isComplete } from './typewriter';
+import type { StateStore } from '../room/gameState';
 
 const PORTRAIT_URL = new URL('../art/boy-portrait.webp', import.meta.url).href;
 
@@ -14,8 +15,13 @@ export interface DialogueParts {
 }
 
 /** Renders the dialogue panel and wires input. Typing logic lives in typewriter.ts. */
-export function createDialogue(initial: string): DialogueParts {
+export function createDialogue(initial: string, store?: StateStore): DialogueParts {
   let text = initial;
+  // Each line shown is saved through the store as the current dialogue line.
+  const saveLine = (line: string) => store?.update((s) => {
+    s.dialogueLine = line;
+  });
+  saveLine(text);
   const root = document.createElement('div');
   root.className = 'dialogue';
   root.setAttribute('data-dialogue', '');
@@ -107,6 +113,7 @@ export function createDialogue(initial: string): DialogueParts {
     setText(next: string) {
       cancelAnimationFrame(raf);
       text = next;
+      saveLine(text);
       body.setAttribute('aria-label', text);
       // Answers show in full at once so they are never half-typed when read.
       count = skipCount(text);

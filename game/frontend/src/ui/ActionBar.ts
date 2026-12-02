@@ -1,10 +1,13 @@
-import type { GameState } from '../room/gameState';
+import type { GameState, StateStore } from '../room/gameState';
 import { inspect, loot, search } from '../room/interactions';
 import type { Room } from '../room/types';
 
 export interface ActionBarOptions {
   room: Room;
-  state: GameState;
+  /** Game state store: actions save through it at once. Preferred over `state`. */
+  store?: StateStore;
+  /** Bare game state, used when no store is attached (changes are not saved). */
+  state?: GameState;
   say: (text: string) => void;
   /** Called with the open object id, or null when closed. */
   onChange?: (objectId: string | null) => void;
@@ -21,7 +24,8 @@ const ACTIONS = ['inspect', 'search', 'loot'] as const;
 
 /** Inspect / Search / Loot controls for one tapped object. Empty until an object is opened. */
 export function createActionBar(options: ActionBarOptions): ActionBar {
-  const { room, state } = options;
+  const { room } = options;
+  const state: GameState | StateStore = options.store ?? options.state!;
   const root = document.createElement('div');
   root.className = 'action-bar';
   root.setAttribute('data-action-bar', '');
