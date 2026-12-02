@@ -6,7 +6,7 @@ import { createDialogue } from './Dialogue';
 import { createActionBar, type ActionBar } from './ActionBar';
 import { createDoorChoice, type DoorChoice } from './DoorChoice';
 import type { Room } from '../room/types';
-import type { GameState } from '../room/gameState';
+import type { GameState, StateStore } from '../room/gameState';
 
 export interface RoomLayoutText {
   title: string;
@@ -18,6 +18,8 @@ export interface RoomLayoutText {
   /** Room and state for the object controls; without them no controls are made. */
   room?: Room;
   state?: GameState;
+  /** Store for the object controls: their changes are saved at once. */
+  store?: StateStore;
 }
 
 export interface RoomLayout {
@@ -74,9 +76,10 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   action.className = 'room__action';
   action.setAttribute('data-region', 'action');
   let actions: ActionBar | undefined;
-  if (text.room && text.state) {
+  if (text.room && (text.store || text.state)) {
     actions = createActionBar({
       room: text.room,
+      store: text.store,
       state: text.state,
       say: (t) => dialogue.setText(t),
     });

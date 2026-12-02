@@ -153,6 +153,7 @@ function mountGame(): void {
       dialogue: takeSavedLine(BOY_LINES),
       room: boysRoom,
       state: roomState,
+      store,
       onLookOutside: () => {
         room.doorChoice.close();
         // Journal entry goes through the store so it is saved at once.

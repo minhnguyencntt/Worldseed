@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createActionBar } from './ActionBar';
 import { createRoomLayout } from './RoomLayout';
 import { boysRoom } from '../room/rooms/boysRoom';
-import { createDefaultState, type GameState } from '../room/gameState';
+import {
+  createDefaultState,
+  createStateStore,
+  loadState,
+  type GameState,
+  type StorageLike,
+} from '../room/gameState';
 
 const wardrobe = boysRoom.objects.find((o) => o.id === 'wardrobe')!;
 
@@ -122,5 +128,56 @@ describe('RoomLayout dialogue and action bar', () => {
     });
     document.body.replaceChildren(layout.root);
     expect(layout.root.querySelectorAll('.start-button').length).toBe(0);
+  });
+});
+
+describe('ActionBar with a state store', () => {
+  const memory = () => {
+    const data = new Map<string, string>();
+    const storage: StorageLike = {
+      getItem: (k) => data.get(k) ?? null,
+      setItem: (k, v) => void data.set(k, v),
+      removeItem: (k) => void data.delete(k),
+    };
+    return storage;
+  };
+
+  it('saves the search and the loot at once: looted, in the inventory and in the journal', () => {
+    const storage = memory();
+    const store = createStateStore(storage);
+    const bar = createActionBar({ room: boysRoom, store, say: (t: string) => said.push(t) });
+    document.body.replaceChildren(bar.root);
+    bar.open('wardrobe');
+
+    btn(document.body, 'search')!.click();
+    expect(loadState(storage).journal).toContain('Searched Wardrobe'.replace('Wardrobe', wardrobe.name));
+
+    btn(document.body, 'loot')!.click();
+    const saved = loadState(storage);
+    expect(saved.looted.has('wardrobe')).toBe(true);
+    expect(saved.inventory.map((i) => i.id)).toEqual(['travel-cloak']);
+    expect(saved.journal.some((j) => j.startsWith(`Looted ${wardrobe.name}`))).toBe(true);
+  });
+
+  it('saves an inspect at once', () => {
+    const storage = memory();
+    const store = createStateStore(storage);
+    const bar = createActionBar({ room: boysRoom, store, say: (t: string) => said.push(t) });
+    document.body.replaceChildren(bar.root);
+    bar.open('wardrobe');
+    btn(document.body, 'inspect')!.click();
+    expect(loadState(storage).journal).toContain(`Inspected ${wardrobe.name}`);
+    expect(said.at(-1)).toBe(wardrobe.inspect);
+  });
+
+  it('does not loot before searching and saves nothing for it', () => {
+    const storage = memory();
+    const store = createStateStore(storage);
+    const bar = createActionBar({ room: boysRoom, store, say: (t: string) => said.push(t) });
+    document.body.replaceChildren(bar.root);
+    bar.open('wardrobe');
+    btn(document.body, 'loot')!.click();
+    expect(loadState(storage).inventory).toEqual([]);
+    expect(store.state.looted.has('wardrobe')).toBe(false);
   });
 });
