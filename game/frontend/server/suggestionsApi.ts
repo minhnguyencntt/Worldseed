@@ -100,7 +100,9 @@ export function createSuggestionsHandler(options: SuggestionsApiOptions = {}): S
       try {
         const roomId = checkId(url.searchParams.get('roomId'), 'roomId')
         const objectId = checkObjectId(url.searchParams.get('objectId') ?? undefined)
-        sendJson(res, 200, getStore().list(roomId, objectId))
+        const screenParam = url.searchParams.get('screen')
+        const screen = screenParam === null ? undefined : checkId(screenParam, 'screen')
+        sendJson(res, 200, getStore().list(roomId, objectId, screen))
       } catch (err) {
         if (err instanceof BadRequest) return sendJson(res, 400, { error: err.message })
         sendJson(res, 500, { error: 'storage failed' })

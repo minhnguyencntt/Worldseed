@@ -169,3 +169,33 @@ describe('suggestions API handler', () => {
     expect(await res.text()).toBe('next')
   })
 })
+
+describe('suggestions API screen filter', () => {
+  const ideas = async () => {
+    for (const screen of ['room', 'outside', 'garden']) {
+      expect((await post({ ...valid, screen, objectId: '', action: 'ANYTHING', prompt: `${screen} idea` })).status).toBe(201)
+    }
+  }
+  const get = async (query: string) => {
+    const res = await fetch(`${base}${URL_PATH}?roomId=garden&objectId=${query}`)
+    expect(res.status).toBe(200)
+    return ((await res.json()) as Array<{ prompt: string }>).map((r) => r.prompt).sort()
+  }
+
+  it('returns only the outside ideas with screen=outside', async () => {
+    await ideas()
+    expect(await get('&screen=outside')).toEqual(['outside idea'])
+  })
+
+  it('returns all ideas without a screen, including old rows', async () => {
+    const old = new Database(dbPath)
+    old.exec(`CREATE TABLE suggestions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT NOT NULL, object_id TEXT NOT NULL,
+      action TEXT NOT NULL, prompt TEXT NOT NULL, created_at INTEGER NOT NULL)`)
+    old.prepare('INSERT INTO suggestions (room_id, object_id, action, prompt, created_at) VALUES (?,?,?,?,?)')
+      .run('garden', '', 'ANYTHING', 'old idea', 1000)
+    old.close()
+    await ideas()
+    expect(await get('')).toEqual(['garden idea', 'old idea', 'outside idea', 'room idea'])
+  })
+})

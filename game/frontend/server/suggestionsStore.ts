@@ -25,7 +25,8 @@ export interface Suggestion extends SuggestionInput {
 
 export interface SuggestionsStore {
   add(input: SuggestionInput): Suggestion
-  list(roomId: string, objectId: string): Suggestion[]
+  /** Ideas for a room and object, newest first. With a screen, only ideas stored for that screen. */
+  list(roomId: string, objectId: string, screen?: string): Suggestion[]
   close(): void
 }
 
@@ -129,6 +130,10 @@ export function openSuggestionsStore(path: string = resolveDbPath()): Suggestion
     'SELECT id, screen, room_id, object_id, action, prompt, created_at FROM suggestions ' +
       'WHERE room_id = ? AND object_id = ? ORDER BY created_at DESC, id DESC',
   )
+  const selectScreen = db.prepare(
+    'SELECT id, screen, room_id, object_id, action, prompt, created_at FROM suggestions ' +
+      'WHERE room_id = ? AND object_id = ? AND screen = ? ORDER BY created_at DESC, id DESC',
+  )
 
   return {
     add(input) {
@@ -160,8 +165,12 @@ export function openSuggestionsStore(path: string = resolveDbPath()): Suggestion
         createdAt: new Date(createdAt).toISOString(),
       }
     },
-    list(roomId, objectId) {
-      return (select.all(roomId, objectId) as SuggestionRow[]).map(toSuggestion)
+    list(roomId, objectId, screen) {
+      const rows =
+        screen === undefined
+          ? (select.all(roomId, objectId) as SuggestionRow[])
+          : (selectScreen.all(roomId, objectId, screen) as SuggestionRow[])
+      return rows.map(toSuggestion)
     },
     close() {
       db.close()

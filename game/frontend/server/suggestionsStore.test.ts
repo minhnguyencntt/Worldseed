@@ -150,6 +150,35 @@ describe('suggestionsStore', () => {
   })
 })
 
+describe('suggestionsStore screen filter', () => {
+  const seed = (store: ReturnType<typeof open>) => {
+    for (const screen of ['room', 'outside', 'garden']) {
+      store.add({ ...base, screen, objectId: '', roomId: 'garden', action: 'ANYTHING', prompt: `${screen} idea` })
+    }
+  }
+
+  it('returns only ideas stored for the given screen', () => {
+    const store = open()
+    seed(store)
+    expect((store.list as (...a: string[]) => { prompt: string }[])('garden', '', 'outside').map((r) => r.prompt))
+      .toEqual(['outside idea'])
+  })
+
+  it('lists everything, including old rows with an empty screen, when no screen is given', () => {
+    const old = new Database(file)
+    old.exec(`CREATE TABLE suggestions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT NOT NULL, object_id TEXT NOT NULL,
+      action TEXT NOT NULL, prompt TEXT NOT NULL, created_at INTEGER NOT NULL)`)
+    old.prepare('INSERT INTO suggestions (room_id, object_id, action, prompt, created_at) VALUES (?,?,?,?,?)')
+      .run('garden', '', 'ANYTHING', 'old idea', 1000)
+    old.close()
+    const store = open()
+    seed(store)
+    expect(store.list('garden', '').map((r) => r.prompt).sort())
+      .toEqual(['garden idea', 'old idea', 'outside idea', 'room idea'])
+  })
+})
+
 describe('resolveDbPath', () => {
   it('uses the environment variable when set', () => {
     expect(resolveDbPath({ [ENV_VAR]: '/some/where/x.db' })).toBe('/some/where/x.db')
