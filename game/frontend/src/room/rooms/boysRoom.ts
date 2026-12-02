@@ -138,7 +138,7 @@ export const boysRoom: Room = {
       name: 'Door',
       position: { x: 160, y: 170 },
       inspect: 'A heavy wooden door. Beyond it, the road.',
-      search: 'The door is solid. No keys or secrets here.',
+      search: 'The door is solid. Nothing is hidden in its wood.',
       loot: [],
     },
     {

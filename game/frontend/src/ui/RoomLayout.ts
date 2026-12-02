@@ -17,6 +17,9 @@ export interface RoomLayoutText {
   /** Door choice actions (LOOK OUTSIDE / GO OUTSIDE). */
   onLookOutside?: () => void;
   onGoOutside?: () => void;
+  /** Door lock: whether the boy may go outside, and the journal hook for a locked try. */
+  isDoorUnlocked?: () => boolean;
+  onDoorLockedTry?: () => void;
   /** Room and state for the object controls; without them no controls are made. */
   room?: Room;
   state?: GameState;
@@ -122,6 +125,8 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   const doorChoice = createDoorChoice({
     onLook: () => text.onLookOutside?.(),
     onGo: () => text.onGoOutside?.(),
+    onLocked: () => text.onDoorLockedTry?.(),
+    isUnlocked: () => text.isDoorUnlocked?.() ?? true,
   });
 
   let inventory: InventoryPane | undefined;
