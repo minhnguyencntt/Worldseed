@@ -1,0 +1,260 @@
+import Phaser from 'phaser';
+import boyIdleData from '../art/winter-boy-idle.json';
+import winterUrl from '../art/winter-scene.webp';
+import { winterRoom } from '../room/rooms/winterRoom';
+import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
+import { nearestFreeCell } from '../room/pathfinding';
+import { tapToWorld } from '../room/tapToWorld';
+import type { BlockedArea, Point, RoomObject } from '../room/types';
+import { getSceneSize, SCENE_H, SCENE_W } from '../ui/sceneScale';
+import {
+  createWinterAnimations,
+  createWinterBoyAnimations,
+  loadWinterAnimationSheets,
+  loadWinterBoySheets,
+  WINTER_BOY_IDLE_KEY,
+  WINTER_BOY_WALK_KEY,
+} from './winterAnimations';
+
+export const WINTER_SCENE_KEY = 'winter';
+export const WINTER_HOOKS_KEY = 'winterHooks';
+
+export interface WinterHooks {
+  /** The boy stands at the cottage door after it was tapped: the room is shown again. */
+  onDoorTap?(): void;
+  /** The boy stands at a prop (tree, snowman, presents) after it was tapped: its line goes in the dialogue panel. */
+  onInspect?(line: string): void;
+}
+
+export const WINTER_WIDTH = winterRoom.width;
+export const WINTER_HEIGHT = winterRoom.height;
+const WALK_SPEED = 60;
+/** How close a tap must be to a prop's position to inspect it. */
+const INSPECT_RADIUS = 16;
+/** The cottage door's tap zone: the drawn door's width and top, and the step in front of it down to the front edge. */
+const DOOR_HALF_WIDTH = 10;
+const DOOR_TOP = 25;
+const DIRECTION_ORDER = boyIdleData.directions as Direction[];
+
+function isDoorTap(point: Point, door: Point): boolean {
+  return (
+    point.x >= door.x - DOOR_HALF_WIDTH &&
+    point.x <= door.x + DOOR_HALF_WIDTH &&
+    point.y >= door.y - DOOR_TOP &&
+    point.y <= WINTER_HEIGHT
+  );
+}
+
+type Rect = BlockedArea;
+
+/** Splits rect r around the part overlapping c, leaving the pieces of r outside c. */
+function carve(r: Rect, c: Rect): Rect[] {
+  if (c.x >= r.x + r.width || c.x + c.width <= r.x || c.y >= r.y + r.height || c.y + c.height <= r.y) return [r];
+  const out: Rect[] = [];
+  const cx1 = Math.max(r.x, c.x);
+  const cx2 = Math.min(r.x + r.width, c.x + c.width);
+  const cy1 = Math.max(r.y, c.y);
+  const cy2 = Math.min(r.y + r.height, c.y + c.height);
+  if (cy1 > r.y) out.push({ x: r.x, y: r.y, width: r.width, height: cy1 - r.y });
+  if (cy2 < r.y + r.height) out.push({ x: r.x, y: cy2, width: r.width, height: r.y + r.height - cy2 });
+  if (cx1 > r.x) out.push({ x: r.x, y: cy1, width: cx1 - r.x, height: cy2 - cy1 });
+  if (cx2 < r.x + r.width) out.push({ x: cx2, y: cy1, width: r.x + r.width - cx2, height: cy2 - cy1 });
+  return out;
+}
+
+/** The walk room: the cottage door's own cell is walkable so the boy can stand at the door. */
+function walkRoom(): typeof winterRoom {
+  const door = winterRoom.objects.find((o) => o.id === 'door');
+  if (!door) return winterRoom;
+  const cell: Rect = {
+    x: Math.floor(door.position.x / CELL_SIZE) * CELL_SIZE,
+    y: Math.floor(door.position.y / CELL_SIZE) * CELL_SIZE,
+    width: CELL_SIZE,
+    height: CELL_SIZE,
+  };
+  return { ...winterRoom, blocked: winterRoom.blocked.flatMap((r) => carve(r, cell)) };
+}
+
+const WALK_ROOM = walkRoom();
+const PROPS: RoomObject[] = winterRoom.objects.filter((o) => o.id !== 'door');
+
+export class WinterScene extends Phaser.Scene {
+  private objects: Phaser.GameObjects.GameObject[] = [];
+  private onResize?: () => void;
+  private boy?: Phaser.GameObjects.Sprite;
+  private walker?: WalkController;
+  private reduceMotion = false;
+  private shownAnim = '';
+  private pendingDoor = false;
+  private pendingProp: RoomObject | null = null;
+
+  constructor() {
+    super(WINTER_SCENE_KEY);
+  }
+
+  preload(): void {
+    this.load.image('winter-scene', winterUrl);
+    loadWinterAnimationSheets(this);
+    loadWinterBoySheets(this);
+  }
+
+  create(): void {
+    this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.objects = [this.add.image(0, 0, 'winter-scene').setOrigin(0, 0)];
+    this.objects.push(...createWinterAnimations(this, this.reduceMotion));
+    createWinterBoyAnimations(this);
+
+    // The boy arrives at the room's spawn, standing on that cell's centre.
+    const spawn = winterRoom.spawn ?? { x: 160, y: 150 };
+    const walker = createWalkController({ room: WALK_ROOM, start: { ...spawn } });
+    this.walker = walker;
+    const boy = this.add.sprite(walker.position.x, walker.position.y, WINTER_BOY_IDLE_KEY, 0).setOrigin(0.5, 1);
+    this.objects.push(boy);
+    this.boy = boy;
+    this.pendingDoor = false;
+    this.pendingProp = null;
+    this.shownAnim = '';
+    this.showAnimation();
+
+    const onPointer = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld(
+        { clientX: pointer.worldX, clientY: pointer.worldY },
+        { left: 0, top: 0, width: WINTER_WIDTH, height: WINTER_HEIGHT },
+        winterRoom,
+      );
+      if (point) this.handleTap(point);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const dir = directionForKey(event.key);
+      if (!dir || !this.boy || !this.walker) return;
+      event.preventDefault();
+      const p = this.walker.position;
+      if (this.boy.x !== p.x || this.boy.y !== p.y) return;
+      this.pendingDoor = false;
+      this.pendingProp = null;
+      this.walker.step(dir);
+    };
+    this.input?.on('pointerdown', onPointer);
+    this.input?.keyboard?.on('keydown', onKey);
+
+    this.onResize = () => {
+      this.scale.updateBounds();
+      this.fit();
+    };
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.onResize);
+    this.fit();
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input?.off('pointerdown', onPointer);
+      this.input?.keyboard?.off('keydown', onKey);
+      if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
+      this.onResize = undefined;
+      this.boy = undefined;
+      this.walker = undefined;
+      this.pendingDoor = false;
+      this.pendingProp = null;
+      for (const o of this.objects) {
+        (o as Phaser.GameObjects.Sprite).anims?.stop?.();
+        o.destroy();
+      }
+      this.objects = [];
+    });
+  }
+
+  update(_time: number, delta: number): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    let budget = this.reduceMotion ? Infinity : (WALK_SPEED * delta) / 1000;
+    for (let guard = 0; guard < 1000; guard++) {
+      const target = walker.position;
+      const dx = target.x - boy.x;
+      const dy = target.y - boy.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > budget) {
+        boy.x += (dx / dist) * budget;
+        boy.y += (dy / dist) * budget;
+        break;
+      }
+      boy.x = target.x;
+      boy.y = target.y;
+      budget -= dist;
+      if (walker.state !== 'walking') break;
+      walker.advance();
+    }
+    this.showAnimation();
+
+    // A pending door or prop fires once the boy has arrived and stands still.
+    if (walker.state !== 'idle' || boy.x !== walker.position.x || boy.y !== walker.position.y) return;
+    const hooks = this.game.registry.get(WINTER_HOOKS_KEY) as WinterHooks | undefined;
+    if (this.pendingDoor) {
+      this.pendingDoor = false;
+      hooks?.onDoorTap?.();
+    } else if (this.pendingProp) {
+      const prop = this.pendingProp;
+      this.pendingProp = null;
+      hooks?.onInspect?.(prop.inspect);
+    }
+  }
+
+  private handleTap(point: Point): void {
+    const walker = this.walker;
+    if (!walker) return;
+    this.pendingDoor = false;
+    this.pendingProp = null;
+    const door = winterRoom.objects.find((o) => o.id === 'door');
+    if (door && isDoorTap(point, door.position)) {
+      this.pendingDoor = true;
+      if (!walker.tapTo({ x: door.position.x, y: door.position.y })) walker.cancel();
+      return;
+    }
+    const prop = PROPS.find((o) => Math.hypot(o.position.x - point.x, o.position.y - point.y) <= INSPECT_RADIUS);
+    if (prop) {
+      this.pendingProp = prop;
+      this.walkNear(prop.position);
+      return;
+    }
+    this.walkNear(point);
+  }
+
+  /** Walks to the nearest free cell to a point: a prop stands on blocked ground, so the boy goes beside it. */
+  private walkNear(point: Point): void {
+    const walker = this.walker;
+    if (!walker) return;
+    const free = nearestFreeCell(buildGrid(WALK_ROOM), {
+      x: Math.floor(point.x / CELL_SIZE),
+      y: Math.floor(point.y / CELL_SIZE),
+    });
+    if (!free) {
+      walker.cancel();
+      return;
+    }
+    if (!walker.tapTo({ x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 })) walker.cancel();
+  }
+
+  private showAnimation(): void {
+    const boy = this.boy;
+    const walker = this.walker;
+    if (!boy || !walker) return;
+    const moving = walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y;
+    const sheet = moving ? WINTER_BOY_WALK_KEY : WINTER_BOY_IDLE_KEY;
+    const key = `${sheet}-${walker.facing}`;
+    if (key === this.shownAnim) return;
+    this.shownAnim = key;
+    if (this.reduceMotion) {
+      // reduced motion: the boy holds the still frame of his row, no walk cycle
+      const row = Math.max(0, DIRECTION_ORDER.indexOf(walker.facing));
+      boy.setTexture(sheet, row * boyIdleData.framesPerDirection);
+    } else {
+      boy.play(key);
+    }
+  }
+
+  private fit(): void {
+    const { width, height } = this.scale.gameSize;
+    const cam = this.cameras.main;
+    cam.setZoom(getSceneSize(width, height).width / SCENE_W || 1);
+    cam.centerOn(SCENE_W / 2, SCENE_H / 2);
+  }
+}
