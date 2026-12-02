@@ -29,24 +29,24 @@
         "agent": "Tester",
         "run_by": "agent",
         "provider": "claude",
-        "model": "sonnet",
+        "model": "haiku",
         "only_kinds": [
           "ui"
         ],
         "reads": [
-          "Ticket: requirement, acceptance, kind, how_to_work, diff, checks",
+          "The goal: description, done when, every ticket's notes, checks",
           "Environment recipe: run command and where to open it"
         ],
         "writes": [
-          "Ticket.ui_check: pass or fail, what was seen, screenshots"
+          "Goal UI check: pass or fail, what was seen, screenshots"
         ],
         "economy": [
-          "Runs only for ui tickets, after the checks are green.",
-          "One browser session per ticket; screenshots and a short verdict, no prose.",
+          "Runs once for the goal, when any ticket was a ui ticket, after the checks are green.",
+          "One browser session; screenshots and a short verdict, no prose.",
           "Reuses the Playwright install the skill keeps in .devion/skills."
         ],
-        "instructions": "For a ui ticket whose checks are green: start the game with the environment recipe's run command and drive it with Playwright (the project's playwright skill), checking the ticket's acceptance the way a player meets it: what is on the screen, and what happens when they click, type or move. Phaser draws on a canvas, so check through screenshots and the game state the game exposes for tests, not DOM selectors; look at desktop and mobile sizes when the acceptance says so. Save the screenshots as evidence. Say pass or fail with what you saw; never change the game's code. A fail goes to Repair with your evidence.",
-        "stage": "cycle",
+        "instructions": "After the goal loop, once the checks are green: start the game with the environment recipe's run command and drive it with Playwright (the project's playwright skill), checking the goal's criteria the way a player meets them: what is on the screen, and what happens when they click, type or move. Phaser draws on a canvas, so check through screenshots and the game state the game exposes for tests, not DOM selectors; look at desktop and mobile sizes when the criteria say so. Save the screenshots as evidence. Say pass or fail with what you saw; never change the game's code. A fail goes to Repair with your evidence.",
+        "stage": "after",
         "on_failure": "repair"
       }
     }

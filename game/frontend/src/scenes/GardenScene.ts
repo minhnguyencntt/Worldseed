@@ -173,7 +173,9 @@ export class GardenScene extends Phaser.Scene {
     const boy = this.boy;
     const walker = this.walker;
     if (!boy || !walker) return;
-    if (walker.state === 'walking') this.moved = true;
+    // A keyboard step moves the walker one cell without a walking state: the boy still has to
+    // glide there, so a gap between him and the walker counts as moving too (as in the room).
+    if (walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y) this.moved = true;
     let budget = this.reduceMotion ? Infinity : (WALK_SPEED * delta) / 1000;
     for (let guard = 0; guard < 1000; guard++) {
       const target = walker.position;
