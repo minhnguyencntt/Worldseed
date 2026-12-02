@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import boyIdleData from '../art/winter-boy-idle.json';
 import winterUrl from '../art/winter-scene.webp';
 import { winterRoom } from '../room/rooms/winterRoom';
+import type { GameState } from '../room/gameState';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
@@ -18,6 +19,8 @@ import {
 
 export const WINTER_SCENE_KEY = 'winter';
 export const WINTER_HOOKS_KEY = 'winterHooks';
+/** Registry key of the shared game state: the boy's saved position on the winter screen. */
+export const WINTER_STATE_KEY = 'gameState';
 
 export interface WinterHooks {
   /** The boy stands at the cottage door after it was tapped: the room is shown again. */
@@ -87,6 +90,7 @@ export class WinterScene extends Phaser.Scene {
   private shownAnim = '';
   private pendingDoor = false;
   private pendingProp: RoomObject | null = null;
+  private state?: GameState;
 
   constructor() {
     super(WINTER_SCENE_KEY);
@@ -104,9 +108,13 @@ export class WinterScene extends Phaser.Scene {
     this.objects.push(...createWinterAnimations(this, this.reduceMotion));
     createWinterBoyAnimations(this);
 
-    // The boy arrives at the room's spawn, standing on that cell's centre.
+    // The boy arrives at the room's spawn, or where he was saved on this screen (a reload).
+    const shared = this.game?.registry?.get(WINTER_STATE_KEY) as GameState | undefined;
+    this.state = shared;
     const spawn = winterRoom.spawn ?? { x: 160, y: 150 };
-    const walker = createWalkController({ room: WALK_ROOM, start: { ...spawn } });
+    // The winter screen is the walkable garden screen of the winter world: the saved spot is on 'garden'.
+    const start = shared?.screen === 'garden' && shared.position ? { ...shared.position } : { ...spawn };
+    const walker = createWalkController({ room: WALK_ROOM, start });
     this.walker = walker;
     const boy = this.add.sprite(walker.position.x, walker.position.y, WINTER_BOY_IDLE_KEY, 0).setOrigin(0.5, 1);
     this.objects.push(boy);
@@ -152,6 +160,7 @@ export class WinterScene extends Phaser.Scene {
       this.onResize = undefined;
       this.boy = undefined;
       this.walker = undefined;
+      this.state = undefined;
       this.pendingDoor = false;
       this.pendingProp = null;
       for (const o of this.objects) {
@@ -182,6 +191,11 @@ export class WinterScene extends Phaser.Scene {
       budget -= dist;
       if (walker.state !== 'walking') break;
       walker.advance();
+    }
+    // Once the boy has arrived and stands still, his spot on the winter screen is kept in the shared state.
+    if (this.state && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.state.position = { x: boy.x, y: boy.y };
+      this.state.facing = walker.facing;
     }
     this.showAnimation();
 

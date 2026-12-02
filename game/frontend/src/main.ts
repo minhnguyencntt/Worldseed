@@ -17,9 +17,13 @@ import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openSuggestionDialog, type SuggestionDialog } from './ui/SuggestionDialog';
 import { listRecentSuggestions, postSuggestion } from './ui/suggestionsClient';
 import type { SuggestionScreen } from './ui/suggestionTarget';
-import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView } from './ui/OutsideView';
+import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView, type OutsideWorldId } from './ui/OutsideView';
+import { createWorldChoiceDialog, type WorldChoiceDialog } from './ui/WorldChoiceDialog';
+import { createWinterLayout } from './ui/WinterLayout';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
+import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
+import { winterRoom } from './room/rooms/winterRoom';
 import type { Point } from './room/types';
 
 const FADE_MS = 400;
@@ -130,8 +134,8 @@ function mountGame(): void {
   const roomState = store.state;
   let outsideView: OutsideView | null = null;
   let hudPane: ReturnType<typeof createInventoryPane> | null = null;
-  // Opens the outside view over the mounted room; set by mountRoom. Used by LOOK OUTSIDE and on reload.
-  let openOutside: (() => void) | null = null as (() => void) | null;
+  // Opens the outside view of a world over the mounted room; set by mountRoom. Used by LOOK OUTSIDE and on reload.
+  let openOutside: ((world: OutsideWorldId) => void) | null = null as ((world: OutsideWorldId) => void) | null;
   // A saved outside view reopens on load, over the room, once the room is mounted.
   const reopenOutside = roomState.screen === 'outside';
   // Dialogue line saved before the reload; the first screen mounted shows it instead of its default.
@@ -161,6 +165,35 @@ function mountGame(): void {
   let suggestion: SuggestionDialog | null = null;
   let whatNextButtonRef: WhatNextButton | null = null;
   let mountedAlive = true;
+  // The winter screen mounted now, for WHAT NEXT? and its dialogue.
+  let activeWinter: ReturnType<typeof createWinterLayout> | null = null;
+  // Which door choice opened the world choice: LOOK OUTSIDE shows the view, GO OUTSIDE walks out.
+  let worldChoiceFor: 'look' | 'go' = 'look';
+  // Modal over the room: one tap on a world opens it, CANCEL keeps the room.
+  const worldChoice: WorldChoiceDialog = createWorldChoiceDialog({
+    onPick: (world) => {
+      const worldId = world === 'winter' ? winterRoom.id : boysRoom.id;
+      if (worldChoiceFor === 'look') {
+        store.update((s) => {
+          s.world = worldId;
+        });
+        openOutside?.(world);
+        return;
+      }
+      store.update((s) => {
+        s.world = worldId;
+        if (!s.doorUnlocked) {
+          s.doorUnlocked = true;
+          s.journal.push('Unlocked the door');
+        }
+        if (!s.journal.includes('Stepped outside')) s.journal.push('Stepped outside');
+      });
+      // Both worlds are walked on the garden screen; the saved world decides which one mounts.
+      manager.show('garden');
+    },
+    onCancel: () => {},
+  });
+  host.appendChild(worldChoice.root);
 
   const mountRoom = (ctx: ScreenContext): ScreenHandle => {
     const room = createRoomLayout({
@@ -172,7 +205,8 @@ function mountGame(): void {
       store,
       onLookOutside: () => {
         room.doorChoice.close();
-        openOutsideView();
+        worldChoiceFor = 'look';
+        worldChoice.open();
       },
       // The door is unlocked once the boy has the old key from the table; the first way out saves it.
       isDoorUnlocked: () =>
@@ -184,18 +218,12 @@ function mountGame(): void {
       },
       onGoOutside: () => {
         room.doorChoice.close();
-        store.update((s) => {
-          if (!s.doorUnlocked) {
-            s.doorUnlocked = true;
-            s.journal.push('Unlocked the door');
-          }
-          if (!s.journal.includes('Stepped outside')) s.journal.push('Stepped outside');
-        });
-        ctx.goTo('garden');
+        worldChoiceFor = 'go';
+        worldChoice.open();
       },
     });
     activeRoom = room;
-    const openOutsideView = () => {
+    const openOutsideView = (world: OutsideWorldId) => {
       // Journal entry goes through the store so it is saved at once.
       store.update((s) => {
         if (!s.journal.includes(LOOK_OUTSIDE_JOURNAL)) s.journal.push(LOOK_OUTSIDE_JOURNAL);
@@ -204,6 +232,7 @@ function mountGame(): void {
       outsideView = createOutsideView({
         host,
         state: roomState,
+        world,
         // The room was hidden (0x0) while the garden was open: re-measure the canvas.
         onBack: () => {
           const remeasure = () => {
@@ -215,9 +244,14 @@ function mountGame(): void {
           remeasure();
           requestAnimationFrame(remeasure);
         },
-        createWorld: (viewport, gardenState) => {
+        createWorld: (viewport, outsideState) => {
+          if (world === 'winter') {
+            const w = newGame(viewport, WinterScene);
+            w.registry.set(WINTER_STATE_KEY, outsideState);
+            return { destroy: () => w.destroy(true) };
+          }
           const g = newGame(viewport, GardenScene);
-          g.registry.set(GARDEN_STATE_KEY, gardenState);
+          g.registry.set(GARDEN_STATE_KEY, outsideState);
           return { destroy: () => g.destroy(true) };
         },
       });
@@ -299,14 +333,63 @@ function mountGame(): void {
     };
   };
 
+  const WINTER_LINE = 'SNOW IS FALLING... THE FESTIVAL LIGHTS ARE ON THE PATH!';
+  const mountWinter = (ctx: ScreenContext): ScreenHandle => {
+    const winter = createWinterLayout({ dialogue: [takeSavedLine(WINTER_LINE)], store });
+    activeWinter = winter;
+    const winterGame = newGame(winter.viewport, WinterScene);
+    debugGames.push(winterGame);
+    winterGame.registry.set(WINTER_STATE_KEY, roomState);
+    winterGame.registry.set(WINTER_HOOKS_KEY, {
+      onDoorTap: () => {
+        // The cottage door leads back into the boy's room.
+        store.update((s) => {
+          s.journal.push(WENT_BACK_IN_JOURNAL);
+          s.world = boysRoom.id;
+        });
+        ctx.goTo('room');
+      },
+      onInspect: (line: string) => winter.say(line),
+    });
+    // Saves the boy's position on the winter screen whenever it changes, as the garden does.
+    let last = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+    const timer = setInterval(() => {
+      const key = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+      if (key === last) return;
+      last = key;
+      saveState(roomState);
+    }, 300);
+    return {
+      root: winter.root,
+      refresh: () => winterGame.scale.refresh(),
+      destroy: () => {
+        clearInterval(timer);
+        if (activeWinter === winter) activeWinter = null;
+        saveState(roomState);
+        const i = debugGames.indexOf(winterGame);
+        if (i >= 0) debugGames.splice(i, 1);
+        winterGame.destroy(true);
+        winter.destroy();
+      },
+    };
+  };
+
   const manager = createScreenManager({
     host,
     store,
     spawns: {
       room: ROOM_SPAWN,
-      garden: gardenRoom.spawn ?? { x: 165, y: 65 },
+      // The walkable outside screen is the winter screen when the winter world is the one chosen.
+      get garden(): Point {
+        return roomState.world === winterRoom.id
+          ? (winterRoom.spawn ?? { x: 160, y: 150 })
+          : (gardenRoom.spawn ?? { x: 165, y: 65 });
+      },
     },
-    screens: { room: mountRoom, garden: mountGarden },
+    screens: {
+      room: mountRoom,
+      garden: (ctx) => (roomState.world === winterRoom.id ? mountWinter(ctx) : mountGarden(ctx)),
+    },
   });
   // Mounts the saved screen with the saved position, looted objects, inventory and journal.
   manager.restore();
@@ -339,7 +422,12 @@ function mountGame(): void {
     let roomId: string;
     let objectId: string | undefined;
     let say: (text: string) => void;
-    if (shown === 'garden') {
+    if (shown === 'garden' && roomState.world === winterRoom.id) {
+      // The winter world's walkable screen: the suggestion names the winter screen.
+      screen = 'winter';
+      roomId = winterRoom.id;
+      say = (t) => activeWinter?.say(t);
+    } else if (shown === 'garden') {
       screen = 'garden';
       roomId = gardenRoom.id;
       say = (t) => activeGarden?.say(t);
@@ -386,6 +474,8 @@ function mountGame(): void {
     outsideView?.close();
     outsideView = null;
     manager.clear();
+    worldChoice.destroy();
+    activeWinter = null;
     hudPane?.destroy();
     hudPane = null;
     inventoryButton.destroy();
@@ -394,6 +484,6 @@ function mountGame(): void {
     whatNextButtonRef = null;
   };
 
-  // Reload while looking outside: the room is mounted underneath, so the outside view reopens over it.
-  if (reopenOutside) openOutside?.();
+  // Reload while looking outside: the room is mounted underneath, so the outside view of the saved world reopens over it.
+  if (reopenOutside) openOutside?.(roomState.world === winterRoom.id ? 'winter' : 'garden');
 }
