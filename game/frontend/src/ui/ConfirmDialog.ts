@@ -1,4 +1,5 @@
 import './confirmDialog.css';
+import { touchTarget } from './tokens';
 
 export interface ConfirmDialogOptions {
   onConfirm: () => void;
@@ -103,6 +104,6 @@ function makeButton(label: string, className: string): HTMLButtonElement {
   b.type = 'button';
   b.className = className;
   b.textContent = label;
-  b.dataset.touchTarget = '44';
+  b.dataset.touchTarget = String(touchTarget);
   return b;
 }

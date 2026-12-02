@@ -31,6 +31,9 @@ export const typeSizes = {
   secondary: 14,
 } as const;
 
+/** Minimum size of a primary touch control, in CSS pixels. */
+export const touchTarget = 44;
+
 export const zIndex = {
   L0: 0,
   L10: 10,
