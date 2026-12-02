@@ -9,6 +9,8 @@ import cloudsData from '../art/garden-clouds.json';
 import cloudsUrl from '../art/garden-clouds.png';
 import glowData from '../art/garden-shell-glow.json';
 import glowUrl from '../art/garden-shell-glow.png';
+import crowData from '../art/garden-hens-crow.json';
+import crowUrl from '../art/garden-hens-crow.png';
 
 interface SheetData {
   frameWidth: number;
@@ -57,10 +59,31 @@ export const GARDEN_EFFECTS: Effect[] = [
   { key: 'garden-shell-glow', url: glowUrl, data: glowData, ...anchor(A.shellGlow, 32) },
 ];
 
+/** The hens' idle sheet: a looping peck, drawn at the hens area. */
+export const GARDEN_HENS_KEY = 'garden-hens';
+/** The hens' crow sheet: the same hen, neck up and wings lifted, played once per tap. */
+export const GARDEN_HENS_CROW_KEY = 'garden-hens-crow';
+/** Frame of the crow sheet held under reduced motion: the neck fully stretched, beak open. */
+export const CROW_STILL_FRAME = 2;
+/** Name of the one-shot crow animation built from the crow sheet. */
+export const CROW_ANIM_KEY = 'garden-hens-crow-once';
+
 export function loadGardenAnimationSheets(scene: Phaser.Scene): void {
   for (const e of GARDEN_EFFECTS) {
     scene.load.spritesheet(e.key, e.url, { frameWidth: e.data.frameWidth, frameHeight: e.data.frameHeight });
   }
+  scene.load.spritesheet(GARDEN_HENS_CROW_KEY, crowUrl, { frameWidth: crowData.frameWidth, frameHeight: crowData.frameHeight });
+}
+
+/** Register the one-shot crow animation (it plays once and stops on its last frame). */
+export function createHenCrowAnimation(scene: Phaser.Scene): void {
+  if (scene.anims.exists(CROW_ANIM_KEY)) return;
+  scene.anims.create({
+    key: CROW_ANIM_KEY,
+    frames: scene.anims.generateFrameNumbers(GARDEN_HENS_CROW_KEY, { start: 0, end: crowData.frameCount - 1 }),
+    frameRate: crowData.fps,
+    repeat: 0,
+  });
 }
 
 /** Register looping frame animations and add their sprites; under reduced motion they hold frame 0. */

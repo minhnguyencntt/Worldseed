@@ -253,6 +253,7 @@ function mountGame(): void {
   };
 
   const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
+  const HEN_LINE = 'COCK-A-DOODLE-DOO!';
   const mountGarden = (ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({
       dialogue: [takeSavedLine('THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?')],
@@ -265,6 +266,7 @@ function mountGame(): void {
     gardenGame.registry.set(GARDEN_HOOKS_KEY, {
       onDoorTap: () => ctx.goTo('room'),
       onGateTap: () => garden.say(GATE_LINE),
+      onHenTap: () => garden.say(HEN_LINE),
     });
     // Existing persistence path: save the boy's position on the garden whenever it changes.
     // Starts from the current key so the first tick does not re-write the state it was mounted with.
