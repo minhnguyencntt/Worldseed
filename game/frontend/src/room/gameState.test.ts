@@ -9,6 +9,8 @@ import {
   saveState,
   type GameState,
 } from './gameState';
+import { loot, search } from './interactions';
+import type { Room } from './types';
 
 function makeStorage() {
   const data = new Map<string, string>();
@@ -313,3 +315,59 @@ describe('outside view as a saved screen', () => {
   });
 });
 
+
+const lootRoom: Room = {
+  id: 'test-room',
+  name: 'Test Room',
+  width: 320,
+  height: 180,
+  blocked: [],
+  objects: [
+    {
+      id: 'bookshelf',
+      name: 'Bookshelf',
+      position: { x: 10, y: 10 },
+      inspect: 'Dusty books.',
+      search: 'A letter is tucked between two books.',
+      searchEmpty: 'Only dust is left.',
+      loot: [{ id: 'letter', name: 'Letter', description: 'A sealed letter.', icon: 'letter' }],
+    },
+  ],
+};
+
+describe('empty state across reload and START OVER', () => {
+  const lootShelf = (storage: ReturnType<typeof makeStorage>) => {
+    const store = createStateStore(storage);
+    search(lootRoom, store, 'bookshelf');
+    loot(lootRoom, store, 'bookshelf');
+    return store;
+  };
+
+  it('still says empty after a reload', () => {
+    const storage = makeStorage();
+    lootShelf(storage);
+    const reloaded = createStateStore(storage);
+    expect(reloaded.state.looted.has('bookshelf')).toBe(true);
+    expect(search(lootRoom, reloaded, 'bookshelf').text).toBe('Only dust is left.');
+  });
+
+  it('describes the items again after reset', () => {
+    const storage = makeStorage();
+    const store = lootShelf(storage);
+    store.reset();
+    expect(search(lootRoom, store, 'bookshelf').text).toBe('A letter is tucked between two books.');
+    expect(search(lootRoom, createStateStore(storage), 'bookshelf').text).toBe(
+      'A letter is tucked between two books.',
+    );
+  });
+
+  it('a save with an invalid looted set loads fresh, so the items are searchable', () => {
+    for (const bad of ['bookshelf', [1, 2], { bookshelf: true }, null]) {
+      const storage = makeStorage();
+      storage.setItem(STORAGE_KEY, rawSave({ looted: bad }));
+      const state = loadState(storage);
+      expect(state.looted.size).toBe(0);
+      expect(search(lootRoom, state, 'bookshelf').text).toBe('A letter is tucked between two books.');
+    }
+  });
+});
