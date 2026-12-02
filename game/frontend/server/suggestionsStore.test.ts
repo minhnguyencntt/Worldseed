@@ -1,0 +1,152 @@
+// @vitest-environment node
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { isAbsolute, join, sep } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { openSuggestionsStore, resolveDbPath } from './suggestionsStore'
+
+const ENV_VAR = 'WORLDSEED_DB_PATH'
+
+let dir: string
+let file: string
+const opened: Array<{ close: () => void }> = []
+
+function open(path = file) {
+  const store = openSuggestionsStore(path)
+  opened.push(store)
+  return store
+}
+
+const base = { roomId: 'garden', objectId: 'gate', action: 'inspect', prompt: 'a gate of vines' }
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'suggestions-'))
+  file = join(dir, 'test.db')
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  for (const s of opened.splice(0)) {
+    try { s.close() } catch { /* already closed */ }
+  }
+  rmSync(dir, { recursive: true, force: true })
+})
+
+describe('suggestionsStore', () => {
+  it('stores search and loot as chosen', () => {
+    const store = open()
+    store.add({ ...base, action: 'search', prompt: 's' })
+    store.add({ ...base, action: 'loot', prompt: 'l' })
+    expect(store.list('garden', 'gate').map((r) => r.action).sort()).toEqual(['loot', 'search'])
+  })
+
+  it('refuses other actions and stores no row', () => {
+    const store = open()
+    for (const action of ['open', 'look', 'take', 'use', 'talk']) {
+      expect(() => store.add({ ...base, action })).toThrow()
+    }
+    expect(store.list('garden', 'gate')).toEqual([])
+  })
+
+  it('lists nothing from an empty database', () => {
+    expect(open().list('garden', 'gate')).toEqual([])
+  })
+
+  it('returns an added suggestion with its time', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-01-02T03:04:05.000Z'))
+    const store = open()
+    store.add(base)
+    const rows = store.list('garden', 'gate')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject(base)
+    expect(new Date(rows[0].createdAt).getTime()).toBe(Date.parse('2026-01-02T03:04:05.000Z'))
+  })
+
+  it('lists newest first', () => {
+    vi.useFakeTimers()
+    const store = open()
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))
+    store.add({ ...base, prompt: 'first' })
+    vi.setSystemTime(new Date('2026-01-01T00:00:10.000Z'))
+    store.add({ ...base, prompt: 'second' })
+    vi.setSystemTime(new Date('2026-01-01T00:00:20.000Z'))
+    store.add({ ...base, prompt: 'third' })
+    expect(store.list('garden', 'gate').map((r) => r.prompt)).toEqual(['third', 'second', 'first'])
+  })
+
+  it('does not return other rooms or objects', () => {
+    vi.useFakeTimers()
+    const store = open()
+    vi.setSystemTime(1_000_000)
+    store.add(base)
+    vi.setSystemTime(2_000_000)
+    store.add({ ...base, roomId: 'cave', prompt: 'other room' })
+    vi.setSystemTime(3_000_000)
+    store.add({ ...base, objectId: 'well', prompt: 'other object' })
+    expect(store.list('garden', 'gate').map((r) => r.prompt)).toEqual([base.prompt])
+    expect(store.list('cave', 'gate').map((r) => r.prompt)).toEqual(['other room'])
+    expect(store.list('garden', 'well').map((r) => r.prompt)).toEqual(['other object'])
+    expect(store.list('cave', 'well')).toEqual([])
+  })
+
+  it('still returns data after closing and reopening the file', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-05-05T05:05:05.000Z'))
+    const first = open()
+    first.add(base)
+    const before = first.list('garden', 'gate')
+    first.close()
+
+    const second = open()
+    const after = second.list('garden', 'gate')
+    expect(after).toHaveLength(1)
+    expect(after).toEqual(before)
+    vi.setSystemTime(new Date('2026-05-05T05:05:09.000Z'))
+    second.add({ ...base, prompt: 'later' })
+    expect(second.list('garden', 'gate').map((r) => r.prompt)).toEqual(['later', base.prompt])
+  })
+})
+
+describe('resolveDbPath', () => {
+  it('uses the environment variable when set', () => {
+    expect(resolveDbPath({ [ENV_VAR]: '/some/where/x.db' })).toBe('/some/where/x.db')
+  })
+
+  it('defaults to game/data/worldseed.db', () => {
+    const p = resolveDbPath({})
+    expect(isAbsolute(p)).toBe(true)
+    expect(p.endsWith(['game', 'data', 'worldseed.db'].join(sep))).toBe(true)
+  })
+
+  it('defaults when the variable is empty', () => {
+    expect(resolveDbPath({ [ENV_VAR]: '' }).endsWith(['game', 'data', 'worldseed.db'].join(sep))).toBe(true)
+  })
+
+  it('opens the store at the path given by the environment variable', () => {
+    const envFile = join(dir, 'env.db')
+    const prev = process.env[ENV_VAR]
+    process.env[ENV_VAR] = envFile
+    try {
+      const store = openSuggestionsStore()
+      opened.push(store)
+      store.add(base)
+      store.close()
+      expect(open(envFile).list('garden', 'gate')).toHaveLength(1)
+    } finally {
+      if (prev === undefined) delete process.env[ENV_VAR]
+      else process.env[ENV_VAR] = prev
+    }
+  })
+})
+
+describe('.gitignore', () => {
+  it('ignores the database file', () => {
+    const out = execFileSync('git', ['check-ignore', 'game/data/worldseed.db'], {
+      cwd: join(__dirname, '..', '..', '..'),
+      encoding: 'utf8',
+    })
+    expect(out.trim()).toBe('game/data/worldseed.db')
+  })
+})

@@ -5,6 +5,8 @@ import { createSignboard } from './Signboard';
 import { createDialogue } from './Dialogue';
 import { createActionBar, type ActionBar } from './ActionBar';
 import { createDoorChoice, type DoorChoice } from './DoorChoice';
+import { openSuggestionDialog, type SuggestionDialog } from './SuggestionDialog';
+import { listRecentSuggestions, postSuggestion } from './suggestionsClient';
 import type { Room } from '../room/types';
 import type { GameState, StateStore } from '../room/gameState';
 
@@ -78,12 +80,30 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   action.className = 'room__action';
   action.setAttribute('data-region', 'action');
   let actions: ActionBar | undefined;
+  let suggestion: SuggestionDialog | undefined;
+  let alive = true;
   if (text.room && (text.store || text.state)) {
+    const room = text.room;
     actions = createActionBar({
-      room: text.room,
+      room,
       store: text.store,
       state: text.state,
       say: (t) => dialogue.setText(t),
+      onWhatNext: (object) => {
+        // Shows the latest ideas first, then the dialog; SEND saves the idea and says so in the dialogue.
+        void listRecentSuggestions(room.id, object.id).then((recent) => {
+          if (!alive) return;
+          suggestion?.close();
+          suggestion = openSuggestionDialog({
+            objectName: object.name,
+            recent,
+            onSend: async (action, prompt) => {
+              await postSuggestion({ roomId: room.id, objectId: object.id, action, prompt });
+              if (alive) dialogue.setText(`Your idea for the ${object.name} was saved.`);
+            },
+          });
+        });
+      },
     });
     action.appendChild(actions.root);
   }
@@ -116,6 +136,8 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
     journey,
     say: (t) => dialogue.setText(t),
     destroy: () => {
+      alive = false;
+      suggestion?.close();
       actions?.destroy();
       inventory?.destroy();
       journey?.destroy();

@@ -48,7 +48,46 @@ describe('createActionBar', () => {
       expect((b!.textContent ?? '').trim().toUpperCase()).toBe(a.toUpperCase());
       expect(b!.querySelector('img')).toBeNull();
     }
-    expect(document.body.querySelectorAll('button').length).toBe(3);
+    expect(document.body.querySelectorAll('button').length).toBe(4);
+  });
+
+  it('shows a fourth WHAT NEXT? button styled like the other three', () => {
+    const bar = setup();
+    document.body.appendChild(bar.root);
+    bar.open('wardrobe');
+    const buttons = [...bar.root.querySelectorAll('button')];
+    expect(buttons.length).toBe(4);
+    const last = buttons[3]!;
+    expect((last.textContent ?? '').trim()).toBe('WHAT NEXT?');
+    expect(last.type).toBe('button');
+    expect(last.className).toBe(buttons[0]!.className);
+  });
+
+  it('calls onWhatNext with the opened object and changes no inspect, search or loot state', () => {
+    const onWhatNext = vi.fn();
+    const bar = createActionBar({
+      room: boysRoom,
+      state,
+      say: (t: string) => said.push(t),
+      onWhatNext,
+    });
+    document.body.replaceChildren(bar.root);
+    bar.open('wardrobe');
+    const before = JSON.stringify({
+      inv: state.inventory,
+      journal: state.journal,
+      looted: [...state.looted],
+    });
+    const b = [...bar.root.querySelectorAll('button')].find(
+      (x) => (x.textContent ?? '').trim() === 'WHAT NEXT?',
+    )!;
+    b.click();
+    expect(onWhatNext).toHaveBeenCalledTimes(1);
+    expect(onWhatNext).toHaveBeenCalledWith(wardrobe);
+    expect(said).toEqual([]);
+    expect(
+      JSON.stringify({ inv: state.inventory, journal: state.journal, looted: [...state.looted] }),
+    ).toBe(before);
   });
 
   it('hides the controls again on close', () => {

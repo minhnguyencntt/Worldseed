@@ -1,8 +1,10 @@
 import { configDefaults, defineConfig } from 'vitest/config';
+import { suggestionsApiPlugin } from './server/suggestionsApi';
 
 const runsE2eSuite = process.argv.some((arg) => arg.includes('e2eSuite'));
 
 export default defineConfig({
+  plugins: [suggestionsApiPlugin()],
   server: {
     port: 5180,
     strictPort: true,
