@@ -71,7 +71,9 @@ export function createScreenManager(options: ScreenManagerOptions): ScreenManage
       return current;
     },
     restore() {
-      mount(store.state.screen);
+      // A saved outside view mounts the room underneath; main reopens the outside view over it.
+      const saved = store.state.screen;
+      mount(saved === 'outside' ? 'room' : saved);
     },
     show,
     clear() {

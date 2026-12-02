@@ -124,6 +124,10 @@ function mountGame(): void {
   const roomState = store.state;
   let outsideView: OutsideView | null = null;
   let hudPane: ReturnType<typeof createInventoryPane> | null = null;
+  // Opens the outside view over the mounted room; set by mountRoom. Used by LOOK OUTSIDE and on reload.
+  let openOutside: (() => void) | null = null as (() => void) | null;
+  // A saved outside view reopens on load, over the room, once the room is mounted.
+  const reopenOutside = roomState.screen === 'outside';
   // Dialogue line saved before the reload; the first screen mounted shows it instead of its default.
   let savedLine = roomState.dialogueLine;
   const takeSavedLine = (fallback: string): string => {
@@ -157,30 +161,7 @@ function mountGame(): void {
       store,
       onLookOutside: () => {
         room.doorChoice.close();
-        // Journal entry goes through the store so it is saved at once.
-        store.update((s) => {
-          if (!s.journal.includes(LOOK_OUTSIDE_JOURNAL)) s.journal.push(LOOK_OUTSIDE_JOURNAL);
-        });
-        outsideView = createOutsideView({
-          host,
-          state: roomState,
-          // The room was hidden (0x0) while the garden was open: re-measure the canvas.
-          onBack: () => {
-            const remeasure = () => {
-              const r = room.viewport.getBoundingClientRect();
-              // Phaser may keep the 0x0 it measured while hidden: set the size explicitly, then refresh.
-              if (r.width > 0 && r.height > 0) roomGame.scale.resize(r.width, r.height);
-              roomGame.scale.refresh();
-            };
-            remeasure();
-            requestAnimationFrame(remeasure);
-          },
-          createWorld: (viewport, gardenState) => {
-            const g = newGame(viewport, GardenScene);
-            g.registry.set(GARDEN_STATE_KEY, gardenState);
-            return { destroy: () => g.destroy(true) };
-          },
-        });
+        openOutsideView();
       },
       onGoOutside: () => {
         room.doorChoice.close();
@@ -193,6 +174,34 @@ function mountGame(): void {
       },
     });
     activeRoom = room;
+    const openOutsideView = () => {
+      // Journal entry goes through the store so it is saved at once.
+      store.update((s) => {
+        if (!s.journal.includes(LOOK_OUTSIDE_JOURNAL)) s.journal.push(LOOK_OUTSIDE_JOURNAL);
+      });
+      // createOutsideView saves the outside screen on open and the room on BACK.
+      outsideView = createOutsideView({
+        host,
+        state: roomState,
+        // The room was hidden (0x0) while the garden was open: re-measure the canvas.
+        onBack: () => {
+          const remeasure = () => {
+            const r = room.viewport.getBoundingClientRect();
+            // Phaser may keep the 0x0 it measured while hidden: set the size explicitly, then refresh.
+            if (r.width > 0 && r.height > 0) roomGame.scale.resize(r.width, r.height);
+            roomGame.scale.refresh();
+          };
+          remeasure();
+          requestAnimationFrame(remeasure);
+        },
+        createWorld: (viewport, gardenState) => {
+          const g = newGame(viewport, GardenScene);
+          g.registry.set(GARDEN_STATE_KEY, gardenState);
+          return { destroy: () => g.destroy(true) };
+        },
+      });
+    };
+    openOutside = openOutsideView;
     const roomGame = newGame(room.viewport, RoomScene);
     debugGames.push(roomGame);
     // Readiness signal: set once a frame has rendered with scene objects on screen.
@@ -300,4 +309,7 @@ function mountGame(): void {
     inventoryButton.destroy();
     startOverButton.destroy();
   };
+
+  // Reload while looking outside: the room is mounted underneath, so the outside view reopens over it.
+  if (reopenOutside) openOutside?.();
 }

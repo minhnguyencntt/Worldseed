@@ -259,3 +259,57 @@ describe('gameState store (save on change)', () => {
     expect(store.state).toEqual(createDefaultState());
   });
 });
+
+describe('outside view as a saved screen', () => {
+  it('saves and loads the outside screen', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.started = true;
+      s.screen = 'outside';
+    });
+    expect(loadState(storage).screen).toBe('outside');
+  });
+
+  it('still loads a save made before the outside screen existed', () => {
+    const storage = makeStorage();
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: STATE_VERSION,
+        started: true,
+        screen: 'room',
+        position: { x: 10, y: 20 },
+        facing: 'left',
+        dialogueLine: 'HI',
+        looted: ['a'],
+        inventory: [],
+        journal: ['x'],
+      }),
+    );
+    const loaded = loadState(storage);
+    expect(loaded.started).toBe(true);
+    expect(loaded.screen).toBe('room');
+    expect(loaded.position).toEqual({ x: 10, y: 20 });
+  });
+
+  it('falls back to a fresh game on an unknown screen name', () => {
+    const storage = makeStorage();
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: STATE_VERSION,
+        started: true,
+        screen: 'moon',
+        position: { x: 1, y: 2 },
+        facing: 'down',
+        dialogueLine: '',
+        looted: [],
+        inventory: [],
+        journal: [],
+      }),
+    );
+    expect(loadState(storage)).toEqual(createDefaultState());
+  });
+});
+

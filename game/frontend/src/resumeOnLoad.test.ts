@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY, STATE_VERSION } from './room/gameState';
+import { LOOK_OUTSIDE_LINE } from './ui/OutsideView';
 
 // Phaser needs a real canvas; the page structure is what these tests check.
 vi.mock('phaser', () => {
@@ -131,5 +132,34 @@ describe('resume the saved game on page load', () => {
     save();
     await loadPage();
     expect(document.querySelectorAll('[data-room-screen]')).toHaveLength(1);
+  });
+
+  it('reopens a saved outside view with its line and BACK button', async () => {
+    save({ screen: 'outside' });
+    await loadPage();
+    expect(startButton()).toBeNull();
+    const back = document.querySelector<HTMLButtonElement>('[data-action="back"]');
+    expect(back).not.toBeNull();
+    expect(back!.textContent).toBe('BACK');
+    expect(document.body.textContent).toContain(LOOK_OUTSIDE_LINE);
+  });
+
+  it('returns to the room on BACK and saves the room as the screen', async () => {
+    save({ screen: 'outside' });
+    await loadPage();
+    document.querySelector<HTMLButtonElement>('[data-action="back"]')!.click();
+    expect(document.querySelector('[data-action="back"]')).toBeNull();
+    const room = document.querySelector<HTMLElement>('[data-room-screen]');
+    expect(room).not.toBeNull();
+    expect(room!.hidden).toBe(false);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).screen).toBe('room');
+  });
+
+  it('keeps the saved outside screen after resuming, and keeps the bag items', async () => {
+    save({ screen: 'outside' });
+    await loadPage();
+    const after = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(after.screen).toBe('outside');
+    expect(after.inventory).toHaveLength(1);
   });
 });

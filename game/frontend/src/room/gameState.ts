@@ -6,8 +6,11 @@ export const STORAGE_KEY = 'worldseed.gameState.v1';
 /** Bump when the saved shape changes; older or unversioned saves load as a fresh game. */
 export const STATE_VERSION = 2;
 
-export const SCREEN_IDS = ['room', 'garden'] as const;
-export type ScreenId = (typeof SCREEN_IDS)[number];
+/** Screens a save can name. 'outside' is the LOOK OUTSIDE view over the room; it reopens on load. */
+export const SCREEN_IDS = ['room', 'garden', 'outside'] as const;
+export type SavedScreen = (typeof SCREEN_IDS)[number];
+/** Screens the game mounts. The outside view is an overlay on the room, not a mounted screen. */
+export type ScreenId = Exclude<SavedScreen, 'outside'>;
 
 export const FACINGS = ['up', 'down', 'left', 'right'] as const;
 export type Facing = (typeof FACINGS)[number];
@@ -23,7 +26,7 @@ export interface GameState {
   /** Whether the boy's story has begun. */
   started: boolean;
   /** Screen the boy is on; `position` is his position on that screen. */
-  screen: ScreenId;
+  screen: SavedScreen;
   position: Point;
   facing: Facing;
   /** The dialogue line currently shown, empty when none. */
@@ -58,7 +61,7 @@ const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-const isScreenId = (v: unknown): v is ScreenId => SCREEN_IDS.includes(v as ScreenId);
+const isScreenId = (v: unknown): v is SavedScreen => SCREEN_IDS.includes(v as SavedScreen);
 
 const isFacing = (v: unknown): v is Facing => FACINGS.includes(v as Facing);
 
