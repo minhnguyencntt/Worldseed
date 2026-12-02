@@ -187,7 +187,8 @@ describe('RoomScene reads the versioned store', () => {
 describe('RoomScene saves after each action', () => {
   it('saves the new position once the boy has moved, keeping loot and journal', async () => {
     const key = await savedKey();
-    const item = { id: 'coins', name: 'Coins', description: 'Shiny.', icon: 'coins' };
+    // a plain item from the table (coins are counted into the purse on load, so they are not kept as an item)
+    const item = { id: 'old-key', name: 'Old Key', description: 'Rusty.', icon: 'old-key' };
     setup({
       [key]: versioned({
         position: { x: 125, y: 105 },

@@ -2,9 +2,10 @@ import type { GameState } from '../room/gameState';
 
 const ICONS = import.meta.glob('../art/items/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
+/** A bought good's picture is its file in the shop art folder; found items use the item art folder. */
 function iconUrl(icon: string): string {
   const hit = Object.entries(ICONS).find(([path]) => path.endsWith(`/${icon}.webp`));
-  return hit ? hit[1] : `${icon}.webp`;
+  return hit ? hit[1] : `${import.meta.env.BASE_URL}art/shop/${icon}.webp`;
 }
 
 export interface InventoryPaneOptions {
@@ -46,11 +47,18 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
   closeBtn.setAttribute('aria-label', 'Close backpack');
   closeBtn.textContent = 'CLOSE';
   head.append(title, closeBtn);
+  const purse = document.createElement('p');
+  purse.className = 'inventory__purse';
+  const purseLabel = document.createElement('span');
+  purseLabel.textContent = 'Purse';
+  const purseValue = document.createElement('span');
+  purseValue.setAttribute('data-purse', '');
+  purse.append(purseLabel, ' ', purseValue, ' coins');
   const scroll = document.createElement('div');
   scroll.className = 'inventory__scroll';
   scroll.setAttribute('data-scroll', '');
   scroll.tabIndex = 0;
-  panel.append(head, scroll);
+  panel.append(head, purse, scroll);
   root.appendChild(panel);
 
   let opened = false;
@@ -62,6 +70,7 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
   }
 
   const render = () => {
+    purseValue.textContent = String(state.purse);
     if (state.inventory.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'inventory__empty';

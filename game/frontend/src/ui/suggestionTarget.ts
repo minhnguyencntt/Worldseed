@@ -1,9 +1,10 @@
 import { boysRoom } from '../room/rooms/boysRoom';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { winterRoom } from '../room/rooms/winterRoom';
+import { villageRoom } from '../room/rooms/villageRoom';
 
 /** The screens a suggestion can be made on. */
-export type SuggestionScreen = 'room' | 'garden' | 'winter' | 'outside';
+export type SuggestionScreen = 'room' | 'garden' | 'winter' | 'village' | 'outside';
 
 /** The four actions offered in the dialog, in display order. */
 export const SUGGESTION_ACTION_CHOICES = ['INSPECT', 'SEARCH', 'LOOT', 'ANYTHING'] as const;
@@ -34,6 +35,7 @@ const SCREENS: Record<SuggestionScreen, { name: string; objects: readonly Sugges
   room: { name: boysRoom.name, objects: boysRoom.objects.map((o) => ({ id: o.id, name: o.name })) },
   garden: { name: gardenRoom.name, objects: gardenRoom.objects.map((o) => ({ id: o.id, name: o.name })) },
   winter: { name: winterRoom.name, objects: winterRoom.objects.map((o) => ({ id: o.id, name: o.name })) },
+  village: { name: villageRoom.name, objects: villageRoom.objects.map((o) => ({ id: o.id, name: o.name })) },
   outside: { name: 'OUTSIDE VIEW', objects: OUTSIDE_OBJECTS },
 };
 

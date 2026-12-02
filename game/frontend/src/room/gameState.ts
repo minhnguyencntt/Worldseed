@@ -13,10 +13,13 @@ export const STORAGE_KEY = 'worldseed.gameState.v1';
 export const STATE_VERSION = 2;
 
 /** Screens a save can name. 'outside' is the LOOK OUTSIDE view over the room; it reopens on load. */
-export const SCREEN_IDS = ['room', 'garden', 'outside'] as const;
+export const SCREEN_IDS = ['room', 'garden', 'village', 'outside'] as const;
 export type SavedScreen = (typeof SCREEN_IDS)[number];
-/** Screens the game mounts. The outside view is an overlay on the room, not a mounted screen. */
-export type ScreenId = Exclude<SavedScreen, 'outside'>;
+/**
+ * Screens the game mounts. The outside view is an overlay on the room, not a mounted screen.
+ * The village is saved but has no mounted scene yet.
+ */
+export type ScreenId = Exclude<SavedScreen, 'outside' | 'village'>;
 
 export const FACINGS = ['up', 'down', 'left', 'right'] as const;
 export type Facing = (typeof FACINGS)[number];
@@ -43,11 +46,19 @@ export interface GameState {
   dialogueLine: string;
   looted: Set<string>;
   inventory: LootItem[];
+  /** Coins the boy carries. Coin finds add to it; shops spend from it. */
+  purse: number;
   journal: string[];
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
 export const DEFAULT_SPAWN: Point = { x: 160, y: 130 };
+
+/**
+ * Coins an old save's plain 'coins' inventory item counts for when migrated into the purse.
+ * Old saves never recorded an amount, so each item counts as one coin.
+ */
+const OLD_COIN_ITEM_AMOUNT = 1;
 
 export function createDefaultState(): GameState {
   return {
@@ -60,6 +71,7 @@ export function createDefaultState(): GameState {
     dialogueLine: '',
     looted: new Set<string>(),
     inventory: [],
+    purse: 0,
     journal: [],
   };
 }
@@ -86,6 +98,8 @@ const isString = (v: unknown): v is string => typeof v === 'string';
 const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
 
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+const isNonNegativeInteger = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 
 const isScreenId = (v: unknown): v is SavedScreen => SCREEN_IDS.includes(v as SavedScreen);
 
@@ -126,6 +140,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       dialogueLine: state.dialogueLine,
       looted: [...state.looted],
       inventory: state.inventory,
+      purse: state.purse,
       journal: state.journal,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -154,8 +169,19 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     const data: unknown = JSON.parse(raw);
     if (!isObject(data) || data.version !== STATE_VERSION) return createDefaultState();
 
-    const { started, world, screen, position, facing, doorUnlocked, dialogueLine, looted, inventory, journal } =
-      data;
+    const {
+      started,
+      world,
+      screen,
+      position,
+      facing,
+      doorUnlocked,
+      dialogueLine,
+      looted,
+      inventory,
+      purse,
+      journal,
+    } = data;
     if (!isBoolean(started)) return createDefaultState();
     // Saves from before the world field, or with an unknown world, are in the first room.
     const loadedWorld: WorldId = isWorldId(world) ? world : boysRoom.id;
@@ -168,7 +194,14 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (!isString(dialogueLine)) return createDefaultState();
     if (!Array.isArray(looted) || !looted.every(isString)) return createDefaultState();
     if (!Array.isArray(inventory) || !inventory.every(isLootItem)) return createDefaultState();
+    // Saves from before the purse field have no purse; their coins are counted below.
+    if (purse !== undefined && !isNonNegativeInteger(purse)) return createDefaultState();
     if (!Array.isArray(journal) || !journal.every(isString)) return createDefaultState();
+
+    // Migration: plain 'coins' inventory items from old saves move into the purse.
+    const oldCoins = inventory.filter((i) => i.id === 'coins').length;
+    const savedPurse = isNonNegativeInteger(purse) ? purse : 0;
+    const migratedPurse = savedPurse + oldCoins * OLD_COIN_ITEM_AMOUNT;
 
     return {
       started,
@@ -181,7 +214,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       doorUnlocked: doorUnlocked ?? (screen !== 'room' || journalShowsOutside(journal)),
       dialogueLine,
       looted: new Set(looted),
-      inventory: inventory.map((i) => ({ ...i })),
+      inventory: inventory.filter((i) => i.id !== 'coins').map((i) => ({ ...i })),
+      purse: migratedPurse,
       journal: [...journal],
     };
   } catch {

@@ -72,8 +72,9 @@ export function createScreenManager(options: ScreenManagerOptions): ScreenManage
     },
     restore() {
       // A saved outside view mounts the room underneath; main reopens the outside view over it.
+      // A saved village has no scene yet, so it also mounts the room.
       const saved = store.state.screen;
-      mount(saved === 'outside' ? 'room' : saved);
+      mount(saved === 'outside' || saved === 'village' ? 'room' : saved);
     },
     show,
     clear() {
