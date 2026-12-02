@@ -246,7 +246,7 @@ export class RoomScene extends Phaser.Scene {
   }
 
   private signature(s: GameState): string {
-    return `${s.position.x},${s.position.y}|${s.looted.size}|${s.inventory.length}|${s.journal.length}`;
+    return `${s.position.x},${s.position.y},${s.facing}|${s.looted.size}|${s.inventory.length}|${s.journal.length}`;
   }
 
   /** Save whenever position, loot, inventory or journal changed since the last save. */
@@ -254,7 +254,10 @@ export class RoomScene extends Phaser.Scene {
     const boy = this.boy;
     const state = this.state;
     if (!boy || !state) return;
-    if (this.walker?.state === 'idle') state.position = { x: boy.x, y: boy.y };
+    if (this.walker?.state === 'idle') {
+      state.position = { x: boy.x, y: boy.y };
+      state.facing = this.walker.facing;
+    }
     const sig = this.signature(state);
     if (sig === this.savedSig) return;
     this.savedSig = sig;
