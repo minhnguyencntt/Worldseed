@@ -149,7 +149,6 @@ for (const { name, viewport } of VIEWPORTS) {
       const outside = `outside ${tag}`;
 
       await enterRoom(page);
-      const before = (await listStored(page)).length;
 
       // CANCEL
       await openWhatNextOnBookshelf(page);
@@ -169,8 +168,9 @@ for (const { name, viewport } of VIEWPORTS) {
       await page.mouse.click(4, 4);
       await expect(page.locator(DIALOG)).toHaveCount(0, { timeout: 10000 });
 
+      // Other tests seed ideas into the same run's database in parallel, so only this test's own
+      // prompts are checked, not the total count.
       const stored = await listStored(page);
-      expect(stored.length).toBe(before);
       expect(stored.some((s) => [cancelled, escaped, outside].includes(s.prompt))).toBe(false);
     });
 
