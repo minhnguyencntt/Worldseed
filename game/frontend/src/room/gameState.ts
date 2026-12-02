@@ -29,6 +29,8 @@ export interface GameState {
   screen: SavedScreen;
   position: Point;
   facing: Facing;
+  /** Whether the boy's room door is unlocked. */
+  doorUnlocked: boolean;
   /** The dialogue line currently shown, empty when none. */
   dialogueLine: string;
   looted: Set<string>;
@@ -45,6 +47,7 @@ export function createDefaultState(): GameState {
     screen: 'room',
     position: { ...DEFAULT_SPAWN },
     facing: 'down',
+    doorUnlocked: false,
     dialogueLine: '',
     looted: new Set<string>(),
     inventory: [],
@@ -93,6 +96,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       screen: state.screen,
       position: { x: state.position.x, y: state.position.y },
       facing: state.facing,
+      doorUnlocked: state.doorUnlocked,
       dialogueLine: state.dialogueLine,
       looted: [...state.looted],
       inventory: state.inventory,
@@ -124,13 +128,15 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     const data: unknown = JSON.parse(raw);
     if (!isObject(data) || data.version !== STATE_VERSION) return createDefaultState();
 
-    const { started, screen, position, facing, dialogueLine, looted, inventory, journal } = data;
+    const { started, screen, position, facing, doorUnlocked, dialogueLine, looted, inventory, journal } =
+      data;
     if (!isBoolean(started)) return createDefaultState();
     if (!isScreenId(screen)) return createDefaultState();
     if (!isObject(position) || !isNumber(position.x) || !isNumber(position.y)) {
       return createDefaultState();
     }
     if (!isFacing(facing)) return createDefaultState();
+    if (doorUnlocked !== undefined && !isBoolean(doorUnlocked)) return createDefaultState();
     if (!isString(dialogueLine)) return createDefaultState();
     if (!Array.isArray(looted) || !looted.every(isString)) return createDefaultState();
     if (!Array.isArray(inventory) || !inventory.every(isLootItem)) return createDefaultState();
@@ -141,6 +147,9 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       screen,
       position: { x: position.x, y: position.y },
       facing,
+      // Saves from before the door field: unlocked only if the boy is or was outside.
+      // The screen is the only record of him going out in those saves.
+      doorUnlocked: doorUnlocked ?? screen !== 'room',
       dialogueLine,
       looted: new Set(looted),
       inventory: inventory.map((i) => ({ ...i })),
