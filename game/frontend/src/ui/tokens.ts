@@ -31,6 +31,9 @@ export const typeSizes = {
   secondary: 14,
 } as const;
 
+/** Minimum size of a primary touch control, in CSS pixels. */
+export const touchTarget = 44;
+
 export const zIndex = {
   L0: 0,
   L10: 10,
@@ -39,4 +42,15 @@ export const zIndex = {
   L40: 40,
   L50: 50,
   L60: 60,
+} as const;
+
+/**
+ * Shared rule for the HUD buttons (START OVER and inventory): one size, one inset from the
+ * top-right safe-area corner, one gap between them, and the HUD layer. Mirrored in tokens.css.
+ */
+export const hudButton = {
+  size: 48,
+  gap: spacing.sm,
+  inset: spacing.sm,
+  zIndex: zIndex.L20,
 } as const;

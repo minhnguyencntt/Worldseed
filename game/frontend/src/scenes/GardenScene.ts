@@ -74,6 +74,8 @@ export class GardenScene extends Phaser.Scene {
   private pendingDoor = false;
   private pendingGate = false;
   private state?: GameState;
+  // True once the player has walked the boy in this scene; until then the saved position and facing stand.
+  private moved = false;
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -100,6 +102,7 @@ export class GardenScene extends Phaser.Scene {
     const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
     this.objects.push(boy);
     this.boy = boy;
+    this.moved = false;
     this.walker = createWalkController({ room: walkRoom(), start });
 
     for (const { kind, sheet, data } of [
@@ -170,6 +173,7 @@ export class GardenScene extends Phaser.Scene {
     const boy = this.boy;
     const walker = this.walker;
     if (!boy || !walker) return;
+    if (walker.state === 'walking') this.moved = true;
     let budget = this.reduceMotion ? Infinity : (WALK_SPEED * delta) / 1000;
     for (let guard = 0; guard < 1000; guard++) {
       const target = walker.position;
@@ -187,7 +191,7 @@ export class GardenScene extends Phaser.Scene {
       if (walker.state !== 'walking') break;
       walker.advance();
     }
-    if (walker.state === 'idle' && this.state && boy.x === walker.position.x && boy.y === walker.position.y) {
+    if (this.moved && walker.state === 'idle' && this.state && boy.x === walker.position.x && boy.y === walker.position.y) {
       this.state.screen = 'garden';
       this.state.position = { x: boy.x, y: boy.y };
       this.state.facing = walker.facing;
@@ -232,12 +236,13 @@ export class GardenScene extends Phaser.Scene {
     const walker = this.walker;
     if (!boy || !walker) return;
     const moving = walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y;
+    const facing = this.moved || !this.state ? walker.facing : this.state.facing;
     const kind = moving ? 'walk' : 'idle';
-    const key = `boy-${kind}-${walker.facing}`;
+    const key = `boy-${kind}-${facing}`;
     if (key === this.shownAnim) return;
     this.shownAnim = key;
     if (this.reduceMotion) {
-      const row = Math.max(0, DIRECTION_ORDER.indexOf(walker.facing));
+      const row = Math.max(0, DIRECTION_ORDER.indexOf(facing));
       boy.setTexture(`boy-${kind}`, row * boyIdleData.framesPerDirection);
     } else {
       boy.play(key);

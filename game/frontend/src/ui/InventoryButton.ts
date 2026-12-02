@@ -1,3 +1,4 @@
+import './hudButton.css';
 import bagUrl from '../art/inventory-bag.png';
 
 export interface InventoryButtonOptions {
@@ -20,11 +21,12 @@ export function createInventoryButton(options: InventoryButtonOptions): Inventor
   root.setAttribute('aria-label', 'Open inventory');
   root.setAttribute('aria-pressed', 'false');
   root.dataset.touchTarget = '44';
-  root.style.zIndex = 'var(--z-L20)';
+  root.classList.add('hud-button');
   const img = document.createElement('img');
   img.src = bagUrl;
   img.alt = '';
   img.draggable = false;
+  img.classList.add('hud-button__icon');
   img.className = 'inventory-button__icon';
   root.appendChild(img);
 
