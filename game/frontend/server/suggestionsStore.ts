@@ -59,6 +59,29 @@ export function resolveDbPath(env: NodeJS.ProcessEnv = process.env): string {
   return join(mainCheckoutRoot(), DEFAULT_RELATIVE)
 }
 
+/** The real game database. Tests and Playwright runs must never open it. */
+export function realDbPath(): string {
+  return join(mainCheckoutRoot(), DEFAULT_RELATIVE)
+}
+
+/** True under Vitest or a Playwright worker. */
+function isTestRun(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(env.VITEST) || Boolean(env.TEST_WORKER_INDEX)
+}
+
+/**
+ * Throws when a test run would open the real game database. With no WORLDSEED_DB_PATH the
+ * default path is the real database, so that case throws too.
+ */
+function guardTestPath(path: string, env: NodeJS.ProcessEnv = process.env): void {
+  if (!isTestRun(env)) return
+  if (resolve(path) === resolve(realDbPath())) {
+    throw new Error(
+      `refusing to open the real game database (${path}) during tests; set ${DB_PATH_ENV} to a throwaway file`,
+    )
+  }
+}
+
 function toSuggestion(row: SuggestionRow): Suggestion {
   return {
     id: row.id,
@@ -72,6 +95,7 @@ function toSuggestion(row: SuggestionRow): Suggestion {
 
 /** Opens (creating if needed) the suggestions database file and returns a store over it. */
 export function openSuggestionsStore(path: string = resolveDbPath()): SuggestionsStore {
+  guardTestPath(path)
   mkdirSync(dirname(path), { recursive: true })
   const db = new Database(path)
   db.pragma('journal_mode = WAL')

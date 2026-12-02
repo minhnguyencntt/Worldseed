@@ -8,7 +8,8 @@ const PORT = 5180;
 
 // The e2e server writes suggestions to a throwaway database file, never to game/data/worldseed.db.
 // One path is chosen per run and shared by the config and its workers through the environment.
-process.env.WORLDSEED_E2E_DB ??= join(tmpdir(), `worldseed-e2e-${process.pid}-${Date.now()}.db`);
+const e2eDb = join(tmpdir(), `worldseed-e2e-${process.pid}-${Date.now()}.db`);
+process.env.WORLDSEED_DB_PATH = e2eDb;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -19,6 +20,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { WORLDSEED_DB_PATH: process.env.WORLDSEED_E2E_DB },
+    env: { WORLDSEED_DB_PATH: e2eDb },
   },
 });
