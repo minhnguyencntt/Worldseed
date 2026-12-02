@@ -94,7 +94,9 @@ async function findClipping(page: Page, roots: string[]): Promise<string[]> {
         const r = el.getBoundingClientRect();
         if (r.width === 0 && r.height === 0) continue;
         const hasText = Array.from(el.childNodes).some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
-        if (hasText && (h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 1) && h.clientWidth > 0) {
+        // A text box that scrolls on purpose (overflow auto or scroll) keeps its long text reachable; it is not clipped.
+        const scrollsOnPurpose = ['auto', 'scroll'].includes(getComputedStyle(el).overflowY);
+        if (hasText && !scrollsOnPurpose && (h.scrollWidth > h.clientWidth + 1 || h.scrollHeight > h.clientHeight + 1) && h.clientWidth > 0) {
           problems.push(`clipped: ${label(el)} sw=${h.scrollWidth}/${h.clientWidth} sh=${h.scrollHeight}/${h.clientHeight}`);
         }
         if (hasText && (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5)) {

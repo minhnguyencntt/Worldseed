@@ -13,8 +13,12 @@ const PANEL = '[data-shop-panel]';
 const PURSE = '[data-shop-purse]';
 const MESSAGE = '[data-shop-message]';
 const LEFT_STALL = { x: 70, y: 70 };
+const RIGHT_STALL = { x: 250, y: 70 }; // skates and sleds: the lantern (5 coins) and the toy sled (9 coins)
 const CHEAP_GOOD = 'lantern';
-const DEAR_GOOD = 'wool-scarf';
+const DEAR_GOOD = 'toy-sled';
+
+// Stalls are tapped with the touchscreen, so this file's browser context takes touch.
+test.use({ hasTouch: true });
 
 function seed() {
   return {
@@ -40,13 +44,13 @@ async function tapWorld(page: Page, canvas: string, rx: number, ry: number): Pro
   await page.touchscreen.tap(box.x + box.width / 2 + (rx - 160) * zoom, box.y + box.height / 2 + (ry - 90) * zoom);
 }
 
-async function openShop(page: Page): Promise<void> {
+async function openShop(page: Page, stall = LEFT_STALL): Promise<void> {
   await page.goto('/');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify(seed())]);
   await page.reload();
   await expect(page.locator(VILLAGE)).toBeVisible({ timeout: 15000 });
   await waitForLayoutSettled(page);
-  await tapWorld(page, VILLAGE_CANVAS, LEFT_STALL.x, LEFT_STALL.y);
+  await tapWorld(page, VILLAGE_CANVAS, stall.x, stall.y);
   await expect(page.locator(PANEL)).toBeVisible({ timeout: 10000 });
 }
 
@@ -112,9 +116,9 @@ for (const vp of VIEWPORTS) {
 test('village shop 320x568: a good the purse cannot pay for is refused and the purse stays', async ({ page }) => {
   test.setTimeout(60000);
   await page.setViewportSize({ width: 320, height: 568 });
-  await openShop(page);
+  await openShop(page, RIGHT_STALL);
 
-  // The first purchase is affordable (10 coins, lantern costs less); the scarf then costs more than is left.
+  // The first purchase is affordable (10 coins, lantern costs 5); the toy sled then costs 9, more than the 5 left.
   await page.locator(`[data-good-id="${CHEAP_GOOD}"]`).click();
   await expect(page.locator(PURSE)).not.toContainText('10');
   await page.locator(`[data-good-id="${DEAR_GOOD}"]`).click();

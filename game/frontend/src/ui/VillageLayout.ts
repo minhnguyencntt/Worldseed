@@ -70,7 +70,7 @@ export function createVillageLayout(text: VillageLayoutText): VillageLayout {
   viewportRegion.appendChild(viewportFrame);
 
   const dialogueRegion = document.createElement('section');
-  dialogueRegion.className = 'room__dialogue';
+  dialogueRegion.className = 'room__dialogue room__dialogue--fill';
   dialogueRegion.setAttribute('data-region', 'dialogue');
   const dialogue = createDialogue('', text.store);
   // The boy's portrait replaces the default one in the dialogue box.
@@ -86,7 +86,11 @@ export function createVillageLayout(text: VillageLayoutText): VillageLayout {
     actionButton('shell', 'SHELL', text.onShell),
   );
 
-  frame.append(board.root, viewportRegion, dialogueRegion, action);
+  // The scene column scrolls when the dialogue needs more room; the action zone keeps its own row beneath it.
+  const scene = document.createElement('div');
+  scene.className = 'room__scene';
+  scene.append(board.root, viewportRegion, dialogueRegion);
+  frame.append(scene, action);
   root.append(frame);
 
   return {

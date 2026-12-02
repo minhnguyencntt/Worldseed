@@ -168,6 +168,9 @@ function scenario(input: Input): void {
     await expect.poll(async () => (await saved(page))?.inventory.some((i) => i.id === CHEAP_GOOD), { timeout: 10000 }).toBe(true);
     await expect.poll(async () => (await saved(page))?.purse, { timeout: 10000 }).toBe(COINS_FOUND - CHEAP_PRICE);
     await expect(page.locator(PURSE)).toHaveText(String(COINS_FOUND - CHEAP_PRICE));
+    // the backpack already holds what the table gave (the shell, journal, quill and key), plus the lantern
+    const idsAfterBuy = (await saved(page))?.inventory.map((i) => i.id) ?? [];
+    expect(idsAfterBuy).toContain(CHEAP_GOOD);
 
     // the souvenir stall: a good too dear for the purse is refused, a message says so, and nothing is spent or added
     await closeShop(page, input);
@@ -178,7 +181,7 @@ function scenario(input: Input): void {
     await expect.poll(async () => {
       const s = await saved(page);
       return { purse: s?.purse, ids: s?.inventory.map((i) => i.id) };
-    }).toEqual({ purse: COINS_FOUND - CHEAP_PRICE, ids: [CHEAP_GOOD] });
+    }).toEqual({ purse: COINS_FOUND - CHEAP_PRICE, ids: idsAfterBuy });
 
     // close the shop, and remember where the boy stands in the village
     await closeShop(page, input);
@@ -194,7 +197,7 @@ function scenario(input: Input): void {
     await expect.poll(async () => (await saved(page))?.screen).toBe('village');
     await expect.poll(async () => (await saved(page))?.position).toEqual(before?.position);
     await expect.poll(async () => (await saved(page))?.purse).toBe(COINS_FOUND - CHEAP_PRICE);
-    await expect.poll(async () => (await saved(page))?.inventory.map((i) => i.id)).toEqual([CHEAP_GOOD]);
+    await expect.poll(async () => (await saved(page))?.inventory.map((i) => i.id)).toEqual(idsAfterBuy);
 
     // the skates and sleds stall opens again and shows the same purse and the bought lantern is still in the backpack
     await openStall(page, input, SKATES_STALL, [CHEAP_GOOD]);
