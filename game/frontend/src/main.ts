@@ -14,6 +14,7 @@ import { mountInventoryButton } from './ui/InventoryButton';
 import { mountStartOverButton } from './ui/StartOverButton';
 import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openConfirmDialog } from './ui/ConfirmDialog';
+import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
 import { openSuggestionDialog, type SuggestionDialog } from './ui/SuggestionDialog';
 import { listRecentSuggestions, postSuggestion } from './ui/suggestionsClient';
 import type { SuggestionScreen } from './ui/suggestionTarget';
@@ -339,9 +340,12 @@ function mountGame(): void {
   // The village, through the winter gate. It is not a ScreenManager screen: this file mounts and tears it down,
   // one at a time with the manager's screen. Its game and layout are kept together so both go at once.
   let villageView: { layout: VillageLayout; game: Phaser.Game } | null = null;
+  let activeShop: ShopDialog | null = null;
   const VILLAGE_WALK_LINE = 'TAP THE GATE ON THE RIGHT TO WALK BACK TO THE WINTER GARDEN.';
   const VILLAGE_SHELL_LINE = 'MY GAME SHELL IS GLOWING... BUT IT HAS NO IDEAS FOR THE VILLAGE YET.';
   const unmountVillage = () => {
+    activeShop?.close();
+    activeShop = null;
     if (!villageView) return;
     const { layout, game } = villageView;
     villageView = null;
@@ -354,6 +358,17 @@ function mountGame(): void {
   const returnToWinter = () => {
     unmountVillage();
     manager.show('garden');
+  };
+  // A tap on a market stall: the shop opens over the village; purchases are saved as they happen.
+  const openShop = () => {
+    activeShop?.close();
+    activeShop = openShopDialog({
+      state: store.state,
+      onChange: () => saveState(store.state),
+      onClose: () => {
+        activeShop = null;
+      },
+    });
   };
   // Shows the village: the winter garden (or any screen) goes first, then the village with its arrival lines.
   const enterVillage = () => {
@@ -372,7 +387,7 @@ function mountGame(): void {
     host.prepend(village.root);
     const game = newGame(village.viewport, VillageScene);
     debugGames.push(game);
-    game.registry.set(VILLAGE_HOOKS_KEY, { onReturn: returnToWinter });
+    game.registry.set(VILLAGE_HOOKS_KEY, { onReturn: returnToWinter, onStall: openShop });
     game.scale.refresh();
     villageView = { layout: village, game };
   };

@@ -226,6 +226,66 @@ describe('VillageScene return point', () => {
   });
 });
 
+// Contract (shop stalls): the two shop cottages on either side of the square are the stalls. A tap
+// on one of them calls the onStall hook (the shop opens); ordinary ground taps do not.
+const STALLS = villageRoom.blocked.filter((r) => r.x > 0 && r.y > 0 && r.y < 100);
+const stallCentre = (r: { x: number; y: number; width: number; height: number }) => ({
+  x: r.x + r.width / 2,
+  y: r.y + r.height / 2,
+});
+
+describe('VillageScene shop stalls', () => {
+  it('has two shop cottages to tap', () => {
+    expect(STALLS).toHaveLength(2);
+  });
+
+  it('opens the shop when the left cottage is tapped', async () => {
+    const opened: unknown[] = [];
+    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    scene.create();
+    const c = stallCentre(STALLS[0]);
+    tap(c.x, c.y);
+    settle();
+    expect(opened).toHaveLength(1);
+  });
+
+  it('opens the shop when the right cottage is tapped', async () => {
+    const opened: unknown[] = [];
+    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    scene.create();
+    const c = stallCentre(STALLS[1]);
+    tap(c.x, c.y);
+    settle();
+    expect(opened).toHaveLength(1);
+  });
+
+  it('does not open the shop for an ordinary tap on the village ground', async () => {
+    const opened: unknown[] = [];
+    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    scene.create();
+    tap(160, 120);
+    settle();
+    expect(opened).toEqual([]);
+  });
+
+  it('does not open the shop for a tap on the winter gate', async () => {
+    const opened: unknown[] = [];
+    const { scene, tap, settle } = await makeScene({ onStall: () => void opened.push(1) });
+    scene.create();
+    tap(RETURN_POINT.x, RETURN_POINT.y);
+    settle();
+    expect(opened).toEqual([]);
+  });
+
+  it('does not throw when a stall is tapped and no hooks are registered', async () => {
+    const { scene, tap, settle } = await makeScene({});
+    scene.create();
+    const c = stallCentre(STALLS[0]);
+    tap(c.x, c.y);
+    expect(() => settle()).not.toThrow();
+  });
+});
+
 describe('VillageScene effects', () => {
   it('builds a looping animation for each effect sheet', async () => {
     const { scene, animConfigs } = await makeScene({});

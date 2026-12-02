@@ -20,6 +20,8 @@ export const VILLAGE_HOOKS_KEY = 'villageHooks';
 export interface VillageHooks {
   /** The boy stands at the winter gate after it was tapped: the winter garden shows again. */
   onReturn?(): void;
+  /** The boy stands at a shop stall after it was tapped: the shop opens. */
+  onStall?(): void;
 }
 
 const VILLAGE_WIDTH = villageRoom.width;
@@ -29,9 +31,15 @@ const WALK_SPEED = 60;
 const GATE_RADIUS = 16;
 const GATE = villageRoom.objects.find((o) => o.id === 'winter-gate')!.position;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
+/** The two shop cottages on either side of the square are the stalls. */
+const STALLS = villageRoom.blocked.filter((r) => r.x > 0 && r.y > 0 && r.y < 100);
 
 function isGateTap(point: Point): boolean {
   return Math.hypot(GATE.x - point.x, GATE.y - point.y) <= GATE_RADIUS;
+}
+
+function isStallTap(point: Point): boolean {
+  return STALLS.some((r) => point.x >= r.x && point.x <= r.x + r.width && point.y >= r.y && point.y <= r.y + r.height);
 }
 
 export class VillageScene extends Phaser.Scene {
@@ -42,6 +50,7 @@ export class VillageScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingReturn = false;
+  private pendingStall = false;
 
   constructor() {
     super(VILLAGE_SCENE_KEY);
@@ -67,6 +76,7 @@ export class VillageScene extends Phaser.Scene {
     this.objects.push(boy);
     this.boy = boy;
     this.pendingReturn = false;
+    this.pendingStall = false;
     this.shownAnim = '';
     this.showAnimation();
 
@@ -94,6 +104,7 @@ export class VillageScene extends Phaser.Scene {
       this.boy = undefined;
       this.walker = undefined;
       this.pendingReturn = false;
+      this.pendingStall = false;
       for (const o of this.objects) {
         (o as Phaser.GameObjects.Sprite).anims?.stop?.();
         o.destroy();
@@ -125,12 +136,16 @@ export class VillageScene extends Phaser.Scene {
     }
     this.showAnimation();
 
-    // The return fires once the boy has arrived at the gate and stands still.
+    // The return and the shop fire once the boy has arrived and stands still.
     if (walker.state !== 'idle' || boy.x !== walker.position.x || boy.y !== walker.position.y) return;
     if (this.pendingReturn) {
       this.pendingReturn = false;
       const hooks = this.game.registry.get(VILLAGE_HOOKS_KEY) as VillageHooks | undefined;
       hooks?.onReturn?.();
+    } else if (this.pendingStall) {
+      this.pendingStall = false;
+      const hooks = this.game.registry.get(VILLAGE_HOOKS_KEY) as VillageHooks | undefined;
+      hooks?.onStall?.();
     }
   }
 
@@ -138,9 +153,15 @@ export class VillageScene extends Phaser.Scene {
     const walker = this.walker;
     if (!walker) return;
     this.pendingReturn = false;
+    this.pendingStall = false;
     if (isGateTap(point)) {
       this.pendingReturn = true;
       this.walkNear(GATE);
+      return;
+    }
+    if (isStallTap(point)) {
+      this.pendingStall = true;
+      this.walkNear(point);
       return;
     }
     this.walkNear(point);
