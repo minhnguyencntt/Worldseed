@@ -70,6 +70,9 @@ export class RoomScene extends Phaser.Scene {
   private lastTap?: { at: number; x: number; y: number };
   private state?: GameState;
   private savedSig = '';
+  // True once the player has walked the boy in this scene. Until then the walker's default facing
+  // is not the boy's facing, so the saved position and facing are neither shown over nor written.
+  private moved = false;
 
   constructor() {
     super(ROOM_SCENE_KEY);
@@ -103,6 +106,7 @@ export class RoomScene extends Phaser.Scene {
     const state = shared ?? loadState();
     this.state = state;
     this.savedSig = this.signature(state);
+    this.moved = false;
     const start = state.position ? { x: state.position.x, y: state.position.y } : { ...BOY_START };
     const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
     this.objects.push(boy);
@@ -214,6 +218,7 @@ export class RoomScene extends Phaser.Scene {
     const boy = this.boy;
     const walker = this.walker;
     if (!boy || !walker) return;
+    if (walker.state === 'walking') this.moved = true;
     // The page layout can shift under the canvas (dialogue typing, panes) without a window
     // resize; keep Phaser's canvas bounds current so a tap maps to the room point under the finger.
     this.scale.updateBounds();
@@ -254,7 +259,7 @@ export class RoomScene extends Phaser.Scene {
     const boy = this.boy;
     const state = this.state;
     if (!boy || !state) return;
-    if (this.walker?.state === 'idle') {
+    if (this.moved && this.walker?.state === 'idle') {
       state.position = { x: boy.x, y: boy.y };
       state.facing = this.walker.facing;
     }
@@ -318,12 +323,13 @@ export class RoomScene extends Phaser.Scene {
     const walker = this.walker;
     if (!boy || !walker) return;
     const moving = walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y;
+    const facing = this.moved || !this.state ? walker.facing : this.state.facing;
     const kind = moving ? 'walk' : 'idle';
-    const key = `boy-${kind}-${walker.facing}`;
+    const key = `boy-${kind}-${facing}`;
     if (key === this.shownAnim) return;
     this.shownAnim = key;
     if (this.reduceMotion) {
-      const row = Math.max(0, DIRECTION_ORDER.indexOf(walker.facing));
+      const row = Math.max(0, DIRECTION_ORDER.indexOf(facing));
       boy.setTexture(`boy-${kind}`, row * boyIdleData.framesPerDirection);
     } else {
       boy.play(key);
