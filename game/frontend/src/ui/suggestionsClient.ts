@@ -5,16 +5,6 @@ export const RECENT_LIMIT = 5;
 
 const SUGGESTIONS_URL = '/api/suggestions';
 
-/**
- * The dialog's actions mapped to the API's action list (the server accepts only open, look, take,
- * use and talk).
- */
-const API_ACTION: Record<SuggestionAction, string> = {
-  inspect: 'look',
-  search: 'open',
-  loot: 'take',
-};
-
 export interface PostSuggestionInput {
   roomId: string;
   objectId: string;
@@ -30,7 +20,7 @@ export async function postSuggestion(input: PostSuggestionInput): Promise<void> 
     body: JSON.stringify({
       roomId: input.roomId,
       objectId: input.objectId,
-      action: API_ACTION[input.action],
+      action: input.action,
       prompt: input.prompt,
     }),
   });

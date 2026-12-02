@@ -109,7 +109,7 @@ for (const { name, viewport } of VIEWPORTS) {
       );
 
       const stored = await listStored(page);
-      expect(stored.some((s) => s.prompt === idea && s.roomId === ROOM_ID && s.objectId === OBJECT_ID && s.action === 'open')).toBe(true);
+      expect(stored.some((s) => s.prompt === idea && s.roomId === ROOM_ID && s.objectId === OBJECT_ID && s.action === 'search')).toBe(true);
     });
 
     test('the four action bar controls are at least 44x44, inside the viewport, with no overflow', async ({ page }) => {

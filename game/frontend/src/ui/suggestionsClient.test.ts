@@ -5,8 +5,6 @@ import { createRoomLayout } from './RoomLayout';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { createDefaultState } from '../room/gameState';
 
-const API_ACTIONS = ['open', 'look', 'take', 'use', 'talk'];
-
 interface Row {
   prompt: string;
 }
@@ -52,7 +50,12 @@ describe('suggestionsClient', () => {
     expect(init.headers['content-type'] ?? init.headers['Content-Type']).toContain('application/json');
     const body = postBody();
     expect(body).toMatchObject({ roomId: 'boys-room', objectId: 'bookshelf', prompt: 'hide a key' });
-    expect(API_ACTIONS).toContain(body.action);
+    expect(body.action).toBe('search');
+  });
+
+  it.each(['inspect', 'search', 'loot'] as const)('sends the %s action as chosen', async (action) => {
+    await postSuggestion({ roomId: 'boys-room', objectId: 'bookshelf', action, prompt: 'x' });
+    expect(postBody().action).toBe(action);
   });
 
   it('rejects when the server refuses the idea or the network fails', async () => {
@@ -127,7 +130,7 @@ describe('WHAT NEXT? wiring', () => {
     const layout = mount();
     await sendIdea(layout, 'a secret door behind it');
     expect(posts()).toHaveLength(1);
-    expect(postBody()).toMatchObject({ objectId: 'bookshelf', prompt: 'a secret door behind it' });
+    expect(postBody()).toMatchObject({ objectId: 'bookshelf', action: 'search', prompt: 'a secret door behind it' });
     expect(postBody().roomId).toBe(boysRoom.id);
     expect(dialog()).toBeNull();
     const text = dialogueText(layout);

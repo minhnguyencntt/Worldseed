@@ -215,7 +215,9 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
   select(selected);
   refresh();
   for (const t of KEY_EVENTS) window.addEventListener(t, onKey, true);
-  document.body.appendChild(backdrop);
+  // First in the body so the open dialog's controls come before the game's controls in document
+  // order; stacking is still set by the inline z-index.
+  document.body.insertBefore(backdrop, document.body.firstChild);
   prompt.focus();
 
   return { root: backdrop, close };
