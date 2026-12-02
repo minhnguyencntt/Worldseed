@@ -11,6 +11,8 @@ import {
 } from './gameState';
 import { loot, search } from './interactions';
 import type { Room } from './types';
+import { boysRoom } from './rooms/boysRoom';
+import { winterRoom } from './rooms/winterRoom';
 
 function makeStorage() {
   const data = new Map<string, string>();
@@ -512,5 +514,82 @@ describe('door lock state', () => {
     );
     expect(loadState(storage).doorUnlocked).toBe(false);
     expect(loadState(storage).inventory).toEqual([key]);
+  });
+});
+
+describe('gameState world', () => {
+  it('a fresh game is in the boy\'s room', () => {
+    expect(createDefaultState().world).toBe(boysRoom.id);
+  });
+
+  it('saves and restores a state saved in the winter world, with its position', () => {
+    const storage = makeStorage();
+    const state: GameState = {
+      ...sampleState(),
+      world: winterRoom.id,
+      position: { x: 205, y: 143 },
+    };
+    saveState(state, storage);
+    const loaded = loadState(storage);
+    expect(loaded.world).toBe(winterRoom.id);
+    expect(loaded.position).toEqual({ x: 205, y: 143 });
+  });
+
+  it('restores the winter world and position after a reload through the store', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.world = winterRoom.id;
+      s.position = { x: 205, y: 143 };
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.world).toBe(winterRoom.id);
+    expect(reloaded.position).toEqual({ x: 205, y: 143 });
+  });
+
+  it('still loads an old save with no world field, defaulting to the room', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, rawSave());
+    const loaded = loadState(storage);
+    expect(loaded.started).toBe(true);
+    expect(loaded.position).toEqual({ x: 42, y: 77 });
+    expect(loaded.world).toBe(boysRoom.id);
+  });
+
+  it.each([
+    ['an unknown world id', 'moon-base'],
+    ['a number', 42],
+    ['null', null],
+    ['an object', { id: winterRoom.id }],
+  ])('falls back to the room for %s', (_label, value) => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, rawSave({ world: value }));
+    expect(loadState(storage).world).toBe(boysRoom.id);
+  });
+});
+
+describe('gameState START OVER in the winter world', () => {
+  it('after START OVER the state is the room at its spawn', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.world = winterRoom.id;
+      s.position = { x: 205, y: 143 };
+    });
+    store.reset();
+    expect(store.state.world).toBe(boysRoom.id);
+    expect(store.state.position).toEqual(createDefaultState().position);
+    expect(store.state).toEqual(createDefaultState());
+    expect(storage.data.has(STORAGE_KEY)).toBe(false);
+  });
+
+  it('a reload after START OVER is still the room at its spawn', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.world = winterRoom.id;
+    });
+    store.reset();
+    expect(createStateStore(storage).state.world).toBe(boysRoom.id);
   });
 });

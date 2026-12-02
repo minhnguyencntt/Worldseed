@@ -1,4 +1,10 @@
 import type { LootItem, Point } from './types';
+import { boysRoom } from './rooms/boysRoom';
+import { winterRoom } from './rooms/winterRoom';
+
+/** Ids of the worlds the boy can be in. Unknown or missing ids on load fall back to the first room. */
+export const WORLD_IDS = [boysRoom.id, winterRoom.id] as const;
+export type WorldId = (typeof WORLD_IDS)[number];
 
 /** localStorage key holding the saved game. */
 export const STORAGE_KEY = 'worldseed.gameState.v1';
@@ -25,6 +31,8 @@ export interface StorageLike {
 export interface GameState {
   /** Whether the boy's story has begun. */
   started: boolean;
+  /** The world the boy is in; `position` is in that world's coordinates. */
+  world: WorldId;
   /** Screen the boy is on; `position` is his position on that screen. */
   screen: SavedScreen;
   position: Point;
@@ -44,6 +52,7 @@ export const DEFAULT_SPAWN: Point = { x: 160, y: 130 };
 export function createDefaultState(): GameState {
   return {
     started: false,
+    world: boysRoom.id,
     screen: 'room',
     position: { ...DEFAULT_SPAWN },
     facing: 'down',
@@ -82,6 +91,8 @@ const isScreenId = (v: unknown): v is SavedScreen => SCREEN_IDS.includes(v as Sa
 
 const isFacing = (v: unknown): v is Facing => FACINGS.includes(v as Facing);
 
+const isWorldId = (v: unknown): v is WorldId => WORLD_IDS.includes(v as WorldId);
+
 function isLootItem(v: unknown): v is LootItem {
   return (
     isObject(v) &&
@@ -107,6 +118,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
     const data = {
       version: STATE_VERSION,
       started: state.started,
+      world: state.world,
       screen: state.screen,
       position: { x: state.position.x, y: state.position.y },
       facing: state.facing,
@@ -142,9 +154,11 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     const data: unknown = JSON.parse(raw);
     if (!isObject(data) || data.version !== STATE_VERSION) return createDefaultState();
 
-    const { started, screen, position, facing, doorUnlocked, dialogueLine, looted, inventory, journal } =
+    const { started, world, screen, position, facing, doorUnlocked, dialogueLine, looted, inventory, journal } =
       data;
     if (!isBoolean(started)) return createDefaultState();
+    // Saves from before the world field, or with an unknown world, are in the first room.
+    const loadedWorld: WorldId = isWorldId(world) ? world : boysRoom.id;
     if (!isScreenId(screen)) return createDefaultState();
     if (!isObject(position) || !isNumber(position.x) || !isNumber(position.y)) {
       return createDefaultState();
@@ -158,6 +172,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
 
     return {
       started,
+      world: loadedWorld,
       screen,
       position: { x: position.x, y: position.y },
       facing,
