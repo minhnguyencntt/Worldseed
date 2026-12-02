@@ -1,3 +1,4 @@
+import './hudButton.css';
 export interface StartOverButtonOptions {
   onStartOver: () => void;
 }
@@ -20,11 +21,12 @@ export function createStartOverButton(options: StartOverButtonOptions): StartOve
   root.setAttribute('data-start-over-button', '');
   root.setAttribute('aria-label', 'START OVER');
   root.dataset.touchTarget = '44';
-  root.style.zIndex = 'var(--z-L20)';
+  root.classList.add('hud-button');
   const img = document.createElement('img');
   img.src = iconUrl;
   img.alt = '';
   img.draggable = false;
+  img.classList.add('hud-button__icon');
   img.className = 'start-over-button__icon';
   root.appendChild(img);
 

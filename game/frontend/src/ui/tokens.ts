@@ -43,3 +43,14 @@ export const zIndex = {
   L50: 50,
   L60: 60,
 } as const;
+
+/**
+ * Shared rule for the HUD buttons (START OVER and inventory): one size, one inset from the
+ * top-right safe-area corner, one gap between them, and the HUD layer. Mirrored in tokens.css.
+ */
+export const hudButton = {
+  size: 48,
+  gap: spacing.sm,
+  inset: spacing.sm,
+  zIndex: zIndex.L20,
+} as const;
