@@ -75,6 +75,16 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   // Shown in full at once (like the garden), so a saved line is never half-typed on reload.
   dialogue.setText(Array.isArray(text.dialogue) ? text.dialogue.join(' ') : text.dialogue);
   dialogueRegion.appendChild(dialogue.root);
+  // On short phone screens the scene column scrolls, so a new line can start below its visible
+  // bottom: scroll the column just enough that the whole dialogue panel sits above the action bar.
+  const showLine = (line: string) => {
+    dialogue.setText(line);
+    const scene = dialogueRegion.parentElement;
+    if (!scene) return;
+    const sceneBox = scene.getBoundingClientRect();
+    const dialogueBox = dialogueRegion.getBoundingClientRect();
+    if (dialogueBox.bottom > sceneBox.bottom) scene.scrollTop += dialogueBox.bottom - sceneBox.bottom;
+  };
 
   const action = document.createElement('div');
   action.className = 'room__action';
@@ -88,7 +98,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
       room,
       store: text.store,
       state: text.state,
-      say: (t) => dialogue.setText(t),
+      say: (t) => showLine(t),
       onWhatNext: (object) => {
         // Shows the latest ideas first, then the dialog; SEND saves the idea and says so in the dialogue.
         void listRecentSuggestions(room.id, object.id).then((recent) => {
@@ -99,7 +109,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
             recent,
             onSend: async (action, prompt) => {
               await postSuggestion({ roomId: room.id, objectId: object.id, action, prompt });
-              if (alive) dialogue.setText(`Your idea for the ${object.name} was saved.`);
+              if (alive) showLine(`Your idea for the ${object.name} was saved.`);
             },
           });
         });
@@ -134,7 +144,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
     actions,
     inventory,
     journey,
-    say: (t) => dialogue.setText(t),
+    say: (t) => showLine(t),
     destroy: () => {
       alive = false;
       suggestion?.close();

@@ -149,7 +149,6 @@ for (const { name, viewport } of VIEWPORTS) {
       const outside = `outside ${tag}`;
 
       await enterRoom(page);
-      const before = (await listStored(page)).length;
 
       // CANCEL
       await openWhatNextOnBookshelf(page);
@@ -169,8 +168,9 @@ for (const { name, viewport } of VIEWPORTS) {
       await page.mouse.click(4, 4);
       await expect(page.locator(DIALOG)).toHaveCount(0, { timeout: 10000 });
 
+      // Other tests seed ideas into the same run's database in parallel, so only this test's own
+      // prompts are checked, not the total count.
       const stored = await listStored(page);
-      expect(stored.length).toBe(before);
       expect(stored.some((s) => [cancelled, escaped, outside].includes(s.prompt))).toBe(false);
     });
 
@@ -188,6 +188,130 @@ for (const { name, viewport } of VIEWPORTS) {
       await expect(prompt).toHaveValue('');
       await page.waitForTimeout(500);
       expect((await saved(page))?.position).toEqual(still);
+    });
+  });
+}
+
+// RECENT IDEAS is sized from the viewport: at every constraints viewport, including short landscape
+// phones, the dialog's content and both footer buttons stay inside the viewport and at least two
+// ideas are visible in the list's own scroll box.
+const FIT_VIEWPORTS = [
+  { width: 320, height: 568 },
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+  { width: 430, height: 932 },
+  { width: 568, height: 320 },
+  { width: 768, height: 1024 },
+  { width: 844, height: 390 },
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
+];
+
+for (const vp of FIT_VIEWPORTS) {
+  test.describe(`WHAT NEXT? fit with many ideas, ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    test('object name, actions, prompt, CANCEL and SEND are inside the viewport and two ideas show', async ({ page }) => {
+      test.setTimeout(120000);
+      const tag = `${vp.width}x${vp.height} ${Date.now()}`;
+      for (let i = 1; i <= 4; i++) {
+        const res = await page.request.post('/api/suggestions', {
+          data: {
+            roomId: ROOM_ID,
+            objectId: OBJECT_ID,
+            action: 'inspect',
+            prompt: `Fit idea ${i} ${tag} with some longer words so the line may wrap on a narrow phone`,
+          },
+        });
+        expect(res.ok()).toBe(true);
+      }
+
+      await enterRoom(page);
+      await openWhatNextOnBookshelf(page);
+
+      const inside = async (selector: string, label: string) => {
+        const box = await page.locator(selector).first().boundingBox();
+        expect(box, `${label} has a box`).not.toBeNull();
+        const b = box!;
+        expect(b.x, `${label} left`).toBeGreaterThanOrEqual(0);
+        expect(b.y, `${label} top`).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.width, `${label} right`).toBeLessThanOrEqual(vp.width + 0.5);
+        expect(b.y + b.height, `${label} bottom`).toBeLessThanOrEqual(vp.height + 0.5);
+      };
+
+      await inside(`${DIALOG} h2`, 'object name');
+      await inside(`${DIALOG} [data-action="inspect"]`, 'INSPECT');
+      await inside(`${DIALOG} [data-action="search"]`, 'SEARCH');
+      await inside(`${DIALOG} [data-action="loot"]`, 'LOOT');
+      await inside(PROMPT, 'prompt');
+      await inside(`${DIALOG} button:has-text("CANCEL")`, 'CANCEL');
+      await inside(`${DIALOG} button:has-text("SEND")`, 'SEND');
+
+      // At least two ideas fully visible inside the list box.
+      const visible = await page.locator(`${DIALOG} ul li`).evaluateAll((items) => {
+        const list = items[0]?.parentElement;
+        if (!list) return 0;
+        const lr = list.getBoundingClientRect();
+        return items.filter((li) => {
+          const r = li.getBoundingClientRect();
+          return r.top >= lr.top - 0.5 && r.bottom <= lr.bottom + 0.5 && r.bottom <= window.innerHeight && r.top >= 0;
+        }).length;
+      });
+      expect(visible).toBeGreaterThanOrEqual(2);
+
+      const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(pageOverflow).toBeLessThanOrEqual(0);
+    });
+  });
+}
+
+// The dialog title is a section heading: at least 18px at every constraints viewport.
+for (const vp of FIT_VIEWPORTS) {
+  test.describe(`WHAT NEXT? title size with three ideas, ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    test('the title is at least 18px and two of three ideas are fully visible', async ({ page }) => {
+      test.setTimeout(120000);
+      const tag = `title ${vp.width}x${vp.height} ${Date.now()}`;
+      for (let i = 1; i <= 3; i++) {
+        const res = await page.request.post('/api/suggestions', {
+          data: { roomId: ROOM_ID, objectId: OBJECT_ID, action: 'search', prompt: `Title idea ${i} ${tag}` },
+        });
+        expect(res.ok()).toBe(true);
+      }
+      await enterRoom(page);
+      await openWhatNextOnBookshelf(page);
+
+      const size = await page.locator(`${DIALOG} h2`).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(size).toBeGreaterThanOrEqual(18);
+
+      const visible = await page.locator(`${DIALOG} ul li`).evaluateAll((items) => {
+        const list = items[0]?.parentElement;
+        if (!list) return 0;
+        const lr = list.getBoundingClientRect();
+        return items.filter((li) => {
+          const r = li.getBoundingClientRect();
+          return r.top >= lr.top - 0.5 && r.bottom <= lr.bottom + 0.5 && r.top >= 0 && r.bottom <= window.innerHeight;
+        }).length;
+      });
+      expect(visible).toBeGreaterThanOrEqual(2);
+      const controls: Array<[string, string]> = [
+        [`${DIALOG} h2`, 'object name'],
+        [`${DIALOG} [data-action="inspect"]`, 'INSPECT'],
+        [`${DIALOG} [data-action="search"]`, 'SEARCH'],
+        [`${DIALOG} [data-action="loot"]`, 'LOOT'],
+        [PROMPT, 'prompt'],
+        [`${DIALOG} button:has-text("CANCEL")`, 'CANCEL'],
+        [`${DIALOG} button:has-text("SEND")`, 'SEND'],
+      ];
+      for (const [selector, label] of controls) {
+        const b = await page.locator(selector).first().boundingBox();
+        expect(b, `${label} has a box`).not.toBeNull();
+        expect(b!.x, `${label} left`).toBeGreaterThanOrEqual(0);
+        expect(b!.y, `${label} top`).toBeGreaterThanOrEqual(0);
+        expect(b!.x + b!.width, `${label} right`).toBeLessThanOrEqual(vp.width + 0.5);
+        expect(b!.y + b!.height, `${label} bottom`).toBeLessThanOrEqual(vp.height + 0.5);
+      }
     });
   });
 }

@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { isAbsolute, join, sep } from 'node:path'
+import { dirname, isAbsolute, join, sep } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openSuggestionsStore, resolveDbPath } from './suggestionsStore'
 
@@ -148,5 +148,53 @@ describe('.gitignore', () => {
       encoding: 'utf8',
     })
     expect(out.trim()).toBe('game/data/worldseed.db')
+  })
+})
+
+describe('real game database guard', () => {
+  const realDb = () => {
+    const common = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
+      encoding: 'utf8',
+    }).trim()
+    return join(dirname(common), 'game', 'data', 'worldseed.db')
+  }
+  const snapshot = (p: string) => (existsSync(p) ? `${statSync(p).mtimeMs}:${statSync(p).size}` : 'absent')
+  let saved: string | undefined
+
+  beforeEach(() => {
+    saved = process.env[ENV_VAR]
+  })
+  afterEach(() => {
+    if (saved === undefined) delete process.env[ENV_VAR]
+    else process.env[ENV_VAR] = saved
+  })
+
+  it('throws when opened under a test run with no WORLDSEED_DB_PATH', () => {
+    delete process.env[ENV_VAR]
+    const before = snapshot(realDb())
+    expect(() => openSuggestionsStore()).toThrow()
+    expect(snapshot(realDb())).toBe(before)
+  })
+
+  it('throws when opened with an empty WORLDSEED_DB_PATH', () => {
+    process.env[ENV_VAR] = ''
+    expect(() => openSuggestionsStore()).toThrow()
+  })
+
+  it('refuses the real game database even when its path is given explicitly', () => {
+    const before = snapshot(realDb())
+    expect(() => openSuggestionsStore(realDb())).toThrow()
+    expect(snapshot(realDb())).toBe(before)
+  })
+
+  it('works with a temporary WORLDSEED_DB_PATH and leaves the real database alone', () => {
+    const before = snapshot(realDb())
+    process.env[ENV_VAR] = file
+    const store = openSuggestionsStore()
+    opened.push(store)
+    store.add(base)
+    expect(store.list('garden', 'gate')).toHaveLength(1)
+    expect(existsSync(file)).toBe(true)
+    expect(snapshot(realDb())).toBe(before)
   })
 })

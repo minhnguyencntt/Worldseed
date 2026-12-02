@@ -164,16 +164,19 @@
   flex-direction: column;
   gap: var(--space-xs);
   min-width: 0;
+  min-height: 0;
 }
 
-/* The idea list is capped at every size so long ideas cannot push CANCEL and SEND off screen;
-   the list scrolls inside its own box (about three lines) when there are more ideas. */
+/* The idea list takes whatever height the panel leaves after the other controls, so long ideas
+   cannot push CANCEL and SEND off screen; the list scrolls inside its own box. */
 .suggestion-dialog__list {
+  flex: 0 1 auto;
+  min-height: 0;
   margin: 0;
   padding-left: var(--space-md);
-  font-size: var(--font-body);
+  font-size: var(--font-secondary);
+  line-height: 1.2;
   overflow-wrap: anywhere;
-  max-height: 4.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -196,35 +199,75 @@
   display: none;
 }
 
-/* Small portrait phones (320x568): tighter gaps so the whole dialog fits without scrolling */
-@media (max-height: 640px) {
-  .suggestion-dialog__panel { gap: var(--space-sm); }
-  .suggestion-dialog__prompt { min-height: 4.5rem; }
-}
-
-/* Short landscape phones: tighter spacing, and the controls sit in two columns so the whole
-   dialog fits without scrolling. Left: action and idea. Right: recent ideas and buttons. */
-@media (max-height: 420px) {
-  .suggestion-dialog__panel { gap: var(--space-sm); padding: var(--space-sm); }
-  .suggestion-dialog__prompt { min-height: 3.5rem; height: 4.25rem; }
-}
-
-@media (max-height: 420px) and (min-width: 480px) {
+/* Portrait phones (below 600px wide, not short landscape): the panel fills the viewport height.
+   The fixed rows keep their content size; the idea list takes the rest and scrolls inside its own
+   box, so the title, controls and at least two ideas fit without the panel scrolling. */
+@media (max-width: 599px) and (min-height: 421px) {
+  /* Rows: 1 title, 2 choices and footer buttons, 3 label and count, 4 prompt, 5 RECENT IDEAS (takes
+     the rest), 6 error, 7 CANCEL and SEND. The label and count share row 3 to save a row. */
   .suggestion-dialog__panel {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    width: min(100%, 44rem);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto;
+    gap: calc(var(--space-xs) / 2);
+    align-items: center;
+    padding: var(--space-sm);
+    height: 100%;
+    max-height: 100%;
   }
-  .suggestion-dialog__title { grid-column: 1 / -1; grid-row: 1; }
+  .suggestion-dialog__title { grid-column: 1 / -1; grid-row: 1; font-size: var(--font-section); line-height: 1.2; }
+  /* the three choices share one row: 14px labels with no side padding fit 280px */
   .suggestion-dialog__actions { grid-column: 1 / -1; grid-row: 2; }
-  .suggestion-dialog__label { grid-column: 1; grid-row: 3; }
-  .suggestion-dialog__prompt { grid-column: 1; grid-row: 4; }
-  .suggestion-dialog__count { grid-column: 1; grid-row: 5; }
-  /* The recent column spans the label and prompt rows (21px + 8px gap + 68px = 97px): the heading
-     takes 25px, so the idea list is capped at 72px and scrolls inside its own box instead of
-     growing the grid past the viewport. */
-  .suggestion-dialog__recent { grid-column: 2; grid-row: 3 / span 2; min-height: 0; overflow: hidden; }
-  .suggestion-dialog__footer { grid-column: 2; grid-row: 5; justify-content: flex-end; }
+  .suggestion-dialog__actions .suggestion-dialog__button { font-size: var(--font-secondary); padding-left: 0; padding-right: 0; }
+  .suggestion-dialog__label { grid-column: 1; grid-row: 3; line-height: 1.2; }
+  .suggestion-dialog__count { grid-column: 2; grid-row: 3; justify-self: end; line-height: 1.2; }
+  .suggestion-dialog__prompt { grid-column: 1 / -1; grid-row: 4; height: 3rem; min-height: 2.5rem; }
+  .suggestion-dialog__recent { grid-column: 1 / -1; grid-row: 5; align-self: stretch; min-height: 0; overflow: hidden; }
+  .suggestion-dialog__recent .suggestion-dialog__section-title { line-height: 1.2; }
+  .suggestion-dialog__list { flex: 1 1 0; min-height: 0; line-height: 1.2; padding-left: var(--space-sm); }
+  .suggestion-dialog__error { grid-column: 1 / -1; grid-row: 6; }
+  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 7; }
+}
+
+/* Short landscape phones (height 420px or less, 480px or wider): the whole dialog fits the height
+   without scrolling. Row 1: object name. Row 2: the action choice on the left, CANCEL and SEND on
+   the right. Row 3: the idea label and character count. Row 4: the prompt. Row 5: RECENT IDEAS,
+   full width, which takes all the height the fixed rows leave, so its list scrolls inside its own
+   box. Full width keeps each idea to a few lines. */
+@media (max-height: 420px) and (min-width: 480px) {
+  .suggestion-dialog {
+    padding: max(var(--space-xs), env(safe-area-inset-top)) max(var(--space-xs), env(safe-area-inset-right))
+      max(var(--space-xs), env(safe-area-inset-bottom)) max(var(--space-xs), env(safe-area-inset-left));
+  }
+  .suggestion-dialog__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+    /* no row gap: the rows are already separated by their own borders and padding, and the idea
+       list needs the height to show two ideas */
+    gap: 0;
+    align-items: center;
+    padding: var(--space-xs);
+    width: min(100%, 44rem);
+    height: 100%;
+    max-height: 100%;
+  }
+  .suggestion-dialog__title { grid-column: 1 / -1; grid-row: 1; font-size: var(--font-section); line-height: 1.1; }
+  /* the three choices and the two footer buttons share row 2, each at its own end */
+  .suggestion-dialog__actions { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+  .suggestion-dialog__actions .suggestion-dialog__button,
+  .suggestion-dialog__footer .suggestion-dialog__button { font-size: var(--font-secondary); padding-left: var(--space-xs); padding-right: var(--space-xs); }
+  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
+  .suggestion-dialog__label { grid-column: 1; grid-row: 3; align-self: center; line-height: 1.2; }
+  .suggestion-dialog__count { grid-column: 2; grid-row: 3; justify-self: end; line-height: 1.2; }
+  .suggestion-dialog__recent .suggestion-dialog__section-title { line-height: 1.2; }
+  .suggestion-dialog__prompt { grid-column: 1 / -1; grid-row: 4; height: 2.5rem; min-height: 2.5rem; min-width: 0; }
+  .suggestion-dialog__recent { grid-column: 1 / -1; grid-row: 5; align-self: stretch; min-height: 0; overflow: hidden; }
+  .suggestion-dialog__recent .suggestion-dialog__list {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    padding-left: var(--space-md);
+  }
   .suggestion-dialog__error { grid-column: 1 / -1; grid-row: 6; }
 }

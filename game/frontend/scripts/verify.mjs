@@ -3,10 +3,13 @@
 // exported; main only runs when this file is executed directly.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const NOT_RUN = 'not run';
+// Every check this script runs writes suggestions to this throwaway file, never to game/data/worldseed.db.
+const THROWAWAY_DB = join(tmpdir(), `worldseed-verify-${process.pid}-${Date.now()}.db`);
 // eslint-disable-next-line no-control-regex
 const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
 
@@ -152,7 +155,7 @@ function run(command, cwd) {
     shell: true,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
-    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', CI: '' },
+    env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0', CI: '', WORLDSEED_DB_PATH: THROWAWAY_DB },
   });
   const output = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
   return { exitCode: typeof r.status === 'number' ? r.status : 1, output };
