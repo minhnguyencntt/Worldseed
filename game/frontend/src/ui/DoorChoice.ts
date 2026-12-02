@@ -2,7 +2,14 @@ export interface DoorChoiceOptions {
   onLook: () => void;
   onGo: () => void;
   onClose?: () => void;
+  /** A try at the locked door (no key): the journal hook. Called once per opening while locked. */
+  onLocked?: () => void;
+  /** Whether the door is unlocked for the boy. Defaults to unlocked. */
+  isUnlocked?: () => boolean;
 }
+
+/** Shown in place of LOOK OUTSIDE and GO OUTSIDE while the door is locked. */
+export const LOCKED_LINE = 'The door is locked. Look for a key on the table.';
 
 export interface DoorChoice {
   root: HTMLElement;
@@ -39,8 +46,19 @@ export function createDoorChoice(options: DoorChoiceOptions): DoorChoice {
   const look = make('look', 'door-choice__button--secondary', 'LOOK OUTSIDE');
   const go = make('go', 'door-choice__button--primary', 'GO OUTSIDE');
   const closeBtn = make('close', 'door-choice__close', '×', 'Close');
-  panel.append(look, go, closeBtn);
+  const locked = document.createElement('p');
+  locked.className = 'door-choice__locked';
+  locked.setAttribute('data-locked-line', '');
+  locked.textContent = LOCKED_LINE;
   root.appendChild(panel);
+
+  // Locked: only the locked line and close are in the panel, so no LOOK OUTSIDE or GO OUTSIDE.
+  const showChoices = () => {
+    const unlocked = options.isUnlocked?.() ?? true;
+    locked.hidden = false;
+    panel.replaceChildren(...(unlocked ? [look, go] : [locked]), closeBtn);
+    return unlocked;
+  };
 
   let open = false;
   let alive = true;
@@ -62,12 +80,15 @@ export function createDoorChoice(options: DoorChoiceOptions): DoorChoice {
     if (e.key === 'Escape') close();
   });
 
+  showChoices();
   return {
     root,
     open() {
       if (!alive) return;
+      const unlocked = showChoices();
       open = true;
       root.hidden = false;
+      if (!unlocked) options.onLocked?.();
     },
     close,
     isOpen: () => open,

@@ -11,7 +11,7 @@ const EXPECTED_LOOT: Record<string, string[]> = {
   wardrobe: ['travel cloak', 'SWORD'],
   bed: ['coins'],
   pillow: ['coins'],
-  table: ['game shell', 'journal', 'quill'],
+  table: ['game shell', 'journal', 'quill', 'old key'],
   map: [],
   door: [],
   window: [],

@@ -278,3 +278,30 @@ describe('inspect after loot', () => {
     expect(state.inventory).toHaveLength(2);
   });
 });
+
+describe('boys room table key', () => {
+  it('search mentions the key; loot adds key plus the other table items; second search is empty', () => {
+    const state = createDefaultState();
+    expect(search(boysRoom, state, 'table').text).toMatch(/key/i);
+
+    const result = loot(boysRoom, state, 'table');
+    expect(result.items.length).toBe(4);
+    const ids = state.inventory.map((i) => i.id);
+    expect(ids).toEqual(expect.arrayContaining(['game-shell', 'journal', 'quill']));
+
+    const key = state.inventory.find((i) => /key/i.test(i.name))!;
+    expect(key).toBeDefined();
+    expect(key.name.toLowerCase()).toContain('key');
+    expect(key.description.trim().length).toBeGreaterThan(0);
+    expect(key.description).not.toMatch(/\n/);
+    expect(key.icon).toBe('old-key');
+    const others = state.inventory.filter((i) => i !== key).map((i) => i.icon);
+    expect(others).not.toContain(key.icon);
+
+    const again = search(boysRoom, state, 'table').text;
+    expect(again).not.toMatch(/key/i);
+    expect(isEmpty(boysRoom, state, 'table')).toBe(true);
+    expect(loot(boysRoom, state, 'table').items).toEqual([]);
+    expect(state.inventory).toHaveLength(4);
+  });
+});

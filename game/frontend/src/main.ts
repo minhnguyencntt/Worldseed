@@ -174,13 +174,23 @@ function mountGame(): void {
         room.doorChoice.close();
         openOutsideView();
       },
+      // The door is unlocked once the boy has the old key from the table; the first way out saves it.
+      isDoorUnlocked: () =>
+        roomState.doorUnlocked || roomState.inventory.some((i) => i.id === 'old-key'),
+      onDoorLockedTry: () => {
+        store.update((s) => {
+          s.journal.push('Tried the locked door');
+        });
+      },
       onGoOutside: () => {
         room.doorChoice.close();
-        if (!roomState.journal.includes('Stepped outside')) {
-          store.update((s) => {
-            s.journal.push('Stepped outside');
-          });
-        }
+        store.update((s) => {
+          if (!s.doorUnlocked) {
+            s.doorUnlocked = true;
+            s.journal.push('Unlocked the door');
+          }
+          if (!s.journal.includes('Stepped outside')) s.journal.push('Stepped outside');
+        });
         ctx.goTo('garden');
       },
     });

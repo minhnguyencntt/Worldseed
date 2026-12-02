@@ -371,3 +371,146 @@ describe('empty state across reload and START OVER', () => {
     }
   });
 });
+
+describe('door lock state', () => {
+  const oldSave = (over: Record<string, unknown> = {}) => {
+    const data = JSON.parse(rawSave(over));
+    delete data.doorUnlocked;
+    return JSON.stringify(data);
+  };
+
+  it('a fresh game has the door locked', () => {
+    expect(createDefaultState().doorUnlocked).toBe(false);
+  });
+
+  it('reloads with the door still unlocked', () => {
+    const storage = makeStorage();
+    saveState({ ...sampleState(), doorUnlocked: true }, storage);
+    expect(loadState(storage).doorUnlocked).toBe(true);
+  });
+
+  it('reloads with the door still locked', () => {
+    const storage = makeStorage();
+    saveState({ ...sampleState(), screen: 'room', doorUnlocked: false }, storage);
+    expect(loadState(storage).doorUnlocked).toBe(false);
+  });
+
+  it('the saved door state wins over the location', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, rawSave({ screen: 'garden', doorUnlocked: false }));
+    expect(loadState(storage).doorUnlocked).toBe(false);
+  });
+
+  it('START OVER locks the door and empties the inventory', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.doorUnlocked = true;
+      s.inventory.push({ id: 'old-key', name: 'Old key', description: 'k', icon: 'old-key' });
+    });
+    store.reset();
+    expect(store.state.doorUnlocked).toBe(false);
+    expect(store.state.inventory).toEqual([]);
+    expect(createStateStore(storage).state.doorUnlocked).toBe(false);
+    expect(createStateStore(storage).state.inventory).toEqual([]);
+  });
+
+  it('an old save with the boy outside loads unlocked', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, oldSave({ screen: 'garden' }));
+    expect(loadState(storage).doorUnlocked).toBe(true);
+  });
+
+  it('an old save with no sign he went out loads locked', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, oldSave({ screen: 'room' }));
+    expect(loadState(storage).doorUnlocked).toBe(false);
+  });
+
+  it('an old save in the room with a garden object in the journal loads unlocked', () => {
+    const storage = makeStorage();
+    storage.setItem(
+      STORAGE_KEY,
+      oldSave({ screen: 'room', journal: ['Woke up in my room.', 'Inspected Garden Gate'] }),
+    );
+    expect(loadState(storage).doorUnlocked).toBe(true);
+  });
+
+  it('an old save on the outside screen loads unlocked', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, oldSave({ screen: 'outside' }));
+    expect(loadState(storage).doorUnlocked).toBe(true);
+  });
+
+  it('an old save whose journal only has room entries stays locked', () => {
+    const storage = makeStorage();
+    storage.setItem(
+      STORAGE_KEY,
+      oldSave({ screen: 'room', journal: ['Inspected Door', 'Inspected Bookshelf', 'The door is locked.'] }),
+    );
+    expect(loadState(storage).doorUnlocked).toBe(false);
+  });
+
+  it('keeps the key and the unlocked door across reload and coming back in from the garden', () => {
+    const storage = makeStorage();
+    const key = { id: 'old-key', name: 'Old key', description: 'k', icon: 'old-key' };
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.started = true;
+      s.screen = 'garden';
+      s.doorUnlocked = true;
+      s.inventory.push(key);
+    });
+    const reloaded = createStateStore(storage);
+    expect(reloaded.state.doorUnlocked).toBe(true);
+    expect(reloaded.state.inventory).toEqual([key]);
+    reloaded.update((s) => {
+      s.screen = 'room';
+    });
+    const again = loadState(storage);
+    expect(again.screen).toBe('room');
+    expect(again.doorUnlocked).toBe(true);
+    expect(again.inventory).toEqual([key]);
+  });
+
+  it('an old save in the room whose journal says he stepped outside loads unlocked', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, oldSave({ screen: 'room', journal: ['Stepped outside'] }));
+    expect(loadState(storage).doorUnlocked).toBe(true);
+  });
+
+  it('an old save in the room whose journal says he unlocked the door loads unlocked', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, oldSave({ screen: 'room', journal: ['Unlocked the door'] }));
+    expect(loadState(storage).doorUnlocked).toBe(true);
+  });
+
+  it('an old save in the room whose journal says he looked outside loads unlocked', () => {
+    const storage = makeStorage();
+    storage.setItem(
+      STORAGE_KEY,
+      oldSave({ screen: 'room', journal: ['Looked out of the door'] }),
+    );
+    expect(loadState(storage).doorUnlocked).toBe(true);
+  });
+
+  it('an old save in the room with only a locked-door try in the journal stays locked', () => {
+    const storage = makeStorage();
+    storage.setItem(
+      STORAGE_KEY,
+      oldSave({ screen: 'room', journal: ['Tried the locked door', 'Tried the locked door'] }),
+    );
+    expect(loadState(storage).doorUnlocked).toBe(false);
+  });
+
+  it('an old save in the room with the key and no outside sign stays locked and keeps the key', () => {
+    const storage = makeStorage();
+    const key = { id: 'old-key', name: 'Old key', description: 'k', icon: 'old-key' };
+    storage.setItem(
+      STORAGE_KEY,
+      oldSave({ screen: 'room', inventory: [key], journal: ['Found the old key on the table.'] }),
+    );
+    expect(loadState(storage).doorUnlocked).toBe(false);
+    expect(loadState(storage).inventory).toEqual([key]);
+  });
+});
