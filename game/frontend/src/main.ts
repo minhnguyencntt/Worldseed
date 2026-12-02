@@ -12,7 +12,7 @@ import { createRoomLayout } from './ui/RoomLayout';
 import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton } from './ui/InventoryButton';
 import { mountStartOverButton } from './ui/StartOverButton';
-import { mountWhatNextButton } from './ui/WhatNextButton';
+import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openSuggestionDialog, type SuggestionDialog } from './ui/SuggestionDialog';
 import { listRecentSuggestions, postSuggestion } from './ui/suggestionsClient';
@@ -159,6 +159,7 @@ function mountGame(): void {
   let activeGarden: ReturnType<typeof createGardenLayout> | null = null;
   // The idea dialog opened by the shell WHAT NEXT? button; closed when the game is torn down.
   let suggestion: SuggestionDialog | null = null;
+  let whatNextButtonRef: WhatNextButton | null = null;
   let mountedAlive = true;
 
   const mountRoom = (ctx: ScreenContext): ScreenHandle => {
@@ -339,6 +340,8 @@ function mountGame(): void {
     void listRecentSuggestions(target).then((recent) => {
       if (!mountedAlive) return;
       suggestion?.close();
+      // The dialog veil (L40) sits under the WHAT NEXT? button (L50), so the button steps aside while the dialog is open.
+      whatNextButtonRef?.root.setAttribute('hidden', '');
       suggestion = openSuggestionDialog({
         screen,
         objectId,
@@ -347,10 +350,14 @@ function mountGame(): void {
           await postSuggestion({ ...target, objectId: submission.objectId, action: submission.action, prompt: submission.prompt });
           if (mountedAlive) say('Your idea was saved.');
         },
+        onClose: () => {
+          whatNextButtonRef?.root.removeAttribute('hidden');
+        },
       });
     });
   };
   const whatNextButton = mountWhatNextButton(host, { onOpen: openWhatNext });
+  whatNextButtonRef = whatNextButton;
 
   teardownGame = () => {
     mountedAlive = false;
@@ -365,6 +372,7 @@ function mountGame(): void {
     inventoryButton.destroy();
     startOverButton.destroy();
     whatNextButton.destroy();
+    whatNextButtonRef = null;
   };
 
   // Reload while looking outside: the room is mounted underneath, so the outside view reopens over it.

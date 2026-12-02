@@ -31,6 +31,8 @@ export interface SuggestionDialogOptions {
    * reject to keep the dialog open with an error so the player can retry.
    */
   onSend: (submission: SuggestionSubmission) => void | Promise<void>;
+  /** Called once when the dialog closes, however it closes (CANCEL, Escape, tap outside, or after SEND). */
+  onClose?: () => void;
 }
 
 export interface SuggestionDialog {
@@ -223,6 +225,7 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
     for (const t of KEY_EVENTS) window.removeEventListener(t, onKey, true);
     backdrop.remove();
     if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+    options.onClose?.();
   }
 
   async function submit() {
@@ -283,9 +286,9 @@ export function openSuggestionDialog(options: SuggestionDialogOptions): Suggesti
   pickObject(chosenId);
   refresh();
   for (const t of KEY_EVENTS) window.addEventListener(t, onKey, true);
-  // First in the body so the open dialog's controls come before the game's controls in document
-  // order; stacking is still set by the inline z-index.
-  document.body.insertBefore(backdrop, document.body.firstChild);
+  // Last in the body: the door choice and other L40 modals are earlier in the DOM, so at the same
+  // z-index the dialog opened over them paints on top of them.
+  document.body.appendChild(backdrop);
   prompt.focus();
 
   return { root: backdrop, close };

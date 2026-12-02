@@ -32,7 +32,7 @@ const OUTSIDE_OBJECTS: readonly SuggestionChoice[] = [{ id: 'door', name: 'Door'
 const SCREENS: Record<SuggestionScreen, { name: string; objects: readonly SuggestionChoice[] }> = {
   room: { name: boysRoom.name, objects: boysRoom.objects.map((o) => ({ id: o.id, name: o.name })) },
   garden: { name: gardenRoom.name, objects: gardenRoom.objects.map((o) => ({ id: o.id, name: o.name })) },
-  outside: { name: 'Outside', objects: OUTSIDE_OBJECTS },
+  outside: { name: 'OUTSIDE VIEW', objects: OUTSIDE_OBJECTS },
 };
 
 /** Builds the dialog target for a screen, with an optional open object or door. */
