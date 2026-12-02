@@ -16,7 +16,7 @@ const WINTER_DIALOGUE = `${WINTER} [data-region="dialogue"] [data-dialogue-text]
 const DOOR = { x: 160, y: 170 };
 const WINTER_DOOR = { x: 160, y: 95 };
 const WINTER_WALK = { x: 200, y: 150 };
-const WINTER_PRESENTS = { x: 275, y: 150 };
+const WINTER_PRESENTS = { x: 80, y: 128 };
 const WINTER_ROOM_ID = 'winter-room';
 const WENT_BACK_IN_JOURNAL = 'Went back inside';
 

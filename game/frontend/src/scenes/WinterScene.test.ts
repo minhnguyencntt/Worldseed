@@ -221,7 +221,7 @@ describe('WinterScene inspecting', () => {
     const lines: string[] = [];
     const { scene, tap, settle } = await makeScene({ onInspect: (l: string) => void lines.push(l) });
     scene.create();
-    tap(40, 60);
+    tap(65, 80);
     settle();
     expect(lines).toEqual([inspectLine('tree')]);
   });
@@ -230,7 +230,7 @@ describe('WinterScene inspecting', () => {
     const lines: string[] = [];
     const { scene, tap, settle } = await makeScene({ onInspect: (l: string) => void lines.push(l) });
     scene.create();
-    tap(240, 120);
+    tap(258, 122);
     settle();
     expect(lines).toEqual([inspectLine('snowman')]);
   });
@@ -239,7 +239,7 @@ describe('WinterScene inspecting', () => {
     const lines: string[] = [];
     const { scene, tap, settle } = await makeScene({ onInspect: (l: string) => void lines.push(l) });
     scene.create();
-    tap(275, 150);
+    tap(80, 128);
     settle();
     expect(lines).toEqual([inspectLine('presents')]);
   });

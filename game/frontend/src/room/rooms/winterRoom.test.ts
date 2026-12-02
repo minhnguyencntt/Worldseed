@@ -15,11 +15,12 @@ const toCell = (p: Point) => ({
 /** Points the winter room must keep blocked: the cottage, trees, snowman, fence and pond. */
 const BLOCKED_POINTS: Record<string, Point> = {
   cottage: { x: 160, y: 50 },
-  'tree (inspectable)': { x: 40, y: 60 },
-  'tree (second)': { x: 290, y: 60 },
-  snowman: { x: 240, y: 120 },
+  'bare tree (left)': { x: 40, y: 60 },
+  'bare tree (right)': { x: 290, y: 60 },
+  'christmas tree trunk': { x: 65, y: 88 },
+  snowman: { x: 258, y: 122 },
   fence: { x: 100, y: 165 },
-  pond: { x: 135, y: 130 },
+  pond: { x: 240, y: 138 },
 };
 
 const objectNamed = (id: string) => {
