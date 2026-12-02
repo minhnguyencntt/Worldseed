@@ -298,6 +298,78 @@ describe('WinterScene door', () => {
   });
 });
 
+describe('WinterScene gate', () => {
+  // The winter garden gate, in the bottom-centre of the scene (the art's gate at about x=160, y=170).
+  const GATE = { x: 160, y: 170 };
+  const run = (scene: any, n = 600) => {
+    for (let i = 0; i < n; i++) scene.update(0, 50);
+  };
+
+  it('walks the boy to the gate from far away and fires onGateTap once, never onDoorTap', async () => {
+    const gates: number[] = [];
+    const doors: number[] = [];
+    const { scene, tap, boy } = await makeScene({
+      onGateTap: () => void gates.push(1),
+      onDoorTap: () => void doors.push(1),
+    });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    scene.update(0, 50);
+    expect(gates).toHaveLength(0);
+    run(scene);
+    expect(Math.hypot(boy().x - GATE.x, boy().y - GATE.y)).toBeLessThan(10);
+    expect(gates).toHaveLength(1);
+    expect(doors).toHaveLength(0);
+  });
+
+  it('fires onGateTap once per tap when the boy already stands at the gate (five taps)', async () => {
+    const gates: number[] = [];
+    const doors: number[] = [];
+    const { scene, tap, boy } = await makeScene({
+      onGateTap: () => void gates.push(1),
+      onDoorTap: () => void doors.push(1),
+    });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    run(scene);
+    gates.length = 0;
+    for (let i = 1; i <= 5; i++) {
+      tap(GATE.x, GATE.y);
+      run(scene);
+      expect(gates).toHaveLength(i);
+    }
+    expect(doors).toHaveLength(0);
+    expect(Math.hypot(boy().x - GATE.x, boy().y - GATE.y)).toBeLessThan(10);
+  });
+
+  it('tapping elsewhere mid-walk cancels the gate arrival', async () => {
+    const gates: number[] = [];
+    const { scene, tap } = await makeScene({ onGateTap: () => void gates.push(1) });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    run(scene, 3);
+    tap(135, 110);
+    run(scene);
+    expect(gates).toHaveLength(0);
+  });
+
+  it('gate taps do not affect later door taps', async () => {
+    const gates: number[] = [];
+    const doors: number[] = [];
+    const { scene, tap } = await makeScene({
+      onGateTap: () => void gates.push(1),
+      onDoorTap: () => void doors.push(1),
+    });
+    scene.create();
+    tap(GATE.x, GATE.y);
+    run(scene);
+    tap(160, 95);
+    run(scene);
+    expect(gates).toHaveLength(1);
+    expect(doors).toHaveLength(1);
+  });
+});
+
 describe('WinterScene reduced motion', () => {
   it('holds every effect sprite on a still frame and never plays it', async () => {
     setMotion(true);

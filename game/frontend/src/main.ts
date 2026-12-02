@@ -20,10 +20,13 @@ import type { SuggestionScreen } from './ui/suggestionTarget';
 import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView, type OutsideWorldId } from './ui/OutsideView';
 import { createWorldChoiceDialog, type WorldChoiceDialog } from './ui/WorldChoiceDialog';
 import { createWinterLayout } from './ui/WinterLayout';
+import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from './ui/VillageLayout';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
+import { VillageScene, VILLAGE_HOOKS_KEY } from './scenes/VillageScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 import { winterRoom } from './room/rooms/winterRoom';
+import { villageRoom } from './room/rooms/villageRoom';
 import type { Point } from './room/types';
 
 const FADE_MS = 400;
@@ -333,6 +336,47 @@ function mountGame(): void {
     };
   };
 
+  // The village, through the winter gate. It is not a ScreenManager screen: this file mounts and tears it down,
+  // one at a time with the manager's screen. Its game and layout are kept together so both go at once.
+  let villageView: { layout: VillageLayout; game: Phaser.Game } | null = null;
+  const VILLAGE_WALK_LINE = 'TAP THE GATE ON THE RIGHT TO WALK BACK TO THE WINTER GARDEN.';
+  const VILLAGE_SHELL_LINE = 'MY GAME SHELL IS GLOWING... BUT IT HAS NO IDEAS FOR THE VILLAGE YET.';
+  const unmountVillage = () => {
+    if (!villageView) return;
+    const { layout, game } = villageView;
+    villageView = null;
+    const i = debugGames.indexOf(game);
+    if (i >= 0) debugGames.splice(i, 1);
+    game.destroy(true);
+    layout.destroy();
+  };
+  // The boy's return point in the village: the village goes and the winter garden shows again.
+  const returnToWinter = () => {
+    unmountVillage();
+    manager.show('garden');
+  };
+  // Shows the village: the winter garden (or any screen) goes first, then the village with its arrival lines.
+  const enterVillage = () => {
+    store.update((s) => {
+      s.screen = 'village';
+      s.position = { ...villageRoom.spawn! };
+    });
+    manager.clear();
+    unmountVillage();
+    const village = createVillageLayout({
+      dialogue: VILLAGE_ARRIVAL_LINES,
+      store,
+      onWalk: () => village.say(VILLAGE_WALK_LINE),
+      onShell: () => village.say(VILLAGE_SHELL_LINE),
+    });
+    host.prepend(village.root);
+    const game = newGame(village.viewport, VillageScene);
+    debugGames.push(game);
+    game.registry.set(VILLAGE_HOOKS_KEY, { onReturn: returnToWinter });
+    game.scale.refresh();
+    villageView = { layout: village, game };
+  };
+
   const WINTER_LINE = 'SNOW IS FALLING... THE FESTIVAL LIGHTS ARE ON THE PATH!';
   const mountWinter = (ctx: ScreenContext): ScreenHandle => {
     const winter = createWinterLayout({ dialogue: [takeSavedLine(WINTER_LINE)], store });
@@ -350,6 +394,7 @@ function mountGame(): void {
         ctx.goTo('room');
       },
       onInspect: (line: string) => winter.say(line),
+      onGateTap: () => enterVillage(),
     });
     // Saves the boy's position on the winter screen whenever it changes, as the garden does.
     let last = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
@@ -392,7 +437,9 @@ function mountGame(): void {
     },
   });
   // Mounts the saved screen with the saved position, looted objects, inventory and journal.
-  manager.restore();
+  // A saved village mounts the village itself, not the room the manager would fall back to.
+  if (roomState.screen === 'village') enterVillage();
+  else manager.restore();
   const inventoryButton = mountInventoryButton(host, {
     onOpen: () => {
       // Room visible: its own pane. Garden / outside view (room absent or hidden): a shared pane on the host.
@@ -418,6 +465,11 @@ function mountGame(): void {
   // Reads the screen from the saved state: 'outside' while the outside view is open over the room.
   const openWhatNext = () => {
     const shown = roomState.screen;
+    // The village has no suggestion target yet: its shell line says so.
+    if (shown === 'village') {
+      villageView?.layout.say(VILLAGE_SHELL_LINE);
+      return;
+    }
     let screen: SuggestionScreen;
     let roomId: string;
     let objectId: string | undefined;
@@ -474,6 +526,7 @@ function mountGame(): void {
     outsideView?.close();
     outsideView = null;
     manager.clear();
+    unmountVillage();
     worldChoice.destroy();
     activeWinter = null;
     hudPane?.destroy();

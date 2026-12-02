@@ -25,6 +25,8 @@ export const WINTER_STATE_KEY = 'gameState';
 export interface WinterHooks {
   /** The boy stands at the cottage door after it was tapped: the room is shown again. */
   onDoorTap?(): void;
+  /** The boy stands at the winter gate after it was tapped: the village shows. */
+  onGateTap?(): void;
   /** The boy stands at a prop (tree, snowman, presents) after it was tapped: its line goes in the dialogue panel. */
   onInspect?(line: string): void;
 }
@@ -37,7 +39,20 @@ const INSPECT_RADIUS = 16;
 /** The cottage door's tap zone: the drawn door's width and top, and the step in front of it down to the front edge. */
 const DOOR_HALF_WIDTH = 10;
 const DOOR_TOP = 25;
+/** The winter garden gate, at the bottom centre of the scene. */
+export const WINTER_GATE: Point = { x: 160, y: 170 };
+/** The gate's tap zone: a narrow strip down to the front edge, checked before the door's zone that overlaps it. */
+const GATE_HALF_WIDTH = 4;
+const GATE_TOP = 10;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
+
+function isGateTap(point: Point): boolean {
+  return (
+    Math.abs(point.x - WINTER_GATE.x) <= GATE_HALF_WIDTH &&
+    point.y >= WINTER_GATE.y - GATE_TOP &&
+    point.y <= WINTER_HEIGHT
+  );
+}
 
 function isDoorTap(point: Point, door: Point): boolean {
   return (
@@ -89,6 +104,7 @@ export class WinterScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingDoor = false;
+  private pendingGate = false;
   private pendingProp: RoomObject | null = null;
   private state?: GameState;
 
@@ -120,6 +136,7 @@ export class WinterScene extends Phaser.Scene {
     this.objects.push(boy);
     this.boy = boy;
     this.pendingDoor = false;
+    this.pendingGate = false;
     this.pendingProp = null;
     this.shownAnim = '';
     this.showAnimation();
@@ -140,6 +157,7 @@ export class WinterScene extends Phaser.Scene {
       const p = this.walker.position;
       if (this.boy.x !== p.x || this.boy.y !== p.y) return;
       this.pendingDoor = false;
+      this.pendingGate = false;
       this.pendingProp = null;
       this.walker.step(dir);
     };
@@ -162,6 +180,7 @@ export class WinterScene extends Phaser.Scene {
       this.walker = undefined;
       this.state = undefined;
       this.pendingDoor = false;
+      this.pendingGate = false;
       this.pendingProp = null;
       for (const o of this.objects) {
         (o as Phaser.GameObjects.Sprite).anims?.stop?.();
@@ -199,10 +218,13 @@ export class WinterScene extends Phaser.Scene {
     }
     this.showAnimation();
 
-    // A pending door or prop fires once the boy has arrived and stands still.
+    // A pending gate, door or prop fires once the boy has arrived and stands still.
     if (walker.state !== 'idle' || boy.x !== walker.position.x || boy.y !== walker.position.y) return;
     const hooks = this.game.registry.get(WINTER_HOOKS_KEY) as WinterHooks | undefined;
-    if (this.pendingDoor) {
+    if (this.pendingGate) {
+      this.pendingGate = false;
+      hooks?.onGateTap?.();
+    } else if (this.pendingDoor) {
       this.pendingDoor = false;
       hooks?.onDoorTap?.();
     } else if (this.pendingProp) {
@@ -216,7 +238,13 @@ export class WinterScene extends Phaser.Scene {
     const walker = this.walker;
     if (!walker) return;
     this.pendingDoor = false;
+    this.pendingGate = false;
     this.pendingProp = null;
+    if (isGateTap(point)) {
+      this.pendingGate = true;
+      this.walkNear(WINTER_GATE);
+      return;
+    }
     const door = winterRoom.objects.find((o) => o.id === 'door');
     if (door && isDoorTap(point, door.position)) {
       this.pendingDoor = true;
