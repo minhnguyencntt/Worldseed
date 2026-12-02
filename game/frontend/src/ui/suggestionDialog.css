@@ -216,7 +216,11 @@
   .suggestion-dialog__label { grid-column: 1; grid-row: 3; }
   .suggestion-dialog__prompt { grid-column: 1; grid-row: 4; }
   .suggestion-dialog__count { grid-column: 1; grid-row: 5; }
-  .suggestion-dialog__recent { grid-column: 2; grid-row: 3 / span 2; }
+  /* The recent column spans the label and prompt rows (21px + 8px gap + 68px = 97px): the heading
+     takes 25px, so the idea list is capped at 72px and scrolls inside its own box instead of
+     growing the grid past the viewport. */
+  .suggestion-dialog__recent { grid-column: 2; grid-row: 3 / span 2; min-height: 0; overflow: hidden; }
+  .suggestion-dialog__list { max-height: 4.5rem; overflow-y: auto; overscroll-behavior: contain; }
   .suggestion-dialog__footer { grid-column: 2; grid-row: 5; justify-content: flex-end; }
   .suggestion-dialog__error { grid-column: 1 / -1; grid-row: 6; }
 }
