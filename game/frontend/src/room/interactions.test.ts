@@ -210,3 +210,71 @@ describe('search on every boy\'s room object with loot', () => {
     expect(w.searchEmpty).not.toBe('There is nothing left here.');
   });
 });
+
+describe('inspect after loot', () => {
+  const GENERAL = 'There is nothing left here.';
+  const withInspectEmpty = (empty?: string): Room => ({
+    ...room,
+    objects: [
+      {
+        ...room.objects[0],
+        inspect: 'A shelf with a letter inside.',
+        ...(empty ? { inspectEmpty: empty } : {}),
+      } as Room['objects'][number],
+    ],
+  });
+
+  it('describes the object normally before loot', () => {
+    const state = createDefaultState();
+    expect(inspect(withInspectEmpty('Bare shelf.'), state, 'bookshelf').text).toBe('A shelf with a letter inside.');
+  });
+
+  it('uses its own empty line after loot when it has one', () => {
+    const r = withInspectEmpty('Bare shelf.');
+    const state = createDefaultState();
+    search(r, state, 'bookshelf');
+    loot(r, state, 'bookshelf');
+    expect(inspect(r, state, 'bookshelf').text).toBe('Bare shelf.');
+  });
+
+  it('falls back to the general empty line after loot', () => {
+    const r = withInspectEmpty();
+    const state = createDefaultState();
+    search(r, state, 'bookshelf');
+    loot(r, state, 'bookshelf');
+    expect(inspect(r, state, 'bookshelf').text).toBe(GENERAL);
+  });
+
+  it('still journals the inspect and leaves the inventory with each item once', () => {
+    const state = createDefaultState();
+    search(room, state, 'bookshelf');
+    loot(room, state, 'bookshelf');
+    const before = state.journal.length;
+    inspect(room, state, 'bookshelf');
+    loot(room, state, 'bookshelf');
+    expect(state.journal).toHaveLength(before + 1);
+    expect(state.inventory.map((i) => i.id)).toEqual(['letter']);
+  });
+
+  it('boy\'s room: every looted object stops describing its loot as inside', () => {
+    for (const o of boysRoom.objects.filter((x) => x.loot.length > 0)) {
+      const state = createDefaultState();
+      search(boysRoom, state, o.id);
+      loot(boysRoom, state, o.id);
+      const text = inspect(boysRoom, state, o.id).text;
+      expect(text).not.toBe(o.inspect);
+      expect(text.trim()).not.toBe('');
+      const inv = state.inventory.map((i) => i.id);
+      expect(new Set(inv).size).toBe(inv.length);
+    }
+  });
+
+  it('boy\'s room wardrobe: no clothes hanging inside after loot, second loot gives nothing', () => {
+    const state = createDefaultState();
+    search(boysRoom, state, 'wardrobe');
+    loot(boysRoom, state, 'wardrobe');
+    expect(inspect(boysRoom, state, 'wardrobe').text).not.toMatch(/hanging inside/i);
+    expect(loot(boysRoom, state, 'wardrobe').items).toEqual([]);
+    expect(state.inventory).toHaveLength(2);
+  });
+});

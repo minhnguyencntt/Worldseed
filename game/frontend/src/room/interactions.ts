@@ -38,11 +38,14 @@ export function isEmpty(room: Room, state: StateTarget, objectId: string): boole
   return object.loot.length === 0 || readState(state).looted.has(object.id);
 }
 
+/** Describes the object, or its empty line once its loot is taken. */
 export function inspect(room: Room, state: StateTarget, objectId: string): TextResult {
   const object = getObject(room, objectId);
+  const looted = readState(state).looted.has(object.id);
   change(state, (s) => {
     s.journal.push(`Inspected ${object.name}`);
   });
+  if (looted) return { text: object.inspectEmpty ?? GENERAL_EMPTY };
   return { text: object.inspect };
 }
 

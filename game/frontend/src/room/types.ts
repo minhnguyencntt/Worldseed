@@ -23,6 +23,8 @@ export interface RoomObject {
   name: string;
   position: Point;
   inspect: string;
+  /** What INSPECT says once the loot is taken; the general line is used when absent. */
+  inspectEmpty?: string;
   search: string;
   /** What SEARCH says once the loot is taken; the general line is used when absent. */
   searchEmpty?: string;

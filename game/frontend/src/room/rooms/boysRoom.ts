@@ -13,6 +13,7 @@ export const boysRoom: Room = {
       name: 'Bookshelf',
       position: { x: 60, y: 40 },
       inspect: 'Wall shelves packed with books, jars, plants, a crystal and a tiny dragon figurine.',
+      inspectEmpty: 'Wall shelves with bare gaps between the books, jars, plants, a crystal and a tiny dragon figurine.',
       search: 'Behind a row of books you find a folded letter and a worn old book.',
       loot: [
         {
@@ -42,6 +43,7 @@ export const boysRoom: Room = {
       name: 'Wardrobe',
       position: { x: 270, y: 50 },
       inspect: 'An open wardrobe with clothes hanging inside.',
+      inspectEmpty: 'An open wardrobe with bare hooks along its rail.',
       search: 'Behind the clothes you find a travel cloak and a wooden practice sword.',
       searchEmpty: 'Only bare hooks and a few loose threads remain in the wardrobe.',
       loot: [
