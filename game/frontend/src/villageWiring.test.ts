@@ -5,6 +5,7 @@ import { winterRoom } from './room/rooms/winterRoom';
 import { villageRoom } from './room/rooms/villageRoom';
 import { VILLAGE_ARRIVAL_LINES, VILLAGE_SUBTITLE, VILLAGE_TITLE } from './ui/VillageLayout';
 import { VILLAGE_HOOKS_KEY } from './scenes/VillageScene';
+import { START_EVENT } from './ui/StartButton';
 
 // Every Phaser game the page creates, with its scene name and the registry values it was given.
 const { games } = vi.hoisted(() => ({
@@ -189,5 +190,90 @@ describe('the transitions do not duplicate the HUD or the signboard', () => {
     await settle();
     expect(document.querySelectorAll('[data-village-screen]')).toHaveLength(0);
     expect(document.querySelectorAll('[data-winter-screen]')).toHaveLength(1);
+  });
+});
+
+const ITEM_COCOA = {
+  id: 'hot-cocoa',
+  name: 'Hot Cocoa',
+  description: 'A steaming cup of cocoa with cinnamon.',
+  icon: 'hot-cocoa',
+};
+const inVillage = (over: Record<string, unknown> = {}) =>
+  seed({ screen: 'village', position: { ...villageRoom.spawn! }, ...over });
+const buttonIn = (container: string, label: string) =>
+  [...document.querySelectorAll<HTMLElement>(`${container} button`)].find((b) => b.textContent?.trim() === label);
+
+describe('the shell buttons work on the village', () => {
+  it('shows one inventory, one START OVER and one WHAT NEXT? button while the boy is in the village', async () => {
+    inVillage();
+    await loadPage();
+    expect(visible(q('[data-village-screen]'))).toBe(true);
+    for (const sel of ['[data-inventory-button]', '[data-start-over-button]', '[data-what-next-button]']) {
+      expect(document.querySelectorAll(sel), sel).toHaveLength(1);
+      expect(visible(q(sel)), sel).toBe(true);
+    }
+  });
+
+  it('the inventory button opens the backpack with the purse and the bought items', async () => {
+    inVillage({ purse: 7, inventory: [ITEM_COCOA] });
+    await loadPage();
+    q<HTMLElement>('[data-inventory-button]')!.click();
+    await settle();
+    const pane = q('[data-inventory]');
+    expect(visible(pane)).toBe(true);
+    expect(q('[data-purse]')!.textContent?.trim()).toBe('7');
+    expect(pane!.querySelector('[data-item="hot-cocoa"]')).not.toBeNull();
+  });
+
+  it('WHAT NEXT? opens the idea dialog naming the village', async () => {
+    inVillage();
+    await loadPage();
+    q<HTMLElement>('[data-what-next-button]')!.click();
+    await settle();
+    const dialog = q('[data-suggestion-dialog]');
+    expect(visible(dialog)).toBe(true);
+    expect(norm(dialog!.textContent)).toContain(norm(villageRoom.name));
+  });
+
+  it('CANCEL closes the idea dialog and the boy stays in the village', async () => {
+    inVillage();
+    await loadPage();
+    q<HTMLElement>('[data-what-next-button]')!.click();
+    await settle();
+    buttonIn('[data-suggestion-dialog]', 'CANCEL')!.click();
+    await settle();
+    expect(q('[data-suggestion-dialog]')).toBeNull();
+    expect(visible(q('[data-village-screen]'))).toBe(true);
+    expect(saved().screen).toBe('village');
+  });
+
+  it('START OVER on the village restarts in the room', async () => {
+    inVillage({ purse: 9, inventory: [ITEM_COCOA] });
+    await loadPage();
+    q<HTMLElement>('[data-start-over-button]')!.click();
+    buttonIn('[data-confirm-dialog]', 'START OVER')!.click();
+    await settle();
+    window.dispatchEvent(new CustomEvent(START_EVENT));
+    await settle();
+    expect(q('[data-village-screen]')).toBeNull();
+    expect(visible(q('[data-room-screen]'))).toBe(true);
+    expect(saved().screen).toBe('room');
+  });
+
+  it('after START OVER from the village the purse is empty and no bought items remain', async () => {
+    inVillage({ purse: 9, inventory: [ITEM_COCOA] });
+    await loadPage();
+    q<HTMLElement>('[data-start-over-button]')!.click();
+    buttonIn('[data-confirm-dialog]', 'START OVER')!.click();
+    await settle();
+    window.dispatchEvent(new CustomEvent(START_EVENT));
+    await settle();
+    expect(saved().purse).toBe(0);
+    expect(saved().inventory).toEqual([]);
+    q<HTMLElement>('[data-inventory-button]')!.click();
+    await settle();
+    expect(q('[data-purse]')!.textContent?.trim()).toBe('0');
+    expect(document.querySelectorAll('[data-item]')).toHaveLength(0);
   });
 });

@@ -481,16 +481,16 @@ function mountGame(): void {
   // Reads the screen from the saved state: 'outside' while the outside view is open over the room.
   const openWhatNext = () => {
     const shown = roomState.screen;
-    // The village has no suggestion target yet: its shell line says so.
-    if (shown === 'village') {
-      villageView?.layout.say(VILLAGE_SHELL_LINE);
-      return;
-    }
     let screen: SuggestionScreen;
     let roomId: string;
     let objectId: string | undefined;
     let say: (text: string) => void;
-    if (shown === 'garden' && roomState.world === winterRoom.id) {
+    if (shown === 'village') {
+      // The village: the idea dialog names the village; its reply shows in the village dialogue box.
+      screen = 'village';
+      roomId = villageRoom.id;
+      say = (t) => villageView?.layout.say(t);
+    } else if (shown === 'garden' && roomState.world === winterRoom.id) {
       // The winter world's walkable screen: the suggestion names the winter screen.
       screen = 'winter';
       roomId = winterRoom.id;
