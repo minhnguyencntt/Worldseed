@@ -254,6 +254,7 @@ function mountGame(): void {
 
   const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
   const HEN_LINE = 'COCK-A-DOODLE-DOO!';
+  const WENT_BACK_IN_JOURNAL = 'Went back inside';
   const mountGarden = (ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({
       dialogue: [takeSavedLine('THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?')],
@@ -264,7 +265,13 @@ function mountGame(): void {
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
     gardenGame.registry.set(GARDEN_HOOKS_KEY, {
-      onDoorTap: () => ctx.goTo('room'),
+      onDoorTap: () => {
+        // Journal entry goes through the store so it is saved at once.
+        store.update((s) => {
+          s.journal.push(WENT_BACK_IN_JOURNAL);
+        });
+        ctx.goTo('room');
+      },
       onGateTap: () => garden.say(GATE_LINE),
       onHenTap: () => garden.say(HEN_LINE),
     });

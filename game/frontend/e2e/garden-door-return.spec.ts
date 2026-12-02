@@ -65,6 +65,14 @@ async function expectInRoom(page: Page): Promise<void> {
     .toBe('room');
 }
 
+async function expectJournalHasReturn(page: Page): Promise<void> {
+  await expect
+    .poll(async () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? '{}').journal, STORAGE_KEY), {
+      timeout: 15000,
+    })
+    .toContain('Went back inside');
+}
+
 test.describe('desktop, mouse', () => {
   test.use({ viewport: { width: desktop.width, height: desktop.height } });
 
@@ -74,6 +82,7 @@ test.describe('desktop, mouse', () => {
     const p = await toClient(page, DOOR_OFF_CENTRE);
     await page.mouse.click(p.x, p.y);
     await expectInRoom(page);
+    await expectJournalHasReturn(page);
   });
 
   test('walking onto the door with a mouse click on its centre ends in the room', async ({ page }) => {
@@ -98,6 +107,7 @@ test.describe('phone, touch', () => {
     const p = await toClient(page, DOOR_OFF_CENTRE);
     await page.touchscreen.tap(p.x, p.y);
     await expectInRoom(page);
+    await expectJournalHasReturn(page);
   });
 
   test('walking onto the door by touch on its centre ends in the room', async ({ page }) => {
