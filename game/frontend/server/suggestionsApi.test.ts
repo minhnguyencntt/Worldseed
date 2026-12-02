@@ -9,7 +9,7 @@ import { createSuggestionsHandler } from './suggestionsApi'
 import { openSuggestionsStore } from './suggestionsStore'
 
 const URL_PATH = '/api/suggestions'
-const valid = { roomId: 'garden', objectId: 'gate', action: 'open', prompt: 'a gate of vines' }
+const valid = { roomId: 'garden', objectId: 'gate', action: 'inspect', prompt: 'a gate of vines' }
 
 let dir: string
 let dbPath: string
@@ -61,12 +61,29 @@ function storedCount() {
 describe('suggestions API handler', () => {
   it('stores a valid POST and lists it for the room and object', async () => {
     const res = await post(valid)
-    expect(res.status).toBeGreaterThanOrEqual(200)
-    expect(res.status).toBeLessThan(300)
+    expect(res.status).toBe(201)
     const items = await list()
     expect(items).toHaveLength(1)
-    expect(items[0]).toMatchObject({ action: 'open', prompt: 'a gate of vines' })
+    expect(items[0]).toMatchObject({ action: 'inspect', prompt: 'a gate of vines' })
   })
+
+  for (const action of ['inspect', 'search', 'loot']) {
+    it(`answers 201 and lists the ${action} action as chosen`, async () => {
+      const res = await post({ ...valid, action })
+      expect(res.status).toBe(201)
+      const items = await list()
+      expect(items).toHaveLength(1)
+      expect(items[0].action).toBe(action)
+    })
+  }
+
+  for (const action of ['open', 'look', 'take', 'use', 'talk', 'INSPECT', '']) {
+    it(`answers 400 and stores nothing for the action "${action}"`, async () => {
+      const res = await post({ ...valid, action })
+      expect(res.status).toBe(400)
+      expect(storedCount()).toBe(0)
+    })
+  }
 
   it('lists newest first and only for the requested room and object', async () => {
     await post({ ...valid, prompt: 'first' })
@@ -86,10 +103,11 @@ describe('suggestions API handler', () => {
 
   const bad: Array<[string, unknown]> = [
     ['unknown action', { ...valid, action: 'explode' }],
+    ['non-string action', { ...valid, action: 7 }],
     ['missing action', { roomId: 'garden', objectId: 'gate', prompt: 'x' }],
     ['empty prompt', { ...valid, prompt: '' }],
     ['over-500 prompt', { ...valid, prompt: 'x'.repeat(501) }],
-    ['missing prompt', { roomId: 'garden', objectId: 'gate', action: 'open' }],
+    ['missing prompt', { roomId: 'garden', objectId: 'gate', action: 'inspect' }],
     ['bad room id', { ...valid, roomId: '../etc' }],
     ['empty room id', { ...valid, roomId: '' }],
     ['bad object id', { ...valid, objectId: 'a b/c' }],

@@ -1,9 +1,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
-import { openSuggestionsStore, type SuggestionInput, type SuggestionsStore } from './suggestionsStore'
+import {
+  openSuggestionsStore,
+  SUGGESTION_ACTIONS,
+  type SuggestionInput,
+  type SuggestionsStore,
+} from './suggestionsStore'
 
+export { SUGGESTION_ACTIONS }
 export const SUGGESTIONS_PATH = '/api/suggestions'
-export const SUGGESTION_ACTIONS = ['open', 'look', 'take', 'use', 'talk'] as const
 export const MAX_PROMPT_LENGTH = 500
 const MAX_BODY_BYTES = 16 * 1024
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/

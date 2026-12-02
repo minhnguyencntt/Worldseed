@@ -18,7 +18,7 @@ function open(path = file) {
   return store
 }
 
-const base = { roomId: 'garden', objectId: 'gate', action: 'open', prompt: 'a gate of vines' }
+const base = { roomId: 'garden', objectId: 'gate', action: 'inspect', prompt: 'a gate of vines' }
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'suggestions-'))
@@ -34,6 +34,21 @@ afterEach(() => {
 })
 
 describe('suggestionsStore', () => {
+  it('stores search and loot as chosen', () => {
+    const store = open()
+    store.add({ ...base, action: 'search', prompt: 's' })
+    store.add({ ...base, action: 'loot', prompt: 'l' })
+    expect(store.list('garden', 'gate').map((r) => r.action).sort()).toEqual(['loot', 'search'])
+  })
+
+  it('refuses other actions and stores no row', () => {
+    const store = open()
+    for (const action of ['open', 'look', 'take', 'use', 'talk']) {
+      expect(() => store.add({ ...base, action })).toThrow()
+    }
+    expect(store.list('garden', 'gate')).toEqual([])
+  })
+
   it('lists nothing from an empty database', () => {
     expect(open().list('garden', 'gate')).toEqual([])
   })

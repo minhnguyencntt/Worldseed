@@ -6,6 +6,9 @@ import Database from 'better-sqlite3'
 
 export const DB_PATH_ENV = 'WORLDSEED_DB_PATH'
 
+/** The only actions a player can choose for a suggestion. */
+export const SUGGESTION_ACTIONS = ['inspect', 'search', 'loot'] as const
+
 export interface SuggestionInput {
   roomId: string
   objectId: string
@@ -95,6 +98,9 @@ export function openSuggestionsStore(path: string = resolveDbPath()): Suggestion
 
   return {
     add(input) {
+      if (!(SUGGESTION_ACTIONS as readonly string[]).includes(input.action)) {
+        throw new Error(`action must be one of ${SUGGESTION_ACTIONS.join(', ')}`)
+      }
       const createdAt = Date.now()
       const info = insert.run(input.roomId, input.objectId, input.action, input.prompt, createdAt)
       return {
