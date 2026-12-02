@@ -20,19 +20,27 @@ type Pt = { x: number; y: number };
 const desktop = VIEWPORTS.find((v) => v.name === 'desktop')!;
 const phone = VIEWPORTS.find((v) => v.name === 'modern-mobile')!;
 
-async function enterGarden(page: Page, touch: boolean): Promise<void> {
+async function enterGarden(page: Page): Promise<void> {
   await page.goto('/');
   await page.evaluate((key) => {
     localStorage.setItem(
       key,
-      JSON.stringify({ screen: 'garden', position: { x: 165, y: 105 }, inventory: [], journal: [], looted: [] }),
+      JSON.stringify({
+        version: 2,
+        started: true,
+        screen: 'garden',
+        position: { x: 165, y: 105 },
+        facing: 'down',
+        doorUnlocked: true,
+        dialogueLine: '',
+        looted: [],
+        inventory: [],
+        journal: [],
+      }),
     );
   }, STORAGE_KEY);
   await page.reload();
-  await waitForLayoutSettled(page);
-  const start = page.getByRole('button', { name: /start adventure/i });
-  if (touch) await start.tap();
-  else await start.click();
+  // A started save resumes straight onto the garden: no start button to press.
   await expect(page.locator(GARDEN_CANVAS)).toBeVisible({ timeout: 15000 });
   await waitForLayoutSettled(page);
 }
@@ -62,7 +70,7 @@ test.describe('desktop, mouse', () => {
 
   test('mouse click on the drawn door away from its centre ends in the room', async ({ page }) => {
     test.setTimeout(120000);
-    await enterGarden(page, false);
+    await enterGarden(page);
     const p = await toClient(page, DOOR_OFF_CENTRE);
     await page.mouse.click(p.x, p.y);
     await expectInRoom(page);
@@ -70,7 +78,7 @@ test.describe('desktop, mouse', () => {
 
   test('walking onto the door with a mouse click on its centre ends in the room', async ({ page }) => {
     test.setTimeout(120000);
-    await enterGarden(page, false);
+    await enterGarden(page);
     const p = await toClient(page, DOOR);
     await page.mouse.click(p.x, p.y);
     await expectInRoom(page);
@@ -86,7 +94,7 @@ test.describe('phone, touch', () => {
 
   test('touch tap on the drawn door away from its centre ends in the room', async ({ page }) => {
     test.setTimeout(120000);
-    await enterGarden(page, true);
+    await enterGarden(page);
     const p = await toClient(page, DOOR_OFF_CENTRE);
     await page.touchscreen.tap(p.x, p.y);
     await expectInRoom(page);
@@ -94,7 +102,7 @@ test.describe('phone, touch', () => {
 
   test('walking onto the door by touch on its centre ends in the room', async ({ page }) => {
     test.setTimeout(120000);
-    await enterGarden(page, true);
+    await enterGarden(page);
     const p = await toClient(page, DOOR);
     await page.touchscreen.tap(p.x, p.y);
     await expectInRoom(page);

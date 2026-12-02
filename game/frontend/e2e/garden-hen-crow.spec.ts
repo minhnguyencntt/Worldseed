@@ -19,19 +19,27 @@ type Pt = { x: number; y: number };
 const desktop = VIEWPORTS.find((v) => v.name === 'desktop')!;
 const phone = VIEWPORTS.find((v) => v.name === 'modern-mobile')!;
 
-async function enterGarden(page: Page, touch: boolean): Promise<void> {
+async function enterGarden(page: Page): Promise<void> {
   await page.goto('/');
   await page.evaluate((key) => {
     localStorage.setItem(
       key,
-      JSON.stringify({ screen: 'garden', position: { x: 165, y: 105 }, inventory: [], journal: [], looted: [] }),
+      JSON.stringify({
+        version: 2,
+        started: true,
+        screen: 'garden',
+        position: { x: 165, y: 105 },
+        facing: 'down',
+        doorUnlocked: true,
+        dialogueLine: '',
+        looted: [],
+        inventory: [],
+        journal: [],
+      }),
     );
   }, STORAGE_KEY);
   await page.reload();
-  await waitForLayoutSettled(page);
-  const start = page.getByRole('button', { name: /start adventure/i });
-  if (touch) await start.tap();
-  else await start.click();
+  // A started save resumes straight onto the garden: no start button to press.
   await expect(page.locator(GARDEN_CANVAS)).toBeVisible({ timeout: 15000 });
   await waitForLayoutSettled(page);
 }
@@ -51,7 +59,7 @@ test.describe('desktop, mouse', () => {
 
   test('mouse click on a hen makes it crow: the crow line shows in the dialogue panel', async ({ page }) => {
     test.setTimeout(120000);
-    await enterGarden(page, false);
+    await enterGarden(page);
     const p = await toClient(page, HEN);
     await page.mouse.click(p.x, p.y);
     await expect(page.locator(DIALOGUE_TEXT)).toContainText(CROW_LINE, { timeout: 15000 });
@@ -67,7 +75,7 @@ test.describe('phone, touch', () => {
 
   test('touch tap on a hen makes it crow: the crow line shows in the dialogue panel', async ({ page }) => {
     test.setTimeout(120000);
-    await enterGarden(page, true);
+    await enterGarden(page);
     const p = await toClient(page, HEN);
     await page.touchscreen.tap(p.x, p.y);
     await expect(page.locator(DIALOGUE_TEXT)).toContainText(CROW_LINE, { timeout: 15000 });
