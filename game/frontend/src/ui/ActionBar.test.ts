@@ -115,12 +115,12 @@ describe('createActionBar', () => {
     expect(said.at(-1)).toBe(wardrobe.search);
 
     btn(document.body, 'loot')!.click();
-    expect(state.inventory.map((i) => i.id)).toEqual(['travel-cloak']);
+    expect(state.inventory.map((i) => i.id)).toEqual(['travel-cloak', 'wooden-practice-sword']);
     expect(said.at(-1)).toMatch(/travel cloak/i);
 
     const before = said.length;
     btn(document.body, 'loot')!.click();
-    expect(state.inventory.map((i) => i.id)).toEqual(['travel-cloak']);
+    expect(state.inventory.map((i) => i.id)).toEqual(['travel-cloak', 'wooden-practice-sword']);
     expect(said.length).toBe(before + 1);
     expect(said.at(-1)).toMatch(/wardrobe/i);
     expect(said.at(-1)).toMatch(/empty/i);
@@ -194,7 +194,7 @@ describe('ActionBar with a state store', () => {
     btn(document.body, 'loot')!.click();
     const saved = loadState(storage);
     expect(saved.looted.has('wardrobe')).toBe(true);
-    expect(saved.inventory.map((i) => i.id)).toEqual(['travel-cloak']);
+    expect(saved.inventory.map((i) => i.id)).toEqual(['travel-cloak', 'wooden-practice-sword']);
     expect(saved.journal.some((j) => j.startsWith(`Looted ${wardrobe.name}`))).toBe(true);
   });
 
