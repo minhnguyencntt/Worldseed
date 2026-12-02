@@ -83,8 +83,10 @@ function scenario(input: Input): void {
     await expect(locked).toBeVisible();
     await expect(locked).toContainText(/locked/i);
     await expect(go).toHaveCount(0);
+    // the same locked line is in the dialogue panel, so it is still there after the choice closes
     await press(page, input, close);
     await expect(choice).toBeHidden();
+    await expect(page.locator(DIALOGUE_TEXT)).toContainText(/locked/i);
 
     // search and loot the table: the old key is among its items
     await tapWorld(page, input, ROOM_CANVAS, TABLE.x, TABLE.y);

@@ -4,7 +4,7 @@ import { createJourneyPane, type JourneyPane } from './JourneyPane';
 import { createSignboard } from './Signboard';
 import { createDialogue } from './Dialogue';
 import { createActionBar, type ActionBar } from './ActionBar';
-import { createDoorChoice, type DoorChoice } from './DoorChoice';
+import { createDoorChoice, LOCKED_LINE, type DoorChoice } from './DoorChoice';
 import { openSuggestionDialog, type SuggestionDialog } from './SuggestionDialog';
 import { listRecentSuggestions, postSuggestion } from './suggestionsClient';
 import type { Room } from '../room/types';
@@ -125,7 +125,11 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   const doorChoice = createDoorChoice({
     onLook: () => text.onLookOutside?.(),
     onGo: () => text.onGoOutside?.(),
-    onLocked: () => text.onDoorLockedTry?.(),
+    // The locked line is also the dialogue panel's line, so it stays after the door choice is closed.
+    onLocked: () => {
+      showLine(LOCKED_LINE);
+      text.onDoorLockedTry?.();
+    },
     isUnlocked: () => text.isDoorUnlocked?.() ?? true,
   });
 
