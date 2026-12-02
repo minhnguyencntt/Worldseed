@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { SUGGESTION_ACTION_CHOICES, buildSuggestionTarget } from './suggestionTarget';
@@ -66,18 +66,33 @@ describe('buildSuggestionTarget', () => {
   });
 
   describe('outside', () => {
-    it('names the outside screen and offers only anything here when it has no objects', () => {
+    it('names the outside screen and offers its Door and Anything here', () => {
       const t = buildSuggestionTarget('outside');
       expect(t.screen).toBe('outside');
       expect(t.screenName.length).toBeGreaterThan(0);
       expect(t.object).toBeUndefined();
+      expect(t.choices.some((c) => c.id === 'door' && c.name === 'Door')).toBe(true);
       expect(t.choices.filter((c) => c.id === '')).toHaveLength(1);
+      expect(t.choices.some((c) => c.id === '' && c.name === 'Anything here')).toBe(true);
     });
 
     it('opens the door on the outside screen', () => {
       const t = buildSuggestionTarget('outside', 'door');
       expect(t.object?.id).toBe('door');
       expect(t.choices.some((c) => c.id === '')).toBe(true);
+    });
+  });
+
+  describe('a screen with no objects', () => {
+    it('offers only Anything here', async () => {
+      vi.resetModules();
+      vi.doMock('../room/rooms/gardenRoom', () => ({
+        gardenRoom: { ...gardenRoom, objects: [] },
+      }));
+      const mod = await import('./suggestionTarget');
+      const t = mod.buildSuggestionTarget('garden');
+      expect(t.choices).toEqual([{ id: '', name: 'Anything here' }]);
+      vi.doUnmock('../room/rooms/gardenRoom');
     });
   });
 
