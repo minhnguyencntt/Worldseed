@@ -264,3 +264,42 @@ for (const vp of FIT_VIEWPORTS) {
     });
   });
 }
+
+// The dialog title is a section heading: at least 18px at every constraints viewport.
+for (const vp of FIT_VIEWPORTS) {
+  test.describe(`WHAT NEXT? title size with three ideas, ${vp.width}x${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    test('the title is at least 18px and two of three ideas are fully visible', async ({ page }) => {
+      test.setTimeout(120000);
+      const tag = `title ${vp.width}x${vp.height} ${Date.now()}`;
+      for (let i = 1; i <= 3; i++) {
+        const res = await page.request.post('/api/suggestions', {
+          data: { roomId: ROOM_ID, objectId: OBJECT_ID, action: 'search', prompt: `Title idea ${i} ${tag}` },
+        });
+        expect(res.ok()).toBe(true);
+      }
+      await enterRoom(page);
+      await openWhatNextOnBookshelf(page);
+
+      const size = await page.locator(`${DIALOG} h2`).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(size).toBeGreaterThanOrEqual(18);
+
+      const visible = await page.locator(`${DIALOG} ul li`).evaluateAll((items) => {
+        const list = items[0]?.parentElement;
+        if (!list) return 0;
+        const lr = list.getBoundingClientRect();
+        return items.filter((li) => {
+          const r = li.getBoundingClientRect();
+          return r.top >= lr.top - 0.5 && r.bottom <= lr.bottom + 0.5 && r.top >= 0 && r.bottom <= window.innerHeight;
+        }).length;
+      });
+      expect(visible).toBeGreaterThanOrEqual(2);
+      for (const sel of ['button:has-text("CANCEL")', 'button:has-text("SEND")']) {
+        const b = await page.locator(`${DIALOG} ${sel}`).boundingBox();
+        expect(b!.y + b!.height).toBeLessThanOrEqual(vp.height + 0.5);
+        expect(b!.y).toBeGreaterThanOrEqual(0);
+      }
+    });
+  });
+}
