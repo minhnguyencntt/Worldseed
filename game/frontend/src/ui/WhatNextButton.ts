@@ -28,7 +28,7 @@ export function createWhatNextButton(options: WhatNextButtonOptions): WhatNextBu
   img.alt = '';
   img.draggable = false;
   img.classList.add('hud-button__icon');
-  img.className = 'what-next-button__icon';
+  img.classList.add('what-next-button__icon');
   root.appendChild(img);
 
   // The button owns its pointer events: the screen behind never sees them, and only click acts.

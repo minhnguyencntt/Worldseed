@@ -271,10 +271,10 @@
 }
 
 /* Short landscape phones (height 420px or less, 480px or wider): the whole dialog fits the height
-   without scrolling. Row 1: object name. Row 2: the action choice on the left, CANCEL and SEND on
-   the right. Row 3: the idea label and character count. Row 4: the prompt. Row 5: RECENT IDEAS,
-   full width, which takes all the height the fixed rows leave, so its list scrolls inside its own
-   box. Full width keeps each idea to a few lines. */
+   without scrolling. Row 1: title. Row 2: the target. Row 3: the action choice. Row 4: the idea
+   label and character count. Row 5: the prompt. Row 6: RECENT IDEAS, full width, which takes all
+   the height the fixed rows leave, so its list scrolls inside its own box. Row 7: error. Row 8:
+   CANCEL and SEND. Each control has its own row, so nothing shares a cell. */
 @media (max-height: 420px) and (min-width: 480px) {
   .suggestion-dialog {
     padding: max(var(--space-xs), env(safe-area-inset-top)) max(var(--space-xs), env(safe-area-inset-right))
@@ -283,7 +283,7 @@
   .suggestion-dialog__panel {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto auto;
     /* no row gap: the rows are already separated by their own borders and padding, and the idea
        list needs the height to show two ideas */
     gap: 0;
@@ -299,7 +299,8 @@
   .suggestion-dialog__actions { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
   .suggestion-dialog__actions .suggestion-dialog__button,
   .suggestion-dialog__footer .suggestion-dialog__button { font-size: var(--font-secondary); padding-left: var(--space-xs); padding-right: var(--space-xs); }
-  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 3; justify-self: end; }
+  /* CANCEL and SEND get their own row: the action choice already fills row 3 */
+  .suggestion-dialog__footer { grid-column: 1 / -1; grid-row: 8; justify-self: end; }
   .suggestion-dialog__label { grid-column: 1; grid-row: 4; align-self: center; line-height: 1.2; }
   .suggestion-dialog__count { grid-column: 2; grid-row: 4; justify-self: end; line-height: 1.2; }
   .suggestion-dialog__recent .suggestion-dialog__section-title { line-height: 1.2; }

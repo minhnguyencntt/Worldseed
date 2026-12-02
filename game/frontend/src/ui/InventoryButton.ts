@@ -27,7 +27,7 @@ export function createInventoryButton(options: InventoryButtonOptions): Inventor
   img.alt = '';
   img.draggable = false;
   img.classList.add('hud-button__icon');
-  img.className = 'inventory-button__icon';
+  img.classList.add('inventory-button__icon');
   root.appendChild(img);
 
   // The button owns its pointer events: the room behind never sees them, and only click opens.

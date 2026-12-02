@@ -325,9 +325,9 @@ function mountGame(): void {
       roomId = gardenRoom.id;
       say = (t) => activeGarden?.say(t);
     } else if (shown === 'outside') {
+      // The outside view has no open object or door choice of its own: the idea is for anything here.
       screen = 'outside';
       roomId = OUTSIDE_ROOM_ID;
-      objectId = 'door';
       say = (t) => activeRoom?.say(t);
     } else {
       screen = 'room';

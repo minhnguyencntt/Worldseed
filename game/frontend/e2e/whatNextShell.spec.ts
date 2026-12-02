@@ -17,12 +17,13 @@ const DIALOG = '[data-suggestion-panel]';
 const DOOR = { x: 160, y: 170 };
 const ROOM_ID = 'boys-room';
 const GARDEN_ID = 'garden';
+const OUTSIDE_ROOM_ID = 'outside-view';
 
 type Input = 'mouse' | 'touch';
 
 interface Screen {
   name: string;
-  /** Room (or garden) and object the dialog saves against: the door on the room and outside, none in the garden. */
+  /** Room (or garden) and object the dialog saves against: the door on the room with the door choice open, none on the outside view or in the garden. */
   roomId: string;
   objectId: string;
   open(page: Page, input: Input): Promise<void>;
@@ -72,8 +73,8 @@ const SCREENS: Screen[] = [
   },
   {
     name: 'outside view',
-    roomId: ROOM_ID,
-    objectId: 'door',
+    roomId: OUTSIDE_ROOM_ID,
+    objectId: '',
     open: async (page, input) => {
       await openDoorChoice(page, input);
       await press(page.locator(`${DOOR_CHOICE} [data-action="look"]`), input);

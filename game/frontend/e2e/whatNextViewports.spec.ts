@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { waitForLayoutSettled } from './settle';
-import { VIEWPORTS } from './viewports';
+import { VIEWPORTS as SHARED_VIEWPORTS } from './viewports';
+
+// The shared profiles plus a short landscape phone (568x320), where the garden title sits under the shell row.
+const VIEWPORTS = [...SHARED_VIEWPORTS, { name: 'small-landscape', width: 568, height: 320 }] as const;
 
 // At every constraints viewport, on the room with the door choice open, the outside view and the garden,
 // the WHAT NEXT? dialog opened from the shell shows fully: the shell buttons (bag, START OVER, WHAT NEXT?)
@@ -125,10 +128,8 @@ for (const vp of VIEWPORTS) {
         await screen.open(page);
 
         // Shell row: the three buttons beside each other, touch-sized and inside the viewport.
-        await page.locator(SHELL.whatNext).click();
-        await expect(page.locator(DIALOG)).toBeVisible({ timeout: 10000 });
+        // Measured before the dialog opens: the WHAT NEXT? button steps aside while the dialog is open.
         await waitForLayoutSettled(page);
-
         const shell = [
           await rectOf(page, SHELL.bag, 'bag'),
           await rectOf(page, SHELL.startOver, 'START OVER'),
@@ -140,6 +141,22 @@ for (const vp of VIEWPORTS) {
           expect(s.h, `${s.label} height`).toBeGreaterThanOrEqual(43.5);
         }
         assertNoOverlaps(shell);
+
+        // The screen's title (signboard) must not sit under the shell buttons.
+        const titles = await page.locator('.signboard__title').evaluateAll((els) =>
+          els
+            .map((el) => el.getBoundingClientRect())
+            .filter((r) => r.width > 0 && r.height > 0)
+            .map((r) => ({ label: 'title', x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height })),
+        );
+        expect(titles.length, 'screen has a title').toBeGreaterThan(0);
+        for (const t of titles) {
+          for (const s of shell) expect(intersects(s, t), `${s.label} overlaps the title`).toBe(false);
+        }
+
+        await page.locator(SHELL.whatNext).click();
+        await expect(page.locator(DIALOG)).toBeVisible({ timeout: 10000 });
+        await waitForLayoutSettled(page);
 
         // Dialog panel inside the viewport.
         const panel = await rectOf(page, DIALOG, 'dialog');
