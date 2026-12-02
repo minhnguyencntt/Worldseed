@@ -43,6 +43,7 @@ export const boysRoom: Room = {
       position: { x: 270, y: 50 },
       inspect: 'An open wardrobe with clothes hanging inside.',
       search: 'Behind the clothes you find a travel cloak and a wooden practice sword.',
+      searchEmpty: 'Only bare hooks and a few loose threads remain in the wardrobe.',
       loot: [
         {
           id: 'travel-cloak',

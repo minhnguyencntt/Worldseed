@@ -30,6 +30,8 @@ function getObject(room: Room, objectId: string): RoomObject {
 
 const searchEntry = (o: RoomObject) => `Searched ${o.name}`;
 
+const GENERAL_EMPTY = 'There is nothing left here.';
+
 /** An object has nothing left when it has no loot or was already looted. */
 export function isEmpty(room: Room, state: StateTarget, objectId: string): boolean {
   const object = getObject(room, objectId);
@@ -44,11 +46,14 @@ export function inspect(room: Room, state: StateTarget, objectId: string): TextR
   return { text: object.inspect };
 }
 
+/** Describes what the object holds, or its empty line once its loot is taken. */
 export function search(room: Room, state: StateTarget, objectId: string): TextResult {
   const object = getObject(room, objectId);
+  const looted = readState(state).looted.has(object.id);
   change(state, (s) => {
     s.journal.push(searchEntry(object));
   });
+  if (looted) return { text: object.searchEmpty ?? GENERAL_EMPTY };
   return { text: object.search };
 }
 

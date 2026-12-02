@@ -150,3 +150,63 @@ describe('boys room wardrobe', () => {
     expect(saved.looted.has('wardrobe')).toBe(true);
   });
 });
+
+describe('search after loot', () => {
+  const GENERAL = 'There is nothing left here.';
+  const withEmpty = (empty?: string): Room => ({
+    ...room,
+    objects: [{ ...room.objects[0], ...(empty ? { searchEmpty: empty } : {}) } as Room['objects'][number]],
+  });
+
+  it('describes the items when not yet looted', () => {
+    const state = createDefaultState();
+    expect(search(withEmpty('Bare shelves.'), state, 'bookshelf').text).toBe(
+      'A letter is tucked between two books.',
+    );
+  });
+
+  it('says the general empty line after loot when the object has none', () => {
+    const state = createDefaultState();
+    search(room, state, 'bookshelf');
+    loot(room, state, 'bookshelf');
+    const before = state.journal.length;
+    expect(search(room, state, 'bookshelf').text).toBe(GENERAL);
+    expect(state.journal).toHaveLength(before + 1);
+    expect(state.journal[state.journal.length - 1]).toMatch(/search/i);
+  });
+
+  it('says its own empty line after loot when the object has one', () => {
+    const r = withEmpty('Only dust remains on the shelf.');
+    const state = createDefaultState();
+    state.looted.add('bookshelf');
+    const before = state.journal.length;
+    expect(search(r, state, 'bookshelf').text).toBe('Only dust remains on the shelf.');
+    expect(state.journal).toHaveLength(before + 1);
+    expect(state.journal[state.journal.length - 1]).toMatch(/search/i);
+  });
+});
+
+describe('search on every boy\'s room object with loot', () => {
+  const withLoot = boysRoom.objects.filter((o) => o.loot.length > 0);
+
+  it.each(withLoot.map((o) => [o.id]))('%s: items before, empty line after', (id) => {
+    const obj = boysRoom.objects.find((o) => o.id === id)!;
+    const state = createDefaultState();
+    expect(search(boysRoom, state, id).text).toBe(obj.search);
+    loot(boysRoom, state, id);
+    expect(state.looted.has(id)).toBe(true);
+    const before = state.journal.length;
+    const after = search(boysRoom, state, id).text;
+    const own = (obj as unknown as { searchEmpty?: string }).searchEmpty;
+    expect(after).toBe(own ?? 'There is nothing left here.');
+    expect(after).not.toBe(obj.search);
+    expect(state.journal).toHaveLength(before + 1);
+  });
+
+  it('the wardrobe has its own empty line', () => {
+    const w = boysRoom.objects.find((o) => o.id === 'wardrobe') as unknown as { searchEmpty?: string };
+    expect(typeof w.searchEmpty).toBe('string');
+    expect(w.searchEmpty!.trim()).not.toBe('');
+    expect(w.searchEmpty).not.toBe('There is nothing left here.');
+  });
+});
