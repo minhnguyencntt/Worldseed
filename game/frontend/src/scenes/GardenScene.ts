@@ -4,6 +4,7 @@ import boyIdleUrl from '../art/boy/boy-idle.webp';
 import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import gardenUrl from '../art/garden-scene.webp';
+import { isDoorTap } from '../room/doorHitArea';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { loadState, type GameState } from '../room/gameState';
@@ -23,7 +24,6 @@ export interface GardenHooks {
 
 export const GARDEN_WIDTH = gardenRoom.width;
 export const GARDEN_HEIGHT = gardenRoom.height;
-const DOOR_TAP_RADIUS = 8;
 const GATE_TAP_RADIUS = 18;
 const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
@@ -221,7 +221,7 @@ export class GardenScene extends Phaser.Scene {
       if (!walker.tapTo({ x: gate.position.x, y: gate.position.y })) walker.cancel();
       return;
     }
-    if (door && Math.hypot(door.position.x - point.x, door.position.y - point.y) <= DOOR_TAP_RADIUS) {
+    if (door && isDoorTap(point, door.position)) {
       this.pendingDoor = true;
       if (!walker.tapTo({ x: door.position.x, y: door.position.y })) walker.cancel();
       return;
