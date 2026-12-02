@@ -7,22 +7,92 @@ export interface ShopGood extends LootItem {
   price: number;
 }
 
-export const SHOP_GOODS: ShopGood[] = [
+/** A village shop: a stall that sells its own goods. */
+export interface Shop {
+  id: string;
+  name: string;
+  goods: ShopGood[];
+}
+
+export const SHOPS: Shop[] = [
   {
-    id: 'lantern',
-    name: 'Lantern',
-    description: 'A tin lantern with a small glass pane, good for the dark roads.',
-    icon: 'lantern',
-    price: 5,
+    id: 'hot-cocoa',
+    name: 'Hot Cocoa Stall',
+    goods: [
+      {
+        id: 'hot-cocoa',
+        name: 'Hot Cocoa',
+        description: 'A steaming cup of cocoa with cinnamon, sweet enough to warm the hands.',
+        icon: 'hot-cocoa',
+        price: 3,
+      },
+      {
+        id: 'gingerbread-cookie',
+        name: 'Gingerbread Cookie',
+        description: 'A spiced cookie shaped like a little star.',
+        icon: 'gingerbread-cookie',
+        price: 2,
+      },
+      {
+        id: 'winter-hat',
+        name: 'Winter Hat',
+        description: 'A knitted hat with a fold-up brim, for long days in the snow.',
+        icon: 'winter-hat',
+        price: 7,
+      },
+    ],
   },
   {
-    id: 'wool-scarf',
-    name: 'Wool Scarf',
-    description: 'A thick red scarf knitted for the winter cold.',
-    icon: 'wool-scarf',
-    price: 8,
+    id: 'skates-and-sleds',
+    name: 'Skates and Sleds',
+    goods: [
+      {
+        id: 'lantern',
+        name: 'Lantern',
+        description: 'A tin lantern with a small glass pane, good for the dark roads.',
+        icon: 'lantern',
+        price: 5,
+      },
+      {
+        id: 'ice-skates',
+        name: 'Ice Skates',
+        description: 'Steel blades strapped to sturdy boots, for the frozen pond.',
+        icon: 'ice-skates',
+        price: 6,
+      },
+      {
+        id: 'toy-sled',
+        name: 'Toy Sled',
+        description: 'A small wooden sled with iron runners, built for the hill behind the village.',
+        icon: 'toy-sled',
+        price: 9,
+      },
+    ],
+  },
+  {
+    id: 'souvenirs',
+    name: 'Souvenir Shop',
+    goods: [
+      {
+        id: 'little-medal',
+        name: 'Little Medal',
+        description: 'A brass medal on a red ribbon, given for a brave deed in the village.',
+        icon: 'little-medal',
+        price: 4,
+      },
+      {
+        id: 'wool-scarf',
+        name: 'Wool Scarf',
+        description: 'A thick red scarf knitted for the winter cold.',
+        icon: 'wool-scarf',
+        price: 8,
+      },
+    ],
   },
 ];
+
+/** Every good sold in any shop. */
+export const SHOP_GOODS: ShopGood[] = SHOPS.flatMap((s) => s.goods);
 
 export interface BuyResult {
   /** Whether the good was bought. A refused purchase changes nothing. */

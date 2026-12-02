@@ -1,12 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { findPath, isFree, nearestFreeCell, type Cell } from '../pathfinding';
+import { SHOPS } from '../shops';
 import { buildGrid, CELL_SIZE } from '../walkController';
-import type { Point } from '../types';
-import { villageRoom } from './villageRoom';
+import type { BlockedArea, Point } from '../types';
+import { villageRoom, villageStalls } from './villageRoom';
 import { winterRoom } from './winterRoom';
 
 // Contract (villageRoom.ts): a Room in the usual room shape. Its gate object leads to the
 // winter room through a `target` field holding the target room's id.
+//
+// Contract (stalls): `villageStalls` lists one stall per shop, each { shopId, tap, walk }:
+//  - shopId names a shop in SHOPS (src/room/shops.ts); every shop has exactly one stall.
+//  - tap is the stall's tap area in room coordinates, a BlockedArea. It is at least 44x44 so it
+//    stays at least 44x44 CSS pixels at the smallest scale (the room is 320 wide), it lies inside
+//    the room, and it does not overlap another stall's tap area.
+//  - walk is the point the boy walks to when the stall is tapped. It lies inside the room, outside
+//    every stall's tap area, on a walkable cell that the boy can reach from the spawn.
+
+/** Smallest tap size in room units: 44 CSS pixels at the smallest scale (320 room pixels wide). */
+const MIN_TAP = 44;
+
+const inside = (r: BlockedArea, p: Point) =>
+  p.x >= r.x && p.x < r.x + r.width && p.y >= r.y && p.y < r.y + r.height;
+
+const overlaps = (a: BlockedArea, b: BlockedArea) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 const toCell = (p: Point): Cell => ({
   x: Math.floor(p.x / CELL_SIZE),
@@ -89,5 +107,82 @@ describe('villageRoom winter gate', () => {
     const g = gate();
     expect(g.inspect.trim().length).toBeGreaterThan(0);
     expect(g.inspect.length).toBeLessThanOrEqual(100);
+  });
+});
+
+describe('villageRoom stalls', () => {
+  const grid = buildGrid(villageRoom);
+  const start = () => toCell(villageRoom.spawn!);
+
+  it('has one stall for every shop', () => {
+    expect(villageStalls.length).toBeGreaterThanOrEqual(SHOPS.length);
+    for (const s of SHOPS) {
+      const mine = villageStalls.filter((st) => st.shopId === s.id);
+      expect(mine, `stalls for shop ${s.id}`).toHaveLength(1);
+    }
+  });
+
+  it('only has stalls for shops that exist', () => {
+    const shopIds = new Set(SHOPS.map((s) => s.id));
+    for (const st of villageStalls) {
+      expect(shopIds.has(st.shopId), `stall for ${st.shopId}`).toBe(true);
+    }
+  });
+
+  it('gives every stall a tap area inside the room', () => {
+    for (const st of villageStalls) {
+      expect(st.tap.x, `${st.shopId} tap x`).toBeGreaterThanOrEqual(0);
+      expect(st.tap.y, `${st.shopId} tap y`).toBeGreaterThanOrEqual(0);
+      expect(st.tap.x + st.tap.width, `${st.shopId} tap right`).toBeLessThanOrEqual(villageRoom.width);
+      expect(st.tap.y + st.tap.height, `${st.shopId} tap bottom`).toBeLessThanOrEqual(villageRoom.height);
+    }
+  });
+
+  it('makes every stall tap area at least 44x44', () => {
+    for (const st of villageStalls) {
+      expect(st.tap.width, `${st.shopId} tap width`).toBeGreaterThanOrEqual(MIN_TAP);
+      expect(st.tap.height, `${st.shopId} tap height`).toBeGreaterThanOrEqual(MIN_TAP);
+    }
+  });
+
+  it('gives each stall its own tap area, with no two overlapping', () => {
+    for (let i = 0; i < villageStalls.length; i++) {
+      for (let j = i + 1; j < villageStalls.length; j++) {
+        const a = villageStalls[i];
+        const b = villageStalls[j];
+        expect(overlaps(a.tap, b.tap), `${a.shopId} tap overlaps ${b.shopId} tap`).toBe(false);
+      }
+    }
+  });
+
+  it('gives every stall a walk target inside the room', () => {
+    for (const st of villageStalls) {
+      expect(st.walk.x, `${st.shopId} walk x`).toBeGreaterThanOrEqual(0);
+      expect(st.walk.y, `${st.shopId} walk y`).toBeGreaterThanOrEqual(0);
+      expect(st.walk.x, `${st.shopId} walk x`).toBeLessThanOrEqual(villageRoom.width);
+      expect(st.walk.y, `${st.shopId} walk y`).toBeLessThanOrEqual(villageRoom.height);
+    }
+  });
+
+  it('puts every walk target outside every stall tap area', () => {
+    for (const st of villageStalls) {
+      for (const other of villageStalls) {
+        expect(inside(other.tap, st.walk), `${st.shopId} walk inside ${other.shopId} tap`).toBe(false);
+      }
+    }
+  });
+
+  it('puts every walk target on a walkable cell', () => {
+    for (const st of villageStalls) {
+      expect(isFree(grid, toCell(st.walk)), `${st.shopId} walk cell walkable`).toBe(true);
+    }
+  });
+
+  it('lets the boy walk from the spawn to every walk target', () => {
+    for (const st of villageStalls) {
+      const path = findPath(grid, start(), toCell(st.walk));
+      expect(path, `${st.shopId} walk target reachable`).not.toBeNull();
+      expect(path![path!.length - 1]).toEqual(toCell(st.walk));
+    }
   });
 });
