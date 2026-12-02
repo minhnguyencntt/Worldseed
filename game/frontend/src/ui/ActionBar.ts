@@ -11,6 +11,8 @@ export interface ActionBarOptions {
   say: (text: string) => void;
   /** Called with the open object id, or null when closed. */
   onChange?: (objectId: string | null) => void;
+  /** Called with the opened object when WHAT NEXT? is tapped. Changes no game state. */
+  onWhatNext?: (object: Room['objects'][number]) => void;
 }
 
 export interface ActionBar {
@@ -22,7 +24,7 @@ export interface ActionBar {
 
 const ACTIONS = ['inspect', 'search', 'loot'] as const;
 
-/** Inspect / Search / Loot controls for one tapped object. Empty until an object is opened. */
+/** Inspect / Search / Loot / What next? controls for one tapped object. Empty until an object is opened. */
 export function createActionBar(options: ActionBarOptions): ActionBar {
   const { room } = options;
   const state: GameState | StateStore = options.store ?? options.state!;
@@ -66,15 +68,21 @@ export function createActionBar(options: ActionBarOptions): ActionBar {
       if (!alive || !room.objects.some((o) => o.id === objectId)) return;
       current = objectId;
       root.hidden = false;
+      const makeButton = (action: string, label: string, onTap: () => void) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'action-bar__button';
+        b.setAttribute('data-action', action);
+        b.textContent = label;
+        b.addEventListener('click', onTap);
+        return b;
+      };
       root.replaceChildren(
-        ...ACTIONS.map((a) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'action-bar__button';
-          b.setAttribute('data-action', a);
-          b.textContent = a.toUpperCase();
-          b.addEventListener('click', () => run(a));
-          return b;
+        ...ACTIONS.map((a) => makeButton(a, a.toUpperCase(), () => run(a))),
+        makeButton('what-next', 'WHAT NEXT?', () => {
+          const object = room.objects.find((o) => o.id === current);
+          if (!alive || !object) return;
+          options.onWhatNext?.(object);
         }),
       );
       options.onChange?.(objectId);
