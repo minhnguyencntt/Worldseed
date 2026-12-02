@@ -218,7 +218,8 @@ export class RoomScene extends Phaser.Scene {
     const boy = this.boy;
     const walker = this.walker;
     if (!boy || !walker) return;
-    if (walker.state === 'walking') this.moved = true;
+    // A step taken by the player: the walker is walking, or the boy is still gliding to its cell.
+    if (walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y) this.moved = true;
     // The page layout can shift under the canvas (dialogue typing, panes) without a window
     // resize; keep Phaser's canvas bounds current so a tap maps to the room point under the finger.
     this.scale.updateBounds();
