@@ -82,6 +82,34 @@ describe('suggestionsClient', () => {
     expect(ideas.length).toBeLessThanOrEqual(5);
   });
 
+  it('lists the outside view ideas with the outside screen and its own room id', async () => {
+    const listUrl = async (t: { screen: 'room' | 'outside' | 'garden'; roomId: string }) => {
+      fetchMock.mockClear();
+      await listRecentSuggestions({ ...t, objectId: 'door' });
+      return new URL(String(fetchMock.mock.calls[0][0]), 'http://x').searchParams;
+    };
+    const outside = await listUrl({ screen: 'outside', roomId: 'outside-view' });
+    const room = await listUrl({ screen: 'room', roomId: 'boys-room' });
+    const garden = await listUrl({ screen: 'garden', roomId: 'garden' });
+    expect(outside.get('screen')).toBe('outside');
+    expect(outside.get('roomId')).toBe('outside-view');
+    expect(outside.get('screen')).not.toBe(room.get('screen'));
+    expect(outside.get('screen')).not.toBe(garden.get('screen'));
+    expect(outside.get('roomId')).not.toBe(room.get('roomId'));
+    expect(outside.get('roomId')).not.toBe(garden.get('roomId'));
+  });
+
+  it('stores an outside view idea with the outside screen and room id', async () => {
+    await postSuggestion({
+      screen: 'outside',
+      roomId: 'outside-view',
+      objectId: 'door',
+      action: 'INSPECT',
+      prompt: 'a bird lands',
+    });
+    expect(postBody()).toMatchObject({ screen: 'outside', roomId: 'outside-view', objectId: 'door' });
+  });
+
   it('resolves to an empty list when listing fails', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('offline'));
     expect(await listRecentSuggestions({ screen: 'room', roomId: 'r', objectId: 'o' })).toEqual([]);

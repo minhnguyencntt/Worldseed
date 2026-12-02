@@ -26,6 +26,8 @@ const FADE_MS = 400;
 
 /** The boy's first spawn in the room: the door's position. */
 const doorObject = boysRoom.objects.find((o) => o.id === 'door')!;
+/** Room id the outside view stores its ideas under; distinct from the room's and the garden's. */
+const OUTSIDE_ROOM_ID = 'outside-view';
 const ROOM_SPAWN: Point = { x: doorObject.position.x, y: doorObject.position.y };
 
 /** Tears down the mounted game screens, panes and HUD; set while a game is mounted. */
@@ -321,11 +323,16 @@ function mountGame(): void {
       screen = 'garden';
       roomId = gardenRoom.id;
       say = (t) => activeGarden?.say(t);
+    } else if (shown === 'outside') {
+      screen = 'outside';
+      roomId = OUTSIDE_ROOM_ID;
+      objectId = 'door';
+      say = (t) => activeRoom?.say(t);
     } else {
-      screen = shown === 'outside' ? 'outside' : 'room';
+      screen = 'room';
       roomId = boysRoom.id;
       // A door choice open over the room is the door; otherwise the object whose controls are showing.
-      objectId = shown === 'outside' ? 'door' : activeRoom?.doorChoice.isOpen() ? 'door' : activeRoom?.actions?.openObjectId() ?? undefined;
+      objectId = activeRoom?.doorChoice.isOpen() ? 'door' : activeRoom?.actions?.openObjectId() ?? undefined;
       say = (t) => activeRoom?.say(t);
     }
     const target = { screen, roomId, objectId: objectId ?? '' };
