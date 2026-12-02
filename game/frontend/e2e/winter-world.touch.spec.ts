@@ -46,13 +46,28 @@ async function tapWorld(page: Page, canvas: string, rx: number, ry: number): Pro
 }
 
 async function enterRoom(page: Page): Promise<void> {
+  // A started save in the room with the door unlocked (the key is already taken), at the room's spawn.
   await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate((key) => {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        version: 2,
+        started: true,
+        screen: 'room',
+        position: { x: 160, y: 130 },
+        facing: 'down',
+        doorUnlocked: true,
+        dialogueLine: '',
+        looted: [],
+        inventory: [],
+        journal: [],
+      }),
+    );
+  }, STORAGE_KEY);
   await page.reload();
   await waitForLayoutSettled(page);
-  await expect(page.locator(START)).toBeVisible();
-  await page.getByRole('button', { name: /start adventure/i }).tap();
-  await expect(page.locator(START)).toHaveCount(0, { timeout: 5000 });
+  await expect(page.locator(START)).toHaveCount(0);
   await expect(page.locator(ROOM_CANVAS)).toBeVisible({ timeout: 15000 });
   await expect(page.locator('[data-room-viewport][data-canvas-ready="true"]')).toBeVisible({ timeout: 15000 });
 }
@@ -89,11 +104,11 @@ test.describe('winter world, phone touch', () => {
     await expect(page.locator(WORLD_CHOICE)).toBeVisible();
     await page.locator(`${WORLD_CHOICE} [data-action="garden"]`).tap();
     await expect(page.locator(WORLD_CHOICE)).toBeHidden();
-    await expect(page.locator(OUTSIDE)).toBeVisible({ timeout: 15000 });
-    await expect(page.locator(`${OUTSIDE} [data-action="back"]`)).toBeVisible();
+    await expect(page.locator(GARDEN)).toBeVisible({ timeout: 15000 });
+    await expect(page.locator(`${GARDEN} [data-action="back"]`)).toBeVisible();
     await waitForLayoutSettled(page);
-    await page.locator(`${OUTSIDE} [data-action="back"]`).tap();
-    await expect(page.locator(OUTSIDE)).toHaveCount(0);
+    await page.locator(`${GARDEN} [data-action="back"]`).tap();
+    await expect(page.locator(GARDEN)).toHaveCount(0);
     await expect(page.locator(ROOM)).toBeVisible();
 
     // LOOK OUTSIDE, the winter festival: the outside view shows it, BACK returns to the room

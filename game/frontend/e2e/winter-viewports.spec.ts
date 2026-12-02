@@ -10,6 +10,7 @@ const WORLD_CHOICE = '[data-world-choice]';
 const WINTER = '[data-winter-screen]';
 const ROOM_CANVAS = `${ROOM} [data-region="viewport"] canvas`;
 const DOOR = { x: 160, y: 170 };
+const STORAGE_KEY = 'worldseed.gameState.v1';
 
 const WORLD_CHOICE_OVERLAP = [
   `${WORLD_CHOICE} .world-choice__question`,
@@ -36,12 +37,27 @@ async function clickRoom(page: Page, rx: number, ry: number): Promise<void> {
 }
 
 async function enterRoom(page: Page): Promise<void> {
+  // A started save in the room with the door unlocked (the key is already taken), at the room's spawn.
   await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate((key) => {
+    localStorage.setItem(
+      key,
+      JSON.stringify({
+        version: 2,
+        started: true,
+        screen: 'room',
+        position: { x: 160, y: 130 },
+        facing: 'down',
+        doorUnlocked: true,
+        dialogueLine: '',
+        looted: [],
+        inventory: [],
+        journal: [],
+      }),
+    );
+  }, STORAGE_KEY);
   await page.reload();
   await waitForLayoutSettled(page);
-  await page.getByRole('button', { name: /start adventure/i }).click();
-  await expect(page.locator('[data-start-screen]')).toHaveCount(0, { timeout: 5000 });
   await expect(page.locator(ROOM_CANVAS)).toBeVisible({ timeout: 15000 });
   await expect(page.locator('[data-room-viewport][data-canvas-ready="true"]')).toBeVisible({ timeout: 15000 });
 }

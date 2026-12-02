@@ -135,7 +135,11 @@ describe('LOOK OUTSIDE and GO OUTSIDE open the world choice', () => {
     seed({ doorUnlocked: false });
     await loadPage();
     standAtDoor();
-    click('[data-door-choice] button[data-action="go"]');
+    // Locked: the door panel offers no LOOK OUTSIDE or GO OUTSIDE, only the locked line.
+    expect(visible(q('[data-door-choice]'))).toBe(true);
+    expect(q('[data-door-choice] button[data-action="go"]')).toBeNull();
+    expect(q('[data-door-choice] button[data-action="look"]')).toBeNull();
+    expect(q('[data-door-choice] [data-locked-line]')).not.toBeNull();
     expect(visible(q(WORLD_CHOICE))).toBe(false);
     expect(q('[data-room-screen]')!.hidden).toBe(false);
   });
