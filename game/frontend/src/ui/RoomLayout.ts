@@ -69,7 +69,9 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   const dialogueRegion = document.createElement('section');
   dialogueRegion.className = 'room__dialogue';
   dialogueRegion.setAttribute('data-region', 'dialogue');
-  const dialogue = createDialogue(Array.isArray(text.dialogue) ? text.dialogue.join(' ') : text.dialogue);
+  const dialogue = createDialogue('', text.store);
+  // Shown in full at once (like the garden), so a saved line is never half-typed on reload.
+  dialogue.setText(Array.isArray(text.dialogue) ? text.dialogue.join(' ') : text.dialogue);
   dialogueRegion.appendChild(dialogue.root);
 
   const action = document.createElement('div');

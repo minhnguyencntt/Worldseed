@@ -52,6 +52,7 @@ function showStartScreen(): void {
     dialogue: BOY_LINES,
     button: 'Start adventure',
     heroAlt: 'A boy on a grassy cliff looks out over a giant tree, ruins and floating islands',
+    store,
   });
   host.replaceChildren(layout.root);
 
@@ -225,6 +226,7 @@ function mountGame(): void {
   const mountGarden = (ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({
       dialogue: [takeSavedLine('THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?')],
+      store,
     });
     const gardenGame = newGame(garden.viewport, GardenScene);
     debugGames.push(gardenGame);
@@ -234,7 +236,8 @@ function mountGame(): void {
       onGateTap: () => garden.say(GATE_LINE),
     });
     // Existing persistence path: save the boy's position on the garden whenever it changes.
-    let last = '';
+    // Starts from the current key so the first tick does not re-write the state it was mounted with.
+    let last = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
     const timer = setInterval(() => {
       const key = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
       if (key === last) return;
