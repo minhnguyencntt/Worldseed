@@ -4,12 +4,24 @@ import boyIdleUrl from '../art/boy/boy-idle.webp';
 import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import gardenUrl from '../art/garden-scene.webp';
+import { playCrow } from '../audio/crowSound';
+import { isDoorTap } from '../room/doorHitArea';
+import { isHenTap } from '../room/henHitAreas';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { loadState, type GameState } from '../room/gameState';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
-import { createGardenAnimations, loadGardenAnimationSheets } from './gardenAnimations';
+import {
+  CROW_ANIM_KEY,
+  CROW_STILL_FRAME,
+  GARDEN_EFFECTS,
+  GARDEN_HENS_CROW_KEY,
+  GARDEN_HENS_KEY,
+  createGardenAnimations,
+  createHenCrowAnimation,
+  loadGardenAnimationSheets,
+} from './gardenAnimations';
 
 export const GARDEN_SCENE_KEY = 'garden';
 export const GARDEN_HOOKS_KEY = 'gardenHooks';
@@ -19,14 +31,21 @@ export interface GardenHooks {
   onDoorTap?(): void;
   /** The boy stands at the garden gate after it was tapped. */
   onGateTap?(): void;
+  /** A hen was tapped: its crow line goes in the dialogue panel. */
+  onHenTap?(): void;
 }
 
 export const GARDEN_WIDTH = gardenRoom.width;
 export const GARDEN_HEIGHT = gardenRoom.height;
-const DOOR_TAP_RADIUS = 8;
 const GATE_TAP_RADIUS = 18;
 const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
+/** How long a hen holds its still crow frame under reduced motion (the animation's length otherwise). */
+const CROW_STILL_MS = 1000;
+/** The hens' drawn position and frame size, from the animation table: the hit area follows them. */
+const HEN_EFFECT = GARDEN_EFFECTS.find((e) => e.key === GARDEN_HENS_KEY)!;
+const HEN_ANCHOR = { x: HEN_EFFECT.x, y: HEN_EFFECT.y };
+const HEN_SIZE = { width: HEN_EFFECT.data.frameWidth, height: HEN_EFFECT.data.frameHeight };
 
 /** Largest whole multiple of the garden that fits; below 1 only when it cannot fit at 1x. */
 export function getGardenZoom(width: number, height: number): number {
@@ -76,6 +95,9 @@ export class GardenScene extends Phaser.Scene {
   private state?: GameState;
   // True once the player has walked the boy in this scene; until then the saved position and facing stand.
   private moved = false;
+  private henSprite?: Phaser.GameObjects.Sprite;
+  // True while a hen is crowing: a tap then adds no second sound.
+  private crowing = false;
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -92,7 +114,11 @@ export class GardenScene extends Phaser.Scene {
     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.objects = [];
     this.objects.push(this.add.image(0, 0, 'garden-scene').setOrigin(0, 0));
-    this.objects.push(...createGardenAnimations(this, this.reduceMotion));
+    const effectSprites = createGardenAnimations(this, this.reduceMotion);
+    this.objects.push(...effectSprites);
+    this.henSprite = effectSprites[GARDEN_EFFECTS.findIndex((e) => e.key === GARDEN_HENS_KEY)];
+    createHenCrowAnimation(this);
+    this.crowing = false;
 
     const shared = this.game?.registry?.get(GARDEN_STATE_KEY) as GameState | undefined;
     const state = shared ?? loadState();
@@ -161,6 +187,8 @@ export class GardenScene extends Phaser.Scene {
       this.state = undefined;
       this.pendingDoor = false;
       this.pendingGate = false;
+      this.henSprite = undefined;
+      this.crowing = false;
       for (const o of this.objects) {
         (o as Phaser.GameObjects.Sprite).anims?.stop?.();
         o.destroy();
@@ -212,6 +240,11 @@ export class GardenScene extends Phaser.Scene {
   private handleTap(point: { x: number; y: number }): void {
     const walker = this.walker;
     if (!walker) return;
+    // A hen is a tap target of its own: the boy does not walk, and a pending door or gate is kept as it was.
+    if (isHenTap(point, HEN_ANCHOR, HEN_SIZE)) {
+      this.crow();
+      return;
+    }
     const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
     this.pendingDoor = false;
     this.pendingGate = false;
@@ -221,7 +254,7 @@ export class GardenScene extends Phaser.Scene {
       if (!walker.tapTo({ x: gate.position.x, y: gate.position.y })) walker.cancel();
       return;
     }
-    if (door && Math.hypot(door.position.x - point.x, door.position.y - point.y) <= DOOR_TAP_RADIUS) {
+    if (door && isDoorTap(point, door.position)) {
       this.pendingDoor = true;
       if (!walker.tapTo({ x: door.position.x, y: door.position.y })) walker.cancel();
       return;
@@ -231,6 +264,38 @@ export class GardenScene extends Phaser.Scene {
     const free = nearestFreeCell(grid, { x: Math.floor(point.x / CELL_SIZE), y: Math.floor(point.y / CELL_SIZE) });
     if (!free) return;
     walker.tapTo({ x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 });
+  }
+
+  /** The hen crows: its sound once, its crow animation (a still frame under reduced motion) and the line. */
+  private crow(): void {
+    (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onHenTap?.();
+    if (this.crowing) return;
+    this.crowing = true;
+    playCrow();
+    const hen = this.henSprite;
+    if (!hen) {
+      this.crowing = false;
+      return;
+    }
+    if (this.reduceMotion) {
+      hen.setTexture(GARDEN_HENS_CROW_KEY, CROW_STILL_FRAME);
+      this.time.delayedCall(CROW_STILL_MS, () => this.endCrow());
+    } else {
+      hen.once('animationcomplete', () => this.endCrow());
+      hen.play(CROW_ANIM_KEY);
+    }
+  }
+
+  /** The hen goes back to its idle peck. */
+  private endCrow(): void {
+    this.crowing = false;
+    const hen = this.henSprite;
+    if (!hen) return;
+    if (this.reduceMotion) {
+      hen.setTexture(GARDEN_HENS_KEY, 0);
+    } else {
+      hen.play(`${GARDEN_HENS_KEY}-loop`);
+    }
   }
 
   private showAnimation(): void {
