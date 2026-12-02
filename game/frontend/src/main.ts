@@ -11,6 +11,7 @@ import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui
 import { createRoomLayout } from './ui/RoomLayout';
 import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton } from './ui/InventoryButton';
+import { mountStartOverButton } from './ui/StartOverButton';
 import { LOOK_OUTSIDE_JOURNAL, createOutsideView } from './ui/OutsideView';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
@@ -253,6 +254,13 @@ function mountGame(): void {
         host.appendChild(hudPane.root);
       }
       hudPane.open();
+    },
+  });
+  // Beside the bag on the room, outside view and garden. Reset the save, then reload to the start screen.
+  mountStartOverButton(host, {
+    onStartOver: () => {
+      store.reset();
+      location.reload();
     },
   });
 }
