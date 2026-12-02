@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, join, sep } from 'node:path'
+import Database from 'better-sqlite3'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { openSuggestionsStore, resolveDbPath } from './suggestionsStore'
 
@@ -18,7 +19,7 @@ function open(path = file) {
   return store
 }
 
-const base = { roomId: 'garden', objectId: 'gate', action: 'inspect', prompt: 'a gate of vines' }
+const base = { screen: 'explore', roomId: 'garden', objectId: 'gate', action: 'INSPECT', prompt: 'a gate of vines' }
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'suggestions-'))
@@ -34,16 +35,56 @@ afterEach(() => {
 })
 
 describe('suggestionsStore', () => {
-  it('stores search and loot as chosen', () => {
+  it('stores every allowed action as chosen', () => {
     const store = open()
-    store.add({ ...base, action: 'search', prompt: 's' })
-    store.add({ ...base, action: 'loot', prompt: 'l' })
-    expect(store.list('garden', 'gate').map((r) => r.action).sort()).toEqual(['loot', 'search'])
+    for (const action of ['SEARCH', 'LOOT', 'ANYTHING']) store.add({ ...base, action, prompt: action })
+    expect(store.list('garden', 'gate').map((r) => r.action).sort()).toEqual(['ANYTHING', 'LOOT', 'SEARCH'])
+  })
+
+  it('stores and lists the screen', () => {
+    const store = open()
+    store.add({ ...base, screen: 'inventory' })
+    expect(store.list('garden', 'gate')[0]).toMatchObject({ screen: 'inventory', roomId: 'garden' })
+  })
+
+  it('stores a suggestion with an empty objectId and lists it', () => {
+    const store = open()
+    store.add({ ...base, objectId: '', action: 'ANYTHING', prompt: 'whole room' })
+    store.add(base)
+    const rows = store.list('garden', '')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ screen: 'explore', objectId: '', action: 'ANYTHING', prompt: 'whole room' })
+  })
+
+  it('refuses a missing or non-string screen, roomId or prompt and stores nothing', () => {
+    const store = open()
+    const bad: unknown[] = [
+      { ...base, screen: undefined }, { ...base, screen: 5 }, { ...base, screen: '' },
+      { ...base, roomId: undefined }, { ...base, roomId: 5 }, { ...base, roomId: '' },
+      { ...base, prompt: undefined }, { ...base, prompt: 5 },
+    ]
+    for (const input of bad) expect(() => store.add(input as never)).toThrow()
+    expect(store.list('garden', 'gate')).toEqual([])
+  })
+
+  it('still lists old rows that have no screen and keeps accepting new ones', () => {
+    const old = new Database(file)
+    old.exec(`CREATE TABLE suggestions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT NOT NULL, object_id TEXT NOT NULL,
+      action TEXT NOT NULL, prompt TEXT NOT NULL, created_at INTEGER NOT NULL)`)
+    old.prepare('INSERT INTO suggestions (room_id, object_id, action, prompt, created_at) VALUES (?,?,?,?,?)')
+      .run('garden', 'gate', 'inspect', 'old prompt', 1000)
+    old.close()
+    const store = open()
+    expect(store.list('garden', 'gate')).toHaveLength(1)
+    expect(store.list('garden', 'gate')[0]).toMatchObject({ roomId: 'garden', objectId: 'gate', prompt: 'old prompt' })
+    store.add(base)
+    expect(store.list('garden', 'gate').map((r) => r.prompt)).toEqual([base.prompt, 'old prompt'])
   })
 
   it('refuses other actions and stores no row', () => {
     const store = open()
-    for (const action of ['open', 'look', 'take', 'use', 'talk']) {
+    for (const action of ['open', 'look', 'take', 'use', 'talk', 'inspect', 'explode', '']) {
       expect(() => store.add({ ...base, action })).toThrow()
     }
     expect(store.list('garden', 'gate')).toEqual([])
@@ -106,6 +147,35 @@ describe('suggestionsStore', () => {
     vi.setSystemTime(new Date('2026-05-05T05:05:09.000Z'))
     second.add({ ...base, prompt: 'later' })
     expect(second.list('garden', 'gate').map((r) => r.prompt)).toEqual(['later', base.prompt])
+  })
+})
+
+describe('suggestionsStore screen filter', () => {
+  const seed = (store: ReturnType<typeof open>) => {
+    for (const screen of ['room', 'outside', 'garden']) {
+      store.add({ ...base, screen, objectId: '', roomId: 'garden', action: 'ANYTHING', prompt: `${screen} idea` })
+    }
+  }
+
+  it('returns only ideas stored for the given screen', () => {
+    const store = open()
+    seed(store)
+    expect((store.list as (...a: string[]) => { prompt: string }[])('garden', '', 'outside').map((r) => r.prompt))
+      .toEqual(['outside idea'])
+  })
+
+  it('lists everything, including old rows with an empty screen, when no screen is given', () => {
+    const old = new Database(file)
+    old.exec(`CREATE TABLE suggestions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, room_id TEXT NOT NULL, object_id TEXT NOT NULL,
+      action TEXT NOT NULL, prompt TEXT NOT NULL, created_at INTEGER NOT NULL)`)
+    old.prepare('INSERT INTO suggestions (room_id, object_id, action, prompt, created_at) VALUES (?,?,?,?,?)')
+      .run('garden', '', 'ANYTHING', 'old idea', 1000)
+    old.close()
+    const store = open()
+    seed(store)
+    expect(store.list('garden', '').map((r) => r.prompt).sort())
+      .toEqual(['garden idea', 'old idea', 'outside idea', 'room idea'])
   })
 })
 

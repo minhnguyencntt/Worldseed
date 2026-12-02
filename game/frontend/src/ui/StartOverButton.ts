@@ -27,7 +27,7 @@ export function createStartOverButton(options: StartOverButtonOptions): StartOve
   img.alt = '';
   img.draggable = false;
   img.classList.add('hud-button__icon');
-  img.className = 'start-over-button__icon';
+  img.classList.add('start-over-button__icon');
   root.appendChild(img);
 
   // The button owns its pointer events: the room behind never sees them, and only click acts.

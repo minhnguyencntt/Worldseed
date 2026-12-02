@@ -54,6 +54,13 @@ function checkId(value: unknown, field: string): string {
   return value
 }
 
+/** An object id may be empty: the idea is then about the whole screen. */
+function checkObjectId(value: unknown): string {
+  if (value === undefined) return ''
+  if (typeof value === 'string' && value === '') return value
+  return checkId(value, 'objectId')
+}
+
 function parseSuggestion(text: string): SuggestionInput {
   let json: unknown
   try {
@@ -65,15 +72,16 @@ function parseSuggestion(text: string): SuggestionInput {
     throw new BadRequest('body must be a JSON object')
   }
   const body = json as Record<string, unknown>
+  const screen = checkId(body.screen, 'screen')
   const roomId = checkId(body.roomId, 'roomId')
-  const objectId = checkId(body.objectId, 'objectId')
+  const objectId = checkObjectId(body.objectId)
   if (typeof body.action !== 'string' || !(SUGGESTION_ACTIONS as readonly string[]).includes(body.action)) {
     throw new BadRequest(`action must be one of ${SUGGESTION_ACTIONS.join(', ')}`)
   }
   if (typeof body.prompt !== 'string' || body.prompt.length === 0 || body.prompt.length > MAX_PROMPT_LENGTH) {
     throw new BadRequest(`prompt must be 1-${MAX_PROMPT_LENGTH} characters`)
   }
-  return { roomId, objectId, action: body.action, prompt: body.prompt }
+  return { screen, roomId, objectId, action: body.action, prompt: body.prompt }
 }
 
 /**
@@ -91,8 +99,10 @@ export function createSuggestionsHandler(options: SuggestionsApiOptions = {}): S
     if (req.method === 'GET') {
       try {
         const roomId = checkId(url.searchParams.get('roomId'), 'roomId')
-        const objectId = checkId(url.searchParams.get('objectId'), 'objectId')
-        sendJson(res, 200, getStore().list(roomId, objectId))
+        const objectId = checkObjectId(url.searchParams.get('objectId') ?? undefined)
+        const screenParam = url.searchParams.get('screen')
+        const screen = screenParam === null ? undefined : checkId(screenParam, 'screen')
+        sendJson(res, 200, getStore().list(roomId, objectId, screen))
       } catch (err) {
         if (err instanceof BadRequest) return sendJson(res, 400, { error: err.message })
         sendJson(res, 500, { error: 'storage failed' })

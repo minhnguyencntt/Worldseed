@@ -101,15 +101,17 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
       say: (t) => showLine(t),
       onWhatNext: (object) => {
         // Shows the latest ideas first, then the dialog; SEND saves the idea and says so in the dialogue.
-        void listRecentSuggestions(room.id, object.id).then((recent) => {
+        const target = { screen: 'room' as const, roomId: room.id, objectId: object.id };
+        void listRecentSuggestions(target).then((recent) => {
           if (!alive) return;
           suggestion?.close();
           suggestion = openSuggestionDialog({
-            objectName: object.name,
+            screen: 'room',
+            objectId: object.id,
             recent,
-            onSend: async (action, prompt) => {
-              await postSuggestion({ roomId: room.id, objectId: object.id, action, prompt });
-              if (alive) showLine(`Your idea for the ${object.name} was saved.`);
+            onSend: async ({ objectId, action, prompt }) => {
+              await postSuggestion({ ...target, objectId, action, prompt });
+              if (alive) showLine('Your idea was saved.');
             },
           });
         });

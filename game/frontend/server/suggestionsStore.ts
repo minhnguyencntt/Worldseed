@@ -7,10 +7,12 @@ import Database from 'better-sqlite3'
 export const DB_PATH_ENV = 'WORLDSEED_DB_PATH'
 
 /** The only actions a player can choose for a suggestion. */
-export const SUGGESTION_ACTIONS = ['inspect', 'search', 'loot'] as const
+export const SUGGESTION_ACTIONS = ['INSPECT', 'SEARCH', 'LOOT', 'ANYTHING'] as const
 
 export interface SuggestionInput {
+  screen: string
   roomId: string
+  /** Empty when the idea is about the whole screen rather than one object. */
   objectId: string
   action: string
   prompt: string
@@ -23,12 +25,14 @@ export interface Suggestion extends SuggestionInput {
 
 export interface SuggestionsStore {
   add(input: SuggestionInput): Suggestion
-  list(roomId: string, objectId: string): Suggestion[]
+  /** Ideas for a room and object, newest first. With a screen, only ideas stored for that screen. */
+  list(roomId: string, objectId: string, screen?: string): Suggestion[]
   close(): void
 }
 
 interface SuggestionRow {
   id: number
+  screen: string | null
   room_id: string
   object_id: string
   action: string
@@ -85,6 +89,7 @@ function guardTestPath(path: string, env: NodeJS.ProcessEnv = process.env): void
 function toSuggestion(row: SuggestionRow): Suggestion {
   return {
     id: row.id,
+    screen: row.screen ?? '',
     roomId: row.room_id,
     objectId: row.object_id,
     action: row.action,
@@ -102,6 +107,7 @@ export function openSuggestionsStore(path: string = resolveDbPath()): Suggestion
   db.exec(`
     CREATE TABLE IF NOT EXISTS suggestions (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      screen TEXT NOT NULL DEFAULT '',
       room_id TEXT NOT NULL,
       object_id TEXT NOT NULL,
       action TEXT NOT NULL,
@@ -111,24 +117,47 @@ export function openSuggestionsStore(path: string = resolveDbPath()): Suggestion
     CREATE INDEX IF NOT EXISTS suggestions_room_object_time
       ON suggestions (room_id, object_id, created_at DESC, id DESC);
   `)
+  // Databases written before the screen column existed: add it; their old rows keep screen ''.
+  const columns = db.prepare('PRAGMA table_info(suggestions)').all() as Array<{ name: string }>
+  if (!columns.some((c) => c.name === 'screen')) {
+    db.exec("ALTER TABLE suggestions ADD COLUMN screen TEXT NOT NULL DEFAULT ''")
+  }
 
   const insert = db.prepare(
-    'INSERT INTO suggestions (room_id, object_id, action, prompt, created_at) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO suggestions (screen, room_id, object_id, action, prompt, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
   const select = db.prepare(
-    'SELECT id, room_id, object_id, action, prompt, created_at FROM suggestions ' +
+    'SELECT id, screen, room_id, object_id, action, prompt, created_at FROM suggestions ' +
       'WHERE room_id = ? AND object_id = ? ORDER BY created_at DESC, id DESC',
+  )
+  const selectScreen = db.prepare(
+    'SELECT id, screen, room_id, object_id, action, prompt, created_at FROM suggestions ' +
+      'WHERE room_id = ? AND object_id = ? AND screen = ? ORDER BY created_at DESC, id DESC',
   )
 
   return {
     add(input) {
+      for (const field of ['screen', 'roomId', 'prompt'] as const) {
+        if (typeof input[field] !== 'string' || input[field].length === 0) {
+          throw new Error(`${field} must be a non-empty string`)
+        }
+      }
+      if (typeof input.objectId !== 'string') throw new Error('objectId must be a string')
       if (!(SUGGESTION_ACTIONS as readonly string[]).includes(input.action)) {
         throw new Error(`action must be one of ${SUGGESTION_ACTIONS.join(', ')}`)
       }
       const createdAt = Date.now()
-      const info = insert.run(input.roomId, input.objectId, input.action, input.prompt, createdAt)
+      const info = insert.run(
+        input.screen,
+        input.roomId,
+        input.objectId,
+        input.action,
+        input.prompt,
+        createdAt,
+      )
       return {
         id: Number(info.lastInsertRowid),
+        screen: input.screen,
         roomId: input.roomId,
         objectId: input.objectId,
         action: input.action,
@@ -136,8 +165,12 @@ export function openSuggestionsStore(path: string = resolveDbPath()): Suggestion
         createdAt: new Date(createdAt).toISOString(),
       }
     },
-    list(roomId, objectId) {
-      return (select.all(roomId, objectId) as SuggestionRow[]).map(toSuggestion)
+    list(roomId, objectId, screen) {
+      const rows =
+        screen === undefined
+          ? (select.all(roomId, objectId) as SuggestionRow[])
+          : (selectScreen.all(roomId, objectId, screen) as SuggestionRow[])
+      return rows.map(toSuggestion)
     },
     close() {
       db.close()
