@@ -11,7 +11,7 @@ import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui
 import { createRoomLayout } from './ui/RoomLayout';
 import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton } from './ui/InventoryButton';
-import { createOutsideView } from './ui/OutsideView';
+import { LOOK_OUTSIDE_JOURNAL, createOutsideView } from './ui/OutsideView';
 import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 
@@ -23,38 +23,89 @@ class BootScene extends Phaser.Scene {
   }
 }
 
-const layout = createStartLayout({
-  title: 'WORLDSEED',
-  tagline: 'Plant a seed. Grow a world.',
-  dialogue: BOY_LINES,
-  button: 'Start adventure',
-  heroAlt: 'A boy on a grassy cliff looks out over a giant tree, ruins and floating islands',
-});
-document.getElementById('game')!.replaceChildren(layout.root);
-
-const game = new Phaser.Game({
-  type: Phaser.CANVAS,
-  parent: layout.sceneHost,
-  pixelArt: true,
-  transparent: true,
-  scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-  scene: [BootScene],
-});
-
-// Start flow: the first activation fades the start screen out over the placeholder scene,
-// later activations are ignored. The overlays are removed when the fade ends (or is cancelled).
 const host = document.getElementById('game')!;
-let starting = false;
-window.addEventListener(START_EVENT, () => {
-  if (starting) return;
-  starting = true;
-  setStartButtonLoading(layout.button, true);
-  // Every change to the game goes through this store, which saves it.
-  const store = createStateStore();
-  store.update((s) => {
-    s.started = true;
+
+// Every change to the game goes through this store, which saves it. A saved started game
+// resumes directly on its saved screen; a missing, old or broken save shows the start screen.
+const store = createStateStore();
+if (store.state.started) {
+  mountGame();
+} else {
+  showStartScreen();
+}
+
+/** Start screen: the first START press fades it out over the placeholder scene and starts the game. */
+function showStartScreen(): void {
+  const layout = createStartLayout({
+    title: 'WORLDSEED',
+    tagline: 'Plant a seed. Grow a world.',
+    dialogue: BOY_LINES,
+    button: 'Start adventure',
+    heroAlt: 'A boy on a grassy cliff looks out over a giant tree, ruins and floating islands',
   });
+  host.replaceChildren(layout.root);
+
+  const game = new Phaser.Game({
+    type: Phaser.CANVAS,
+    parent: layout.sceneHost,
+    pixelArt: true,
+    transparent: true,
+    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+    scene: [BootScene],
+  });
+
+  // The overlays are removed when the fade ends (or is cancelled); later activations are ignored.
+  let starting = false;
+  window.addEventListener(START_EVENT, () => {
+    if (starting) return;
+    starting = true;
+    setStartButtonLoading(layout.button, true);
+    store.update((s) => {
+      s.started = true;
+    });
+    mountGame();
+
+    const root = layout.root;
+    const finish = () => {
+      root.remove();
+      game.destroy(true);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    root.style.position = 'relative';
+    root.style.zIndex = 'var(--z-L30)';
+    root.style.transition = `opacity ${FADE_MS}ms linear`;
+    root.style.pointerEvents = 'none';
+    void root.offsetWidth;
+    root.style.opacity = '0';
+    let done = false;
+    const once = () => {
+      if (done) return;
+      done = true;
+      finish();
+    };
+    const onRootOpacity = (e: TransitionEvent) => {
+      if (e.target === root && e.propertyName === 'opacity') once();
+    };
+    root.addEventListener('transitionend', onRootOpacity);
+    root.addEventListener('transitioncancel', onRootOpacity);
+    setTimeout(once, FADE_MS + 200);
+  });
+}
+
+/** Mounts the game screens (room or garden) at the saved screen and position, and the HUD. */
+function mountGame(): void {
   const roomState = store.state;
+  // Dialogue line saved before the reload; the first screen mounted shows it instead of its default.
+  let savedLine = roomState.dialogueLine;
+  const takeSavedLine = (fallback: string): string => {
+    const line = savedLine || fallback;
+    savedLine = '';
+    return line;
+  };
+
   // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
   const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
   debugWindow.Phaser ??= {};
@@ -74,11 +125,15 @@ window.addEventListener(START_EVENT, () => {
     const room = createRoomLayout({
       title: 'Journey Log',
       subtitle: 'Day 0 • The Departure',
-      dialogue: BOY_LINES,
+      dialogue: takeSavedLine(BOY_LINES),
       room: boysRoom,
       state: roomState,
       onLookOutside: () => {
         room.doorChoice.close();
+        // Journal entry goes through the store so it is saved at once.
+        store.update((s) => {
+          if (!s.journal.includes(LOOK_OUTSIDE_JOURNAL)) s.journal.push(LOOK_OUTSIDE_JOURNAL);
+        });
         createOutsideView({
           host,
           state: roomState,
@@ -141,8 +196,10 @@ window.addEventListener(START_EVENT, () => {
   };
 
   const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
-  const mountGarden =(ctx: ScreenContext): ScreenHandle => {
-    const garden = createGardenLayout({ dialogue: ['THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?'] });
+  const mountGarden = (ctx: ScreenContext): ScreenHandle => {
+    const garden = createGardenLayout({
+      dialogue: [takeSavedLine('THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?')],
+    });
     const gardenGame = newGame(garden.viewport, GardenScene);
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
@@ -181,6 +238,7 @@ window.addEventListener(START_EVENT, () => {
     },
     screens: { room: mountRoom, garden: mountGarden },
   });
+  // Mounts the saved screen with the saved position, looted objects, inventory and journal.
   manager.restore();
   let hudPane: ReturnType<typeof createInventoryPane> | null = null;
   mountInventoryButton(host, {
@@ -197,31 +255,4 @@ window.addEventListener(START_EVENT, () => {
       hudPane.open();
     },
   });
-  const root = layout.root;
-  const finish = () => {
-    root.remove();
-    game.destroy(true);
-  };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    finish();
-    return;
-  }
-  root.style.position = 'relative';
-  root.style.zIndex = 'var(--z-L30)';
-  root.style.transition = `opacity ${FADE_MS}ms linear`;
-  root.style.pointerEvents = 'none';
-  void root.offsetWidth;
-  root.style.opacity = '0';
-  let done = false;
-  const once = () => {
-    if (done) return;
-    done = true;
-    finish();
-  };
-  const onRootOpacity = (e: TransitionEvent) => {
-    if (e.target === root && e.propertyName === 'opacity') once();
-  };
-  root.addEventListener('transitionend', onRootOpacity);
-  root.addEventListener('transitioncancel', onRootOpacity);
-  setTimeout(once, FADE_MS + 200);
-});
+}
