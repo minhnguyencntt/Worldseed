@@ -4,7 +4,7 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
-import { loadState, saveState } from './room/gameState';
+import { createStateStore, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
 import { createGardenLayout } from './ui/GardenLayout';
 import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
@@ -49,7 +49,12 @@ window.addEventListener(START_EVENT, () => {
   if (starting) return;
   starting = true;
   setStartButtonLoading(layout.button, true);
-  const roomState = loadState();
+  // Every change to the game goes through this store, which saves it.
+  const store = createStateStore();
+  store.update((s) => {
+    s.started = true;
+  });
+  const roomState = store.state;
   // Expose the running games as window.Phaser.GAMES so e2e specs can read scene geometry.
   const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
   debugWindow.Phaser ??= {};
@@ -97,7 +102,11 @@ window.addEventListener(START_EVENT, () => {
       },
       onGoOutside: () => {
         room.doorChoice.close();
-        if (!roomState.journal.includes('Stepped outside')) roomState.journal.push('Stepped outside');
+        if (!roomState.journal.includes('Stepped outside')) {
+          store.update((s) => {
+            s.journal.push('Stepped outside');
+          });
+        }
         ctx.goTo('garden');
       },
     });
@@ -165,7 +174,7 @@ window.addEventListener(START_EVENT, () => {
 
   const manager = createScreenManager({
     host,
-    state: roomState,
+    store,
     spawns: {
       room: { x: boysRoom.objects.find((o) => o.id === 'door')!.position.x, y: boysRoom.objects.find((o) => o.id === 'door')!.position.y },
       garden: gardenRoom.spawn ?? { x: 165, y: 65 },

@@ -1,4 +1,4 @@
-import type { GameState } from './gameState';
+import type { GameState, StateStore } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 
 export interface TextResult {
@@ -10,6 +10,18 @@ export interface LootResult {
   empty: boolean;
 }
 
+/** Interactions change the game through the store when given one (saved on every change). */
+type StateTarget = StateStore | GameState;
+
+const isStore = (t: StateTarget): t is StateStore => typeof (t as StateStore).update === 'function';
+
+const readState = (t: StateTarget): GameState => (isStore(t) ? t.state : t);
+
+function change(t: StateTarget, apply: (s: GameState) => void): void {
+  if (isStore(t)) t.update(apply);
+  else apply(t);
+}
+
 function getObject(room: Room, objectId: string): RoomObject {
   const object = room.objects.find((o) => o.id === objectId);
   if (!object) throw new Error(`Unknown object: ${objectId}`);
@@ -19,32 +31,38 @@ function getObject(room: Room, objectId: string): RoomObject {
 const searchEntry = (o: RoomObject) => `Searched ${o.name}`;
 
 /** An object has nothing left when it has no loot or was already looted. */
-export function isEmpty(room: Room, state: GameState, objectId: string): boolean {
+export function isEmpty(room: Room, state: StateTarget, objectId: string): boolean {
   const object = getObject(room, objectId);
-  return object.loot.length === 0 || state.looted.has(object.id);
+  return object.loot.length === 0 || readState(state).looted.has(object.id);
 }
 
-export function inspect(room: Room, state: GameState, objectId: string): TextResult {
+export function inspect(room: Room, state: StateTarget, objectId: string): TextResult {
   const object = getObject(room, objectId);
-  state.journal.push(`Inspected ${object.name}`);
+  change(state, (s) => {
+    s.journal.push(`Inspected ${object.name}`);
+  });
   return { text: object.inspect };
 }
 
-export function search(room: Room, state: GameState, objectId: string): TextResult {
+export function search(room: Room, state: StateTarget, objectId: string): TextResult {
   const object = getObject(room, objectId);
-  state.journal.push(searchEntry(object));
+  change(state, (s) => {
+    s.journal.push(searchEntry(object));
+  });
   return { text: object.search };
 }
 
 /** Takes the object's loot once, and only after it has been searched. */
-export function loot(room: Room, state: GameState, objectId: string): LootResult {
+export function loot(room: Room, state: StateTarget, objectId: string): LootResult {
   const object = getObject(room, objectId);
   if (isEmpty(room, state, objectId)) return { items: [], empty: true };
-  if (!state.journal.includes(searchEntry(object))) return { items: [], empty: false };
+  if (!readState(state).journal.includes(searchEntry(object))) return { items: [], empty: false };
 
   const items = object.loot.map((i) => ({ ...i }));
-  state.inventory.push(...items);
-  state.looted.add(object.id);
-  state.journal.push(`Looted ${object.name}: ${items.map((i) => i.name).join(', ')}`);
+  change(state, (s) => {
+    s.inventory.push(...items.map((i) => ({ ...i })));
+    s.looted.add(object.id);
+    s.journal.push(`Looted ${object.name}: ${items.map((i) => i.name).join(', ')}`);
+  });
   return { items, empty: true };
 }
