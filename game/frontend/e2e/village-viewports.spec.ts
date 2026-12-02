@@ -3,14 +3,20 @@ import { VIEWPORTS } from './viewports';
 import { waitForLayoutSettled } from './settle';
 import { findHorizontalOverflow, findOverlaps } from './geometry';
 
-// The village and a shop at every mandatory viewport (plus a landscape phone): no horizontal
-// overflow, no overlaps between the main pieces, and no clipped text or control outside the viewport.
+// The village and each of its three shops at every mandatory viewport (plus a landscape phone): no
+// horizontal overflow, no overlaps between the main pieces, and no clipped text or control outside the viewport.
 const STORAGE_KEY = 'worldseed.gameState.v1';
 const VILLAGE = '[data-village-screen]';
 const VILLAGE_CANVAS = `${VILLAGE} [data-village-viewport] canvas`;
 const SHOP = '[data-shop-dialog]';
 const PANEL = '[data-shop-panel]';
-const LEFT_STALL = { x: 70, y: 70 };
+
+// Each stall's tap point in the village, and the goods its shop sells.
+const SHOPS = [
+  { name: 'hot-cocoa', stall: { x: 70, y: 70 }, goods: ['hot-cocoa', 'gingerbread-cookie', 'winter-hat'] },
+  { name: 'skates-and-sleds', stall: { x: 250, y: 70 }, goods: ['lantern', 'ice-skates', 'toy-sled'] },
+  { name: 'souvenirs', stall: { x: 70, y: 140 }, goods: ['little-medal', 'wool-scarf'] },
+];
 
 const VILLAGE_OVERLAP = [
   `${VILLAGE} [data-region="viewport"]`,
@@ -19,14 +25,18 @@ const VILLAGE_OVERLAP = [
 ];
 const VILLAGE_CONTROLS = [`${VILLAGE} [data-action="walk"]`, `${VILLAGE} [data-action="shell"]`];
 
-const SHOP_OVERLAP = [
-  `${PANEL} [data-shop-purse]`,
-  `${PANEL} [data-good-id="lantern"]`,
-  `${PANEL} [data-good-id="wool-scarf"]`,
-  `${PANEL} .shop-dialog__close`,
-  `${PANEL} [data-shop-message]`,
-];
-const SHOP_CONTROLS = [`${PANEL} [data-good-id="lantern"]`, `${PANEL} [data-good-id="wool-scarf"]`, `${PANEL} .shop-dialog__close`];
+function shopOverlap(goods: string[]): string[] {
+  return [
+    `${PANEL} [data-shop-purse]`,
+    ...goods.map((g) => `${PANEL} [data-good-id="${g}"]`),
+    `${PANEL} .shop-dialog__close`,
+    `${PANEL} [data-shop-message]`,
+  ];
+}
+
+function shopControls(goods: string[]): string[] {
+  return [...goods.map((g) => `${PANEL} [data-good-id="${g}"]`), `${PANEL} .shop-dialog__close`];
+}
 
 async function seedVillage(page: Page): Promise<void> {
   await page.goto('/');
@@ -55,13 +65,13 @@ async function seedVillage(page: Page): Promise<void> {
   await expect(page.locator(VILLAGE_CANVAS)).toBeVisible({ timeout: 15000 });
 }
 
-async function openShop(page: Page): Promise<void> {
+async function openShop(page: Page, stall: { x: number; y: number }): Promise<void> {
   await waitForLayoutSettled(page);
   const box = await page.locator(VILLAGE_CANVAS).boundingBox();
   if (!box) throw new Error('village canvas has no box');
   const fit = Math.min(box.width / 320, box.height / 180);
   const zoom = fit >= 1 ? Math.floor(fit) : fit;
-  await page.mouse.click(box.x + box.width / 2 + (LEFT_STALL.x - 160) * zoom, box.y + box.height / 2 + (LEFT_STALL.y - 90) * zoom);
+  await page.mouse.click(box.x + box.width / 2 + (stall.x - 160) * zoom, box.y + box.height / 2 + (stall.y - 90) * zoom);
   await expect(page.locator(PANEL)).toBeVisible({ timeout: 15000 });
   await expect(page.locator(SHOP)).toBeVisible();
   await waitForLayoutSettled(page);
@@ -139,14 +149,16 @@ for (const vp of VIEWPORTS) {
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test(`shop at ${size}: no overflow, overlap or clipping`, async ({ page }) => {
-    test.setTimeout(90000);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    await page.setViewportSize({ width: vp.width, height: vp.height });
-    await seedVillage(page);
-    await openShop(page);
-    await assertNoProblems(page, SHOP_OVERLAP, [PANEL], SHOP_CONTROLS);
-    expect(errors, errors.join('\n')).toEqual([]);
-  });
+  for (const shop of SHOPS) {
+    test(`shop ${shop.name} at ${size}: no overflow, overlap or clipping`, async ({ page }) => {
+      test.setTimeout(90000);
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await seedVillage(page);
+      await openShop(page, shop.stall);
+      await assertNoProblems(page, shopOverlap(shop.goods), [PANEL], shopControls(shop.goods));
+      expect(errors, errors.join('\n')).toEqual([]);
+    });
+  }
 }
