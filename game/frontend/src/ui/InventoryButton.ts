@@ -1,4 +1,5 @@
 import './hudButton.css';
+import './backpack.css';
 import bagUrl from '../art/inventory-bag.png';
 
 export interface InventoryButtonOptions {
@@ -9,6 +10,8 @@ export interface InventoryButton {
   root: HTMLButtonElement;
   setDisabled(disabled: boolean): void;
   setPressed(pressed: boolean): void;
+  /** Shows or hides the pulsing dot that leads the boy to the seed in the Backpack. */
+  setMarker(shown: boolean): void;
   destroy(): void;
 }
 
@@ -29,6 +32,13 @@ export function createInventoryButton(options: InventoryButtonOptions): Inventor
   img.classList.add('hud-button__icon');
   img.classList.add('inventory-button__icon');
   root.appendChild(img);
+  // A decoration only: no text, hidden from assistive tech; a tap on it is a tap on the button.
+  const marker = document.createElement('span');
+  marker.className = 'inventory-button__marker';
+  marker.setAttribute('data-backpack-marker', '');
+  marker.setAttribute('aria-hidden', 'true');
+  marker.hidden = true;
+  root.appendChild(marker);
 
   // The button owns its pointer events: the room behind never sees them, and only click opens.
   for (const type of ['pointerdown', 'pointerup', 'mousedown', 'touchstart']) {
@@ -46,6 +56,9 @@ export function createInventoryButton(options: InventoryButtonOptions): Inventor
       root.disabled = d;
     },
     setPressed: (p) => root.setAttribute('aria-pressed', String(p)),
+    setMarker: (shown) => {
+      marker.hidden = !shown;
+    },
     destroy: () => root.remove(),
   };
 }

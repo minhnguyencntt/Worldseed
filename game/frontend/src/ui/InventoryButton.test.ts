@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInventoryButton, mountInventoryButton } from './InventoryButton';
 import { createGardenLayout } from './GardenLayout';
 import { createRoomLayout } from './RoomLayout';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { createDefaultState } from '../room/gameState';
+import { SOIL_PATCH_PLACE } from '../room/items';
+import { createInventoryPane } from './InventoryPane';
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -125,5 +129,108 @@ describe('one bag button on every screen', () => {
   it('lives outside any screen root so it is the same element on every screen', () => {
     const b = mountInventoryButton(document.body, { onOpen: () => {} });
     expect(b.root.parentElement).toBe(document.body);
+  });
+});
+
+describe('backpack marker on the bag button', () => {
+  const markerOf = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-backpack-marker]');
+
+  it('has a marker inside the button that is hidden until it is shown', () => {
+    const b = createInventoryButton({ onOpen: () => {} });
+    expect(markerOf(b.root)).not.toBeNull();
+    expect(markerOf(b.root)!.hidden).toBe(true);
+  });
+
+  it('shows the marker with setMarker(true) and removes it with setMarker(false)', () => {
+    const b = createInventoryButton({ onOpen: () => {} });
+    document.body.appendChild(b.root);
+    b.setMarker(true);
+    expect(markerOf(b.root)!.hidden).toBe(false);
+    b.setMarker(false);
+    expect(markerOf(b.root)!.hidden).toBe(true);
+  });
+
+  it('is a decoration with no text and no effect on the button label', () => {
+    const b = createInventoryButton({ onOpen: () => {} });
+    b.setMarker(true);
+    const marker = markerOf(b.root)!;
+    expect(marker.getAttribute('aria-hidden')).toBe('true');
+    expect(marker.textContent?.trim()).toBe('');
+    expect(b.root.getAttribute('aria-label')).toBe('Open inventory');
+  });
+
+  it('a tap on the shown marker opens the backpack, as a tap on the button does', () => {
+    const onOpen = vi.fn();
+    const b = createInventoryButton({ onOpen });
+    document.body.appendChild(b.root);
+    b.setMarker(true);
+    markerOf(b.root)!.click();
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the marker state on a mounted button that is mounted again', () => {
+    const onOpen = vi.fn();
+    const first = mountInventoryButton(document.body, { onOpen });
+    first.setMarker(true);
+    const again = mountInventoryButton(document.body, { onOpen });
+    expect(again.root).toBe(first.root);
+    expect(markerOf(again.root)!.hidden).toBe(false);
+    again.setMarker(false);
+  });
+});
+
+describe('backpack marker look (backpack.css)', () => {
+  const css = readFileSync(join(__dirname, 'backpack.css'), 'utf8');
+
+  it('stops the pulse under reduced motion, leaving a still dot', () => {
+    expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?animation:\s*none/);
+  });
+
+  it('adds no literal z-index value; the layers come from the shared scale', () => {
+    expect(css).not.toMatch(/z-index:\s*-?\d/);
+  });
+
+  it('lets taps pass through the dot to the button', () => {
+    expect(css).toMatch(/pointer-events:\s*none/);
+  });
+});
+
+describe('USE on the seed in the Backpack', () => {
+  const useSeed = () => document.querySelector<HTMLButtonElement>('[data-item="seed"] [data-action="use"]')!;
+
+  it('in the garden, the Backpack closes before the seed is planted', () => {
+    const state = createDefaultState();
+    let openWhenUsed: boolean | undefined;
+    const onUse = vi.fn();
+    const pane = createInventoryPane({
+      state,
+      place: () => SOIL_PATCH_PLACE,
+      onUse: (id) => {
+        openWhenUsed = pane.isOpen();
+        onUse(id);
+      },
+    });
+    document.body.appendChild(pane.root);
+    pane.open();
+    useSeed().click();
+    expect(openWhenUsed).toBe(false);
+    expect(pane.root.hidden).toBe(true);
+    expect(onUse).toHaveBeenCalledTimes(1);
+    expect(onUse).toHaveBeenCalledWith('seed');
+  });
+
+  it('outside the garden, USE keeps the Backpack open, keeps the seed and plants nothing', () => {
+    const state = createDefaultState();
+    const onUse = vi.fn();
+    const pane = createInventoryPane({ state, onUse });
+    document.body.appendChild(pane.root);
+    pane.open();
+    useSeed().click();
+    expect(onUse).not.toHaveBeenCalled();
+    expect(pane.isOpen()).toBe(true);
+    expect(state.inventory.some((i) => i.id === 'seed')).toBe(true);
+    const line = pane.root.querySelector<HTMLElement>('[data-boy-line]')!;
+    expect(line.hidden).toBe(false);
+    expect(line.textContent).toBe("It won't grow here.");
   });
 });

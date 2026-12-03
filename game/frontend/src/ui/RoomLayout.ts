@@ -78,15 +78,18 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   // Shown in full at once (like the garden), so a saved line is never half-typed on reload.
   dialogue.setText(Array.isArray(text.dialogue) ? text.dialogue.join(' ') : text.dialogue);
   dialogueRegion.appendChild(dialogue.root);
-  // On short phone screens the scene column scrolls, so a new line can start below its visible
+  // On short phone screens the scene column scrolls, so a line can start below its visible
   // bottom: scroll the column just enough that the whole dialogue panel sits above the action bar.
-  const showLine = (line: string) => {
-    dialogue.setText(line);
+  const keepDialogueInView = () => {
     const scene = dialogueRegion.parentElement;
     if (!scene) return;
     const sceneBox = scene.getBoundingClientRect();
     const dialogueBox = dialogueRegion.getBoundingClientRect();
     if (dialogueBox.bottom > sceneBox.bottom) scene.scrollTop += dialogueBox.bottom - sceneBox.bottom;
+  };
+  const showLine = (line: string) => {
+    dialogue.setText(line);
+    keepDialogueInView();
   };
 
   const action = document.createElement('div');
@@ -148,6 +151,9 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
   if (journey) root.appendChild(journey.root);
   root.append(doorChoice.root);
   root.style.position = 'relative';
+  // The opening line can be taller than a 320x568 screen leaves: once the room is on screen,
+  // scroll the scene so the whole panel shows (a line that already fits does not move).
+  requestAnimationFrame(keepDialogueInView);
   return {
     root,
     viewport,

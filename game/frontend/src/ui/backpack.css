@@ -1,0 +1,39 @@
+/* Backpack marker: a pulsing gold dot on the bag button until the boy opens the Backpack or plants the seed.
+   Sits inside the 48px button, on top of its icon by source order (no z-index), and never takes a tap. */
+.inventory-button__marker {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--color-gold);
+  border: 2px solid var(--color-navy);
+  pointer-events: none;
+  animation: backpack-marker-pulse 1.6s ease-in-out infinite;
+}
+
+/* The hidden attribute must win over the display rule above. */
+.inventory-button__marker[hidden] {
+  display: none;
+}
+
+@keyframes backpack-marker-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.6;
+  }
+}
+
+/* Reduced motion: the dot stays still, still visible. */
+@media (prefers-reduced-motion: reduce) {
+  .inventory-button__marker {
+    animation: none;
+  }
+}

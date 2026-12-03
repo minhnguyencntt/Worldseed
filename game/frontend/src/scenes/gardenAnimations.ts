@@ -13,6 +13,7 @@ import crowData from '../art/garden-hens-crow.json';
 import crowUrl from '../art/garden-hens-crow.png';
 import plantingData from '../art/garden-planting.json';
 import sproutData from '../art/garden-sprout.json';
+import patchMarkerData from '../../public/assets/garden/patch-marker.json';
 
 interface SheetData {
   frameWidth: number;
@@ -127,6 +128,40 @@ export function createPlantingAnimations(scene: Phaser.Scene): void {
       repeat: -1,
     });
   }
+}
+
+/** The arrow over the empty soil patch: a bobbing sprite sheet (frame size, count and rate from its json). */
+export const PATCH_MARKER_KEY = 'garden-patch-marker';
+export const PATCH_MARKER_ANIM_KEY = 'garden-patch-marker-loop';
+/** Frame held under reduced motion. */
+export const PATCH_MARKER_STILL_FRAME = 0;
+
+const patchMarkerUrl = `${import.meta.env.BASE_URL}assets/garden/patch-marker.png`;
+
+export function loadPatchMarkerSheet(scene: Phaser.Scene): void {
+  scene.load.spritesheet(PATCH_MARKER_KEY, patchMarkerUrl, {
+    frameWidth: patchMarkerData.frameWidth,
+    frameHeight: patchMarkerData.frameHeight,
+  });
+}
+
+/**
+ * Adds the arrow with its bottom-centre at x, y and loops it at the json rate. Under reduced motion it
+ * holds its still frame instead. The loop is registered once however many arrows are added.
+ */
+export function createPatchMarkerSprite(scene: Phaser.Scene, x: number, y: number, reduceMotion: boolean): Phaser.GameObjects.Sprite {
+  if (!scene.anims.exists(PATCH_MARKER_ANIM_KEY)) {
+    scene.anims.create({
+      key: PATCH_MARKER_ANIM_KEY,
+      frames: scene.anims.generateFrameNumbers(PATCH_MARKER_KEY, { start: 0, end: patchMarkerData.frameCount - 1 }),
+      frameRate: patchMarkerData.fps,
+      repeat: -1,
+    });
+  }
+  const sprite = scene.add.sprite(x, y, PATCH_MARKER_KEY, PATCH_MARKER_STILL_FRAME).setOrigin(0.5, 1);
+  if (reduceMotion) sprite.setFrame(PATCH_MARKER_STILL_FRAME);
+  else sprite.play(PATCH_MARKER_ANIM_KEY);
+  return sprite;
 }
 
 /** Register looping frame animations and add their sprites; under reduced motion they hold frame 0. */

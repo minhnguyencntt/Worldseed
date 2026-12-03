@@ -56,10 +56,24 @@ export interface GameState {
   journal: string[];
   /** The soil patch: 'planted' once a seed is put in it. */
   patch: PatchState;
+  /** Whether the boy has opened the Backpack. Until he does, the Backpack marker can lead him to the seed. */
+  backpackOpened: boolean;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
 export const DEFAULT_SPAWN: Point = { x: 160, y: 130 };
+
+/**
+ * Whether the Backpack button shows its marker: the Backpack is not opened yet, the seed is held
+ * and the soil patch is still empty. Derived from the state, so it is never saved on its own.
+ */
+export function backpackMarkerShown(state: GameState): boolean {
+  return (
+    !state.backpackOpened &&
+    state.patch === 'empty' &&
+    state.inventory.some((i) => i.id === 'seed')
+  );
+}
 
 /**
  * Coins an old save's plain 'coins' inventory item counts for when migrated into the purse.
@@ -81,6 +95,7 @@ export function createDefaultState(): GameState {
     purse: 0,
     journal: [],
     patch: 'empty',
+    backpackOpened: false,
   };
 }
 
@@ -153,6 +168,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       purse: state.purse,
       journal: state.journal,
       patch: state.patch,
+      backpackOpened: state.backpackOpened,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -193,6 +209,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       purse,
       journal,
       patch,
+      backpackOpened,
     } = data;
     if (!isBoolean(started)) return createDefaultState();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -211,6 +228,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (!Array.isArray(journal) || !journal.every(isString)) return createDefaultState();
     // Saves from before the patch field have no patch; it loads as empty and the inventory is kept.
     if (patch !== undefined && !isPatchState(patch)) return createDefaultState();
+    // Saves from before the backpack field have none; the Backpack counts as not opened yet.
+    if (backpackOpened !== undefined && !isBoolean(backpackOpened)) return createDefaultState();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -232,6 +251,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       purse: migratedPurse,
       journal: [...journal],
       patch: isPatchState(patch) ? patch : 'empty',
+      backpackOpened: backpackOpened === true,
     };
   } catch {
     return createDefaultState();

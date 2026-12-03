@@ -5,7 +5,7 @@ import type { StateStore } from '../room/gameState';
 const PORTRAIT_URL = new URL('../art/boy-portrait.webp', import.meta.url).href;
 
 export const BOY_LINES =
-  'HELLO, TRAVELER! I FOUND A TINY SEED. WILL YOU HELP ME GROW A WORLD?';
+  'HELLO, TRAVELER! I FOUND A TINY SEED. THE SEED IS IN THE BACKPACK. WILL YOU HELP ME GROW A WORLD?';
 
 export interface DialogueParts {
   root: HTMLElement;
