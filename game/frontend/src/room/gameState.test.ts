@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   STATE_VERSION,
   STORAGE_KEY,
+  backpackMarkerShown,
   createDefaultState,
   createStateStore,
   loadState,
@@ -726,5 +727,99 @@ describe('gameState old saves before the patch field', () => {
     const reloaded = createStateStore(storage).state;
     expect(reloaded.inventory).toEqual([key]);
     expect(reloaded.patch).toBe('empty');
+  });
+});
+
+describe('gameState backpack opened flag', () => {
+  const pre = () => JSON.parse(PRE_CHANGE_SAVE) as Record<string, unknown>;
+
+  it('a new game has the backpack not yet opened', () => {
+    expect(createDefaultState().backpackOpened).toBe(false);
+  });
+
+  it('saves the flag and restores it after a reload', () => {
+    const storage = makeStorage();
+    const state = createDefaultState();
+    state.backpackOpened = true;
+    saveState(state, storage);
+    expect(JSON.parse(storage.data.get(STORAGE_KEY)!).backpackOpened).toBe(true);
+    expect(loadState(storage).backpackOpened).toBe(true);
+  });
+
+  it('a save without the field still loads, with the backpack not opened and the rest kept', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, PRE_CHANGE_SAVE);
+    const loaded = loadState(storage);
+    expect(loaded.started).toBe(true);
+    expect(loaded.backpackOpened).toBe(false);
+    expect(loaded.inventory.map((i) => i.id)).toEqual(['key']);
+  });
+
+  it('a save with a flag that is not true or false loads as a fresh game', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, JSON.stringify({ ...pre(), backpackOpened: 'yes' }));
+    const loaded = loadState(storage);
+    expect(loaded.started).toBe(false);
+    expect(loaded.backpackOpened).toBe(false);
+  });
+
+  it('stays opened after a change and a reload through the store', () => {
+    const storage = makeStorage();
+    createStateStore(storage).update((s) => {
+      s.backpackOpened = true;
+    });
+    expect(createStateStore(storage).state.backpackOpened).toBe(true);
+  });
+
+  it('START OVER resets the flag, in memory and after a reload', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.backpackOpened = true;
+    });
+    store.reset();
+    expect(store.state.backpackOpened).toBe(false);
+    expect(createStateStore(storage).state.backpackOpened).toBe(false);
+  });
+});
+
+describe('gameState backpack marker condition', () => {
+  it('shows for a new game: the seed is held, the patch is empty and the backpack is not opened', () => {
+    expect(backpackMarkerShown(createDefaultState())).toBe(true);
+  });
+
+  it('is hidden once the backpack has been opened', () => {
+    const state = createDefaultState();
+    state.backpackOpened = true;
+    expect(backpackMarkerShown(state)).toBe(false);
+  });
+
+  it('is hidden once the seed is planted, with the backpack still unopened', () => {
+    const state = createDefaultState();
+    useItem(state, 'seed', 'soil-patch');
+    expect(state.backpackOpened).toBe(false);
+    expect(backpackMarkerShown(state)).toBe(false);
+  });
+
+  it('is hidden when no seed is held', () => {
+    const state = createDefaultState();
+    state.inventory = [];
+    expect(backpackMarkerShown(state)).toBe(false);
+  });
+
+  it('shows for an old save that holds the seed on an empty patch', () => {
+    const storage = makeStorage();
+    const data = { ...(JSON.parse(PRE_CHANGE_SAVE) as Record<string, unknown>), patch: 'empty' };
+    data.inventory = createDefaultState().inventory;
+    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    expect(backpackMarkerShown(loadState(storage))).toBe(true);
+  });
+
+  it('stays hidden across a reload once the seed is planted', () => {
+    const storage = makeStorage();
+    createStateStore(storage).update((s) => {
+      useItem(s, 'seed', 'soil-patch');
+    });
+    expect(backpackMarkerShown(createStateStore(storage).state)).toBe(false);
   });
 });

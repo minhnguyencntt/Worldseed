@@ -4,14 +4,14 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
-import { createStateStore, saveState } from './room/gameState';
+import { backpackMarkerShown, createStateStore, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
 import { SOIL_PATCH_PLACE, useItem } from './room/items';
 import { createGardenLayout } from './ui/GardenLayout';
 import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
 import { createInventoryPane } from './ui/InventoryPane';
-import { mountInventoryButton } from './ui/InventoryButton';
+import { mountInventoryButton, type InventoryButton } from './ui/InventoryButton';
 import { mountStartOverButton } from './ui/StartOverButton';
 import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openConfirmDialog } from './ui/ConfirmDialog';
@@ -143,6 +143,9 @@ function mountGame(): void {
   let activeGardenGame: ReturnType<typeof newGame> | null = null;
   // Opens the outside view of a world over the mounted room; set by mountRoom. Used by LOOK OUTSIDE and on reload.
   let openOutside: ((world: OutsideWorldId) => void) | null = null as ((world: OutsideWorldId) => void) | null;
+  // The bag button, once mounted. The Backpack marker follows the state: call syncBackpackMarker after any change to it.
+  let inventoryButton: InventoryButton | undefined;
+  const syncBackpackMarker = (): void => inventoryButton?.setMarker(backpackMarkerShown(roomState));
   // A saved outside view reopens on load, over the room, once the room is mounted.
   const reopenOutside = roomState.screen === 'outside';
   // Dialogue line saved before the reload; the first screen mounted shows it instead of its default.
@@ -323,6 +326,7 @@ function mountGame(): void {
         store.update((s) => {
           used = useItem(s, 'seed', SOIL_PATCH_PLACE).used;
         });
+        syncBackpackMarker();
         return used;
       },
     });
@@ -470,8 +474,15 @@ function mountGame(): void {
   // A saved village mounts the village itself, not the room the manager would fall back to.
   if (roomState.screen === 'village') enterVillage();
   else manager.restore();
-  const inventoryButton = mountInventoryButton(host, {
+  inventoryButton = mountInventoryButton(host, {
     onOpen: () => {
+      // The first open of the Backpack is saved, which takes the marker away for good.
+      if (!roomState.backpackOpened) {
+        store.update((s) => {
+          s.backpackOpened = true;
+        });
+        syncBackpackMarker();
+      }
       // Room visible: its own pane. Garden / outside view (room absent or hidden): a shared pane on the host.
       if (activeRoom && !activeRoom.root.hidden && activeRoom.inventory) {
         activeRoom.inventory.open();
@@ -492,6 +503,7 @@ function mountGame(): void {
       hudPane.open();
     },
   });
+  syncBackpackMarker();
   // Beside the bag on the room, outside view and garden. The confirm dialog decides whether to reset.
   const startOverButton = mountStartOverButton(host, {
     onStartOver: () => {
@@ -569,7 +581,8 @@ function mountGame(): void {
     activeWinter = null;
     hudPane?.destroy();
     hudPane = null;
-    inventoryButton.destroy();
+    inventoryButton?.destroy();
+    inventoryButton = undefined;
     startOverButton.destroy();
     whatNextButton.destroy();
     whatNextButtonRef = null;
