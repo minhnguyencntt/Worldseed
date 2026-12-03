@@ -290,7 +290,7 @@ describe('WinterScene door', () => {
     const { scene, tap, boy, settle } = await makeScene({ onDoorTap: () => void doors.push(1) });
     scene.create();
     const door = winterRoom.objects.find((o) => o.id === 'door')!;
-    tap(165, 170);
+    tap(160, 95);
     settle();
     expect(doors).toHaveLength(1);
     expect(Math.abs(boy().x - door.position.x)).toBeLessThanOrEqual(8);
