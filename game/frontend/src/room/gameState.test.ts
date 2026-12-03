@@ -809,7 +809,10 @@ describe('gameState backpack marker condition', () => {
 
   it('shows for an old save that holds the seed on an empty patch', () => {
     const storage = makeStorage();
-    const data = { ...(JSON.parse(PRE_CHANGE_SAVE) as Record<string, unknown>), patch: 'empty' };
+    const data: Record<string, unknown> = {
+      ...(JSON.parse(PRE_CHANGE_SAVE) as Record<string, unknown>),
+      patch: 'empty',
+    };
     data.inventory = createDefaultState().inventory;
     storage.setItem(STORAGE_KEY, JSON.stringify(data));
     expect(backpackMarkerShown(loadState(storage))).toBe(true);

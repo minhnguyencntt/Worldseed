@@ -133,13 +133,13 @@ describe('createPatchMarkerSprite', () => {
 
   it('plays the loop when motion is allowed', () => {
     const { scene } = makeScene();
-    const arrow = createPatchMarkerSprite(scene, 56, 60, false);
+    const arrow = createPatchMarkerSprite(scene, 56, 60, false) as unknown as FakeSprite;
     expect(arrow.played).toContain(PATCH_MARKER_ANIM_KEY);
   });
 
   it('shows a still frame and plays nothing under reduced motion', () => {
     const { scene } = makeScene();
-    const arrow = createPatchMarkerSprite(scene, 56, 60, true);
+    const arrow = createPatchMarkerSprite(scene, 56, 60, true) as unknown as FakeSprite;
     expect(arrow.played).toEqual([]);
     expect(arrow.frame).toBe(PATCH_MARKER_STILL_FRAME);
     expect(PATCH_MARKER_STILL_FRAME).toBeGreaterThanOrEqual(0);

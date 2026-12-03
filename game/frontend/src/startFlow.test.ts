@@ -190,12 +190,13 @@ describe('START OVER brings the marker back', () => {
     click(document.querySelector('[data-start-over-button]'));
     click(dialogButton('START OVER'));
     await settle();
+    // The new game's start screen carries the opening line until START removes it.
+    expect(openingLine()).toMatch(/seed is in the backpack/i);
     window.dispatchEvent(new CustomEvent(START_EVENT));
     await settle();
 
     expect(markerShown()).toBe(true);
     expect(saved().backpackOpened).toBe(false);
-    expect(openingLine()).toMatch(/seed is in the backpack/i);
   });
 });
 
