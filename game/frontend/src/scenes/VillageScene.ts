@@ -7,6 +7,7 @@ import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import type { Point } from '../room/types';
 import { getSceneSize, SCENE_H, SCENE_W } from '../ui/sceneScale';
+import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
 import {
   createWinterBoyAnimations,
   loadWinterBoySheets,
@@ -57,6 +58,8 @@ export class VillageScene extends Phaser.Scene {
   private pendingReturn = false;
   /** The shop of the stall the boy is walking to, null when no stall was tapped. */
   private pendingStall: string | null = null;
+  /** The live name of the gate under the pointer or the last tap. */
+  private exitLabel?: ExitLabel;
 
   constructor() {
     super(VILLAGE_SCENE_KEY);
@@ -94,7 +97,15 @@ export class VillageScene extends Phaser.Scene {
       );
       if (point) this.handleTap(point);
     };
+    const onMove = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: VILLAGE_WIDTH, height: VILLAGE_HEIGHT }, villageRoom);
+      this.exitLabel?.show(point ? exitLabelAt('village', point) : null);
+    };
+    const parent = this.game?.canvas?.parentElement;
+    this.exitLabel = parent ? createExitLabel(parent) : undefined;
+    this.exitLabel?.show(null);
     this.input?.on('pointerdown', onPointer);
+    this.input?.on('pointermove', onMove);
 
     this.onResize = () => {
       this.scale.updateBounds();
@@ -105,6 +116,9 @@ export class VillageScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input?.off('pointerdown', onPointer);
+      this.input?.off('pointermove', onMove);
+      this.exitLabel?.destroy();
+      this.exitLabel = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       this.boy = undefined;
@@ -159,6 +173,7 @@ export class VillageScene extends Phaser.Scene {
   private handleTap(point: Point): void {
     const walker = this.walker;
     if (!walker) return;
+    this.exitLabel?.show(exitLabelAt('village', point));
     this.pendingReturn = false;
     this.pendingStall = null;
     if (isGateTap(point)) {

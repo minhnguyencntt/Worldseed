@@ -12,6 +12,7 @@ import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direc
 import { loadState, type GameState } from '../room/gameState';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
+import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
 import {
   CROW_ANIM_KEY,
   CROW_STILL_FRAME,
@@ -99,6 +100,8 @@ export class GardenScene extends Phaser.Scene {
   private henSprite?: Phaser.GameObjects.Sprite;
   // True while a hen is crowing: a tap then adds no second sound.
   private crowing = false;
+  /** The live name of the door or gate under the pointer or the last tap. */
+  private exitLabel?: ExitLabel;
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -157,6 +160,13 @@ export class GardenScene extends Phaser.Scene {
       const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: gardenRoom.width, height: gardenRoom.height }, gardenRoom);
       if (point) this.handleTap(point);
     };
+    const onMove = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: gardenRoom.width, height: gardenRoom.height }, gardenRoom);
+      this.exitLabel?.show(point ? exitLabelAt('garden', point) : null);
+    };
+    const parent = this.game?.canvas?.parentElement;
+    this.exitLabel = parent ? createExitLabel(parent) : undefined;
+    this.exitLabel?.show(null);
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const dir = directionForKey(event.key);
@@ -169,6 +179,7 @@ export class GardenScene extends Phaser.Scene {
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
+    this.input?.on('pointermove', onMove);
     this.input?.keyboard?.on('keydown', onKey);
 
     this.onResize = () => {
@@ -180,7 +191,10 @@ export class GardenScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input?.off('pointerdown', onPointer);
+      this.input?.off('pointermove', onMove);
       this.input?.keyboard?.off('keydown', onKey);
+      this.exitLabel?.destroy();
+      this.exitLabel = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       this.boy = undefined;
@@ -241,6 +255,7 @@ export class GardenScene extends Phaser.Scene {
   private handleTap(point: { x: number; y: number }): void {
     const walker = this.walker;
     if (!walker) return;
+    this.exitLabel?.show(exitLabelAt('garden', point));
     // A hen is a tap target of its own: the boy does not walk, and a pending door or gate is kept as it was.
     if (isHenTap(point, HEN_ANCHOR, HEN_SIZE)) {
       this.crow();

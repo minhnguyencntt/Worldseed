@@ -9,6 +9,7 @@ import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import type { BlockedArea, Point, RoomObject } from '../room/types';
 import { getSceneSize, SCENE_H, SCENE_W } from '../ui/sceneScale';
+import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
 import {
   createWinterAnimations,
   createWinterBoyAnimations,
@@ -91,6 +92,8 @@ export class WinterScene extends Phaser.Scene {
   private pendingGate = false;
   private pendingProp: RoomObject | null = null;
   private state?: GameState;
+  /** The live name of the door or gate under the pointer or the last tap. */
+  private exitLabel?: ExitLabel;
 
   constructor() {
     super(WINTER_SCENE_KEY);
@@ -133,6 +136,13 @@ export class WinterScene extends Phaser.Scene {
       );
       if (point) this.handleTap(point);
     };
+    const onMove = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: WINTER_WIDTH, height: WINTER_HEIGHT }, winterRoom);
+      this.exitLabel?.show(point ? exitLabelAt('winter', point) : null);
+    };
+    const parent = this.game?.canvas?.parentElement;
+    this.exitLabel = parent ? createExitLabel(parent) : undefined;
+    this.exitLabel?.show(null);
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const dir = directionForKey(event.key);
@@ -146,6 +156,7 @@ export class WinterScene extends Phaser.Scene {
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
+    this.input?.on('pointermove', onMove);
     this.input?.keyboard?.on('keydown', onKey);
 
     this.onResize = () => {
@@ -157,7 +168,10 @@ export class WinterScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input?.off('pointerdown', onPointer);
+      this.input?.off('pointermove', onMove);
       this.input?.keyboard?.off('keydown', onKey);
+      this.exitLabel?.destroy();
+      this.exitLabel = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       this.boy = undefined;
@@ -221,6 +235,7 @@ export class WinterScene extends Phaser.Scene {
   private handleTap(point: Point): void {
     const walker = this.walker;
     if (!walker) return;
+    this.exitLabel?.show(exitLabelAt('winter', point));
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingProp = null;
