@@ -17,6 +17,8 @@ export const gardenRoom: Room = {
   objects: [
     object('cottage-door', 'Cottage Door', 165, 95, 'The round wooden door of the cottage.', 'Nothing hides here.'),
     object('garden-gate', 'Garden Gate', 160, 170, 'A gate in the fence leading out to the road.', 'Nothing hides here.'),
+    // Left of the hens, in the grass between the trunk and the washing line; the boy stands beside it.
+    object('soil-patch', 'Soil Patch', 56, 104, 'An empty patch of soil, ready for a seed.', 'Nothing hides here.'),
   ],
   blocked: [
     // cottage roof, walls, chimney and the oak canopies behind it; wall base is y=100

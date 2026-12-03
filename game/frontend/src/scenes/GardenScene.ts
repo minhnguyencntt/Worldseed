@@ -19,9 +19,16 @@ import {
   GARDEN_EFFECTS,
   GARDEN_HENS_CROW_KEY,
   GARDEN_HENS_KEY,
+  PLANTING_ANIM_KEY,
+  PLANTING_KEY,
+  SOIL_PATCH_KEY,
+  SPROUT_KEY,
+  SPROUT_LOOP_KEY,
   createGardenAnimations,
   createHenCrowAnimation,
+  createPlantingAnimations,
   loadGardenAnimationSheets,
+  loadPlantingSheets,
 } from './gardenAnimations';
 
 export const GARDEN_SCENE_KEY = 'garden';
@@ -34,12 +41,31 @@ export interface GardenHooks {
   onGateTap?(): void;
   /** A hen was tapped: its crow line goes in the dialogue panel. */
   onHenTap?(): void;
+  /** The boy says a line: it goes in the dialogue panel. */
+  onSay?(line: string): void;
+  /** Plants the held seed in the soil patch. True when it was planted (the state and journal are saved by the hook). */
+  onPlant?(): boolean;
 }
 
 export const GARDEN_WIDTH = gardenRoom.width;
 export const GARDEN_HEIGHT = gardenRoom.height;
 /** The drawn garden gate's tap zone (x 144-176, y 160-180 in the art). */
 const GATE_AREA = { x: 144, y: 160, width: 32, height: 20 };
+/**
+ * The soil patch's touch area: the drawn 48x48 patch with a margin, so it is at least 44 CSS px
+ * across at the smallest garden zoom. It touches neither the gate, the cottage door nor the hens.
+ */
+export const SOIL_PATCH_AREA = { x: 30, y: 76, width: 52, height: 52 };
+/** The soil patch object in the garden room: its position is where the boy plants. */
+const PATCH_OBJECT = gardenRoom.objects.find((o) => o.id === 'soil-patch')!;
+/** Where the sprout stands: bottom-centre, a little below the patch's middle. */
+const SPROUT_ANCHOR = { x: PATCH_OBJECT.position.x, y: PATCH_OBJECT.position.y + 14 };
+/** The boy's line when he arrives holding the seed. */
+const PLANT_HINT_LINE = 'I could plant this seed at the soil patch.';
+/** The boy's line once the seed is in the soil. */
+const PLANTED_LINE = 'The seed is in the soil. Something green will grow here.';
+/** What the patch says once a seed is in it. */
+const PATCH_PLANTED_DESCRIPTION = 'A young sprout is growing in the soil patch.';
 const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 /** How long a hen holds its still crow frame under reduced motion (the animation's length otherwise). */
@@ -102,6 +128,12 @@ export class GardenScene extends Phaser.Scene {
   private crowing = false;
   /** The live name of the door or gate under the pointer or the last tap. */
   private exitLabel?: ExitLabel;
+  // True while the boy walks to the patch to plant the seed; a tap then adds no second plant.
+  private pendingPlant = false;
+  // True while the planting effect plays; taps on the patch do nothing until it ends.
+  private planting = false;
+  private plantFx?: Phaser.GameObjects.Sprite;
+  private sprout?: Phaser.GameObjects.Sprite;
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -110,6 +142,7 @@ export class GardenScene extends Phaser.Scene {
   preload(): void {
     this.load.image('garden-scene', gardenUrl);
     loadGardenAnimationSheets(this);
+    loadPlantingSheets(this);
     this.load.spritesheet('boy-idle', boyIdleUrl, { frameWidth: boyIdleData.frameWidth, frameHeight: boyIdleData.frameHeight });
     this.load.spritesheet('boy-walk', boyWalkUrl, { frameWidth: boyWalkData.frameWidth, frameHeight: boyWalkData.frameHeight });
   }
@@ -124,9 +157,25 @@ export class GardenScene extends Phaser.Scene {
     createHenCrowAnimation(this);
     this.crowing = false;
 
+    // The soil patch: the picture always shows; the planting effect is hidden until it plays; the sprout shows once planted.
+    createPlantingAnimations(this);
+    const patchPos = PATCH_OBJECT.position;
+    this.objects.push(this.add.image(patchPos.x, patchPos.y, SOIL_PATCH_KEY).setOrigin(0.5, 0.5));
+    this.plantFx = this.add.sprite(patchPos.x, patchPos.y, PLANTING_KEY, 0).setOrigin(0.5, 0.5).setVisible(false);
+    this.sprout = this.add.sprite(SPROUT_ANCHOR.x, SPROUT_ANCHOR.y, SPROUT_KEY, 0).setOrigin(0.5, 1).setVisible(false);
+    this.objects.push(this.plantFx, this.sprout);
+    this.pendingPlant = false;
+    this.planting = false;
+
     const shared = this.game?.registry?.get(GARDEN_STATE_KEY) as GameState | undefined;
     const state = shared ?? loadState();
     this.state = state;
+    if (state.patch === 'planted') {
+      this.showSprout();
+    } else if (this.hasSeed()) {
+      // Arriving with the seed: the boy says he could plant it here.
+      this.sayLine(PLANT_HINT_LINE);
+    }
     const spawn = gardenRoom.spawn ?? { x: 160, y: 100 };
     const start = state.screen === 'garden' && state.position ? { x: state.position.x, y: state.position.y } : { ...spawn };
     const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
@@ -176,6 +225,7 @@ export class GardenScene extends Phaser.Scene {
       if (this.boy.x !== p.x || this.boy.y !== p.y) return;
       this.pendingDoor = false;
       this.pendingGate = false;
+      this.pendingPlant = false;
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -202,6 +252,10 @@ export class GardenScene extends Phaser.Scene {
       this.state = undefined;
       this.pendingDoor = false;
       this.pendingGate = false;
+      this.pendingPlant = false;
+      this.planting = false;
+      this.plantFx = undefined;
+      this.sprout = undefined;
       this.henSprite = undefined;
       this.crowing = false;
       for (const o of this.objects) {
@@ -250,20 +304,29 @@ export class GardenScene extends Phaser.Scene {
       this.pendingGate = false;
       (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onGateTap?.();
     }
+    if (this.pendingPlant && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingPlant = false;
+      this.arrivePlant();
+    }
   }
 
   private handleTap(point: { x: number; y: number }): void {
     const walker = this.walker;
     if (!walker) return;
     this.exitLabel?.show(exitLabelAt('garden', point));
-    // A hen is a tap target of its own: the boy does not walk, and a pending door or gate is kept as it was.
+    // A hen is a tap target of its own: the boy does not walk, and a pending door, gate or planting is kept as it was.
     if (isHenTap(point, HEN_ANCHOR, HEN_SIZE)) {
       this.crow();
+      return;
+    }
+    if (isInRect(point, SOIL_PATCH_AREA)) {
+      this.tapPatch();
       return;
     }
     const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
     this.pendingDoor = false;
     this.pendingGate = false;
+    this.pendingPlant = false;
     const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
     if (gate && isInRect(point, GATE_AREA)) {
       this.pendingGate = true;
@@ -280,6 +343,85 @@ export class GardenScene extends Phaser.Scene {
     const free = nearestFreeCell(grid, { x: Math.floor(point.x / CELL_SIZE), y: Math.floor(point.y / CELL_SIZE) });
     if (!free) return;
     walker.tapTo({ x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 });
+  }
+
+  private get hooks(): GardenHooks | undefined {
+    return this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined;
+  }
+
+  private sayLine(line: string): void {
+    this.hooks?.onSay?.(line);
+  }
+
+  private hasSeed(): boolean {
+    return !!this.state?.inventory.some((i) => i.id === 'seed');
+  }
+
+  /** A plant can happen now: the patch is empty, a seed is held, and the planting hook is wired. */
+  private canPlant(): boolean {
+    return this.state?.patch === 'empty' && this.hasSeed() && !!this.hooks?.onPlant;
+  }
+
+  /** The patch tap: plants the held seed (the boy walks there first), or else says what the patch is. */
+  private tapPatch(): void {
+    if (this.planting || this.pendingPlant) return;
+    if (this.canPlant()) {
+      this.plantAtPatch();
+      return;
+    }
+    this.sayLine(this.state?.patch === 'planted' ? PATCH_PLANTED_DESCRIPTION : PATCH_OBJECT.inspect);
+  }
+
+  /**
+   * The one plant-at-patch action: the patch tap and the inventory both call it. The boy walks to the
+   * patch and plants the seed on arrival. Does nothing when no seed is held, the patch is planted, or a
+   * planting is already under way, so repeated calls plant once.
+   */
+  plantAtPatch(): void {
+    const walker = this.walker;
+    if (!walker || this.planting || this.pendingPlant || !this.canPlant()) return;
+    const cell = { x: Math.floor(PATCH_OBJECT.position.x / CELL_SIZE), y: Math.floor(PATCH_OBJECT.position.y / CELL_SIZE) };
+    const free = nearestFreeCell(buildGrid(gardenRoom), cell);
+    if (!free) return;
+    this.pendingDoor = false;
+    this.pendingGate = false;
+    this.pendingPlant = true;
+    const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
+    if (!walker.tapTo(target)) {
+      walker.cancel();
+      this.pendingPlant = false;
+    }
+  }
+
+  /** The boy is at the patch: the seed is planted (the hook saves the state and journal), then the effect and the sprout. */
+  private arrivePlant(): void {
+    const used = this.hooks?.onPlant?.() ?? false;
+    if (!used) return;
+    this.sayLine(PLANTED_LINE);
+    const fx = this.plantFx;
+    if (this.reduceMotion || !fx) {
+      this.showSprout();
+      return;
+    }
+    this.planting = true;
+    fx.setVisible(true);
+    fx.once('animationcomplete', () => this.finishPlanting());
+    fx.play(PLANTING_ANIM_KEY);
+  }
+
+  /** The planting effect has played: it is hidden and the sprout stands in its place. */
+  private finishPlanting(): void {
+    this.planting = false;
+    this.plantFx?.setVisible(false);
+    this.showSprout();
+  }
+
+  /** Shows the sprout (its idle loop under normal motion; a still frame under reduced motion). */
+  private showSprout(): void {
+    const sprout = this.sprout;
+    if (!sprout) return;
+    sprout.setVisible(true);
+    if (!this.reduceMotion) sprout.play(SPROUT_LOOP_KEY);
   }
 
   /** The hen crows: its sound once, its crow animation (a still frame under reduced motion) and the line. */

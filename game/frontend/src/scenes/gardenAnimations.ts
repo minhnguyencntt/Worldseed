@@ -11,6 +11,8 @@ import glowData from '../art/garden-shell-glow.json';
 import glowUrl from '../art/garden-shell-glow.png';
 import crowData from '../art/garden-hens-crow.json';
 import crowUrl from '../art/garden-hens-crow.png';
+import plantingData from '../../public/art/garden/planting.json';
+import sproutData from '../../public/art/garden/sprout.json';
 
 interface SheetData {
   frameWidth: number;
@@ -84,6 +86,47 @@ export function createHenCrowAnimation(scene: Phaser.Scene): void {
     frameRate: crowData.fps,
     repeat: 0,
   });
+}
+
+/** The soil patch picture, the planting effect (plays once) and the sprout (idle loop). */
+export const SOIL_PATCH_KEY = 'garden-soil-patch';
+export const PLANTING_KEY = 'garden-planting';
+export const PLANTING_ANIM_KEY = 'garden-planting-once';
+export const SPROUT_KEY = 'garden-sprout';
+export const SPROUT_LOOP_KEY = 'garden-sprout-loop';
+
+const gardenArtUrl = (file: string) => `${import.meta.env.BASE_URL}art/garden/${file}`;
+
+export function loadPlantingSheets(scene: Phaser.Scene): void {
+  scene.load.image(SOIL_PATCH_KEY, gardenArtUrl('soil-patch.png'));
+  scene.load.spritesheet(PLANTING_KEY, gardenArtUrl('planting.png'), {
+    frameWidth: plantingData.frameWidth,
+    frameHeight: plantingData.frameHeight,
+  });
+  scene.load.spritesheet(SPROUT_KEY, gardenArtUrl('sprout.png'), {
+    frameWidth: sproutData.frameWidth,
+    frameHeight: sproutData.frameHeight,
+  });
+}
+
+/** Register the planting (once) and sprout (loop) animations from their sheet files. */
+export function createPlantingAnimations(scene: Phaser.Scene): void {
+  if (!scene.anims.exists(PLANTING_ANIM_KEY)) {
+    scene.anims.create({
+      key: PLANTING_ANIM_KEY,
+      frames: scene.anims.generateFrameNumbers(PLANTING_KEY, { start: 0, end: plantingData.frameCount - 1 }),
+      frameRate: plantingData.fps,
+      repeat: 0,
+    });
+  }
+  if (!scene.anims.exists(SPROUT_LOOP_KEY)) {
+    scene.anims.create({
+      key: SPROUT_LOOP_KEY,
+      frames: scene.anims.generateFrameNumbers(SPROUT_KEY, { start: 0, end: sproutData.frameCount - 1 }),
+      frameRate: sproutData.fps,
+      repeat: -1,
+    });
+  }
 }
 
 /** Register looping frame animations and add their sprites; under reduced motion they hold frame 0. */

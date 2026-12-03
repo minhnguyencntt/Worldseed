@@ -6,6 +6,7 @@ import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
 import { createStateStore, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
+import { SOIL_PATCH_PLACE, useItem } from './room/items';
 import { createGardenLayout } from './ui/GardenLayout';
 import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
@@ -312,6 +313,15 @@ function mountGame(): void {
       },
       onGateTap: () => garden.say(GATE_LINE),
       onHenTap: () => garden.say(HEN_LINE),
+      onSay: (line: string) => garden.say(line),
+      // Plants the held seed: the item rule removes it and writes the journal entry, saved at once.
+      onPlant: () => {
+        let used = false;
+        store.update((s) => {
+          used = useItem(s, 'seed', SOIL_PATCH_PLACE).used;
+        });
+        return used;
+      },
     });
     // Existing persistence path: save the boy's position on the garden whenever it changes.
     // Starts from the current key so the first tick does not re-write the state it was mounted with.
