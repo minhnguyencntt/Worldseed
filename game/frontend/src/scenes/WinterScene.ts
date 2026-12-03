@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import boyIdleData from '../art/winter-boy-idle.json';
 import winterUrl from '../art/winter-scene.webp';
+import { isDoorTap, isInRect } from '../room/doorHitArea';
 import { winterRoom } from '../room/rooms/winterRoom';
 import type { GameState } from '../room/gameState';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
@@ -8,6 +9,7 @@ import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import type { BlockedArea, Point, RoomObject } from '../room/types';
 import { getSceneSize, SCENE_H, SCENE_W } from '../ui/sceneScale';
+import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
 import {
   createWinterAnimations,
   createWinterBoyAnimations,
@@ -36,31 +38,14 @@ export const WINTER_HEIGHT = winterRoom.height;
 const WALK_SPEED = 60;
 /** How close a tap must be to a prop's position to inspect it. */
 const INSPECT_RADIUS = 16;
-/** The cottage door's tap zone: the drawn door's width and top, and the step in front of it down to the front edge. */
-const DOOR_HALF_WIDTH = 10;
-const DOOR_TOP = 25;
 /** The winter garden gate, at the bottom centre of the scene. */
 export const WINTER_GATE: Point = { x: 160, y: 170 };
-/** The gate's tap zone: a narrow strip down to the front edge, checked before the door's zone that overlaps it. */
-const GATE_HALF_WIDTH = 4;
-const GATE_TOP = 10;
+/** The drawn gate's tap zone (x 144-176, y 160-180 in the art): a tap there walks to the gate and fires it. */
+const GATE_AREA: BlockedArea = { x: 144, y: 160, width: 32, height: 20 };
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 
 function isGateTap(point: Point): boolean {
-  return (
-    Math.abs(point.x - WINTER_GATE.x) <= GATE_HALF_WIDTH &&
-    point.y >= WINTER_GATE.y - GATE_TOP &&
-    point.y <= WINTER_HEIGHT
-  );
-}
-
-function isDoorTap(point: Point, door: Point): boolean {
-  return (
-    point.x >= door.x - DOOR_HALF_WIDTH &&
-    point.x <= door.x + DOOR_HALF_WIDTH &&
-    point.y >= door.y - DOOR_TOP &&
-    point.y <= WINTER_HEIGHT
-  );
+  return isInRect(point, GATE_AREA);
 }
 
 type Rect = BlockedArea;
@@ -107,6 +92,8 @@ export class WinterScene extends Phaser.Scene {
   private pendingGate = false;
   private pendingProp: RoomObject | null = null;
   private state?: GameState;
+  /** The live name of the door or gate under the pointer or the last tap. */
+  private exitLabel?: ExitLabel;
 
   constructor() {
     super(WINTER_SCENE_KEY);
@@ -149,6 +136,13 @@ export class WinterScene extends Phaser.Scene {
       );
       if (point) this.handleTap(point);
     };
+    const onMove = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: WINTER_WIDTH, height: WINTER_HEIGHT }, winterRoom);
+      this.exitLabel?.show(point ? exitLabelAt('winter', point) : null);
+    };
+    const parent = this.game?.canvas?.parentElement;
+    this.exitLabel = parent ? createExitLabel(parent) : undefined;
+    this.exitLabel?.show(null);
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const dir = directionForKey(event.key);
@@ -162,6 +156,7 @@ export class WinterScene extends Phaser.Scene {
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
+    this.input?.on('pointermove', onMove);
     this.input?.keyboard?.on('keydown', onKey);
 
     this.onResize = () => {
@@ -173,7 +168,10 @@ export class WinterScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input?.off('pointerdown', onPointer);
+      this.input?.off('pointermove', onMove);
       this.input?.keyboard?.off('keydown', onKey);
+      this.exitLabel?.destroy();
+      this.exitLabel = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       this.boy = undefined;
@@ -237,6 +235,7 @@ export class WinterScene extends Phaser.Scene {
   private handleTap(point: Point): void {
     const walker = this.walker;
     if (!walker) return;
+    this.exitLabel?.show(exitLabelAt('winter', point));
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingProp = null;

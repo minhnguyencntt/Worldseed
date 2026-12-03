@@ -5,13 +5,14 @@ import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import gardenUrl from '../art/garden-scene.webp';
 import { playCrow } from '../audio/crowSound';
-import { isDoorTap } from '../room/doorHitArea';
+import { isDoorTap, isInRect } from '../room/doorHitArea';
 import { isHenTap } from '../room/henHitAreas';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { loadState, type GameState } from '../room/gameState';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
+import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
 import {
   CROW_ANIM_KEY,
   CROW_STILL_FRAME,
@@ -37,7 +38,8 @@ export interface GardenHooks {
 
 export const GARDEN_WIDTH = gardenRoom.width;
 export const GARDEN_HEIGHT = gardenRoom.height;
-const GATE_TAP_RADIUS = 18;
+/** The drawn garden gate's tap zone (x 144-176, y 160-180 in the art). */
+const GATE_AREA = { x: 144, y: 160, width: 32, height: 20 };
 const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 /** How long a hen holds its still crow frame under reduced motion (the animation's length otherwise). */
@@ -98,6 +100,8 @@ export class GardenScene extends Phaser.Scene {
   private henSprite?: Phaser.GameObjects.Sprite;
   // True while a hen is crowing: a tap then adds no second sound.
   private crowing = false;
+  /** The live name of the door or gate under the pointer or the last tap. */
+  private exitLabel?: ExitLabel;
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -156,6 +160,13 @@ export class GardenScene extends Phaser.Scene {
       const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: gardenRoom.width, height: gardenRoom.height }, gardenRoom);
       if (point) this.handleTap(point);
     };
+    const onMove = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: gardenRoom.width, height: gardenRoom.height }, gardenRoom);
+      this.exitLabel?.show(point ? exitLabelAt('garden', point) : null);
+    };
+    const parent = this.game?.canvas?.parentElement;
+    this.exitLabel = parent ? createExitLabel(parent) : undefined;
+    this.exitLabel?.show(null);
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const dir = directionForKey(event.key);
@@ -168,6 +179,7 @@ export class GardenScene extends Phaser.Scene {
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
+    this.input?.on('pointermove', onMove);
     this.input?.keyboard?.on('keydown', onKey);
 
     this.onResize = () => {
@@ -179,7 +191,10 @@ export class GardenScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input?.off('pointerdown', onPointer);
+      this.input?.off('pointermove', onMove);
       this.input?.keyboard?.off('keydown', onKey);
+      this.exitLabel?.destroy();
+      this.exitLabel = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       this.boy = undefined;
@@ -240,6 +255,7 @@ export class GardenScene extends Phaser.Scene {
   private handleTap(point: { x: number; y: number }): void {
     const walker = this.walker;
     if (!walker) return;
+    this.exitLabel?.show(exitLabelAt('garden', point));
     // A hen is a tap target of its own: the boy does not walk, and a pending door or gate is kept as it was.
     if (isHenTap(point, HEN_ANCHOR, HEN_SIZE)) {
       this.crow();
@@ -249,7 +265,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingDoor = false;
     this.pendingGate = false;
     const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
-    if (gate && Math.hypot(gate.position.x - point.x, gate.position.y - point.y) <= GATE_TAP_RADIUS) {
+    if (gate && isInRect(point, GATE_AREA)) {
       this.pendingGate = true;
       if (!walker.tapTo({ x: gate.position.x, y: gate.position.y })) walker.cancel();
       return;

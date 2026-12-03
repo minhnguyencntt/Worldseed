@@ -1,11 +1,13 @@
 import Phaser from 'phaser';
 import boyIdleData from '../art/winter-boy-idle.json';
 import { villageRoom, villageStalls, type VillageStall } from '../room/rooms/villageRoom';
+import { isInRect } from '../room/doorHitArea';
 import { buildGrid, CELL_SIZE, createWalkController, type Direction, type WalkController } from '../room/walkController';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import type { Point } from '../room/types';
 import { getSceneSize, SCENE_H, SCENE_W } from '../ui/sceneScale';
+import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
 import {
   createWinterBoyAnimations,
   loadWinterBoySheets,
@@ -27,12 +29,12 @@ export interface VillageHooks {
 const VILLAGE_WIDTH = villageRoom.width;
 const VILLAGE_HEIGHT = villageRoom.height;
 const WALK_SPEED = 60;
-/** How close a tap must be to the winter gate's position to count as a tap on the gate. */
-const GATE_RADIUS = 16;
 const GATE = villageRoom.objects.find((o) => o.id === 'winter-gate')!.position;
+/** The drawn winter gate's tap zone (x 290-310, y 90-108 in the art). */
+const GATE_AREA = { x: 290, y: 90, width: 20, height: 18 };
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 function isGateTap(point: Point): boolean {
-  return Math.hypot(GATE.x - point.x, GATE.y - point.y) <= GATE_RADIUS;
+  return isInRect(point, GATE_AREA);
 }
 
 /** The stall whose tap area holds the point, if any. */
@@ -56,6 +58,8 @@ export class VillageScene extends Phaser.Scene {
   private pendingReturn = false;
   /** The shop of the stall the boy is walking to, null when no stall was tapped. */
   private pendingStall: string | null = null;
+  /** The live name of the gate under the pointer or the last tap. */
+  private exitLabel?: ExitLabel;
 
   constructor() {
     super(VILLAGE_SCENE_KEY);
@@ -93,7 +97,15 @@ export class VillageScene extends Phaser.Scene {
       );
       if (point) this.handleTap(point);
     };
+    const onMove = (pointer: Phaser.Input.Pointer) => {
+      const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: VILLAGE_WIDTH, height: VILLAGE_HEIGHT }, villageRoom);
+      this.exitLabel?.show(point ? exitLabelAt('village', point) : null);
+    };
+    const parent = this.game?.canvas?.parentElement;
+    this.exitLabel = parent ? createExitLabel(parent) : undefined;
+    this.exitLabel?.show(null);
     this.input?.on('pointerdown', onPointer);
+    this.input?.on('pointermove', onMove);
 
     this.onResize = () => {
       this.scale.updateBounds();
@@ -104,6 +116,9 @@ export class VillageScene extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input?.off('pointerdown', onPointer);
+      this.input?.off('pointermove', onMove);
+      this.exitLabel?.destroy();
+      this.exitLabel = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
       this.boy = undefined;
@@ -158,6 +173,7 @@ export class VillageScene extends Phaser.Scene {
   private handleTap(point: Point): void {
     const walker = this.walker;
     if (!walker) return;
+    this.exitLabel?.show(exitLabelAt('village', point));
     this.pendingReturn = false;
     this.pendingStall = null;
     if (isGateTap(point)) {
