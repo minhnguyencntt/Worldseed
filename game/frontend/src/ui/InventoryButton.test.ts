@@ -7,6 +7,8 @@ import { createGardenLayout } from './GardenLayout';
 import { createRoomLayout } from './RoomLayout';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { createDefaultState } from '../room/gameState';
+import { SOIL_PATCH_PLACE } from '../room/items';
+import { createInventoryPane } from './InventoryPane';
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -190,5 +192,45 @@ describe('backpack marker look (backpack.css)', () => {
 
   it('lets taps pass through the dot to the button', () => {
     expect(css).toMatch(/pointer-events:\s*none/);
+  });
+});
+
+describe('USE on the seed in the Backpack', () => {
+  const useSeed = () => document.querySelector<HTMLButtonElement>('[data-item="seed"] [data-action="use"]')!;
+
+  it('in the garden, the Backpack closes before the seed is planted', () => {
+    const state = createDefaultState();
+    let openWhenUsed: boolean | undefined;
+    const onUse = vi.fn();
+    const pane = createInventoryPane({
+      state,
+      place: () => SOIL_PATCH_PLACE,
+      onUse: (id) => {
+        openWhenUsed = pane.isOpen();
+        onUse(id);
+      },
+    });
+    document.body.appendChild(pane.root);
+    pane.open();
+    useSeed().click();
+    expect(openWhenUsed).toBe(false);
+    expect(pane.root.hidden).toBe(true);
+    expect(onUse).toHaveBeenCalledTimes(1);
+    expect(onUse).toHaveBeenCalledWith('seed');
+  });
+
+  it('outside the garden, USE keeps the Backpack open, keeps the seed and plants nothing', () => {
+    const state = createDefaultState();
+    const onUse = vi.fn();
+    const pane = createInventoryPane({ state, onUse });
+    document.body.appendChild(pane.root);
+    pane.open();
+    useSeed().click();
+    expect(onUse).not.toHaveBeenCalled();
+    expect(pane.isOpen()).toBe(true);
+    expect(state.inventory.some((i) => i.id === 'seed')).toBe(true);
+    const line = pane.root.querySelector<HTMLElement>('[data-boy-line]')!;
+    expect(line.hidden).toBe(false);
+    expect(line.textContent).toBe("It won't grow here.");
   });
 });

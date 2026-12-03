@@ -26,8 +26,10 @@ import {
   SPROUT_LOOP_KEY,
   createGardenAnimations,
   createHenCrowAnimation,
+  createPatchMarkerSprite,
   createPlantingAnimations,
   loadGardenAnimationSheets,
+  loadPatchMarkerSheet,
   loadPlantingSheets,
 } from './gardenAnimations';
 
@@ -57,6 +59,16 @@ const GATE_AREA = { x: 144, y: 160, width: 32, height: 20 };
 export const SOIL_PATCH_AREA = { x: 28, y: 60, width: 56, height: 55 };
 /** The soil patch object in the garden room: its position is where the boy plants. */
 const PATCH_OBJECT = gardenRoom.objects.find((o) => o.id === 'soil-patch')!;
+/**
+ * The arrow's tap zone in garden pixels: 56 across, so 44 CSS px at the smallest real zoom. It holds the
+ * arrow (32x48, bottom-centre at PATCH_MARKER_ANCHOR) and stays clear of the gate, the cottage door and the hens.
+ */
+export const PATCH_MARKER_AREA = { x: 28, y: 24, width: 56, height: 56 };
+/** Where the arrow's bottom-centre stands: just above the soil patch (48 px art centred on the patch). */
+const PATCH_MARKER_ANCHOR = { x: PATCH_OBJECT.position.x, y: PATCH_OBJECT.position.y - 28 };
+/** Draw order in the garden: the scene art is 0, the boy stands over it, and the arrow stands over the boy. */
+const DEPTH_BOY = 10;
+const DEPTH_PATCH_MARKER = 20;
 /** Where the sprout stands: bottom-centre, a little below the patch's middle. */
 const SPROUT_ANCHOR = { x: PATCH_OBJECT.position.x, y: PATCH_OBJECT.position.y + 14 };
 /** The boy's line when he arrives holding the seed. */
@@ -133,6 +145,8 @@ export class GardenScene extends Phaser.Scene {
   private planting = false;
   private plantFx?: Phaser.GameObjects.Sprite;
   private sprout?: Phaser.GameObjects.Sprite;
+  // The arrow over the soil patch: shown while a seed is held and the patch is empty.
+  private patchMarker?: Phaser.GameObjects.Sprite;
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -142,6 +156,7 @@ export class GardenScene extends Phaser.Scene {
     this.load.image('garden-scene', gardenUrl);
     loadGardenAnimationSheets(this);
     loadPlantingSheets(this);
+    loadPatchMarkerSheet(this);
     this.load.spritesheet('boy-idle', boyIdleUrl, { frameWidth: boyIdleData.frameWidth, frameHeight: boyIdleData.frameHeight });
     this.load.spritesheet('boy-walk', boyWalkUrl, { frameWidth: boyWalkData.frameWidth, frameHeight: boyWalkData.frameHeight });
   }
@@ -165,6 +180,9 @@ export class GardenScene extends Phaser.Scene {
     this.objects.push(this.plantFx, this.sprout);
     this.pendingPlant = false;
     this.planting = false;
+    // The arrow over the empty patch: the one marker that leads the boy to plant. Shown or hidden from the state.
+    this.patchMarker = createPatchMarkerSprite(this, PATCH_MARKER_ANCHOR.x, PATCH_MARKER_ANCHOR.y, this.reduceMotion).setDepth(DEPTH_PATCH_MARKER);
+    this.objects.push(this.patchMarker);
 
     const shared = this.game?.registry?.get(GARDEN_STATE_KEY) as GameState | undefined;
     const state = shared ?? loadState();
@@ -175,9 +193,10 @@ export class GardenScene extends Phaser.Scene {
       // Arriving with the seed: the boy says he could plant it here.
       this.sayLine(PLANT_HINT_LINE);
     }
+    this.syncPatchMarker();
     const spawn = gardenRoom.spawn ?? { x: 160, y: 100 };
     const start = state.screen === 'garden' && state.position ? { x: state.position.x, y: state.position.y } : { ...spawn };
-    const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
+    const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1).setDepth(DEPTH_BOY);
     this.objects.push(boy);
     this.boy = boy;
     this.moved = false;
@@ -255,6 +274,7 @@ export class GardenScene extends Phaser.Scene {
       this.planting = false;
       this.plantFx = undefined;
       this.sprout = undefined;
+      this.patchMarker = undefined;
       this.henSprite = undefined;
       this.crowing = false;
       for (const o of this.objects) {
@@ -318,7 +338,8 @@ export class GardenScene extends Phaser.Scene {
       this.crow();
       return;
     }
-    if (isInRect(point, SOIL_PATCH_AREA)) {
+    // The patch and the arrow over it are one tap target: both go to the same plant path.
+    if (isInRect(point, SOIL_PATCH_AREA) || (this.patchMarker?.visible && isInRect(point, PATCH_MARKER_AREA))) {
       this.tapPatch();
       return;
     }
@@ -395,6 +416,7 @@ export class GardenScene extends Phaser.Scene {
   /** The boy is at the patch: the seed is planted (the hook saves the state and journal), then the effect and the sprout. */
   private arrivePlant(): void {
     const used = this.hooks?.onPlant?.() ?? false;
+    this.syncPatchMarker();
     if (!used) return;
     this.sayLine(PLANTED_LINE);
     const fx = this.plantFx;
@@ -406,6 +428,11 @@ export class GardenScene extends Phaser.Scene {
     fx.setVisible(true);
     fx.once('animationcomplete', () => this.finishPlanting());
     fx.play(PLANTING_ANIM_KEY);
+  }
+
+  /** The arrow shows exactly while a seed is held and the soil patch is empty. */
+  private syncPatchMarker(): void {
+    this.patchMarker?.setVisible(this.state?.patch === 'empty' && this.hasSeed());
   }
 
   /** The planting effect has played: it is hidden and the sprout stands in its place. */

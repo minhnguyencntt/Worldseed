@@ -1,4 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { backpackMarkerShown, createStateStore, type GameState, type StateStore } from '../room/gameState';
+import { createItem, SOIL_PATCH_PLACE, useItem } from '../room/items';
+import { gardenRoom } from '../room/rooms/gardenRoom';
+import { doorHitArea } from '../room/doorHitArea';
+import { henHitArea } from '../room/henHitAreas';
+import { GARDEN_EFFECTS, PATCH_MARKER_KEY, PATCH_MARKER_STILL_FRAME, SOIL_PATCH_KEY, SPROUT_KEY } from './gardenAnimations';
+import { GARDEN_HEIGHT, GARDEN_WIDTH, PATCH_MARKER_AREA, getGardenZoom } from './GardenScene';
 
 vi.mock('phaser', () => {
   class Scene {
@@ -545,5 +554,517 @@ describe('GardenScene animation anchors on the new art', () => {
       expect(s.frameArg, key).toBe(0);
       expect(s.played, key).toEqual([]);
     }
+  });
+});
+
+// ---- Garden patch marker: the arrow over the empty soil patch, and planting from it ----
+// Contract these tests rely on (on top of the existing GardenScene and gardenAnimations exports):
+//  - gardenAnimations exports PATCH_MARKER_KEY, PATCH_MARKER_STILL_FRAME and createPatchMarkerSprite(scene, x, y, reduceMotion).
+//    The scene shows the arrow with it exactly while a seed is held and the soil patch is empty.
+//  - GardenScene exports PATCH_MARKER_AREA: the arrow's tap zone in garden pixels (44 CSS px at the smallest zoom).
+//  - The arrow, the patch and USE (plantAtPatch) all walk the boy to the patch; he plants the seed on arrival.
+//  - The arrow sits above the patch, inside the garden, with a depth above the boy's.
+
+type Pt = { x: number; y: number };
+type Box = { x: number; y: number; width: number; height: number };
+
+const MARKER = JSON.parse(readFileSync(resolve(__dirname, '../../public/assets/garden/patch-marker.json'), 'utf8')) as {
+  frameWidth: number;
+  frameHeight: number;
+  frameCount: number;
+  fps: number;
+};
+const PATCH_POS: Pt = gardenRoom.objects.find((o) => o.id === 'soil-patch')!.position;
+const STEP_MS = 50;
+/** How close the boy stands to the patch once he has planted (the nearest free cell beside it). */
+const PATCH_REACH = 20;
+
+type Timer = { at: number; run: () => void; dead: boolean };
+
+class PatchClock {
+  now = 0;
+  readonly anims = new Map<string, { frames: number; fps: number; repeat: number }>();
+  private timers: Timer[] = [];
+
+  after(ms: number, run: () => void): Timer {
+    const t: Timer = { at: this.now + ms, run, dead: false };
+    this.timers.push(t);
+    return t;
+  }
+
+  advance(ms: number): void {
+    this.now += ms;
+    const due = this.timers.filter((t) => !t.dead && t.at <= this.now);
+    this.timers = this.timers.filter((t) => !t.dead && t.at > this.now);
+    for (const t of due) if (!t.dead) t.run();
+  }
+}
+
+class PatchSprite {
+  depth = 0;
+  visible = true;
+  frame: number;
+  origin = { x: 0.5, y: 0.5 };
+  destroyed = false;
+  played: string[] = [];
+  playing?: string;
+  readonly anims = { stop: () => this.stop() };
+  private hooks: { ev: string; fn: (...args: any[]) => void; once: boolean }[] = [];
+  private completion?: Timer;
+
+  constructor(
+    private readonly clock: PatchClock,
+    public x: number,
+    public y: number,
+    public key: string,
+    frame: number,
+  ) {
+    this.frame = frame;
+  }
+
+  setOrigin(x = 0.5, y = x) {
+    this.origin = { x, y };
+    return this;
+  }
+  setDepth(depth: number) {
+    this.depth = depth;
+    return this;
+  }
+  setVisible(visible: boolean) {
+    this.visible = visible;
+    return this;
+  }
+  setScale() {
+    return this;
+  }
+  setAlpha() {
+    return this;
+  }
+  setFrame(frame: number) {
+    this.frame = frame;
+    return this;
+  }
+  setTexture(key: string, frame = 0) {
+    this.key = key;
+    this.frame = frame;
+    return this;
+  }
+  play(key: string) {
+    const a = this.clock.anims.get(key);
+    if (!a) throw new Error(`Missing animation: ${key}`);
+    this.stop();
+    this.played.push(key);
+    this.playing = key;
+    if (a.repeat < 0) return this;
+    this.completion = this.clock.after((a.frames / a.fps) * 1000, () => {
+      this.playing = undefined;
+      this.emit('animationcomplete', key);
+    });
+    return this;
+  }
+  stop() {
+    if (this.completion) this.completion.dead = true;
+    this.completion = undefined;
+    this.playing = undefined;
+    return this;
+  }
+  on(ev: string, fn: (...args: any[]) => void) {
+    this.hooks.push({ ev, fn, once: false });
+    return this;
+  }
+  once(ev: string, fn: (...args: any[]) => void) {
+    this.hooks.push({ ev, fn, once: true });
+    return this;
+  }
+  off(ev: string, fn: (...args: any[]) => void) {
+    this.hooks = this.hooks.filter((h) => !(h.ev === ev && h.fn === fn));
+    return this;
+  }
+  private emit(ev: string, ...args: unknown[]) {
+    for (const h of [...this.hooks]) {
+      if (h.ev !== ev) continue;
+      if (h.once) this.hooks = this.hooks.filter((x) => x !== h);
+      h.fn(...args);
+    }
+  }
+  destroy() {
+    this.stop();
+    this.hooks = [];
+    this.destroyed = true;
+  }
+}
+
+/** The arrow's (or any sprite's) drawn box, from its origin and the json frame size. */
+function boxOf(s: PatchSprite): Box {
+  return {
+    x: s.x - s.origin.x * MARKER.frameWidth,
+    y: s.y - s.origin.y * MARKER.frameHeight,
+    width: MARKER.frameWidth,
+    height: MARKER.frameHeight,
+  };
+}
+
+const inRect = (p: Pt, r: Box) => p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
+const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+const seedCount = (store: StateStore) => store.state.inventory.filter((i) => i.id === 'seed').length;
+
+function storeWith(setup?: (s: GameState) => void, storage = makeStorage()): { store: StateStore; storage: ReturnType<typeof makeStorage> } {
+  const store = createStateStore(storage);
+  if (setup) store.update(setup);
+  return { store, storage };
+}
+
+async function mountPatchScene(store: StateStore, reduce = false) {
+  setMotion(reduce);
+  vi.resetModules();
+  const mod = await import('./GardenScene');
+  const scene: any = new mod.GardenScene();
+  const clock = new PatchClock();
+  const sprites: PatchSprite[] = [];
+  const sheets: { key: string; url: string; config: any }[] = [];
+  const shutdownFns: (() => void)[] = [];
+  const inputs = new Map<string, (p: { worldX: number; worldY: number }) => void>();
+  const lines: string[] = [];
+  let plantCalls = 0;
+  const hooks = {
+    onSay: (line: string) => void lines.push(line),
+    onPlant: () => {
+      plantCalls++;
+      let used = false;
+      store.update((s) => {
+        used = useItem(s, 'seed', SOIL_PATCH_PLACE).used;
+      });
+      return used;
+    },
+  };
+  const registry = new Map<string, unknown>([
+    [mod.GARDEN_HOOKS_KEY, hooks],
+    [mod.GARDEN_STATE_KEY, store.state],
+  ]);
+  const make = (x: number, y: number, key: string, frame = 0) => {
+    const s = new PatchSprite(clock, x, y, key, frame);
+    sprites.push(s);
+    return s;
+  };
+  Object.assign(scene, {
+    load: {
+      image: () => {},
+      spritesheet: (key: string, url: string, config: any) => void sheets.push({ key, url, config }),
+    },
+    add: {
+      image: (x: number, y: number, key: string) => make(x, y, key),
+      sprite: (x: number, y: number, key: string, frame?: number) => make(x, y, key, frame ?? 0),
+    },
+    time: { delayedCall: (ms: number, cb: () => void) => clock.after(ms, cb) },
+    tweens: { add: () => ({}), killTweensOf: () => {} },
+    anims: {
+      create: (c: any) =>
+        clock.anims.set(c.key, {
+          frames: c.frames.end - c.frames.start + 1,
+          fps: c.frameRate,
+          repeat: c.repeat ?? 0,
+        }),
+      exists: (k: string) => clock.anims.has(k),
+      generateFrameNumbers: (_k: string, r: { start: number; end: number }) => ({ start: r.start, end: r.end }),
+    },
+    cameras: {
+      main: {
+        setZoom() {
+          return this;
+        },
+        centerOn() {
+          return this;
+        },
+      },
+    },
+    scale: { on: () => {}, off: () => {}, gameSize: { width: 640, height: 360 }, updateBounds: () => {} },
+    events: {
+      on: () => {},
+      off: () => {},
+      once: (ev: string, fn: () => void) => {
+        if (ev === 'shutdown') shutdownFns.push(fn);
+      },
+    },
+    input: {
+      on: (ev: string, fn: (p: { worldX: number; worldY: number }) => void) => void inputs.set(ev, fn),
+      off: (ev: string, fn: unknown) => {
+        if (inputs.get(ev) === fn) inputs.delete(ev);
+      },
+      keyboard: { on: () => {}, off: () => {} },
+    },
+    game: {
+      registry: { get: (k: string) => registry.get(k), set: (k: string, v: unknown) => void registry.set(k, v) },
+      canvas: {},
+    },
+  });
+  scene.preload();
+  scene.create();
+
+  const run = (ticks = 1) => {
+    for (let i = 0; i < ticks; i++) {
+      clock.advance(STEP_MS);
+      scene.update(clock.now, STEP_MS);
+    }
+  };
+  const runUntil = (cond: () => boolean, limit = 600) => {
+    for (let i = 0; i < limit && !cond(); i++) run(1);
+  };
+  const allArrows = () => sprites.filter((s) => s.key === PATCH_MARKER_KEY);
+  const arrow = () => allArrows().at(-1);
+  return {
+    scene,
+    sprites,
+    sheets,
+    lines,
+    run,
+    runUntil,
+    settle: () => run(600),
+    plants: () => plantCalls,
+    tap: (x: number, y: number) => inputs.get('pointerdown')?.({ worldX: x, worldY: y }),
+    plantAtPatch: () => scene.plantAtPatch(),
+    shutdown: () => {
+      for (const fn of shutdownFns) fn();
+    },
+    allArrows,
+    arrow,
+    arrowShown: () => {
+      const a = arrow();
+      return !!a && !a.destroyed && a.visible;
+    },
+    boy: () => sprites.find((s) => s.key.startsWith('boy') && !s.destroyed)!,
+    sprout: () => sprites.find((s) => s.key === SPROUT_KEY)!,
+    patch: () => sprites.find((s) => s.key === SOIL_PATCH_KEY)!,
+    plantPlays: () => sprites.flatMap((s) => s.played).filter((k) => k.includes('plant')).length,
+  };
+}
+
+describe('garden patch marker: shown while the seed is held and the patch is empty', () => {
+  it('shows the arrow above the soil patch when the scene opens with the seed held', async () => {
+    const m = await mountPatchScene(storeWith().store);
+    expect(m.arrowShown()).toBe(true);
+    const b = boxOf(m.arrow()!);
+    expect(Math.abs(b.x + b.width / 2 - PATCH_POS.x), 'centred on the patch').toBeLessThanOrEqual(2);
+    expect(b.y + b.height, 'bottom edge above the patch').toBeLessThanOrEqual(PATCH_POS.y);
+  });
+
+  it('keeps the arrow inside the garden', async () => {
+    const m = await mountPatchScene(storeWith().store);
+    const b = boxOf(m.arrow()!);
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.y).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width).toBeLessThanOrEqual(GARDEN_WIDTH);
+    expect(b.y + b.height).toBeLessThanOrEqual(GARDEN_HEIGHT);
+  });
+
+  it('draws the arrow in front of the boy', async () => {
+    const m = await mountPatchScene(storeWith().store);
+    expect(m.arrow()!.depth).toBeGreaterThan(m.boy().depth);
+  });
+
+  it('animates the arrow with its own loop while motion is allowed', async () => {
+    const m = await mountPatchScene(storeWith().store);
+    expect(m.arrow()!.played.some((k) => k.includes('patch-marker'))).toBe(true);
+  });
+
+  it('hides the arrow when no seed is held', async () => {
+    const m = await mountPatchScene(storeWith((s) => void (s.inventory = [])).store);
+    expect(m.arrowShown()).toBe(false);
+  });
+
+  it('hides the arrow once the patch holds a planted seed, and shows the sprout', async () => {
+    const m = await mountPatchScene(storeWith((s) => void (s.patch = 'planted')).store);
+    expect(m.arrowShown()).toBe(false);
+    expect(m.sprout().visible).toBe(true);
+  });
+
+  it('does not depend on whether the Backpack was opened', async () => {
+    const m = await mountPatchScene(storeWith((s) => void (s.backpackOpened = true)).store);
+    expect(m.arrowShown()).toBe(true);
+  });
+});
+
+describe('garden patch marker: touch target and tap owner', () => {
+  it('the arrow tap zone is at least 44 CSS px across at the smallest real garden zoom', () => {
+    const zoom = getGardenZoom(260, 146);
+    expect(PATCH_MARKER_AREA.width * zoom).toBeGreaterThanOrEqual(44);
+    expect(PATCH_MARKER_AREA.height * zoom).toBeGreaterThanOrEqual(44);
+  });
+
+  it('the arrow tap zone holds the middle of the arrow', async () => {
+    const m = await mountPatchScene(storeWith().store);
+    const b = boxOf(m.arrow()!);
+    expect(inRect({ x: b.x + b.width / 2, y: b.y + b.height / 2 }, PATCH_MARKER_AREA)).toBe(true);
+  });
+
+  it('the arrow tap zone overlaps neither the gate, the cottage door nor the hens', () => {
+    const gate = { x: 144, y: 160, width: 32, height: 20 };
+    const door = gardenRoom.objects.find((o) => o.id === 'cottage-door')!;
+    const hen = GARDEN_EFFECTS.find((e) => e.key === 'garden-hens')!;
+    const henRect = henHitArea({ x: hen.x, y: hen.y }, { width: hen.data.frameWidth, height: hen.data.frameHeight });
+    expect(overlaps(PATCH_MARKER_AREA, gate), 'gate').toBe(false);
+    expect(overlaps(PATCH_MARKER_AREA, doorHitArea(door.position)), 'door').toBe(false);
+    expect(overlaps(PATCH_MARKER_AREA, henRect), 'hens').toBe(false);
+  });
+
+  it('tapping the arrow walks the boy to the patch and plants once, not a plain walk to the tap', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store);
+    const b = boxOf(m.arrow()!);
+    m.tap(b.x + b.width / 2, b.y + b.height / 2);
+    m.settle();
+    expect(m.plants()).toBe(1);
+    expect(seedCount(store)).toBe(0);
+    expect(Math.hypot(m.boy().x - PATCH_POS.x, m.boy().y - PATCH_POS.y)).toBeLessThanOrEqual(PATCH_REACH);
+  });
+});
+
+describe('garden patch marker: planting from the patch, the arrow or USE', () => {
+  it('tapping the patch walks the boy there and uses the seed only on arrival', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.run(3);
+    expect(m.plants(), 'still walking').toBe(0);
+    expect(seedCount(store), 'seed kept on the way').toBe(1);
+    m.settle();
+    expect(m.plants()).toBe(1);
+    expect(seedCount(store)).toBe(0);
+    expect(Math.hypot(m.boy().x - PATCH_POS.x, m.boy().y - PATCH_POS.y)).toBeLessThanOrEqual(PATCH_REACH);
+  });
+
+  it('USE on the seed walks the boy to the patch and plants it the same way', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store);
+    m.plantAtPatch();
+    m.settle();
+    expect(m.plants()).toBe(1);
+    expect(seedCount(store)).toBe(0);
+    expect(Math.hypot(m.boy().x - PATCH_POS.x, m.boy().y - PATCH_POS.y)).toBeLessThanOrEqual(PATCH_REACH);
+  });
+
+  it('repeated taps and USE during the walk and the effect use exactly one seed', async () => {
+    const { store } = storeWith((s) => void s.inventory.push(createItem('seed')));
+    const m = await mountPatchScene(store);
+    expect(seedCount(store)).toBe(2);
+    const b = boxOf(m.arrow()!);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.run(2);
+    m.tap(b.x + b.width / 2, b.y + b.height / 2);
+    m.plantAtPatch();
+    m.run(2);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.plantAtPatch();
+    m.runUntil(() => m.plants() === 1);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.plantAtPatch();
+    m.settle();
+    expect(m.plants()).toBe(1);
+    expect(seedCount(store)).toBe(1);
+  });
+
+  it('on arrival the planting effect plays once, the sprout shows and the arrow and Backpack marker go', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(m.plantPlays()).toBe(1);
+    expect(m.sprout().visible).toBe(true);
+    expect(m.arrowShown()).toBe(false);
+    expect(store.state.patch).toBe('planted');
+    expect(backpackMarkerShown(store.state)).toBe(false);
+  });
+
+  it('a walk redirected before arrival keeps the seed, plants nothing and leaves the arrow up', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.run(3);
+    m.tap(165, 125);
+    m.settle();
+    expect(m.plants()).toBe(0);
+    expect(seedCount(store)).toBe(1);
+    expect(m.arrowShown()).toBe(true);
+    expect(m.sprout().visible).toBe(false);
+    expect(Math.hypot(m.boy().x - 165, m.boy().y - 125)).toBeLessThan(8);
+  });
+
+  it('leaving the garden before arrival plants nothing and keeps the seed', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.run(3);
+    m.shutdown();
+    m.settle();
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(m.plants()).toBe(0);
+    expect(seedCount(store)).toBe(1);
+    expect(store.state.patch).toBe('empty');
+  });
+
+  it('with no seed held, USE and a tap on the patch plant nothing and do not walk the boy', async () => {
+    const { store } = storeWith((s) => void (s.inventory = []));
+    const m = await mountPatchScene(store);
+    const start = { x: m.boy().x, y: m.boy().y };
+    m.plantAtPatch();
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(m.plants()).toBe(0);
+    expect({ x: m.boy().x, y: m.boy().y }).toEqual(start);
+  });
+});
+
+describe('garden patch marker: survives a reload', () => {
+  it('after planting, a reload shows the sprout with no arrow, no seed and no Backpack marker', async () => {
+    const { store, storage } = storeWith();
+    const first = await mountPatchScene(store);
+    first.tap(PATCH_POS.x, PATCH_POS.y);
+    first.settle();
+    const reloaded = createStateStore(storage);
+    const second = await mountPatchScene(reloaded);
+    expect(second.sprout().visible).toBe(true);
+    expect(second.arrowShown()).toBe(false);
+    expect(seedCount(reloaded)).toBe(0);
+    expect(backpackMarkerShown(reloaded.state)).toBe(false);
+    expect(second.plantPlays(), 'no planting animation on reload').toBe(0);
+  });
+
+  it('a reload with the seed held and the patch still empty shows the arrow again', async () => {
+    const { storage } = storeWith();
+    const m = await mountPatchScene(createStateStore(storage));
+    expect(m.arrowShown()).toBe(true);
+  });
+});
+
+describe('garden patch marker: reduced motion', () => {
+  it('shows the arrow as a still frame under reduced motion', async () => {
+    const m = await mountPatchScene(storeWith().store, true);
+    expect(m.arrowShown()).toBe(true);
+    expect(m.arrow()!.played).toEqual([]);
+    expect(m.arrow()!.frame).toBe(PATCH_MARKER_STILL_FRAME);
+  });
+
+  it('plants with the same state changes and no planting animation under reduced motion', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store, true);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(m.plants()).toBe(1);
+    expect(seedCount(store)).toBe(0);
+    expect(m.plantPlays()).toBe(0);
+    expect(m.sprout().visible).toBe(true);
+    expect(m.arrowShown()).toBe(false);
+    expect(backpackMarkerShown(store.state)).toBe(false);
+  });
+});
+
+describe('garden patch marker: cleanup on shutdown', () => {
+  it('destroys the arrow, stops its animation and drops the pointer listener', async () => {
+    const m = await mountPatchScene(storeWith().store);
+    const arrow = m.arrow()!;
+    m.shutdown();
+    expect(arrow.destroyed).toBe(true);
+    expect(arrow.playing).toBeUndefined();
+    expect(() => m.tap(PATCH_POS.x, PATCH_POS.y)).not.toThrow();
   });
 });
