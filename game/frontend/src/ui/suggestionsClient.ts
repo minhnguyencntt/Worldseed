@@ -3,7 +3,11 @@ import type { SuggestionScreen, SuggestionTargetAction } from './suggestionTarge
 /** Ideas shown in the dialog for one object. */
 export const RECENT_LIMIT = 5;
 
-const SUGGESTIONS_URL = '/api/suggestions';
+/**
+ * The suggestions API. The dev server serves it at /api/suggestions; the GitHub Pages build points
+ * VITE_SUGGESTIONS_URL at the Cloudflare Worker (worker/).
+ */
+const SUGGESTIONS_URL: string = import.meta.env.VITE_SUGGESTIONS_URL || '/api/suggestions';
 
 /** Which screen, room and object an idea is about. objectId is empty for anything here. */
 export interface SuggestionTargetRef {
