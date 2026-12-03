@@ -1,4 +1,5 @@
 import type { GameState } from '../room/gameState';
+import { ITEM_DEFINITIONS } from '../room/items';
 
 const ICONS = import.meta.glob('../art/items/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
@@ -11,6 +12,10 @@ function iconUrl(icon: string): string {
 export interface InventoryPaneOptions {
   state: GameState;
   onClose?: () => void;
+  /** Where the boy is now, matched against each item's usable places. Defaults to nowhere. */
+  place?: () => string;
+  /** Called once when an item is used at a place where it fits. The pane has already closed. */
+  onUse?: (itemId: string) => void;
 }
 
 export interface InventoryPane {
@@ -54,11 +59,17 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
   const purseValue = document.createElement('span');
   purseValue.setAttribute('data-purse', '');
   purse.append(purseLabel, ' ', purseValue, ' coins');
+  // The boy's line for a USE that does not fit here. Shown in the pane, hidden until then.
+  const boyLine = document.createElement('p');
+  boyLine.className = 'inventory__line';
+  boyLine.setAttribute('data-boy-line', '');
+  boyLine.setAttribute('role', 'status');
+  boyLine.hidden = true;
   const scroll = document.createElement('div');
   scroll.className = 'inventory__scroll';
   scroll.setAttribute('data-scroll', '');
   scroll.tabIndex = 0;
-  panel.append(head, purse, scroll);
+  panel.append(head, purse, boyLine, scroll);
   root.appendChild(panel);
 
   let opened = false;
@@ -97,15 +108,42 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
         desc.textContent = item.description;
         text.append(name, desc);
         row.append(img, text);
+        const def = ITEM_DEFINITIONS[item.id];
+        if (def && def.usableAt.length > 0) {
+          const use = document.createElement('button');
+          use.type = 'button';
+          use.className = 'inventory__use';
+          use.setAttribute('data-action', 'use');
+          use.setAttribute('aria-label', `Use ${item.name}`);
+          use.textContent = 'USE';
+          use.addEventListener('click', () => useItemRow(item.id));
+          row.append(use);
+        }
         return row;
       }),
     );
+  };
+
+  /** USE: where the item fits, the pane closes and the caller uses it; anywhere else the boy says so and the item stays. */
+  const useItemRow = (itemId: string) => {
+    const def = ITEM_DEFINITIONS[itemId];
+    if (!def) return;
+    const here = options.place?.() ?? '';
+    if (def.usableAt.includes(here)) {
+      close();
+      options.onUse?.(itemId);
+      return;
+    }
+    boyLine.textContent = def.notHereLine;
+    boyLine.hidden = false;
   };
 
   const close = () => {
     if (!opened) return;
     opened = false;
     root.hidden = true;
+    boyLine.hidden = true;
+    boyLine.textContent = '';
     scroll.replaceChildren();
     options.onClose?.();
   };
@@ -121,6 +159,8 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
       if (!alive || opened) return;
       opened = true;
       state.journal.push('Opened the backpack');
+      boyLine.hidden = true;
+      boyLine.textContent = '';
       render();
       root.hidden = false;
       closeBtn.focus?.();

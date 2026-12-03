@@ -23,7 +23,7 @@ import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView, type Outside
 import { createWorldChoiceDialog, type WorldChoiceDialog } from './ui/WorldChoiceDialog';
 import { createWinterLayout } from './ui/WinterLayout';
 import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from './ui/VillageLayout';
-import { GardenScene, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
+import { GardenScene, GARDEN_SCENE_KEY, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
 import { VillageScene, VILLAGE_HOOKS_KEY } from './scenes/VillageScene';
 import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
@@ -139,6 +139,8 @@ function mountGame(): void {
   const roomState = store.state;
   let outsideView: OutsideView | null = null;
   let hudPane: ReturnType<typeof createInventoryPane> | null = null;
+  // The home garden's game while it is mounted; the shared backpack pane plants through its scene.
+  let activeGardenGame: ReturnType<typeof newGame> | null = null;
   // Opens the outside view of a world over the mounted room; set by mountRoom. Used by LOOK OUTSIDE and on reload.
   let openOutside: ((world: OutsideWorldId) => void) | null = null as ((world: OutsideWorldId) => void) | null;
   // A saved outside view reopens on load, over the room, once the room is mounted.
@@ -301,6 +303,7 @@ function mountGame(): void {
     });
     activeGarden = garden;
     const gardenGame = newGame(garden.viewport, GardenScene);
+    activeGardenGame = gardenGame;
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
     gardenGame.registry.set(GARDEN_HOOKS_KEY, {
@@ -338,6 +341,7 @@ function mountGame(): void {
       destroy: () => {
         clearInterval(timer);
         if (activeGarden === garden) activeGarden = null;
+        if (activeGardenGame === gardenGame) activeGardenGame = null;
         saveState(roomState);
         const i = debugGames.indexOf(gardenGame);
         if (i >= 0) debugGames.splice(i, 1);
@@ -474,7 +478,15 @@ function mountGame(): void {
         return;
       }
       if (!hudPane) {
-        hudPane = createInventoryPane({ state: roomState });
+        // Over the garden the patch is where a seed fits while it is empty; USE plants through the garden's action.
+        hudPane = createInventoryPane({
+          state: roomState,
+          place: () => (activeGardenGame && roomState.patch === 'empty' ? SOIL_PATCH_PLACE : ''),
+          onUse: (itemId) => {
+            if (itemId !== 'seed') return;
+            (activeGardenGame?.scene.getScene(GARDEN_SCENE_KEY) as GardenScene | undefined)?.plantAtPatch();
+          },
+        });
         host.appendChild(hudPane.root);
       }
       hudPane.open();
