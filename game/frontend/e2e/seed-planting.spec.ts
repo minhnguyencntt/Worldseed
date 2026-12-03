@@ -18,6 +18,8 @@ const SEED_USE = `${SEED_ROW} [data-action="use"]`;
 const START_OVER = '[data-start-over-button]';
 const CONFIRM = '[data-confirm-dialog]';
 const DOOR = { x: 160, y: 170 };
+const TABLE = { x: 240, y: 110 };
+const WORLD_CHOICE = '[data-world-choice]';
 const PATCH = { x: 56, y: 102 };
 const HINT = /plant this seed at the soil patch/i;
 const PLANTED = /something green will grow/i;
@@ -109,12 +111,29 @@ async function closeBag(page: Page, touch: boolean): Promise<void> {
   await expect(page.locator(INVENTORY)).toBeHidden({ timeout: 10000 });
 }
 
+/** The door is locked until the boy takes the old key from the table. */
+async function takeKeyFromTable(page: Page, touch: boolean): Promise<void> {
+  await tapArt(page, ROOM_CANVAS, touch, TABLE.x, TABLE.y);
+  const bar = page.locator(`${ROOM} [data-action-bar]`);
+  await expect(bar.locator('[data-action="search"]')).toBeVisible({ timeout: 30000 });
+  await press(bar.locator('[data-action="search"]'), touch);
+  await press(bar.locator('[data-action="loot"]'), touch);
+  await expect.poll(async () => ((await saved(page))?.inventory ?? []).map((i) => i.id)).toContain('old-key');
+  // The loot line is shown before the door is tapped, so the action bar is settled.
+  await expect(page.locator('[data-region="dialogue"] [data-dialogue-text]')).toHaveText(/you take .*old key/i, { timeout: 10000 });
+  await waitForLayoutSettled(page);
+}
+
 async function walkToGarden(page: Page, touch: boolean): Promise<void> {
+  await takeKeyFromTable(page, touch);
   await tapArt(page, ROOM_CANVAS, touch, DOOR.x, DOOR.y);
   const choice = page.locator('[data-door-choice]');
   await expect(choice).toBeVisible({ timeout: 30000 });
   await waitForLayoutSettled(page);
   await press(choice.locator('[data-action="go"]'), touch);
+  const worlds = page.locator(WORLD_CHOICE);
+  await expect(worlds).toBeVisible({ timeout: 15000 });
+  await press(worlds.locator('[data-action="garden"]'), touch);
   await expect(page.locator(GARDEN)).toBeVisible({ timeout: 15000 });
   await waitForLayoutSettled(page);
 }

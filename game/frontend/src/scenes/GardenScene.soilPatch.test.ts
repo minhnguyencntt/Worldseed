@@ -715,8 +715,8 @@ describe('soil patch: touch target and layout', () => {
     const store = storeWith();
     const { hooks } = hooksFor(store);
     const m = await mountGarden(store, hooks);
-    const planting = JSON.parse(readFileSync(resolve(__dirname, '../../public/art/garden/planting.json'), 'utf8'));
-    const sprout = JSON.parse(readFileSync(resolve(__dirname, '../../public/art/garden/sprout.json'), 'utf8'));
+    const planting = JSON.parse(readFileSync(resolve(__dirname, '../art/garden-planting.json'), 'utf8'));
+    const sprout = JSON.parse(readFileSync(resolve(__dirname, '../art/garden-sprout.json'), 'utf8'));
     const plantSheet = m.sheets.find((s) => /plant/i.test(s.key));
     const sproutSheet = m.sheets.find((s) => /sprout/i.test(s.key));
     expect(plantSheet, 'planting sheet loaded').toBeTruthy();

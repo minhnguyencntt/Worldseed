@@ -46,9 +46,16 @@ const room: Room = {
   ],
 };
 
+// A new game starts with a seed; these cases start from an empty backpack.
+const freshState = () => {
+  const s = createDefaultState();
+  s.inventory = [];
+  return s;
+};
+
 describe('inspect', () => {
   it('returns the inspect text and adds one journal entry without touching inventory', () => {
-    const state = createDefaultState();
+    const state = freshState();
     const result = inspect(room, state, 'bookshelf');
     expect(result.text).toBe('Dusty books line the shelves.');
     expect(state.journal).toHaveLength(1);
@@ -60,7 +67,7 @@ describe('inspect', () => {
 
 describe('search then loot (acceptance)', () => {
   it('puts the letter in the inventory once with ordered journal entries; second loot is empty', () => {
-    const state = createDefaultState();
+    const state = freshState();
 
     const found = search(room, state, 'bookshelf');
     expect(found.text).toBe('A letter is tucked between two books.');
@@ -84,7 +91,7 @@ describe('search then loot (acceptance)', () => {
 
 describe('loot before search', () => {
   it('takes nothing and leaves the object lootable afterwards', () => {
-    const state = createDefaultState();
+    const state = freshState();
     const result = loot(room, state, 'bookshelf');
     expect(result.items).toEqual([]);
     expect(state.inventory).toEqual([]);
@@ -99,7 +106,7 @@ describe('loot before search', () => {
 
 describe('object with nothing to loot', () => {
   it('reports empty and adds nothing to the inventory', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(room, state, 'rug');
     expect(isEmpty(room, state, 'rug')).toBe(true);
     const result = loot(room, state, 'rug');
@@ -113,7 +120,7 @@ describe('boys room wardrobe', () => {
   beforeEach(() => localStorage.clear());
 
   it('search names the travel cloak and the sword in one short sentence', () => {
-    const state = createDefaultState();
+    const state = freshState();
     const { text } = search(boysRoom, state, 'wardrobe');
     expect(text).toMatch(/travel cloak/i);
     expect(text).toMatch(/sword/i);
@@ -122,7 +129,7 @@ describe('boys room wardrobe', () => {
   });
 
   it('loot gives the cloak and the sword once each, a second loot gives nothing', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(boysRoom, state, 'wardrobe');
     const first = loot(boysRoom, state, 'wardrobe');
     expect(first.items).toHaveLength(2);
@@ -159,14 +166,14 @@ describe('search after loot', () => {
   });
 
   it('describes the items when not yet looted', () => {
-    const state = createDefaultState();
+    const state = freshState();
     expect(search(withEmpty('Bare shelves.'), state, 'bookshelf').text).toBe(
       'A letter is tucked between two books.',
     );
   });
 
   it('says the general empty line after loot when the object has none', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(room, state, 'bookshelf');
     loot(room, state, 'bookshelf');
     const before = state.journal.length;
@@ -177,7 +184,7 @@ describe('search after loot', () => {
 
   it('says its own empty line after loot when the object has one', () => {
     const r = withEmpty('Only dust remains on the shelf.');
-    const state = createDefaultState();
+    const state = freshState();
     state.looted.add('bookshelf');
     const before = state.journal.length;
     expect(search(r, state, 'bookshelf').text).toBe('Only dust remains on the shelf.');
@@ -191,7 +198,7 @@ describe('search on every boy\'s room object with loot', () => {
 
   it.each(withLoot.map((o) => [o.id]))('%s: items before, empty line after', (id) => {
     const obj = boysRoom.objects.find((o) => o.id === id)!;
-    const state = createDefaultState();
+    const state = freshState();
     expect(search(boysRoom, state, id).text).toBe(obj.search);
     loot(boysRoom, state, id);
     expect(state.looted.has(id)).toBe(true);
@@ -225,13 +232,13 @@ describe('inspect after loot', () => {
   });
 
   it('describes the object normally before loot', () => {
-    const state = createDefaultState();
+    const state = freshState();
     expect(inspect(withInspectEmpty('Bare shelf.'), state, 'bookshelf').text).toBe('A shelf with a letter inside.');
   });
 
   it('uses its own empty line after loot when it has one', () => {
     const r = withInspectEmpty('Bare shelf.');
-    const state = createDefaultState();
+    const state = freshState();
     search(r, state, 'bookshelf');
     loot(r, state, 'bookshelf');
     expect(inspect(r, state, 'bookshelf').text).toBe('Bare shelf.');
@@ -239,14 +246,14 @@ describe('inspect after loot', () => {
 
   it('falls back to the general empty line after loot', () => {
     const r = withInspectEmpty();
-    const state = createDefaultState();
+    const state = freshState();
     search(r, state, 'bookshelf');
     loot(r, state, 'bookshelf');
     expect(inspect(r, state, 'bookshelf').text).toBe(GENERAL);
   });
 
   it('still journals the inspect and leaves the inventory with each item once', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(room, state, 'bookshelf');
     loot(room, state, 'bookshelf');
     const before = state.journal.length;
@@ -258,7 +265,7 @@ describe('inspect after loot', () => {
 
   it('boy\'s room: every looted object stops describing its loot as inside', () => {
     for (const o of boysRoom.objects.filter((x) => x.loot.length > 0)) {
-      const state = createDefaultState();
+      const state = freshState();
       search(boysRoom, state, o.id);
       loot(boysRoom, state, o.id);
       const text = inspect(boysRoom, state, o.id).text;
@@ -270,7 +277,7 @@ describe('inspect after loot', () => {
   });
 
   it('boy\'s room wardrobe: no clothes hanging inside after loot, second loot gives nothing', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(boysRoom, state, 'wardrobe');
     loot(boysRoom, state, 'wardrobe');
     expect(inspect(boysRoom, state, 'wardrobe').text).not.toMatch(/hanging inside/i);
@@ -281,7 +288,7 @@ describe('inspect after loot', () => {
 
 describe('boys room table key', () => {
   it('search mentions the key; loot adds key plus the other table items; second search is empty', () => {
-    const state = createDefaultState();
+    const state = freshState();
     expect(search(boysRoom, state, 'table').text).toMatch(/key/i);
 
     const result = loot(boysRoom, state, 'table');

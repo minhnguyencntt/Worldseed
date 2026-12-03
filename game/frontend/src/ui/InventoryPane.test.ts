@@ -21,6 +21,8 @@ const rows = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[dat
 
 beforeEach(() => {
   state = createDefaultState();
+  // A new game starts with a seed; these cases start from an empty backpack.
+  state.inventory = [];
 });
 
 describe('createInventoryPane', () => {

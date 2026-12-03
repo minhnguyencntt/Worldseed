@@ -73,9 +73,16 @@ const oldSave = (inventory: unknown[]) =>
     journal: [],
   });
 
+// A new game starts with a seed; these cases start from an empty backpack.
+const freshState = () => {
+  const s = createDefaultState();
+  s.inventory = [];
+  return s;
+};
+
 describe('fresh game purse', () => {
   it('starts with an empty purse', () => {
-    expect(createDefaultState().purse).toBe(0);
+    expect(freshState().purse).toBe(0);
   });
 });
 
@@ -83,7 +90,7 @@ describe('coin find looting', () => {
   beforeEach(() => localStorage.clear());
 
   it('adds the coin amount to the purse and adds no coins item to the inventory', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(room, state, 'bed');
     loot(room, state, 'bed');
 
@@ -93,7 +100,7 @@ describe('coin find looting', () => {
   });
 
   it('adds nothing when the same coin find is looted again', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(room, state, 'bed');
     loot(room, state, 'bed');
     loot(room, state, 'bed');
@@ -112,7 +119,7 @@ describe('coin find looting', () => {
   });
 
   it('loots the boys room bed into the purse with no coins item', () => {
-    const state = createDefaultState();
+    const state = freshState();
     search(boysRoom, state, 'bed');
     loot(boysRoom, state, 'bed');
 
@@ -125,7 +132,7 @@ describe('coin find looting', () => {
 describe('purse save round trip', () => {
   it('keeps the purse amount when saved and loaded', () => {
     const storage = makeStorage();
-    const state = createDefaultState();
+    const state = freshState();
     state.purse = 17;
     saveState(state, storage);
     expect(loadState(storage).purse).toBe(17);
@@ -184,7 +191,7 @@ describe('reset', () => {
 describe('saved screen', () => {
   it('saves and loads the village screen', () => {
     const storage = makeStorage();
-    const state = createDefaultState();
+    const state = freshState();
     state.screen = 'village';
     saveState(state, storage);
     expect(loadState(storage).screen).toBe('village');
@@ -192,7 +199,7 @@ describe('saved screen', () => {
 
   it('still saves and loads the room screen', () => {
     const storage = makeStorage();
-    const state = createDefaultState();
+    const state = freshState();
     state.screen = 'room';
     saveState(state, storage);
     expect(loadState(storage).screen).toBe('room');

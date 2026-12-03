@@ -11,8 +11,8 @@ import glowData from '../art/garden-shell-glow.json';
 import glowUrl from '../art/garden-shell-glow.png';
 import crowData from '../art/garden-hens-crow.json';
 import crowUrl from '../art/garden-hens-crow.png';
-import plantingData from '../../public/art/garden/planting.json';
-import sproutData from '../../public/art/garden/sprout.json';
+import plantingData from '../art/garden-planting.json';
+import sproutData from '../art/garden-sprout.json';
 
 interface SheetData {
   frameWidth: number;

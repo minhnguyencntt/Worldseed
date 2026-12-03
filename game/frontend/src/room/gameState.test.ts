@@ -415,9 +415,10 @@ describe('door lock state', () => {
     });
     store.reset();
     expect(store.state.doorUnlocked).toBe(false);
-    expect(store.state.inventory).toEqual([]);
+    // START OVER brings back the starting seed, and only that.
+    expect(store.state.inventory.map((i) => i.id)).toEqual(['seed']);
     expect(createStateStore(storage).state.doorUnlocked).toBe(false);
-    expect(createStateStore(storage).state.inventory).toEqual([]);
+    expect(createStateStore(storage).state.inventory.map((i) => i.id)).toEqual(['seed']);
   });
 
   it('an old save with the boy outside loads unlocked', () => {
@@ -464,7 +465,7 @@ describe('door lock state', () => {
       s.started = true;
       s.screen = 'garden';
       s.doorUnlocked = true;
-      s.inventory.push(key);
+      s.inventory = [key];
     });
     const reloaded = createStateStore(storage);
     expect(reloaded.state.doorUnlocked).toBe(true);

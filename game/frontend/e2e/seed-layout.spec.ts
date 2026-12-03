@@ -20,6 +20,8 @@ const BAG = 'button[aria-label="Open inventory"]';
 const INVENTORY = '[data-inventory]';
 const SEED_ROW = `${INVENTORY} [data-item="seed"]`;
 const DOOR = { x: 160, y: 170 };
+const TABLE = { x: 240, y: 110 };
+const WORLD_CHOICE = '[data-world-choice]';
 const ART = { width: 320, height: 180 };
 const HINT = /plant this seed at the soil patch/i;
 
@@ -46,17 +48,39 @@ async function openBag(page: Page): Promise<void> {
   await waitForLayoutSettled(page);
 }
 
-async function walkToGarden(page: Page): Promise<void> {
+/** Taps a point of the room's 320x180 art with the mouse, on the canvas as laid out. */
+async function tapRoomArt(page: Page, ax: number, ay: number): Promise<void> {
   await waitForLayoutSettled(page);
   const box = await page.locator(ROOM_CANVAS).boundingBox();
   if (!box) throw new Error('room canvas has no box');
   const fit = Math.min(box.width / ART.width, box.height / ART.height);
   const zoom = fit >= 1 ? Math.floor(fit) : fit;
-  await page.mouse.click(box.x + box.width / 2 + (DOOR.x - 160) * zoom, box.y + box.height / 2 + (DOOR.y - 90) * zoom);
+  await page.mouse.click(box.x + box.width / 2 + (ax - 160) * zoom, box.y + box.height / 2 + (ay - 90) * zoom);
+}
+
+/** The door is locked until the boy takes the old key from the table; a fresh game has no key yet. */
+async function takeKeyFromTable(page: Page): Promise<void> {
+  await tapRoomArt(page, TABLE.x, TABLE.y);
+  const bar = page.locator(`${ROOM} [data-action-bar]`);
+  await expect(bar.locator('[data-action="search"]')).toBeVisible({ timeout: 30000 });
+  await bar.locator('[data-action="search"]').click();
+  await bar.locator('[data-action="loot"]').click();
+  await expect
+    .poll(async () => (await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)) ?? '')
+    .toContain('"old-key"');
+}
+
+async function walkToGarden(page: Page): Promise<void> {
+  await takeKeyFromTable(page);
+  await tapRoomArt(page, DOOR.x, DOOR.y);
   const choice = page.locator('[data-door-choice]');
   await expect(choice).toBeVisible({ timeout: 30000 });
   await waitForLayoutSettled(page);
   await choice.locator('[data-action="go"]').click();
+  // GO OUTSIDE asks where to: the home garden is the first world.
+  const worlds = page.locator(WORLD_CHOICE);
+  await expect(worlds).toBeVisible({ timeout: 15000 });
+  await worlds.locator('[data-action="garden"]').click();
   await expect(page.locator(GARDEN)).toBeVisible({ timeout: 15000 });
   await waitForLayoutSettled(page);
 }

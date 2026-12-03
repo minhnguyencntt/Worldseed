@@ -270,10 +270,10 @@ describe('the shell buttons work on the village', () => {
     window.dispatchEvent(new CustomEvent(START_EVENT));
     await settle();
     expect(saved().purse).toBe(0);
-    expect(saved().inventory).toEqual([]);
+    expect(saved().inventory.map((i: { id: string }) => i.id)).toEqual(['seed']);
     q<HTMLElement>('[data-inventory-button]')!.click();
     await settle();
     expect(q('[data-purse]')!.textContent?.trim()).toBe('0');
-    expect(document.querySelectorAll('[data-item]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-item]')).toHaveLength(1);
   });
 });
