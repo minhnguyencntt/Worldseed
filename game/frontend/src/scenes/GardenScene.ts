@@ -5,7 +5,7 @@ import boyWalkData from '../art/boy/boy-walk.json';
 import boyWalkUrl from '../art/boy/boy-walk.webp';
 import gardenUrl from '../art/garden-scene.webp';
 import { playCrow } from '../audio/crowSound';
-import { isDoorTap } from '../room/doorHitArea';
+import { isDoorTap, isInRect } from '../room/doorHitArea';
 import { isHenTap } from '../room/henHitAreas';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
@@ -37,7 +37,8 @@ export interface GardenHooks {
 
 export const GARDEN_WIDTH = gardenRoom.width;
 export const GARDEN_HEIGHT = gardenRoom.height;
-const GATE_TAP_RADIUS = 18;
+/** The drawn garden gate's tap zone (x 144-176, y 160-180 in the art). */
+const GATE_AREA = { x: 144, y: 160, width: 32, height: 20 };
 const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 /** How long a hen holds its still crow frame under reduced motion (the animation's length otherwise). */
@@ -249,7 +250,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingDoor = false;
     this.pendingGate = false;
     const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
-    if (gate && Math.hypot(gate.position.x - point.x, gate.position.y - point.y) <= GATE_TAP_RADIUS) {
+    if (gate && isInRect(point, GATE_AREA)) {
       this.pendingGate = true;
       if (!walker.tapTo({ x: gate.position.x, y: gate.position.y })) walker.cancel();
       return;

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import boyIdleData from '../art/winter-boy-idle.json';
 import winterUrl from '../art/winter-scene.webp';
+import { isDoorTap, isInRect } from '../room/doorHitArea';
 import { winterRoom } from '../room/rooms/winterRoom';
 import type { GameState } from '../room/gameState';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
@@ -36,31 +37,14 @@ export const WINTER_HEIGHT = winterRoom.height;
 const WALK_SPEED = 60;
 /** How close a tap must be to a prop's position to inspect it. */
 const INSPECT_RADIUS = 16;
-/** The cottage door's tap zone: the drawn door's width and top, and the step in front of it down to the front edge. */
-const DOOR_HALF_WIDTH = 10;
-const DOOR_TOP = 25;
 /** The winter garden gate, at the bottom centre of the scene. */
 export const WINTER_GATE: Point = { x: 160, y: 170 };
-/** The gate's tap zone: a narrow strip down to the front edge, checked before the door's zone that overlaps it. */
-const GATE_HALF_WIDTH = 4;
-const GATE_TOP = 10;
+/** The drawn gate's tap zone (x 144-176, y 160-180 in the art): a tap there walks to the gate and fires it. */
+const GATE_AREA: BlockedArea = { x: 144, y: 160, width: 32, height: 20 };
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 
 function isGateTap(point: Point): boolean {
-  return (
-    Math.abs(point.x - WINTER_GATE.x) <= GATE_HALF_WIDTH &&
-    point.y >= WINTER_GATE.y - GATE_TOP &&
-    point.y <= WINTER_HEIGHT
-  );
-}
-
-function isDoorTap(point: Point, door: Point): boolean {
-  return (
-    point.x >= door.x - DOOR_HALF_WIDTH &&
-    point.x <= door.x + DOOR_HALF_WIDTH &&
-    point.y >= door.y - DOOR_TOP &&
-    point.y <= WINTER_HEIGHT
-  );
+  return isInRect(point, GATE_AREA);
 }
 
 type Rect = BlockedArea;
