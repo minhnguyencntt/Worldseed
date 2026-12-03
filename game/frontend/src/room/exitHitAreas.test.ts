@@ -254,8 +254,9 @@ describe('cottage door hit area (pure)', () => {
 
 describe.each(screens)('$name exits', (spec) => {
   if (spec.doorTaps) {
+    const doorTaps = spec.doorTaps;
     describe('cottage door', () => {
-      it.each(spec.doorTaps)('fires the door hook once for a tap on the %s', async (_label, point) => {
+      it.each(doorTaps)('fires the door hook once for a tap on the %s', async (_label, point) => {
         const { fired } = await tapOnce(spec, point);
         expect(fired.door).toBe(1);
         expect(fired.gate).toBe(0);
