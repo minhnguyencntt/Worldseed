@@ -1,11 +1,11 @@
 import type { GameState } from '../room/gameState';
 import { ITEM_DEFINITIONS } from '../room/items';
 
-const ICONS = import.meta.glob('../art/items/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const ICONS = import.meta.glob('../art/items/*.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-/** A bought good's picture is its file in the shop art folder; found items use the item art folder. */
+/** A bought good's picture is its file in the shop art folder; found items use the item art folder (webp or png). */
 function iconUrl(icon: string): string {
-  const hit = Object.entries(ICONS).find(([path]) => path.endsWith(`/${icon}.webp`));
+  const hit = Object.entries(ICONS).find(([path]) => /\/[^/]+\.(webp|png)$/.test(path) && path.replace(/\.(webp|png)$/, '').endsWith(`/${icon}`));
   return hit ? hit[1] : `${import.meta.env.BASE_URL}art/shop/${icon}.webp`;
 }
 

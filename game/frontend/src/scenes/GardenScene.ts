@@ -52,10 +52,9 @@ export const GARDEN_HEIGHT = gardenRoom.height;
 /** The drawn garden gate's tap zone (x 144-176, y 160-180 in the art). */
 const GATE_AREA = { x: 144, y: 160, width: 32, height: 20 };
 /**
- * The soil patch's touch area: the drawn 48x48 patch with a margin, so it is at least 44 CSS px
- * across at the smallest garden zoom. It touches neither the gate, the cottage door nor the hens.
+ * across at the smallest real garden zoom (0.8125 on a 320-wide phone, where the canvas is 260 CSS px wide). It stops above the wheelbarrow (y 116) and touches neither the gate, the cottage door nor the hens.
  */
-export const SOIL_PATCH_AREA = { x: 30, y: 76, width: 52, height: 52 };
+export const SOIL_PATCH_AREA = { x: 28, y: 60, width: 56, height: 55 };
 /** The soil patch object in the garden room: its position is where the boy plants. */
 const PATCH_OBJECT = gardenRoom.objects.find((o) => o.id === 'soil-patch')!;
 /** Where the sprout stands: bottom-centre, a little below the patch's middle. */

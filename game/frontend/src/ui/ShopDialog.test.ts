@@ -37,6 +37,8 @@ let state: GameState;
 beforeEach(() => {
   document.body.replaceChildren();
   state = createDefaultState();
+  // A new game starts with a seed; these tests count only what the shop adds.
+  state.inventory = [];
 });
 
 describe('shop dialog contents', () => {

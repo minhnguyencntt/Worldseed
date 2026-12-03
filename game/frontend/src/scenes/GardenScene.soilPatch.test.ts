@@ -695,8 +695,8 @@ describe('soil patch: touch target and layout', () => {
     expect(p.y).toBeLessThanOrEqual(a.y + a.height);
   });
 
-  it('the touch area is at least 44 CSS px across at the smallest garden viewport (280x160 assumed for a 320x568 phone)', () => {
-    const zoom = getGardenZoom(280, 160);
+  it('the touch area is at least 44 CSS px across at the smallest real garden zoom (260 CSS px wide canvas on a 320x568 phone)', () => {
+    const zoom = getGardenZoom(260, 146);
     expect(SOIL_PATCH_AREA.width * zoom).toBeGreaterThanOrEqual(44);
     expect(SOIL_PATCH_AREA.height * zoom).toBeGreaterThanOrEqual(44);
   });

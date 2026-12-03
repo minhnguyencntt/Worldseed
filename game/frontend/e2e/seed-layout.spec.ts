@@ -118,6 +118,8 @@ for (const vp of VIEWPORTS) {
       const use = row.locator('[data-action="use"]');
       await expect(row).toBeVisible();
       await expect(use).toBeVisible();
+      // The seed's own picture loads (a broken picture has no natural width).
+      await expect.poll(() => row.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
       await use.scrollIntoViewIfNeeded();
       await waitForLayoutSettled(page);
 

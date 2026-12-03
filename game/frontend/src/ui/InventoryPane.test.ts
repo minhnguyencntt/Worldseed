@@ -57,6 +57,15 @@ describe('createInventoryPane', () => {
     expect(list[1].textContent).toContain(long);
   });
 
+  it('shows the seed with its own item picture, not a shop picture', () => {
+    state.inventory.push(createItem('seed'));
+    const pane = mount();
+    pane.open();
+    const src = pane.root.querySelector('img')!.getAttribute('src') ?? '';
+    expect(src).toMatch(/seed\.png/);
+    expect(src).not.toMatch(/art\/shop/);
+  });
+
   it('uses live text, not text inside images', () => {
     state.inventory.push({ ...letter });
     const pane = mount();
