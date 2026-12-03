@@ -71,14 +71,14 @@ describe('round 1 room modules together', () => {
     expect(loot(boysRoom, state, 'bed')).toEqual({ items: [], empty: true });
     // coins go into the purse as an amount, not into the backpack
     expect(state.purse).toBe(3);
-    expect(state.inventory).toEqual([]);
+    expect(state.inventory.map((i) => i.id)).toEqual(['seed']);
 
     saveState(state);
     const loaded = loadState();
     expect(loaded.position).toEqual(state.position);
     expect(loaded.looted.has('bed')).toBe(true);
     expect(loaded.inventory).toEqual(state.inventory);
-    expect(loaded.inventory).toEqual([]);
+    expect(loaded.inventory.map((i) => i.id)).toEqual(['seed']);
     expect(loaded.purse).toBe(3);
     expect(loaded.journal).toEqual(state.journal);
     expect(loaded).toEqual(state);

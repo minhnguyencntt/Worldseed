@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createInventoryPane } from './InventoryPane';
 import { createDefaultState, type GameState } from '../room/gameState';
 import type { LootItem } from '../room/types';
+import { ITEM_DEFINITIONS, SOIL_PATCH_PLACE, createItem, useItem } from '../room/items';
 
 const letter: LootItem = { id: 'letter', name: 'Letter', description: 'A sealed letter from far away.', icon: 'letter' };
 const coins: LootItem = { id: 'coins', name: 'Coins', description: 'A handful of old coins.', icon: 'coins' };
@@ -18,6 +21,8 @@ const rows = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[dat
 
 beforeEach(() => {
   state = createDefaultState();
+  // A new game starts with a seed; these cases start from an empty backpack.
+  state.inventory = [];
 });
 
 describe('createInventoryPane', () => {
@@ -50,6 +55,15 @@ describe('createInventoryPane', () => {
     expect(list[0].textContent).toContain('Letter');
     expect(list[1].textContent).toContain('Coins');
     expect(list[1].textContent).toContain(long);
+  });
+
+  it('shows the seed with its own item picture, not a shop picture', () => {
+    state.inventory.push(createItem('seed'));
+    const pane = mount();
+    pane.open();
+    const src = pane.root.querySelector('img')!.getAttribute('src') ?? '';
+    expect(src).toMatch(/seed\.png/);
+    expect(src).not.toMatch(/art\/shop/);
   });
 
   it('uses live text, not text inside images', () => {
@@ -146,5 +160,120 @@ describe('createInventoryPane', () => {
     expect(state.journal).toEqual([]);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+// Contract for the USE action (what these tests rely on):
+//  - InventoryPaneOptions gains place(): string (where the boy is now) and onUse(itemId): void.
+//  - A row has a USE button (button[data-action="use"]) only when its item is defined in
+//    ITEM_DEFINITIONS with at least one place where it fits. Other items have no USE action.
+//  - USE at a place where the item fits: the pane closes and onUse(itemId) is called once.
+//    The pane does not change the inventory itself; the caller uses the item.
+//  - USE anywhere else: the pane stays open, the item stays, onUse is not called, and the boy's
+//    line (the item's notHereLine) shows in the element [data-boy-line], which is not hidden.
+//  - The USE button is at least 44x44 CSS px in room.css (.inventory__use).
+
+type PaneOptions = { onClose?: () => void; onUse?: (itemId: string) => void; place?: () => string };
+
+function mountWith(options: PaneOptions) {
+  const pane = createInventoryPane({ state, ...options });
+  document.body.replaceChildren(pane.root);
+  return pane;
+}
+const useButtons = (root: HTMLElement) =>
+  [...root.querySelectorAll<HTMLButtonElement>('button[data-action="use"]')];
+const boyLine = (root: HTMLElement) => root.querySelector<HTMLElement>('[data-boy-line]');
+const isShown = (el: HTMLElement) => !el.hidden && el.closest('[hidden]') === null;
+const seedRows = (root: HTMLElement) =>
+  rows(root).filter((row) => row.getAttribute('data-item') === 'seed');
+
+describe('USE action in the inventory', () => {
+  it('shows USE only for items that can be used', () => {
+    state.inventory.push(createItem('seed'), { ...letter }, { ...coins });
+    const pane = mountWith({ place: () => SOIL_PATCH_PLACE });
+    pane.open();
+    const [seed] = seedRows(pane.root);
+    expect(seed.querySelector('button[data-action="use"]')).not.toBeNull();
+    for (const row of rows(pane.root).filter((r) => r.getAttribute('data-item') !== 'seed')) {
+      expect(row.querySelector('button[data-action="use"]')).toBeNull();
+    }
+  });
+
+  it('labels USE with its text and the item name, so it reads on its own', () => {
+    state.inventory.push(createItem('seed'));
+    const pane = mountWith({ place: () => SOIL_PATCH_PLACE });
+    pane.open();
+    const use = useButtons(pane.root)[0];
+    expect(use).toBeDefined();
+    expect(use.textContent?.trim()).toBe('USE');
+    expect(use.getAttribute('aria-label') ?? '').toMatch(/seed/i);
+  });
+
+  it('at the soil patch, closes the pane and hands the seed over once', () => {
+    state.inventory.push(createItem('seed'));
+    const onUse = vi.fn();
+    const onClose = vi.fn();
+    const pane = mountWith({ place: () => SOIL_PATCH_PLACE, onUse, onClose });
+    pane.open();
+    useButtons(pane.root)[0].click();
+    expect(onUse).toHaveBeenCalledTimes(1);
+    expect(onUse).toHaveBeenCalledWith('seed');
+    expect(pane.isOpen()).toBe(false);
+    expect(pane.root.hidden).toBe(true);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('at the soil patch, the seed is no longer listed once it is planted', () => {
+    state.inventory.push(createItem('seed'));
+    const pane = mountWith({
+      place: () => SOIL_PATCH_PLACE,
+      onUse: (id) => useItem(state, id, SOIL_PATCH_PLACE),
+    });
+    pane.open();
+    useButtons(pane.root)[0].click();
+    expect(state.inventory.some((i) => i.id === 'seed')).toBe(false);
+    pane.open();
+    expect(seedRows(pane.root)).toHaveLength(0);
+  });
+
+  it('elsewhere, keeps the seed and shows the boy\'s line inside the open pane', () => {
+    state.inventory.push(createItem('seed'));
+    const onUse = vi.fn();
+    const pane = mountWith({ place: () => 'outside', onUse });
+    pane.open();
+    useButtons(pane.root)[0].click();
+    expect(onUse).not.toHaveBeenCalled();
+    expect(pane.isOpen()).toBe(true);
+    expect(pane.root.hidden).toBe(false);
+    expect(state.inventory.map((i) => i.id)).toEqual(['seed']);
+    expect(seedRows(pane.root)).toHaveLength(1);
+    const line = boyLine(pane.root);
+    expect(line).not.toBeNull();
+    expect(isShown(line!)).toBe(true);
+    expect(line!.textContent).toContain(ITEM_DEFINITIONS.seed.notHereLine);
+  });
+
+  it('with several of an item, using one takes away exactly one', () => {
+    state.inventory.push(createItem('seed'), createItem('seed'), createItem('seed'));
+    const pane = mountWith({
+      place: () => SOIL_PATCH_PLACE,
+      onUse: (id) => useItem(state, id, SOIL_PATCH_PLACE),
+    });
+    pane.open();
+    expect(seedRows(pane.root)).toHaveLength(3);
+    useButtons(pane.root)[0].click();
+    expect(state.inventory.filter((i) => i.id === 'seed')).toHaveLength(2);
+    pane.open();
+    expect(seedRows(pane.root)).toHaveLength(2);
+  });
+
+  it('gives USE a touch target of at least 44 by 44 CSS pixels', () => {
+    const css = readFileSync(join(__dirname, 'room.css'), 'utf8');
+    const rule = /\.inventory__use\s*\{([^}]*)\}/.exec(css);
+    expect(rule).not.toBeNull();
+    const minWidth = /min-width:\s*(\d+)px/.exec(rule![1]);
+    const minHeight = /min-height:\s*(\d+)px/.exec(rule![1]);
+    expect(Number(minWidth?.[1])).toBeGreaterThanOrEqual(44);
+    expect(Number(minHeight?.[1])).toBeGreaterThanOrEqual(44);
   });
 });

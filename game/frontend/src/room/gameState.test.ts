@@ -10,6 +10,7 @@ import {
   type GameState,
 } from './gameState';
 import { loot, search } from './interactions';
+import { useItem } from './items';
 import type { Room } from './types';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
@@ -93,7 +94,7 @@ describe('gameState load', () => {
     expect(fresh.started).toBe(false);
     expect(fresh.screen).toBe('room');
     expect(fresh.looted.size).toBe(0);
-    expect(fresh.inventory).toEqual([]);
+    expect(fresh.inventory.map((i) => i.id)).toEqual(['seed']);
     expect(fresh.journal).toEqual([]);
   });
 
@@ -136,6 +137,8 @@ describe('gameState load', () => {
       { looted: [1, 2] },
       { inventory: {} },
       { inventory: [{ id: 'x' }] },
+      { patch: 'half' },
+      { patch: 3 },
       { journal: [1, 2] },
       { journal: 'text' },
     ];
@@ -412,9 +415,10 @@ describe('door lock state', () => {
     });
     store.reset();
     expect(store.state.doorUnlocked).toBe(false);
-    expect(store.state.inventory).toEqual([]);
+    // START OVER brings back the starting seed, and only that.
+    expect(store.state.inventory.map((i) => i.id)).toEqual(['seed']);
     expect(createStateStore(storage).state.doorUnlocked).toBe(false);
-    expect(createStateStore(storage).state.inventory).toEqual([]);
+    expect(createStateStore(storage).state.inventory.map((i) => i.id)).toEqual(['seed']);
   });
 
   it('an old save with the boy outside loads unlocked', () => {
@@ -461,7 +465,7 @@ describe('door lock state', () => {
       s.started = true;
       s.screen = 'garden';
       s.doorUnlocked = true;
-      s.inventory.push(key);
+      s.inventory = [key];
     });
     const reloaded = createStateStore(storage);
     expect(reloaded.state.doorUnlocked).toBe(true);
@@ -591,5 +595,136 @@ describe('gameState START OVER in the winter world', () => {
     });
     store.reset();
     expect(createStateStore(storage).state.world).toBe(boysRoom.id);
+  });
+});
+
+/** The state of a save made before the patch field existed (version 2, no `patch`). */
+const PRE_CHANGE_SAVE = JSON.stringify({
+  version: 2,
+  started: true,
+  world: boysRoom.id,
+  screen: 'room',
+  position: { x: 160, y: 130 },
+  facing: 'down',
+  doorUnlocked: true,
+  dialogueLine: '',
+  looted: ['chest:key'],
+  inventory: [{ id: 'key', name: 'Brass key', description: 'Opens something.', icon: 'key' }],
+  purse: 0,
+  journal: ['Woke up in my room.', 'Found a brass key in the chest.'],
+});
+
+const seedsIn = (s: GameState) => s.inventory.filter((i) => i.id === 'seed');
+
+describe('gameState starting seed and patch', () => {
+  it('a new game holds exactly one seed with a short description', () => {
+    const fresh = createDefaultState();
+    expect(fresh.inventory).toHaveLength(1);
+    const seeds = seedsIn(fresh);
+    expect(seeds).toHaveLength(1);
+    expect(seeds[0].description.trim().length).toBeGreaterThan(0);
+    expect(seeds[0].description.length).toBeLessThanOrEqual(100);
+  });
+
+  it('a new game has an empty, unplanted patch', () => {
+    expect(createDefaultState().patch).toBe('empty');
+  });
+
+  it('a game loaded with nothing saved holds one seed and an empty patch', () => {
+    const loaded = loadState(makeStorage());
+    expect(seedsIn(loaded)).toHaveLength(1);
+    expect(loaded.patch).toBe('empty');
+  });
+
+  it('START OVER gives one seed and an empty patch, also after the seed was used', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      useItem(s, 'seed', 'soil-patch');
+    });
+    store.reset();
+    expect(seedsIn(store.state)).toHaveLength(1);
+    expect(store.state.patch).toBe('empty');
+    const reloaded = createStateStore(storage).state;
+    expect(seedsIn(reloaded)).toHaveLength(1);
+    expect(reloaded.patch).toBe('empty');
+  });
+});
+
+describe('gameState saves the effect of a used item', () => {
+  it('a planted patch and its journal entry survive save and load', () => {
+    const storage = makeStorage();
+    const state = createDefaultState();
+    useItem(state, 'seed', 'soil-patch');
+    saveState(state, storage);
+    const loaded = loadState(storage);
+    expect(loaded.patch).toBe('planted');
+    expect(seedsIn(loaded)).toHaveLength(0);
+    expect(loaded.journal).toEqual(state.journal);
+    expect(loaded.journal.length).toBeGreaterThan(0);
+  });
+
+  it('the planted patch survives a reload through the store', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      useItem(s, 'seed', 'soil-patch');
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.patch).toBe('planted');
+    expect(seedsIn(reloaded)).toHaveLength(0);
+    expect(reloaded.journal).toEqual(store.state.journal);
+  });
+
+  it('using the seed elsewhere saves nothing changed, so the reload keeps the seed', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      useItem(s, 'seed', 'door');
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(seedsIn(reloaded)).toHaveLength(1);
+    expect(reloaded.patch).toBe('empty');
+  });
+});
+
+describe('gameState old saves before the patch field', () => {
+  const key = { id: 'key', name: 'Brass key', description: 'Opens something.', icon: 'key' };
+
+  it('loads with its inventory unchanged and no seed added', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, PRE_CHANGE_SAVE);
+    const loaded = loadState(storage);
+    expect(loaded.started).toBe(true);
+    expect(loaded.inventory).toEqual([key]);
+    expect(seedsIn(loaded)).toHaveLength(0);
+  });
+
+  it('loads with an empty patch', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, PRE_CHANGE_SAVE);
+    expect(loadState(storage).patch).toBe('empty');
+  });
+
+  it('an old save with an empty inventory loads with no seed granted', () => {
+    const storage = makeStorage();
+    const data = JSON.parse(PRE_CHANGE_SAVE);
+    data.inventory = [];
+    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const loaded = loadState(storage);
+    expect(loaded.inventory).toEqual([]);
+    expect(loaded.patch).toBe('empty');
+  });
+
+  it('keeps its inventory and empty patch after a change and a reload', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, PRE_CHANGE_SAVE);
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.screen = 'garden';
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.inventory).toEqual([key]);
+    expect(reloaded.patch).toBe('empty');
   });
 });

@@ -76,7 +76,7 @@ describe('save on every state change', () => {
     loot(room, store, 'bookshelf');
     const saved = loadState();
     expect(saved.looted.has('bookshelf')).toBe(true);
-    expect(saved.inventory.map((i) => i.id)).toEqual(['letter']);
+    expect(saved.inventory.map((i) => i.id)).toEqual(['seed', 'letter']);
     expect(saved.journal).toContain('Looted Bookshelf: Letter');
   });
 

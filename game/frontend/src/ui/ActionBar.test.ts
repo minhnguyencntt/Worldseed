@@ -26,6 +26,8 @@ const btn = (root: HTMLElement, a: string) =>
 
 beforeEach(() => {
   state = createDefaultState();
+  // A new game starts with a seed; these loot cases start from an empty backpack.
+  state.inventory = [];
   said = [];
 });
 
@@ -194,7 +196,7 @@ describe('ActionBar with a state store', () => {
     btn(document.body, 'loot')!.click();
     const saved = loadState(storage);
     expect(saved.looted.has('wardrobe')).toBe(true);
-    expect(saved.inventory.map((i) => i.id)).toEqual(['travel-cloak', 'wooden-practice-sword']);
+    expect(saved.inventory.map((i) => i.id)).toEqual(['seed', 'travel-cloak', 'wooden-practice-sword']);
     expect(saved.journal.some((j) => j.startsWith(`Looted ${wardrobe.name}`))).toBe(true);
   });
 
@@ -216,7 +218,8 @@ describe('ActionBar with a state store', () => {
     document.body.replaceChildren(bar.root);
     bar.open('wardrobe');
     btn(document.body, 'loot')!.click();
-    expect(loadState(storage).inventory).toEqual([]);
+    // Only the starting seed is held; the loot was not taken.
+    expect(loadState(storage).inventory.map((i) => i.id)).toEqual(['seed']);
     expect(store.state.looted.has('wardrobe')).toBe(false);
   });
 });
