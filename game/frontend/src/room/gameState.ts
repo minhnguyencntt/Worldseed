@@ -1,6 +1,11 @@
 import type { LootItem, Point } from './types';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
+import { createItem } from './items';
+
+/** Whether the soil patch is empty or has a seed planted in it. */
+export const PATCH_STATES = ['empty', 'planted'] as const;
+export type PatchState = (typeof PATCH_STATES)[number];
 
 /** Ids of the worlds the boy can be in. Unknown or missing ids on load fall back to the first room. */
 export const WORLD_IDS = [boysRoom.id, winterRoom.id] as const;
@@ -49,6 +54,8 @@ export interface GameState {
   /** Coins the boy carries. Coin finds add to it; shops spend from it. */
   purse: number;
   journal: string[];
+  /** The soil patch: 'planted' once a seed is put in it. */
+  patch: PatchState;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -70,9 +77,10 @@ export function createDefaultState(): GameState {
     doorUnlocked: false,
     dialogueLine: '',
     looted: new Set<string>(),
-    inventory: [],
+    inventory: [createItem('seed')],
     purse: 0,
     journal: [],
+    patch: 'empty',
   };
 }
 
@@ -106,6 +114,8 @@ const isScreenId = (v: unknown): v is SavedScreen => SCREEN_IDS.includes(v as Sa
 const isFacing = (v: unknown): v is Facing => FACINGS.includes(v as Facing);
 
 const isWorldId = (v: unknown): v is WorldId => WORLD_IDS.includes(v as WorldId);
+
+const isPatchState = (v: unknown): v is PatchState => PATCH_STATES.includes(v as PatchState);
 
 function isLootItem(v: unknown): v is LootItem {
   return (
@@ -142,6 +152,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       inventory: state.inventory,
       purse: state.purse,
       journal: state.journal,
+      patch: state.patch,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -181,6 +192,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       inventory,
       purse,
       journal,
+      patch,
     } = data;
     if (!isBoolean(started)) return createDefaultState();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -197,6 +209,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     // Saves from before the purse field have no purse; their coins are counted below.
     if (purse !== undefined && !isNonNegativeInteger(purse)) return createDefaultState();
     if (!Array.isArray(journal) || !journal.every(isString)) return createDefaultState();
+    // Saves from before the patch field have no patch; it loads as empty and the inventory is kept.
+    if (patch !== undefined && !isPatchState(patch)) return createDefaultState();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -217,6 +231,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       inventory: inventory.filter((i) => i.id !== 'coins').map((i) => ({ ...i })),
       purse: migratedPurse,
       journal: [...journal],
+      patch: isPatchState(patch) ? patch : 'empty',
     };
   } catch {
     return createDefaultState();
