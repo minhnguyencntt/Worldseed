@@ -128,3 +128,47 @@ describe('createRoomLayout Inspect', () => {
     }
   });
 });
+
+describe('the opening line on a short screen', () => {
+  it('scrolls the scene on mount so the whole dialogue panel shows above the action bar', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+    try {
+      const layout = createRoomLayout({
+        title: 'Journey Log',
+        subtitle: 'Day 0 • The Departure',
+        dialogue: LINES,
+      });
+      document.body.replaceChildren(layout.root);
+      const scene = layout.root.querySelector<HTMLElement>('.room__scene')!;
+      const dialogue = layout.root.querySelector<HTMLElement>('[data-region="dialogue"]')!;
+      // Scene visible bottom at 500px; the panel ends at 615px, as on a 320x568 phone.
+      scene.getBoundingClientRect = () => ({ top: 0, bottom: 500 }) as DOMRect;
+      dialogue.getBoundingClientRect = () => ({ top: 351, bottom: 615 }) as DOMRect;
+      scene.scrollTop = 0;
+      for (const cb of frames) cb(0);
+      expect(scene.scrollTop).toBe(115);
+      layout.destroy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('leaves the scene alone when the panel already fits', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb));
+    try {
+      const layout = build();
+      const scene = layout.root.querySelector<HTMLElement>('.room__scene')!;
+      const dialogue = layout.root.querySelector<HTMLElement>('[data-region="dialogue"]')!;
+      scene.getBoundingClientRect = () => ({ top: 0, bottom: 500 }) as DOMRect;
+      dialogue.getBoundingClientRect = () => ({ top: 300, bottom: 450 }) as DOMRect;
+      scene.scrollTop = 0;
+      for (const cb of frames) cb(0);
+      expect(scene.scrollTop).toBe(0);
+      layout.destroy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
