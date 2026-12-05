@@ -156,12 +156,17 @@ async function measure(page: Page, screen: (typeof SCREENS)[number]): Promise<Ge
       if (canvas) {
         const c = canvas.getBoundingClientRect();
         const inset = 2;
+        // the canvas can extend past the viewport edge; only the visible part can be tapped
+        const left = Math.max(c.left, 0) + inset;
+        const top = Math.max(c.top, 0) + inset;
+        const right = Math.min(c.right, window.innerWidth) - inset;
+        const bottom = Math.min(c.bottom, window.innerHeight) - inset;
         const pts = [
-          [c.left + c.width / 2, c.top + c.height / 2],
-          [c.left + inset, c.top + inset],
-          [c.right - inset, c.top + inset],
-          [c.left + inset, c.bottom - inset],
-          [c.right - inset, c.bottom - inset],
+          [(left + right) / 2, (top + bottom) / 2],
+          [left, top],
+          [right, top],
+          [left, bottom],
+          [right, bottom],
         ];
         for (const [x, y] of pts) {
           const hit = document.elementFromPoint(x, y);
@@ -266,7 +271,7 @@ for (const size of SIZES) {
         await expect(backpack.locator('[data-item="map"]')).toBeVisible();
 
         // the Backpack's own CLOSE still closes it, and the room is back
-        await backpack.locator('button[data-action="close"]').click();
+        await backpack.getByRole('button', { name: 'Close backpack' }).click();
         await expect(backpack).toBeHidden();
         await expect(page.locator(screen.screenSel)).toBeVisible();
 

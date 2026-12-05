@@ -128,7 +128,7 @@ test.describe(`search and loot every lootable object at ${vp.width}x${vp.height}
       await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     }
     await waitForLayoutSettled(page);
-    await inventory.locator('[data-action="close"]').click();
+    await inventory.locator('[data-action="close"]:not(.map__close)').click();
     await expect(inventory).toBeHidden();
 
     // each object now reports empty

@@ -107,7 +107,7 @@ async function openBag(page: Page, touch: boolean): Promise<void> {
 }
 
 async function closeBag(page: Page, touch: boolean): Promise<void> {
-  await press(page.locator(`${INVENTORY} [data-action="close"]`), touch);
+  await press(page.locator(`${INVENTORY} [data-action="close"]:not(.map__close)`), touch);
   await expect(page.locator(INVENTORY)).toBeHidden({ timeout: 10000 });
 }
 
