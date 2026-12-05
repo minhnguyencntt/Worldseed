@@ -70,6 +70,8 @@ export interface GameState {
   askedAboutRoad: boolean;
   /** Home garden looks so far. Even means the next look is rainy, odd means sunny. Missing in old saves means 0. */
   weatherTurn: number;
+  /** Whether the boy has followed the green mark on the map. Missing in old saves means not followed. */
+  mapMarkFollowed: boolean;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -114,6 +116,7 @@ export function createDefaultState(): GameState {
     watered: false,
     askedAboutRoad: false,
     weatherTurn: 0,
+    mapMarkFollowed: false,
   };
 }
 
@@ -193,6 +196,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       watered: state.watered,
       askedAboutRoad: state.askedAboutRoad,
       weatherTurn: state.weatherTurn,
+      mapMarkFollowed: state.mapMarkFollowed,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -240,6 +244,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       watered,
       askedAboutRoad,
       weatherTurn,
+      mapMarkFollowed,
     } = data;
     if (!isBoolean(started)) return createDefaultState();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -276,6 +281,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (askedAboutRoad !== undefined && !isBoolean(askedAboutRoad)) return createDefaultState();
     // Saves from before the weather rule have no weatherTurn; the next home garden look is rainy.
     if (weatherTurn !== undefined && !isNonNegativeInteger(weatherTurn)) return createDefaultState();
+    // Saves from before the green mark have no mapMarkFollowed; the mark loads as not followed.
+    if (mapMarkFollowed !== undefined && !isBoolean(mapMarkFollowed)) return createDefaultState();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -304,6 +311,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       watered: watered === true,
       askedAboutRoad: askedAboutRoad === true,
       weatherTurn: isNonNegativeInteger(weatherTurn) ? weatherTurn : 0,
+      mapMarkFollowed: mapMarkFollowed === true,
     };
   } catch {
     return createDefaultState();
