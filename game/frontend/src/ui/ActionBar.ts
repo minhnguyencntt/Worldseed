@@ -1,6 +1,7 @@
 import type { GameState, StateStore } from '../room/gameState';
 import { inspect, loot, lookUnder, search } from '../room/interactions';
 import type { Room } from '../room/types';
+import type { BookshelfChoice } from './bookshelfCloseUp';
 
 export interface ActionBarOptions {
   room: Room;
@@ -17,6 +18,8 @@ export interface ActionBarOptions {
   onOpenWindow?: (object: Room['objects'][number]) => void;
   /** Called with the table when LOOK AT SCREEN is tapped. Changes no game state here. */
   onLookAtScreen?: (object: Room['objects'][number]) => void;
+  /** Called with the choice and the bookshelf when LOOK AT CRYSTAL / LOOK AT DRAGON is tapped. Changes no game state here. */
+  onLookCloseup?: (choice: BookshelfChoice, object: Room['objects'][number]) => void;
 }
 
 export interface ActionBar {
@@ -114,11 +117,23 @@ export function createActionBar(options: ActionBarOptions): ActionBar {
               }),
             ]
           : [];
+      // LOOK AT CRYSTAL and LOOK AT DRAGON are the bookshelf's own actions: no other object offers them.
+      const bookshelfButtons =
+        objectId === 'bookshelf'
+          ? (['crystal', 'dragon'] as BookshelfChoice[]).map((choice) =>
+              makeButton(`look-${choice}`, `LOOK AT ${choice.toUpperCase()}`, () => {
+                const target = room.objects.find((o) => o.id === current);
+                if (!alive || !target) return;
+                options.onLookCloseup?.(choice, target);
+              }),
+            )
+          : [];
       root.replaceChildren(
         ...ACTIONS.map((a) => makeButton(a, a.toUpperCase(), () => run(a))),
         ...openButtons,
         ...lookUnderButtons,
         ...lookAtScreenButtons,
+        ...bookshelfButtons,
         makeButton('what-next', 'WHAT NEXT?', () => {
           const object = room.objects.find((o) => o.id === current);
           if (!alive || !object) return;

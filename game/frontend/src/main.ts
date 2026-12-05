@@ -16,6 +16,7 @@ import { mountStartOverButton } from './ui/StartOverButton';
 import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
+import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
 import { lookOutside, openWindow, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
@@ -225,6 +226,12 @@ function mountGame(): void {
   host.appendChild(worldChoice.root);
 
   const mountRoom = (ctx: ScreenContext): ScreenHandle => {
+    // The bookshelf close-up over the room (LOOK AT CRYSTAL / LOOK AT DRAGON). BACK returns to the room; changes no saved state.
+    const bookshelfView = createBookshelfCloseup({
+      onBack: () => {
+        (roomGame.scene.getScene(ROOM_SCENE_KEY) as RoomScene | undefined)?.setInputBlocked(false);
+      },
+    });
     const room = createRoomLayout({
       title: 'Journey Log',
       subtitle: 'Day 0 • The Departure',
@@ -232,6 +239,10 @@ function mountGame(): void {
       room: boysRoom,
       state: roomState,
       store,
+      onLookCloseup: (choice) => {
+        bookshelfView.show(choice);
+        (roomGame.scene.getScene(ROOM_SCENE_KEY) as RoomScene | undefined)?.setInputBlocked(true);
+      },
       // Backpack USE in the room: the seed fits the flower pot while the pot is empty; the boy walks to it.
       inventoryPlace: () => (roomState.pot === 'empty' ? POT_PLACE : ''),
       onInventoryUse: (itemId) => {
@@ -284,6 +295,7 @@ function mountGame(): void {
       },
     });
     activeRoom = room;
+    room.root.appendChild(bookshelfView.root);
     const openOutsideView = (world: OutsideWorldId) => {
       // A double tap starts one look: the weather turn is taken only by the look that opens.
       if (outsideView || doorLookView) return;
@@ -358,6 +370,7 @@ function mountGame(): void {
         if (activeRoom === room) activeRoom = null;
         closeWindowView();
         closeShellScreen();
+        bookshelfView.hide();
         const i = debugGames.indexOf(roomGame);
         if (i >= 0) debugGames.splice(i, 1);
         roomGame.destroy(true);
