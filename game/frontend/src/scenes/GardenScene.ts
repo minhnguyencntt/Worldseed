@@ -77,6 +77,8 @@ const PLANT_HINT_LINE = 'I could plant this seed at the soil patch.';
 const PLANTED_LINE = 'The seed is in the soil. Something green will grow here.';
 /** What the patch says once a seed is in it. */
 const PATCH_PLANTED_DESCRIPTION = 'A young sprout is growing in the soil patch.';
+/** What the patch says once the seed went into the flower pot instead: no request for a seed. */
+const PATCH_POT_DESCRIPTION = 'Bare soil. The seed went into the flower pot indoors.';
 const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 /** How long a hen holds its still crow frame under reduced motion (the animation's length otherwise). */
@@ -189,7 +191,7 @@ export class GardenScene extends Phaser.Scene {
     this.state = state;
     if (state.patch === 'planted') {
       this.showSprout();
-    } else if (this.hasSeed()) {
+    } else if (this.seedAwaitsPatch()) {
       // Arriving with the seed: the boy says he could plant it here.
       this.sayLine(PLANT_HINT_LINE);
     }
@@ -377,9 +379,24 @@ export class GardenScene extends Phaser.Scene {
     return !!this.state?.inventory.some((i) => i.id === 'seed');
   }
 
-  /** A plant can happen now: the patch is empty, a seed is held, and the planting hook is wired. */
+  /**
+   * The held seed still awaits the soil patch: it is held, the patch is empty and the seed was not
+   * planted in the flower pot (planting in one place rules out the other until START OVER).
+   */
+  private seedAwaitsPatch(): boolean {
+    return this.state?.patch === 'empty' && this.state.pot !== 'planted' && this.hasSeed();
+  }
+
+  /** A plant can happen now: the seed awaits the patch and the planting hook is wired. */
   private canPlant(): boolean {
-    return this.state?.patch === 'empty' && this.hasSeed() && !!this.hooks?.onPlant;
+    return this.seedAwaitsPatch() && !!this.hooks?.onPlant;
+  }
+
+  /** What the patch says when no plant happens: its state, from the saved planting places. */
+  private patchLine(): string {
+    if (this.state?.patch === 'planted') return PATCH_PLANTED_DESCRIPTION;
+    if (this.state?.pot === 'planted') return PATCH_POT_DESCRIPTION;
+    return PATCH_OBJECT.inspect;
   }
 
   /** The patch tap: plants the held seed (the boy walks there first), or else says what the patch is. */
@@ -389,7 +406,7 @@ export class GardenScene extends Phaser.Scene {
       this.plantAtPatch();
       return;
     }
-    this.sayLine(this.state?.patch === 'planted' ? PATCH_PLANTED_DESCRIPTION : PATCH_OBJECT.inspect);
+    this.sayLine(this.patchLine());
   }
 
   /**
@@ -430,9 +447,9 @@ export class GardenScene extends Phaser.Scene {
     fx.play(PLANTING_ANIM_KEY);
   }
 
-  /** The arrow shows exactly while a seed is held and the soil patch is empty. */
+  /** The arrow shows exactly while the held seed awaits the soil patch. */
   private syncPatchMarker(): void {
-    this.patchMarker?.setVisible(this.state?.patch === 'empty' && this.hasSeed());
+    this.patchMarker?.setVisible(this.seedAwaitsPatch());
   }
 
   /** The planting effect has played: it is hidden and the sprout stands in its place. */

@@ -3,8 +3,8 @@ import { boysRoom } from '../src/room/rooms/boysRoom';
 
 // The composed room screen after START ADVENTURE: every part is present and drawn.
 const ROOM = '[data-room-screen]';
-const FURNITURE_KEYS = ['shelves', 'map', 'wardrobe', 'bed', 'table', 'backpack', 'door'];
-const OBJECT_IDS = ['bookshelf', 'window', 'wardrobe', 'bed', 'pillow', 'table', 'map', 'door', 'backpack'];
+const FURNITURE_KEYS = ['shelves', 'map', 'wardrobe', 'bed', 'table', 'backpack', 'door', 'flower-pot'];
+const OBJECT_IDS = ['bookshelf', 'window', 'wardrobe', 'bed', 'pillow', 'table', 'map', 'door', 'backpack', 'pot'];
 
 interface SpriteInfo {
   key: string;
@@ -103,9 +103,9 @@ test.describe('composed room screen', () => {
       expect(s.bottom, `${key} bottom inside room`).toBeLessThanOrEqual(shell.bottom + slackY);
     }
 
-    // nine room objects: the data lists nine, and each is drawn by a visible scene sprite
+    // ten room objects: the data lists ten, and each is drawn by a visible scene sprite
     expect(boysRoom.objects.map((o) => o.id).sort()).toEqual([...OBJECT_IDS].sort());
-    expect(boysRoom.objects).toHaveLength(9);
+    expect(boysRoom.objects).toHaveLength(10);
     const DRAWN_BY: Record<string, string> = {
       bookshelf: 'shelves',
       window: 'room-shell',
@@ -116,6 +116,7 @@ test.describe('composed room screen', () => {
       map: 'map',
       door: 'door',
       backpack: 'backpack',
+      pot: 'flower-pot',
     };
     for (const id of OBJECT_IDS) {
       const s = byKey.get(DRAWN_BY[id])!;

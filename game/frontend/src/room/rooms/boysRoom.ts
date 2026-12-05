@@ -43,6 +43,14 @@ export const boysRoom: Room = {
       },
     },
     {
+      id: 'pot',
+      name: 'Flower Pot',
+      position: { x: 116, y: 80 },
+      inspect: 'A clay flower pot by the window, its soil dark and soft.',
+      search: 'Only soft soil in the pot. Nothing hides in it.',
+      loot: [],
+    },
+    {
       id: 'wardrobe',
       name: 'Wardrobe',
       position: { x: 270, y: 50 },
@@ -167,6 +175,8 @@ export const boysRoom: Room = {
     { x: 250, y: 30, width: 40, height: 40 },
     { x: 220, y: 100, width: 40, height: 25 },
     { x: 95, y: 140, width: 30, height: 25 },
+    // The flower pot's base: the boy stands in front of it, not in it.
+    { x: 104, y: 90, width: 24, height: 10 },
   ],
 };
 

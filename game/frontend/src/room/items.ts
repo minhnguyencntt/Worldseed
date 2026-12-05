@@ -1,8 +1,11 @@
 import type { GameState } from './gameState';
 import type { LootItem } from './types';
 
-/** The place a seed is planted in. */
+/** The place a seed is planted in the garden patch. */
 export const SOIL_PATCH_PLACE = 'soil-patch';
+
+/** The place a seed is planted in the flower pot. */
+export const POT_PLACE = 'flower-pot';
 
 /**
  * One usable item: what it is, where it fits, what using it there does, and the boy's line
@@ -17,8 +20,8 @@ export interface ItemDefinition {
   icon: string;
   /** Places where the item fits. */
   usableAt: readonly string[];
-  /** Applies the item's saved effect to the state. */
-  effect: (state: GameState) => void;
+  /** Applies the item's saved effect to the state, at the place it is used. */
+  effect: (state: GameState, place: string) => void;
   /** The boy's line when the item is used somewhere it does not fit. */
   notHereLine: string;
 }
@@ -29,10 +32,15 @@ export const ITEM_DEFINITIONS: Readonly<Record<string, ItemDefinition>> = {
     name: 'Seed',
     description: 'A seed for the soil patch.',
     icon: 'seed',
-    usableAt: [SOIL_PATCH_PLACE],
-    effect: (state) => {
-      state.patch = 'planted';
-      state.journal.push('Planted a seed in the soil patch.');
+    usableAt: [SOIL_PATCH_PLACE, POT_PLACE],
+    effect: (state, place) => {
+      if (place === POT_PLACE) {
+        state.pot = 'planted';
+        state.journal.push('Planted a seed in the flower pot.');
+      } else {
+        state.patch = 'planted';
+        state.journal.push('Planted a seed in the soil patch.');
+      }
     },
     notHereLine: "It won't grow here.",
   },
@@ -69,7 +77,7 @@ export function useItem(
   if (index < 0 || !def.usableAt.includes(place)) {
     return { used: false, line: def.notHereLine };
   }
-  def.effect(state);
+  def.effect(state, place);
   state.inventory.splice(index, 1);
   return { used: true, line: '' };
 }

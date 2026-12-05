@@ -15,6 +15,7 @@ const EXPECTED_LOOT: Record<string, string[]> = {
   map: [],
   door: [],
   window: [],
+  pot: [],
   backpack: [],
 };
 

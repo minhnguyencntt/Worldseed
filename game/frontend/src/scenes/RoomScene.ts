@@ -8,7 +8,9 @@ import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direc
 import { DEFAULT_SPAWN, loadState, saveState, type GameState } from '../room/gameState';
 import { tapToWorld } from '../room/tapToWorld';
 import { isFree } from '../room/pathfinding';
-import { createRoomAnimations, loadRoomAnimationSheets } from './roomAnimations';
+import { createPotSprout, createRoomAnimations, loadPotSproutSheet, loadRoomAnimationSheets } from './roomAnimations';
+import { POT_PLACE, useItem } from '../room/items';
+import potUrl from '../../public/art/room/flower-pot.png';
 import roomShellUrl from '../art/room/room-shell.webp';
 import bedUrl from '../art/room/bed.webp';
 import wardrobeUrl from '../art/room/wardrobe.webp';
@@ -32,6 +34,9 @@ export interface RoomHooks {
 export const ROOM_HOOKS_KEY = 'roomHooks';
 export const GAME_STATE_KEY = 'gameState';
 const OBJECT_TAP_RADIUS = 18;
+// The flower pot's touch area is a square this many room px from its centre each way (56 px across):
+// at phone zoom that is at least 44 CSS px, and the window's circle stays clear of it.
+const POT_TAP_HALF = 28;
 
 export const ROOM_WIDTH = 320;
 export const ROOM_HEIGHT = 180;
@@ -67,9 +72,12 @@ export class RoomScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingObject?: string;
+  // The boy is walking to the pot to plant the seed from the Backpack; he stays in the room.
+  private pendingSeed = false;
   private lastTap?: { at: number; x: number; y: number };
   private state?: GameState;
   private savedSig = '';
+  private sprout?: Phaser.GameObjects.Sprite;
   // True once the player has walked the boy in this scene. Until then the walker's default facing
   // is not the boy's facing, so the saved position and facing are neither shown over nor written.
   private moved = false;
@@ -88,7 +96,9 @@ export class RoomScene extends Phaser.Scene {
   preload(): void {
     this.load.image('room-shell', roomShellUrl);
     for (const f of FURNITURE) this.load.image(f.key, f.url);
+    this.load.image('flower-pot', potUrl);
     loadRoomAnimationSheets(this);
+    loadPotSproutSheet(this);
     this.load.spritesheet('boy-idle', boyIdleUrl, {
       frameWidth: boyIdleData.frameWidth,
       frameHeight: boyIdleData.frameHeight,
@@ -109,11 +119,16 @@ export class RoomScene extends Phaser.Scene {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.objects.push(...createRoomAnimations(this, reduce));
 
+    const pot = boysRoom.objects.find((o) => o.id === 'pot')!;
+    this.objects.push(this.add.image(pot.position.x, pot.position.y, 'flower-pot').setOrigin(0.5, 0.5));
+
     const shared = this.game?.registry?.get(GAME_STATE_KEY) as GameState | undefined;
     const state = shared ?? loadState();
     this.state = state;
     this.savedSig = this.signature(state);
     this.moved = false;
+    this.sprout = undefined;
+    if (state.pot === 'planted') this.showSprout(reduce);
     const start = state.position ? { x: state.position.x, y: state.position.y } : { ...BOY_START };
     const boy = this.add.sprite(start.x, start.y, 'boy-idle', 0).setOrigin(0.5, 1);
     this.objects.push(boy);
@@ -194,6 +209,7 @@ export class RoomScene extends Phaser.Scene {
       const p = walker.position;
       if (boy.x !== p.x || boy.y !== p.y) return;
       this.pendingObject = undefined;
+      this.pendingSeed = false;
       this.hooks()?.onLeaveObject?.();
       walker.step(dir);
     };
@@ -214,6 +230,7 @@ export class RoomScene extends Phaser.Scene {
       this.state = undefined;
       this.walker = undefined;
       this.pendingObject = undefined;
+      this.pendingSeed = false;
       this.lastTap = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
@@ -252,12 +269,53 @@ export class RoomScene extends Phaser.Scene {
       boy.y += (dy / dist) * stepLen;
     }
     this.showAnimation();
+    if (this.pendingSeed && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
+      this.pendingSeed = false;
+      this.plantInPot();
+    }
     if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
       const id = this.pendingObject;
       this.pendingObject = undefined;
-      if (id === 'door') this.hooks()?.onDoorReady?.();
-      else this.hooks()?.onObjectReady?.(id);
+      if (id === 'door') {
+        this.hooks()?.onDoorReady?.();
+        return;
+      }
+      if (id === 'pot') this.plantInPot();
+      this.hooks()?.onObjectReady?.(id);
     }
+  }
+
+  /**
+   * USE on the seed from the Backpack: the boy walks next to the pot and the seed goes in on arrival.
+   * He stays in the room. Does nothing when the pot is planted or no seed is held.
+   */
+  useSeedAtPot(): void {
+    const walker = this.walker;
+    const state = this.state;
+    if (!walker || !state || state.pot !== 'empty' || !state.inventory.some((i) => i.id === 'seed')) return;
+    const pot = boysRoom.objects.find((o) => o.id === 'pot')!;
+    const spot = this.spotNextTo(pot.position);
+    if (!spot) return;
+    this.pendingObject = undefined;
+    this.hooks()?.onLeaveObject?.();
+    this.pendingSeed = true;
+    if (!walker.tapTo(spot)) walker.cancel();
+  }
+
+  /** The boy reached the pot: a held seed goes in it, and the sprout shows in the pot. */
+  private plantInPot(): void {
+    const state = this.state;
+    if (!state || !useItem(state, 'seed', POT_PLACE).used) return;
+    this.persist();
+    this.showSprout(this.reduceMotion);
+  }
+
+  /** Adds the sprout in the pot, once. */
+  private showSprout(reduce: boolean): void {
+    if (this.sprout) return;
+    const pot = boysRoom.objects.find((o) => o.id === 'pot')!;
+    this.sprout = createPotSprout(this, pot.position.x, pot.position.y, reduce);
+    this.objects.push(this.sprout);
   }
 
   private signature(s: GameState): string {
@@ -289,10 +347,14 @@ export class RoomScene extends Phaser.Scene {
     if (!walker) return;
     let best: { id: string; d: number; x: number; y: number } | undefined;
     for (const o of boysRoom.objects) {
-      const d = Math.hypot(o.position.x - point.x, o.position.y - point.y);
-      if (d <= OBJECT_TAP_RADIUS && (!best || d < best.d)) best = { id: o.id, d, x: o.position.x, y: o.position.y };
+      const dx = point.x - o.position.x;
+      const dy = point.y - o.position.y;
+      const d = Math.hypot(dx, dy);
+      const inside = o.id === 'pot' ? Math.max(Math.abs(dx), Math.abs(dy)) <= POT_TAP_HALF : d <= OBJECT_TAP_RADIUS;
+      if (inside && (!best || d < best.d)) best = { id: o.id, d, x: o.position.x, y: o.position.y };
     }
     this.pendingObject = undefined;
+    this.pendingSeed = false;
     if (!best) {
       this.hooks()?.onLeaveObject?.();
       walker.tapTo(point);
