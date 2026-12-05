@@ -1,0 +1,160 @@
+{
+  "lessons": [
+    {
+      "id": "20261205-074938-1",
+      "rule": "When a ticket changes new-game state, loot contents, a tap zone or a prop position, search all `*.test.ts` and `e2e/*.spec.ts` files for the old values and affected coordinates, update them in the same ticket, and run the whole `npx vitest run` suite in `game/frontend`, not only the ticket's tests.",
+      "why": "It would have prevented dependent tests failing on the new starting seed and the added wardrobe sword, and a door test tapping inside the winter gate's zone.",
+      "goals": [
+        "20261203-043756-ae04",
+        "20261203-043756-25c4",
+        "20261202-125851-84c6"
+      ],
+      "constraint": "tests-and-saved-game-state",
+      "new_title": "Tests and saved game state",
+      "kinds": [
+        "ui",
+        "logic",
+        "data",
+        "integration",
+        "test"
+      ],
+      "proposed_at": "2026-12-05T07:49:38.059220+00:00",
+      "status": "approved",
+      "reason": "",
+      "decided_at": "2026-12-05T07:51:16.966370+00:00"
+    },
+    {
+      "id": "20261205-074938-2",
+      "rule": "In Playwright specs, seed a save that `loadState` accepts, with every precondition set (`version: 2`, `started: true`, `screen`, `position`, `facing`, and flags such as `doorUnlocked`), never click 'Start adventure' after seeding or reloading a started save, and set `test.use({ hasTouch: true })` in any spec that taps with the touchscreen.",
+      "why": "It would have prevented specs failing in setup because the save was rejected, the door stayed locked, the start button no longer appeared on resume, or touch was not enabled.",
+      "goals": [
+        "20261202-162238-8083",
+        "20261202-162238-8784",
+        "20261202-153155-fc57",
+        "20261202-200927-8c8b"
+      ],
+      "constraint": "tests-and-saved-game-state",
+      "new_title": "Tests and saved game state",
+      "kinds": [
+        "ui",
+        "logic",
+        "data",
+        "integration",
+        "test"
+      ],
+      "proposed_at": "2026-12-05T07:49:38.059257+00:00",
+      "status": "approved",
+      "reason": "",
+      "decided_at": "2026-12-05T07:51:17.017019+00:00"
+    },
+    {
+      "id": "20261205-074938-3",
+      "rule": "Every screen title, signboard and full-screen pane (Backpack, Journey Log) must reserve space for the whole top-right HUD button row (inventory, START OVER, WHAT NEXT?), and any change to that row or those headers must be checked for overlap in room and garden, with panes open, at 320x568 and 568x320.",
+      "why": "It would have prevented the '?' button covering the Backpack and Journey Log titles at 320x568 and the shell buttons covering the garden title at 568x320.",
+      "goals": [
+        "20261203-043756-ae04",
+        "20261202-134537-5c2e"
+      ],
+      "constraint": "mobile-first-game-ui-specification",
+      "new_title": "",
+      "kinds": [],
+      "proposed_at": "2026-12-05T07:49:38.059266+00:00",
+      "status": "approved",
+      "reason": "",
+      "decided_at": "2026-12-05T07:51:17.051666+00:00"
+    },
+    {
+      "id": "20261205-094529-1",
+      "rule": "When adding a view or button inside an existing pane (such as the Backpack) that reuses a `data-action` like `close`, even if it stays hidden in the DOM, give it a distinct accessible name, search `e2e/*.spec.ts` for selectors that would now match both, target each with `getByRole(..., { name })`, and run those specs in the same ticket.",
+      "why": "It would have prevented the Verify failure where the map's hidden CLOSE and the Backpack's CLOSE both matched one locator, a Playwright strict-mode error also present in other specs.",
+      "goals": [
+        "20261205-084124-564d"
+      ],
+      "constraint": "tests-and-saved-game-state",
+      "new_title": "",
+      "kinds": [],
+      "proposed_at": "2026-12-05T09:45:29.550096+00:00",
+      "status": "approved",
+      "reason": "",
+      "decided_at": "2026-12-05T13:54:00.184110+00:00"
+    },
+    {
+      "id": "20261205-094529-2",
+      "rule": "At 320x568 and 568x320, check the room with a dialogue line and the object action bar showing (fresh start, after SEARCH/LOOT and after other actions), and never let dialogue auto-scroll (`keepDialogueInView`) or added content push the room signboard under the HUD button row or above the screen.",
+      "why": "It targets the UI test failures where scrolling the room scene to show the dialogue carried the signboard under the HUD, a defect that predates this goal, that header-space checks without dialogue did not prevent, and that Repair could not fix with a small change.",
+      "goals": [
+        "20261205-084124-564d"
+      ],
+      "constraint": "mobile-first-game-ui-specification",
+      "new_title": "",
+      "kinds": [],
+      "proposed_at": "2026-12-05T09:45:29.550100+00:00",
+      "status": "approved",
+      "reason": "",
+      "decided_at": "2026-12-05T13:54:01.386180+00:00"
+    },
+    {
+      "id": "20261205-094529-3",
+      "rule": "In Playwright specs that sample or tap points on the game canvas, clamp every point to the visible viewport first, because the canvas can extend off-screen (for example to y=-4 in the room at 568x320).",
+      "why": "It would have prevented the Verify failure where top-corner canvas sample points were off-screen and `elementFromPoint` returned null.",
+      "goals": [
+        "20261205-084124-564d"
+      ],
+      "constraint": "tests-and-saved-game-state",
+      "new_title": "",
+      "kinds": [],
+      "proposed_at": "2026-12-05T09:45:29.550102+00:00",
+      "status": "approved",
+      "reason": "",
+      "decided_at": "2026-12-05T13:54:01.882570+00:00"
+    },
+    {
+      "id": "20261205-160744-1",
+      "rule": "Write and run acceptance checks for GitHub Pages fixes against the goal branch's own production build (`vite build --base=/Worldseed/` in `game/frontend`, served by `vite preview`), never against https://minhnguyencntt.github.io/Worldseed/, which only changes after a merge to master and a redeploy; report live-site verification as pending that merge.",
+      "why": "It would have prevented both UI test failures, which judged the boy sprite on a stale master deployment that did not contain the branch's fix and so needed no source change.",
+      "goals": [
+        "20261205-154517-2ac6"
+      ],
+      "constraint": "tests-and-saved-game-state",
+      "new_title": "",
+      "kinds": [],
+      "proposed_at": "2026-12-05T16:07:44.139414+00:00",
+      "status": "proposed",
+      "reason": "",
+      "decided_at": null
+    }
+  ],
+  "read_goals": [
+    "20261203-165226-7fd6",
+    "20261203-043756-ae04",
+    "20261203-043756-25c4",
+    "20261202-200927-8c8b",
+    "20261202-162238-8784",
+    "20261202-162238-8083",
+    "20261202-153155-fc57",
+    "20261202-145320-b605",
+    "20261202-134537-5c2e",
+    "20261202-125851-84c6",
+    "20261202-121151-860d",
+    "20261202-060059-b273",
+    "20261202-021851-077a",
+    "20261202-011333-fc20",
+    "20261201-135947-83f3",
+    "20261201-073225-9caa",
+    "20261130-195932-6c5d",
+    "20261130-190259-c5bf",
+    "20261205-084124-564d",
+    "20261205-084124-0669",
+    "20261205-084124-b01f",
+    "20261205-084124-b7e1",
+    "20261205-084124-5e7d",
+    "20261205-084124-3e37",
+    "20261205-125322-f89f",
+    "20261205-131950-7445",
+    "20261205-131950-c41a",
+    "20261205-131950-9f92",
+    "20261205-131950-8471",
+    "20261205-143357-ff3b",
+    "20261205-154517-2ac6"
+  ]
+}

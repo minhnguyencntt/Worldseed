@@ -3,6 +3,36 @@
   "overrides": {},
   "added": [
     {
+      "after": "find-vulnerabilities",
+      "step": {
+        "id": "find-player-ideas",
+        "name": "Find player ideas",
+        "agent": "Designer",
+        "run_by": "agent",
+        "provider": "claude",
+        "model": "sonnet",
+        "stage": "find",
+        "every_hours": 24,
+        "instructions": "Players write ideas in the game's WHAT NEXT? box. Read each new one in its language (often Vietnamese without accents), work out what the player wants in Worldseed, and compare it with the game as it is: write a goal only for what is really missing. Keep goals small, playable on a phone, and in the game's cosy tone.",
+        "rules": [
+          "Reads the ideas from the project's feed (Goals → Auto → Player ideas feed); ideas no goal names yet are new.",
+          "One goal per wish: ideas asking for the same thing share a goal; spam, abuse or unclear ideas are set aside with why and never read again.",
+          "Each goal names the ideas it covers (pages#id) and fits one round of at most six tickets."
+        ],
+        "reads": [
+          "new ideas from the feed",
+          "context.md",
+          "every goal so far"
+        ],
+        "writes": [
+          "Draft goals, origin player-idea"
+        ],
+        "economy": [
+          "The feed costs nothing; the agent runs only when there are new ideas."
+        ]
+      }
+    },
+    {
       "after": "repair",
       "step": {
         "id": "ui-test",
@@ -29,6 +59,31 @@
         "instructions": "After the goal loop, once the checks are green: start the game with the environment recipe's run command and drive it with Playwright (the project's playwright skill), checking the goal's criteria the way a player meets them: what is on the screen, and what happens when they click, type or move. Phaser draws on a canvas, so check through screenshots and the game state the game exposes for tests, not DOM selectors; look at desktop and mobile sizes when the criteria say so. Save the screenshots as evidence. Say pass or fail with what you saw; never change the game's code. A fail goes to Repair with your evidence.",
         "stage": "after",
         "on_failure": "repair"
+      }
+    },
+    {
+      "after": "merge",
+      "step": {
+        "id": "push",
+        "name": "Push",
+        "agent": "Devion",
+        "run_by": "devion",
+        "stage": "after",
+        "instructions": "After the goal is merged into the base branch, push the base branch to its remote, so the GitHub Pages workflow deploys the game.",
+        "rules": [
+          "Runs only when the goal was merged.",
+          "Pushes the base branch only, never the goal's branch.",
+          "A push that fails is noted on the step; the goal stays merged and nothing is forced."
+        ],
+        "reads": [
+          "the base branch after the merge"
+        ],
+        "writes": [
+          "the remote's base branch"
+        ],
+        "economy": [
+          "No agent: one git push."
+        ]
       }
     }
   ]

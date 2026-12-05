@@ -2,7 +2,7 @@
   {
     "id": "mobile-first-game-ui-specification",
     "title": "Mobile-first game UI specification",
-    "updated_at": "2026-11-30T18:28:33.655249+00:00",
+    "updated_at": "2026-12-05T13:54:01.385623+00:00",
     "criteria_status": "approved",
     "screens": [
       "320x568",
@@ -383,14 +383,377 @@
         "severity": "low",
         "source": "9. Component Architecture"
       }
+    ],
+    "kinds": [
+      "ui"
     ]
   },
   {
     "id": "game-art-generated-images-and-animated-sprites",
     "title": "Game art: generated images and animated sprites",
-    "updated_at": "2026-11-30T18:58:27.895483+00:00",
+    "updated_at": "2026-11-30T19:40:49.981936+00:00",
+    "criteria_status": "approved",
+    "screens": [],
+    "criteria": [
+      {
+        "id": "c1",
+        "statement": "Art is generated images and animated sprites, not drawn in code. Any art drawn in code (Phaser Graphics shapes, canvas drawing, pixel arrays) is limited to cases generation cannot do (stretchable frames and borders, simple UI shapes, debug/placeholder art), and each case is listed with its reason.",
+        "area": "architecture",
+        "check": "code",
+        "viewports": [],
+        "severity": "medium",
+        "source": "1. Rule; 5. Checks"
+      },
+      {
+        "id": "c2",
+        "statement": "Scenes, backgrounds, characters, portraits, creatures, items, icons and decorations shown in the game look like generated pixel-art images, not shapes drawn in code.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "1. Rule"
+      },
+      {
+        "id": "c3",
+        "statement": "Everything that moves in the game world (characters, creatures, effects such as sparkles, fire, water, leaves) is played as a frame-by-frame animated sprite (Phaser animation from a sprite sheet), not a static image or a shape drawn in code.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "1. Rule; 4. Animated sprites"
+      },
+      {
+        "id": "c4",
+        "statement": "All art shares one consistent style: fantasy pixel art, warm natural light, limited palette, clean dark outlines, no blur, no photographic detail. New images match the images already in the game.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "2. One consistent style"
+      },
+      {
+        "id": "c5",
+        "statement": "Each recurring character has one fixed description in game/frontend/src/art/characters.md, and a recurring character looks the same in every image and screen where it appears (for example the boy: brown spiky hair, green tunic, brown backpack with bedroll, brown boots, wooden walking staff).",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "2. One consistent style; 5. Checks"
+      },
+      {
+        "id": "c6",
+        "statement": "No text is baked into any image. Titles, labels, dialogue and numbers are live text in the game's pixel font. Decoration around a title (vines, sprouts, stone) may be an image.",
+        "area": "text",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "2. One consistent style; 5. Checks"
+      },
+      {
+        "id": "c7",
+        "statement": "Art is rendered crisp: pixel art mode on, no smoothing, integer scaling of the art; no image looks blurry when scaled.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "3. Preparing a generated image; 5. Checks"
+      },
+      {
+        "id": "c8",
+        "statement": "Generated images are downscaled with nearest-neighbour to the game's true pixel size (for example scene 320x180, portrait 48x48, character 32x48) so each art pixel is one game pixel.",
+        "area": "visual",
+        "check": "code",
+        "viewports": [],
+        "severity": "medium",
+        "source": "3. Preparing a generated image"
+      },
+      {
+        "id": "c9",
+        "statement": "Characters, portraits, items and decorations (everything that is not a full scene) have a transparent background with no halo of the removed background colour left at the edges.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "3. Preparing a generated image"
+      },
+      {
+        "id": "c10",
+        "statement": "No image file in the game is over 300 KB (WebP or optimised PNG).",
+        "area": "stability",
+        "check": "code",
+        "viewports": [],
+        "severity": "medium",
+        "source": "3. Preparing a generated image; 5. Checks"
+      },
+      {
+        "id": "c11",
+        "statement": "Every image in the game has a prompt file next to it named <name>.prompt.txt holding the prompt that made it.",
+        "area": "content",
+        "check": "code",
+        "viewports": [],
+        "severity": "low",
+        "source": "3. Preparing a generated image; 5. Checks"
+      },
+      {
+        "id": "c12",
+        "statement": "Each sprite sheet has all frames of one animation in one image on a fixed grid of equal cells (for example 32x48), with the character in the same place and size in every cell and feet on the same line, so the character does not jump between frames.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Animated sprites"
+      },
+      {
+        "id": "c13",
+        "statement": "Each sprite sheet has a <name>.json next to it with frame size, frame count and frame rate, and the game builds its Phaser animations from that file.",
+        "area": "architecture",
+        "check": "code",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Animated sprites; 5. Checks"
+      },
+      {
+        "id": "c14",
+        "statement": "Every character on screen has at least an idle animation (2-4 frames, slow). Where the game needs them: walk (4-8 frames), talk (2-3 frames), react (2-4 frames).",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Animated sprites"
+      },
+      {
+        "id": "c15",
+        "statement": "Effects (sparkles, leaves, water, fire, light) are short looping sprite animations or particles using sprite frames, not shapes drawn in code.",
+        "area": "visual",
+        "check": "code",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Animated sprites"
+      },
+      {
+        "id": "c16",
+        "statement": "Tweens are used only to move, fade and scale whole objects (panel slide-in, camera pan, button press) and do not replace frame animation for characters.",
+        "area": "visual",
+        "check": "code",
+        "viewports": [],
+        "severity": "low",
+        "source": "4. Animated sprites"
+      },
+      {
+        "id": "c17",
+        "statement": "When the player prefers reduced motion, all animation pauses or reduces to a still frame.",
+        "area": "interaction",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Animated sprites"
+      }
+    ],
+    "kinds": [
+      "ui",
+      "graphic",
+      "media"
+    ]
+  },
+  {
+    "id": "visual-and-ui-design-constraints",
+    "title": "Visual and UI design constraints",
+    "updated_at": "2026-11-30T19:40:51.833812+00:00",
+    "criteria_status": "approved",
+    "screens": [
+      "390x844"
+    ],
+    "criteria": [
+      {
+        "id": "c1",
+        "statement": "The whole UI (characters, environments, props, UI frames) uses a uniform, crisp pixel-art grid in a 16-bit 2D fantasy RPG style, with no smooth vectors, 3D renders or blurry anti-aliasing.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "high",
+        "source": "1. Core Art Style; 5. Negative Constraints"
+      },
+      {
+        "id": "c2",
+        "statement": "Sprout-green magical glow (#7CFF6B) appears only on Worldseed magic and the Game Shell device, not on other UI elements.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "1. Core Art Style"
+      },
+      {
+        "id": "c3",
+        "statement": "The UI canvas background uses deep slate navy (#1B2B38 to #223544), including the thin geometric pixel outer frame along the screen edges.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "2. Color Palette; 3. Mobile Vertical Layout"
+      },
+      {
+        "id": "c4",
+        "statement": "UI borders and frames use warm oak wood (#7A5230 light, #5C3A21 shadow) with riveted iron corners (#6E7A85 to #4A545E).",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "2. Color Palette"
+      },
+      {
+        "id": "c5",
+        "statement": "The primary CTA button is glowing amber gold (#E5A93B fill) with a #FFF099 pixel highlight border.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "2. Color Palette; 3. Action Zone"
+      },
+      {
+        "id": "c6",
+        "statement": "Dialogue text is high-contrast off-white (#F4F1EA) on the dark navy dialogue box.",
+        "area": "text",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "2. Color Palette; 3. Dialogue Box"
+      },
+      {
+        "id": "c7",
+        "statement": "The screen uses a 9:16 vertical layout and all main zones (header, scene viewport, dialogue box, action zone) fit within the screen without elements outside it.",
+        "area": "layout",
+        "check": "measure",
+        "viewports": [],
+        "severity": "critical",
+        "source": "3. Mobile Vertical Layout"
+      },
+      {
+        "id": "c8",
+        "statement": "The top header occupies 12-15% of the screen height and shows a wooden signboard with iron rivets or entwined green vines/sprouts plus a short uppercase yellow subtitle.",
+        "area": "layout",
+        "check": "measure",
+        "viewports": [],
+        "severity": "high",
+        "source": "3. Top Header"
+      },
+      {
+        "id": "c9",
+        "statement": "The main scene viewport occupies 45-50% of the screen height, as a rectangular wooden-framed window with iron corner brackets showing the active 3/4 perspective RPG scene.",
+        "area": "layout",
+        "check": "measure",
+        "viewports": [],
+        "severity": "high",
+        "source": "3. Main Scene Viewport"
+      },
+      {
+        "id": "c10",
+        "statement": "The dialogue box occupies 18-22% of the screen height, has a dark navy (#1B2B38) background with a wooden border, and a 1:1 square character portrait on the left.",
+        "area": "layout",
+        "check": "measure",
+        "viewports": [],
+        "severity": "high",
+        "source": "3. Dialogue Box"
+      },
+      {
+        "id": "c11",
+        "statement": "Dialogue text is on the right of the portrait, left-aligned, ALL CAPS pixel bitmap text, at most 3-4 short lines (about 25 words).",
+        "area": "text",
+        "check": "play",
+        "viewports": [],
+        "severity": "high",
+        "source": "3. Dialogue Box"
+      },
+      {
+        "id": "c12",
+        "statement": "The action zone occupies 15-18% of the screen height.",
+        "area": "layout",
+        "check": "measure",
+        "viewports": [],
+        "severity": "high",
+        "source": "3. Action Zone"
+      },
+      {
+        "id": "c13",
+        "statement": "The action zone shows only ONE primary golden pixel CTA button or ONE clean prompt input area, with no extra status bars, secondary menus or cluttered icons.",
+        "area": "interaction",
+        "check": "play",
+        "viewports": [],
+        "severity": "critical",
+        "source": "3. Action Zone; 5. Negative Constraints"
+      },
+      {
+        "id": "c14",
+        "statement": "No text overflows or is clipped in any zone, including dialogue box, header and CTA button, and there is no horizontal overflow.",
+        "area": "text",
+        "check": "measure",
+        "viewports": [],
+        "severity": "critical",
+        "source": "5. Negative Constraints"
+      },
+      {
+        "id": "c15",
+        "statement": "The protagonist is shown as a young boy with messy brown hair, brown cloth headband tied at the back, forest-green tunic with cross-laced collar, brown leather belt, dark trousers, brown leather boots, leather explorer backpack and wooden walking stick, consistently across scenes.",
+        "area": "content",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Character & Key Prop Continuity"
+      },
+      {
+        "id": "c16",
+        "statement": "The Game Shell is shown as a retro handheld console (Game Boy silhouette) with a soft cyan-emerald glow and small green sprouts growing from the top.",
+        "area": "content",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Character & Key Prop Continuity"
+      },
+      {
+        "id": "c17",
+        "statement": "The Journey Log is shown as an open leather-bound journal with a feather quill and inkwell.",
+        "area": "content",
+        "check": "play",
+        "viewports": [],
+        "severity": "medium",
+        "source": "4. Character & Key Prop Continuity"
+      },
+      {
+        "id": "c18",
+        "statement": "No 3D rendering, photorealism, smooth modern anime linework or soft drop shadows appear anywhere in the art or UI.",
+        "area": "visual",
+        "check": "play",
+        "viewports": [],
+        "severity": "high",
+        "source": "5. Negative Constraints"
+      },
+      {
+        "id": "c19",
+        "statement": "No extra HUD icons or cluttered menu buttons appear on any screen beyond what the layout specifies.",
+        "area": "interaction",
+        "check": "play",
+        "viewports": [],
+        "severity": "high",
+        "source": "3. Action Zone; 5. Negative Constraints"
+      }
+    ],
+    "kinds": [
+      "ui",
+      "graphic"
+    ]
+  },
+  {
+    "id": "tests-and-saved-game-state",
+    "title": "Tests and saved game state",
+    "updated_at": "2026-12-05T13:54:01.882377+00:00",
     "criteria_status": "none",
     "screens": [],
-    "criteria": []
+    "criteria": [],
+    "kinds": [
+      "ui",
+      "logic",
+      "data",
+      "integration",
+      "test"
+    ]
   }
 ]

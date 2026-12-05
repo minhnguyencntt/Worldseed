@@ -454,3 +454,5 @@ The responsibility of the implementation agent is not merely to produce a visual
 It must produce a UI that remains correct, readable, accessible, and interactive under real-world device constraints, dynamic content, and changing gameplay states.
 
 Never declare UI implementation complete based solely on successful compilation or a single desktop screenshot.
+- Every screen title, signboard and full-screen pane (Backpack, Journey Log) must reserve space for the whole top-right HUD button row (inventory, START OVER, WHAT NEXT?), and any change to that row or those headers must be checked for overlap in room and garden, with panes open, at 320x568 and 568x320.
+- At 320x568 and 568x320, check the room with a dialogue line and the object action bar showing (fresh start, after SEARCH/LOOT and after other actions), and never let dialogue auto-scroll (`keepDialogueInView`) or added content push the room signboard under the HUD button row or above the screen.
