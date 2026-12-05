@@ -223,3 +223,46 @@ describe('ActionBar with a state store', () => {
     expect(store.state.looted.has('wardrobe')).toBe(false);
   });
 });
+
+describe('createActionBar: OPEN is the window only', () => {
+  const windowObject = boysRoom.objects.find((o) => o.id === 'window')!;
+
+  it('the window shows OPEN beside Inspect, Search and Loot, before WHAT NEXT?', () => {
+    const bar = setup();
+    document.body.appendChild(bar.root);
+    bar.open('window');
+    const open = btn(document.body, 'open');
+    expect(open).not.toBeNull();
+    expect((open!.textContent ?? '').trim()).toBe('OPEN');
+    const labels = [...bar.root.querySelectorAll('button')].map((b) => (b.textContent ?? '').trim());
+    expect(labels).toEqual(['INSPECT', 'SEARCH', 'LOOT', 'OPEN', 'WHAT NEXT?']);
+  });
+
+  it.each(boysRoom.objects.filter((o) => o.id !== 'window').map((o) => o.id))(
+    '%s shows no OPEN button',
+    (id) => {
+      const bar = setup();
+      document.body.appendChild(bar.root);
+      bar.open(id);
+      expect(btn(document.body, 'open')).toBeNull();
+    },
+  );
+
+  it('tapping OPEN calls onOpenWindow with the window and changes no inspect, search or loot state', () => {
+    const onOpenWindow = vi.fn();
+    const bar = createActionBar({
+      room: boysRoom,
+      state,
+      say: (t: string) => said.push(t),
+      onOpenWindow,
+    });
+    document.body.replaceChildren(bar.root);
+    bar.open('window');
+    const before = JSON.stringify({ inv: state.inventory, journal: state.journal, looted: [...state.looted] });
+    btn(document.body, 'open')!.click();
+    expect(onOpenWindow).toHaveBeenCalledTimes(1);
+    expect(onOpenWindow).toHaveBeenCalledWith(windowObject);
+    expect(said).toEqual([]);
+    expect(JSON.stringify({ inv: state.inventory, journal: state.journal, looted: [...state.looted] })).toBe(before);
+  });
+});

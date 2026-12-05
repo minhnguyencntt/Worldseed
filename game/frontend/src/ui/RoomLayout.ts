@@ -25,6 +25,8 @@ export interface RoomLayoutText {
   state?: GameState;
   /** Store for the object controls: their changes are saved at once. */
   store?: StateStore;
+  /** OPEN on the window: the caller shows the open-window view. */
+  onOpenWindow?: (object: Room['objects'][number]) => void;
 }
 
 export interface RoomLayout {
@@ -105,6 +107,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
       store: text.store,
       state: text.state,
       say: (t) => showLine(t),
+      onOpenWindow: text.onOpenWindow,
       onWhatNext: (object) => {
         // Shows the latest ideas first, then the dialog; SEND saves the idea and says so in the dialogue.
         const target = { screen: 'room' as const, roomId: room.id, objectId: object.id };

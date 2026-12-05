@@ -38,6 +38,9 @@ export const boysRoom: Room = {
       inspect: 'An arched window. Golden daylight spills across the wooden floor.',
       search: 'Just the stone sill and a little dust. Nothing hides here.',
       loot: [],
+      open: {
+        line: 'I opened the window. Look at all those birds!',
+      },
     },
     {
       id: 'wardrobe',

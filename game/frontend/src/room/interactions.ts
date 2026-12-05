@@ -102,3 +102,22 @@ export function lookUnder(room: Room, state: StateTarget, objectId: string): Loo
   });
   return { text: under.line, items: [item] };
 }
+
+const GENERAL_WONT_OPEN = 'That will not open.';
+
+/**
+ * OPEN: the boy's line every time. The first opening is journaled; later ones add nothing.
+ * Loot, looted state and the inventory are never changed. An object without OPEN changes nothing.
+ */
+export function openWindow(room: Room, state: StateTarget, objectId: string): TextResult {
+  const object = getObject(room, objectId);
+  const opening = object.open;
+  if (!opening) return { text: GENERAL_WONT_OPEN };
+  if (!readState(state).opened.has(object.id)) {
+    change(state, (s) => {
+      s.opened.add(object.id);
+      s.journal.push(opening.line);
+    });
+  }
+  return { text: opening.line };
+}

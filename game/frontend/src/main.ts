@@ -14,6 +14,8 @@ import { createInventoryPane } from './ui/InventoryPane';
 import { mountInventoryButton, type InventoryButton } from './ui/InventoryButton';
 import { mountStartOverButton } from './ui/StartOverButton';
 import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
+import { openWindowView, type WindowView } from './ui/windowView';
+import { openWindow } from './room/interactions';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
 import { openSuggestionDialog, type SuggestionDialog } from './ui/SuggestionDialog';
@@ -26,7 +28,7 @@ import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from '
 import { GardenScene, GARDEN_SCENE_KEY, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
 import { VillageScene, VILLAGE_HOOKS_KEY } from './scenes/VillageScene';
-import { RoomScene, ROOM_HOOKS_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
+import { RoomScene, ROOM_HOOKS_KEY, ROOM_SCENE_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
 import { winterRoom } from './room/rooms/winterRoom';
 import { villageRoom } from './room/rooms/villageRoom';
 import type { Point } from './room/types';
@@ -174,6 +176,12 @@ function mountGame(): void {
   // The idea dialog opened by the shell WHAT NEXT? button; closed when the game is torn down.
   let suggestion: SuggestionDialog | null = null;
   let whatNextButtonRef: WhatNextButton | null = null;
+  // The open-window view over the room, while it is open. Closed on BACK, scene change and START OVER.
+  let windowView: WindowView | null = null;
+  const closeWindowView = (): void => {
+    windowView?.close();
+    windowView = null;
+  };
   let mountedAlive = true;
   // The winter screen mounted now, for WHAT NEXT? and its dialogue.
   let activeWinter: ReturnType<typeof createWinterLayout> | null = null;
@@ -230,6 +238,20 @@ function mountGame(): void {
         room.doorChoice.close();
         worldChoiceFor = 'go';
         worldChoice.open();
+      },
+      // OPEN on the window: the line comes from game logic (journaled once); the view covers the room until BACK.
+      onOpenWindow: (object) => {
+        closeWindowView();
+        const line = openWindow(boysRoom, store, object.id).text;
+        const roomScene = () => roomGame.scene.getScene(ROOM_SCENE_KEY) as RoomScene | undefined;
+        windowView = openWindowView({
+          line,
+          onBack: () => {
+            windowView = null;
+            roomScene()?.setInputBlocked(false);
+          },
+        });
+        roomScene()?.setInputBlocked(true);
       },
     });
     activeRoom = room;
@@ -288,6 +310,7 @@ function mountGame(): void {
       refresh: () => roomGame.scale.refresh(),
       destroy: () => {
         if (activeRoom === room) activeRoom = null;
+        closeWindowView();
         const i = debugGames.indexOf(roomGame);
         if (i >= 0) debugGames.splice(i, 1);
         roomGame.destroy(true);
@@ -575,6 +598,7 @@ function mountGame(): void {
     // Close the outside view first: its close re-measures the room, which must still be mounted.
     outsideView?.close();
     outsideView = null;
+    closeWindowView();
     manager.clear();
     unmountVillage();
     worldChoice.destroy();

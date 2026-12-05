@@ -52,6 +52,8 @@ export interface GameState {
   looted: Set<string>;
   /** Objects whose LOOK UNDER item was taken. Kept apart from `looted`; missing in old saves means none. */
   lookedUnder: Set<string>;
+  /** Objects whose OPEN line has been journaled. Missing in old saves means none opened yet. */
+  opened: Set<string>;
   inventory: LootItem[];
   /** Coins the boy carries. Coin finds add to it; shops spend from it. */
   purse: number;
@@ -94,6 +96,7 @@ export function createDefaultState(): GameState {
     dialogueLine: '',
     looted: new Set<string>(),
     lookedUnder: new Set<string>(),
+    opened: new Set<string>(),
     inventory: [createItem('seed')],
     purse: 0,
     journal: [],
@@ -168,6 +171,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       dialogueLine: state.dialogueLine,
       looted: [...state.looted],
       lookedUnder: [...state.lookedUnder],
+      opened: [...state.opened],
       inventory: state.inventory,
       purse: state.purse,
       journal: state.journal,
@@ -210,6 +214,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       dialogueLine,
       looted,
       lookedUnder,
+      opened,
       inventory,
       purse,
       journal,
@@ -229,6 +234,10 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (!Array.isArray(looted) || !looted.every(isString)) return createDefaultState();
     // Saves from before LOOK UNDER have no lookedUnder; nothing has been taken from under anything yet.
     if (lookedUnder !== undefined && (!Array.isArray(lookedUnder) || !lookedUnder.every(isString))) {
+      return createDefaultState();
+    }
+    // Saves from before OPEN have no opened list; no window has been opened yet.
+    if (opened !== undefined && (!Array.isArray(opened) || !opened.every(isString))) {
       return createDefaultState();
     }
     if (!Array.isArray(inventory) || !inventory.every(isLootItem)) return createDefaultState();
@@ -257,6 +266,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       dialogueLine,
       looted: new Set(looted),
       lookedUnder: new Set(lookedUnder ?? []),
+      opened: new Set(opened ?? []),
       inventory: inventory.filter((i) => i.id !== 'coins').map((i) => ({ ...i })),
       purse: migratedPurse,
       journal: [...journal],

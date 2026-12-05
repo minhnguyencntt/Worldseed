@@ -13,6 +13,8 @@ export interface ActionBarOptions {
   onChange?: (objectId: string | null) => void;
   /** Called with the opened object when WHAT NEXT? is tapped. Changes no game state. */
   onWhatNext?: (object: Room['objects'][number]) => void;
+  /** Called with the window when OPEN is tapped. Changes no game state here. */
+  onOpenWindow?: (object: Room['objects'][number]) => void;
 }
 
 export interface ActionBar {
@@ -88,8 +90,20 @@ export function createActionBar(options: ActionBarOptions): ActionBar {
             }),
           ]
         : [];
+      // OPEN is the window's own action: no other object offers it.
+      const openButtons =
+        objectId === 'window'
+          ? [
+              makeButton('open', 'OPEN', () => {
+                const target = room.objects.find((o) => o.id === current);
+                if (!alive || !target) return;
+                options.onOpenWindow?.(target);
+              }),
+            ]
+          : [];
       root.replaceChildren(
         ...ACTIONS.map((a) => makeButton(a, a.toUpperCase(), () => run(a))),
+        ...openButtons,
         ...lookUnderButtons,
         makeButton('what-next', 'WHAT NEXT?', () => {
           const object = room.objects.find((o) => o.id === current);

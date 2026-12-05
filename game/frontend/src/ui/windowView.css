@@ -1,0 +1,134 @@
+@import './tokens.css';
+
+/* Layer C: full-screen view over the room. z-index is set inline from the scale. */
+.window-view {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  background: var(--color-navy);
+  font-family: var(--font-pixel);
+  /* The top band is reserved for the whole top-right HUD button row (inventory, START OVER, WHAT NEXT?). */
+  padding:
+    calc(var(--hud-button-inset) + var(--hud-button-size) + var(--space-sm) + env(safe-area-inset-top, 0px))
+    max(var(--space-sm), env(safe-area-inset-right, 0px))
+    max(var(--space-sm), env(safe-area-inset-bottom, 0px))
+    max(var(--space-sm), env(safe-area-inset-left, 0px));
+}
+
+/* Content: the picture takes the space left over; the line and BACK keep their own size. */
+.window-view__panel {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: var(--space-sm);
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 36rem;
+  min-height: 0;
+  min-width: 0;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The scene box is sized by the grid row; the picture keeps the window art's 16:9 inside it. */
+.window-view__scene {
+  container-type: size;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.window-view__picture {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  /* inset: a shadow outside the box would be clipped by the scrolling panel */
+  box-shadow: inset 0 0 0 4px var(--color-wood-mid);
+}
+
+.window-view__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* The birds are a decoration layer over the sky; taps on them are stopped by the view. */
+.window-view__birds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* One bird: a 32x32 frame of the sheet, shown as a background window onto the sheet. */
+.window-view__bird {
+  position: absolute;
+  width: 10%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  image-rendering: pixelated;
+}
+
+.window-view__line {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-body);
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.window-view__back {
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--space-sm) var(--space-lg);
+  font-family: var(--font-pixel);
+  font-size: var(--font-body);
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--color-text);
+  background: var(--color-wood-mid);
+  border: 3px solid var(--color-wood-shadow);
+  box-shadow: 0 4px 0 var(--color-wood-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.window-view__back:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.window-view__back:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Short landscape screens (568x320): less padding, same layout. */
+@media (max-height: 420px) {
+  .window-view__panel { gap: var(--space-xs); }
+  .window-view__line { line-height: 1.4; }
+}
