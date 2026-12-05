@@ -112,15 +112,16 @@ for (const { name, viewport } of VIEWPORTS) {
       expect(stored.some((s) => s.prompt === idea && s.roomId === ROOM_ID && s.objectId === OBJECT_ID && s.action === 'search')).toBe(true);
     });
 
-    test('the four action bar controls are at least 44x44, inside the viewport, with no overflow', async ({ page }) => {
+    test('the six action bar controls are at least 44x44, inside the viewport, with no overflow', async ({ page }) => {
       test.setTimeout(120000);
       await enterRoom(page);
       await tapRoom(page, BOOKSHELF.x, BOOKSHELF.y);
       const bar = page.locator(ACTION_BAR);
       await expect(bar).toBeVisible({ timeout: 30000 });
 
+      // INSPECT, SEARCH, LOOT, LOOK AT CRYSTAL, LOOK AT DRAGON and WHAT NEXT?.
       const controls = bar.locator('[data-action]');
-      await expect(controls).toHaveCount(4);
+      await expect(controls).toHaveCount(6);
       const boxes = await controls.evaluateAll((els) =>
         els.map((el) => {
           const r = el.getBoundingClientRect();

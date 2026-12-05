@@ -9,6 +9,7 @@ import { openSuggestionDialog, type SuggestionDialog } from './SuggestionDialog'
 import { listRecentSuggestions, postSuggestion } from './suggestionsClient';
 import type { Room } from '../room/types';
 import type { GameState, StateStore } from '../room/gameState';
+import type { BookshelfChoice } from './bookshelfCloseUp';
 
 export interface RoomLayoutText {
   title: string;
@@ -29,6 +30,8 @@ export interface RoomLayoutText {
   onOpenWindow?: (object: Room['objects'][number]) => void;
   /** LOOK AT SCREEN on the table: the caller shows the Game Shell close-up. */
   onLookAtScreen?: (object: Room['objects'][number]) => void;
+  /** LOOK AT CRYSTAL / LOOK AT DRAGON on the bookshelf: the caller shows the close-up. */
+  onLookCloseup?: (choice: BookshelfChoice, object: Room['objects'][number]) => void;
   /** Backpack USE in the room: the place the boy is at for usable items, and the caller's use of the item. */
   inventoryPlace?: () => string;
   onInventoryUse?: (itemId: string) => void;
@@ -114,6 +117,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
       say: (t) => showLine(t),
       onOpenWindow: text.onOpenWindow,
       onLookAtScreen: text.onLookAtScreen,
+      onLookCloseup: text.onLookCloseup,
       onWhatNext: (object) => {
         // Shows the latest ideas first, then the dialog; SEND saves the idea and says so in the dialogue.
         const target = { screen: 'room' as const, roomId: room.id, objectId: object.id };
