@@ -143,3 +143,146 @@ describe('start screen hero scene', () => {
     }
   });
 });
+
+// Start screen layout contract (landscape phones and portrait phones).
+// jsdom has no layout engine, so these tests read the stylesheets that own the start screen and
+// check the rules a browser would apply. Geometry (no navy column, no overlap) is checked in e2e specs.
+type CssDecl = [prop: string, value: string];
+interface CssRule {
+  media: string;
+  selectors: string[];
+  decls: CssDecl[];
+}
+
+function parseDecls(body: string): CssDecl[] {
+  const out: CssDecl[] = [];
+  for (const part of body.split(';')) {
+    const i = part.indexOf(':');
+    if (i > 0) out.push([part.slice(0, i).trim(), part.slice(i + 1).trim()]);
+  }
+  return out;
+}
+
+/** Flattens a stylesheet into rules, tagging each with the @media text it sits under. */
+function parseCss(css: string, media = ''): CssRule[] {
+  const rules: CssRule[] = [];
+  let i = 0;
+  while (i < css.length) {
+    const open = css.indexOf('{', i);
+    if (open < 0) break;
+    const head = css.slice(i, open).trim();
+    let depth = 1;
+    let j = open + 1;
+    while (j < css.length && depth > 0) {
+      if (css[j] === '{') depth++;
+      else if (css[j] === '}') depth--;
+      j++;
+    }
+    const body = css.slice(open + 1, j - 1);
+    if (head.startsWith('@media')) {
+      rules.push(...parseCss(body, head.slice('@media'.length).trim()));
+    } else if (!head.startsWith('@')) {
+      rules.push({ media, selectors: head.split(',').map((s) => s.trim()), decls: parseDecls(body) });
+    }
+    i = j;
+  }
+  return rules;
+}
+
+const START_CSS = ['screen.css', 'dialogue.css', 'room.css']
+  .map((f) => readFileSync(join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''))
+  .join('\n');
+const START_RULES = parseCss(START_CSS);
+
+const LANDSCAPE_SHORT = /orientation:\s*landscape/;
+
+/** Declarations for `selector` whose @media matches `media` (or no @media when `media` is undefined). */
+function declsFor(selector: string, media?: RegExp): CssDecl[] {
+  return START_RULES.filter(
+    (r) => r.selectors.includes(selector) && (media ? media.test(r.media) : r.media === ''),
+  ).flatMap((r) => r.decls);
+}
+
+/** Last value of `prop` for `selector` in the given media, following CSS cascade order. */
+function lastValue(selector: string, prop: string, media?: RegExp): string | undefined {
+  return declsFor(selector, media)
+    .filter(([p]) => p === prop)
+    .map(([, v]) => v)
+    .pop();
+}
+
+/** Flex-grow factor from a `flex` shorthand or `flex-grow` longhand. */
+function flexGrow(selector: string, media: RegExp): number | undefined {
+  const shorthand = lastValue(selector, 'flex', media);
+  if (shorthand !== undefined) return parseFloat(shorthand.split(/\s+/)[0]);
+  const grow = lastValue(selector, 'flex-grow', media);
+  return grow === undefined ? undefined : parseFloat(grow);
+}
+
+describe('start screen at 568x320 (landscape phone)', () => {
+  it('the scene is at least as wide as the text column beside it', () => {
+    const scene = flexGrow('.start__scene', LANDSCAPE_SHORT);
+    const column = flexGrow('.start__panel', LANDSCAPE_SHORT);
+    expect(scene).toBeDefined();
+    expect(column).toBeDefined();
+    // The hero art, not the panel, decides the width: a scene that gets a quarter of the row
+    // leaves the rest of the navy row empty around a small hero.
+    expect(scene!).toBeGreaterThanOrEqual(column!);
+  });
+
+  it('the scene and column sit side by side in the landscape row', () => {
+    expect(lastValue('.start__content', 'flex-direction', LANDSCAPE_SHORT)).toBe('row');
+  });
+
+  it('the title is never clipped (no overflow hidden on the title region)', () => {
+    for (const d of declsFor('.start__title')) {
+      if (d[0] === 'overflow' || d[0] === 'overflow-y' || d[0] === 'overflow-x') {
+        expect(d[1], `.start__title ${d[0]}`).not.toBe('hidden');
+      }
+    }
+  });
+
+  it('the column never scrolls sideways and nothing in it has a fixed pixel width', () => {
+    for (const sel of ['.start__content', '.start__scene', '.start__panel', '.start__title', '.start__button']) {
+      for (const [prop, value] of declsFor(sel)) {
+        if (prop === 'overflow-x' || prop === 'overflow') {
+          expect(value, `${sel} ${prop}`).not.toMatch(/scroll|auto/);
+        }
+        if (prop === 'width' || prop === 'min-width') {
+          expect(value, `${sel} ${prop}`).not.toMatch(/^\d+px$/);
+        }
+      }
+    }
+  });
+});
+
+describe('start screen hero art stays undistorted and crisp', () => {
+  it('the hero keeps its 320:180 aspect ratio and is never stretched', () => {
+    expect(lastValue('.start__hero', 'aspect-ratio')).toMatch(/^320\s*\/\s*180$/);
+    for (const [prop, value] of declsFor('.start__hero')) {
+      if (prop === 'object-fit') expect(value).not.toBe('fill');
+      if (prop === 'height') expect(value).toBe('auto');
+    }
+  });
+
+  it('the hero uses pixelated rendering', () => {
+    expect(lastValue('.start__hero', 'image-rendering')).toMatch(/pixelated|crisp-edges/);
+  });
+});
+
+describe('start screen at 320x568 (portrait phone)', () => {
+  it('the base layout stacks the scene above the column', () => {
+    expect(lastValue('.start__content', 'flex-direction')).toBe('column');
+  });
+
+  it('the row layout only applies in landscape, never in portrait', () => {
+    const portraitRows = START_RULES.filter(
+      (r) => r.media === '' && r.decls.some(([p, v]) => p === 'flex-direction' && v === 'row'),
+    );
+    expect(portraitRows.flatMap((r) => r.selectors)).toEqual([]);
+  });
+
+  it('the scene keeps a 16:9 minimum height at the phone width', () => {
+    expect(lastValue('.start__scene', 'min-height')).toMatch(/9\s*\/\s*16/);
+  });
+});
