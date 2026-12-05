@@ -66,6 +66,8 @@ export interface GameState {
   backpackOpened: boolean;
   /** Whether the garden sprout has been watered. Missing in old saves means not watered. */
   watered: boolean;
+  /** Whether the boy has asked the neighbour about the long road. Missing in old saves means not asked. */
+  askedAboutRoad: boolean;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -108,6 +110,7 @@ export function createDefaultState(): GameState {
     pot: 'empty',
     backpackOpened: false,
     watered: false,
+    askedAboutRoad: false,
   };
 }
 
@@ -185,6 +188,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       pot: state.pot,
       backpackOpened: state.backpackOpened,
       watered: state.watered,
+      askedAboutRoad: state.askedAboutRoad,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -230,6 +234,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       pot,
       backpackOpened,
       watered,
+      askedAboutRoad,
     } = data;
     if (!isBoolean(started)) return createDefaultState();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -262,6 +267,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (backpackOpened !== undefined && !isBoolean(backpackOpened)) return createDefaultState();
     // Saves from before the watering rule have no watered value; the sprout loads as not watered.
     if (watered !== undefined && !isBoolean(watered)) return createDefaultState();
+    // Saves from before the neighbour rule have no askedAboutRoad; the neighbour loads as not asked.
+    if (askedAboutRoad !== undefined && !isBoolean(askedAboutRoad)) return createDefaultState();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -288,6 +295,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       pot: isPatchState(pot) ? pot : 'empty',
       backpackOpened: backpackOpened === true,
       watered: watered === true,
+      askedAboutRoad: askedAboutRoad === true,
     };
   } catch {
     return createDefaultState();
