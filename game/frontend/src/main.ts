@@ -15,13 +15,14 @@ import { mountInventoryButton, type InventoryButton } from './ui/InventoryButton
 import { mountStartOverButton } from './ui/StartOverButton';
 import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
-import { openWindow, water } from './room/interactions';
+import { lookOutside, openWindow, water } from './room/interactions';
+import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
 import { openSuggestionDialog, type SuggestionDialog } from './ui/SuggestionDialog';
 import { listRecentSuggestions, postSuggestion } from './ui/suggestionsClient';
 import type { SuggestionScreen } from './ui/suggestionTarget';
-import { LOOK_OUTSIDE_JOURNAL, createOutsideView, type OutsideView, type OutsideWorldId } from './ui/OutsideView';
+import { LOOK_OUTSIDE_JOURNAL, LOOK_OUTSIDE_LINE, createOutsideView, type OutsideView, type OutsideWorldId } from './ui/OutsideView';
 import { createWorldChoiceDialog, type WorldChoiceDialog } from './ui/WorldChoiceDialog';
 import { createWinterLayout } from './ui/WinterLayout';
 import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from './ui/VillageLayout';
@@ -141,6 +142,8 @@ function resetGame(): void {
 function mountGame(): void {
   const roomState = store.state;
   let outsideView: OutsideView | null = null;
+  // The home garden's LOOK OUTSIDE (door, then rain or sun), while it is open.
+  let doorLookView: DoorLook | null = null;
   let hudPane: ReturnType<typeof createInventoryPane> | null = null;
   // The home garden's game while it is mounted; the shared backpack pane plants through its scene.
   let activeGardenGame: ReturnType<typeof newGame> | null = null;
@@ -263,10 +266,32 @@ function mountGame(): void {
     });
     activeRoom = room;
     const openOutsideView = (world: OutsideWorldId) => {
+      // A double tap starts one look: the weather turn is taken only by the look that opens.
+      if (outsideView || doorLookView) return;
       // Journal entry goes through the store so it is saved at once.
       store.update((s) => {
         if (!s.journal.includes(LOOK_OUTSIDE_JOURNAL)) s.journal.push(LOOK_OUTSIDE_JOURNAL);
       });
+      if (world === 'garden') {
+        // The home garden: the door opens, then the rain or sun view of this look. BACK returns to the room.
+        const look = lookOutside(store, 'garden');
+        doorLookView = startDoorLook({
+          host,
+          look: {
+            weather: look.weather ?? 'sun',
+            lines: look.lines.length > 0 ? look.lines : [LOOK_OUTSIDE_LINE],
+            hint: look.hint,
+          },
+          onBack: () => {
+            doorLookView = null;
+            // BACK returns to the room and saves the room as the screen.
+            store.update((s) => {
+              s.screen = 'room';
+            });
+          },
+        });
+        return;
+      }
       // createOutsideView saves the outside screen on open and the room on BACK.
       outsideView = createOutsideView({
         host,
@@ -284,14 +309,9 @@ function mountGame(): void {
           requestAnimationFrame(remeasure);
         },
         createWorld: (viewport, outsideState) => {
-          if (world === 'winter') {
-            const w = newGame(viewport, WinterScene);
-            w.registry.set(WINTER_STATE_KEY, outsideState);
-            return { destroy: () => w.destroy(true) };
-          }
-          const g = newGame(viewport, GardenScene);
-          g.registry.set(GARDEN_STATE_KEY, outsideState);
-          return { destroy: () => g.destroy(true) };
+          const w = newGame(viewport, WinterScene);
+          w.registry.set(WINTER_STATE_KEY, outsideState);
+          return { destroy: () => w.destroy(true) };
         },
       });
     };
@@ -618,6 +638,8 @@ function mountGame(): void {
     // Close the outside view first: its close re-measures the room, which must still be mounted.
     outsideView?.close();
     outsideView = null;
+    doorLookView?.destroy();
+    doorLookView = null;
     closeWindowView();
     manager.clear();
     unmountVillage();
