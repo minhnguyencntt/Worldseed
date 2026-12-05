@@ -140,6 +140,8 @@ describe('gameState load', () => {
       { inventory: [{ id: 'x' }] },
       { patch: 'half' },
       { patch: 3 },
+      { pot: 'half' },
+      { pot: 3 },
       { journal: [1, 2] },
       { journal: 'text' },
     ];
@@ -824,5 +826,162 @@ describe('gameState backpack marker condition', () => {
       useItem(s, 'seed', 'soil-patch');
     });
     expect(backpackMarkerShown(createStateStore(storage).state)).toBe(false);
+  });
+});
+
+// Contract (planting the seed in the pot):
+//  - The pot is the place id POT_PLACE ('flower-pot'), alongside the garden patch SOIL_PATCH.
+//  - Using the seed at POT_PLACE consumes it and sets state.pot to 'planted'. The garden patch
+//    (state.patch) stays 'empty'. Using it at SOIL_PATCH does the same for state.patch only.
+//  - The saved game holds `pot`. A save without `pot` loads with state.pot 'empty' and its
+//    garden patch and inventory unchanged. START OVER gives the seed back and empties both places.
+
+const POT_PLACE = 'flower-pot';
+const SOIL_PATCH_PLACE = 'soil-patch';
+
+describe('gameState planting the seed in the pot', () => {
+  it('a new game has an empty pot', () => {
+    expect(createDefaultState().pot).toBe('empty');
+  });
+
+  it('a game loaded with nothing saved has an empty pot', () => {
+    expect(loadState(makeStorage()).pot).toBe('empty');
+  });
+
+  it('planting in the pot uses the seed and marks only the pot', () => {
+    const state = createDefaultState();
+    expect(useItem(state, 'seed', POT_PLACE).used).toBe(true);
+    expect(seedsIn(state)).toHaveLength(0);
+    expect(state.pot).toBe('planted');
+    expect(state.patch).toBe('empty');
+  });
+
+  it('a planted pot and the used seed survive save and load', () => {
+    const storage = makeStorage();
+    const state = createDefaultState();
+    useItem(state, 'seed', POT_PLACE);
+    saveState(state, storage);
+    const loaded = loadState(storage);
+    expect(loaded.pot).toBe('planted');
+    expect(loaded.patch).toBe('empty');
+    expect(seedsIn(loaded)).toHaveLength(0);
+  });
+
+  it('a planted pot survives a reload through the store', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      useItem(s, 'seed', POT_PLACE);
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.pot).toBe('planted');
+    expect(reloaded.patch).toBe('empty');
+    expect(seedsIn(reloaded)).toHaveLength(0);
+  });
+
+  it('planting in the garden patch leaves the pot empty, also after a reload', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      useItem(s, 'seed', SOIL_PATCH_PLACE);
+    });
+    expect(store.state.pot).toBe('empty');
+    expect(store.state.patch).toBe('planted');
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.pot).toBe('empty');
+    expect(reloaded.patch).toBe('planted');
+    expect(seedsIn(reloaded)).toHaveLength(0);
+  });
+
+  it.each([
+    ['pot first, then garden', POT_PLACE, SOIL_PATCH_PLACE],
+    ['garden first, then pot', SOIL_PATCH_PLACE, POT_PLACE],
+  ])('with one seed, a second planting is refused (%s)', (_label, first, second) => {
+    const state = createDefaultState();
+    useItem(state, 'seed', first);
+    const before = structuredClone(state);
+    const result = useItem(state, 'seed', second);
+    expect(result.used).toBe(false);
+    expect(state).toEqual(before);
+  });
+
+  it.each([POT_PLACE, SOIL_PATCH_PLACE])('START OVER after planting at %s gives the seed back and empties both places', (place) => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      useItem(s, 'seed', place);
+    });
+    store.reset();
+    expect(seedsIn(store.state)).toHaveLength(1);
+    expect(store.state.pot).toBe('empty');
+    expect(store.state.patch).toBe('empty');
+    const reloaded = createStateStore(storage).state;
+    expect(seedsIn(reloaded)).toHaveLength(1);
+    expect(reloaded.pot).toBe('empty');
+    expect(reloaded.patch).toBe('empty');
+  });
+
+  it('after START OVER the seed can be planted in the pot again', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      useItem(s, 'seed', POT_PLACE);
+    });
+    store.reset();
+    store.update((s) => {
+      useItem(s, 'seed', POT_PLACE);
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.pot).toBe('planted');
+    expect(seedsIn(reloaded)).toHaveLength(0);
+  });
+});
+
+describe('gameState old saves before the pot field', () => {
+  const key = { id: 'key', name: 'Brass key', description: 'Opens something.', icon: 'key' };
+
+  /** A copy of an existing save that has a garden sprout and no `pot` field. */
+  const garden = (): string => {
+    const data = JSON.parse(PRE_CHANGE_SAVE) as Record<string, unknown>;
+    data.patch = 'planted';
+    data.journal = ['Woke up in my room.', 'Planted a seed in the soil patch.'];
+    delete data.pot;
+    return JSON.stringify(data);
+  };
+
+  it('loads with the pot empty', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, garden());
+    expect(loadState(storage).pot).toBe('empty');
+  });
+
+  it('loads with the garden sprout unchanged', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, garden());
+    const loaded = loadState(storage);
+    expect(loaded.patch).toBe('planted');
+    expect(loaded.inventory).toEqual([key]);
+    expect(loaded.journal).toEqual(['Woke up in my room.', 'Planted a seed in the soil patch.']);
+    expect(seedsIn(loaded)).toHaveLength(0);
+  });
+
+  it('keeps the garden sprout and an empty pot after a change and a reload', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, garden());
+    createStateStore(storage).update((s) => {
+      s.screen = 'garden';
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.patch).toBe('planted');
+    expect(reloaded.pot).toBe('empty');
+    expect(reloaded.inventory).toEqual([key]);
+  });
+
+  it('an old save with an empty garden loads with both places empty', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, PRE_CHANGE_SAVE);
+    const loaded = loadState(storage);
+    expect(loaded.patch).toBe('empty');
+    expect(loaded.pot).toBe('empty');
   });
 });

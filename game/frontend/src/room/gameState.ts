@@ -60,6 +60,8 @@ export interface GameState {
   journal: string[];
   /** The soil patch: 'planted' once a seed is put in it. */
   patch: PatchState;
+  /** The flower pot: 'planted' once the seed is put in it. Missing in old saves means empty. */
+  pot: PatchState;
   /** Whether the boy has opened the Backpack. Until he does, the Backpack marker can lead him to the seed. */
   backpackOpened: boolean;
 }
@@ -101,6 +103,7 @@ export function createDefaultState(): GameState {
     purse: 0,
     journal: [],
     patch: 'empty',
+    pot: 'empty',
     backpackOpened: false,
   };
 }
@@ -176,6 +179,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       purse: state.purse,
       journal: state.journal,
       patch: state.patch,
+      pot: state.pot,
       backpackOpened: state.backpackOpened,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -219,6 +223,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       purse,
       journal,
       patch,
+      pot,
       backpackOpened,
     } = data;
     if (!isBoolean(started)) return createDefaultState();
@@ -246,6 +251,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (!Array.isArray(journal) || !journal.every(isString)) return createDefaultState();
     // Saves from before the patch field have no patch; it loads as empty and the inventory is kept.
     if (patch !== undefined && !isPatchState(patch)) return createDefaultState();
+    // Saves from before the pot field have no pot; it loads as empty and the garden is kept.
+    if (pot !== undefined && !isPatchState(pot)) return createDefaultState();
     // Saves from before the backpack field have none; the Backpack counts as not opened yet.
     if (backpackOpened !== undefined && !isBoolean(backpackOpened)) return createDefaultState();
 
@@ -271,6 +278,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       purse: migratedPurse,
       journal: [...journal],
       patch: isPatchState(patch) ? patch : 'empty',
+      pot: isPatchState(pot) ? pot : 'empty',
       backpackOpened: backpackOpened === true,
     };
   } catch {
