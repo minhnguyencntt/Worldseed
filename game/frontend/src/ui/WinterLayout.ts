@@ -64,7 +64,12 @@ export function createWinterLayout(text: WinterLayoutText): WinterLayout {
   action.className = 'room__action';
   action.setAttribute('data-region', 'action');
 
-  frame.append(board.root, viewportRegion, dialogueRegion, action);
+  // The signboard sits above the scene column, as in the room: the column holds the viewport and dialogue, which in
+  // short landscape form the two-column grid. Scrolling the column can never push the signboard under the HUD buttons.
+  const scene = document.createElement('div');
+  scene.className = 'room__scene';
+  scene.append(viewportRegion, dialogueRegion);
+  frame.append(board.root, scene, action);
   root.append(frame);
 
   return {
