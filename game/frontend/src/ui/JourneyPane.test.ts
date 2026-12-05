@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import tokensCss from './tokens.css?raw';
 import roomCss from './room.css?raw';
 import { createJourneyPane } from './JourneyPane';
-import { createDefaultState, type GameState } from '../room/gameState';
+import { createDefaultState, loadState, saveState, type GameState } from '../room/gameState';
 
 let state: GameState;
 
@@ -171,7 +171,9 @@ describe('createJourneyPane', () => {
 // Contract (the quest chain in the Journey Log):
 //  - The three quests show in order, each with what to do, its coin reward (2, 3, 3) and one
 //    status: done, current (the first unfinished one) or upcoming.
-//  - The chain shows on a new game, even with an empty journal.
+//  - The chain shows on a new game, even with an empty journal, and for a saved game at each stage
+//    (new, watered, bed looked under, all asked), reloaded from storage.
+//  - Opening or closing the log never pays coins; rewards are paid by the game state rules only.
 //  - Quest 1 is "water the planted seed", quest 2 "take the map from under the bed", quest 3
 //    "ask the neighbour about the long road".
 //  - At 320x568 and 568x320 the quest text is reachable inside the pane's own scroll area, wraps,
@@ -180,12 +182,14 @@ describe('createJourneyPane', () => {
 const quests = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-quest]')];
 const STATUS_WORDS = ['done', 'current', 'upcoming'] as const;
 
-/** The one status word shown on a quest row, lower-cased. Fails if none or several are shown. */
+/**
+ * The status label shown on a quest row, lower-cased. Read from the label element only: the row's
+ * spans run together in textContent, so word boundaries in the whole row are not reliable.
+ */
 function statusOf(el: HTMLElement): string {
-  const text = el.textContent ?? '';
-  const found = STATUS_WORDS.filter((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
-  expect(found).toHaveLength(1);
-  return found[0];
+  const label = el.querySelector<HTMLElement>('.journey__quest-status')?.textContent?.trim().toLowerCase() ?? '';
+  expect(STATUS_WORDS).toContain(label);
+  return label;
 }
 
 /** The coin reward shown on a quest row, as a number. */
@@ -248,6 +252,15 @@ describe('quest chain in the journey log', () => {
     expect(rewards(pane.root)).toEqual([2, 3, 3]);
   });
 
+  it('shows quest 2 done and quest 3 current once the bed has been looked under', () => {
+    state.watered = true;
+    state.lookedUnder.add('bed');
+    const pane = mount();
+    pane.open();
+    expect(statuses(pane.root)).toEqual(['done', 'done', 'current']);
+    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+  });
+
   it('shows the status as of the last opening', () => {
     const pane = mount();
     pane.open();
@@ -277,5 +290,47 @@ describe('quest chain in the journey log', () => {
     const padding = declared('.journey', 'padding-top');
     expect(padding).toContain('var(--hud-button-size)');
     expect(padding).toContain('var(--hud-button-inset)');
+  });
+
+  it('shows the same chain for a saved game at each stage, after a reload', () => {
+    const stages: Array<{ name: string; apply: (s: GameState) => void; statuses: string[] }> = [
+      { name: 'new game', apply: () => {}, statuses: ['current', 'upcoming', 'upcoming'] },
+      { name: 'watered', apply: (s) => { s.watered = true; }, statuses: ['done', 'current', 'upcoming'] },
+      {
+        name: 'bed looked under',
+        apply: (s) => { s.watered = true; s.lookedUnder.add('bed'); },
+        statuses: ['done', 'done', 'current'],
+      },
+      {
+        name: 'all asked',
+        apply: (s) => { s.watered = true; s.lookedUnder.add('bed'); s.askedAboutRoad = true; },
+        statuses: ['done', 'done', 'done'],
+      },
+    ];
+    for (const stage of stages) {
+      localStorage.clear();
+      const saved = createDefaultState();
+      stage.apply(saved);
+      saveState(saved, localStorage);
+      state = loadState(localStorage);
+      const pane = mount();
+      pane.open();
+      expect(statuses(pane.root), stage.name).toEqual(stage.statuses);
+      expect(rewards(pane.root), stage.name).toEqual([2, 3, 3]);
+      pane.destroy();
+    }
+  });
+
+  it('opening and closing the log does not pay any coins', () => {
+    state.watered = true;
+    state.lookedUnder.add('bed');
+    state.askedAboutRoad = true;
+    const purse = state.purse;
+    const pane = mount();
+    pane.open();
+    pane.close();
+    pane.open();
+    expect(state.purse).toBe(purse);
+    expect(state.questsPaid.size).toBe(0);
   });
 });
