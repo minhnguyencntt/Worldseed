@@ -73,9 +73,16 @@ export class RoomScene extends Phaser.Scene {
   // True once the player has walked the boy in this scene. Until then the walker's default facing
   // is not the boy's facing, so the saved position and facing are neither shown over nor written.
   private moved = false;
+  // True while a blocking view covers the room: taps and keys neither walk the boy nor pick objects.
+  private inputBlocked = false;
 
   constructor() {
     super(ROOM_SCENE_KEY);
+  }
+
+  /** A blocking view is over the room (or gone): taps and arrow keys are ignored while it is on. */
+  setInputBlocked(blocked: boolean): void {
+    this.inputBlocked = blocked;
   }
 
   preload(): void {
@@ -137,6 +144,7 @@ export class RoomScene extends Phaser.Scene {
     this.showAnimation();
 
     const onPointer = (pointer: Phaser.Input.Pointer) => {
+      if (this.inputBlocked) return;
       // The page layout can shift (dialogue growing, controls appearing) between two frames:
       // re-measure the canvas now so this tap maps to the room point under the finger.
       this.scale.updateBounds();
@@ -175,6 +183,7 @@ export class RoomScene extends Phaser.Scene {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (this.inputBlocked) return;
       const dir = directionForKey(event.key);
       if (!dir) return;
       event.preventDefault();
