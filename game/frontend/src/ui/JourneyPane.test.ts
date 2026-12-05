@@ -167,3 +167,115 @@ describe('createJourneyPane', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 });
+
+// Contract (the quest chain in the Journey Log):
+//  - The three quests show in order, each with what to do, its coin reward (2, 3, 3) and one
+//    status: done, current (the first unfinished one) or upcoming.
+//  - The chain shows on a new game, even with an empty journal.
+//  - Quest 1 is "water the planted seed", quest 2 "take the map from under the bed", quest 3
+//    "ask the neighbour about the long road".
+//  - At 320x568 and 568x320 the quest text is reachable inside the pane's own scroll area, wraps,
+//    keeps the body font size, and the pane still clears the top-right HUD button row.
+
+const quests = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>('[data-quest]')];
+const STATUS_WORDS = ['done', 'current', 'upcoming'] as const;
+
+/** The one status word shown on a quest row, lower-cased. Fails if none or several are shown. */
+function statusOf(el: HTMLElement): string {
+  const text = el.textContent ?? '';
+  const found = STATUS_WORDS.filter((word) => new RegExp(`\\b${word}\\b`, 'i').test(text));
+  expect(found).toHaveLength(1);
+  return found[0];
+}
+
+/** The coin reward shown on a quest row, as a number. */
+function coinsOf(el: HTMLElement): number {
+  const m = /(\d+)\s*coins?\b/i.exec(el.textContent ?? '');
+  return m ? Number(m[1]) : NaN;
+}
+
+const statuses = (root: HTMLElement) => quests(root).map(statusOf);
+const rewards = (root: HTMLElement) => quests(root).map(coinsOf);
+
+/** A `--token: 16px` value from tokens.css, or NaN. */
+function tokenPx(name: string): number {
+  const m = new RegExp(`--${name}:\\s*(\\d+(?:\\.\\d+)?)px`).exec(tokensCss);
+  return m ? parseFloat(m[1]) : NaN;
+}
+
+/** Font size in px for a selector, following a var(--token) reference when one is declared. */
+function fontSizePx(selector: string): number {
+  const value = declared(selector, 'font-size');
+  const token = /^var\(--([\w-]+)\)$/.exec(value);
+  return token ? tokenPx(token[1]) : px(value);
+}
+
+describe('quest chain in the journey log', () => {
+  it('shows three quests in order on a new game, with quest 1 current', () => {
+    state.journal = [];
+    const pane = mount();
+    pane.open();
+    const rows = quests(pane.root);
+    expect(rows).toHaveLength(3);
+    expect(statuses(pane.root)).toEqual(['current', 'upcoming', 'upcoming']);
+    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+  });
+
+  it('gives each quest its instruction, in order', () => {
+    const pane = mount();
+    pane.open();
+    const [water, bed, neighbour] = quests(pane.root).map((el) => el.textContent ?? '');
+    expect(water).toMatch(/water/i);
+    expect(bed).toMatch(/bed/i);
+    expect(neighbour).toMatch(/neighbou?r/i);
+  });
+
+  it('shows quest 1 done and quest 2 current once quest 1 is done', () => {
+    state.watered = true;
+    const pane = mount();
+    pane.open();
+    expect(statuses(pane.root)).toEqual(['done', 'current', 'upcoming']);
+    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+  });
+
+  it('shows all three quests done once all are done', () => {
+    state.watered = true;
+    state.lookedUnder.add('bed');
+    state.askedAboutRoad = true;
+    const pane = mount();
+    pane.open();
+    expect(statuses(pane.root)).toEqual(['done', 'done', 'done']);
+    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+  });
+
+  it('shows the status as of the last opening', () => {
+    const pane = mount();
+    pane.open();
+    pane.close();
+    state.watered = true;
+    pane.open();
+    expect(statuses(pane.root)).toEqual(['done', 'current', 'upcoming']);
+  });
+
+  it('keeps the quest rows inside the pane scroll area', () => {
+    const pane = mount();
+    pane.open();
+    const scroll = pane.root.querySelector<HTMLElement>('[data-scroll]')!;
+    quests(pane.root).forEach((el) => expect(scroll.contains(el)).toBe(true));
+  });
+
+  it('wraps quest text at 16px or larger with no fixed height and no nowrap', () => {
+    expect(fontSizePx('.journey__quest')).toBeGreaterThanOrEqual(16);
+    expect(declared('.journey__quest', 'overflow-wrap')).toBe('anywhere');
+    expect(declared('.journey__quest', 'white-space')).not.toBe('nowrap');
+    expect(declared('.journey__quest', 'text-overflow')).not.toBe('ellipsis');
+    const height = declared('.journey__quest', 'height');
+    expect(height === '' || height === 'auto').toBe(true);
+  });
+
+  it('keeps the pane head clear of the top-right HUD button row', () => {
+    const padding = declared('.journey', 'padding-top');
+    expect(padding).toContain('var(--hud-button-size)');
+    expect(padding).toContain('var(--hud-button-inset)');
+  });
+});

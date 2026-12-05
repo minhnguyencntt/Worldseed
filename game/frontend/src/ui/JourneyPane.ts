@@ -1,4 +1,14 @@
 import type { GameState } from '../room/gameState';
+import { QUESTS } from '../room/quests';
+
+/** What each quest asks the boy to do, shown in the log. Keyed by quest id. */
+const QUEST_INSTRUCTION: Record<string, string> = {
+  'water-seed': 'Water the planted seed in the garden.',
+  'map-from-bed': 'Take the map from under the bed.',
+  'ask-road': 'Ask the neighbour about the long road.',
+};
+
+const STATUS_LABEL = { done: 'Done', current: 'Current', upcoming: 'Upcoming' } as const;
 
 export interface JourneyPaneOptions {
   state: GameState;
@@ -54,22 +64,50 @@ export function createJourneyPane(options: JourneyPaneOptions): JourneyPane {
   }
 
   const render = () => {
+    const rows: HTMLElement[] = [];
+    // The first unfinished quest is current; the ones after it are upcoming.
+    let currentTaken = false;
+    for (const quest of QUESTS) {
+      let status: keyof typeof STATUS_LABEL;
+      if (quest.isDone(state)) {
+        status = 'done';
+      } else if (!currentTaken) {
+        status = 'current';
+        currentTaken = true;
+      } else {
+        status = 'upcoming';
+      }
+      const li = document.createElement('li');
+      li.className = 'journey__quest';
+      li.setAttribute('data-quest', quest.id);
+      li.setAttribute('data-status', status);
+      const label = document.createElement('span');
+      label.className = 'journey__quest-status';
+      label.textContent = STATUS_LABEL[status];
+      const text = document.createElement('span');
+      text.className = 'journey__quest-text';
+      text.textContent = QUEST_INSTRUCTION[quest.id] ?? '';
+      const reward = document.createElement('span');
+      reward.className = 'journey__quest-reward';
+      reward.textContent = `${quest.reward} coins`;
+      li.append(label, text, reward);
+      rows.push(li);
+    }
     if (state.journal.length === 0) {
       const empty = document.createElement('li');
       empty.className = 'journey__empty';
       empty.textContent = 'Nothing is written in your journey log yet.';
-      scroll.replaceChildren(empty);
-      return;
-    }
-    scroll.replaceChildren(
-      ...state.journal.map((text) => {
+      rows.push(empty);
+    } else {
+      for (const text of state.journal) {
         const li = document.createElement('li');
         li.className = 'journey__entry';
         li.setAttribute('data-entry', '');
         li.textContent = text;
-        return li;
-      }),
-    );
+        rows.push(li);
+      }
+    }
+    scroll.replaceChildren(...rows);
   };
 
   const close = () => {
