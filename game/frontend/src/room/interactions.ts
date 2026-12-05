@@ -110,7 +110,8 @@ export function lookUnder(room: Room, state: StateTarget, objectId: string): Loo
 }
 
 /** The boy's line the first time he waters the sprout. It is journaled once. */
-export const WATERING_FIRST_LINE = 'I gave the sprout a drink of water.';
+// Short enough to show whole in the landscape phone's dialogue box (three lines of text).
+export const WATERING_FIRST_LINE = 'I watered the sprout.';
 /** The short line for every watering after the first. It changes nothing. */
 export const WATERING_REPEAT_LINE = 'It has enough water.';
 const GENERAL_NOTHING_TO_WATER = 'There is nothing to water here.';

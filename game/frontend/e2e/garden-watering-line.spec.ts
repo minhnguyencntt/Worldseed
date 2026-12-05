@@ -18,7 +18,7 @@ const JOURNAL_ENTRY = '[data-journey] [data-entry]';
 const TOP_RIGHT_BUTTONS = ['[data-inventory-button]', '[data-start-over-button]', '[data-what-next-button]'];
 const GROWN_PLANT_KEY = 'garden-grown-plant';
 
-const FIRST_LINE = 'I gave the sprout a drink of water.';
+const FIRST_LINE = 'I watered the sprout.';
 const REPEAT_LINE = 'It has enough water.';
 const JOURNAL_BEFORE_WATERING = ['Woke up in my room.', 'Stepped outside', 'Planted a seed in the soil patch.'];
 
