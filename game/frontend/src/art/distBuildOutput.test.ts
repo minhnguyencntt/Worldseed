@@ -40,7 +40,7 @@ describe('the dist ignore rule is narrow', () => {
   ]
 
   it('keeps source art tracked', () => {
-    expect(git('ls-files', ...sourceArt)).toEqual(sourceArt)
+    expect(git('ls-files', ...sourceArt).sort()).toEqual([...sourceArt].sort())
   })
 
   it('does not ignore source art', () => {
