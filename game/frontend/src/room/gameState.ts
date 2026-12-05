@@ -2,6 +2,7 @@ import type { LootItem, Point } from './types';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 import { createItem } from './items';
+import { payQuestRewards } from './quests';
 
 /** Whether the soil patch is empty or has a seed planted in it. */
 export const PATCH_STATES = ['empty', 'planted'] as const;
@@ -72,6 +73,8 @@ export interface GameState {
   weatherTurn: number;
   /** Whether the boy has followed the green mark on the map. Missing in old saves means not followed. */
   mapMarkFollowed: boolean;
+  /** Ids of the quests whose coins were paid into the purse. Missing in old saves means none paid. */
+  questsPaid: Set<string>;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -117,6 +120,7 @@ export function createDefaultState(): GameState {
     askedAboutRoad: false,
     weatherTurn: 0,
     mapMarkFollowed: false,
+    questsPaid: new Set<string>(),
   };
 }
 
@@ -197,6 +201,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       askedAboutRoad: state.askedAboutRoad,
       weatherTurn: state.weatherTurn,
       mapMarkFollowed: state.mapMarkFollowed,
+      questsPaid: [...state.questsPaid],
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -213,16 +218,21 @@ export function resetState(storage: StorageLike | undefined = defaultStorage()):
   }
 }
 
-/**
- * Reads the saved game. Missing, old-version, unparsable or wrongly-shaped data
- * returns a fresh game. Never throws; always returns a new object.
- */
-export function loadState(storage: StorageLike | undefined = defaultStorage()): GameState {
+interface LoadResult {
+  state: GameState;
+  /** Whether loading paid any quest reward that the save had not recorded as paid. */
+  paidOnLoad: boolean;
+}
+
+const freshLoad = (): LoadResult => ({ state: createDefaultState(), paidOnLoad: false });
+
+/** Reads the saved game and applies the quest reward rule to it. See loadState. */
+function readSavedState(storage: StorageLike | undefined): LoadResult {
   try {
     const raw = storage?.getItem(STORAGE_KEY);
-    if (typeof raw !== 'string') return createDefaultState();
+    if (typeof raw !== 'string') return freshLoad();
     const data: unknown = JSON.parse(raw);
-    if (!isObject(data) || data.version !== STATE_VERSION) return createDefaultState();
+    if (!isObject(data) || data.version !== STATE_VERSION) return freshLoad();
 
     const {
       started,
@@ -245,51 +255,56 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       askedAboutRoad,
       weatherTurn,
       mapMarkFollowed,
+      questsPaid,
     } = data;
-    if (!isBoolean(started)) return createDefaultState();
+    if (!isBoolean(started)) return freshLoad();
     // Saves from before the world field, or with an unknown world, are in the first room.
     const loadedWorld: WorldId = isWorldId(world) ? world : boysRoom.id;
-    if (!isScreenId(screen)) return createDefaultState();
+    if (!isScreenId(screen)) return freshLoad();
     if (!isObject(position) || !isNumber(position.x) || !isNumber(position.y)) {
-      return createDefaultState();
+      return freshLoad();
     }
-    if (!isFacing(facing)) return createDefaultState();
-    if (doorUnlocked !== undefined && !isBoolean(doorUnlocked)) return createDefaultState();
-    if (!isString(dialogueLine)) return createDefaultState();
-    if (!Array.isArray(looted) || !looted.every(isString)) return createDefaultState();
+    if (!isFacing(facing)) return freshLoad();
+    if (doorUnlocked !== undefined && !isBoolean(doorUnlocked)) return freshLoad();
+    if (!isString(dialogueLine)) return freshLoad();
+    if (!Array.isArray(looted) || !looted.every(isString)) return freshLoad();
     // Saves from before LOOK UNDER have no lookedUnder; nothing has been taken from under anything yet.
     if (lookedUnder !== undefined && (!Array.isArray(lookedUnder) || !lookedUnder.every(isString))) {
-      return createDefaultState();
+      return freshLoad();
     }
     // Saves from before OPEN have no opened list; no window has been opened yet.
     if (opened !== undefined && (!Array.isArray(opened) || !opened.every(isString))) {
-      return createDefaultState();
+      return freshLoad();
     }
-    if (!Array.isArray(inventory) || !inventory.every(isLootItem)) return createDefaultState();
+    if (!Array.isArray(inventory) || !inventory.every(isLootItem)) return freshLoad();
     // Saves from before the purse field have no purse; their coins are counted below.
-    if (purse !== undefined && !isNonNegativeInteger(purse)) return createDefaultState();
-    if (!Array.isArray(journal) || !journal.every(isString)) return createDefaultState();
+    if (purse !== undefined && !isNonNegativeInteger(purse)) return freshLoad();
+    if (!Array.isArray(journal) || !journal.every(isString)) return freshLoad();
     // Saves from before the patch field have no patch; it loads as empty and the inventory is kept.
-    if (patch !== undefined && !isPatchState(patch)) return createDefaultState();
+    if (patch !== undefined && !isPatchState(patch)) return freshLoad();
     // Saves from before the pot field have no pot; it loads as empty and the garden is kept.
-    if (pot !== undefined && !isPatchState(pot)) return createDefaultState();
+    if (pot !== undefined && !isPatchState(pot)) return freshLoad();
     // Saves from before the backpack field have none; the Backpack counts as not opened yet.
-    if (backpackOpened !== undefined && !isBoolean(backpackOpened)) return createDefaultState();
+    if (backpackOpened !== undefined && !isBoolean(backpackOpened)) return freshLoad();
     // Saves from before the watering rule have no watered value; the sprout loads as not watered.
-    if (watered !== undefined && !isBoolean(watered)) return createDefaultState();
+    if (watered !== undefined && !isBoolean(watered)) return freshLoad();
     // Saves from before the neighbour rule have no askedAboutRoad; the neighbour loads as not asked.
-    if (askedAboutRoad !== undefined && !isBoolean(askedAboutRoad)) return createDefaultState();
+    if (askedAboutRoad !== undefined && !isBoolean(askedAboutRoad)) return freshLoad();
     // Saves from before the weather rule have no weatherTurn; the next home garden look is rainy.
-    if (weatherTurn !== undefined && !isNonNegativeInteger(weatherTurn)) return createDefaultState();
+    if (weatherTurn !== undefined && !isNonNegativeInteger(weatherTurn)) return freshLoad();
     // Saves from before the green mark have no mapMarkFollowed; the mark loads as not followed.
-    if (mapMarkFollowed !== undefined && !isBoolean(mapMarkFollowed)) return createDefaultState();
+    if (mapMarkFollowed !== undefined && !isBoolean(mapMarkFollowed)) return freshLoad();
+    // Saves from before the quest chain have no questsPaid; no quest reward is recorded as paid yet.
+    if (questsPaid !== undefined && (!Array.isArray(questsPaid) || !questsPaid.every(isString))) {
+      return freshLoad();
+    }
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
     const savedPurse = isNonNegativeInteger(purse) ? purse : 0;
     const migratedPurse = savedPurse + oldCoins * OLD_COIN_ITEM_AMOUNT;
 
-    return {
+    const state: GameState = {
       started,
       world: loadedWorld,
       screen,
@@ -312,10 +327,23 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       askedAboutRoad: askedAboutRoad === true,
       weatherTurn: isNonNegativeInteger(weatherTurn) ? weatherTurn : 0,
       mapMarkFollowed: mapMarkFollowed === true,
+      questsPaid: new Set(questsPaid ?? []),
     };
+    // Old steps are paid here, once: the record in questsPaid stops any later load from paying again.
+    const paidOnLoad = payQuestRewards(state);
+    return { state, paidOnLoad };
   } catch {
-    return createDefaultState();
+    return freshLoad();
   }
+}
+
+/**
+ * Reads the saved game. Missing, old-version, unparsable or wrongly-shaped data
+ * returns a fresh game. Never throws; always returns a new object. Quest steps the save has
+ * completed but not paid are paid on this load (see quests.ts).
+ */
+export function loadState(storage: StorageLike | undefined = defaultStorage()): GameState {
+  return readSavedState(storage).state;
 }
 
 export interface StateStore {
@@ -328,13 +356,17 @@ export interface StateStore {
 
 /** Holds the current state and saves it on every change. Nothing is written until a change happens. */
 export function createStateStore(storage: StorageLike | undefined = defaultStorage()): StateStore {
-  let current = loadState(storage);
+  const loaded = readSavedState(storage);
+  let current = loaded.state;
+  // Rewards paid on load are written back, so the save records them and later loads pay nothing.
+  if (loaded.paidOnLoad) saveState(current, storage);
   return {
     get state() {
       return current;
     },
     update(change) {
       change(current);
+      payQuestRewards(current);
       saveState(current, storage);
     },
     reset() {

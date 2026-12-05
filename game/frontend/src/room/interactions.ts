@@ -1,5 +1,6 @@
 import type { GameState, StateStore } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
+import { payQuestRewards } from './quests';
 
 export interface TextResult {
   text: string;
@@ -17,9 +18,14 @@ const isStore = (t: StateTarget): t is StateStore => typeof (t as StateStore).up
 
 const readState = (t: StateTarget): GameState => (isStore(t) ? t.state : t);
 
+/** Applies an action's change, then pays any quest step it completed (once; see quests.ts). */
 function change(t: StateTarget, apply: (s: GameState) => void): void {
-  if (isStore(t)) t.update(apply);
-  else apply(t);
+  const withRewards = (s: GameState) => {
+    apply(s);
+    payQuestRewards(s);
+  };
+  if (isStore(t)) t.update(withRewards);
+  else withRewards(t);
 }
 
 function getObject(room: Room, objectId: string): RoomObject {
