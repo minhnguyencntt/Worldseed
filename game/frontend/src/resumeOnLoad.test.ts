@@ -58,6 +58,9 @@ async function loadPage() {
 }
 
 const startButton = () => document.querySelector('.start-button');
+// The outside look (door, then view) is a [data-door-look] over the room; its BACK is the one inside it.
+const lookView = () => document.querySelector<HTMLElement>('[data-door-look]');
+const lookBack = () => document.querySelector<HTMLButtonElement>('[data-door-look] [data-action="back"]');
 
 beforeEach(() => {
   localStorage.clear();
@@ -139,18 +142,18 @@ describe('resume the saved game on page load', () => {
     await loadPage();
     expect(startButton()).toBeNull();
     // The home garden look opens its door first; the view (and BACK) follow. The first look is rainy.
-    await vi.waitFor(() => expect(document.querySelector('[data-action="back"]')).not.toBeNull(), { timeout: 3000 });
-    const back = document.querySelector<HTMLButtonElement>('[data-action="back"]');
-    expect(back!.textContent).toBe('BACK');
-    expect(document.body.textContent).toContain(RAIN_LINE);
+    // The map pane keeps its own hidden BACK in the page, so the look's BACK is found inside the look.
+    await vi.waitFor(() => expect(lookBack()).not.toBeNull(), { timeout: 3000 });
+    expect(lookBack()!.textContent).toBe('BACK');
+    expect(lookView()!.textContent).toContain(RAIN_LINE);
   });
 
   it('returns to the room on BACK and saves the room as the screen', async () => {
     save({ screen: 'outside' });
     await loadPage();
-    await vi.waitFor(() => expect(document.querySelector('[data-action="back"]')).not.toBeNull(), { timeout: 3000 });
-    document.querySelector<HTMLButtonElement>('[data-action="back"]')!.click();
-    expect(document.querySelector('[data-action="back"]')).toBeNull();
+    await vi.waitFor(() => expect(lookBack()).not.toBeNull(), { timeout: 3000 });
+    lookBack()!.click();
+    expect(document.querySelector('[data-door-look]')).toBeNull();
     const room = document.querySelector<HTMLElement>('[data-room-screen]');
     expect(room).not.toBeNull();
     expect(room!.hidden).toBe(false);
