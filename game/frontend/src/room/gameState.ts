@@ -64,6 +64,8 @@ export interface GameState {
   pot: PatchState;
   /** Whether the boy has opened the Backpack. Until he does, the Backpack marker can lead him to the seed. */
   backpackOpened: boolean;
+  /** Whether the garden sprout has been watered. Missing in old saves means not watered. */
+  watered: boolean;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -105,6 +107,7 @@ export function createDefaultState(): GameState {
     patch: 'empty',
     pot: 'empty',
     backpackOpened: false,
+    watered: false,
   };
 }
 
@@ -181,6 +184,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       patch: state.patch,
       pot: state.pot,
       backpackOpened: state.backpackOpened,
+      watered: state.watered,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -225,6 +229,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       patch,
       pot,
       backpackOpened,
+      watered,
     } = data;
     if (!isBoolean(started)) return createDefaultState();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -255,6 +260,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (pot !== undefined && !isPatchState(pot)) return createDefaultState();
     // Saves from before the backpack field have none; the Backpack counts as not opened yet.
     if (backpackOpened !== undefined && !isBoolean(backpackOpened)) return createDefaultState();
+    // Saves from before the watering rule have no watered value; the sprout loads as not watered.
+    if (watered !== undefined && !isBoolean(watered)) return createDefaultState();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -280,6 +287,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       patch: isPatchState(patch) ? patch : 'empty',
       pot: isPatchState(pot) ? pot : 'empty',
       backpackOpened: backpackOpened === true,
+      watered: watered === true,
     };
   } catch {
     return createDefaultState();

@@ -14,11 +14,16 @@ import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
 import {
+  BOY_WATER_ANIM_KEY,
+  BOY_WATER_KEY,
+  BOY_WATER_STILL_FRAME,
   CROW_ANIM_KEY,
   CROW_STILL_FRAME,
   GARDEN_EFFECTS,
   GARDEN_HENS_CROW_KEY,
   GARDEN_HENS_KEY,
+  GROWN_KEY,
+  GROWN_LOOP_KEY,
   PLANTING_ANIM_KEY,
   PLANTING_KEY,
   SOIL_PATCH_KEY,
@@ -28,9 +33,11 @@ import {
   createHenCrowAnimation,
   createPatchMarkerSprite,
   createPlantingAnimations,
+  createWateringAnimations,
   loadGardenAnimationSheets,
   loadPatchMarkerSheet,
   loadPlantingSheets,
+  loadWateringSheets,
 } from './gardenAnimations';
 
 export const GARDEN_SCENE_KEY = 'garden';
@@ -47,6 +54,8 @@ export interface GardenHooks {
   onSay?(line: string): void;
   /** Plants the held seed in the soil patch. True when it was planted (the state and journal are saved by the hook). */
   onPlant?(): boolean;
+  /** Waters the sprout: applies the watering rule, saves it and returns the boy's line. Called on arrival, and on a tap on the grown plant. */
+  onWater?(): string;
 }
 
 export const GARDEN_WIDTH = gardenRoom.width;
@@ -83,6 +92,8 @@ const WALK_SPEED = 60;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 /** How long a hen holds its still crow frame under reduced motion (the animation's length otherwise). */
 const CROW_STILL_MS = 1000;
+/** How long the boy holds his still watering frame under reduced motion (the animation's length otherwise). */
+const WATER_STILL_MS = 1000;
 /** The hens' drawn position and frame size, from the animation table: the hit area follows them. */
 const HEN_EFFECT = GARDEN_EFFECTS.find((e) => e.key === GARDEN_HENS_KEY)!;
 const HEN_ANCHOR = { x: HEN_EFFECT.x, y: HEN_EFFECT.y };
@@ -147,6 +158,12 @@ export class GardenScene extends Phaser.Scene {
   private planting = false;
   private plantFx?: Phaser.GameObjects.Sprite;
   private sprout?: Phaser.GameObjects.Sprite;
+  private grown?: Phaser.GameObjects.Sprite;
+  // True while the boy walks to the sprout to water it; a tap then adds no second watering.
+  private pendingWater = false;
+  // True while the boy waters the sprout; taps and keys are ignored until it ends.
+  private watering = false;
+  private waterTimer?: Phaser.Time.TimerEvent;
   // The arrow over the soil patch: shown while a seed is held and the patch is empty.
   private patchMarker?: Phaser.GameObjects.Sprite;
 
@@ -159,6 +176,7 @@ export class GardenScene extends Phaser.Scene {
     loadGardenAnimationSheets(this);
     loadPlantingSheets(this);
     loadPatchMarkerSheet(this);
+    loadWateringSheets(this);
     this.load.spritesheet('boy-idle', boyIdleUrl, { frameWidth: boyIdleData.frameWidth, frameHeight: boyIdleData.frameHeight });
     this.load.spritesheet('boy-walk', boyWalkUrl, { frameWidth: boyWalkData.frameWidth, frameHeight: boyWalkData.frameHeight });
   }
@@ -175,13 +193,18 @@ export class GardenScene extends Phaser.Scene {
 
     // The soil patch: the picture always shows; the planting effect is hidden until it plays; the sprout shows once planted.
     createPlantingAnimations(this);
+    createWateringAnimations(this);
     const patchPos = PATCH_OBJECT.position;
     this.objects.push(this.add.image(patchPos.x, patchPos.y, SOIL_PATCH_KEY).setOrigin(0.5, 0.5));
     this.plantFx = this.add.sprite(patchPos.x, patchPos.y, PLANTING_KEY, 0).setOrigin(0.5, 0.5).setVisible(false);
     this.sprout = this.add.sprite(SPROUT_ANCHOR.x, SPROUT_ANCHOR.y, SPROUT_KEY, 0).setOrigin(0.5, 1).setVisible(false);
-    this.objects.push(this.plantFx, this.sprout);
+    // The grown plant stands in the sprout's place once the sprout is watered.
+    this.grown = this.add.sprite(SPROUT_ANCHOR.x, SPROUT_ANCHOR.y, GROWN_KEY, 0).setOrigin(0.5, 1).setVisible(false);
+    this.objects.push(this.plantFx, this.sprout, this.grown);
     this.pendingPlant = false;
     this.planting = false;
+    this.pendingWater = false;
+    this.watering = false;
     // The arrow over the empty patch: the one marker that leads the boy to plant. Shown or hidden from the state.
     this.patchMarker = createPatchMarkerSprite(this, PATCH_MARKER_ANCHOR.x, PATCH_MARKER_ANCHOR.y, this.reduceMotion).setDepth(DEPTH_PATCH_MARKER);
     this.objects.push(this.patchMarker);
@@ -190,7 +213,8 @@ export class GardenScene extends Phaser.Scene {
     const state = shared ?? loadState();
     this.state = state;
     if (state.patch === 'planted') {
-      this.showSprout();
+      if (state.watered) this.showGrown();
+      else this.showSprout();
     } else if (this.seedAwaitsPatch()) {
       // Arriving with the seed: the boy says he could plant it here.
       this.sayLine(PLANT_HINT_LINE);
@@ -239,13 +263,14 @@ export class GardenScene extends Phaser.Scene {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const dir = directionForKey(event.key);
-      if (!dir || !this.boy || !this.walker) return;
+      if (!dir || !this.boy || !this.walker || this.watering) return;
       event.preventDefault();
       const p = this.walker.position;
       if (this.boy.x !== p.x || this.boy.y !== p.y) return;
       this.pendingDoor = false;
       this.pendingGate = false;
       this.pendingPlant = false;
+      this.pendingWater = false;
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -274,8 +299,13 @@ export class GardenScene extends Phaser.Scene {
       this.pendingGate = false;
       this.pendingPlant = false;
       this.planting = false;
+      this.pendingWater = false;
+      this.watering = false;
+      this.waterTimer?.remove();
+      this.waterTimer = undefined;
       this.plantFx = undefined;
       this.sprout = undefined;
+      this.grown = undefined;
       this.patchMarker = undefined;
       this.henSprite = undefined;
       this.crowing = false;
@@ -329,11 +359,15 @@ export class GardenScene extends Phaser.Scene {
       this.pendingPlant = false;
       this.arrivePlant();
     }
+    if (this.pendingWater && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingWater = false;
+      this.arriveWater();
+    }
   }
 
   private handleTap(point: { x: number; y: number }): void {
     const walker = this.walker;
-    if (!walker) return;
+    if (!walker || this.watering) return;
     this.exitLabel?.show(exitLabelAt('garden', point));
     // A hen is a tap target of its own: the boy does not walk, and a pending door, gate or planting is kept as it was.
     if (isHenTap(point, HEN_ANCHOR, HEN_SIZE)) {
@@ -349,6 +383,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingPlant = false;
+    this.pendingWater = false;
     const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
     if (gate && isInRect(point, GATE_AREA)) {
       this.pendingGate = true;
@@ -399,14 +434,36 @@ export class GardenScene extends Phaser.Scene {
     return PATCH_OBJECT.inspect;
   }
 
-  /** The patch tap: plants the held seed (the boy walks there first), or else says what the patch is. */
+  /** A planted sprout can be watered, and a watered one reports the repeat line, once the hook is wired. */
+  private canWaterPlant(): boolean {
+    return this.state?.patch === 'planted' && !!this.hooks?.onWater;
+  }
+
+  /** The patch tap: plants the held seed, waters the sprout (the boy walks there first), reports a watered plant, or else says what the patch is. */
   private tapPatch(): void {
-    if (this.planting || this.pendingPlant) return;
+    if (this.planting || this.pendingPlant || this.watering || this.pendingWater) return;
     if (this.canPlant()) {
       this.plantAtPatch();
       return;
     }
+    if (this.canWaterPlant()) {
+      if (this.state?.watered) this.reportWatered();
+      else this.waterAtPatch();
+      return;
+    }
     this.sayLine(this.patchLine());
+  }
+
+  /** A tap on the grown plant: the watering rule answers with the repeat line and changes nothing. */
+  private reportWatered(): void {
+    const line = this.hooks?.onWater?.();
+    if (line !== undefined) this.sayLine(line);
+  }
+
+  /** The boy walks to the unwatered sprout; the watering happens on arrival. */
+  private waterAtPatch(): void {
+    if (this.watering || this.pendingWater) return;
+    this.pendingWater = this.walkToPatch();
   }
 
   /**
@@ -415,19 +472,64 @@ export class GardenScene extends Phaser.Scene {
    * planting is already under way, so repeated calls plant once.
    */
   plantAtPatch(): void {
+    if (!this.walker || this.planting || this.pendingPlant || !this.canPlant()) return;
+    this.pendingPlant = this.walkToPatch();
+  }
+
+  /** Walks the boy to the free cell beside the soil patch. False when there is no such cell or no walk. */
+  private walkToPatch(): boolean {
     const walker = this.walker;
-    if (!walker || this.planting || this.pendingPlant || !this.canPlant()) return;
+    if (!walker) return false;
     const cell = { x: Math.floor(PATCH_OBJECT.position.x / CELL_SIZE), y: Math.floor(PATCH_OBJECT.position.y / CELL_SIZE) };
     const free = nearestFreeCell(buildGrid(gardenRoom), cell);
-    if (!free) return;
+    if (!free) return false;
     this.pendingDoor = false;
     this.pendingGate = false;
-    this.pendingPlant = true;
     const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
     if (!walker.tapTo(target)) {
       walker.cancel();
-      this.pendingPlant = false;
+      return false;
     }
+    return true;
+  }
+
+  /**
+   * The boy is at the sprout: the watering rule is applied (the hook saves it and journals the first time)
+   * and the boy's line is said. Then the watering animation plays once, or a still frame under reduced motion.
+   */
+  private arriveWater(): void {
+    const line = this.hooks?.onWater?.();
+    if (line === undefined) return;
+    this.sayLine(line);
+    const boy = this.boy;
+    if (!boy) return;
+    this.watering = true;
+    this.shownAnim = '';
+    if (this.reduceMotion) {
+      boy.setTexture(BOY_WATER_KEY, BOY_WATER_STILL_FRAME);
+      this.waterTimer = this.time.delayedCall(WATER_STILL_MS, () => this.finishWatering());
+    } else {
+      boy.once('animationcomplete', () => this.finishWatering());
+      boy.play(BOY_WATER_ANIM_KEY);
+    }
+  }
+
+  /** The watering has played: the boy stands again and the grown plant replaces the sprout. */
+  private finishWatering(): void {
+    this.watering = false;
+    this.waterTimer = undefined;
+    this.shownAnim = '';
+    this.showGrown();
+  }
+
+  /** Shows the grown plant in the sprout's place (its loop under normal motion; a still frame under reduced motion). */
+  private showGrown(): void {
+    const grown = this.grown;
+    if (!grown) return;
+    this.sprout?.anims.stop();
+    this.sprout?.setVisible(false);
+    grown.setVisible(true);
+    if (!this.reduceMotion) grown.play(GROWN_LOOP_KEY);
   }
 
   /** The boy is at the patch: the seed is planted (the hook saves the state and journal), then the effect and the sprout. */
@@ -502,7 +604,7 @@ export class GardenScene extends Phaser.Scene {
   private showAnimation(): void {
     const boy = this.boy;
     const walker = this.walker;
-    if (!boy || !walker) return;
+    if (!boy || !walker || this.watering) return;
     const moving = walker.state === 'walking' || boy.x !== walker.position.x || boy.y !== walker.position.y;
     const facing = this.moved || !this.state ? walker.facing : this.state.facing;
     const kind = moving ? 'walk' : 'idle';

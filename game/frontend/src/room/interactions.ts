@@ -103,6 +103,30 @@ export function lookUnder(room: Room, state: StateTarget, objectId: string): Loo
   return { text: under.line, items: [item] };
 }
 
+/** The boy's line the first time he waters the sprout. It is journaled once. */
+export const WATERING_FIRST_LINE = 'I gave the sprout a drink of water.';
+/** The short line for every watering after the first. It changes nothing. */
+export const WATERING_REPEAT_LINE = 'It has enough water.';
+const GENERAL_NOTHING_TO_WATER = 'There is nothing to water here.';
+
+/**
+ * WATERING: works only when a seed is planted in the garden patch. The first watering saves the
+ * sprout as watered, returns the boy's first line and journals it. Later waterings return the
+ * short repeat line and change neither the state nor the journal. With no seed planted, nothing
+ * changes.
+ */
+export function water(target: StateTarget): TextResult {
+  const state = readState(target);
+  if (state.patch !== 'planted') return { text: GENERAL_NOTHING_TO_WATER };
+  if (state.watered) return { text: WATERING_REPEAT_LINE };
+
+  change(target, (s) => {
+    s.watered = true;
+    s.journal.push(WATERING_FIRST_LINE);
+  });
+  return { text: WATERING_FIRST_LINE };
+}
+
 const GENERAL_WONT_OPEN = 'That will not open.';
 
 /**
