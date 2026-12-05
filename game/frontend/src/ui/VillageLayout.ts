@@ -86,11 +86,12 @@ export function createVillageLayout(text: VillageLayoutText): VillageLayout {
     actionButton('shell', 'SHELL', text.onShell),
   );
 
-  // The scene column scrolls when the dialogue needs more room; the action zone keeps its own row beneath it.
+  // The signboard sits above the scene column, as in the room; the column scrolls when the dialogue needs more room,
+  // and the action zone keeps its own row beneath it.
   const scene = document.createElement('div');
   scene.className = 'room__scene';
-  scene.append(board.root, viewportRegion, dialogueRegion);
-  frame.append(scene, action);
+  scene.append(viewportRegion, dialogueRegion);
+  frame.append(board.root, scene, action);
   root.append(frame);
 
   return {

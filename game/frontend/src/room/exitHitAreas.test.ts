@@ -13,7 +13,7 @@ import type { Point } from './types';
  * - the cottage door spans about x 150-172 and y 70-100 (the wall base is y=100); its step is
  *   the few pixels of ground right in front of it, y 100-106;
  * - the winter and garden gates sit at the bottom centre, about x 144-176 and y 160-180;
- * - the village gate is at x=300, y=100, drawn about x 290-310 and y 90-108.
+ * - the village gate is at x=282, y=130, drawn about x 264-300 and y 110-150.
  */
 
 vi.mock('phaser', () => {
@@ -135,14 +135,14 @@ const screens: ScreenSpec[] = [
     hooksKey: 'VILLAGE_HOOKS_KEY',
     gateHook: 'onReturn',
     gateTaps: [
-      ['gate centre', { x: 300, y: 100 }],
-      ['gate upper left', { x: 292, y: 96 }],
-      ['gate lower right', { x: 308, y: 106 }],
+      ['gate centre', { x: 282, y: 130 }],
+      ['gate upper left', { x: 268, y: 114 }],
+      ['gate lower right', { x: 296, y: 146 }],
     ],
     nearMisses: [
-      ['ground just above the gate', { x: 300, y: 80 }],
-      ['ground just below the gate', { x: 300, y: 124 }],
-      ['ground left of the gate', { x: 272, y: 100 }],
+      ['ground just above the gate', { x: 282, y: 105 }],
+      ['ground just below the gate', { x: 282, y: 155 }],
+      ['ground left of the gate', { x: 255, y: 130 }],
     ],
   },
 ];

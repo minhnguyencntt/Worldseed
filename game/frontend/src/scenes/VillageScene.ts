@@ -7,7 +7,7 @@ import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import type { Point } from '../room/types';
 import { getSceneSize, SCENE_H, SCENE_W } from '../ui/sceneScale';
-import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
+import { createExitLabel, WINTER_GATE_NAME, type ExitLabel } from '../ui/exitLabels';
 import {
   createWinterBoyAnimations,
   loadWinterBoySheets,
@@ -30,11 +30,16 @@ const VILLAGE_WIDTH = villageRoom.width;
 const VILLAGE_HEIGHT = villageRoom.height;
 const WALK_SPEED = 60;
 const GATE = villageRoom.objects.find((o) => o.id === 'winter-gate')!.position;
-/** The drawn winter gate's tap zone (x 290-310, y 90-108 in the art). */
-const GATE_AREA = { x: 290, y: 90, width: 20, height: 18 };
+/** The drawn winter gate's tap zone (x 264-300, y 110-150 in the art). */
+const GATE_AREA = { x: 264, y: 110, width: 36, height: 40 };
+const GATE_CENTER: Point = { x: GATE_AREA.x + GATE_AREA.width / 2, y: GATE_AREA.y + GATE_AREA.height / 2 };
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 function isGateTap(point: Point): boolean {
   return isInRect(point, GATE_AREA);
+}
+/** The live name shown for a point: the winter gate's name over the gate, else no label. */
+function gateLabelAt(point: Point): string | null {
+  return isGateTap(point) ? WINTER_GATE_NAME : null;
 }
 
 /** The stall whose tap area holds the point, if any. */
@@ -99,10 +104,20 @@ export class VillageScene extends Phaser.Scene {
     };
     const onMove = (pointer: Phaser.Input.Pointer) => {
       const point = tapToWorld({ clientX: pointer.worldX, clientY: pointer.worldY }, { left: 0, top: 0, width: VILLAGE_WIDTH, height: VILLAGE_HEIGHT }, villageRoom);
-      this.exitLabel?.show(point ? exitLabelAt('village', point) : null);
+      this.exitLabel?.show(point ? gateLabelAt(point) : null);
     };
     const parent = this.game?.canvas?.parentElement;
     this.exitLabel = parent ? createExitLabel(parent) : undefined;
+    // The label names the gate and takes a tap: a tap on it goes to the gate, not to the ground under it.
+    const labelEl = parent?.querySelector<HTMLElement>('[data-exit-label]');
+    if (labelEl) {
+      labelEl.style.pointerEvents = 'auto';
+      labelEl.style.touchAction = 'none';
+      labelEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.handleTap(GATE_CENTER);
+      });
+    }
     this.exitLabel?.show(null);
     this.input?.on('pointerdown', onPointer);
     this.input?.on('pointermove', onMove);
@@ -173,7 +188,7 @@ export class VillageScene extends Phaser.Scene {
   private handleTap(point: Point): void {
     const walker = this.walker;
     if (!walker) return;
-    this.exitLabel?.show(exitLabelAt('village', point));
+    this.exitLabel?.show(gateLabelAt(point));
     this.pendingReturn = false;
     this.pendingStall = null;
     if (isGateTap(point)) {

@@ -3,6 +3,8 @@
 @import './dialogue.css';
 
 .room {
+  /* the smallest game canvas the viewport keeps; a screen may lower it where its layout cannot hold it */
+  --viewport-floor: 135px;
   box-sizing: border-box;
   width: 100%;
   height: 100vh;
@@ -84,8 +86,8 @@
 .room__viewport-region {
   /* shrinks when the controls take more height, so the dialogue stays inside the scene */
   flex: 1 1 auto;
-  /* never below the canvas floor (135px) plus the frame's padding and border on both sides */
-  min-height: calc(135px + var(--space-sm) * 4);
+  /* never below the canvas floor (--viewport-floor, 135px) plus the frame's padding and border on both sides */
+  min-height: calc(var(--viewport-floor) + var(--space-sm) * 4);
   display: flex;
 }
 .room__viewport-frame {
@@ -102,7 +104,7 @@
   flex: 1 1 auto;
   min-width: 0;
   /* readable floor: never shrink below a 240x135 (16:9) canvas, the screen scrolls instead */
-  min-height: 135px;
+  min-height: var(--viewport-floor);
   min-width: min(240px, 100%);
   overflow: hidden;
   background: #12202b;
