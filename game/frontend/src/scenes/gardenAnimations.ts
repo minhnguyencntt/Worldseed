@@ -13,6 +13,8 @@ import crowData from '../art/garden-hens-crow.json';
 import crowUrl from '../art/garden-hens-crow.png';
 import plantingData from '../art/garden-planting.json';
 import sproutData from '../art/garden-sprout.json';
+import boyWaterData from '../../public/art/garden/boy-water.json';
+import grownPlantData from '../../public/art/garden/grown-plant.json';
 import patchMarkerData from '../../public/assets/garden/patch-marker.json';
 
 interface SheetData {
@@ -125,6 +127,45 @@ export function createPlantingAnimations(scene: Phaser.Scene): void {
       key: SPROUT_LOOP_KEY,
       frames: scene.anims.generateFrameNumbers(SPROUT_KEY, { start: 0, end: sproutData.frameCount - 1 }),
       frameRate: sproutData.fps,
+      repeat: -1,
+    });
+  }
+}
+
+/** The boy's watering sheet (plays once on the boy) and the grown plant (an idle loop, like the sprout). */
+export const BOY_WATER_KEY = 'boy-water';
+export const BOY_WATER_ANIM_KEY = 'boy-water-once';
+/** Frame the boy holds while watering under reduced motion. */
+export const BOY_WATER_STILL_FRAME = 0;
+export const GROWN_KEY = 'garden-grown-plant';
+export const GROWN_LOOP_KEY = 'garden-grown-plant-loop';
+
+export function loadWateringSheets(scene: Phaser.Scene): void {
+  scene.load.spritesheet(BOY_WATER_KEY, gardenArtUrl('boy-water.png'), {
+    frameWidth: boyWaterData.frameWidth,
+    frameHeight: boyWaterData.frameHeight,
+  });
+  scene.load.spritesheet(GROWN_KEY, gardenArtUrl('grown-plant.png'), {
+    frameWidth: grownPlantData.frameWidth,
+    frameHeight: grownPlantData.frameHeight,
+  });
+}
+
+/** Register the watering (once) and grown plant (loop) animations from their sheet files. */
+export function createWateringAnimations(scene: Phaser.Scene): void {
+  if (!scene.anims.exists(BOY_WATER_ANIM_KEY)) {
+    scene.anims.create({
+      key: BOY_WATER_ANIM_KEY,
+      frames: scene.anims.generateFrameNumbers(BOY_WATER_KEY, { start: 0, end: boyWaterData.frameCount - 1 }),
+      frameRate: boyWaterData.fps,
+      repeat: 0,
+    });
+  }
+  if (!scene.anims.exists(GROWN_LOOP_KEY)) {
+    scene.anims.create({
+      key: GROWN_LOOP_KEY,
+      frames: scene.anims.generateFrameNumbers(GROWN_KEY, { start: 0, end: grownPlantData.frameCount - 1 }),
+      frameRate: grownPlantData.fps,
       repeat: -1,
     });
   }

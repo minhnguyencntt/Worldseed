@@ -15,7 +15,7 @@ import { mountInventoryButton, type InventoryButton } from './ui/InventoryButton
 import { mountStartOverButton } from './ui/StartOverButton';
 import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
-import { openWindow } from './room/interactions';
+import { openWindow, water } from './room/interactions';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
 import { openSuggestionDialog, type SuggestionDialog } from './ui/SuggestionDialog';
@@ -357,6 +357,14 @@ function mountGame(): void {
         });
         syncBackpackMarker();
         return used;
+      },
+      // Waters the sprout: the watering rule saves the state (and journals the first watering) at once.
+      onWater: () => {
+        let text = '';
+        store.update((s) => {
+          text = water(s).text;
+        });
+        return text;
       },
     });
     // Existing persistence path: save the boy's position on the garden whenever it changes.
