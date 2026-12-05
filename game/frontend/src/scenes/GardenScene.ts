@@ -60,6 +60,8 @@ export interface GardenHooks {
   onWater?(): string;
   /** The boy has walked to the neighbour after she was tapped: fires once per arrival. */
   onNeighbourTap?(): void;
+  /** The boy walks away from the neighbour after arriving at her: fires once, when he first leaves that spot. */
+  onNeighbourLeave?(): void;
 }
 
 export const GARDEN_WIDTH = gardenRoom.width;
@@ -176,6 +178,8 @@ export class GardenScene extends Phaser.Scene {
   private patchMarker?: Phaser.GameObjects.Sprite;
   // True while the boy walks to the neighbour; the arrival hook then fires once.
   private pendingNeighbour = false;
+  // The spot beside the neighbour the boy arrived at; set while the neighbour is offered, cleared when he walks off it.
+  private neighbourCell?: { x: number; y: number };
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -312,6 +316,7 @@ export class GardenScene extends Phaser.Scene {
       this.planting = false;
       this.pendingWater = false;
       this.pendingNeighbour = false;
+      this.neighbourCell = undefined;
       this.watering = false;
       this.waterTimer?.remove();
       this.waterTimer = undefined;
@@ -375,9 +380,14 @@ export class GardenScene extends Phaser.Scene {
       this.pendingWater = false;
       this.arriveWater();
     }
+    if (this.neighbourCell && (walker.position.x !== this.neighbourCell.x || walker.position.y !== this.neighbourCell.y)) {
+      this.neighbourCell = undefined;
+      this.hooks?.onNeighbourLeave?.();
+    }
     if (this.pendingNeighbour && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
       this.pendingNeighbour = false;
-      (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onNeighbourTap?.();
+      this.neighbourCell = { x: walker.position.x, y: walker.position.y };
+      this.hooks?.onNeighbourTap?.();
     }
   }
 

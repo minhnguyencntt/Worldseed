@@ -32,6 +32,7 @@ import { RoomScene, ROOM_HOOKS_KEY, ROOM_SCENE_KEY, GAME_STATE_KEY } from './sce
 import { winterRoom } from './room/rooms/winterRoom';
 import { villageRoom } from './room/rooms/villageRoom';
 import type { Point } from './room/types';
+import { createNeighbourTalk } from './ui/neighbourTalk';
 
 const FADE_MS = 400;
 
@@ -334,11 +335,15 @@ function mountGame(): void {
       store,
     });
     activeGarden = garden;
+    // The ask offer and the neighbour's answer lay over the garden view, above the scene.
+    const talk = createNeighbourTalk({ store, host: garden.viewport.parentElement! });
     const gardenGame = newGame(garden.viewport, GardenScene);
     activeGardenGame = gardenGame;
     debugGames.push(gardenGame);
     gardenGame.registry.set(GARDEN_STATE_KEY, roomState);
     gardenGame.registry.set(GARDEN_HOOKS_KEY, {
+      onNeighbourTap: () => talk.offer(),
+      onNeighbourLeave: () => talk.withdraw(),
       onDoorTap: () => {
         // Journal entry goes through the store so it is saved at once.
         store.update((s) => {
@@ -381,6 +386,7 @@ function mountGame(): void {
       refresh: () => gardenGame.scale.refresh(),
       destroy: () => {
         clearInterval(timer);
+        talk.destroy();
         if (activeGarden === garden) activeGarden = null;
         if (activeGardenGame === gardenGame) activeGardenGame = null;
         saveState(roomState);
