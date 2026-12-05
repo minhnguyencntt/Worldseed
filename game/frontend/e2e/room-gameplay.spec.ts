@@ -107,7 +107,7 @@ test.describe('room gameplay with reload', () => {
     const icon = cloak.locator('img.inventory__icon');
     await expect(icon).toBeVisible();
     await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await inventory.locator('[data-action="close"]').click();
+    await inventory.locator('[data-action="close"]:not(.map__close)').click();
     await expect(inventory).toBeHidden();
 
     // the state is saved before the reload

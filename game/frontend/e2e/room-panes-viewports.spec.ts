@@ -92,7 +92,7 @@ async function checkPane(page: Page, kind: 'inventory' | 'journey', size: string
   expect(['auto', 'scroll'], `${kind}: list scrolls inside itself`).toContain(geo.overflowY);
   expect(geo.scrolled, `${kind}: list scrollTop moves`).toBe(true);
 
-  const close = root.locator('[data-action="close"]');
+  const close = root.locator('[data-action="close"]:not(.map__close)');
   await expect(close).toBeVisible();
   const box = await close.boundingBox();
   expect(box, `${kind}: CLOSE has a box`).not.toBeNull();
@@ -138,7 +138,7 @@ for (const vp of VIEWPORTS) {
       // inventory: the bag button opens the pane
       await page.getByRole('button', { name: 'Open inventory' }).click();
       await checkPane(page, 'inventory', size);
-      await page.locator('[data-inventory] [data-action="close"]').click();
+      await page.locator('[data-inventory] [data-action="close"]:not(.map__close)').click();
       await expect(page.locator('[data-inventory]')).toBeHidden();
 
       // journey pane: tap the signboard

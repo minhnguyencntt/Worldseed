@@ -1,5 +1,6 @@
 import type { GameState } from '../room/gameState';
-import { ITEM_DEFINITIONS } from '../room/items';
+import { ITEM_DEFINITIONS, MAP_ITEM } from '../room/items';
+import { createMapPane } from './MapPane';
 
 const ICONS = import.meta.glob('../art/items/*.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
@@ -94,6 +95,21 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
         const row = document.createElement('div');
         row.className = 'inventory__item';
         row.setAttribute('data-item', item.id);
+        const isMap = item.id === MAP_ITEM.id;
+        if (isMap) {
+          // The whole map row is the tap target: it opens the map view.
+          row.className += ' inventory__item--tap';
+          row.setAttribute('role', 'button');
+          row.setAttribute('aria-label', `Open ${item.name}`);
+          row.tabIndex = 0;
+          row.addEventListener('click', openMap);
+          row.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openMap();
+            }
+          });
+        }
         const img = document.createElement('img');
         img.className = 'inventory__icon';
         img.alt = '';
@@ -141,17 +157,29 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
   const close = () => {
     if (!opened) return;
     opened = false;
+    map.close();
     root.hidden = true;
     boyLine.hidden = true;
     boyLine.textContent = '';
     scroll.replaceChildren();
     options.onClose?.();
   };
+  // Escape closes the map first and the Backpack on the next press. This listener is added before the
+  // map's own, so on one Escape it still sees the map open and leaves the Backpack open.
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && opened) close();
+    if (e.key === 'Escape' && opened && !map.isOpen()) close();
   };
   document.addEventListener('keydown', onKey);
   closeBtn.addEventListener('click', close);
+
+  const map = createMapPane();
+  root.appendChild(map.root);
+
+  /** Tapping the map row opens the map over the Backpack; the Backpack stays open behind it. */
+  function openMap() {
+    if (!opened) return;
+    map.open();
+  }
 
   return {
     root,
@@ -171,6 +199,7 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
       alive = false;
       opened = false;
       document.removeEventListener('keydown', onKey);
+      map.destroy();
       root.remove();
     },
   };

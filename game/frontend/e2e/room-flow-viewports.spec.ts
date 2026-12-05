@@ -99,7 +99,7 @@ for (const vp of VIEWPORTS) {
       const inventory = page.locator('[data-inventory]');
       await expect(inventory).toBeVisible({ timeout: 15000 });
       await expect(inventory.locator('[data-item="travel-cloak"]')).toHaveCount(1);
-      await inventory.locator('[data-action="close"]').click();
+      await inventory.locator('[data-action="close"]:not(.map__close)').click();
       await expect(inventory).toBeHidden();
 
       // journey pane
