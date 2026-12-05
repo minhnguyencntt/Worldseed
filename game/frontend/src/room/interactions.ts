@@ -115,15 +115,21 @@ export const WATERING_FIRST_LINE = 'I gave the sprout a drink of water.';
 export const WATERING_REPEAT_LINE = 'It has enough water.';
 const GENERAL_NOTHING_TO_WATER = 'There is nothing to water here.';
 
+/** Where the boy waters: the garden soil patch (default) or the indoor flower pot. */
+export type WaterSpot = 'garden' | 'pot';
+
 /**
- * WATERING: works only when a seed is planted in the garden patch. The first watering saves the
- * sprout as watered, returns the boy's first line and journals it. Later waterings return the
- * short repeat line and change neither the state nor the journal. With no seed planted, nothing
+ * WATERING: works only when a seed is planted in the chosen spot, the garden patch by default or
+ * the flower pot with 'pot'. Either spot saves the same watered value, so either completes the
+ * water-seed quest through the one payment path. The first watering saves the sprout as watered,
+ * returns the boy's first line and journals it. Later waterings return the short repeat line and
+ * change neither the state nor the journal. With no seed planted in the chosen spot, nothing
  * changes.
  */
-export function water(target: StateTarget): TextResult {
+export function water(target: StateTarget, spot: WaterSpot = 'garden'): TextResult {
   const state = readState(target);
-  if (state.patch !== 'planted') return { text: GENERAL_NOTHING_TO_WATER };
+  const planted = spot === 'pot' ? state.pot === 'planted' : state.patch === 'planted';
+  if (!planted) return { text: GENERAL_NOTHING_TO_WATER };
   if (state.watered) return { text: WATERING_REPEAT_LINE };
 
   change(target, (s) => {
