@@ -157,11 +157,15 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
     inventory = createInventoryPane({ state: text.state, place: text.inventoryPlace, onUse: text.onInventoryUse });
   }
   if (text.state) root.style.position = 'relative';
-  // the scene column scrolls on its own; the action region keeps its own row below it so it is never pushed off screen
+  // the scene column scrolls on its own; the signboard sits above it so no scroll can push it under the HUD button row,
+  // and the action region keeps its own row below the scene so it is never pushed off screen
   const scene = document.createElement('div');
   scene.className = 'room__scene';
-  scene.append(board.root, viewportRegion, dialogueRegion);
-  frame.append(scene, action);
+  scene.append(viewportRegion, dialogueRegion);
+  frame.append(board.root, scene, action);
+  // The action bar can change height (a second row of buttons) without the line changing: keep the line in view then too.
+  const sceneResize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => keepDialogueInView());
+  sceneResize?.observe(scene);
   root.appendChild(frame);
   if (inventory) root.appendChild(inventory.root);
   if (journey) root.appendChild(journey.root);
@@ -180,6 +184,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
     say: (t) => showLine(t),
     destroy: () => {
       alive = false;
+      sceneResize?.disconnect();
       suggestion?.close();
       actions?.destroy();
       inventory?.destroy();
