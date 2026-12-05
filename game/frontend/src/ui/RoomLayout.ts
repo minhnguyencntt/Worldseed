@@ -32,6 +32,8 @@ export interface RoomLayoutText {
   onLookAtScreen?: (object: Room['objects'][number]) => void;
   /** LOOK AT CRYSTAL / LOOK AT DRAGON on the bookshelf: the caller shows the close-up. */
   onLookCloseup?: (choice: BookshelfChoice, object: Room['objects'][number]) => void;
+  /** WATER on the flower pot: applies the watering rule and returns the boy's line. */
+  onWater?: () => string;
   /** Backpack USE in the room: the place the boy is at for usable items, and the caller's use of the item. */
   inventoryPlace?: () => string;
   onInventoryUse?: (itemId: string) => void;
@@ -118,6 +120,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
       onOpenWindow: text.onOpenWindow,
       onLookAtScreen: text.onLookAtScreen,
       onLookCloseup: text.onLookCloseup,
+      onWater: text.onWater,
       onWhatNext: (object) => {
         // Shows the latest ideas first, then the dialog; SEND saves the idea and says so in the dialogue.
         const target = { screen: 'room' as const, roomId: room.id, objectId: object.id };

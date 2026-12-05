@@ -243,6 +243,14 @@ function mountGame(): void {
         bookshelfView.show(choice);
         (roomGame.scene.getScene(ROOM_SCENE_KEY) as RoomScene | undefined)?.setInputBlocked(true);
       },
+      // WATER on the flower pot: the watering rule saves the state (and journals the first watering) at once.
+      onWater: () => {
+        let line = '';
+        store.update((s) => {
+          line = water(s, 'pot').text;
+        });
+        return line;
+      },
       // Backpack USE in the room: the seed fits the flower pot while the pot is empty; the boy walks to it.
       inventoryPlace: () => (roomState.pot === 'empty' ? POT_PLACE : ''),
       onInventoryUse: (itemId) => {
