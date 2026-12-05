@@ -15,6 +15,8 @@ export interface ActionBarOptions {
   onWhatNext?: (object: Room['objects'][number]) => void;
   /** Called with the window when OPEN is tapped. Changes no game state here. */
   onOpenWindow?: (object: Room['objects'][number]) => void;
+  /** Called with the table when LOOK AT SCREEN is tapped. Changes no game state here. */
+  onLookAtScreen?: (object: Room['objects'][number]) => void;
 }
 
 export interface ActionBar {
@@ -101,10 +103,22 @@ export function createActionBar(options: ActionBarOptions): ActionBar {
               }),
             ]
           : [];
+      // LOOK AT SCREEN is the Game Shell's own action: only the table offers it.
+      const lookAtScreenButtons =
+        objectId === 'table'
+          ? [
+              makeButton('look-at-screen', 'LOOK AT SCREEN', () => {
+                const target = room.objects.find((o) => o.id === current);
+                if (!alive || !target) return;
+                options.onLookAtScreen?.(target);
+              }),
+            ]
+          : [];
       root.replaceChildren(
         ...ACTIONS.map((a) => makeButton(a, a.toUpperCase(), () => run(a))),
         ...openButtons,
         ...lookUnderButtons,
+        ...lookAtScreenButtons,
         makeButton('what-next', 'WHAT NEXT?', () => {
           const object = room.objects.find((o) => o.id === current);
           if (!alive || !object) return;

@@ -15,6 +15,7 @@ import { mountInventoryButton, type InventoryButton } from './ui/InventoryButton
 import { mountStartOverButton } from './ui/StartOverButton';
 import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
+import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { lookOutside, openWindow, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
@@ -186,6 +187,12 @@ function mountGame(): void {
     windowView?.close();
     windowView = null;
   };
+  // The Game Shell close-up over the room, from LOOK AT SCREEN on the table. Closed on BACK, scene change and START OVER.
+  let shellScreenView: ShellScreen | null = null;
+  const closeShellScreen = (): void => {
+    shellScreenView?.close();
+    shellScreenView = null;
+  };
   let mountedAlive = true;
   // The winter screen mounted now, for WHAT NEXT? and its dialogue.
   let activeWinter: ReturnType<typeof createWinterLayout> | null = null;
@@ -258,6 +265,18 @@ function mountGame(): void {
           line,
           onBack: () => {
             windowView = null;
+            roomScene()?.setInputBlocked(false);
+          },
+        });
+        roomScene()?.setInputBlocked(true);
+      },
+      // LOOK AT SCREEN on the table: the Game Shell close-up covers the room until BACK. Changes no saved state.
+      onLookAtScreen: () => {
+        closeShellScreen();
+        const roomScene = () => roomGame.scene.getScene(ROOM_SCENE_KEY) as RoomScene | undefined;
+        shellScreenView = openShellScreen({
+          onBack: () => {
+            shellScreenView = null;
             roomScene()?.setInputBlocked(false);
           },
         });
@@ -338,6 +357,7 @@ function mountGame(): void {
       destroy: () => {
         if (activeRoom === room) activeRoom = null;
         closeWindowView();
+        closeShellScreen();
         const i = debugGames.indexOf(roomGame);
         if (i >= 0) debugGames.splice(i, 1);
         roomGame.destroy(true);
@@ -641,6 +661,7 @@ function mountGame(): void {
     doorLookView?.destroy();
     doorLookView = null;
     closeWindowView();
+    closeShellScreen();
     manager.clear();
     unmountVillage();
     worldChoice.destroy();

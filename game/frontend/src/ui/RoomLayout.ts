@@ -27,6 +27,8 @@ export interface RoomLayoutText {
   store?: StateStore;
   /** OPEN on the window: the caller shows the open-window view. */
   onOpenWindow?: (object: Room['objects'][number]) => void;
+  /** LOOK AT SCREEN on the table: the caller shows the Game Shell close-up. */
+  onLookAtScreen?: (object: Room['objects'][number]) => void;
   /** Backpack USE in the room: the place the boy is at for usable items, and the caller's use of the item. */
   inventoryPlace?: () => string;
   onInventoryUse?: (itemId: string) => void;
@@ -111,6 +113,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
       state: text.state,
       say: (t) => showLine(t),
       onOpenWindow: text.onOpenWindow,
+      onLookAtScreen: text.onLookAtScreen,
       onWhatNext: (object) => {
         // Shows the latest ideas first, then the dialog; SEND saves the idea and says so in the dialogue.
         const target = { screen: 'room' as const, roomId: room.id, objectId: object.id };
