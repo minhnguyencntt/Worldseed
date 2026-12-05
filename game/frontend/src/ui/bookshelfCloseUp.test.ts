@@ -445,6 +445,7 @@ describe('layout: fits 320x568 and 568x320 without sideways scroll or HUD overla
     closeup.show('dragon');
     const panel = closeup.root.querySelector<HTMLElement>('.bookshelf-closeup__panel');
     expect(panel).not.toBeNull();
+    if (panel === null) throw new Error('the close-up has no .bookshelf-closeup__panel');
     expect(valueOf(panel, 'max-width')).toBe('100%');
     expect(valueOf(panel, 'min-width')).toMatch(/^0(px)?$/);
     expect(valueOf(pictureOf(closeup.root)!, 'max-width')).toBe('100%');
