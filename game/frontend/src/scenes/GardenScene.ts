@@ -115,7 +115,7 @@ export const CONSOLE_AREA = { x: 178, y: 112, width: 24, height: 28 };
 /** The console's cell, the free cell beside it is where the boy stands. */
 const CONSOLE_CELL = { x: CONSOLE_AREA.x + CONSOLE_AREA.width / 2, y: CONSOLE_AREA.y + CONSOLE_AREA.height / 2 };
 /** The boy's line when he arrives beside the console. */
-const CONSOLE_LINE = 'The Game Shell hums softly by the pond, its sprouts glowing. It feels like a friend keeping watch.';
+const CONSOLE_LINE = 'The Game Shell hums softly by the pond, keeping watch.';
 
 /** Largest whole multiple of the garden that fits; below 1 only when it cannot fit at 1x. */
 export function getGardenZoom(width: number, height: number): number {
