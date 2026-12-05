@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createStartLayout, type StartLayout } from './StartLayout';
 
@@ -12,7 +13,7 @@ const SCENE_W = 320;
 const SCENE_H = 180;
 
 /** Reads the pixel size of a WebP file from its RIFF header (no pixel data needed). */
-function webpSize(file: URL): { width: number; height: number } {
+function webpSize(file: string): { width: number; height: number } {
   const buf = readFileSync(file);
   expect(buf.toString('ascii', 0, 4)).toBe('RIFF');
   expect(buf.toString('ascii', 8, 12)).toBe('WEBP');
@@ -68,8 +69,9 @@ describe('start screen boy', () => {
 
   it('draws no other boy in code', () => {
     const { root } = mountStart();
+    // The dialogue speaker portrait is UI (the face beside the line), not a boy in the scene.
     const others = root.querySelectorAll(
-      '[class*="boy"]:not(.start__boy-idle), [data-boy]:not([data-boy-idle]), img[src*="boy"], canvas',
+      '[class*="boy"]:not(.start__boy-idle), [data-boy]:not([data-boy-idle]), img[src*="boy"]:not([data-dialogue-portrait]), canvas',
     );
     expect(others).toHaveLength(0);
   });
@@ -108,7 +110,7 @@ describe('start screen boy', () => {
 
 describe('start screen hero scene', () => {
   it('hero-scene.webp is 320x180', () => {
-    expect(webpSize(new URL('../art/hero-scene.webp', import.meta.url))).toEqual({
+    expect(webpSize(join(__dirname, '../art/hero-scene.webp'))).toEqual({
       width: SCENE_W,
       height: SCENE_H,
     });
