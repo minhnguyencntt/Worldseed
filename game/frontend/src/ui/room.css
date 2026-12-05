@@ -122,9 +122,8 @@
 .room__bracket--bl { bottom: 0; left: 0; }
 .room__bracket--br { bottom: 0; right: 0; }
 
-/* dialogue + action: full text is always shown, the screen scrolls if needed */
-.room:not(.garden) .dialogue { max-height: none; } /* the screen scrolls instead of clipping the text */
-.room:not(.garden) .dialogue__text { overflow: visible; }
+/* dialogue: the panel is bounded (shared with the garden), so a long line scrolls inside it and the signboard and
+   viewport keep their place; the room column only scrolls to keep the panel above the action bar */
 /* garden: the panel is bounded, so its text region scrolls and every line stays reachable */
 .garden .dialogue { max-height: max(9rem, 34dvh); } /* bounded: long text scrolls inside, the normal lines fit */
 .garden .dialogue__text { overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; }
@@ -136,9 +135,11 @@
 
 @media (orientation: landscape) and (max-height: 480px) {
   .room__scene { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; align-content: start; gap: var(--space-xs) var(--space-sm); }
-  .signboard { grid-column: 1; grid-row: 1; padding-block: var(--space-xs); }
+  .signboard { padding-block: var(--space-xs); }
   .room__viewport-region { grid-column: 2; grid-row: 1 / 3; }
-  .room__dialogue { grid-column: 1; grid-row: 2; }
+  .room__dialogue { grid-column: 1; grid-row: 1; }
+  /* the signboard, the dialogue and the two-row action bar share 320px: the dialogue keeps 96px and its text scrolls */
+  .room .dialogue { max-height: 6rem; }
   /* the controls run along the bottom of both columns so they sit on one row and the left column stays short */
   .room__action { grid-column: auto; grid-row: auto; }
   .action-bar { gap: var(--space-xs); }
@@ -279,10 +280,12 @@ html, body { overscroll-behavior: none; }
   .room .signboard { padding-inline: calc(var(--hud-button-size) * 3 + var(--hud-button-gap) * 2 + var(--hud-button-inset) * 2 + var(--space-md)); }
 }
 @media (max-width: 599px) and (orientation: portrait) {
-  .room .signboard { padding-top: calc(var(--hud-button-inset) * 2 + var(--hud-button-size) + env(safe-area-inset-top, 0px)); }
+  /* the signboard starts below the HUD button row, so the row never covers its box or the title */
+  .room .signboard { margin-top: calc(var(--hud-button-inset) + var(--hud-button-size)); }
 }
 @media (orientation: landscape) and (max-height: 480px) {
-  .room .signboard { padding-inline: var(--space-lg); }
+  /* the signboard is above the scene: it keeps a right-hand gap for the HUD button row */
+  .room .signboard { padding-inline: var(--space-lg); margin-inline-end: calc(var(--hud-button-size) * 3 + var(--hud-button-gap) * 2 + var(--hud-button-inset) * 2); }
   .room__viewport-region { padding-top: calc(var(--hud-button-size) + var(--hud-button-inset) + env(safe-area-inset-top, 0px)); }
 }
 /* the garden's signboard spans the full width: short landscape phones keep a right-hand gap for the three

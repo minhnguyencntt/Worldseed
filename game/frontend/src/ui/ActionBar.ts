@@ -20,6 +20,8 @@ export interface ActionBarOptions {
   onLookAtScreen?: (object: Room['objects'][number]) => void;
   /** Called with the choice and the bookshelf when LOOK AT CRYSTAL / LOOK AT DRAGON is tapped. Changes no game state here. */
   onLookCloseup?: (choice: BookshelfChoice, object: Room['objects'][number]) => void;
+  /** WATER on the flower pot while a seed is planted in it: applies the watering rule and returns the boy's line. */
+  onWater?: () => string;
 }
 
 export interface ActionBar {
@@ -128,12 +130,25 @@ export function createActionBar(options: ActionBarOptions): ActionBar {
               }),
             )
           : [];
+      // WATER is the flower pot's own action: offered while a seed is planted in the pot (it stays after watering).
+      const onWater = options.onWater;
+      const potPlanted = (options.store ? options.store.state : options.state)?.pot === 'planted';
+      const waterButtons =
+        objectId === 'pot' && potPlanted && onWater
+          ? [
+              makeButton('water', 'WATER', () => {
+                if (!alive || !current) return;
+                options.say(onWater());
+              }),
+            ]
+          : [];
       root.replaceChildren(
         ...ACTIONS.map((a) => makeButton(a, a.toUpperCase(), () => run(a))),
         ...openButtons,
         ...lookUnderButtons,
         ...lookAtScreenButtons,
         ...bookshelfButtons,
+        ...waterButtons,
         makeButton('what-next', 'WHAT NEXT?', () => {
           const object = room.objects.find((o) => o.id === current);
           if (!alive || !object) return;

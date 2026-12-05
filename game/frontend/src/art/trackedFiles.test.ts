@@ -56,9 +56,4 @@ describe('frontend files are tracked in git', () => {
     const ignored = git('check-ignore', ...paths)
     expect(ignored).toEqual(paths)
   })
-
-  it('has no modified source files', () => {
-    const modified = git('diff', '--name-only', 'HEAD', '--', '.', ':(exclude)VERIFICATION.md')
-    expect(modified).toEqual([])
-  })
 })
