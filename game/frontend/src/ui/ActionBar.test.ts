@@ -4,6 +4,7 @@ import { createActionBar } from './ActionBar';
 import { createRoomLayout } from './RoomLayout';
 import { boysRoom } from '../room/rooms/boysRoom';
 import {
+  STORAGE_KEY,
   createDefaultState,
   createStateStore,
   loadState,
@@ -264,5 +265,108 @@ describe('createActionBar: OPEN is the window only', () => {
     expect(onOpenWindow).toHaveBeenCalledWith(windowObject);
     expect(said).toEqual([]);
     expect(JSON.stringify({ inv: state.inventory, journal: state.journal, looted: [...state.looted] })).toBe(before);
+  });
+});
+
+describe('createActionBar: LOOK AT SCREEN is the Game Shell on the table', () => {
+  const tableObject = boysRoom.objects.find((o) => o.id === 'table')!;
+  const snapshot = (s: GameState) =>
+    JSON.stringify(s, (_k, v) => (v instanceof Set ? [...v] : v));
+
+  it('the table shows LOOK AT SCREEN after LOOT and before WHAT NEXT?', () => {
+    const bar = setup();
+    document.body.appendChild(bar.root);
+    bar.open('table');
+    const labels = [...bar.root.querySelectorAll('button')].map((b) => (b.textContent ?? '').trim());
+    expect(labels).toEqual(['INSPECT', 'SEARCH', 'LOOT', 'LOOK AT SCREEN', 'WHAT NEXT?']);
+    expect(btn(document.body, 'look-at-screen')).not.toBeNull();
+  });
+
+  it.each(boysRoom.objects.filter((o) => o.id !== 'table').map((o) => o.id))(
+    '%s shows no LOOK AT SCREEN button',
+    (id) => {
+      const bar = setup();
+      document.body.appendChild(bar.root);
+      bar.open(id);
+      expect(btn(document.body, 'look-at-screen')).toBeNull();
+    },
+  );
+
+  it('tapping LOOK AT SCREEN calls onLookAtScreen with the table once and says nothing', () => {
+    const onLookAtScreen = vi.fn();
+    const bar = createActionBar({ room: boysRoom, state, say: (t: string) => said.push(t), onLookAtScreen });
+    document.body.replaceChildren(bar.root);
+    bar.open('table');
+    btn(document.body, 'look-at-screen')!.click();
+    expect(onLookAtScreen).toHaveBeenCalledTimes(1);
+    expect(onLookAtScreen).toHaveBeenCalledWith(tableObject);
+    expect(said).toEqual([]);
+  });
+
+  it('LOOK AT SCREEN changes no saved state: the stored game is the same before and after', () => {
+    const data = new Map<string, string>();
+    const storage: StorageLike = {
+      getItem: (k) => data.get(k) ?? null,
+      setItem: (k, v) => void data.set(k, v),
+      removeItem: (k) => void data.delete(k),
+    };
+    const store = createStateStore(storage);
+    const bar = createActionBar({ room: boysRoom, store, say: (t: string) => said.push(t), onLookAtScreen: () => {} });
+    document.body.replaceChildren(bar.root);
+    bar.open('table');
+    const before = snapshot(store.state);
+    const rawBefore = storage.getItem(STORAGE_KEY);
+
+    btn(document.body, 'look-at-screen')!.click();
+
+    expect(snapshot(store.state)).toBe(before);
+    expect(storage.getItem(STORAGE_KEY)).toBe(rawBefore);
+    expect(loadState(storage).journal).toEqual(store.state.journal);
+  });
+
+  it('INSPECT, SEARCH, LOOT and WHAT NEXT? still work beside LOOK AT SCREEN', () => {
+    const onWhatNext = vi.fn();
+    const bar = createActionBar({
+      room: boysRoom,
+      state,
+      say: (t: string) => said.push(t),
+      onLookAtScreen: () => {},
+      onWhatNext,
+    });
+    document.body.replaceChildren(bar.root);
+    bar.open('table');
+
+    btn(document.body, 'inspect')!.click();
+    expect(said.at(-1)).toBe(tableObject.inspect);
+
+    btn(document.body, 'search')!.click();
+    expect(said.at(-1)).toBe(tableObject.search);
+
+    btn(document.body, 'loot')!.click();
+    expect(state.inventory.map((i) => i.id)).toEqual(expect.arrayContaining(['game-shell', 'journal', 'quill']));
+
+    const whatNext = [...bar.root.querySelectorAll('button')].find((b) => (b.textContent ?? '').trim() === 'WHAT NEXT?')!;
+    whatNext.click();
+    expect(onWhatNext).toHaveBeenCalledWith(tableObject);
+  });
+});
+
+describe('RoomLayout: LOOK AT SCREEN reaches the room screen', () => {
+  it('the table action bar of the room screen calls onLookAtScreen with the table', () => {
+    const onLookAtScreen = vi.fn();
+    const layoutState = createDefaultState();
+    const layout = createRoomLayout({
+      title: 'Journey Log',
+      subtitle: 'Day 0 • The Departure',
+      dialogue: 'HELLO',
+      room: boysRoom,
+      state: layoutState,
+      onLookAtScreen,
+    });
+    document.body.replaceChildren(layout.root);
+    layout.actions!.open('table');
+    btn(document.body, 'look-at-screen')!.click();
+    expect(onLookAtScreen).toHaveBeenCalledTimes(1);
+    expect(onLookAtScreen).toHaveBeenCalledWith(boysRoom.objects.find((o) => o.id === 'table'));
   });
 });
