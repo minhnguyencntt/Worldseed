@@ -211,7 +211,23 @@
 .map__close:active { background: var(--color-wood-shadow); transform: translateY(1px); }
 .map__close:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 .map__body { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-sm); min-height: 0; }
-.map__picture { flex: 1 1 200px; min-width: 0; max-width: 100%; max-height: 40vh; height: auto; object-fit: contain; image-rendering: pixelated; }
+/* The frame is the picture's box (16:9, at most 40vh tall); the green mark is placed in its percentages. */
+.map__frame { position: relative; flex: 0 1 auto; width: min(100%, calc(40vh * 16 / 9)); max-width: 100%; min-width: 0; line-height: 0; }
+.map__picture { display: block; width: 100%; max-width: 100%; height: auto; image-rendering: pixelated; }
+.map__mark { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; margin: 0; padding: 0; background: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.map__mark:active { transform: translate(-50%, -50%) translateY(1px); }
+.map__mark:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.map__mark-img { display: block; width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+/* Close-up of the green mark: covers the map, reserves the top-right HUD button row like the map does. */
+.map__closeup { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--space-sm); padding-top: calc(var(--hud-button-inset) + var(--hud-button-size) + var(--space-sm) + env(safe-area-inset-top, 0px)); background: var(--color-navy-veil); }
+.map__closeup-panel { display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); width: min(100%, 36rem); max-height: 100%; min-height: 0; overflow-y: auto; background: var(--color-navy); border: 4px solid var(--color-wood-mid); outline: 2px solid var(--color-stone-dark); box-shadow: inset 0 0 0 2px var(--color-wood-shadow); padding: var(--space-sm); }
+.map__destination { display: block; width: auto; max-width: 100%; max-height: 40vh; height: auto; image-rendering: pixelated; }
+.map__closeup-line { align-self: stretch; margin: 0; color: var(--color-text); font-size: var(--font-body); text-align: left; overflow-wrap: anywhere; }
+.map__back { min-width: 44px; min-height: 44px; padding: 0 var(--space-sm); background: var(--color-wood-mid); color: var(--color-text); border: 2px solid var(--color-wood-shadow); font: inherit; font-size: var(--font-secondary); cursor: pointer; }
+.map__back:active { background: var(--color-wood-shadow); transform: translateY(1px); }
+.map__back:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+/* The hidden attribute must win over the display rules above. */
+.map__panel[hidden], .map__closeup[hidden] { display: none; }
 .map__places { flex: 1 1 120px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-xs); }
 .map__place { margin: 0; color: var(--color-text); font-size: var(--font-body); overflow-wrap: anywhere; }
 

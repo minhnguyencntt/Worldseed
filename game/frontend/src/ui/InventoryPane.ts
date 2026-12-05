@@ -1,5 +1,6 @@
 import type { GameState } from '../room/gameState';
 import { ITEM_DEFINITIONS, MAP_ITEM } from '../room/items';
+import { followMapMark } from '../room/interactions';
 import { createMapPane } from './MapPane';
 
 const ICONS = import.meta.glob('../art/items/*.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -172,7 +173,7 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
   document.addEventListener('keydown', onKey);
   closeBtn.addEventListener('click', close);
 
-  const map = createMapPane();
+  const map = createMapPane({ onFollowMark: () => followMapMark(state) });
   root.appendChild(map.root);
 
   /** Tapping the map row opens the map over the Backpack; the Backpack stays open behind it. */
