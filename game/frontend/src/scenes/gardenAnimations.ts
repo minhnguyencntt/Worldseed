@@ -16,6 +16,7 @@ import sproutData from '../art/garden-sprout.json';
 import boyWaterData from '../../public/art/garden/boy-water.json';
 import grownPlantData from '../../public/art/garden/grown-plant.json';
 import patchMarkerData from '../../public/assets/garden/patch-marker.json';
+import neighbourIdleData from '../../public/art/garden/neighbour-idle.json';
 
 interface SheetData {
   frameWidth: number;
@@ -48,6 +49,8 @@ export const GARDEN_TARGET_AREAS = {
   shellGlow: { x: 172, y: 104, width: 36, height: 38 },
   /** Open grass between the flower bed and the path, above the fence. */
   hens: { x: 100, y: 104, width: 40, height: 34 },
+  /** Grass on the far side of the path, beside the cottage wall and above the pond: she stands on the path's edge. */
+  neighbour: { x: 184, y: 62, width: 32, height: 48 },
   /** Canopy of the right-hand oak. */
   leaves: { x: 225, y: 10, width: 85, height: 80 },
 } satisfies Record<string, TargetArea>;
@@ -56,12 +59,20 @@ const A = GARDEN_TARGET_AREAS;
 /** Bottom-centre anchor that puts a frame of the given size at the bottom-centre of an area. */
 const anchor = (a: TargetArea, _frameWidth: number) => ({ x: a.x + a.width / 2, y: a.y + a.height });
 
+const gardenArtUrl = (file: string) => `${import.meta.env.BASE_URL}art/garden/${file}`;
+
+/** The garden neighbour: an elderly woman beside the path, a looping idle sheet (its table entry is below). */
+export const GARDEN_NEIGHBOUR_KEY = 'garden-neighbour';
+/** Frame the neighbour holds under reduced motion. */
+export const NEIGHBOUR_STILL_FRAME = 0;
+
 export const GARDEN_EFFECTS: Effect[] = [
   { key: 'garden-clouds', url: cloudsUrl, data: cloudsData, x: 80, y: 34 },
   { key: 'garden-leaves', url: leavesUrl, data: leavesData, ...anchor(A.leaves, 64) },
   { key: 'garden-washing', url: washingUrl, data: washingData, ...anchor(A.washing, 64) },
   { key: 'garden-hens', url: hensUrl, data: hensData, ...anchor(A.hens, 32) },
   { key: 'garden-shell-glow', url: glowUrl, data: glowData, ...anchor(A.shellGlow, 32) },
+  { key: GARDEN_NEIGHBOUR_KEY, url: gardenArtUrl('neighbour-idle.png'), data: neighbourIdleData, ...anchor(A.neighbour, 32) },
 ];
 
 /** The hens' idle sheet: a looping peck, drawn at the hens area. */
@@ -97,8 +108,6 @@ export const PLANTING_KEY = 'garden-planting';
 export const PLANTING_ANIM_KEY = 'garden-planting-once';
 export const SPROUT_KEY = 'garden-sprout';
 export const SPROUT_LOOP_KEY = 'garden-sprout-loop';
-
-const gardenArtUrl = (file: string) => `${import.meta.env.BASE_URL}art/garden/${file}`;
 
 export function loadPlantingSheets(scene: Phaser.Scene): void {
   scene.load.image(SOIL_PATCH_KEY, gardenArtUrl('soil-patch.png'));

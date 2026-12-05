@@ -7,6 +7,7 @@ import gardenUrl from '../art/garden-scene.webp';
 import { playCrow } from '../audio/crowSound';
 import { isDoorTap, isInRect } from '../room/doorHitArea';
 import { isHenTap } from '../room/henHitAreas';
+import { isNeighbourTap } from '../room/neighbourHitArea';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { loadState, type GameState } from '../room/gameState';
@@ -22,6 +23,7 @@ import {
   GARDEN_EFFECTS,
   GARDEN_HENS_CROW_KEY,
   GARDEN_HENS_KEY,
+  GARDEN_NEIGHBOUR_KEY,
   GROWN_KEY,
   GROWN_LOOP_KEY,
   PLANTING_ANIM_KEY,
@@ -56,12 +58,14 @@ export interface GardenHooks {
   onPlant?(): boolean;
   /** Waters the sprout: applies the watering rule, saves it and returns the boy's line. Called on arrival, and on a tap on the grown plant. */
   onWater?(): string;
+  /** The boy has walked to the neighbour after she was tapped: fires once per arrival. */
+  onNeighbourTap?(): void;
 }
 
 export const GARDEN_WIDTH = gardenRoom.width;
 export const GARDEN_HEIGHT = gardenRoom.height;
 /** The drawn garden gate's tap zone (x 144-176, y 160-180 in the art). */
-const GATE_AREA = { x: 144, y: 160, width: 32, height: 20 };
+export const GATE_AREA = { x: 144, y: 160, width: 32, height: 20 };
 /**
  * across at the smallest real garden zoom (0.8125 on a 320-wide phone, where the canvas is 260 CSS px wide). It stops above the wheelbarrow (y 116) and touches neither the gate, the cottage door nor the hens.
  */
@@ -79,7 +83,7 @@ const PATCH_MARKER_ANCHOR = { x: PATCH_OBJECT.position.x, y: PATCH_OBJECT.positi
 const DEPTH_BOY = 10;
 const DEPTH_PATCH_MARKER = 20;
 /** Where the sprout stands: bottom-centre, a little below the patch's middle. */
-const SPROUT_ANCHOR = { x: PATCH_OBJECT.position.x, y: PATCH_OBJECT.position.y + 14 };
+export const SPROUT_ANCHOR = { x: PATCH_OBJECT.position.x, y: PATCH_OBJECT.position.y + 14 };
 /** The boy's line when he arrives holding the seed. */
 const PLANT_HINT_LINE = 'I could plant this seed at the soil patch.';
 /** The boy's line once the seed is in the soil. */
@@ -98,6 +102,10 @@ const WATER_STILL_MS = 1000;
 const HEN_EFFECT = GARDEN_EFFECTS.find((e) => e.key === GARDEN_HENS_KEY)!;
 const HEN_ANCHOR = { x: HEN_EFFECT.x, y: HEN_EFFECT.y };
 const HEN_SIZE = { width: HEN_EFFECT.data.frameWidth, height: HEN_EFFECT.data.frameHeight };
+/** The neighbour's drawn position and frame size, from the animation table: her tap area follows them. */
+const NEIGHBOUR_EFFECT = GARDEN_EFFECTS.find((e) => e.key === GARDEN_NEIGHBOUR_KEY)!;
+const NEIGHBOUR_ANCHOR = { x: NEIGHBOUR_EFFECT.x, y: NEIGHBOUR_EFFECT.y };
+const NEIGHBOUR_SIZE = { width: NEIGHBOUR_EFFECT.data.frameWidth, height: NEIGHBOUR_EFFECT.data.frameHeight };
 
 /** Largest whole multiple of the garden that fits; below 1 only when it cannot fit at 1x. */
 export function getGardenZoom(width: number, height: number): number {
@@ -166,6 +174,8 @@ export class GardenScene extends Phaser.Scene {
   private waterTimer?: Phaser.Time.TimerEvent;
   // The arrow over the soil patch: shown while a seed is held and the patch is empty.
   private patchMarker?: Phaser.GameObjects.Sprite;
+  // True while the boy walks to the neighbour; the arrival hook then fires once.
+  private pendingNeighbour = false;
 
   constructor() {
     super(GARDEN_SCENE_KEY);
@@ -271,6 +281,7 @@ export class GardenScene extends Phaser.Scene {
       this.pendingGate = false;
       this.pendingPlant = false;
       this.pendingWater = false;
+      this.pendingNeighbour = false;
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -300,6 +311,7 @@ export class GardenScene extends Phaser.Scene {
       this.pendingPlant = false;
       this.planting = false;
       this.pendingWater = false;
+      this.pendingNeighbour = false;
       this.watering = false;
       this.waterTimer?.remove();
       this.waterTimer = undefined;
@@ -363,6 +375,10 @@ export class GardenScene extends Phaser.Scene {
       this.pendingWater = false;
       this.arriveWater();
     }
+    if (this.pendingNeighbour && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingNeighbour = false;
+      (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onNeighbourTap?.();
+    }
   }
 
   private handleTap(point: { x: number; y: number }): void {
@@ -379,11 +395,17 @@ export class GardenScene extends Phaser.Scene {
       this.tapPatch();
       return;
     }
+    // The neighbour: the boy walks to the free spot beside her; the arrival hook follows on arrival.
+    if (isNeighbourTap(point, NEIGHBOUR_ANCHOR, NEIGHBOUR_SIZE)) {
+      this.pendingNeighbour = this.walkToNeighbour();
+      return;
+    }
     const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingPlant = false;
     this.pendingWater = false;
+    this.pendingNeighbour = false;
     const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
     if (gate && isInRect(point, GATE_AREA)) {
       this.pendingGate = true;
@@ -476,6 +498,31 @@ export class GardenScene extends Phaser.Scene {
     this.pendingPlant = this.walkToPatch();
   }
 
+  /**
+   * Walks the boy to the free cell beside the neighbour: the one just left of her feet, on the path side.
+   * False when there is no such cell or no walk.
+   */
+  private walkToNeighbour(): boolean {
+    const walker = this.walker;
+    if (!walker) return false;
+    const beside = {
+      x: NEIGHBOUR_ANCHOR.x - NEIGHBOUR_SIZE.width / 2 - CELL_SIZE / 2,
+      y: NEIGHBOUR_ANCHOR.y - CELL_SIZE / 2,
+    };
+    const free = nearestFreeCell(buildGrid(gardenRoom), { x: Math.floor(beside.x / CELL_SIZE), y: Math.floor(beside.y / CELL_SIZE) });
+    if (!free) return false;
+    this.pendingDoor = false;
+    this.pendingGate = false;
+    this.pendingPlant = false;
+    this.pendingWater = false;
+    const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
+    if (!walker.tapTo(target)) {
+      walker.cancel();
+      return false;
+    }
+    return true;
+  }
+
   /** Walks the boy to the free cell beside the soil patch. False when there is no such cell or no walk. */
   private walkToPatch(): boolean {
     const walker = this.walker;
@@ -485,6 +532,7 @@ export class GardenScene extends Phaser.Scene {
     if (!free) return false;
     this.pendingDoor = false;
     this.pendingGate = false;
+    this.pendingNeighbour = false;
     const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
     if (!walker.tapTo(target)) {
       walker.cancel();
@@ -574,7 +622,12 @@ export class GardenScene extends Phaser.Scene {
     (this.game.registry.get(GARDEN_HOOKS_KEY) as GardenHooks | undefined)?.onHenTap?.();
     if (this.crowing) return;
     this.crowing = true;
-    playCrow();
+    // The sound is optional: where audio cannot start, the crow still shows and the hen still goes back to pecking.
+    try {
+      playCrow();
+    } catch {
+      // No audio context here (or it was refused): carry on without the sound.
+    }
     const hen = this.henSprite;
     if (!hen) {
       this.crowing = false;
