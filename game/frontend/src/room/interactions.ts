@@ -181,6 +181,24 @@ export function lookOutside(target: StateTarget, world: OutsideWorld): OutsideLo
     : { weather: 'sun', lines: [], hint };
 }
 
+/** The Journey Log note for following the green mark on the map. */
+export const MAP_MARK_NOTE =
+  'Followed the green mark on the map. It leads to the Old Seed Tree, at the end of the long road.';
+
+/**
+ * FOLLOW THE GREEN MARK: the first follow saves the mark as followed and journals the note once,
+ * in the same state change. Later follows, including after a save and reload, change nothing.
+ */
+export function followMapMark(target: StateTarget): TextResult {
+  if (!readState(target).mapMarkFollowed) {
+    change(target, (s) => {
+      s.mapMarkFollowed = true;
+      s.journal.push(MAP_MARK_NOTE);
+    });
+  }
+  return { text: MAP_MARK_NOTE };
+}
+
 const GENERAL_WONT_OPEN = 'That will not open.';
 
 /**

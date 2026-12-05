@@ -1,8 +1,12 @@
+import { createMapCloseup } from './mapCloseup';
+
 /** The four places on the map picture, in the order they are named on screen. */
 const PLACES = ['Room', 'Garden', 'Winter garden', 'Village'];
 
 export interface MapPaneOptions {
   onClose?: () => void;
+  /** Called on each tap of the green mark. The caller records the discovery; repeat calls change nothing. */
+  onFollowMark?: () => void;
 }
 
 export interface MapPane {
@@ -41,10 +45,24 @@ export function createMapPane(options: MapPaneOptions = {}): MapPane {
 
   const body = document.createElement('div');
   body.className = 'map__body';
+  // The frame is the picture's own box: the green mark is placed in percentages of it, so it scales with the picture.
+  const frame = document.createElement('div');
+  frame.className = 'map__frame';
   const picture = document.createElement('img');
   picture.className = 'map__picture';
   picture.src = `${import.meta.env.BASE_URL}art/map/places-map.png`;
   picture.alt = 'Picture of the places of Worldseed: the room, the garden, the winter garden and the village.';
+  const mark = document.createElement('button');
+  mark.type = 'button';
+  mark.className = 'map__mark';
+  mark.setAttribute('data-map-mark', '');
+  mark.setAttribute('aria-label', 'Green mark: see where it leads');
+  const markImg = document.createElement('img');
+  markImg.className = 'map__mark-img';
+  markImg.src = `${import.meta.env.BASE_URL}art/map-mark.png`;
+  markImg.alt = '';
+  mark.appendChild(markImg);
+  frame.append(picture, mark);
   const names = document.createElement('ul');
   names.className = 'map__places';
   names.append(
@@ -56,15 +74,30 @@ export function createMapPane(options: MapPaneOptions = {}): MapPane {
       return li;
     }),
   );
-  body.append(picture, names);
+  body.append(frame, names);
   panel.append(head, body);
-  root.appendChild(panel);
+
+  // The green mark's close-up sits over the map: showing it hides the map panel, BACK brings the map back.
+  const closeup = createMapCloseup({ onBack: () => showMap() });
+  const showMap = () => {
+    closeup.hide();
+    panel.hidden = false;
+  };
+  const showCloseup = () => {
+    panel.hidden = true;
+    closeup.show();
+  };
+  mark.addEventListener('click', () => {
+    options.onFollowMark?.();
+    showCloseup();
+  });
+  root.append(panel, closeup.root);
 
   let opened = false;
   let alive = true;
 
   // The map owns every pointer event while it is open; the room behind never sees them.
-  for (const type of ['pointerdown', 'pointerup', 'click', 'touchstart', 'mousedown']) {
+  for (const type of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend', 'mousedown']) {
     root.addEventListener(type, (e) => e.stopPropagation());
   }
 
@@ -72,6 +105,7 @@ export function createMapPane(options: MapPaneOptions = {}): MapPane {
     if (!opened) return;
     opened = false;
     root.hidden = true;
+    showMap();
     options.onClose?.();
   };
   const onKey = (e: KeyboardEvent) => {
@@ -85,6 +119,7 @@ export function createMapPane(options: MapPaneOptions = {}): MapPane {
     open() {
       if (!alive || opened) return;
       opened = true;
+      showMap();
       root.hidden = false;
       closeBtn.focus?.();
     },
