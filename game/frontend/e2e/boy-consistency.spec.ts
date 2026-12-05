@@ -4,7 +4,7 @@ import { TUNIC, BROWN } from './boy-colours';
 // The three images that show the protagonist, as served by Vite.
 const BOY_IMAGES = [
   { name: 'room idle sheet', url: '/src/art/boy/boy-idle.webp' },
-  { name: 'start-screen boy sprite', url: '/src/art/boy-idle.webp' },
+  { name: 'start-screen boy sprite', url: '/src/art/start-boy.png' },
   { name: 'dialogue portrait', url: '/src/art/boy-portrait.webp' },
 ] as const;
 
