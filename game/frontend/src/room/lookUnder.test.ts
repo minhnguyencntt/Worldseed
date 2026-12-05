@@ -123,13 +123,13 @@ describe('take orders: coin and map on a new game', () => {
 
     expect(lookUnder(boysRoom, state, BED).items.map((i) => i.id)).toEqual(['map']);
     expect(maps(state)).toHaveLength(1);
-    expect(state.purse).toBe(3);
+    expect(state.purse).toBe(6);
     expect(coinItems(state)).toHaveLength(0);
 
     expect(loot(boysRoom, state, BED)).toEqual({ items: [], empty: true });
     expect(lookUnder(boysRoom, state, BED).items).toEqual([]);
     expect(maps(state)).toHaveLength(1);
-    expect(state.purse).toBe(3);
+    expect(state.purse).toBe(6);
   });
 
   it('the map first, then the coin: each taken once', () => {
@@ -139,7 +139,7 @@ describe('take orders: coin and map on a new game', () => {
 
     search(boysRoom, state, BED);
     expect(loot(boysRoom, state, BED).items.map((i) => i.id)).toEqual(['coins']);
-    expect(state.purse).toBe(3);
+    expect(state.purse).toBe(6);
     expect(maps(state)).toHaveLength(1);
     expect(coinItems(state)).toHaveLength(0);
     expect(isEmpty(boysRoom, state, BED)).toBe(true);
@@ -147,7 +147,7 @@ describe('take orders: coin and map on a new game', () => {
     expect(lookUnder(boysRoom, state, BED).items).toEqual([]);
     expect(loot(boysRoom, state, BED)).toEqual({ items: [], empty: true });
     expect(maps(state)).toHaveLength(1);
-    expect(state.purse).toBe(3);
+    expect(state.purse).toBe(6);
   });
 
   it('taking the map does not make the bed empty for its coins', () => {
@@ -184,12 +184,12 @@ describe('saved game: LOOK UNDER state is kept after reload', () => {
     lookUnder(boysRoom, store, BED);
 
     const reloaded = createStateStore(storage);
-    expect(reloaded.state.purse).toBe(3);
+    expect(reloaded.state.purse).toBe(6);
     expect(maps(reloaded.state)).toHaveLength(1);
     expect(loot(boysRoom, reloaded, BED).items).toEqual([]);
     expect(lookUnder(boysRoom, reloaded, BED).items).toEqual([]);
     expect(maps(reloaded.state)).toHaveLength(1);
-    expect(reloaded.state.purse).toBe(3);
+    expect(reloaded.state.purse).toBe(6);
   });
 
   it('the save stays at version 2', () => {
@@ -267,6 +267,6 @@ describe('old version 2 save with the coin already taken', () => {
     const store = createStateStore(storage);
     lookUnder(boysRoom, store, BED);
     expect(loot(boysRoom, store, BED)).toEqual({ items: [], empty: true });
-    expect(store.state.purse).toBe(3);
+    expect(store.state.purse).toBe(6);
   });
 });

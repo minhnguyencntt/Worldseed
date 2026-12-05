@@ -87,6 +87,20 @@ export const SHOPS: Shop[] = [
         icon: 'wool-scarf',
         price: 8,
       },
+      {
+        id: 'water-bottle',
+        name: 'Water Bottle',
+        description: 'A tin bottle with a cork stopper, filled at the village well.',
+        icon: 'water-bottle',
+        price: 3,
+      },
+      {
+        id: 'warm-coat',
+        name: 'Warm Coat',
+        description: 'A thick wool coat with deep pockets, lined against the winter wind.',
+        icon: 'warm-coat',
+        price: 5,
+      },
     ],
   },
 ];

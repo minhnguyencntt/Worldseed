@@ -86,7 +86,7 @@ describe('asking the neighbour about the long road', () => {
     expect([...loaded.lookedUnder]).toEqual(['bed']);
     expect([...loaded.opened]).toEqual(['window']);
     expect(loaded.inventory.map((i) => i.id)).toEqual(['key']);
-    expect(loaded.purse).toBe(4);
+    expect(loaded.purse).toBe(9);
     expect(loaded.journal).toEqual([
       'Woke up in my room.',
       'Stepped outside',

@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { createDefaultState, type GameState } from './gameState';
-import { buy, SHOP_GOODS, SHOPS } from './shops';
+import { createDefaultState, loadState, saveState, type GameState } from './gameState';
+import { buy, SHOP_GOODS, SHOPS, type Shop } from './shops';
 
 // Contract (shops.ts):
 //  - SHOPS: at least three shops, each { id, name, goods } where goods is the shop's list of
@@ -11,7 +11,7 @@ import { buy, SHOP_GOODS, SHOPS } from './shops';
 //    sleds shop and the souvenir shop (matched by name below).
 //  - SHOP_GOODS: every good from every shop in SHOPS, flattened. Each good is
 //    { id, name, description, icon, price } with a whole, positive price and unique ids.
-//    `icon` names the good's picture: the file public/art/shop/<icon>.webp.
+//    `icon` names the good's picture: the file public/art/shop/<icon>.webp or public/art/items/<icon>.png.
 //  - buy(state, goodId) returns { bought }.
 //      * Unknown goods, or a purse smaller than the price, are refused: bought false and the
 //        state (purse, inventory, everything else) is unchanged.
@@ -22,10 +22,22 @@ const good = SHOP_GOODS[0];
 // A new game now starts with a seed, so these shop cases start from an empty backpack.
 const withPurse = (purse: number): GameState => ({ ...createDefaultState(), purse, inventory: [] });
 
-const SHOP_ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../public/art/shop');
+const ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../public/art');
 
-/** The picture file for a good: icon names are files in the shop art folder. */
-const iconFile = (icon: string) => join(SHOP_ART_DIR, `${icon}.webp`);
+/** The picture files a good's icon may name: the shop art folder or the item art folder. */
+const pictureFiles = (icon: string) => [join(ART_DIR, 'shop', `${icon}.webp`), join(ART_DIR, 'items', `${icon}.png`)];
+
+const hasPicture = (icon: string) => pictureFiles(icon).some((f) => existsSync(f));
+
+/** In-memory storage for save and reload. */
+function makeStorage() {
+  const data = new Map<string, string>();
+  return {
+    getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+    setItem: (k: string, v: string) => void data.set(k, String(v)),
+    removeItem: (k: string) => void data.delete(k),
+  };
+}
 
 const priceOf = (id: string) => {
   const g = SHOP_GOODS.find((x) => x.id === id);
@@ -63,7 +75,7 @@ describe('shops', () => {
 
   it('gives every good a picture file that exists', () => {
     for (const g of SHOP_GOODS) {
-      expect(existsSync(iconFile(g.icon)), `${g.id} icon ${g.icon}`).toBe(true);
+      expect(hasPicture(g.icon), `${g.id} icon ${g.icon}`).toBe(true);
     }
   });
 
@@ -88,6 +100,99 @@ describe('shops', () => {
   it('keeps the lantern at 5 coins and the wool scarf at 8 coins', () => {
     expect(priceOf('lantern')).toBe(5);
     expect(priceOf('wool-scarf')).toBe(8);
+  });
+});
+
+const souvenirs = SHOPS.find((s) => s.id === 'souvenirs') as Shop;
+const SOUVENIR_GOODS_EXTRA = ['water-bottle', 'warm-coat'] as const;
+
+describe('souvenir shop water bottle and warm coat', () => {
+  it('sells a water bottle for 3 coins and a warm coat for 5 coins', () => {
+    expect(priceOf('water-bottle')).toBe(3);
+    expect(priceOf('warm-coat')).toBe(5);
+  });
+
+  it('lists the water bottle and warm coat in the souvenir shop, with the existing goods', () => {
+    const ids = souvenirs.goods.map((g) => g.id);
+    for (const id of SOUVENIR_GOODS_EXTRA) expect(ids, id).toContain(id);
+    expect(ids).toContain('little-medal');
+    expect(ids).toContain('wool-scarf');
+  });
+
+  it('gives the water bottle and warm coat the item pictures from the item art folder', () => {
+    for (const id of SOUVENIR_GOODS_EXTRA) {
+      const g = SHOP_GOODS.find((x) => x.id === id)!;
+      expect(existsSync(join(ART_DIR, 'items', `${g.icon}.png`)), `${id} picture`).toBe(true);
+    }
+  });
+});
+
+describe('buying the water bottle and warm coat with 8 coins', () => {
+  it('buys both, leaves the purse at 0, and puts both in the inventory with their icons', () => {
+    const state = withPurse(8);
+    expect(buy(state, 'water-bottle').bought).toBe(true);
+    expect(buy(state, 'warm-coat').bought).toBe(true);
+
+    expect(state.purse).toBe(0);
+    expect(state.inventory.map((i) => i.id)).toEqual(['water-bottle', 'warm-coat']);
+    for (const id of SOUVENIR_GOODS_EXTRA) {
+      const g = SHOP_GOODS.find((x) => x.id === id)!;
+      const item = state.inventory.find((i) => i.id === id)!;
+      expect(item.icon, `${id} icon`).toBe(g.icon);
+      expect(item.name).toBe(g.name);
+    }
+  });
+
+  it('keeps both goods and a purse of 0 after saving and reloading', () => {
+    const storage = makeStorage();
+    const state = withPurse(8);
+    state.started = true;
+    buy(state, 'water-bottle');
+    buy(state, 'warm-coat');
+    saveState(state, storage);
+
+    const loaded = loadState(storage);
+
+    expect(loaded.purse).toBe(0);
+    expect(loaded.inventory.map((i) => i.id)).toEqual(['water-bottle', 'warm-coat']);
+    expect(loaded.inventory.map((i) => i.icon)).toEqual(['water-bottle', 'warm-coat']);
+  });
+
+  it('refuses the warm coat when the purse has only 4 after the water bottle, and charges nothing for it', () => {
+    const state = withPurse(4);
+    expect(buy(state, 'water-bottle').bought).toBe(true);
+    expect(buy(state, 'warm-coat').bought).toBe(false);
+
+    expect(state.purse).toBe(1);
+    expect(state.inventory.map((i) => i.id)).toEqual(['water-bottle']);
+  });
+
+  it('refuses the water bottle with 2 coins and changes nothing', () => {
+    const state = withPurse(2);
+    const before = structuredClone(state);
+
+    expect(buy(state, 'water-bottle').bought).toBe(false);
+    expect(state).toEqual(before);
+  });
+
+  it('refuses the warm coat with 4 coins and changes nothing', () => {
+    const state = withPurse(4);
+    const before = structuredClone(state);
+
+    expect(buy(state, 'warm-coat').bought).toBe(false);
+    expect(state).toEqual(before);
+  });
+
+  it('still lets the existing souvenir goods be bought', () => {
+    const medal = withPurse(8);
+    expect(buy(medal, 'little-medal').bought).toBe(true);
+    expect(medal.purse).toBe(4);
+    expect(buy(medal, 'water-bottle').bought).toBe(true);
+    expect(medal.purse).toBe(1);
+
+    const scarf = withPurse(8);
+    expect(buy(scarf, 'wool-scarf').bought).toBe(true);
+    expect(scarf.purse).toBe(0);
   });
 });
 

@@ -15,7 +15,7 @@ const PANEL = '[data-shop-panel]';
 const SHOPS = [
   { name: 'hot-cocoa', stall: { x: 70, y: 70 }, goods: ['hot-cocoa', 'gingerbread-cookie', 'winter-hat'] },
   { name: 'skates-and-sleds', stall: { x: 250, y: 70 }, goods: ['lantern', 'ice-skates', 'toy-sled'] },
-  { name: 'souvenirs', stall: { x: 70, y: 140 }, goods: ['little-medal', 'wool-scarf'] },
+  { name: 'souvenirs', stall: { x: 70, y: 140 }, goods: ['little-medal', 'wool-scarf', 'water-bottle', 'warm-coat'] },
 ];
 
 const VILLAGE_OVERLAP = [

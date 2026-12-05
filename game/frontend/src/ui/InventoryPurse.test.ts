@@ -48,9 +48,13 @@ describe('backpack purse', () => {
 });
 
 // Contract (bought items): a good bought in a shop shows its picture in the backpack. The picture is
-// the good's file in the shop art folder, public/art/shop/<icon>.webp.
+// the good's file in the shop art folder, public/art/shop/<icon>.webp, or in the item art folder,
+// public/art/items/<icon>.png.
 
-const SHOP_ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../public/art/shop');
+const ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../public/art');
+const pictureMatch = (icon: string) => new RegExp(`(^|/)art/(shop/${icon}\\.webp|items/${icon}\\.png)$`);
+const pictureExists = (icon: string) =>
+  existsSync(join(ART_DIR, 'shop', `${icon}.webp`)) || existsSync(join(ART_DIR, 'items', `${icon}.png`));
 
 describe('backpack pictures for bought goods', () => {
   it('shows the picture of a bought good', () => {
@@ -61,10 +65,10 @@ describe('backpack pictures for bought goods', () => {
     document.body.replaceChildren(pane.root);
     pane.open();
     const src = pane.root.querySelector(`[data-item="${cocoa.id}"] img`)?.getAttribute('src') ?? '';
-    expect(src).toMatch(new RegExp(`(^|/)art/shop/${cocoa.icon}\\.webp$`));
+    expect(src).toMatch(pictureMatch(cocoa.icon));
   });
 
-  it('finds a picture in the shop art folder for every good sold', () => {
+  it('finds a picture in the shop or item art folder for every good sold', () => {
     state.purse = 1000;
     for (const g of SHOP_GOODS) buy(state, g.id);
     const pane = createInventoryPane({ state });
@@ -72,8 +76,8 @@ describe('backpack pictures for bought goods', () => {
     pane.open();
     for (const g of SHOP_GOODS) {
       const src = pane.root.querySelector(`[data-item="${g.id}"] img`)?.getAttribute('src') ?? '';
-      expect(src, `${g.id} picture`).toMatch(new RegExp(`(^|/)art/shop/${g.icon}\\.webp$`));
-      expect(existsSync(join(SHOP_ART_DIR, `${g.icon}.webp`)), `${g.id} file exists`).toBe(true);
+      expect(src, `${g.id} picture`).toMatch(pictureMatch(g.icon));
+      expect(pictureExists(g.icon), `${g.id} file exists`).toBe(true);
     }
   });
 });
