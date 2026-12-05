@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createStartLayout, type StartLayout } from './StartLayout';
@@ -122,5 +122,24 @@ describe('start screen hero scene', () => {
     expect(hero).not.toBeNull();
     expect(hero!.width).toBe(SCENE_W);
     expect(hero!.height).toBe(SCENE_H);
+  });
+
+  it('the loaded background is the boy-free hero art', () => {
+    const { root } = mountStart();
+    const hero = root.querySelector<HTMLImageElement>('[data-hero-scene]')!;
+    expect(hero.getAttribute('src')).toMatch(/(^|\/)art\/hero-scene\.webp$/);
+
+    // The scene's own prompt must describe a scene with no boy in it; the boy comes only from the sprite.
+    const prompt = readFileSync(join(__dirname, '../art/hero-scene.prompt.txt'), 'utf8');
+    expect(prompt).toMatch(/\bno boy\b/i);
+    expect(prompt).not.toMatch(/young boy|boy adventurer|brown spiky hair/i);
+  });
+
+  it('a public copy of the hero art, if kept, is the same boy-free image the app loads', () => {
+    const appCopy = readFileSync(join(__dirname, '../art/hero-scene.webp'));
+    const publicCopy = join(__dirname, '../../public/art/hero-scene.webp');
+    if (existsSync(publicCopy)) {
+      expect(readFileSync(publicCopy).equals(appCopy)).toBe(true);
+    }
   });
 });

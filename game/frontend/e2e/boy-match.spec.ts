@@ -34,7 +34,7 @@ function readBoyDescription(): string {
 }
 
 test.describe('boy match evidence', () => {
-  test('portrait and hero scene prompts contain the boy description word for word', () => {
+  test('portrait prompt contains the boy description word for word; hero scene prompt has no boy', () => {
     const description = readBoyDescription();
     const portraitPrompt = readRequired(portraitPromptPath, 'portrait prompt file');
     const heroPrompt = readRequired(heroPromptPath, 'hero scene prompt file');
@@ -43,10 +43,12 @@ test.describe('boy match evidence', () => {
       portraitPrompt.includes(description),
       `boy-portrait.prompt.txt must contain the boy description from characters.md: "${description}"`,
     ).toBe(true);
+    // The hero background is boy-free; the animated boy-idle sprite is the only boy on the start screen.
     expect(
       heroPrompt.includes(description),
-      `hero-scene.prompt.txt must contain the boy description from characters.md: "${description}"`,
-    ).toBe(true);
+      `hero-scene.prompt.txt must not contain the boy description: "${description}"`,
+    ).toBe(false);
+    expect(heroPrompt).toMatch(/\bno boy\b/i);
   });
 
   test('saves a side-by-side image of the portrait and hero scene', async ({ page }, testInfo) => {
