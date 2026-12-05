@@ -43,7 +43,7 @@ test.describe('boy match evidence', () => {
       portraitPrompt.includes(description),
       `boy-portrait.prompt.txt must contain the boy description from characters.md: "${description}"`,
     ).toBe(true);
-    // The hero background is boy-free; the animated boy-idle sprite is the only boy on the start screen.
+    // The hero background is boy-free; the animated start-boy sprite is the only boy on the start screen.
     expect(
       heroPrompt.includes(description),
       `hero-scene.prompt.txt must not contain the boy description: "${description}"`,

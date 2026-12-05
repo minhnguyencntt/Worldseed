@@ -35,8 +35,8 @@ describe('the dist ignore rule is narrow', () => {
   const sourceArt = [
     'game/frontend/public/art/hero-scene.webp',
     'game/frontend/public/art/hero-scene.prompt.txt',
-    'game/frontend/src/art/boy-idle.webp',
-    'game/frontend/src/art/boy-idle.json',
+    'game/frontend/src/art/start-boy.png',
+    'game/frontend/src/art/start-boy.json',
   ]
 
   it('keeps source art tracked', () => {

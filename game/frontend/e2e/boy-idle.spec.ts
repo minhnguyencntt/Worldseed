@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const SCENE = '[data-region="scene"]';
 const HERO = '[data-hero-scene]';
-const BOY = '[data-boy-idle]';
+// The start-boy sprite, found by the image it draws (as an <img> or as a CSS background).
+const BOY = '[style*="start-boy"], img[src*="start-boy"]';
 const ART_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/art');
-const boyIdle = JSON.parse(readFileSync(path.join(ART_DIR, 'boy-idle.json'), 'utf8')) as {
+const boyIdle = JSON.parse(readFileSync(path.join(ART_DIR, 'start-boy.json'), 'utf8')) as {
   frameWidth: number;
   frameHeight: number;
   frameCount: number;
@@ -31,11 +32,11 @@ const box = async (page: Page, sel: string) => {
   return b!;
 };
 
-test.describe('boy idle art files', () => {
+test.describe('start boy art files', () => {
   test('sheet, prompt and json exist; sheet under 300 KB', () => {
-    const sheet = path.join(ART_DIR, 'boy-idle.webp');
-    const prompt = path.join(ART_DIR, 'boy-idle.prompt.txt');
-    const json = path.join(ART_DIR, 'boy-idle.json');
+    const sheet = path.join(ART_DIR, 'start-boy.png');
+    const prompt = path.join(ART_DIR, 'start-boy.prompt.txt');
+    const json = path.join(ART_DIR, 'start-boy.json');
     expect(statSync(sheet).isFile()).toBe(true);
     expect(statSync(prompt).isFile()).toBe(true);
     expect(statSync(json).isFile()).toBe(true);

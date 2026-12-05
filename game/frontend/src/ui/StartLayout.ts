@@ -10,8 +10,8 @@ import './sprite.css';
 import { getSceneSize } from './sceneScale';
 import heroSceneUrl from '../art/hero-scene.webp';
 import cornerOrnamentUrl from '../art/corner-ornament.webp';
-import boyIdleUrl from '../art/boy-idle.webp';
-import boyIdleJson from '../art/boy-idle.json';
+import startBoyUrl from '../art/start-boy.png';
+import startBoyJson from '../art/start-boy.json';
 import treeLeavesUrl from '../art/tree-leaves.webp';
 import treeLeavesJson from '../art/tree-leaves.json';
 import cloudsUrl from '../art/clouds.webp';
@@ -205,11 +205,11 @@ export function createStartLayout(text: StartLayoutText): StartLayout {
   const unsubCloudMotion = subscribe(applyCloudMotion);
   applyCloudMotion(isAnimationAllowed());
 
-  const { player: idlePlayer } = mountSheet(boyIdleJson as SpriteData, boyIdleUrl, {
+  const { player: idlePlayer } = mountSheet(startBoyJson as SpriteData, startBoyUrl, {
     left: BOY_LEFT,
     top: BOY_TOP,
-    className: 'start__boy-idle',
-    attr: 'data-boy-idle',
+    className: 'start__boy',
+    attr: 'data-start-boy',
   });
 
   const { player: leavesPlayer } = mountSheet(treeLeavesJson as SpriteData, treeLeavesUrl, {

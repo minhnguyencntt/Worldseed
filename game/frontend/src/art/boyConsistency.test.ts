@@ -14,7 +14,7 @@ function boyDescription(): string {
 const promptFiles = [
   'boy/boy-idle.prompt.txt', // idle sheet
   'boy/boy-walk.prompt.txt', // walk sheet
-  'boy-idle.prompt.txt', // start-screen boy
+  'start-boy.prompt.txt', // start-screen boy
   'boy-portrait.prompt.txt', // portrait
 ];
 

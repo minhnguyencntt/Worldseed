@@ -17,6 +17,6 @@ export const BROWN: HsvRange = { hueMin: 10, hueMax: 45, satMin: 0.3, valMin: 0.
 // The three images that show the boy, as served by Vite.
 export const BOY_IMAGES = [
   { key: 'roomIdleSheet', url: '/src/art/boy/boy-idle.webp' },
-  { key: 'startScreenBoy', url: '/src/art/boy-idle.webp' },
+  { key: 'startScreenBoy', url: '/src/art/start-boy.png' },
   { key: 'portrait', url: '/src/art/boy-portrait.webp' },
 ] as const;
