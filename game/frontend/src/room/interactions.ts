@@ -127,6 +127,24 @@ export function water(target: StateTarget): TextResult {
   return { text: WATERING_FIRST_LINE };
 }
 
+/** The neighbour's answer about the long road. Given on every ask. */
+export const ROAD_ANSWER =
+  'The long road runs past the far hills. I walked it once. Pack warm bread, and start early.';
+
+/**
+ * ASK ABOUT THE ROAD: the neighbour always gives the answer. The first ask saves the neighbour
+ * as asked and journals the answer once; later asks return the answer and change nothing.
+ */
+export function askAboutRoad(target: StateTarget): TextResult {
+  if (!readState(target).askedAboutRoad) {
+    change(target, (s) => {
+      s.askedAboutRoad = true;
+      s.journal.push(ROAD_ANSWER);
+    });
+  }
+  return { text: ROAD_ANSWER };
+}
+
 const GENERAL_WONT_OPEN = 'That will not open.';
 
 /**
