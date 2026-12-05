@@ -31,6 +31,7 @@ function getObject(room: Room, objectId: string): RoomObject {
 const searchEntry = (o: RoomObject) => `Searched ${o.name}`;
 
 const GENERAL_EMPTY = 'There is nothing left here.';
+const GENERAL_NOTHING_UNDER = 'There is nothing to look under here.';
 
 /** An object has nothing left when it has no loot or was already looted. */
 export function isEmpty(room: Room, state: StateTarget, objectId: string): boolean {
@@ -76,4 +77,28 @@ export function loot(room: Room, state: StateTarget, objectId: string): LootResu
     s.journal.push(`Looted ${object.name}: ${items.map((i) => i.name).join(', ')}`);
   });
   return { items, empty: true };
+}
+
+export interface LookUnderResult extends TextResult {
+  items: LootItem[];
+}
+
+/**
+ * LOOK UNDER: the boy says his line, and the object's item goes into the backpack once. It is
+ * tracked apart from the loot, so the coins and the item can each be taken first. An object
+ * without LOOK UNDER changes nothing.
+ */
+export function lookUnder(room: Room, state: StateTarget, objectId: string): LookUnderResult {
+  const object = getObject(room, objectId);
+  const under = object.lookUnder;
+  if (!under) return { text: GENERAL_NOTHING_UNDER, items: [] };
+  if (readState(state).lookedUnder.has(object.id)) return { text: under.emptyLine, items: [] };
+
+  const item = { ...under.item };
+  change(state, (s) => {
+    s.inventory.push({ ...item });
+    s.lookedUnder.add(object.id);
+    s.journal.push(`Looked under ${object.name}: ${item.name}`);
+  });
+  return { text: under.line, items: [item] };
 }

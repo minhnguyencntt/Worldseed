@@ -1,5 +1,5 @@
 import type { GameState, StateStore } from '../room/gameState';
-import { inspect, loot, search } from '../room/interactions';
+import { inspect, loot, lookUnder, search } from '../room/interactions';
 import type { Room } from '../room/types';
 
 export interface ActionBarOptions {
@@ -79,8 +79,18 @@ export function createActionBar(options: ActionBarOptions): ActionBar {
         b.addEventListener('click', onTap);
         return b;
       };
+      const object = room.objects.find((o) => o.id === objectId);
+      const lookUnderButtons = object?.lookUnder
+        ? [
+            makeButton('look-under', 'LOOK UNDER', () => {
+              if (!alive || !current) return;
+              options.say(lookUnder(room, state, current).text);
+            }),
+          ]
+        : [];
       root.replaceChildren(
         ...ACTIONS.map((a) => makeButton(a, a.toUpperCase(), () => run(a))),
+        ...lookUnderButtons,
         makeButton('what-next', 'WHAT NEXT?', () => {
           const object = room.objects.find((o) => o.id === current);
           if (!alive || !object) return;

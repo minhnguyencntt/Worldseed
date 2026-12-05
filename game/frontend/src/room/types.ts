@@ -20,6 +20,15 @@ export interface BlockedArea {
   height: number;
 }
 
+/** LOOK UNDER on an object: gives its item once, apart from the object's loot. */
+export interface LookUnder {
+  item: LootItem;
+  /** The boy's short line each time LOOK UNDER is chosen, the first time too. */
+  line: string;
+  /** The boy's short line once the item has been taken. */
+  emptyLine: string;
+}
+
 export interface RoomObject {
   id: string;
   name: string;
@@ -31,6 +40,8 @@ export interface RoomObject {
   /** What SEARCH says once the loot is taken; the general line is used when absent. */
   searchEmpty?: string;
   loot: LootItem[];
+  /** Present only on objects that offer LOOK UNDER. */
+  lookUnder?: LookUnder;
   /** For a gate: the id of the room it leads to. */
   target?: string;
 }

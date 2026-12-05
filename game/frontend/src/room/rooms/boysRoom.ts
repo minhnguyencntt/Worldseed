@@ -1,6 +1,7 @@
 import type { Point, Room } from '../types';
 import { buildGrid, CELL_SIZE } from '../walkController';
 import { isFree } from '../pathfinding';
+import { MAP_ITEM } from '../items';
 
 export const boysRoom: Room = {
   id: 'boys-room',
@@ -76,6 +77,11 @@ export const boysRoom: Room = {
           coins: 3,
         },
       ],
+      lookUnder: {
+        item: MAP_ITEM,
+        line: 'A folded map is tucked under the bed frame.',
+        emptyLine: 'Nothing else is tucked under the bed.',
+      },
     },
     {
       id: 'pillow',

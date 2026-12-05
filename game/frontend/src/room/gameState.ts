@@ -50,6 +50,8 @@ export interface GameState {
   /** The dialogue line currently shown, empty when none. */
   dialogueLine: string;
   looted: Set<string>;
+  /** Objects whose LOOK UNDER item was taken. Kept apart from `looted`; missing in old saves means none. */
+  lookedUnder: Set<string>;
   inventory: LootItem[];
   /** Coins the boy carries. Coin finds add to it; shops spend from it. */
   purse: number;
@@ -91,6 +93,7 @@ export function createDefaultState(): GameState {
     doorUnlocked: false,
     dialogueLine: '',
     looted: new Set<string>(),
+    lookedUnder: new Set<string>(),
     inventory: [createItem('seed')],
     purse: 0,
     journal: [],
@@ -164,6 +167,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       doorUnlocked: state.doorUnlocked,
       dialogueLine: state.dialogueLine,
       looted: [...state.looted],
+      lookedUnder: [...state.lookedUnder],
       inventory: state.inventory,
       purse: state.purse,
       journal: state.journal,
@@ -205,6 +209,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       doorUnlocked,
       dialogueLine,
       looted,
+      lookedUnder,
       inventory,
       purse,
       journal,
@@ -222,6 +227,10 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (doorUnlocked !== undefined && !isBoolean(doorUnlocked)) return createDefaultState();
     if (!isString(dialogueLine)) return createDefaultState();
     if (!Array.isArray(looted) || !looted.every(isString)) return createDefaultState();
+    // Saves from before LOOK UNDER have no lookedUnder; nothing has been taken from under anything yet.
+    if (lookedUnder !== undefined && (!Array.isArray(lookedUnder) || !lookedUnder.every(isString))) {
+      return createDefaultState();
+    }
     if (!Array.isArray(inventory) || !inventory.every(isLootItem)) return createDefaultState();
     // Saves from before the purse field have no purse; their coins are counted below.
     if (purse !== undefined && !isNonNegativeInteger(purse)) return createDefaultState();
@@ -247,6 +256,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       doorUnlocked: doorUnlocked ?? (screen !== 'room' || journalShowsOutside(journal)),
       dialogueLine,
       looted: new Set(looted),
+      lookedUnder: new Set(lookedUnder ?? []),
       inventory: inventory.filter((i) => i.id !== 'coins').map((i) => ({ ...i })),
       purse: migratedPurse,
       journal: [...journal],

@@ -38,6 +38,14 @@ export const ITEM_DEFINITIONS: Readonly<Record<string, ItemDefinition>> = {
   },
 };
 
+/** The map the boy finds under his bed. Shown in the Backpack with the map icon. */
+export const MAP_ITEM: LootItem = {
+  id: 'map',
+  name: 'Map',
+  description: 'A folded map of the Known world, with a green mark far away.',
+  icon: 'map',
+};
+
 /** A fresh inventory entry for the item with the given id. */
 export function createItem(id: string): LootItem {
   const def = ITEM_DEFINITIONS[id];
