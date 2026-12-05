@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { backpackMarkerShown, createStateStore, type GameState, type StateStore } from '../room/gameState';
-import { createItem, SOIL_PATCH_PLACE, useItem } from '../room/items';
+import { backpackMarkerShown, createStateStore, STORAGE_KEY, type GameState, type StateStore } from '../room/gameState';
+import { createItem, POT_PLACE, SOIL_PATCH_PLACE, useItem } from '../room/items';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { doorHitArea } from '../room/doorHitArea';
 import { henHitArea } from '../room/henHitAreas';
@@ -1066,5 +1066,117 @@ describe('garden patch marker: cleanup on shutdown', () => {
     expect(arrow.destroyed).toBe(true);
     expect(arrow.playing).toBeUndefined();
     expect(() => m.tap(PATCH_POS.x, PATCH_POS.y)).not.toThrow();
+  });
+});
+
+// ---- Seed planted in the flower pot: the garden stays quiet about the seed ----
+// Contract these tests rely on: planting in the pot is useItem(state, 'seed', POT_PLACE), which uses up the
+// seed and marks state.pot 'planted'. The garden reads that saved place for its arrow, hints and planting.
+
+/** Any garden line that asks the player to plant, or that invites a seed into the empty patch. */
+const PLANT_REQUEST = /plant|ready for a seed/i;
+const plantInPot = (s: GameState) => void useItem(s, 'seed', POT_PLACE);
+
+describe('garden: a seed planted in the flower pot is no longer asked for in the garden', () => {
+  it('shows no arrow and no sprout once the seed is in the pot', async () => {
+    const { store } = storeWith(plantInPot);
+    expect(store.state.pot).toBe('planted');
+    expect(seedCount(store)).toBe(0);
+    const m = await mountPatchScene(store);
+    expect(m.arrowShown()).toBe(false);
+    expect(m.sprout().visible).toBe(false);
+  });
+
+  it('says no request to plant when the scene opens', async () => {
+    const m = await mountPatchScene(storeWith(plantInPot).store);
+    expect(m.lines.filter((l) => PLANT_REQUEST.test(l))).toEqual([]);
+  });
+
+  it('tapping the patch neither walks the boy to it nor asks for a seed', async () => {
+    const { store } = storeWith(plantInPot);
+    const m = await mountPatchScene(store);
+    const start = { x: m.boy().x, y: m.boy().y };
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(m.plants()).toBe(0);
+    expect({ x: m.boy().x, y: m.boy().y }).toEqual(start);
+    expect(m.lines.filter((l) => PLANT_REQUEST.test(l))).toEqual([]);
+  });
+
+  it('USE on the seed does not walk the boy to the patch or plant anything', async () => {
+    const { store } = storeWith(plantInPot);
+    const m = await mountPatchScene(store);
+    const start = { x: m.boy().x, y: m.boy().y };
+    m.plantAtPatch();
+    m.settle();
+    expect(m.plants()).toBe(0);
+    expect({ x: m.boy().x, y: m.boy().y }).toEqual(start);
+    expect(store.state.patch).toBe('empty');
+  });
+
+  it('a second seed still held does not bring back the arrow, the hint or the planting', async () => {
+    // Planting in one place rules out the other until START OVER, so the pot-planted garden stays quiet.
+    const { store } = storeWith((s) => {
+      plantInPot(s);
+      s.inventory.push(createItem('seed'));
+    });
+    const m = await mountPatchScene(store);
+    expect(m.arrowShown()).toBe(false);
+    expect(m.lines.filter((l) => PLANT_REQUEST.test(l))).toEqual([]);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.plantAtPatch();
+    m.settle();
+    expect(m.plants()).toBe(0);
+    expect(seedCount(store)).toBe(1);
+    expect(store.state.patch).toBe('empty');
+  });
+
+  it('a reload after the pot planting stays quiet: no arrow, no sprout and no request', async () => {
+    const { storage } = storeWith(plantInPot);
+    const reloaded = createStateStore(storage);
+    expect(reloaded.state.pot).toBe('planted');
+    const m = await mountPatchScene(reloaded);
+    expect(m.arrowShown()).toBe(false);
+    expect(m.sprout().visible).toBe(false);
+    expect(m.lines.filter((l) => PLANT_REQUEST.test(l))).toEqual([]);
+  });
+});
+
+describe('garden: the held seed, the arrow and the garden planting work as before', () => {
+  it('with the seed held and the pot empty, arriving asks the player to plant it at the patch', async () => {
+    const { store } = storeWith();
+    expect(store.state.pot).toBe('empty');
+    const m = await mountPatchScene(store);
+    expect(m.lines.some((l) => /plant this seed at the soil patch/i.test(l))).toBe(true);
+    expect(m.arrowShown()).toBe(true);
+  });
+
+  it('with the seed held and the pot empty, a tap on the patch still plants it in the garden', async () => {
+    const { store } = storeWith();
+    const m = await mountPatchScene(store);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(m.plants()).toBe(1);
+    expect(seedCount(store)).toBe(0);
+    expect(store.state.patch).toBe('planted');
+    expect(store.state.pot).toBe('empty');
+  });
+
+  it('an existing save with a garden sprout shows the sprout unchanged, with no arrow', async () => {
+    // An old save has no pot field: it loads as an empty pot and keeps the garden sprout.
+    const { storage } = storeWith((s) => {
+      s.patch = 'planted';
+      s.inventory = [];
+    });
+    const saved = JSON.parse(storage.getItem(STORAGE_KEY)!);
+    delete saved.pot;
+    storage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    const reloaded = createStateStore(storage);
+    expect(reloaded.state.patch).toBe('planted');
+    expect(reloaded.state.pot).toBe('empty');
+    const m = await mountPatchScene(reloaded);
+    expect(m.sprout().visible).toBe(true);
+    expect(m.arrowShown()).toBe(false);
+    expect(m.plantPlays(), 'no planting animation on load').toBe(0);
   });
 });
