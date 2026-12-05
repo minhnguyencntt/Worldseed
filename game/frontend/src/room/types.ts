@@ -29,6 +29,11 @@ export interface LookUnder {
   emptyLine: string;
 }
 
+/** OPEN on an object: the boy's short line each time it is opened. The first opening is journaled. */
+export interface Opening {
+  line: string;
+}
+
 export interface RoomObject {
   id: string;
   name: string;
@@ -42,6 +47,8 @@ export interface RoomObject {
   loot: LootItem[];
   /** Present only on objects that offer LOOK UNDER. */
   lookUnder?: LookUnder;
+  /** Present only on objects that can be opened. */
+  open?: Opening;
   /** For a gate: the id of the room it leads to. */
   target?: string;
 }
