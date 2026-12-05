@@ -27,6 +27,9 @@ export interface RoomLayoutText {
   store?: StateStore;
   /** OPEN on the window: the caller shows the open-window view. */
   onOpenWindow?: (object: Room['objects'][number]) => void;
+  /** Backpack USE in the room: the place the boy is at for usable items, and the caller's use of the item. */
+  inventoryPlace?: () => string;
+  onInventoryUse?: (itemId: string) => void;
 }
 
 export interface RoomLayout {
@@ -141,7 +144,7 @@ export function createRoomLayout(text: RoomLayoutText): RoomLayout {
 
   let inventory: InventoryPane | undefined;
   if (text.state) {
-    inventory = createInventoryPane({ state: text.state });
+    inventory = createInventoryPane({ state: text.state, place: text.inventoryPlace, onUse: text.onInventoryUse });
   }
   if (text.state) root.style.position = 'relative';
   // the scene column scrolls on its own; the action region keeps its own row below it so it is never pushed off screen

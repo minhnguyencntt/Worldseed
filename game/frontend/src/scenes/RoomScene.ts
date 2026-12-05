@@ -72,6 +72,8 @@ export class RoomScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingObject?: string;
+  // The boy is walking to the pot to plant the seed from the Backpack; he stays in the room.
+  private pendingSeed = false;
   private lastTap?: { at: number; x: number; y: number };
   private state?: GameState;
   private savedSig = '';
@@ -207,6 +209,7 @@ export class RoomScene extends Phaser.Scene {
       const p = walker.position;
       if (boy.x !== p.x || boy.y !== p.y) return;
       this.pendingObject = undefined;
+      this.pendingSeed = false;
       this.hooks()?.onLeaveObject?.();
       walker.step(dir);
     };
@@ -227,6 +230,7 @@ export class RoomScene extends Phaser.Scene {
       this.state = undefined;
       this.walker = undefined;
       this.pendingObject = undefined;
+      this.pendingSeed = false;
       this.lastTap = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
@@ -265,6 +269,10 @@ export class RoomScene extends Phaser.Scene {
       boy.y += (dy / dist) * stepLen;
     }
     this.showAnimation();
+    if (this.pendingSeed && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
+      this.pendingSeed = false;
+      this.plantInPot();
+    }
     if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
       const id = this.pendingObject;
       this.pendingObject = undefined;
@@ -275,6 +283,23 @@ export class RoomScene extends Phaser.Scene {
       if (id === 'pot') this.plantInPot();
       this.hooks()?.onObjectReady?.(id);
     }
+  }
+
+  /**
+   * USE on the seed from the Backpack: the boy walks next to the pot and the seed goes in on arrival.
+   * He stays in the room. Does nothing when the pot is planted or no seed is held.
+   */
+  useSeedAtPot(): void {
+    const walker = this.walker;
+    const state = this.state;
+    if (!walker || !state || state.pot !== 'empty' || !state.inventory.some((i) => i.id === 'seed')) return;
+    const pot = boysRoom.objects.find((o) => o.id === 'pot')!;
+    const spot = this.spotNextTo(pot.position);
+    if (!spot) return;
+    this.pendingObject = undefined;
+    this.hooks()?.onLeaveObject?.();
+    this.pendingSeed = true;
+    if (!walker.tapTo(spot)) walker.cancel();
   }
 
   /** The boy reached the pot: a held seed goes in it, and the sprout shows in the pot. */
@@ -329,6 +354,7 @@ export class RoomScene extends Phaser.Scene {
       if (inside && (!best || d < best.d)) best = { id: o.id, d, x: o.position.x, y: o.position.y };
     }
     this.pendingObject = undefined;
+    this.pendingSeed = false;
     if (!best) {
       this.hooks()?.onLeaveObject?.();
       walker.tapTo(point);

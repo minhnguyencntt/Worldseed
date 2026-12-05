@@ -6,7 +6,7 @@ import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
 import { backpackMarkerShown, createStateStore, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
-import { SOIL_PATCH_PLACE, useItem } from './room/items';
+import { POT_PLACE, SOIL_PATCH_PLACE, useItem } from './room/items';
 import { createGardenLayout } from './ui/GardenLayout';
 import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
@@ -221,6 +221,12 @@ function mountGame(): void {
       room: boysRoom,
       state: roomState,
       store,
+      // Backpack USE in the room: the seed fits the flower pot while the pot is empty; the boy walks to it.
+      inventoryPlace: () => (roomState.pot === 'empty' ? POT_PLACE : ''),
+      onInventoryUse: (itemId) => {
+        if (itemId !== 'seed') return;
+        (roomGame.scene.getScene(ROOM_SCENE_KEY) as RoomScene | undefined)?.useSeedAtPot();
+      },
       onLookOutside: () => {
         room.doorChoice.close();
         worldChoiceFor = 'look';
