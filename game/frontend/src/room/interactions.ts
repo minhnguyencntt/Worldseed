@@ -145,6 +145,42 @@ export function askAboutRoad(target: StateTarget): TextResult {
   return { text: ROAD_ANSWER };
 }
 
+/** The boy's line on a rainy home garden look. */
+export const RAIN_LINE = 'It is raining on the garden. I will wait for the rain to pass.';
+/** The seed planting hint, the same line the boy says on arriving with the seed. */
+export const SEED_PLANT_HINT = 'I could plant this seed at the soil patch.';
+
+export type OutsideWorld = 'garden' | 'winter';
+
+export interface OutsideLookResult {
+  /** 'rain' or 'sun' on a home garden look; null on a winter look. */
+  weather: 'rain' | 'sun' | null;
+  /** The boy's lines for the look. Only a rainy home garden look includes the rain line. */
+  lines: string[];
+  /** The seed planting hint when a seed is held and the soil patch is empty, else null. */
+  hint: string | null;
+}
+
+/**
+ * LOOK OUTSIDE. A home garden look alternates rain and sun, starting with rain, by the saved
+ * `weatherTurn`, which then advances by one. A winter look changes nothing. The seed hint is
+ * returned on every home garden look.
+ */
+export function lookOutside(target: StateTarget, world: OutsideWorld): OutsideLookResult {
+  const state = readState(target);
+  const hint =
+    state.inventory.some((i) => i.id === 'seed') && state.patch === 'empty' ? SEED_PLANT_HINT : null;
+  if (world === 'winter') return { weather: null, lines: [], hint: null };
+
+  const rainy = state.weatherTurn % 2 === 0;
+  change(target, (s) => {
+    s.weatherTurn += 1;
+  });
+  return rainy
+    ? { weather: 'rain', lines: [RAIN_LINE], hint }
+    : { weather: 'sun', lines: [], hint };
+}
+
 const GENERAL_WONT_OPEN = 'That will not open.';
 
 /**

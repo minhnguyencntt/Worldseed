@@ -188,16 +188,17 @@ describe('picking a world opens it', () => {
     expect(saved().world).toBe(winterRoom.id);
   });
 
-  it('LOOK OUTSIDE then THE HOME GARDEN shows the garden view over the room', async () => {
+  it('LOOK OUTSIDE then THE HOME GARDEN opens the door look over the room', async () => {
     seed();
     await loadPage();
     standAtDoor();
     click('[data-door-choice] button[data-action="look"]');
     pickWorld('garden');
     await settle();
-    expect(q('[data-garden-screen]')).not.toBeNull();
+    expect(q('[data-door-look]')).not.toBeNull();
+    expect(q('[data-garden-screen]')).toBeNull();
     expect(q('[data-winter-screen]')).toBeNull();
-    expect(q('[data-room-screen]')!.hidden).toBe(true);
+    expect(q('[data-room-screen]')!.hidden).toBe(false);
     expect(saved().world).toBe(boysRoom.id);
   });
 

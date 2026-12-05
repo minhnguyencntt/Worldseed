@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY, STATE_VERSION } from './room/gameState';
-import { LOOK_OUTSIDE_LINE } from './ui/OutsideView';
+import { RAIN_LINE } from './room/interactions';
 
 // Phaser needs a real canvas; the page structure is what these tests check.
 vi.mock('phaser', () => {
@@ -138,15 +138,17 @@ describe('resume the saved game on page load', () => {
     save({ screen: 'outside' });
     await loadPage();
     expect(startButton()).toBeNull();
+    // The home garden look opens its door first; the view (and BACK) follow. The first look is rainy.
+    await vi.waitFor(() => expect(document.querySelector('[data-action="back"]')).not.toBeNull(), { timeout: 3000 });
     const back = document.querySelector<HTMLButtonElement>('[data-action="back"]');
-    expect(back).not.toBeNull();
     expect(back!.textContent).toBe('BACK');
-    expect(document.body.textContent).toContain(LOOK_OUTSIDE_LINE);
+    expect(document.body.textContent).toContain(RAIN_LINE);
   });
 
   it('returns to the room on BACK and saves the room as the screen', async () => {
     save({ screen: 'outside' });
     await loadPage();
+    await vi.waitFor(() => expect(document.querySelector('[data-action="back"]')).not.toBeNull(), { timeout: 3000 });
     document.querySelector<HTMLButtonElement>('[data-action="back"]')!.click();
     expect(document.querySelector('[data-action="back"]')).toBeNull();
     const room = document.querySelector<HTMLElement>('[data-room-screen]');
