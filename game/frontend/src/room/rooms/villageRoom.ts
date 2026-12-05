@@ -47,7 +47,7 @@ export const villageRoom: Room = {
     {
       id: 'winter-gate',
       name: 'Winter Gate',
-      position: { x: 300, y: 100 },
+      position: { x: 282, y: 130 },
       inspect: 'A frost-rimed wooden gate. Beyond it, the winter garden glows.',
       search: 'Nothing hides here.',
       loot: [],
