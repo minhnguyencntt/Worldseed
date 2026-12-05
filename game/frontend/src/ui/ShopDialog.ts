@@ -21,6 +21,12 @@ export interface ShopDialog {
 }
 
 const ICON_BASE = `${import.meta.env.BASE_URL}art/shop/`;
+const ITEM_ICONS = import.meta.glob('../art/items/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+/** A good's picture: its file in the shop art folder, or in the item art folder when it has one there. */
+function goodIconUrl(icon: string): string {
+  return ITEM_ICONS[`../art/items/${icon}.png`] ?? `${ICON_BASE}${icon}.webp`;
+}
 
 /** The kind refusal shown when the purse is too small for a good. */
 export function refusalLine(good: ShopGood): string {
@@ -87,7 +93,7 @@ export function openShopDialog(options: ShopDialogOptions): ShopDialog {
     const img = document.createElement('img');
     img.className = 'shop-dialog__icon';
     img.alt = '';
-    img.src = `${ICON_BASE}${good.icon}.webp`;
+    img.src = goodIconUrl(good.icon);
 
     const text = document.createElement('span');
     text.className = 'shop-dialog__text';
