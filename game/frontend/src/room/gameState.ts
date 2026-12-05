@@ -68,6 +68,8 @@ export interface GameState {
   watered: boolean;
   /** Whether the boy has asked the neighbour about the long road. Missing in old saves means not asked. */
   askedAboutRoad: boolean;
+  /** Home garden looks so far. Even means the next look is rainy, odd means sunny. Missing in old saves means 0. */
+  weatherTurn: number;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -111,6 +113,7 @@ export function createDefaultState(): GameState {
     backpackOpened: false,
     watered: false,
     askedAboutRoad: false,
+    weatherTurn: 0,
   };
 }
 
@@ -189,6 +192,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       backpackOpened: state.backpackOpened,
       watered: state.watered,
       askedAboutRoad: state.askedAboutRoad,
+      weatherTurn: state.weatherTurn,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -235,6 +239,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       backpackOpened,
       watered,
       askedAboutRoad,
+      weatherTurn,
     } = data;
     if (!isBoolean(started)) return createDefaultState();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -269,6 +274,8 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
     if (watered !== undefined && !isBoolean(watered)) return createDefaultState();
     // Saves from before the neighbour rule have no askedAboutRoad; the neighbour loads as not asked.
     if (askedAboutRoad !== undefined && !isBoolean(askedAboutRoad)) return createDefaultState();
+    // Saves from before the weather rule have no weatherTurn; the next home garden look is rainy.
+    if (weatherTurn !== undefined && !isNonNegativeInteger(weatherTurn)) return createDefaultState();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -296,6 +303,7 @@ export function loadState(storage: StorageLike | undefined = defaultStorage()): 
       backpackOpened: backpackOpened === true,
       watered: watered === true,
       askedAboutRoad: askedAboutRoad === true,
+      weatherTurn: isNonNegativeInteger(weatherTurn) ? weatherTurn : 0,
     };
   } catch {
     return createDefaultState();
