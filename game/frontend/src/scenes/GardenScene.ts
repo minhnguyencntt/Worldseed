@@ -62,6 +62,8 @@ export interface GardenHooks {
   onNeighbourTap?(): void;
   /** The boy walks away from the neighbour after arriving at her: fires once, when he first leaves that spot. */
   onNeighbourLeave?(): void;
+  /** The boy walks on without a line of his own (an empty spot, a prop, a keyboard step): a saved-idea confirmation gives way to the idle line. */
+  onWalkOn?(): void;
 }
 
 export const GARDEN_WIDTH = gardenRoom.width;
@@ -108,6 +110,12 @@ const HEN_SIZE = { width: HEN_EFFECT.data.frameWidth, height: HEN_EFFECT.data.fr
 const NEIGHBOUR_EFFECT = GARDEN_EFFECTS.find((e) => e.key === GARDEN_NEIGHBOUR_KEY)!;
 const NEIGHBOUR_ANCHOR = { x: NEIGHBOUR_EFFECT.x, y: NEIGHBOUR_EFFECT.y };
 const NEIGHBOUR_SIZE = { width: NEIGHBOUR_EFFECT.data.frameWidth, height: NEIGHBOUR_EFFECT.data.frameHeight };
+/** The green console (the Game Shell) on the grass by the pond: its tap zone in garden pixels. */
+export const CONSOLE_AREA = { x: 178, y: 112, width: 24, height: 28 };
+/** The console's cell, the free cell beside it is where the boy stands. */
+const CONSOLE_CELL = { x: CONSOLE_AREA.x + CONSOLE_AREA.width / 2, y: CONSOLE_AREA.y + CONSOLE_AREA.height / 2 };
+/** The boy's line when he arrives beside the console. */
+const CONSOLE_LINE = 'The Game Shell hums softly by the pond, keeping watch.';
 
 /** Largest whole multiple of the garden that fits; below 1 only when it cannot fit at 1x. */
 export function getGardenZoom(width: number, height: number): number {
@@ -178,6 +186,8 @@ export class GardenScene extends Phaser.Scene {
   private patchMarker?: Phaser.GameObjects.Sprite;
   // True while the boy walks to the neighbour; the arrival hook then fires once.
   private pendingNeighbour = false;
+  // True while the boy walks to the console; its line is said on arrival.
+  private pendingConsole = false;
   // The spot beside the neighbour the boy arrived at; set while the neighbour is offered, cleared when he walks off it.
   private neighbourCell?: { x: number; y: number };
 
@@ -286,6 +296,8 @@ export class GardenScene extends Phaser.Scene {
       this.pendingPlant = false;
       this.pendingWater = false;
       this.pendingNeighbour = false;
+      this.pendingConsole = false;
+      this.hooks?.onWalkOn?.();
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -380,6 +392,10 @@ export class GardenScene extends Phaser.Scene {
       this.pendingWater = false;
       this.arriveWater();
     }
+    if (this.pendingConsole && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingConsole = false;
+      this.sayLine(CONSOLE_LINE);
+    }
     if (this.neighbourCell && (walker.position.x !== this.neighbourCell.x || walker.position.y !== this.neighbourCell.y)) {
       this.neighbourCell = undefined;
       this.hooks?.onNeighbourLeave?.();
@@ -410,12 +426,18 @@ export class GardenScene extends Phaser.Scene {
       this.pendingNeighbour = this.walkToNeighbour();
       return;
     }
+    // The green console by the pond: the boy walks beside it and its line is said on arrival.
+    if (isInRect(point, CONSOLE_AREA)) {
+      this.walkToConsole();
+      return;
+    }
     const door = gardenRoom.objects.find((o) => o.id === 'cottage-door');
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingPlant = false;
     this.pendingWater = false;
     this.pendingNeighbour = false;
+    this.pendingConsole = false;
     const gate = gardenRoom.objects.find((o) => o.id === 'garden-gate');
     if (gate && isInRect(point, GATE_AREA)) {
       this.pendingGate = true;
@@ -431,7 +453,33 @@ export class GardenScene extends Phaser.Scene {
     const grid = buildGrid(gardenRoom);
     const free = nearestFreeCell(grid, { x: Math.floor(point.x / CELL_SIZE), y: Math.floor(point.y / CELL_SIZE) });
     if (!free) return;
+    this.hooks?.onWalkOn?.();
     walker.tapTo({ x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 });
+  }
+
+  /**
+   * Walks the boy to the free cell beside the console. Already there, the line is said at once, since
+   * the walk has no move to arrive from; otherwise it is said on arrival.
+   */
+  private walkToConsole(): void {
+    const walker = this.walker;
+    if (!walker) return;
+    this.pendingDoor = false;
+    this.pendingGate = false;
+    this.pendingPlant = false;
+    this.pendingWater = false;
+    this.pendingNeighbour = false;
+    this.pendingConsole = false;
+    const free = nearestFreeCell(buildGrid(gardenRoom), { x: Math.floor(CONSOLE_CELL.x / CELL_SIZE), y: Math.floor(CONSOLE_CELL.y / CELL_SIZE) });
+    if (!free) return;
+    const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
+    if (walker.state === 'idle' && target.x === walker.position.x && target.y === walker.position.y) {
+      this.sayLine(CONSOLE_LINE);
+      return;
+    }
+    this.hooks?.onWalkOn?.();
+    this.pendingConsole = walker.tapTo(target);
+    if (!this.pendingConsole) walker.cancel();
   }
 
   private get hooks(): GardenHooks | undefined {
@@ -525,6 +573,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingGate = false;
     this.pendingPlant = false;
     this.pendingWater = false;
+    this.pendingConsole = false;
     const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
     if (!walker.tapTo(target)) {
       walker.cancel();
@@ -543,6 +592,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingNeighbour = false;
+    this.pendingConsole = false;
     const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
     if (!walker.tapTo(target)) {
       walker.cancel();

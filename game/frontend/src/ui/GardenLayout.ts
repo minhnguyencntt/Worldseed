@@ -14,6 +14,8 @@ export interface GardenLayout {
   /** Host for the garden scene (game world layer). */
   viewport: HTMLElement;
   say(text: string): void;
+  /** The line the dialogue box shows now. */
+  current(): string;
   destroy(): void;
 }
 
@@ -52,7 +54,8 @@ export function createGardenLayout(text: GardenLayoutText): GardenLayout {
   dialogueRegion.className = 'room__dialogue';
   dialogueRegion.setAttribute('data-region', 'dialogue');
   const dialogue = createDialogue('', text.store);
-  dialogue.setText(text.dialogue.join(' ')); // shown in full at once, never half-typed
+  let shown = text.dialogue.join(' ');
+  dialogue.setText(shown); // shown in full at once, never half-typed
   dialogueRegion.appendChild(dialogue.root);
 
   frame.append(board.root, viewportRegion, dialogueRegion);
@@ -61,7 +64,11 @@ export function createGardenLayout(text: GardenLayoutText): GardenLayout {
   return {
     root,
     viewport,
-    say: (t) => dialogue.setText(t),
+    say: (t) => {
+      shown = t;
+      dialogue.setText(t);
+    },
+    current: () => shown,
     destroy: () => {
       dialogue.destroy();
     },

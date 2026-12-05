@@ -43,6 +43,8 @@ const FADE_MS = 400;
 const doorObject = boysRoom.objects.find((o) => o.id === 'door')!;
 /** Room id the outside view stores its ideas under; distinct from the room's and the garden's. */
 const OUTSIDE_ROOM_ID = 'outside-view';
+/** The dialogue line after an idea is sent; a walk on in the garden replaces it with the idle line. */
+const SAVED_IDEA_LINE = 'Your idea was saved.';
 const ROOM_SPAWN: Point = { x: doorObject.position.x, y: doorObject.position.y };
 
 /** Tears down the mounted game screens, panes and HUD; set while a game is mounted. */
@@ -390,9 +392,10 @@ function mountGame(): void {
   const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
   const HEN_LINE = 'COCK-A-DOODLE-DOO!';
   const WENT_BACK_IN_JOURNAL = 'Went back inside';
+  const GARDEN_IDLE_LINE = 'THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?';
   const mountGarden = (ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({
-      dialogue: [takeSavedLine('THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?')],
+      dialogue: [takeSavedLine(GARDEN_IDLE_LINE)],
       store,
     });
     activeGarden = garden;
@@ -415,6 +418,10 @@ function mountGame(): void {
       onGateTap: () => garden.say(GATE_LINE),
       onHenTap: () => garden.say(HEN_LINE),
       onSay: (line: string) => garden.say(line),
+      // A walk with no line of its own: the saved-idea confirmation gives way to the idle line; other dialogue stays.
+      onWalkOn: () => {
+        if (garden.current() === SAVED_IDEA_LINE) garden.say(GARDEN_IDLE_LINE);
+      },
       // Plants the held seed: the item rule removes it and writes the journal entry, saved at once.
       onPlant: () => {
         let used = false;
@@ -661,7 +668,7 @@ function mountGame(): void {
         recent,
         onSend: async (submission) => {
           await postSuggestion({ ...target, objectId: submission.objectId, action: submission.action, prompt: submission.prompt });
-          if (mountedAlive) say('Your idea was saved.');
+          if (mountedAlive) say(SAVED_IDEA_LINE);
         },
         onClose: () => {
           whatNextButtonRef?.root.removeAttribute('hidden');
