@@ -19,7 +19,7 @@ import { buy, SHOP_GOODS, SHOPS, type Shop } from './shops';
 
 const good = SHOP_GOODS[0];
 
-// A new game now starts with a seed, so these shop cases start from an empty backpack.
+// A new game starts with an empty backpack, so these shop cases start from it.
 const withPurse = (purse: number): GameState => ({ ...createDefaultState(), purse, inventory: [] });
 
 const ART_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../public/art');

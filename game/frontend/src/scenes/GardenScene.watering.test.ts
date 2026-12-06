@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadState, createStateStore, STORAGE_KEY, type StateStore, type GameState } from '../room/gameState';
-import { SOIL_PATCH_PLACE, useItem } from '../room/items';
+import { createItem, SOIL_PATCH_PLACE, useItem } from '../room/items';
 import { water, WATERING_FIRST_LINE, WATERING_REPEAT_LINE } from '../room/interactions';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { SOIL_PATCH_AREA, getGardenZoom } from './GardenScene';
@@ -324,6 +324,7 @@ function storeWith(
   const store = createStateStore(options.storage ?? makeStorage());
   store.update((s) => {
     if (options.seed === false) s.inventory = [];
+    else s.inventory.push(createItem('seed'));
     if (options.planted) s.patch = 'planted';
     if (options.watered) s.watered = true;
   });

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GameState } from '../room/gameState';
+import { createItem } from '../room/items';
 import type { WalkController } from '../room/walkController';
 import type { VisitorOutcome } from './RoomScene';
 
@@ -304,7 +305,7 @@ describe('player taps and keys are ignored in visitor mode', () => {
   it('the Backpack USE on a seed does not walk the boy to the pot or plant it', async () => {
     const { createDefaultState } = await import('../room/gameState');
     // Start on a cell centre, as the boy stands after any walk, so he does not glide on the first frame.
-    const shared = { ...createDefaultState(), started: true, position: { ...FAR_START } };
+    const shared = { ...createDefaultState(), started: true, position: { ...FAR_START }, inventory: [createItem('seed')] };
     const r = await rig({ shared });
     r.scene.setVisitorMode(true);
     const before = r.boyPos();

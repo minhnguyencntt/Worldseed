@@ -708,8 +708,10 @@ const inRect = (p: Pt, r: Box) => p.x >= r.x && p.x <= r.x + r.width && p.y >= r
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 const seedCount = (store: StateStore) => store.state.inventory.filter((i) => i.id === 'seed').length;
 
+/** A store with a fresh game: the boy holds the seed the Backpack gives, then `setup` changes it. */
 function storeWith(setup?: (s: GameState) => void, storage = makeStorage()): { store: StateStore; storage: ReturnType<typeof makeStorage> } {
   const store = createStateStore(storage);
+  store.update((s) => void s.inventory.push(createItem('seed')));
   if (setup) store.update(setup);
   return { store, storage };
 }

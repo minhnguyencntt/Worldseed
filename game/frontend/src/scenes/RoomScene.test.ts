@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { createDefaultState, loadState, type GameState } from '../room/gameState';
+import { createItem } from '../room/items';
 import { buildGrid, CELL_SIZE } from '../room/walkController';
 import { isFree } from '../room/pathfinding';
 
@@ -449,6 +450,7 @@ describe('flower pot', () => {
 
   it('tapping the pot while holding the seed walks the boy to it and plants the seed', async () => {
     const state = createDefaultState();
+    state.inventory.push(createItem('seed'));
     expect(state.inventory.map((i) => i.id)).toContain('seed');
     const { scene, rig } = await roomWith(state);
     const { tap, settle } = tapper(rig, scene);
@@ -477,6 +479,7 @@ describe('flower pot', () => {
 
   it('a pot planted by a tap still shows its sprout after a reload', async () => {
     const state = createDefaultState();
+    state.inventory.push(createItem('seed'));
     const { scene, rig } = await roomWith(state);
     const { tap, settle } = tapper(rig, scene);
     const pot = potObject();

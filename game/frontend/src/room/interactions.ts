@@ -68,32 +68,49 @@ export function arrivalLine(room: Room, state: StateTarget, objectId: string): s
   return object.inspect;
 }
 
-/** Describes what the object holds, or its empty line once its loot is taken. */
+/**
+ * Puts the object's loot into the state and marks it looted. Coins go to the purse, items to the
+ * inventory. Journals the loot once. Applied inside a change, so it is saved with it.
+ */
+function takeLoot(s: GameState, object: RoomObject, items: LootItem[]): void {
+  for (const i of items) {
+    if (i.coins !== undefined) s.purse += i.coins;
+    else s.inventory.push({ ...i });
+  }
+  s.looted.add(object.id);
+  s.journal.push(`Looted ${object.name}: ${items.map((i) => i.name).join(', ')}`);
+}
+
+/**
+ * Describes what the object holds, or its empty line once its loot is taken. On an object with
+ * lootOnSearch, the first search also takes the loot.
+ */
 export function search(room: Room, state: StateTarget, objectId: string): TextResult {
   const object = getObject(room, objectId);
   const looted = readState(state).looted.has(object.id);
   change(state, (s) => {
     s.journal.push(searchEntry(object));
+    if (object.lootOnSearch && !s.looted.has(object.id)) {
+      takeLoot(s, object, object.loot.map((i) => ({ ...i })));
+    }
   });
   if (looted) return { text: object.searchEmpty ?? GENERAL_EMPTY };
   return { text: object.search };
 }
 
-/** Takes the object's loot once, and only after it has been searched. */
+/**
+ * Takes the object's loot once. It is taken only after the object has been searched, except on
+ * an object with lootOnSearch, which gives it on LOOT too.
+ */
 export function loot(room: Room, state: StateTarget, objectId: string): LootResult {
   const object = getObject(room, objectId);
   if (isEmpty(room, state, objectId)) return { items: [], empty: true };
-  if (!readState(state).journal.includes(searchEntry(object))) return { items: [], empty: false };
+  if (!object.lootOnSearch && !readState(state).journal.includes(searchEntry(object))) {
+    return { items: [], empty: false };
+  }
 
   const items = object.loot.map((i) => ({ ...i }));
-  change(state, (s) => {
-    for (const i of items) {
-      if (i.coins !== undefined) s.purse += i.coins;
-      else s.inventory.push({ ...i });
-    }
-    s.looted.add(object.id);
-    s.journal.push(`Looted ${object.name}: ${items.map((i) => i.name).join(', ')}`);
-  });
+  change(state, (s) => takeLoot(s, object, items));
   return { items, empty: true };
 }
 

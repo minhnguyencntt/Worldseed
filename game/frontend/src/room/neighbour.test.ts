@@ -82,7 +82,8 @@ describe('asking the neighbour about the long road', () => {
     expect(loaded.screen).toBe('garden');
     expect(loaded.position).toEqual({ x: 165, y: 105 });
     expect(loaded.doorUnlocked).toBe(true);
-    expect([...loaded.looted]).toEqual(['chest:key']);
+    // The save has the seed planted, so the Backpack counts as emptied.
+    expect([...loaded.looted]).toEqual(['chest:key', 'backpack']);
     expect([...loaded.lookedUnder]).toEqual(['bed']);
     expect([...loaded.opened]).toEqual(['window']);
     expect(loaded.inventory.map((i) => i.id)).toEqual(['key']);

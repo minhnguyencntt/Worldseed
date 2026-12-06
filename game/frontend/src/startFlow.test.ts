@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createDefaultState, STORAGE_KEY, STATE_VERSION } from './room/gameState';
+import { STORAGE_KEY, STATE_VERSION } from './room/gameState';
+import { createItem } from './room/items';
 import { START_EVENT } from './ui/StartButton';
 import { GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 
@@ -35,7 +36,8 @@ vi.mock('phaser', () => {
   return { default: Phaser, ...Phaser };
 });
 
-const seedItem = () => createDefaultState().inventory;
+/** The inventory of a save where the boy already holds the seed the Backpack gave. */
+const seedItem = () => [createItem('seed')];
 
 /** A save from the current version with the given overrides; no backpack field unless given. */
 const saveGame = (over: Record<string, unknown> = {}) =>
@@ -121,10 +123,10 @@ describe('a new game leads the player to the seed in the Backpack', () => {
     expect(roomLine()).toMatch(/seed is in the backpack/i);
   });
 
-  it('the Backpack button shows the marker once the game starts', async () => {
+  it('the Backpack button shows no marker on a new game, until the Backpack gives the seed', async () => {
     await startNewGame();
     expect(bagButton()).not.toBeNull();
-    expect(markerShown()).toBe(true);
+    expect(markerShown()).toBe(false);
   });
 });
 
@@ -195,7 +197,8 @@ describe('START OVER brings the marker back', () => {
     window.dispatchEvent(new CustomEvent(START_EVENT));
     await settle();
 
-    expect(markerShown()).toBe(true);
+    // The new game holds no seed yet, so there is no marker until the Backpack gives it.
+    expect(markerShown()).toBe(false);
     expect(saved().backpackOpened).toBe(false);
   });
 });

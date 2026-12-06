@@ -1,7 +1,7 @@
 import type { Point, Room } from '../types';
 import { buildGrid, CELL_SIZE } from '../walkController';
 import { isFree } from '../pathfinding';
-import { MAP_ITEM } from '../items';
+import { createItem, MAP_ITEM } from '../items';
 
 export const boysRoom: Room = {
   id: 'boys-room',
@@ -165,8 +165,11 @@ export const boysRoom: Room = {
       name: 'Backpack',
       position: { x: 110, y: 150 },
       inspect: 'My packed explorer backpack with a bedroll, boots and a walking staff.',
-      search: 'Everything is already packed. Nothing else to take.',
-      loot: [],
+      inspectEmpty: 'My explorer backpack with a bedroll, boots and a walking staff. Nothing else is in it.',
+      search: 'I found a seed tucked in a side pocket, under the bedroll.',
+      searchEmpty: 'The backpack is empty now. Nothing else to take.',
+      loot: [createItem('seed')],
+      lootOnSearch: true,
     },
   ],
   blocked: [

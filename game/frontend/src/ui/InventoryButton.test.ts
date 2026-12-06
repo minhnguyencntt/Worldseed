@@ -7,7 +7,7 @@ import { createGardenLayout } from './GardenLayout';
 import { createRoomLayout } from './RoomLayout';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { createDefaultState } from '../room/gameState';
-import { SOIL_PATCH_PLACE } from '../room/items';
+import { createItem, SOIL_PATCH_PLACE } from '../room/items';
 import { createInventoryPane } from './InventoryPane';
 
 beforeEach(() => {
@@ -200,6 +200,7 @@ describe('USE on the seed in the Backpack', () => {
 
   it('in the garden, the Backpack closes before the seed is planted', () => {
     const state = createDefaultState();
+    state.inventory.push(createItem('seed'));
     let openWhenUsed: boolean | undefined;
     const onUse = vi.fn();
     const pane = createInventoryPane({
@@ -221,6 +222,7 @@ describe('USE on the seed in the Backpack', () => {
 
   it('outside the garden, USE keeps the Backpack open, keeps the seed and plants nothing', () => {
     const state = createDefaultState();
+    state.inventory.push(createItem('seed'));
     const onUse = vi.fn();
     const pane = createInventoryPane({ state, onUse });
     document.body.appendChild(pane.root);
