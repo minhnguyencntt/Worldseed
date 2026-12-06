@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { STORAGE_KEY, createStateStore, loadState, type GameState, type StorageLike } from './gameState';
 import { askAboutRoad, lookUnder, water } from './interactions';
-import { QUESTS, isQuestDone } from './quests';
+import { QUESTS, SNOWMAN_STEP, isQuestDone, payQuestRewards } from './quests';
 import { boysRoom } from './rooms/boysRoom';
 
 // Contract (the saved quest chain):
 //  - QUESTS lists three steps in order: water the planted seed (2 coins), take the map from under
 //    the bed into the backpack (3 coins), ask the neighbour about the long road (3 coins).
+//  - SNOWMAN_STEP is the build-a-snowman step. It is listed after the quests in the Journey log, is
+//    done once the snowman is built (snowmanBuilt), and pays no coins. It is not part of QUESTS, so
+//    the coin chain and the village hint are unchanged by it.
 //  - isQuestDone(state, id) is derived from the game state alone: the sprout is watered, the bed's
 //    map has been taken, the neighbour has been asked.
 //  - Each completed step adds its coins to the purse exactly once. The reward is paid on the action
@@ -14,7 +17,7 @@ import { boysRoom } from './rooms/boysRoom';
 //    done out of order pays at once. Repeated actions and reloads add nothing.
 //  - Version 2 saves from before the quest chain load; their completed steps are paid once, and
 //    loading again adds nothing.
-//  - START OVER leaves no quest done and nothing paid, so the chain can pay again from zero.
+//  - START OVER leaves no quest done, nothing paid, and the snowman not built.
 
 const BED = 'bed';
 
@@ -44,6 +47,13 @@ function completeAll(store: ReturnType<typeof createStateStore>): void {
   water(store);
   lookUnder(boysRoom, store, BED);
   askAboutRoad(store);
+}
+
+/** Builds the snowman at the winter garden snowman spot. */
+function buildSnowman(store: ReturnType<typeof createStateStore>): void {
+  store.update((s) => {
+    s.snowmanBuilt = true;
+  });
 }
 
 const allDone = (state: GameState) => QUESTS.every((q) => isQuestDone(state, q.id));
@@ -302,5 +312,72 @@ describe('reset (START OVER)', () => {
     plantSeed(store);
     water(store);
     expect(store.state.purse).toBe(2);
+  });
+
+  it('takes the snowman down too, so the build-a-snowman step is not done after a reset', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    buildSnowman(store);
+    expect(SNOWMAN_STEP.isDone(store.state)).toBe(true);
+
+    store.reset();
+    expect(SNOWMAN_STEP.isDone(store.state)).toBe(false);
+    expect(SNOWMAN_STEP.isDone(createStateStore(storage).state)).toBe(false);
+  });
+});
+
+describe('the build-a-snowman step', () => {
+  it('is separate from the coin chain, which stays three steps paying 2, 3 and 3', () => {
+    expect(QUESTS).toHaveLength(3);
+    expect(QUESTS.map((q) => q.reward)).toEqual([2, 3, 3]);
+    expect(QUESTS.map((q) => q.id)).not.toContain(SNOWMAN_STEP.id);
+  });
+
+  it('is not done on a new game', () => {
+    const store = createStateStore(makeStorage());
+    expect(SNOWMAN_STEP.isDone(store.state)).toBe(false);
+  });
+
+  it('is not done just because the three coin steps are done', () => {
+    const store = createStateStore(makeStorage());
+    plantSeed(store);
+    completeAll(store);
+    expect(allDone(store.state)).toBe(true);
+    expect(SNOWMAN_STEP.isDone(store.state)).toBe(false);
+  });
+
+  it('is done once the snowman is built, and stays done after a reload', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    buildSnowman(store);
+    expect(SNOWMAN_STEP.isDone(store.state)).toBe(true);
+    expect(SNOWMAN_STEP.isDone(createStateStore(storage).state)).toBe(true);
+  });
+
+  it('pays no coins when the snowman is built, and building it again pays nothing', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    plantSeed(store);
+    completeAll(store);
+    expect(store.state.purse).toBe(8);
+
+    buildSnowman(store);
+    expect(store.state.purse).toBe(8);
+    buildSnowman(store);
+    expect(store.state.purse).toBe(8);
+    expect(createStateStore(storage).state.purse).toBe(8);
+  });
+
+  it('is not done in an older save with no snowman record', () => {
+    const storage = makeStorage();
+    storage.setItem(STORAGE_KEY, OLD_SAVE_WATERED_AND_MAP);
+    expect(SNOWMAN_STEP.isDone(loadState(storage))).toBe(false);
+  });
+
+  it('is not paid by the reward rule even when built', () => {
+    const store = createStateStore(makeStorage());
+    buildSnowman(store);
+    payQuestRewards(store.state);
+    expect(store.state.purse).toBe(0);
   });
 });

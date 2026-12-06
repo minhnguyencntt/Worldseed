@@ -169,8 +169,10 @@ describe('createJourneyPane', () => {
 });
 
 // Contract (the quest chain in the Journey Log):
-//  - The three quests show in order, each with what to do, its coin reward (2, 3, 3) and one
+//  - The three coin quests show in order, each with what to do, its coin reward (2, 3, 3) and one
 //    status: done, current (the first unfinished one) or upcoming.
+//  - After them, a build-a-snowman step is listed last. It is done once the snowman is built and
+//    shows no coin reward.
 //  - The chain shows on a new game, even with an empty journal, and for a saved game at each stage
 //    (new, watered, bed looked under, all asked), reloaded from storage.
 //  - Opening or closing the log never pays coins; rewards are paid by the game state rules only.
@@ -215,14 +217,14 @@ function fontSizePx(selector: string): number {
 }
 
 describe('quest chain in the journey log', () => {
-  it('shows three quests in order on a new game, with quest 1 current', () => {
+  it('shows the three quests and the snowman step in order on a new game, with quest 1 current', () => {
     state.journal = [];
     const pane = mount();
     pane.open();
     const rows = quests(pane.root);
-    expect(rows).toHaveLength(3);
-    expect(statuses(pane.root)).toEqual(['current', 'upcoming', 'upcoming']);
-    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+    expect(rows).toHaveLength(4);
+    expect(statuses(pane.root)).toEqual(['current', 'upcoming', 'upcoming', 'upcoming']);
+    expect(rewards(pane.root).slice(0, 3)).toEqual([2, 3, 3]);
   });
 
   it('gives each quest its instruction, in order', () => {
@@ -238,18 +240,18 @@ describe('quest chain in the journey log', () => {
     state.watered = true;
     const pane = mount();
     pane.open();
-    expect(statuses(pane.root)).toEqual(['done', 'current', 'upcoming']);
-    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+    expect(statuses(pane.root)).toEqual(['done', 'current', 'upcoming', 'upcoming']);
+    expect(rewards(pane.root).slice(0, 3)).toEqual([2, 3, 3]);
   });
 
-  it('shows all three quests done once all are done', () => {
+  it('shows the three quests done and the snowman step current once they are all done', () => {
     state.watered = true;
     state.lookedUnder.add('bed');
     state.askedAboutRoad = true;
     const pane = mount();
     pane.open();
-    expect(statuses(pane.root)).toEqual(['done', 'done', 'done']);
-    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+    expect(statuses(pane.root)).toEqual(['done', 'done', 'done', 'current']);
+    expect(rewards(pane.root).slice(0, 3)).toEqual([2, 3, 3]);
   });
 
   it('shows quest 2 done and quest 3 current once the bed has been looked under', () => {
@@ -257,8 +259,8 @@ describe('quest chain in the journey log', () => {
     state.lookedUnder.add('bed');
     const pane = mount();
     pane.open();
-    expect(statuses(pane.root)).toEqual(['done', 'done', 'current']);
-    expect(rewards(pane.root)).toEqual([2, 3, 3]);
+    expect(statuses(pane.root)).toEqual(['done', 'done', 'current', 'upcoming']);
+    expect(rewards(pane.root).slice(0, 3)).toEqual([2, 3, 3]);
   });
 
   it('shows the status as of the last opening', () => {
@@ -267,7 +269,38 @@ describe('quest chain in the journey log', () => {
     pane.close();
     state.watered = true;
     pane.open();
-    expect(statuses(pane.root)).toEqual(['done', 'current', 'upcoming']);
+    expect(statuses(pane.root)).toEqual(['done', 'current', 'upcoming', 'upcoming']);
+  });
+
+  it('lists the build-a-snowman step last, after the three quests, with its own instruction', () => {
+    const pane = mount();
+    pane.open();
+    const rows = quests(pane.root);
+    const last = rows[rows.length - 1];
+    expect(rows.indexOf(last)).toBe(3);
+    expect(last.textContent ?? '').toMatch(/snowman/i);
+    expect(last.textContent ?? '').toMatch(/build/i);
+    expect(rewards(pane.root).slice(0, 3)).toEqual([2, 3, 3]);
+  });
+
+  it('marks the build-a-snowman step done once the snowman is built', () => {
+    state.watered = true;
+    state.lookedUnder.add('bed');
+    state.askedAboutRoad = true;
+    state.snowmanBuilt = true;
+    const pane = mount();
+    pane.open();
+    expect(statuses(pane.root)).toEqual(['done', 'done', 'done', 'done']);
+  });
+
+  it('keeps the build-a-snowman step not done while the snowman is not built', () => {
+    state.watered = true;
+    state.lookedUnder.add('bed');
+    state.askedAboutRoad = true;
+    state.snowmanBuilt = false;
+    const pane = mount();
+    pane.open();
+    expect(statuses(pane.root)[3]).not.toBe('done');
   });
 
   it('keeps the quest rows inside the pane scroll area', () => {
@@ -294,17 +327,22 @@ describe('quest chain in the journey log', () => {
 
   it('shows the same chain for a saved game at each stage, after a reload', () => {
     const stages: Array<{ name: string; apply: (s: GameState) => void; statuses: string[] }> = [
-      { name: 'new game', apply: () => {}, statuses: ['current', 'upcoming', 'upcoming'] },
-      { name: 'watered', apply: (s) => { s.watered = true; }, statuses: ['done', 'current', 'upcoming'] },
+      { name: 'new game', apply: () => {}, statuses: ['current', 'upcoming', 'upcoming', 'upcoming'] },
+      { name: 'watered', apply: (s) => { s.watered = true; }, statuses: ['done', 'current', 'upcoming', 'upcoming'] },
       {
         name: 'bed looked under',
         apply: (s) => { s.watered = true; s.lookedUnder.add('bed'); },
-        statuses: ['done', 'done', 'current'],
+        statuses: ['done', 'done', 'current', 'upcoming'],
       },
       {
         name: 'all asked',
         apply: (s) => { s.watered = true; s.lookedUnder.add('bed'); s.askedAboutRoad = true; },
-        statuses: ['done', 'done', 'done'],
+        statuses: ['done', 'done', 'done', 'current'],
+      },
+      {
+        name: 'snowman built',
+        apply: (s) => { s.watered = true; s.lookedUnder.add('bed'); s.askedAboutRoad = true; s.snowmanBuilt = true; },
+        statuses: ['done', 'done', 'done', 'done'],
       },
     ];
     for (const stage of stages) {
@@ -316,7 +354,7 @@ describe('quest chain in the journey log', () => {
       const pane = mount();
       pane.open();
       expect(statuses(pane.root), stage.name).toEqual(stage.statuses);
-      expect(rewards(pane.root), stage.name).toEqual([2, 3, 3]);
+      expect(rewards(pane.root).slice(0, 3), stage.name).toEqual([2, 3, 3]);
       pane.destroy();
     }
   });

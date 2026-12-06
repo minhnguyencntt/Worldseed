@@ -1,6 +1,7 @@
 import type { GameState, StateStore, VillageEntry, WorldId } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 import { payQuestRewards } from './quests';
+import { CARROT_ID, CARROT_ITEM } from './items';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 
@@ -167,6 +168,60 @@ export function water(target: StateTarget, spot: WaterSpot = 'garden'): TextResu
     s.journal.push(WATERING_FIRST_LINE);
   });
   return { text: WATERING_FIRST_LINE };
+}
+
+/** The boy's line when he pulls the carrot from the watered soil patch. */
+export const HARVEST_LINE = 'I pulled a carrot from the soil patch.';
+/** The line for every harvest after the first. It changes nothing. */
+export const HARVEST_REPEAT_LINE = 'The soil patch has nothing more to give.';
+const HARVEST_NOT_READY_LINE = 'The soil patch is not ready yet.';
+const GENERAL_NOTHING_TO_HARVEST = 'There is nothing to harvest here.';
+
+/**
+ * HARVEST: works on the garden soil patch once a seed is planted and the patch is watered. The
+ * first harvest adds one carrot to the inventory, saves the patch as harvested and journals the
+ * boy's line. Later harvests return the repeat line and add no carrot. An unwatered patch gives
+ * no carrot. With no seed planted, nothing changes.
+ */
+export function harvest(target: StateTarget): TextResult {
+  const state = readState(target);
+  if (state.patch !== 'planted') return { text: GENERAL_NOTHING_TO_HARVEST };
+  if (!state.watered) return { text: HARVEST_NOT_READY_LINE };
+  if (state.harvested) return { text: HARVEST_REPEAT_LINE };
+
+  change(target, (s) => {
+    s.harvested = true;
+    s.inventory.push({ ...CARROT_ITEM });
+    s.journal.push(HARVEST_LINE);
+  });
+  return { text: HARVEST_LINE };
+}
+
+/** The boy's line when the carrot builds the snowman at the snowman spot. */
+export const SNOWMAN_BUILT_LINE = 'Snowman built! Carrot nose!';
+/** The line for every use after the snowman is built. It changes nothing. */
+export const SNOWMAN_REPEAT_LINE = 'The snowman is already built.';
+/** The hint when the boy taps the snowman spot without a carrot. It changes nothing. */
+export const SNOWMAN_HINT_LINE = 'The snowman needs a carrot for its nose.';
+
+/**
+ * SNOWMAN SPOT, with the carrot: the first use with a carrot in the inventory builds the snowman,
+ * removes one carrot, saves the snowman as built, journals the boy's line and returns it. Once
+ * built, later uses return the repeat line and use no carrot. With no carrot and no snowman, the
+ * hint is returned and nothing changes.
+ */
+export function useCarrotAtSnowman(target: StateTarget): TextResult {
+  const state = readState(target);
+  if (state.snowmanBuilt) return { text: SNOWMAN_REPEAT_LINE };
+  if (!state.inventory.some((i) => i.id === CARROT_ID)) return { text: SNOWMAN_HINT_LINE };
+
+  change(target, (s) => {
+    const index = s.inventory.findIndex((i) => i.id === CARROT_ID);
+    s.inventory.splice(index, 1);
+    s.snowmanBuilt = true;
+    s.journal.push(SNOWMAN_BUILT_LINE);
+  });
+  return { text: SNOWMAN_BUILT_LINE };
 }
 
 /** The neighbour's answer about the long road. Given on every ask. */

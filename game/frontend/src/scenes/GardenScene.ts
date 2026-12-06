@@ -58,6 +58,8 @@ export interface GardenHooks {
   onPlant?(): boolean;
   /** Waters the sprout: applies the watering rule, saves it and returns the boy's line. Called on arrival, and on a tap on the grown plant. */
   onWater?(): string;
+  /** The boy has walked to the watered soil patch after a tap: harvests it once (the hook saves the state and the carrot). */
+  onHarvest?(): void;
   /** The boy has walked to the neighbour after she was tapped: fires once per arrival. */
   onNeighbourTap?(): void;
   /** The boy walks away from the neighbour after arriving at her: fires once, when he first leaves that spot. */
@@ -177,6 +179,8 @@ export class GardenScene extends Phaser.Scene {
   private plantFx?: Phaser.GameObjects.Sprite;
   private sprout?: Phaser.GameObjects.Sprite;
   private grown?: Phaser.GameObjects.Sprite;
+  // True while the boy walks to the watered patch to harvest it; a tap then adds no second harvest.
+  private pendingHarvest = false;
   // True while the boy walks to the sprout to water it; a tap then adds no second watering.
   private pendingWater = false;
   // True while the boy waters the sprout; taps and keys are ignored until it ends.
@@ -226,6 +230,7 @@ export class GardenScene extends Phaser.Scene {
     this.grown = this.add.sprite(SPROUT_ANCHOR.x, SPROUT_ANCHOR.y, GROWN_KEY, 0).setOrigin(0.5, 1).setVisible(false);
     this.objects.push(this.plantFx, this.sprout, this.grown);
     this.pendingPlant = false;
+    this.pendingHarvest = false;
     this.planting = false;
     this.pendingWater = false;
     this.watering = false;
@@ -294,6 +299,7 @@ export class GardenScene extends Phaser.Scene {
       this.pendingDoor = false;
       this.pendingGate = false;
       this.pendingPlant = false;
+      this.pendingHarvest = false;
       this.pendingWater = false;
       this.pendingNeighbour = false;
       this.pendingConsole = false;
@@ -325,6 +331,7 @@ export class GardenScene extends Phaser.Scene {
       this.pendingDoor = false;
       this.pendingGate = false;
       this.pendingPlant = false;
+      this.pendingHarvest = false;
       this.planting = false;
       this.pendingWater = false;
       this.pendingNeighbour = false;
@@ -386,7 +393,12 @@ export class GardenScene extends Phaser.Scene {
     }
     if (this.pendingPlant && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
       this.pendingPlant = false;
+      this.pendingHarvest = false;
       this.arrivePlant();
+    }
+    if (this.pendingHarvest && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
+      this.pendingHarvest = false;
+      this.arriveHarvest();
     }
     if (this.pendingWater && walker.state === 'idle' && boy.x === walker.position.x && boy.y === walker.position.y) {
       this.pendingWater = false;
@@ -435,6 +447,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingPlant = false;
+    this.pendingHarvest = false;
     this.pendingWater = false;
     this.pendingNeighbour = false;
     this.pendingConsole = false;
@@ -467,6 +480,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingPlant = false;
+    this.pendingHarvest = false;
     this.pendingWater = false;
     this.pendingNeighbour = false;
     this.pendingConsole = false;
@@ -514,6 +528,22 @@ export class GardenScene extends Phaser.Scene {
     return PATCH_OBJECT.inspect;
   }
 
+  /** A planted, watered patch that is not yet harvested can be harvested, once the hook is wired. */
+  private canHarvest(): boolean {
+    return this.state?.patch === 'planted' && this.state.watered && !this.state.harvested && !!this.hooks?.onHarvest;
+  }
+
+  /** The boy walks to the watered patch; the harvest happens on arrival. */
+  private harvestAtPatch(): void {
+    if (this.watering || this.pendingHarvest) return;
+    this.pendingHarvest = this.walkToPatch();
+  }
+
+  /** The boy is at the patch: the harvest hook is called once. */
+  private arriveHarvest(): void {
+    this.hooks?.onHarvest?.();
+  }
+
   /** A planted sprout can be watered, and a watered one reports the repeat line, once the hook is wired. */
   private canWaterPlant(): boolean {
     return this.state?.patch === 'planted' && !!this.hooks?.onWater;
@@ -521,9 +551,13 @@ export class GardenScene extends Phaser.Scene {
 
   /** The patch tap: plants the held seed, waters the sprout (the boy walks there first), reports a watered plant, or else says what the patch is. */
   private tapPatch(): void {
-    if (this.planting || this.pendingPlant || this.watering || this.pendingWater) return;
+    if (this.planting || this.pendingPlant || this.watering || this.pendingWater || this.pendingHarvest) return;
     if (this.canPlant()) {
       this.plantAtPatch();
+      return;
+    }
+    if (this.canHarvest()) {
+      this.harvestAtPatch();
       return;
     }
     if (this.canWaterPlant()) {
@@ -572,6 +606,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingDoor = false;
     this.pendingGate = false;
     this.pendingPlant = false;
+    this.pendingHarvest = false;
     this.pendingWater = false;
     this.pendingConsole = false;
     const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };

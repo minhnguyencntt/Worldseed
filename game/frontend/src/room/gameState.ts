@@ -79,6 +79,10 @@ export interface GameState {
   backpackOpened: boolean;
   /** Whether the garden sprout has been watered. Missing in old saves means not watered. */
   watered: boolean;
+  /** Whether the watered soil patch has been harvested for its carrot. Missing in old saves means not harvested. */
+  harvested: boolean;
+  /** Whether the boy has built the snowman at the winter garden snowman spot. Missing in old saves means not built. */
+  snowmanBuilt: boolean;
   /** Whether the boy has asked the neighbour about the long road. Missing in old saves means not asked. */
   askedAboutRoad: boolean;
   /** Home garden looks so far. Even means the next look is rainy, odd means sunny. Missing in old saves means 0. */
@@ -132,6 +136,8 @@ export function createDefaultState(): GameState {
     pot: 'empty',
     backpackOpened: false,
     watered: false,
+    harvested: false,
+    snowmanBuilt: false,
     askedAboutRoad: false,
     weatherTurn: 0,
     mapMarkFollowed: false,
@@ -215,6 +221,8 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       pot: state.pot,
       backpackOpened: state.backpackOpened,
       watered: state.watered,
+      harvested: state.harvested,
+      snowmanBuilt: state.snowmanBuilt,
       askedAboutRoad: state.askedAboutRoad,
       weatherTurn: state.weatherTurn,
       mapMarkFollowed: state.mapMarkFollowed,
@@ -271,6 +279,8 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       pot,
       backpackOpened,
       watered,
+      harvested,
+      snowmanBuilt,
       askedAboutRoad,
       weatherTurn,
       mapMarkFollowed,
@@ -308,6 +318,10 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
     if (backpackOpened !== undefined && !isBoolean(backpackOpened)) return freshLoad();
     // Saves from before the watering rule have no watered value; the sprout loads as not watered.
     if (watered !== undefined && !isBoolean(watered)) return freshLoad();
+    // Saves from before the harvest have no harvested value; the soil patch loads as not harvested.
+    if (harvested !== undefined && !isBoolean(harvested)) return freshLoad();
+    // Saves from before the snowman have no snowmanBuilt; the snowman loads as not built.
+    if (snowmanBuilt !== undefined && !isBoolean(snowmanBuilt)) return freshLoad();
     // Saves from before the neighbour rule have no askedAboutRoad; the neighbour loads as not asked.
     if (askedAboutRoad !== undefined && !isBoolean(askedAboutRoad)) return freshLoad();
     // Saves from before the weather rule have no weatherTurn; the next home garden look is rainy.
@@ -348,6 +362,8 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       pot: isPatchState(pot) ? pot : 'empty',
       backpackOpened: backpackOpened === true,
       watered: watered === true,
+      harvested: harvested === true,
+      snowmanBuilt: snowmanBuilt === true,
       askedAboutRoad: askedAboutRoad === true,
       weatherTurn: isNonNegativeInteger(weatherTurn) ? weatherTurn : 0,
       mapMarkFollowed: mapMarkFollowed === true,

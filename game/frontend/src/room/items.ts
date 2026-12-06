@@ -7,6 +7,9 @@ export const SOIL_PATCH_PLACE = 'soil-patch';
 /** The place a seed is planted in the flower pot. */
 export const POT_PLACE = 'flower-pot';
 
+/** The carrot's item id. The carrot builds the snowman at the winter garden snowman spot. */
+export const CARROT_ID = 'carrot';
+
 /**
  * One usable item: what it is, where it fits, what using it there does, and the boy's line
  * when it is used anywhere else.
@@ -52,6 +55,14 @@ export const MAP_ITEM: LootItem = {
   name: 'Map',
   description: 'A folded map of the Known world, with a green mark far away.',
   icon: 'map',
+};
+
+/** The carrot the boy pulls from the watered soil patch. Added to the inventory once per harvest. */
+export const CARROT_ITEM: LootItem = {
+  id: 'carrot',
+  name: 'Carrot',
+  description: 'A carrot pulled from the soil patch.',
+  icon: 'carrot',
 };
 
 /** A fresh inventory entry for the item with the given id. */
