@@ -44,9 +44,11 @@
   gap: var(--space-sm);
   min-width: 0;
 }
-.visitor-diary__title { margin: 0; min-width: 0; color: var(--color-gold); font-size: var(--font-section); }
+.visitor-diary__title { flex: 1 1 auto; margin: 0; min-width: 0; color: var(--color-gold); font-size: var(--font-section); }
 
 .visitor-diary__stop {
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-width: 44px;
   min-height: 44px;
   padding: 0 var(--space-sm);
@@ -98,6 +100,8 @@
 
 /* CLOSE takes STOP's place once the visit has ended: same size and look, 44x44 at least. */
 .visitor-diary__close {
+  flex: 0 0 auto;
+  white-space: nowrap;
   min-width: 44px;
   min-height: 44px;
   padding: 0 var(--space-sm);
@@ -146,7 +150,8 @@
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
-  max-width: calc(100% - 2 * var(--hud-button-inset));
+  /* Portrait: the button wraps to the room's left side, beside the three HUD buttons. */
+  max-width: calc(100% - 2 * var(--hud-button-inset) - 3 * var(--hud-button-size) - 3 * var(--hud-button-gap));
   padding: var(--space-xs) var(--space-md);
   background: var(--color-gold);
   color: var(--color-navy);
@@ -158,6 +163,15 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+/* Short landscape phones: the room's signboard runs under the top row, so the button moves to the empty
+   bottom-left, under the dialogue box. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .watch-visitor-button {
+    top: auto;
+    bottom: calc(var(--hud-button-inset) + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100% - 2 * var(--hud-button-inset));
+  }
 }
 .watch-visitor-button:active { background: var(--color-wood-mid); transform: translateY(1px); }
 .watch-visitor-button:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }

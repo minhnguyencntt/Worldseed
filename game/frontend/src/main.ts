@@ -119,9 +119,14 @@ function placeBox(el: HTMLElement, box: ScreenBox): void {
  */
 function diaryBox(roomBox: ScreenBox): ScreenBox {
   const shortLandscape = window.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches ?? false;
-  if (!shortLandscape) return roomBox;
-  return { left: 0, top: 0, width: roomBox.left, height: window.innerHeight };
+  if (shortLandscape) return { left: 0, top: 0, width: roomBox.left, height: window.innerHeight };
+  // Portrait: the strip under the room, same width, so the room and the boy stay in view.
+  const top = roomBox.top + roomBox.height + DIARY_GAP_PX;
+  return { left: roomBox.left, top, width: roomBox.width, height: Math.max(0, window.innerHeight - top - DIARY_GAP_PX) };
 }
+
+/** Space between the visit's room and the diary panel under it. */
+const DIARY_GAP_PX = 8;
 
 /**
  * STOP or close: drops the visit's panels, timers and game, and shows the player's elements again
@@ -156,6 +161,8 @@ function mountVisit(roomBox: ScreenBox): { destroy(): void } {
   const diary = createVisitorDiary({ onStop: endVisit, onClose: endVisit });
   host.appendChild(diary.root);
   placeBox(diary.root, diaryBox(roomBox));
+  // The diary sits beside or under the room, never on the HUD row, so it needs no HUD padding here.
+  diary.root.style.paddingTop = 'var(--space-sm)';
   diary.show();
 
   let timer: ReturnType<typeof setTimeout> | undefined;
