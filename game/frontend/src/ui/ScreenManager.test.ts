@@ -197,7 +197,7 @@ describe('ScreenManager persistence', () => {
     reloaded.manager.restore();
     expect(reloaded.manager.current).toBe('room');
     expect(screens(reloaded.host)).toEqual(['room']);
-    expect(reloaded.state.inventory.map((i) => i.id)).toEqual(['seed', 'a']);
+    expect(reloaded.state.inventory.map((i) => i.id)).toEqual(['a']);
     expect(reloaded.state.journal).toEqual(['Entry']);
     expect(reloaded.state.position).toEqual(SPAWNS.room);
   });

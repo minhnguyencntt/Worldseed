@@ -1,8 +1,10 @@
 import type { LootItem, Point } from './types';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
-import { createItem } from './items';
 import { payQuestRewards } from './quests';
+
+/** The Backpack object in the boy's room, which gives the seed once by SEARCH or LOOT. */
+const BACKPACK_OBJECT_ID = 'backpack';
 
 /** Whether the soil patch is empty or has a seed planted in it. */
 export const PATCH_STATES = ['empty', 'planted'] as const;
@@ -122,7 +124,7 @@ export function createDefaultState(): GameState {
     looted: new Set<string>(),
     lookedUnder: new Set<string>(),
     opened: new Set<string>(),
-    inventory: [createItem('seed')],
+    inventory: [],
     purse: 0,
     parcels: 0,
     journal: [],
@@ -352,6 +354,10 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       questsPaid: new Set(questsPaid ?? []),
       villageFrom: isVillageEntry(villageFrom) ? villageFrom : DEFAULT_VILLAGE_ENTRY,
     };
+    // A save that holds the seed, or has planted it, has had the Backpack's seed: the Backpack counts as emptied.
+    if (state.inventory.some((i) => i.id === 'seed') || state.patch === 'planted' || state.pot === 'planted') {
+      state.looted.add(BACKPACK_OBJECT_ID);
+    }
     // Old steps are paid here, once: the record in questsPaid stops any later load from paying again.
     const paidOnLoad = payQuestRewards(state);
     return { state, paidOnLoad };

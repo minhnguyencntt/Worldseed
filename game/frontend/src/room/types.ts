@@ -45,6 +45,11 @@ export interface RoomObject {
   /** What SEARCH says once the loot is taken; the general line is used when absent. */
   searchEmpty?: string;
   loot: LootItem[];
+  /**
+   * Present only on objects whose loot is also given by SEARCH, the first time either is used.
+   * LOOT then needs no SEARCH first on these objects.
+   */
+  lootOnSearch?: boolean;
   /** Present only on objects that offer LOOK UNDER. */
   lookUnder?: LookUnder;
   /** Present only on objects that can be opened. */

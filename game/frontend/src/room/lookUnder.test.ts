@@ -9,6 +9,7 @@ import {
   type StorageLike,
 } from './gameState';
 import { isEmpty, loot, lookUnder, search } from './interactions';
+import { createItem } from './items';
 import { boysRoom } from './rooms/boysRoom';
 
 // Contract (LOOK UNDER on the bed):
@@ -34,7 +35,7 @@ function makeStorage() {
   };
 }
 
-// A new game starts with a seed; the cases below count only what LOOK UNDER and the coins add.
+// A new game starts with an empty backpack; the cases below count only what LOOK UNDER and the coins add.
 const freshState = (): GameState => createDefaultState();
 
 const maps = (s: GameState) => s.inventory.filter((i) => i.id === 'map');
@@ -108,6 +109,7 @@ describe('LOOK UNDER: the map is given once', () => {
 
   it('leaves the seed the boy already holds in the backpack', () => {
     const state = freshState();
+    state.inventory.push(createItem('seed'));
     lookUnder(boysRoom, state, BED);
     lookUnder(boysRoom, state, BED);
     expect(state.inventory.map((i) => i.id).sort()).toEqual(['map', 'seed']);

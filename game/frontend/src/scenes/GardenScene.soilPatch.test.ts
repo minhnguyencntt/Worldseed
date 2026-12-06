@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createDefaultState, createStateStore, loadState, type StateStore, type GameState } from '../room/gameState';
-import { SOIL_PATCH_PLACE, useItem } from '../room/items';
+import { createItem, SOIL_PATCH_PLACE, useItem } from '../room/items';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { doorHitArea } from '../room/doorHitArea';
 import { henHitArea } from '../room/henHitAreas';
@@ -310,11 +310,12 @@ const isPlantingLine = (line: string) => /plant/i.test(line) && /patch/i.test(li
 const plantingPlayed = (m: Mount) => m.sprites.some((s) => s.played.some((k) => /plant/i.test(k)));
 const sproutShown = (m: Mount) => m.sprites.some((s) => /sprout/i.test(s.key) && s.visible && s.alpha > 0);
 
-/** A store holding a fresh game, with the seed or the patch changed as asked. */
+/** A store holding a fresh game, with the seed or the patch changed as asked. The boy holds the seed unless told otherwise. */
 function storeWith(options: { seed?: boolean; planted?: boolean; storage?: ReturnType<typeof makeStorage> } = {}): StateStore {
   const store = createStateStore(options.storage ?? makeStorage());
   store.update((s) => {
     if (options.seed === false) s.inventory = [];
+    else s.inventory.push(createItem('seed'));
     if (options.planted) s.patch = 'planted';
   });
   return store;

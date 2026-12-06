@@ -62,6 +62,8 @@ describe('round 1 room modules together', () => {
 
   it('inspect, search and loot the bed, then persist and reload the state', () => {
     const state = createDefaultState();
+    // The boy takes the seed from the Backpack first, as a new game does.
+    search(boysRoom, state, 'backpack');
     const bed = boysRoom.objects.find((o) => o.id === 'bed')!;
     expect(inspect(boysRoom, state, 'bed').text).toBe(bed.inspect);
     expect(loot(boysRoom, state, 'bed').items).toEqual([]);

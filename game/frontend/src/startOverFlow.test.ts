@@ -108,7 +108,7 @@ describe('START OVER confirm wipes the save and restarts', () => {
     const s = saved();
     if (s) {
       expect(s.started).toBe(false);
-      expect(s.inventory.map((i: { id: string }) => i.id)).toEqual(['seed']);
+      expect(s.inventory.map((i: { id: string }) => i.id)).toEqual([]);
       expect(s.journal).toEqual([]);
       expect(s.looted).toEqual([]);
     }
@@ -144,7 +144,7 @@ describe('START OVER confirm wipes the save and restarts', () => {
     const door = boysRoom.objects.find((o) => o.id === 'door')!.position;
     expect(s.screen).toBe('room');
     expect(s.position).toEqual({ x: door.x, y: door.y });
-    expect(s.inventory.map((i: { id: string }) => i.id)).toEqual(['seed']);
+    expect(s.inventory.map((i: { id: string }) => i.id)).toEqual([]);
     expect(s.journal).toEqual([]);
     expect(s.looted).toEqual([]);
   });

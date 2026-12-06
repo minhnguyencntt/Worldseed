@@ -73,7 +73,7 @@ const oldSave = (inventory: unknown[]) =>
     journal: [],
   });
 
-// A new game starts with a seed; these cases start from an empty backpack.
+// A new game starts with an empty backpack; these cases start from it.
 const freshState = () => {
   const s = createDefaultState();
   s.inventory = [];

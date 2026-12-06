@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultState, createStateStore, saveState, STORAGE_KEY } from './gameState';
 import { lookOutside } from './interactions';
+import { createItem } from './items';
 
 // Contract (home garden weather, LOOK OUTSIDE):
 //  - lookOutside(target, world) with world 'garden' (the home garden) or 'winter'. The target is a
@@ -94,6 +95,10 @@ describe('home garden weather: the boy rain line', () => {
 describe('home garden weather: seed planting hint', () => {
   it('a held seed with the soil patch empty still returns the hint on rainy and sunny looks', () => {
     const storage = makeStorage();
+    // The boy holds the seed the Backpack gives, with the soil patch still empty.
+    const held = createDefaultState();
+    held.inventory.push(createItem('seed'));
+    saveState(held, storage);
     const looks = [0, 1, 2, 3].map(() => gardenLookAfterReload(storage));
     expect(looks.map((l) => l.weather)).toEqual(['rain', 'sun', 'rain', 'sun']);
     for (const look of looks) expect(look.hint).toBe(PLANT_HINT);

@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { beforeEach } from 'vitest';
-import { createDefaultState, createStateStore, loadState, saveState, STORAGE_KEY } from './gameState';
+import {
+  createDefaultState,
+  createStateStore,
+  loadState,
+  saveState,
+  STORAGE_KEY,
+  type GameState,
+} from './gameState';
+import { createItem } from './items';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 import {
@@ -56,7 +64,7 @@ const room: Room = {
   ],
 };
 
-// A new game starts with a seed; these cases start from an empty backpack.
+// A new game starts with an empty inventory; these cases start from an empty backpack.
 const freshState = () => {
   const s = createDefaultState();
   s.inventory = [];
@@ -463,5 +471,139 @@ describe('village gates: home garden gate, return gate and the entry record', ()
     expect(reloaded.state.screen).toBe('village');
     expect(returnFromVillage(reloaded)).toBe(boysRoom.id);
     expect(reloaded.state.screen).toBe('garden');
+  });
+});
+
+describe('boys room backpack gives the seed once', () => {
+  const GENERAL_EMPTY = 'There is nothing left here.';
+  const backpack = boysRoom.objects.find((o) => o.id === 'backpack')!;
+  const emptyLine = (): string =>
+    (backpack as unknown as { searchEmpty?: string }).searchEmpty ?? GENERAL_EMPTY;
+  const seedsHeld = (state: GameState) => state.inventory.filter((i) => i.id === 'seed');
+
+  /** An in-memory storage, so a store can be reloaded from what it saved. */
+  const memoryStorage = () => {
+    const data = new Map<string, string>();
+    return {
+      getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+      setItem: (k: string, v: string) => void data.set(k, String(v)),
+      removeItem: (k: string) => void data.delete(k),
+    };
+  };
+
+  /** A started game saved to storage, with `edit` applied to its saved JSON, then loaded. */
+  const loadEdited = (edit: (data: Record<string, unknown>) => void): GameState => {
+    const storage = memoryStorage();
+    const started = createDefaultState();
+    started.started = true;
+    saveState(started, storage);
+    const data = JSON.parse(storage.getItem(STORAGE_KEY)!) as Record<string, unknown>;
+    edit(data);
+    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return loadState(storage);
+  };
+
+  it('a new game holds no seed before the backpack is searched or looted', () => {
+    expect(seedsHeld(createDefaultState())).toHaveLength(0);
+  });
+
+  it('searching the backpack in a new game adds the seed once, and the line says it was found', () => {
+    const state = createDefaultState();
+    const { text } = search(boysRoom, state, 'backpack');
+    expect(text).toMatch(/found/i);
+    expect(text).not.toMatch(/empty/i);
+    const seeds = seedsHeld(state);
+    expect(seeds).toHaveLength(1);
+    expect(seeds[0].name.trim().length).toBeGreaterThan(0);
+    expect(seeds[0].description.trim().length).toBeGreaterThan(0);
+    expect(seeds[0].icon.trim().length).toBeGreaterThan(0);
+  });
+
+  it('inspecting the backpack while the seed is still inside does not say it is empty', () => {
+    const state = createDefaultState();
+    const { text } = inspect(boysRoom, state, 'backpack');
+    expect(text).not.toMatch(/empty/i);
+  });
+
+  it('looting after the search adds no second seed, and the backpack says it is empty', () => {
+    const state = createDefaultState();
+    search(boysRoom, state, 'backpack');
+    const result = loot(boysRoom, state, 'backpack');
+    expect(result.items).toEqual([]);
+    expect(isEmpty(boysRoom, state, 'backpack')).toBe(true);
+    expect(seedsHeld(state)).toHaveLength(1);
+    const again = search(boysRoom, state, 'backpack').text;
+    expect(again).toMatch(/empty/i);
+    expect(again).toBe(emptyLine());
+    expect(seedsHeld(state)).toHaveLength(1);
+  });
+
+  it('looting a new game straight away gives the seed once', () => {
+    const state = createDefaultState();
+    const result = loot(boysRoom, state, 'backpack');
+    expect(result.items.map((i) => i.id)).toEqual(['seed']);
+    expect(seedsHeld(state)).toHaveLength(1);
+    const again = loot(boysRoom, state, 'backpack');
+    expect(again.items).toEqual([]);
+    expect(again.empty).toBe(true);
+    expect(seedsHeld(state)).toHaveLength(1);
+  });
+
+  it('after a loot straight away, searching says the backpack is empty and adds no seed', () => {
+    const state = createDefaultState();
+    loot(boysRoom, state, 'backpack');
+    expect(search(boysRoom, state, 'backpack').text).toBe(emptyLine());
+    expect(seedsHeld(state)).toHaveLength(1);
+  });
+
+  it('any number of searches and loots gives one seed', () => {
+    const state = createDefaultState();
+    for (let n = 0; n < 3; n++) {
+      search(boysRoom, state, 'backpack');
+      loot(boysRoom, state, 'backpack');
+    }
+    expect(seedsHeld(state)).toHaveLength(1);
+  });
+
+  it('after a reload the seed is still held once and the backpack is still empty', () => {
+    const storage = memoryStorage();
+    const store = createStateStore(storage);
+    search(boysRoom, store, 'backpack');
+    const reloaded = createStateStore(storage);
+    expect(seedsHeld(reloaded.state)).toHaveLength(1);
+    expect(loot(boysRoom, reloaded, 'backpack').items).toEqual([]);
+    expect(search(boysRoom, reloaded, 'backpack').text).toBe(emptyLine());
+    expect(seedsHeld(reloaded.state)).toHaveLength(1);
+  });
+
+  it('an old save that already holds the seed counts the backpack as emptied', () => {
+    const state = loadEdited((d) => {
+      d.inventory = [createItem('seed')];
+    });
+    expect(loot(boysRoom, state, 'backpack').items).toEqual([]);
+    expect(search(boysRoom, state, 'backpack').text).toBe(emptyLine());
+    expect(seedsHeld(state)).toHaveLength(1);
+  });
+
+  it.each([
+    ['the soil patch', 'patch'],
+    ['the flower pot', 'pot'],
+  ])('an old save whose seed was planted in %s counts the backpack as emptied', (_label, field) => {
+    const state = loadEdited((d) => {
+      d.inventory = [];
+      d[field] = 'planted';
+    });
+    expect(loot(boysRoom, state, 'backpack').items).toEqual([]);
+    expect(search(boysRoom, state, 'backpack').text).toBe(emptyLine());
+    expect(seedsHeld(state)).toHaveLength(0);
+  });
+
+  it('an old save with no seed and nothing planted gives the seed from the backpack, once', () => {
+    const state = loadEdited((d) => {
+      d.inventory = [];
+    });
+    search(boysRoom, state, 'backpack');
+    expect(loot(boysRoom, state, 'backpack').items).toEqual([]);
+    expect(seedsHeld(state)).toHaveLength(1);
   });
 });

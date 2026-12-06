@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultState, type GameState } from './gameState';
-import { useItem } from './items';
+import { createItem, useItem } from './items';
 
 // Contract (usable items):
 //  - useItem(state, itemId, place) uses one item at a place. It returns { used, line }.
 //  - The seed fits the place 'soil-patch'. There it plants the patch (patch becomes 'planted'),
 //    adds a journal entry about the seed, and removes exactly one seed from the inventory.
 //  - Used anywhere else, the state is left unchanged and `line` is the boy's line (non-empty).
-//  - A new game holds one seed in the inventory.
+//  - A new game holds no seed; the Backpack gives it. These cases start from a boy holding one.
 
 const SOIL_PATCH = 'soil-patch';
 
@@ -23,14 +23,14 @@ const key = { id: 'key', name: 'Brass key', description: 'Opens something.', ico
 
 describe('items: use where it fits', () => {
   it('using the seed on the soil patch plants the patch', () => {
-    const state = createDefaultState();
+    const state = withInventory([createItem('seed')]);
     const result = useItem(state, 'seed', SOIL_PATCH);
     expect(result.used).toBe(true);
     expect(state.patch).toBe('planted');
   });
 
   it('using the seed on the soil patch adds a journal entry about the seed', () => {
-    const state = createDefaultState();
+    const state = withInventory([createItem('seed')]);
     const before = state.journal.length;
     useItem(state, 'seed', SOIL_PATCH);
     expect(state.journal).toHaveLength(before + 1);
@@ -38,24 +38,21 @@ describe('items: use where it fits', () => {
   });
 
   it('using the seed on the soil patch removes that one seed', () => {
-    const state = createDefaultState();
+    const state = withInventory([createItem('seed')]);
     expect(seedCount(state)).toBe(1);
     useItem(state, 'seed', SOIL_PATCH);
     expect(seedCount(state)).toBe(0);
   });
 
   it('removes exactly one copy when there are two seeds', () => {
-    const state = withInventory([
-      ...createDefaultState().inventory,
-      ...createDefaultState().inventory,
-    ]);
+    const state = withInventory([createItem('seed'), createItem('seed')]);
     expect(seedCount(state)).toBe(2);
     useItem(state, 'seed', SOIL_PATCH);
     expect(seedCount(state)).toBe(1);
   });
 
   it('leaves other inventory items in place', () => {
-    const state = withInventory([...createDefaultState().inventory, key]);
+    const state = withInventory([createItem('seed'), key]);
     useItem(state, 'seed', SOIL_PATCH);
     expect(state.inventory).toEqual([key]);
   });
@@ -80,7 +77,7 @@ describe('items: use elsewhere', () => {
   });
 
   it('keeps the seed and the empty patch when used elsewhere', () => {
-    const state = createDefaultState();
+    const state = withInventory([createItem('seed')]);
     useItem(state, 'seed', 'door');
     expect(seedCount(state)).toBe(1);
     expect(state.patch).toBe('empty');

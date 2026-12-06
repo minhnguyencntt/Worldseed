@@ -89,6 +89,8 @@ describe('a visit game', () => {
 
     const visit = createVisitGame();
 
+    // The boy takes the seed from the Backpack first; a fresh visit game has none yet.
+    search(boysRoom, visit, 'backpack');
     // Loot: search the bookshelf, then take its loot.
     search(boysRoom, visit, 'bookshelf');
     const looted = loot(boysRoom, visit, 'bookshelf');

@@ -16,7 +16,7 @@ const EXPECTED_LOOT: Record<string, string[]> = {
   door: [],
   window: [],
   pot: [],
-  backpack: [],
+  backpack: ['seed'],
 };
 
 const norm = (s: string) => s.toLowerCase().replace(/[-_]/g, ' ').trim();
