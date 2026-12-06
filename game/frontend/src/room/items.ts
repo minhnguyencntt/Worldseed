@@ -54,6 +54,14 @@ export const MAP_ITEM: LootItem = {
   icon: 'map',
 };
 
+/** The carrot the boy pulls from the watered soil patch. Added to the inventory once per harvest. */
+export const CARROT_ITEM: LootItem = {
+  id: 'carrot',
+  name: 'Carrot',
+  description: 'A carrot pulled from the soil patch.',
+  icon: 'carrot',
+};
+
 /** A fresh inventory entry for the item with the given id. */
 export function createItem(id: string): LootItem {
   const def = ITEM_DEFINITIONS[id];

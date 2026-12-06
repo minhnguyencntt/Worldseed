@@ -1,6 +1,7 @@
 import type { GameState, StateStore, VillageEntry, WorldId } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 import { payQuestRewards } from './quests';
+import { CARROT_ITEM } from './items';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 
@@ -167,6 +168,33 @@ export function water(target: StateTarget, spot: WaterSpot = 'garden'): TextResu
     s.journal.push(WATERING_FIRST_LINE);
   });
   return { text: WATERING_FIRST_LINE };
+}
+
+/** The boy's line when he pulls the carrot from the watered soil patch. */
+export const HARVEST_LINE = 'I pulled a carrot from the soil patch.';
+/** The line for every harvest after the first. It changes nothing. */
+export const HARVEST_REPEAT_LINE = 'The soil patch has nothing more to give.';
+const HARVEST_NOT_READY_LINE = 'The soil patch is not ready yet.';
+const GENERAL_NOTHING_TO_HARVEST = 'There is nothing to harvest here.';
+
+/**
+ * HARVEST: works on the garden soil patch once a seed is planted and the patch is watered. The
+ * first harvest adds one carrot to the inventory, saves the patch as harvested and journals the
+ * boy's line. Later harvests return the repeat line and add no carrot. An unwatered patch gives
+ * no carrot. With no seed planted, nothing changes.
+ */
+export function harvest(target: StateTarget): TextResult {
+  const state = readState(target);
+  if (state.patch !== 'planted') return { text: GENERAL_NOTHING_TO_HARVEST };
+  if (!state.watered) return { text: HARVEST_NOT_READY_LINE };
+  if (state.harvested) return { text: HARVEST_REPEAT_LINE };
+
+  change(target, (s) => {
+    s.harvested = true;
+    s.inventory.push({ ...CARROT_ITEM });
+    s.journal.push(HARVEST_LINE);
+  });
+  return { text: HARVEST_LINE };
 }
 
 /** The neighbour's answer about the long road. Given on every ask. */
