@@ -15,15 +15,22 @@ import {
   WINTER_BOY_WALK_KEY,
 } from './winterAnimations';
 import { createVillageAnimations, loadVillageAnimationSheets } from './villageAnimations';
+import { PARCEL_SPOTS, parcelAt, parcelsLeft, type ParcelSpot } from '../room/parcelHitArea';
 
 export const VILLAGE_SCENE_KEY = 'village';
 export const VILLAGE_HOOKS_KEY = 'villageHooks';
+/** Registry key for the saved count of parcels the boy has picked up on the snow job. */
+export const VILLAGE_PARCELS_KEY = 'villageParcels';
+const PARCEL_TEXTURE = 'village-parcel';
+const PARCEL_SCALE = 0.5;
 
 export interface VillageHooks {
   /** The boy stands at the winter gate after it was tapped: the winter garden shows again. */
   onReturn?(): void;
   /** The boy stands at a shop stall after it was tapped: that stall's shop opens. */
   onStall?(shopId: string): void;
+  /** The boy has picked up a parcel: the caller pays and records it. Fires once per pickup. */
+  onParcel?(): void;
 }
 
 const VILLAGE_WIDTH = villageRoom.width;
@@ -65,6 +72,12 @@ export class VillageScene extends Phaser.Scene {
   private pendingStall: string | null = null;
   /** The live name of the gate under the pointer or the last tap. */
   private exitLabel?: ExitLabel;
+  /** Parcels picked up so far on the snow job: the saved count, then each pickup in this scene. */
+  private picked = 0;
+  /** The parcel the boy is walking to, null when no parcel was tapped. */
+  private pendingParcel: ParcelSpot | null = null;
+  /** The drawn parcel sprite of each spot still on the ground, by spot index. */
+  private parcelSprites = new Map<number, Phaser.GameObjects.Image>();
 
   constructor() {
     super(VILLAGE_SCENE_KEY);
@@ -72,6 +85,7 @@ export class VillageScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('village-scene', `${import.meta.env.BASE_URL}art/village/village-scene.webp`);
+    this.load.image(PARCEL_TEXTURE, `${import.meta.env.BASE_URL}art/village-parcel.png`);
     loadVillageAnimationSheets(this);
     loadWinterBoySheets(this);
   }
@@ -81,6 +95,16 @@ export class VillageScene extends Phaser.Scene {
     this.objects = [this.add.image(0, 0, 'village-scene').setOrigin(0, 0)];
     this.objects.push(...createVillageAnimations(this, this.reduceMotion));
     createWinterBoyAnimations(this);
+
+    const saved = this.game.registry.get(VILLAGE_PARCELS_KEY);
+    this.picked = typeof saved === 'number' ? saved : 0;
+    this.pendingParcel = null;
+    this.parcelSprites = new Map();
+    for (const spot of parcelsLeft(this.picked)) {
+      const parcel = this.add.image(spot.at.x, spot.at.y, PARCEL_TEXTURE).setOrigin(0.5, 1).setScale(PARCEL_SCALE);
+      this.objects.push(parcel);
+      this.parcelSprites.set(spot.index, parcel);
+    }
 
     // The boy arrives at the village spawn, by the well.
     const spawn = villageRoom.spawn ?? { x: 160, y: 130 };
@@ -140,6 +164,8 @@ export class VillageScene extends Phaser.Scene {
       this.walker = undefined;
       this.pendingReturn = false;
       this.pendingStall = null;
+      this.pendingParcel = null;
+      this.parcelSprites.clear();
       for (const o of this.objects) {
         (o as Phaser.GameObjects.Sprite).anims?.stop?.();
         o.destroy();
@@ -173,7 +199,11 @@ export class VillageScene extends Phaser.Scene {
 
     // The return and the shop fire once the boy has arrived and stands still.
     if (walker.state !== 'idle' || boy.x !== walker.position.x || boy.y !== walker.position.y) return;
-    if (this.pendingReturn) {
+    if (this.pendingParcel) {
+      const spot = this.pendingParcel;
+      this.pendingParcel = null;
+      this.pickUpParcel(spot);
+    } else if (this.pendingReturn) {
       this.pendingReturn = false;
       const hooks = this.game.registry.get(VILLAGE_HOOKS_KEY) as VillageHooks | undefined;
       hooks?.onReturn?.();
@@ -191,6 +221,13 @@ export class VillageScene extends Phaser.Scene {
     this.exitLabel?.show(gateLabelAt(point));
     this.pendingReturn = false;
     this.pendingStall = null;
+    this.pendingParcel = null;
+    const parcel = parcelAt(point, PARCEL_SPOTS.filter((s) => this.parcelSprites.has(s.index)));
+    if (parcel) {
+      this.pendingParcel = parcel;
+      this.walkNear(parcel.at);
+      return;
+    }
     if (isGateTap(point)) {
       this.pendingReturn = true;
       this.walkNear(GATE);
@@ -203,6 +240,18 @@ export class VillageScene extends Phaser.Scene {
       return;
     }
     this.walkNear(point);
+  }
+
+  /** The boy has reached a parcel: it leaves the ground and the hook fires once. Nothing is paid here. */
+  private pickUpParcel(spot: ParcelSpot): void {
+    const sprite = this.parcelSprites.get(spot.index);
+    if (!sprite) return;
+    this.parcelSprites.delete(spot.index);
+    this.objects = this.objects.filter((o) => o !== sprite);
+    sprite.destroy();
+    this.picked += 1;
+    const hooks = this.game.registry.get(VILLAGE_HOOKS_KEY) as VillageHooks | undefined;
+    hooks?.onParcel?.();
   }
 
   /** Walks to the nearest free cell to a point: the boy stops beside a house or the well rather than in it. */

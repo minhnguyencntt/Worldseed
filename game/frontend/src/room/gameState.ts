@@ -66,6 +66,8 @@ export interface GameState {
   inventory: LootItem[];
   /** Coins the boy carries. Coin finds add to it; shops spend from it. */
   purse: number;
+  /** Parcels the boy has picked up on the snow job. Missing or invalid in old saves means 0. */
+  parcels: number;
   journal: string[];
   /** The soil patch: 'planted' once a seed is put in it. */
   patch: PatchState;
@@ -122,6 +124,7 @@ export function createDefaultState(): GameState {
     opened: new Set<string>(),
     inventory: [createItem('seed')],
     purse: 0,
+    parcels: 0,
     journal: [],
     patch: 'empty',
     pot: 'empty',
@@ -204,6 +207,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       opened: [...state.opened],
       inventory: state.inventory,
       purse: state.purse,
+      parcels: state.parcels,
       journal: state.journal,
       patch: state.patch,
       pot: state.pot,
@@ -259,6 +263,7 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       opened,
       inventory,
       purse,
+      parcels,
       journal,
       patch,
       pot,
@@ -334,6 +339,8 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       opened: new Set(opened ?? []),
       inventory: inventory.filter((i) => i.id !== 'coins').map((i) => ({ ...i })),
       purse: migratedPurse,
+      // Saves from before the snow job have no parcels count; it loads as 0.
+      parcels: isNonNegativeInteger(parcels) ? parcels : 0,
       journal: [...journal],
       patch: isPatchState(patch) ? patch : 'empty',
       pot: isPatchState(pot) ? pot : 'empty',
