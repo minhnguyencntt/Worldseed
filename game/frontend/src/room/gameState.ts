@@ -27,6 +27,14 @@ export type SavedScreen = (typeof SCREEN_IDS)[number];
  */
 export type ScreenId = Exclude<SavedScreen, 'outside' | 'village'>;
 
+/** The outdoor screens the boy can go into the village from through its gate. */
+export const VILLAGE_ENTRIES = ['home-garden', 'winter-garden'] as const;
+export type VillageEntry = (typeof VILLAGE_ENTRIES)[number];
+/** The entry an old save is taken to have used: the village return gate leads to the winter garden. */
+export const DEFAULT_VILLAGE_ENTRY: VillageEntry = 'winter-garden';
+
+const isVillageEntry = (v: unknown): v is VillageEntry => VILLAGE_ENTRIES.includes(v as VillageEntry);
+
 export const FACINGS = ['up', 'down', 'left', 'right'] as const;
 export type Facing = (typeof FACINGS)[number];
 
@@ -75,6 +83,8 @@ export interface GameState {
   mapMarkFollowed: boolean;
   /** Ids of the quests whose coins were paid into the purse. Missing in old saves means none paid. */
   questsPaid: Set<string>;
+  /** The outdoor screen the boy entered the village from. Missing in old saves means the winter garden. */
+  villageFrom: VillageEntry;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -121,6 +131,7 @@ export function createDefaultState(): GameState {
     weatherTurn: 0,
     mapMarkFollowed: false,
     questsPaid: new Set<string>(),
+    villageFrom: DEFAULT_VILLAGE_ENTRY,
   };
 }
 
@@ -202,6 +213,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       weatherTurn: state.weatherTurn,
       mapMarkFollowed: state.mapMarkFollowed,
       questsPaid: [...state.questsPaid],
+      villageFrom: state.villageFrom,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -256,6 +268,7 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       weatherTurn,
       mapMarkFollowed,
       questsPaid,
+      villageFrom,
     } = data;
     if (!isBoolean(started)) return freshLoad();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -298,6 +311,8 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
     if (questsPaid !== undefined && (!Array.isArray(questsPaid) || !questsPaid.every(isString))) {
       return freshLoad();
     }
+    // Saves from before the village entry record have none; the return gate leads to the winter garden.
+    if (villageFrom !== undefined && !isVillageEntry(villageFrom)) return freshLoad();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -328,6 +343,7 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       weatherTurn: isNonNegativeInteger(weatherTurn) ? weatherTurn : 0,
       mapMarkFollowed: mapMarkFollowed === true,
       questsPaid: new Set(questsPaid ?? []),
+      villageFrom: isVillageEntry(villageFrom) ? villageFrom : DEFAULT_VILLAGE_ENTRY,
     };
     // Old steps are paid here, once: the record in questsPaid stops any later load from paying again.
     const paidOnLoad = payQuestRewards(state);

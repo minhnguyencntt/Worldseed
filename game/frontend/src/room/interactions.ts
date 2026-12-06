@@ -1,6 +1,8 @@
-import type { GameState, StateStore } from './gameState';
+import type { GameState, StateStore, VillageEntry, WorldId } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 import { payQuestRewards } from './quests';
+import { boysRoom } from './rooms/boysRoom';
+import { winterRoom } from './rooms/winterRoom';
 
 export interface TextResult {
   text: string;
@@ -220,6 +222,36 @@ export function followMapMark(target: StateTarget): TextResult {
     });
   }
   return { text: MAP_MARK_NOTE };
+}
+
+/**
+ * Going through a garden gate into the village: records the garden the boy came from and shows the
+ * village screen. The village return gate uses the record (see returnFromVillage).
+ */
+export function enterVillage(target: StateTarget, from: VillageEntry): void {
+  change(target, (s) => {
+    s.villageFrom = from;
+    s.screen = 'village';
+  });
+}
+
+/** The Home Garden gate: it takes the boy into the village. It gives no line, so the text is empty. */
+export function gardenGateTap(target: StateTarget): TextResult {
+  enterVillage(target, 'home-garden');
+  return { text: '' };
+}
+
+/**
+ * The village return gate: the boy goes back to the garden he entered from, the Home Garden or the
+ * winter garden. Saves without the record count as the winter garden.
+ */
+export function returnFromVillage(target: StateTarget): WorldId {
+  const world: WorldId = readState(target).villageFrom === 'home-garden' ? boysRoom.id : winterRoom.id;
+  change(target, (s) => {
+    s.world = world;
+    s.screen = 'garden';
+  });
+  return world;
 }
 
 const GENERAL_WONT_OPEN = 'That will not open.';
