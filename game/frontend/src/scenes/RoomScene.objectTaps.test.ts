@@ -216,3 +216,54 @@ describe('boy restored at (165,135) reaches every object and the floor', () => {
     });
   }
 });
+
+describe('a tap always ends with the tapped object, and a later tap replaces an earlier pending one', () => {
+  it('a table tap, then a bed tap once the table walk has ended: each tap ends at its own object', async () => {
+    const { boysRoom, tap, objects } = await rig();
+    const table = boysRoom.objects.find((x) => x.id === 'table')!;
+    const bed = boysRoom.objects.find((x) => x.id === 'bed')!;
+    tap('touch', table.position.x, table.position.y);
+    tap('touch', bed.position.x, bed.position.y);
+    expect(objects).toEqual(['table', 'bed']);
+  });
+
+  it('a second object tapped while the boy still walks to a first: the first never arrives', async () => {
+    const { boysRoom, handlers, scene, settle, objects } = await rig();
+    const table = boysRoom.objects.find((x) => x.id === 'table')!;
+    const bed = boysRoom.objects.find((x) => x.id === 'bed')!;
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    now += 500;
+    handlers.pointerdown(pointer('touch', table.position.x, table.position.y));
+    for (let i = 0; i < 10; i++) scene.update(0, 50);
+    expect(scene.walker.state).toBe('walking');
+    now += 500;
+    handlers.pointerdown(pointer('touch', bed.position.x, bed.position.y));
+    settle();
+    expect(objects).toEqual(['bed']);
+  });
+
+  it('a table tap while the boy already stands next to the table ends with the table', async () => {
+    const { boysRoom, tap, objects, settle } = await rig();
+    const table = boysRoom.objects.find((x) => x.id === 'table')!;
+    tap('touch', table.position.x, table.position.y);
+    settle();
+    tap('touch', table.position.x, table.position.y);
+    expect(objects).toEqual(['table', 'table']);
+  });
+
+  it('the bed tap right after a pot tap: the pot is never reported after the bed arrives', async () => {
+    const { boysRoom, handlers, scene, settle, objects } = await rig();
+    const pot = boysRoom.objects.find((x) => x.id === 'pot')!;
+    const bed = boysRoom.objects.find((x) => x.id === 'bed')!;
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    now += 500;
+    handlers.pointerdown(pointer('touch', pot.position.x, pot.position.y));
+    scene.update(0, 50);
+    now += 500;
+    handlers.pointerdown(pointer('touch', bed.position.x, bed.position.y));
+    settle();
+    expect(objects).toEqual(['bed']);
+  });
+});

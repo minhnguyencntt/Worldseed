@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beforeEach } from 'vitest';
 import { createDefaultState, createStateStore, loadState } from './gameState';
 import { boysRoom } from './rooms/boysRoom';
-import { inspect, isEmpty, loot, search } from './interactions';
+import { arrivalLine, inspect, isEmpty, loot, search } from './interactions';
 import type { Room } from './types';
 
 // Contract: inspect/search/loot(room, state, objectId) mutate `state` in place
@@ -310,5 +310,68 @@ describe('boys room table key', () => {
     expect(isEmpty(boysRoom, state, 'table')).toBe(true);
     expect(loot(boysRoom, state, 'table').items).toEqual([]);
     expect(state.inventory).toHaveLength(4);
+  });
+});
+
+// The line the boy says when a tap ends at an object: a line about that object. It is read, never run:
+// it journals nothing, loots nothing and changes no saved state.
+describe('arrivalLine: the line the boy says when he reaches a tapped object', () => {
+  it('is a line about the object (its description), for every object of the boy room', async () => {
+    const state = createDefaultState();
+    for (const o of boysRoom.objects) {
+      expect(arrivalLine(boysRoom, state, o.id)).toContain(o.inspect);
+    }
+  });
+
+  it('gives the flower pot its own line, not the bed or table line', async () => {
+    const state = createDefaultState();
+    expect(arrivalLine(boysRoom, state, 'pot')).toContain('flower pot');
+    expect(arrivalLine(boysRoom, state, 'pot')).not.toContain('patchwork bed');
+    expect(arrivalLine(boysRoom, state, 'bed')).not.toContain('flower pot');
+  });
+
+  it('uses the empty description once the object has been looted', async () => {
+    const state = createDefaultState();
+    loot(boysRoom, state, 'wardrobe');
+    expect(arrivalLine(boysRoom, state, 'wardrobe')).toBe(
+      boysRoom.objects.find((o) => o.id === 'wardrobe')!.inspectEmpty,
+    );
+  });
+
+  it('changes no saved state: no journal entry, no loot, no searched or inspected mark', async () => {
+    const state = createDefaultState();
+    const before = JSON.stringify({
+      journal: state.journal,
+      looted: [...state.looted],
+      inventory: state.inventory,
+      purse: state.purse,
+    });
+    for (const o of boysRoom.objects) arrivalLine(boysRoom, state, o.id);
+    const after = JSON.stringify({
+      journal: state.journal,
+      looted: [...state.looted],
+      inventory: state.inventory,
+      purse: state.purse,
+    });
+    expect(after).toBe(before);
+    expect(state.journal).toEqual([]);
+  });
+
+  it('through a store, writes nothing to storage', async () => {
+    const writes: string[] = [];
+    const data = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+      setItem: (k: string, v: string) => {
+        writes.push(k);
+        data.set(k, String(v));
+      },
+      removeItem: (k: string) => void data.delete(k),
+    };
+    const store = createStateStore(storage);
+    writes.length = 0;
+    arrivalLine(boysRoom, store, 'table');
+    expect(writes).toEqual([]);
+    expect(store.state.journal).toEqual([]);
   });
 });

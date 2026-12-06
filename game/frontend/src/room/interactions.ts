@@ -56,6 +56,16 @@ export function inspect(room: Room, state: StateTarget, objectId: string): TextR
   return { text: object.inspect };
 }
 
+/**
+ * The line the boy says when a tap ends at an object: a line about that object (its description,
+ * or its empty line once looted). It only reads the state: nothing is journaled, looted or saved.
+ */
+export function arrivalLine(room: Room, state: StateTarget, objectId: string): string {
+  const object = getObject(room, objectId);
+  if (readState(state).looted.has(object.id)) return object.inspectEmpty ?? GENERAL_EMPTY;
+  return object.inspect;
+}
+
 /** Describes what the object holds, or its empty line once its loot is taken. */
 export function search(room: Room, state: StateTarget, objectId: string): TextResult {
   const object = getObject(room, objectId);

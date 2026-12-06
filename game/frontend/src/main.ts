@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { lookOutside, openWindow, water } from './room/interactions';
+import { arrivalLine, lookOutside, openWindow, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -369,7 +369,11 @@ function mountGame(): void {
     roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
     roomGame.registry.set(GAME_STATE_KEY, roomState);
     roomGame.registry.set(ROOM_HOOKS_KEY, {
-      onObjectReady: (id: string) => room.actions?.open(id),
+      // The boy reached the object: its action menu opens and its line replaces the dialogue (read only).
+      onObjectReady: (id: string) => {
+        room.actions?.open(id);
+        room.say(arrivalLine(boysRoom, store, id));
+      },
       onDoorReady: () => room.doorChoice.open(),
       onLeaveObject: () => room.actions?.close(),
     });
