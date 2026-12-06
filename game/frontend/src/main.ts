@@ -30,7 +30,8 @@ import { createWinterLayout } from './ui/WinterLayout';
 import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from './ui/VillageLayout';
 import { GardenScene, GARDEN_SCENE_KEY, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
-import { VillageScene, VILLAGE_HOOKS_KEY } from './scenes/VillageScene';
+import { VillageScene, VILLAGE_HOOKS_KEY, VILLAGE_PARCELS_KEY } from './scenes/VillageScene';
+import { PARCEL_LIMIT, pickUpParcel } from './room/snowJob';
 import { RoomScene, ROOM_HOOKS_KEY, ROOM_SCENE_KEY, GAME_STATE_KEY, type VisitorRequest } from './scenes/RoomScene';
 import { createVisitGame } from './room/visitSession';
 import { createVisitor } from './room/visitor';
@@ -702,7 +703,29 @@ function mountGame(): void {
     host.prepend(village.root);
     const game = newGame(village.viewport, VillageScene);
     debugGames.push(game);
-    game.registry.set(VILLAGE_HOOKS_KEY, { onReturn: returnToGarden, onStall: openShop });
+    game.registry.set(VILLAGE_PARCELS_KEY, store.state.parcels);
+    game.registry.set(VILLAGE_HOOKS_KEY, {
+      onReturn: returnToGarden,
+      onStall: openShop,
+      // A parcel the boy reached: the snow job rule pays for it and counts it; the Journey Log records it.
+      onParcel: () => {
+        let pickup = { finished: true, parcels: 0 };
+        store.update((s) => {
+          const r = pickUpParcel({ purse: s.purse, parcels: s.parcels });
+          pickup = r;
+          if (r.finished) return;
+          s.purse = r.purse;
+          s.parcels = r.parcels;
+          s.journal.push(`Picked up parcel ${r.parcels} of ${PARCEL_LIMIT} on the snow job`);
+        });
+        if (pickup.finished) return;
+        village.say(
+          pickup.parcels < PARCEL_LIMIT
+            ? 'GOT A PARCEL. ONE COIN FOR THE PURSE.'
+            : 'THAT IS THE LAST PARCEL. THE SNOW JOB IS DONE.',
+        );
+      },
+    });
     game.scale.refresh();
     villageView = { layout: village, game };
   };
