@@ -328,3 +328,97 @@ describe('the walk from the table and a newer tap during a walk', () => {
     await expectBoyBesideObject(scene, boysRoom, 'bookshelf');
   });
 });
+
+describe('the latest tap wins at several delays into an earlier walk', () => {
+  /** A rig with a clock that moves 500 ms per press, and a fresh save for each run. */
+  async function tapRig() {
+    localStorage.clear();
+    const made = await rig();
+    let now = 20000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const press = (kind: Kind, x: number, y: number) => {
+      now += 500;
+      made.handlers.pointerdown(pointer(kind, x, y));
+    };
+    return { ...made, press };
+  }
+
+  /** Updates the boy needs from a fresh start to arrive at the object he is sent to. */
+  async function updatesToArrive(id: string): Promise<number> {
+    const { boysRoom, press, objects, scene } = await tapRig();
+    const o = boysRoom.objects.find((x) => x.id === id)!;
+    press('touch', o.position.x, o.position.y);
+    let n = 0;
+    while (!objects.includes(id) && n < 2000) {
+      scene.update(0, 50);
+      n++;
+    }
+    expect(objects).toEqual([id]);
+    return n;
+  }
+
+  const pairs: [string, string][] = [
+    ['table', 'bed'],
+    ['bed', 'table'],
+    ['pot', 'bookshelf'],
+    ['bookshelf', 'table'],
+  ];
+  for (const [first, second] of pairs) {
+    it(`a ${second} tap during the walk to ${first}, at several delays: only ${second} arrives`, async () => {
+      const n = await updatesToArrive(first);
+      expect(n, `${first} is a real walk`).toBeGreaterThan(3);
+      const delays = [...new Set([0, 1, Math.floor(n / 2), n - 1])];
+      for (const k of delays) {
+        const { boysRoom, press, objects, scene, settle } = await tapRig();
+        const a = boysRoom.objects.find((x) => x.id === first)!;
+        const b = boysRoom.objects.find((x) => x.id === second)!;
+        press('touch', a.position.x, a.position.y);
+        for (let i = 0; i < k; i++) scene.update(0, 50);
+        expect(objects, `${first} has not arrived after ${k} updates`).toEqual([]);
+        press('touch', b.position.x, b.position.y);
+        settle();
+        expect(objects, `${second} tapped after ${k} updates of the ${first} walk`).toEqual([second]);
+      }
+    });
+  }
+});
+
+describe('a walk that ends with no path still shows the latest tapped object', () => {
+  /** The boy is saved inside the top wall, so no cell he can leave from is free: every walk has no path. */
+  async function stuckRig() {
+    const { STORAGE_KEY } = await import('../room/gameState');
+    localStorage.clear();
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ screen: 'room', position: { x: 100, y: 20 }, looted: [], inventory: [], journal: [] }),
+    );
+    return rig().then(async (made) => {
+      let now = 20000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      const press = (kind: Kind, x: number, y: number) => {
+        now += 500;
+        made.handlers.pointerdown(pointer(kind, x, y));
+      };
+      return { ...made, press };
+    });
+  }
+
+  it('a tap on the table with no path shows the table line after the next update', async () => {
+    const { boysRoom, press, objects, settle, scene } = await stuckRig();
+    const table = boysRoom.objects.find((x) => x.id === 'table')!;
+    press('touch', table.position.x, table.position.y);
+    expect(scene.walker.state).toBe('idle');
+    settle();
+    expect(objects).toEqual(['table']);
+  });
+
+  it('a table tap then a bed tap, both with no path and before any update: only the bed shows', async () => {
+    const { boysRoom, press, objects, settle } = await stuckRig();
+    const table = boysRoom.objects.find((x) => x.id === 'table')!;
+    const bed = boysRoom.objects.find((x) => x.id === 'bed')!;
+    press('touch', table.position.x, table.position.y);
+    press('touch', bed.position.x, bed.position.y);
+    settle();
+    expect(objects).toEqual(['bed']);
+  });
+});
