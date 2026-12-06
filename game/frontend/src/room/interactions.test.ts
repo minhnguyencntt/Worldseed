@@ -332,6 +332,8 @@ describe('arrivalLine: the line the boy says when he reaches a tapped object', (
 
   it('uses the empty description once the object has been looted', async () => {
     const state = createDefaultState();
+    // loot only takes what was searched first
+    search(boysRoom, state, 'wardrobe');
     loot(boysRoom, state, 'wardrobe');
     expect(arrivalLine(boysRoom, state, 'wardrobe')).toBe(
       boysRoom.objects.find((o) => o.id === 'wardrobe')!.inspectEmpty,

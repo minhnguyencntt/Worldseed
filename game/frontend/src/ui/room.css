@@ -140,8 +140,9 @@
   .signboard { padding-block: var(--space-xs); }
   .room__viewport-region { grid-column: 2; grid-row: 1 / 3; }
   .room__dialogue { grid-column: 1; grid-row: 1; }
-  /* the signboard, the dialogue and the two-row action bar share 320px: the dialogue keeps 96px and its text scrolls */
-  .room .dialogue { max-height: 6rem; }
+  /* the signboard, the dialogue and the two-row action bar share 320px: the dialogue keeps room for four 16px lines
+     (4 x 24px text + 16px padding + 8px border = 120px); a longer line scrolls inside it */
+  .room .dialogue { max-height: 7.5rem; }
   /* the controls run along the bottom of both columns so they sit on one row and the left column stays short */
   .room__action { grid-column: auto; grid-row: auto; }
   .action-bar { gap: var(--space-xs); }
@@ -284,6 +285,13 @@ html, body { overscroll-behavior: none; }
 @media (max-width: 599px) and (orientation: portrait) {
   /* the signboard starts below the HUD button row, so the row never covers its box or the title */
   .room .signboard { margin-top: calc(var(--hud-button-inset) + var(--hud-button-size)); }
+}
+/* portrait room on screens 600px tall and up: the panel grows to its whole line (the scene column scrolls to keep it
+   above the action bar), so a long object line such as the table's is never cut off inside a box that only shows its
+   first lines. Shorter screens keep the capped panel: there the scene cannot hold the whole line, and growing it
+   would push the room view off the top of the screen. */
+@media (orientation: portrait) and (min-height: 600px) {
+  .room:not(.garden):not(.village) .room__dialogue > .dialogue { max-height: none; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   /* the signboard is above the scene: it keeps a right-hand gap for the HUD button row */

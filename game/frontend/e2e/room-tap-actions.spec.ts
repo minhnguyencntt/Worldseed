@@ -228,6 +228,34 @@ for (const size of [
       expect(dl.top, 'dialogue line not above the screen').toBeGreaterThanOrEqual(-0.5);
       // The line itself: the bed's own description.
       await expectLineAbout(page, 'bed');
+      // Every word of the line is visible without scrolling the text box: nothing at its end is clipped.
+      const text = await page.locator(`${DIALOGUE} [data-dialogue-text]`).evaluate((el) => ({
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+      }));
+      expect(text.scrollHeight, 'the whole dialogue line fits its text box').toBeLessThanOrEqual(text.clientHeight + 0.5);
     });
   });
 }
+
+test.describe('the table line on a standard phone', () => {
+  test.use({
+    viewport: { width: 375, height: 667 },
+    hasTouch: true,
+    isMobile: true,
+    userAgent: devices['Pixel 7'].userAgent,
+    deviceScaleFactor: 2,
+  });
+
+  test('the table line, the longest object line, is shown whole in the dialogue box', async ({ page }) => {
+    test.setTimeout(90000);
+    await enterSeededRoom(page);
+    await tapObject(page, 'table');
+    await expectLineAbout(page, 'table');
+    const text = await page.locator(`${DIALOGUE} [data-dialogue-text]`).evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+    }));
+    expect(text.scrollHeight, 'the whole table line fits its text box').toBeLessThanOrEqual(text.clientHeight + 0.5);
+  });
+});
