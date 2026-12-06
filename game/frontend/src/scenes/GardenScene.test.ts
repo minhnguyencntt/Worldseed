@@ -716,7 +716,7 @@ function storeWith(setup?: (s: GameState) => void, storage = makeStorage()): { s
   return { store, storage };
 }
 
-async function mountPatchScene(store: StateStore, reduce = false) {
+async function mountPatchScene(store: StateStore, reduce = false, extraHooks: Record<string, (...a: any[]) => unknown> = {}) {
   setMotion(reduce);
   vi.resetModules();
   const mod = await import('./GardenScene');
@@ -738,6 +738,7 @@ async function mountPatchScene(store: StateStore, reduce = false) {
       });
       return used;
     },
+    ...extraHooks,
   };
   const registry = new Map<string, unknown>([
     [mod.GARDEN_HOOKS_KEY, hooks],
@@ -1180,5 +1181,100 @@ describe('garden: the held seed, the arrow and the garden planting work as befor
     expect(m.sprout().visible).toBe(true);
     expect(m.arrowShown()).toBe(false);
     expect(m.plantPlays(), 'no planting animation on load').toBe(0);
+  });
+});
+
+describe('garden: tapping the planted, watered and unharvested patch asks for a harvest', () => {
+  const plantedWatered = (s: GameState) => {
+    s.inventory = [];
+    s.patch = 'planted';
+    s.watered = true;
+    s.harvested = false;
+  };
+  const plantedUnwatered = (s: GameState) => {
+    s.inventory = [];
+    s.patch = 'planted';
+    s.watered = false;
+    s.harvested = false;
+  };
+  const plantedHarvested = (s: GameState) => {
+    plantedWatered(s);
+    s.harvested = true;
+  };
+
+  /** A harvest hook that, like the real one, marks the patch harvested in the saved state. */
+  function harvestCounter(store: StateStore) {
+    const calls = { count: 0 };
+    const extra = {
+      onHarvest: () => {
+        calls.count++;
+        store.update((s) => void (s.harvested = true));
+      },
+    };
+    return { calls, extra };
+  }
+
+  it('walks the boy to the patch and calls onHarvest once, only on arrival', async () => {
+    const { store } = storeWith(plantedWatered);
+    const { calls, extra } = harvestCounter(store);
+    const m = await mountPatchScene(store, false, extra);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.run(3);
+    expect(calls.count, 'still walking').toBe(0);
+    m.settle();
+    expect(calls.count).toBe(1);
+    expect(Math.hypot(m.boy().x - PATCH_POS.x, m.boy().y - PATCH_POS.y)).toBeLessThanOrEqual(PATCH_REACH);
+  });
+
+  it('repeated taps while walking and after the harvest call onHarvest only once', async () => {
+    const { store } = storeWith(plantedWatered);
+    const { calls, extra } = harvestCounter(store);
+    const m = await mountPatchScene(store, false, extra);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.run(2);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(calls.count).toBe(1);
+  });
+
+  it('does not call onHarvest for an unwatered planted patch; the tap still waters the sprout', async () => {
+    const { store } = storeWith(plantedUnwatered);
+    const { calls, extra } = harvestCounter(store);
+    let waterings = 0;
+    const m = await mountPatchScene(store, false, {
+      ...extra,
+      onWater: () => {
+        waterings++;
+        store.update((s) => void (s.watered = true));
+        return 'The sprout is watered.';
+      },
+    });
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(calls.count).toBe(0);
+    expect(waterings).toBe(1);
+    expect(store.state.harvested).toBe(false);
+  });
+
+  it('does not call onHarvest for a patch already harvested', async () => {
+    const { store } = storeWith(plantedHarvested);
+    const { calls, extra } = harvestCounter(store);
+    const m = await mountPatchScene(store, false, extra);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(calls.count).toBe(0);
+  });
+
+  it('does not call onHarvest for an empty patch tap', async () => {
+    const { store } = storeWith((s) => void (s.inventory = []));
+    const { calls, extra } = harvestCounter(store);
+    const m = await mountPatchScene(store, false, extra);
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(calls.count).toBe(0);
   });
 });
