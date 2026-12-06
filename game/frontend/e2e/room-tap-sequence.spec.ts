@@ -85,7 +85,8 @@ async function toClient(page: Page, rx: number, ry: number): Promise<Pt> {
  * and a player would scroll it back. So the point is measured only once the canvas box has stayed the same
  * across several checks (about half a second), its hit target is the canvas, and then it is tapped.
  */
-async function tapObject(page: Page, id: string): Promise<void> {
+/** The client point of a room object, once the canvas is stable and under the point. */
+async function pointOf(page: Page, id: string): Promise<Pt> {
   const o = object(id);
   let p: Pt | null = null;
   let lastBox = '';
@@ -117,7 +118,22 @@ async function tapObject(page: Page, id: string): Promise<void> {
       { message: `the point for ${id} must reach the canvas and stay put`, timeout: 20000, intervals: [150] },
     )
     .toBe(true);
-  await page.touchscreen.tap(p!.x, p!.y);
+  return p!;
+}
+
+async function tapObject(page: Page, id: string): Promise<void> {
+  const p = await pointOf(page, id);
+  await page.touchscreen.tap(p.x, p.y);
+}
+
+async function clickObject(page: Page, id: string): Promise<void> {
+  const p = await pointOf(page, id);
+  await page.mouse.click(p.x, p.y);
+}
+
+/** The boy's saved position: the walk's end is saved once he is idle. */
+async function savedBoy(page: Page): Promise<Pt> {
+  return page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).position as Pt, STORAGE_KEY);
 }
 
 /** The last tapped object ends with its own line in the dialogue panel and a non-empty action menu. */
@@ -245,4 +261,51 @@ for (const size of [
       }
     });
   });
+}
+
+// Table or pot, then the bed, by touch and by mouse, at the two small viewports. The bed line and a non-empty
+// bed menu show, and the saved boy stands beside the bed (within three cells, the reach RoomScene uses).
+const BESIDE_REACH = 30;
+
+for (const size of [
+  { width: 320, height: 568 },
+  { width: 568, height: 320 },
+]) {
+  for (const first of ['table', 'pot'] as const) {
+    for (const mode of ['touch', 'mouse'] as const) {
+      test.describe(`${first} then bed by ${mode} at ${size.width}x${size.height}`, () => {
+        test.use({
+          viewport: size,
+          hasTouch: true,
+          isMobile: mode === 'touch',
+          userAgent: mode === 'touch' ? devices['Pixel 7'].userAgent : undefined,
+          deviceScaleFactor: 2,
+        });
+
+        test(`the ${first}, then the bed: the bed line, a non-empty bed menu, and the boy beside the bed`, async ({
+          page,
+        }) => {
+          test.setTimeout(120000);
+          await enterSeededRoom(page);
+          const tap = mode === 'touch' ? tapObject : clickObject;
+          await tap(page, first);
+          await expectEndsWith(page, first);
+          await tap(page, 'bed');
+          await expect(page.locator(DIALOGUE)).toContainText(object('bed').inspect, { timeout: 30000 });
+          await expect(page.locator(BAR).getByRole('button').first()).toBeVisible({ timeout: 30000 });
+          expect(await page.locator(BAR).getByRole('button').count(), 'bed menu is not empty').toBeGreaterThan(0);
+          const bed = object('bed');
+          await expect
+            .poll(
+              async () => {
+                const b = await savedBoy(page);
+                return Math.hypot(b.x - bed.position.x, b.y - bed.position.y);
+              },
+              { message: 'the boy stands beside the bed', timeout: 30000 },
+            )
+            .toBeLessThanOrEqual(BESIDE_REACH);
+        });
+      });
+    }
+  }
 }

@@ -94,11 +94,15 @@ const q = <T extends Element = HTMLElement>(sel: string) => document.querySelect
 const click = (sel: string) => q<HTMLButtonElement>(sel)!.click();
 const liveGames = (sceneName: string) => games.filter((g) => !g.destroyed && g.sceneName === sceneName);
 const roomHooks = () =>
-  liveGames('RoomScene').at(-1)!.values.get(ROOM_HOOKS_KEY) as { onDoorReady(): void };
+  liveGames('RoomScene').at(-1)!.values.get(ROOM_HOOKS_KEY) as {
+    onDoorReady(tapId: number): void;
+    onLeaveObject(tapId: number): void;
+  };
 
-/** Opens the door choice from the boy standing at the door, as the room scene reports it. */
+/** Opens the door choice from the boy standing at the door, as the room scene reports it: the door tap starts, then he arrives. */
 function standAtDoor() {
-  roomHooks().onDoorReady();
+  roomHooks().onLeaveObject(1);
+  roomHooks().onDoorReady(1);
 }
 
 const WORLD_CHOICE = '[data-world-choice]';

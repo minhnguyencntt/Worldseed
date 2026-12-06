@@ -176,12 +176,31 @@ describe('every interactive object opens when tapped by mouse or touch', async (
 describe('boy restored at (165,135) reaches every object and the floor', () => {
   async function restoredRig() {
     const { STORAGE_KEY } = await import('../room/gameState');
+    // A save loadState accepts: version 2 and started, so the boy starts at the saved spot.
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ screen: 'room', position: { x: 165, y: 135 }, looted: [], inventory: [], journal: [] }),
+      JSON.stringify({
+        version: 2,
+        started: true,
+        screen: 'room',
+        position: { x: 165, y: 135 },
+        facing: 'down',
+        dialogueLine: '',
+        looted: [],
+        inventory: [],
+        journal: [],
+      }),
     );
     return rig();
   }
+
+  it('the restored save is accepted by loadState and the boy starts at the saved position', async () => {
+    const { loadState } = await import('../room/gameState');
+    await restoredRig();
+    const state = loadState();
+    expect(state.started).toBe(true);
+    expect(state.position).toEqual({ x: 165, y: 135 });
+  });
 
   const targets = ['map', 'bookshelf', 'bed', 'table', 'wardrobe', 'pillow'];
   for (const id of targets) {
@@ -391,6 +410,10 @@ describe('a walk that ends with no path still shows the latest tapped object', (
     // A save loadState accepts (version 2, started); an unversioned save is a fresh game with the boy at the spawn.
     saveState({ ...createDefaultState(), started: true, screen: 'room', position: { x: 100, y: 20 } });
     return rig().then(async (made) => {
+      // loadState accepts the no-path save and the boy starts at the saved spot.
+      const { loadState } = await import('../room/gameState');
+      expect(loadState().started).toBe(true);
+      expect(loadState().position).toEqual({ x: 100, y: 20 });
       let now = 20000;
       vi.spyOn(performance, 'now').mockImplementation(() => now);
       const press = (kind: Kind, x: number, y: number) => {
