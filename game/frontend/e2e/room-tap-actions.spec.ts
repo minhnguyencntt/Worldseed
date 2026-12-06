@@ -213,12 +213,15 @@ for (const size of [
       deviceScaleFactor: 2,
     });
 
-    test('the signboard stays on screen and clear of the HUD button row with the line and menu showing', async ({ page }) => {
+    // The table line is the longest object line, so it is the worst case for the dialogue box; the bed stays as the
+    // second line to check.
+    for (const id of ['table', 'bed'] as const) {
+    test(`the signboard stays on screen and clear of the HUD button row with the ${id} line and menu showing`, async ({ page }) => {
       test.setTimeout(90000);
       await enterSeededRoom(page);
-      await tapObject(page, 'bed');
+      await tapObject(page, id);
       // The menu first, then the geometry, then the line: a missing line never hides a layout result.
-      await expect(page.locator(`${BAR} [data-action="look-under"]`)).toBeVisible({ timeout: 30000 });
+      await expect(page.locator(`${BAR} [data-action="${id === 'table' ? 'look-at-screen' : 'look-under'}"]`)).toBeVisible({ timeout: 30000 });
       await waitForLayoutSettled(page);
 
       const geo = await page.evaluate(
@@ -258,15 +261,21 @@ for (const size of [
       const dl = geo.dialogue!;
       expect(dl.bottom, 'dialogue line within the screen').toBeLessThanOrEqual(geo.vh + 0.5);
       expect(dl.top, 'dialogue line not above the screen').toBeGreaterThanOrEqual(-0.5);
-      // The line itself: the bed's own description.
-      await expectLineAbout(page, 'bed');
-      // Every word of the line is visible without scrolling the text box: nothing at its end is clipped.
-      const text = await page.locator(`${DIALOGUE} [data-dialogue-text]`).evaluate((el) => ({
-        scrollHeight: el.scrollHeight,
-        clientHeight: el.clientHeight,
-      }));
-      expect(text.scrollHeight, 'the whole dialogue line fits its text box').toBeLessThanOrEqual(text.clientHeight + 0.5);
+      // The line itself: this object's own description.
+      await expectLineAbout(page, id);
+      // The dialogue box and the action menu do not overlap.
+      if (geo.bar) expect(dl.bottom <= geo.bar.top + 0.5, 'dialogue box above the action menu').toBe(true);
+      // The bed line fits its text box whole. The table line is longer than the 96px box on a short landscape or
+      // 320px-wide screen, where the box scrolls by design, so only the table's geometry is checked there.
+      if (id === 'bed') {
+        const text = await page.locator(`${DIALOGUE} [data-dialogue-text]`).evaluate((el) => ({
+          scrollHeight: el.scrollHeight,
+          clientHeight: el.clientHeight,
+        }));
+        expect(text.scrollHeight, 'the whole dialogue line fits its text box').toBeLessThanOrEqual(text.clientHeight + 0.5);
+      }
     });
+    }
   });
 }
 

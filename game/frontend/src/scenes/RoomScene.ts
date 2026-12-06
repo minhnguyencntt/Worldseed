@@ -62,6 +62,9 @@ const FURNITURE: { key: string; url: string; x: number; y: number }[] = [
 // Fallback spot when no position is saved; must equal the default in gameState.ts. Its sprite (32x48, bottom-centre) stays clear of the bird region (y 44-82).
 const BOY_START = DEFAULT_SPAWN;
 const WALK_SPEED = 60; // room pixels per second
+// How close the boy's cell centre must be to an object's centre to be beside it: the same rule picks the
+// cell a walk ends on (spotNextTo) and decides whether a tap needs a walk at all.
+const REACH = CELL_SIZE * 3;
 const DIRECTION_ORDER = boyIdleData.directions as Direction[];
 
 export class RoomScene extends Phaser.Scene {
@@ -362,7 +365,7 @@ export class RoomScene extends Phaser.Scene {
     }
     this.hooks()?.onLeaveObject?.();
     // Already standing beside the object (and not walking on): its line and actions show without a walk.
-    const beside = Math.hypot(walker.position.x - best.x, walker.position.y - best.y) <= CELL_SIZE * 3;
+    const beside = Math.hypot(walker.position.x - best.x, walker.position.y - best.y) <= REACH;
     if (best.id !== 'door' && walker.state === 'idle' && beside) {
       this.pendingObject = best.id;
       walker.cancel();
@@ -388,7 +391,7 @@ export class RoomScene extends Phaser.Scene {
         const px = cx * CELL_SIZE + CELL_SIZE / 2;
         const py = cy * CELL_SIZE + CELL_SIZE / 2;
         const near = Math.hypot(px - o.x, py - o.y);
-        if (near > CELL_SIZE * 3) continue;
+        if (near > REACH) continue;
         const score = near * 2 + Math.hypot(cx - here.x, cy - here.y) * 0.1;
         if (!best || score < best.score) best = { x: px, y: py, score };
       }
