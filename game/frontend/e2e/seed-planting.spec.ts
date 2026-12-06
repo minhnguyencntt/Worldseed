@@ -119,7 +119,30 @@ async function takeSeedFromBackpack(page: Page, touch: boolean): Promise<void> {
   await expect(bar.locator('[data-action="search"]')).toBeVisible({ timeout: 30000 });
   await press(bar.locator('[data-action="search"]'), touch);
   await expect.poll(async () => ((await saved(page))?.inventory ?? []).map((i) => i.id), { timeout: 10000 }).toContain('seed');
+  // The line is shown in full, then the room settles to its final height a moment later: the canvas moves
+  // under a tap until then, so wait until its box has held still before the next tap.
+  await expect(page.locator('[data-region="dialogue"] [data-dialogue-text]')).toHaveText(/under the bedroll/i, { timeout: 10000 });
+  await waitForCanvasStill(page, ROOM_CANVAS, 1000);
   await waitForLayoutSettled(page);
+}
+
+/** Waits until the canvas box has not changed for `quietMs`, so a tap taken from it lands where the canvas is. */
+async function waitForCanvasStill(page: Page, canvas: string, quietMs: number): Promise<void> {
+  const deadline = Date.now() + 10000;
+  let last = '';
+  let since = Date.now();
+  while (Date.now() < deadline) {
+    const box = await page.locator(canvas).boundingBox();
+    const now = JSON.stringify(box);
+    if (now !== last) {
+      last = now;
+      since = Date.now();
+    } else if (Date.now() - since >= quietMs) {
+      return;
+    }
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`${canvas} kept changing its box for 10s (last: ${last})`);
 }
 
 /** The door is locked until the boy takes the old key from the table. */

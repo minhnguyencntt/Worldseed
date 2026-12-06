@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { gardenRoom } from '../src/room/rooms/gardenRoom';
 import { waitForLayoutSettled } from './settle';
 
 // The seed the Backpack gives once. A started save where the seed was looted from the Backpack lists it in the
@@ -15,7 +16,8 @@ const INVENTORY = '[data-inventory]';
 const SEED_ROW = `${INVENTORY} [data-item="seed"]`;
 const SEED_USE = `${SEED_ROW} [data-action="use"]`;
 const ROOM_SPAWN = { x: 160, y: 130 };
-const GARDEN_SPAWN = { x: 165, y: 65 };
+// The garden's own spawn: (165, 65) is inside the cottage roof block, so the boy could not walk from there.
+const GARDEN_SPAWN = gardenRoom.spawn ?? { x: 165, y: 105 };
 const SEED = { id: 'seed', name: 'Seed', description: 'A seed for the soil patch.', icon: 'seed' };
 const PLANTED_IN_POT = /seed.*flower pot/i;
 const PLANTED_IN_PATCH = 'Planted a seed in the soil patch.';
