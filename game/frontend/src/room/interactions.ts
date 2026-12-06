@@ -198,7 +198,7 @@ export function harvest(target: StateTarget): TextResult {
 }
 
 /** The boy's line when the carrot builds the snowman at the snowman spot. */
-export const SNOWMAN_BUILT_LINE = 'The snowman is built. He got my carrot for his nose.';
+export const SNOWMAN_BUILT_LINE = 'Snowman built! Carrot nose!';
 /** The line for every use after the snowman is built. It changes nothing. */
 export const SNOWMAN_REPEAT_LINE = 'The snowman is already built.';
 /** The hint when the boy taps the snowman spot without a carrot. It changes nothing. */
