@@ -1,4 +1,5 @@
 import type { DiaryEntry, VisitorAction } from '../room/visitor';
+import './visitorDiary.css';
 
 /** How each visitor action reads at the start of a diary line. */
 const ACTION_WORDS: Record<VisitorAction, string> = {
@@ -117,8 +118,8 @@ export interface WatchVisitorButton {
 }
 
 /**
- * The WATCH A VISITOR button in the boy's room: one primary gold button in the bottom-left
- * corner, clear of the signboard and the top-right HUD row. Its press starts a visit.
+ * The WATCH A VISITOR button in the boy's room: one primary gold button on the top-left of the HUD row,
+ * clear of the signboard and the top-right HUD row. Its press starts a visit.
  */
 export function createWatchVisitorButton(options: { onWatch: () => void }): WatchVisitorButton {
   const root = document.createElement('button');
