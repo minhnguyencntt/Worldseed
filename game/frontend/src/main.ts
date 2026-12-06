@@ -37,6 +37,7 @@ import { createVisitor } from './room/visitor';
 import { createVisitorDiary, createWatchVisitorButton } from './ui/visitorDiary';
 import { winterRoom } from './room/rooms/winterRoom';
 import { villageRoom } from './room/rooms/villageRoom';
+import { villageHint } from './room/villageHint';
 import type { Point } from './room/types';
 import { createNeighbourTalk } from './ui/neighbourTalk';
 
@@ -652,7 +653,6 @@ function mountGame(): void {
   let villageView: { layout: VillageLayout; game: Phaser.Game } | null = null;
   let activeShop: ShopDialog | null = null;
   const VILLAGE_WALK_LINE = 'TAP THE GATE ON THE RIGHT TO WALK BACK TO THE WINTER GARDEN.';
-  const VILLAGE_SHELL_LINE = 'MY GAME SHELL IS GLOWING... BUT IT HAS NO IDEAS FOR THE VILLAGE YET.';
   const unmountVillage = () => {
     activeShop?.close();
     activeShop = null;
@@ -693,7 +693,7 @@ function mountGame(): void {
       dialogue: VILLAGE_ARRIVAL_LINES,
       store,
       onWalk: () => village.say(VILLAGE_WALK_LINE),
-      onShell: () => village.say(VILLAGE_SHELL_LINE),
+      onShell: () => village.say(villageHint(store.state)),
     });
     host.prepend(village.root);
     const game = newGame(village.viewport, VillageScene);
