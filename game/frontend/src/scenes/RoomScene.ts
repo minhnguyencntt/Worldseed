@@ -7,7 +7,7 @@ import { boysRoom, doorWalkTarget } from '../room/rooms/boysRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { DEFAULT_SPAWN, loadState, saveState, type GameState } from '../room/gameState';
 import { tapToWorld } from '../room/tapToWorld';
-import { isFree } from '../room/pathfinding';
+import { isFree, type Cell } from '../room/pathfinding';
 import { createPotSprout, createRoomAnimations, loadPotSproutSheet, loadRoomAnimationSheets } from './roomAnimations';
 import { POT_PLACE, useItem } from '../room/items';
 import potUrl from '../../public/art/room/flower-pot.png';
@@ -33,6 +33,21 @@ export interface RoomHooks {
 }
 export const ROOM_HOOKS_KEY = 'roomHooks';
 export const GAME_STATE_KEY = 'gameState';
+/** How a visitor request ended. Each request reports exactly one outcome, unless it was cancelled (then none). */
+export type VisitorOutcome =
+  | { status: 'done'; result: string }
+  | { status: 'failed'; reason: 'busy' | 'unknown-object' | 'unreachable' | 'unavailable' };
+/** Handle returned for a visitor request. Cancelling after it has finished does nothing. */
+export interface VisitorRequest {
+  cancel(): void;
+}
+/** A visitor request in progress: the boy walks to `cell`, then `act` runs once and `report` gets its result. */
+interface PendingVisitor {
+  objectId: string;
+  cell: Cell;
+  act: () => string | null;
+  report: (outcome: VisitorOutcome) => void;
+}
 const OBJECT_TAP_RADIUS = 18;
 // The flower pot's touch area is a square this many room px from its centre each way (56 px across):
 // at phone zoom that is at least 44 CSS px, and the window's circle stays clear of it.
@@ -86,6 +101,9 @@ export class RoomScene extends Phaser.Scene {
   private moved = false;
   // True while a blocking view covers the room: taps and keys neither walk the boy nor pick objects.
   private inputBlocked = false;
+  // True in a visit: taps and keys do nothing, and object actions come from requestObjectAction.
+  private visitorMode = false;
+  private visitor?: PendingVisitor;
 
   constructor() {
     super(ROOM_SCENE_KEY);
@@ -94,6 +112,78 @@ export class RoomScene extends Phaser.Scene {
   /** A blocking view is over the room (or gone): taps and arrow keys are ignored while it is on. */
   setInputBlocked(blocked: boolean): void {
     this.inputBlocked = blocked;
+  }
+
+  /**
+   * Visitor mode: player taps, keys and the Backpack seed USE are ignored; only requestObjectAction walks the boy.
+   * Turning it on drops any pending normal walk; turning it off cancels a pending visitor request silently.
+   */
+  setVisitorMode(on: boolean): void {
+    this.visitorMode = on;
+    this.pendingObject = undefined;
+    this.pendingSeed = false;
+    if (!on) this.dropVisitor();
+  }
+
+  /**
+   * Walks the boy next to an object, runs `act` once on arrival and reports the outcome once.
+   * A second request while one is pending is refused at once with 'busy' and the first one carries on.
+   * Failures that happen before the walk (no scene, unknown object, unreachable) are reported at once.
+   */
+  requestObjectAction(
+    objectId: string,
+    handlers: { act: () => string | null; report: (outcome: VisitorOutcome) => void },
+  ): VisitorRequest {
+    const noop: VisitorRequest = { cancel: () => {} };
+    const walker = this.walker;
+    if (!walker) {
+      handlers.report({ status: 'failed', reason: 'unavailable' });
+      return noop;
+    }
+    if (this.visitor) {
+      handlers.report({ status: 'failed', reason: 'busy' });
+      return noop;
+    }
+    const obj = boysRoom.objects.find((o) => o.id === objectId);
+    if (!obj) {
+      handlers.report({ status: 'failed', reason: 'unknown-object' });
+      return noop;
+    }
+    const spot = obj.id === 'door' ? doorWalkTarget(boysRoom) : this.spotNextTo(obj.position);
+    if (!spot) {
+      handlers.report({ status: 'failed', reason: 'unreachable' });
+      return noop;
+    }
+    const cell: Cell = { x: Math.floor(spot.x / CELL_SIZE), y: Math.floor(spot.y / CELL_SIZE) };
+    // tapTo is false when the boy already stands on that cell, or when no walk exists.
+    if (!walker.tapTo(spot) && !(walker.cell.x === cell.x && walker.cell.y === cell.y)) {
+      walker.cancel();
+      handlers.report({ status: 'failed', reason: 'unreachable' });
+      return noop;
+    }
+    const request: PendingVisitor = { objectId, cell, act: handlers.act, report: handlers.report };
+    this.visitor = request;
+    // On arrival (checked in update) the action runs once; a cancelled request is no longer `this.visitor`.
+    return { cancel: () => this.cancelVisitor(request) };
+  }
+
+  /** Cancels a visitor request if it is still the pending one: the walk stops and nothing is reported. */
+  private cancelVisitor(request: PendingVisitor): void {
+    if (this.visitor !== request) return;
+    this.dropVisitor();
+  }
+
+  private dropVisitor(): void {
+    this.visitor = undefined;
+    this.walker?.cancel();
+  }
+
+  /** The pending visitor request's action runs once when the boy stands on its cell, then its result is reported. */
+  private finishVisitor(request: PendingVisitor): void {
+    this.visitor = undefined;
+    const result = request.act();
+    this.persist();
+    request.report(result === null ? { status: 'failed', reason: 'unavailable' } : { status: 'done', result });
   }
 
   preload(): void {
@@ -162,7 +252,7 @@ export class RoomScene extends Phaser.Scene {
     this.showAnimation();
 
     const onPointer = (pointer: Phaser.Input.Pointer) => {
-      if (this.inputBlocked) return;
+      if (this.inputBlocked || this.visitorMode) return;
       // The page layout can shift (dialogue growing, controls appearing) between two frames:
       // re-measure the canvas now so this tap maps to the room point under the finger.
       this.scale.updateBounds();
@@ -201,7 +291,7 @@ export class RoomScene extends Phaser.Scene {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (this.inputBlocked) return;
+      if (this.inputBlocked || this.visitorMode) return;
       const dir = directionForKey(event.key);
       if (!dir) return;
       event.preventDefault();
@@ -234,6 +324,8 @@ export class RoomScene extends Phaser.Scene {
       this.walker = undefined;
       this.pendingObject = undefined;
       this.pendingSeed = false;
+      // A pending visitor request dies with the scene: no action or report after shutdown.
+      this.visitor = undefined;
       this.lastTap = undefined;
       if (this.onResize) this.scale.off(Phaser.Scale.Events.RESIZE, this.onResize);
       this.onResize = undefined;
@@ -272,6 +364,17 @@ export class RoomScene extends Phaser.Scene {
       boy.y += (dy / dist) * stepLen;
     }
     this.showAnimation();
+    const visitor = this.visitor;
+    if (visitor && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
+      if (walker.cell.x === visitor.cell.x && walker.cell.y === visitor.cell.y) {
+        this.finishVisitor(visitor);
+      } else {
+        // The walk stopped short of its cell: report it instead of waiting forever.
+        this.visitor = undefined;
+        visitor.report({ status: 'failed', reason: 'unreachable' });
+      }
+      return;
+    }
     if (this.pendingSeed && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
       this.pendingSeed = false;
       this.plantInPot();
@@ -295,6 +398,7 @@ export class RoomScene extends Phaser.Scene {
   useSeedAtPot(): void {
     const walker = this.walker;
     const state = this.state;
+    if (this.visitorMode) return;
     if (!walker || !state || state.pot !== 'empty' || !state.inventory.some((i) => i.id === 'seed')) return;
     const pot = boysRoom.objects.find((o) => o.id === 'pot')!;
     const spot = this.spotNextTo(pot.position);
@@ -327,6 +431,8 @@ export class RoomScene extends Phaser.Scene {
 
   /** Save whenever position, loot, inventory or journal changed since the last save. */
   private persist(): void {
+    // A visit runs on a temporary game: its changes never reach the player's saved game.
+    if (this.visitorMode) return;
     const boy = this.boy;
     const state = this.state;
     if (!boy || !state) return;

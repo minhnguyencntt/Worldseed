@@ -1,14 +1,21 @@
 import type { GameState } from '../room/gameState';
 import { ITEM_DEFINITIONS, MAP_ITEM } from '../room/items';
 import { followMapMark } from '../room/interactions';
+import { SHOP_GOODS } from '../room/shops';
+import type { LootItem } from '../room/types';
 import { createMapPane } from './MapPane';
 
 const ICONS = import.meta.glob('../art/items/*.{webp,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
-/** A bought good's picture is its file in the shop art folder; found items use the item art folder (webp or png). */
-function iconUrl(icon: string): string {
-  const hit = Object.entries(ICONS).find(([path]) => /\/[^/]+\.(webp|png)$/.test(path) && path.replace(/\.(webp|png)$/, '').endsWith(`/${icon}`));
-  return hit ? hit[1] : `${import.meta.env.BASE_URL}art/shop/${icon}.webp`;
+/**
+ * A bought good's picture is its file in the shop art folder, chosen by the good's id so a save that
+ * already owns it gets the same picture. Found items use the item art folder (webp or png).
+ */
+function iconUrl(item: LootItem): string {
+  const good = SHOP_GOODS.find((g) => g.id === item.id);
+  if (good) return `${import.meta.env.BASE_URL}art/shop/${good.icon}.webp`;
+  const hit = Object.entries(ICONS).find(([path]) => /\/[^/]+\.(webp|png)$/.test(path) && path.replace(/\.(webp|png)$/, '').endsWith(`/${item.icon}`));
+  return hit ? hit[1] : `${import.meta.env.BASE_URL}art/shop/${item.icon}.webp`;
 }
 
 export interface InventoryPaneOptions {
@@ -114,7 +121,7 @@ export function createInventoryPane(options: InventoryPaneOptions): InventoryPan
         const img = document.createElement('img');
         img.className = 'inventory__icon';
         img.alt = '';
-        img.src = iconUrl(item.icon);
+        img.src = iconUrl(item);
         const text = document.createElement('div');
         text.className = 'inventory__text';
         const name = document.createElement('p');

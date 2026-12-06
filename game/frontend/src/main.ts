@@ -31,7 +31,10 @@ import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from '
 import { GardenScene, GARDEN_SCENE_KEY, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
 import { VillageScene, VILLAGE_HOOKS_KEY } from './scenes/VillageScene';
-import { RoomScene, ROOM_HOOKS_KEY, ROOM_SCENE_KEY, GAME_STATE_KEY } from './scenes/RoomScene';
+import { RoomScene, ROOM_HOOKS_KEY, ROOM_SCENE_KEY, GAME_STATE_KEY, type VisitorRequest } from './scenes/RoomScene';
+import { createVisitGame } from './room/visitSession';
+import { createVisitor } from './room/visitor';
+import { createVisitorDiary, createWatchVisitorButton } from './ui/visitorDiary';
 import { winterRoom } from './room/rooms/winterRoom';
 import { villageRoom } from './room/rooms/villageRoom';
 import type { Point } from './room/types';
@@ -49,6 +52,173 @@ const ROOM_SPAWN: Point = { x: doorObject.position.x, y: doorObject.position.y }
 
 /** Tears down the mounted game screens, panes and HUD; set while a game is mounted. */
 let teardownGame: (() => void) | null = null;
+/** The visit running now (WATCH A VISITOR), if any. STOP or close ends it and shows the player's game again. */
+let activeVisit: { destroy(): void } | null = null;
+/** The player's own elements hidden for the visit, with the hidden flag each had before. */
+let hiddenForVisit: Array<[HTMLElement, boolean]> = [];
+/** Pause between two visitor actions, so the diary and the boy can be followed. */
+const VISIT_STEP_MS = 1500;
+
+/** Creates a Phaser game in `parent` that shows one scene at pixel-art scale. */
+function newGame(parent: HTMLElement, scene: typeof Phaser.Scene): Phaser.Game {
+  return new Phaser.Game({
+    type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL
+    parent,
+    pixelArt: true,
+    transparent: true,
+    scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
+    scene: [scene],
+  });
+}
+
+/**
+ * WATCH A VISITOR: hides the player's room, HUD and buttons, then runs a visit on a temporary
+ * game in memory. The visit never writes the saved game and never calls the suggestions service.
+ */
+function startVisit(): void {
+  if (activeVisit) return;
+  // The room's viewport rectangle is read before the room is hidden: the visit's canvas takes its place.
+  const roomViewport = host.querySelector<HTMLElement>('[data-room-screen] [data-room-viewport]');
+  const roomBox = screenBox(roomViewport ?? host);
+  hiddenForVisit = [];
+  for (const el of host.children) {
+    if (!(el instanceof HTMLElement)) continue;
+    hiddenForVisit.push([el, el.hidden]);
+    el.hidden = true;
+  }
+  activeVisit = mountVisit(roomBox);
+}
+
+/** A box on screen, in CSS pixels from the viewport's top-left corner. */
+interface ScreenBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+function screenBox(el: Element): ScreenBox {
+  const r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, width: r.width, height: r.height };
+}
+
+/** Puts a fixed-position element exactly on `box`. */
+function placeBox(el: HTMLElement, box: ScreenBox): void {
+  el.style.left = `${box.left}px`;
+  el.style.top = `${box.top}px`;
+  el.style.width = `${box.width}px`;
+  el.style.height = `${box.height}px`;
+  el.style.right = 'auto';
+  el.style.bottom = 'auto';
+}
+
+/**
+ * Where the diary panel goes. On short landscape phones the room keeps its place on the right, so the
+ * diary is the column left of it. Elsewhere the diary takes the room's rectangle, below the HUD row and
+ * the signboard, so neither is covered.
+ */
+function diaryBox(roomBox: ScreenBox): ScreenBox {
+  const shortLandscape = window.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches ?? false;
+  if (shortLandscape) return { left: 0, top: 0, width: roomBox.left, height: window.innerHeight };
+  // Portrait: the strip under the room, same width, so the room and the boy stay in view.
+  const top = roomBox.top + roomBox.height + DIARY_GAP_PX;
+  return { left: roomBox.left, top, width: roomBox.width, height: Math.max(0, window.innerHeight - top - DIARY_GAP_PX) };
+}
+
+/** Space between the visit's room and the diary panel under it. */
+const DIARY_GAP_PX = 8;
+
+/**
+ * STOP or close: drops the visit's panels, timers and game, and shows the player's elements again
+ * exactly as they were. Nothing is rebuilt or saved, so the saved game stays as it was.
+ */
+function endVisit(): void {
+  const visit = activeVisit;
+  if (!visit) return;
+  activeVisit = null;
+  visit.destroy();
+  for (const [el, wasHidden] of hiddenForVisit) el.hidden = wasHidden;
+  hiddenForVisit = [];
+  // The room's Phaser canvas was hidden: a resize lets it measure itself again.
+  window.dispatchEvent(new Event('resize'));
+}
+
+/** Mounts the visit: the boy walks the room on the visit game while the diary logs each attempt. */
+function mountVisit(roomBox: ScreenBox): { destroy(): void } {
+  const visitStore = createVisitGame();
+  const visitor = createVisitor(boysRoom, visitStore);
+  const viewport = document.createElement('div');
+  host.appendChild(viewport);
+  viewport.className = 'visit-room';
+  viewport.setAttribute('data-visit-room', '');
+  // The visit's canvas fills the room's own rectangle, so the room keeps its size and place.
+  placeBox(viewport, roomBox);
+  const game = newGame(viewport, RoomScene);
+  game.registry.set(GAME_STATE_KEY, visitStore.state);
+  game.registry.set(ROOM_HOOKS_KEY, {});
+  const roomScene = () => game.scene.getScene(ROOM_SCENE_KEY) as RoomScene | undefined;
+
+  const diary = createVisitorDiary({ onStop: endVisit, onClose: endVisit });
+  host.appendChild(diary.root);
+  placeBox(diary.root, diaryBox(roomBox));
+  // The diary sits beside or under the room, never on the HUD row, so it needs no HUD padding here.
+  diary.root.style.paddingTop = 'var(--space-sm)';
+  diary.show();
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let request: VisitorRequest | null = null;
+  const next = () => {
+    if (visitor.finished) diary.finish();
+    else timer = setTimeout(step, VISIT_STEP_MS);
+  };
+  // One visitor action: the visit game takes it at once, the boy walks to the object, then the attempt is logged.
+  const step = () => {
+    timer = undefined;
+    request = null;
+    const entry = visitor.step();
+    if (!entry) {
+      diary.finish();
+      return;
+    }
+    let logged = false;
+    const log = () => {
+      if (logged) return;
+      logged = true;
+      diary.append(entry);
+    };
+    const scene = roomScene();
+    if (!scene) {
+      log();
+      next();
+      return;
+    }
+    scene.setVisitorMode(true);
+    request = scene.requestObjectAction(entry.objectId, {
+      act: () => {
+        log();
+        return entry.result;
+      },
+      report: () => {
+        log();
+        request = null;
+        next();
+      },
+    });
+  };
+  timer = setTimeout(step, VISIT_STEP_MS);
+
+  return {
+    destroy() {
+      clearTimeout(timer);
+      timer = undefined;
+      request?.cancel();
+      request = null;
+      diary.root.remove();
+      game.destroy(true);
+      viewport.remove();
+    },
+  };
+}
 
 class BootScene extends Phaser.Scene {
   constructor() {
@@ -170,15 +340,6 @@ function mountGame(): void {
   const debugWindow = window as unknown as { Phaser: { GAMES?: Phaser.Game[] } };
   debugWindow.Phaser ??= {};
   const debugGames = (debugWindow.Phaser.GAMES ??= []);
-  const newGame = (parent: HTMLElement, scene: typeof Phaser.Scene) =>
-    new Phaser.Game({
-      type: Phaser.CANVAS, // canvas renderer: pixel art needs no WebGL
-      parent,
-      pixelArt: true,
-      transparent: true,
-      scale: { mode: Phaser.Scale.RESIZE, width: '100%', height: '100%' },
-      scene: [scene],
-    });
   let activeRoom: ReturnType<typeof createRoomLayout> | null = null;
   let activeGarden: ReturnType<typeof createGardenLayout> | null = null;
   // The idea dialog opened by the shell WHAT NEXT? button; closed when the game is torn down.
@@ -306,6 +467,9 @@ function mountGame(): void {
     });
     activeRoom = room;
     room.root.appendChild(bookshelfView.root);
+    // WATCH A VISITOR: one button, mounted with the room and removed when the room goes.
+    const watchButton = createWatchVisitorButton({ onWatch: startVisit });
+    host.appendChild(watchButton.root);
     const openOutsideView = (world: OutsideWorldId) => {
       // A double tap starts one look: the weather turn is taken only by the look that opens.
       if (outsideView || doorLookView) return;
@@ -385,6 +549,7 @@ function mountGame(): void {
         closeWindowView();
         closeShellScreen();
         bookshelfView.hide();
+        watchButton.destroy();
         const i = debugGames.indexOf(roomGame);
         if (i >= 0) debugGames.splice(i, 1);
         roomGame.destroy(true);
