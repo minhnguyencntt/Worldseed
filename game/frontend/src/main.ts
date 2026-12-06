@@ -539,7 +539,11 @@ function mountGame(): void {
         room.say(arrivalLine(boysRoom, store, id));
       },
       onDoorReady: () => room.doorChoice.open(),
-      onLeaveObject: () => room.actions?.close(),
+      // A new tap starts: the old object's menu and line go before the walk ends.
+      onLeaveObject: () => {
+        room.actions?.close();
+        room.say('');
+      },
     });
     return {
       root: room.root,
