@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boysRoom } from '../room/rooms/boysRoom';
 import { createDefaultState, loadState, type GameState } from '../room/gameState';
-import { CELL_SIZE } from '../room/walkController';
+import { buildGrid, CELL_SIZE } from '../room/walkController';
+import { isFree } from '../room/pathfinding';
 
 // Phaser needs a browser; replace it with a minimal Scene base class.
 vi.mock('phaser', () => {
@@ -556,6 +557,134 @@ describe('flower pot', () => {
     settle();
     expect(ready).toContain('window');
   }, 30000);
+});
+
+describe("newest tap wins, and the boy always arrives at a usable cell", () => {
+  // A free cell far from the table, the pot and the bed, so a walk to any of them is long enough to be mid-walk.
+  const FAR_START = { x: 165, y: 135 };
+  // The object's "beside" range, as the walk to an object's spot is checked elsewhere in this file.
+  const BESIDE = CELL_SIZE * 3;
+
+  beforeEach(() => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => (storage.has(k) ? storage.get(k)! : null),
+      setItem: (k: string, v: string) => void storage.set(k, String(v)),
+      removeItem: (k: string) => void storage.delete(k),
+      clear: () => storage.clear(),
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const objectAt = (id: string) => {
+    const o = boysRoom.objects.find((x) => x.id === id);
+    if (!o) throw new Error(`the room has no ${id}`);
+    return o;
+  };
+
+  /** Free cell centres within the beside range of an object. */
+  const freeCentresBeside = (id: string) => {
+    const o = objectAt(id);
+    const grid = buildGrid(boysRoom);
+    const out: { x: number; y: number }[] = [];
+    for (let cy = 0; cy < grid.rows; cy++) {
+      for (let cx = 0; cx < grid.cols; cx++) {
+        if (!isFree(grid, { x: cx, y: cy })) continue;
+        const p = { x: cx * CELL_SIZE + CELL_SIZE / 2, y: cy * CELL_SIZE + CELL_SIZE / 2 };
+        if (Math.hypot(p.x - o.position.x, p.y - o.position.y) <= BESIDE) out.push(p);
+      }
+    }
+    return out;
+  };
+
+  /** A started room scene with the boy at `start`; taps are separate pointer events half a second apart. */
+  async function roomAt(start: { x: number; y: number } = FAR_START) {
+    const state = createDefaultState();
+    state.position = { ...start };
+    const { mod, scene, rig } = await makeScene();
+    rig.registry.set(mod.GAME_STATE_KEY, state);
+    const ready: string[] = [];
+    rig.registry.set(mod.ROOM_HOOKS_KEY, {
+      onObjectReady: (id: string) => void ready.push(id),
+      onDoorReady: () => {},
+      onLeaveObject: () => {},
+    });
+    scene.preload();
+    scene.create();
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const tap = (id: string) => {
+      now += 500;
+      const o = objectAt(id);
+      for (const fn of rig.pointerHandlers) fn({ worldX: o.position.x, worldY: o.position.y, x: o.position.x, y: o.position.y });
+    };
+    const walk = (ticks: number) => {
+      for (let i = 0; i < ticks; i++) scene.update(0, 50);
+    };
+    const settle = () => walk(800);
+    return { scene, state, ready, tap, walk, settle };
+  }
+
+  /** The boy is drawn on a free cell beside the object, and the sprite has arrived on it. */
+  function expectArrivedBeside(scene: any, id: string) {
+    const p = scene.walker.position;
+    expect({ x: scene.boy.x, y: scene.boy.y }, 'the sprite has arrived on its cell').toEqual(p);
+    const cell = { x: Math.floor(p.x / CELL_SIZE), y: Math.floor(p.y / CELL_SIZE) };
+    expect(isFree(buildGrid(boysRoom), cell), 'the cell is free').toBe(true);
+    const o = objectAt(id);
+    expect(Math.hypot(p.x - o.position.x, p.y - o.position.y), `beside the ${id}`).toBeLessThanOrEqual(BESIDE);
+  }
+
+  it('the boy arrives at the table, then a bed tap ends at a free cell beside the bed with only the bed line', async () => {
+    const { scene, ready, tap, settle } = await roomAt();
+    tap('table');
+    settle();
+    expect(ready).toEqual(['table']);
+    tap('bed');
+    settle();
+    expect(ready).toEqual(['table', 'bed']);
+    expectArrivedBeside(scene, 'bed');
+  });
+
+  it('the boy walks to the pot, then a bed tap: the pot never arrives and he ends beside the bed', async () => {
+    const { scene, state, ready, tap, walk, settle } = await roomAt();
+    tap('pot');
+    walk(5);
+    expect(scene.walker.state, 'the boy is still walking to the pot').toBe('walking');
+    tap('bed');
+    settle();
+    expect(ready).toEqual(['bed']);
+    expect(state.pot, 'the cancelled pot tap does not plant the seed').toBe('empty');
+    expectArrivedBeside(scene, 'bed');
+  });
+
+  it('a bed tap while the boy is still walking to the table cancels the table arrival', async () => {
+    const { scene, ready, tap, walk, settle } = await roomAt();
+    tap('table');
+    walk(5);
+    expect(scene.walker.state, 'the boy is still walking to the table').toBe('walking');
+    tap('bed');
+    settle();
+    expect(ready).toEqual(['bed']);
+    expectArrivedBeside(scene, 'bed');
+  });
+
+  it('a tap on the bed while the boy already stands beside it shows the bed at once, without walking', async () => {
+    // The free cell beside the bed that is furthest from it: the boy stands there, not on the nearest spot.
+    const beside = freeCentresBeside('bed');
+    expect(beside.length).toBeGreaterThan(1);
+    const bed = objectAt('bed');
+    const farthest = beside.reduce((a, b) =>
+      Math.hypot(b.x - bed.position.x, b.y - bed.position.y) > Math.hypot(a.x - bed.position.x, a.y - bed.position.y) ? b : a,
+    );
+    const { scene, ready, tap, walk } = await roomAt(farthest);
+    const before = { ...scene.walker.position };
+    tap('bed');
+    expect(scene.walker.state, 'no walk is started').toBe('idle');
+    walk(1);
+    expect(ready).toEqual(['bed']);
+    expect(scene.walker.position).toEqual(before);
+  });
 });
 
 describe('main.ts registration', () => {

@@ -361,6 +361,13 @@ export class RoomScene extends Phaser.Scene {
       return;
     }
     this.hooks()?.onLeaveObject?.();
+    // Already standing beside the object (and not walking on): its line and actions show without a walk.
+    const beside = Math.hypot(walker.position.x - best.x, walker.position.y - best.y) <= CELL_SIZE * 3;
+    if (best.id !== 'door' && walker.state === 'idle' && beside) {
+      this.pendingObject = best.id;
+      walker.cancel();
+      return;
+    }
     const spot = best.id === 'door' ? doorWalkTarget(boysRoom) : this.spotNextTo(best);
     const moving = spot ? walker.tapTo(spot) : false;
     this.pendingObject = best.id;
