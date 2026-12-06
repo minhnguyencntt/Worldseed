@@ -127,6 +127,19 @@ test.describe('tapping room objects one after another on a touch phone', () => {
     await expectEndsWith(page, 'bed');
     await expect(page.locator(DIALOGUE)).not.toContainText(object('table').inspect);
   });
+
+  test('the bed tapped after the table has finished its arrival: the bed line and menu show, the table line is gone', async ({
+    page,
+  }) => {
+    test.setTimeout(120000);
+    await enterSeededRoom(page);
+    await tapObject(page, 'table');
+    // Wait for the table to finish: its own line and a non-empty menu are shown before the next tap.
+    await expectEndsWith(page, 'table');
+    await tapObject(page, 'bed');
+    await expectEndsWith(page, 'bed');
+    await expect(page.locator(DIALOGUE)).not.toContainText(object('table').inspect);
+  });
 });
 
 for (const size of [
