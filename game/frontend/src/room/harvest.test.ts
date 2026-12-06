@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDefaultState, createStateStore, type GameState, type StorageLike } from './gameState';
-import { harvest, water } from './interactions';
+import { HARVEST_LINE, HARVEST_REPEAT_LINE, harvest, water } from './interactions';
 
 // Contract (harvesting the soil patch):
 //  - harvest(target) takes a StateStore or a GameState and returns { text }.
@@ -106,5 +106,74 @@ describe('harvesting an unwatered soil patch', () => {
     const state = plantedState({ watered: false, inventory: [] });
     harvest(state);
     expect(state.inventory).toEqual([]);
+  });
+});
+
+// Contract (the garden harvest hook, wired in main.ts):
+//  - When the garden scene fires the harvest hook on a planted, watered patch, the hook harvests
+//    the patch through the store: one carrot is added, harvested is saved to storage, and the
+//    boy's line (HARVEST_LINE) is shown.
+//  - Firing the hook again shows the repeat line and saves no second carrot.
+
+/** The hook as main.ts wires it: harvests through the store and shows the line the rule returns. */
+const makeHarvestHook = (store: ReturnType<typeof createStateStore>) => {
+  const shown: string[] = [];
+  const onHarvest = () => {
+    let line = '';
+    store.update((s) => {
+      line = harvest(s).text;
+    });
+    shown.push(line);
+  };
+  return { onHarvest, shown };
+};
+
+describe('the garden harvest hook', () => {
+  it('adds one carrot to the inventory when it fires on a planted, watered patch', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      Object.assign(s, plantedState({ watered: true }));
+    });
+    const { onHarvest } = makeHarvestHook(store);
+    onHarvest();
+    expect(carrotCount(store.state)).toBe(1);
+  });
+
+  it('saves harvested, so a fresh load of the game still shows it harvested with one carrot', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      Object.assign(s, plantedState({ watered: true }));
+    });
+    const { onHarvest } = makeHarvestHook(store);
+    onHarvest();
+    const reloaded = createStateStore(storage);
+    expect(reloaded.state.harvested).toBe(true);
+    expect(carrotCount(reloaded.state)).toBe(1);
+  });
+
+  it("shows the boy's harvest line", () => {
+    const store = createStateStore(makeStorage());
+    store.update((s) => {
+      Object.assign(s, plantedState({ watered: true }));
+    });
+    const { onHarvest, shown } = makeHarvestHook(store);
+    onHarvest();
+    expect(shown).toEqual([HARVEST_LINE]);
+  });
+
+  it('firing again after the harvest adds no second carrot and shows the repeat line', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      Object.assign(s, plantedState({ watered: true }));
+    });
+    const { onHarvest, shown } = makeHarvestHook(store);
+    onHarvest();
+    onHarvest();
+    expect(carrotCount(store.state)).toBe(1);
+    expect(carrotCount(createStateStore(storage).state)).toBe(1);
+    expect(shown).toEqual([HARVEST_LINE, HARVEST_REPEAT_LINE]);
   });
 });

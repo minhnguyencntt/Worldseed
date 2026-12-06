@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, lookOutside, openWindow, returnFromVillage, useCarrotAtSnowman, water } from './room/interactions';
+import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, returnFromVillage, useCarrotAtSnowman, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -624,6 +624,14 @@ function mountGame(): void {
           text = water(s).text;
         });
         return text;
+      },
+      // The boy walked to the watered patch: the harvest rule saves the state and the carrot at once, and his line is shown.
+      onHarvest: () => {
+        let line = '';
+        store.update((s) => {
+          line = harvest(s).text;
+        });
+        garden.say(line);
       },
     });
     // Existing persistence path: save the boy's position on the garden whenever it changes.
