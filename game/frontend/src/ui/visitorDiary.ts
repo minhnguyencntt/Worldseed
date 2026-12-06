@@ -12,12 +12,16 @@ const ACTION_WORDS: Record<VisitorAction, string> = {
 export interface VisitorDiaryOptions {
   /** Called once for each press of STOP. */
   onStop: () => void;
+  /** Called once for each press of the close control, shown once the visit has ended. */
+  onClose?: () => void;
 }
 
 export interface VisitorDiary {
   root: HTMLElement;
   /** Shows the panel. Entries appended before this are kept and listed when it is shown. */
   show(): void;
+  /** The visit has reached its end: STOP gives way to the close control. */
+  finish(): void;
   /** Adds one attempt at the end of the list. The reader's scroll position is left alone. */
   append(entry: DiaryEntry): void;
 }
@@ -48,7 +52,15 @@ export function createVisitorDiary(options: VisitorDiaryOptions): VisitorDiary {
   stop.className = 'visitor-diary__stop';
   stop.setAttribute('data-action', 'stop');
   stop.textContent = 'STOP';
-  head.append(title, stop);
+  // Shown only once the visit has ended; it takes STOP's place in the header.
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'visitor-diary__close';
+  close.setAttribute('data-action', 'close');
+  close.setAttribute('aria-label', 'Close visitor diary');
+  close.textContent = 'CLOSE';
+  close.hidden = true;
+  head.append(title, stop, close);
 
   const scroll = document.createElement('ol');
   scroll.className = 'visitor-diary__scroll';
@@ -63,11 +75,16 @@ export function createVisitorDiary(options: VisitorDiaryOptions): VisitorDiary {
   }
 
   stop.addEventListener('click', () => options.onStop());
+  close.addEventListener('click', () => options.onClose?.());
 
   return {
     root,
     show() {
       root.hidden = false;
+    },
+    finish() {
+      stop.hidden = true;
+      close.hidden = false;
     },
     append(entry: DiaryEntry) {
       const li = document.createElement('li');
@@ -92,4 +109,30 @@ export function createVisitorDiary(options: VisitorDiaryOptions): VisitorDiary {
       scroll.appendChild(li);
     },
   };
+}
+
+export interface WatchVisitorButton {
+  root: HTMLButtonElement;
+  destroy(): void;
+}
+
+/**
+ * The WATCH A VISITOR button in the boy's room: one primary gold button in the bottom-left
+ * corner, clear of the signboard and the top-right HUD row. Its press starts a visit.
+ */
+export function createWatchVisitorButton(options: { onWatch: () => void }): WatchVisitorButton {
+  const root = document.createElement('button');
+  root.type = 'button';
+  root.className = 'watch-visitor-button';
+  root.setAttribute('data-watch-visitor-button', '');
+  root.textContent = 'WATCH A VISITOR';
+  // The button owns its pointer events: the room behind never sees them, and only click acts.
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'touchstart']) {
+    root.addEventListener(type, (e) => e.stopPropagation());
+  }
+  root.addEventListener('click', (e) => {
+    e.stopPropagation();
+    options.onWatch();
+  });
+  return { root, destroy: () => root.remove() };
 }

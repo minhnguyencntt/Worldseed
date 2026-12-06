@@ -428,6 +428,8 @@ export class RoomScene extends Phaser.Scene {
 
   /** Save whenever position, loot, inventory or journal changed since the last save. */
   private persist(): void {
+    // A visit runs on a temporary game: its changes never reach the player's saved game.
+    if (this.visitorMode) return;
     const boy = this.boy;
     const state = this.state;
     if (!boy || !state) return;
