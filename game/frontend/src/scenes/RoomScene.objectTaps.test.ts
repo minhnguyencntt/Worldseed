@@ -267,3 +267,64 @@ describe('a tap always ends with the tapped object, and a later tap replaces an 
     expect(objects).toEqual(['bed']);
   });
 });
+
+describe('the walk from the table and a newer tap during a walk', () => {
+  async function expectBoyBesideObject(scene: any, boysRoom: any, id: string) {
+    const { buildGrid, CELL_SIZE } = await import('../room/walkController');
+    const { isFree } = await import('../room/pathfinding');
+    const o = boysRoom.objects.find((x: { id: string }) => x.id === id)!;
+    const p = scene.walker.position;
+    const cell = { x: Math.floor(p.x / CELL_SIZE), y: Math.floor(p.y / CELL_SIZE) };
+    expect(isFree(buildGrid(boysRoom), cell)).toBe(true);
+    expect(scene.walker.state).toBe('idle');
+    expect(scene.boy.x).toBe(p.x);
+    expect(scene.boy.y).toBe(p.y);
+    expect(Math.hypot(p.x - o.position.x, p.y - o.position.y)).toBeLessThanOrEqual(CELL_SIZE * 3);
+  }
+
+  it('the boy just arrived at the table, then the bed is tapped: he reaches a free cell beside the bed and the bed fires', async () => {
+    const { boysRoom, tap, objects, scene } = await rig();
+    const table = boysRoom.objects.find((x) => x.id === 'table')!;
+    const bed = boysRoom.objects.find((x) => x.id === 'bed')!;
+    tap('touch', table.position.x, table.position.y);
+    expect(objects).toEqual(['table']);
+    await expectBoyBesideObject(scene, boysRoom, 'table');
+    tap('touch', bed.position.x, bed.position.y);
+    expect(objects).toEqual(['table', 'bed']);
+    await expectBoyBesideObject(scene, boysRoom, 'bed');
+  });
+
+  it('a bed tap while the boy walks to the flower pot: only the bed arrives, beside the bed', async () => {
+    const { boysRoom, handlers, scene, settle, objects } = await rig();
+    const pot = boysRoom.objects.find((x) => x.id === 'pot')!;
+    const bed = boysRoom.objects.find((x) => x.id === 'bed')!;
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    now += 500;
+    handlers.pointerdown(pointer('touch', pot.position.x, pot.position.y));
+    for (let i = 0; i < 3; i++) scene.update(0, 50);
+    expect(scene.walker.state).toBe('walking');
+    now += 500;
+    handlers.pointerdown(pointer('touch', bed.position.x, bed.position.y));
+    settle();
+    expect(objects).toEqual(['bed']);
+    await expectBoyBesideObject(scene, boysRoom, 'bed');
+  });
+
+  it('a bookshelf tap while the boy walks to the table: only the bookshelf arrives, beside the bookshelf', async () => {
+    const { boysRoom, handlers, scene, settle, objects } = await rig();
+    const table = boysRoom.objects.find((x) => x.id === 'table')!;
+    const shelf = boysRoom.objects.find((x) => x.id === 'bookshelf')!;
+    let now = 1000;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    now += 500;
+    handlers.pointerdown(pointer('touch', table.position.x, table.position.y));
+    for (let i = 0; i < 3; i++) scene.update(0, 50);
+    expect(scene.walker.state).toBe('walking');
+    now += 500;
+    handlers.pointerdown(pointer('touch', shelf.position.x, shelf.position.y));
+    settle();
+    expect(objects).toEqual(['bookshelf']);
+    await expectBoyBesideObject(scene, boysRoom, 'bookshelf');
+  });
+});
