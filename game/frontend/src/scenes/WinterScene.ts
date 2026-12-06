@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import boyIdleData from '../art/winter-boy-idle.json';
 import winterUrl from '../art/winter-scene.webp';
+import snowmanUrl from '../art/winter-snowman.png';
+import snowmanSpotUrl from '../art/winter-snowman-spot.png';
 import { isDoorTap, isInRect } from '../room/doorHitArea';
 import { winterRoom } from '../room/rooms/winterRoom';
 import type { GameState } from '../room/gameState';
@@ -31,7 +33,16 @@ export interface WinterHooks {
   onGateTap?(): void;
   /** The boy stands at a prop (tree, snowman, presents) after it was tapped: its line goes in the dialogue panel. */
   onInspect?(line: string): void;
+  /** The boy stands at the snowman spot after it was tapped: the carrot builds the snowman there, if he has one. */
+  onSnowmanSpot?(): void;
 }
+
+/** The snowman spot is the winter room's snowman prop: an empty spot until the snowman is built. */
+const SNOWMAN_ID = 'snowman';
+const SNOWMAN_SPOT_KEY = 'winter-snowman-spot';
+const SNOWMAN_KEY = 'winter-snowman';
+/** How long the snowman takes to rise from the snow once it is built. */
+const SNOWMAN_RISE_MS = 400;
 
 export const WINTER_WIDTH = winterRoom.width;
 export const WINTER_HEIGHT = winterRoom.height;
@@ -94,6 +105,10 @@ export class WinterScene extends Phaser.Scene {
   private state?: GameState;
   /** The live name of the door or gate under the pointer or the last tap. */
   private exitLabel?: ExitLabel;
+  private snowmanSpot?: Phaser.GameObjects.Image;
+  private snowman?: Phaser.GameObjects.Image;
+  /** Whether the snowman art is shown, as last drawn. Undefined before the first draw. */
+  private snowmanShown?: boolean;
 
   constructor() {
     super(WINTER_SCENE_KEY);
@@ -101,6 +116,8 @@ export class WinterScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('winter-scene', winterUrl);
+    this.load.image(SNOWMAN_SPOT_KEY, snowmanSpotUrl);
+    this.load.image(SNOWMAN_KEY, snowmanUrl);
     loadWinterAnimationSheets(this);
     loadWinterBoySheets(this);
   }
@@ -111,9 +128,17 @@ export class WinterScene extends Phaser.Scene {
     this.objects.push(...createWinterAnimations(this, this.reduceMotion));
     createWinterBoyAnimations(this);
 
+    // The snowman spot and the snowman stand on the snowman prop; the boy is drawn in front of them.
+    const snowmanAt = winterRoom.objects.find((o) => o.id === SNOWMAN_ID)?.position ?? { x: 258, y: 122 };
+    this.snowmanSpot = this.add.image(snowmanAt.x, snowmanAt.y, SNOWMAN_SPOT_KEY).setOrigin(0.5, 0.5);
+    this.snowman = this.add.image(snowmanAt.x, snowmanAt.y, SNOWMAN_KEY).setOrigin(0.5, 1).setVisible(false);
+    this.objects.push(this.snowmanSpot, this.snowman);
+
     // The boy arrives at the room's spawn, or where he was saved on this screen (a reload).
     const shared = this.game?.registry?.get(WINTER_STATE_KEY) as GameState | undefined;
     this.state = shared;
+    this.snowmanShown = undefined;
+    this.syncSnowman(false);
     const spawn = winterRoom.spawn ?? { x: 160, y: 150 };
     // The winter screen is the walkable garden screen of the winter world: the saved spot is on 'garden'.
     const start = shared?.screen === 'garden' && shared.position ? { ...shared.position } : { ...spawn };
@@ -177,6 +202,9 @@ export class WinterScene extends Phaser.Scene {
       this.boy = undefined;
       this.walker = undefined;
       this.state = undefined;
+      this.snowmanSpot = undefined;
+      this.snowman = undefined;
+      this.snowmanShown = undefined;
       this.pendingDoor = false;
       this.pendingGate = false;
       this.pendingProp = null;
@@ -215,6 +243,7 @@ export class WinterScene extends Phaser.Scene {
       this.state.facing = walker.facing;
     }
     this.showAnimation();
+    this.syncSnowman(true);
 
     // A pending gate, door or prop fires once the boy has arrived and stands still.
     if (walker.state !== 'idle' || boy.x !== walker.position.x || boy.y !== walker.position.y) return;
@@ -229,6 +258,26 @@ export class WinterScene extends Phaser.Scene {
       const prop = this.pendingProp;
       this.pendingProp = null;
       hooks?.onInspect?.(prop.inspect);
+      if (prop.id === SNOWMAN_ID) hooks?.onSnowmanSpot?.();
+    }
+  }
+
+  /**
+   * Shows the snowman once the state says it is built, and the empty spot until then. The snowman
+   * rises from the snow when it first appears (unless the player prefers reduced motion).
+   */
+  private syncSnowman(animate: boolean): void {
+    const spot = this.snowmanSpot;
+    const snowman = this.snowman;
+    if (!spot || !snowman) return;
+    const built = this.state?.snowmanBuilt === true;
+    if (built === this.snowmanShown) return;
+    this.snowmanShown = built;
+    spot.setVisible(!built);
+    snowman.setVisible(built);
+    if (built && animate && !this.reduceMotion) {
+      snowman.setScale(1, 0.2);
+      this.tweens.add({ targets: snowman, scaleY: 1, duration: SNOWMAN_RISE_MS, ease: 'Back.easeOut' });
     }
   }
 

@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, lookOutside, openWindow, returnFromVillage, water } from './room/interactions';
+import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, lookOutside, openWindow, returnFromVillage, useCarrotAtSnowman, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -747,6 +747,8 @@ function mountGame(): void {
         ctx.goTo('room');
       },
       onInspect: (line: string) => winter.say(line),
+      // The carrot builds the snowman at the snowman spot; the boy's line (or the hint) is shown after the inspect line.
+      onSnowmanSpot: () => winter.say(useCarrotAtSnowman(store).text),
       onGateTap: () => {
         recordVillageEntry(store, 'winter-garden');
         enterVillage();
