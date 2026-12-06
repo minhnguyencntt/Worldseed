@@ -1,11 +1,12 @@
 import type { GameState } from '../room/gameState';
-import { QUESTS } from '../room/quests';
+import { QUESTS, SNOWMAN_STEP, type Step } from '../room/quests';
 
 /** What each quest asks the boy to do, shown in the log. Keyed by quest id. */
 const QUEST_INSTRUCTION: Record<string, string> = {
   'water-seed': 'Water the planted seed in the garden.',
   'map-from-bed': 'Take the map from under the bed.',
   'ask-road': 'Ask the neighbour about the long road.',
+  'build-snowman': 'Build a snowman at the snowman spot in the winter garden.',
 };
 
 const STATUS_LABEL = { done: 'Done', current: 'Current', upcoming: 'Upcoming' } as const;
@@ -67,7 +68,9 @@ export function createJourneyPane(options: JourneyPaneOptions): JourneyPane {
     const rows: HTMLElement[] = [];
     // The first unfinished quest is current; the ones after it are upcoming.
     let currentTaken = false;
-    for (const quest of QUESTS) {
+    // The coin quests come first, then the build-a-snowman step (which pays no coins).
+    const steps: Array<Step & { reward?: number }> = [...QUESTS, SNOWMAN_STEP];
+    for (const quest of steps) {
       let status: keyof typeof STATUS_LABEL;
       if (quest.isDone(state)) {
         status = 'done';
@@ -87,10 +90,13 @@ export function createJourneyPane(options: JourneyPaneOptions): JourneyPane {
       const text = document.createElement('span');
       text.className = 'journey__quest-text';
       text.textContent = QUEST_INSTRUCTION[quest.id] ?? '';
-      const reward = document.createElement('span');
-      reward.className = 'journey__quest-reward';
-      reward.textContent = `${quest.reward} coins`;
-      li.append(label, text, reward);
+      li.append(label, text);
+      if (quest.reward !== undefined) {
+        const reward = document.createElement('span');
+        reward.className = 'journey__quest-reward';
+        reward.textContent = `${quest.reward} coins`;
+        li.append(reward);
+      }
       rows.push(li);
     }
     if (state.journal.length === 0) {

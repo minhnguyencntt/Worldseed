@@ -1,16 +1,31 @@
 import type { GameState } from './gameState';
 
 /**
- * The saved quest chain. Each step is derived from the game state alone, so it stays true
- * after later actions and survives a save and reload. Each step pays its coins once.
+ * A step in the Journey log. Each step is derived from the game state alone, so it stays true
+ * after later actions and survives a save and reload.
  */
-export interface Quest {
+export interface Step {
   id: string;
-  /** Coins the purse gains when the step is first seen as done. */
-  reward: number;
   /** Whether the step is done, from the saved game state. */
   isDone: (state: GameState) => boolean;
 }
+
+/**
+ * The saved quest chain. Each step pays its coins once.
+ */
+export interface Quest extends Step {
+  /** Coins the purse gains when the step is first seen as done. */
+  reward: number;
+}
+
+/**
+ * The build-a-snowman step. It is listed after the quests in the Journey log and is done once the
+ * snowman is built. It is not a quest: it pays no coins and is not part of the coin chain.
+ */
+export const SNOWMAN_STEP: Step = {
+  id: 'build-snowman',
+  isDone: (s) => s.snowmanBuilt,
+};
 
 export const QUESTS: readonly Quest[] = [
   {
