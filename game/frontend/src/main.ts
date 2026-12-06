@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { arrivalLine, lookOutside, openWindow, water } from './room/interactions';
+import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, lookOutside, openWindow, returnFromVillage, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -571,7 +571,6 @@ function mountGame(): void {
     };
   };
 
-  const GATE_LINE = "THAT WAY LEADS FAR BEYOND... WE'LL EXPLORE IT ANOTHER DAY.";
   const HEN_LINE = 'COCK-A-DOODLE-DOO!';
   const WENT_BACK_IN_JOURNAL = 'Went back inside';
   const GARDEN_IDLE_LINE = 'THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?';
@@ -597,7 +596,11 @@ function mountGame(): void {
         });
         ctx.goTo('room');
       },
-      onGateTap: () => garden.say(GATE_LINE),
+      // The gate takes the boy into the village with no line; the origin (the home garden) is recorded.
+      onGateTap: () => {
+        gardenGateTap(store);
+        enterVillage();
+      },
       onHenTap: () => garden.say(HEN_LINE),
       onSay: (line: string) => garden.say(line),
       // A walk with no line of its own: the saved-idea confirmation gives way to the idle line; other dialogue stays.
@@ -664,8 +667,9 @@ function mountGame(): void {
     game.destroy(true);
     layout.destroy();
   };
-  // The boy's return point in the village: the village goes and the winter garden shows again.
-  const returnToWinter = () => {
+  // The boy's return point in the village: the village goes and the garden he entered from shows again.
+  const returnToGarden = () => {
+    returnFromVillage(store);
     unmountVillage();
     manager.show('garden');
   };
@@ -698,7 +702,7 @@ function mountGame(): void {
     host.prepend(village.root);
     const game = newGame(village.viewport, VillageScene);
     debugGames.push(game);
-    game.registry.set(VILLAGE_HOOKS_KEY, { onReturn: returnToWinter, onStall: openShop });
+    game.registry.set(VILLAGE_HOOKS_KEY, { onReturn: returnToGarden, onStall: openShop });
     game.scale.refresh();
     villageView = { layout: village, game };
   };
@@ -720,7 +724,10 @@ function mountGame(): void {
         ctx.goTo('room');
       },
       onInspect: (line: string) => winter.say(line),
-      onGateTap: () => enterVillage(),
+      onGateTap: () => {
+        recordVillageEntry(store, 'winter-garden');
+        enterVillage();
+      },
     });
     // Saves the boy's position on the winter screen whenever it changes, as the garden does.
     let last = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;

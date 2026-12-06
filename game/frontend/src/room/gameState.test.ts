@@ -985,3 +985,49 @@ describe('gameState old saves before the pot field', () => {
     expect(loaded.pot).toBe('empty');
   });
 });
+
+describe('gameState village entry record', () => {
+  it('saves the home garden as the entry and loads it back', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.started = true;
+      s.villageFrom = 'home-garden';
+    });
+    expect(loadState(storage).villageFrom).toBe('home-garden');
+  });
+
+  it('saves the winter garden as the entry and loads it back', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.started = true;
+      s.world = winterRoom.id;
+      s.screen = 'village';
+      s.villageFrom = 'winter-garden';
+    });
+    expect(loadState(storage).villageFrom).toBe('winter-garden');
+  });
+
+  it('the recorded entry survives a reload through the store', () => {
+    const storage = makeStorage();
+    createStateStore(storage).update((s) => {
+      s.started = true;
+      s.villageFrom = 'home-garden';
+    });
+    const reloaded = createStateStore(storage).state;
+    expect(reloaded.villageFrom).toBe('home-garden');
+  });
+
+  it('an old save without the entry loads with the winter garden as the entry', () => {
+    const storage = makeStorage();
+    saveState(createDefaultState(), storage);
+    const data = JSON.parse(storage.getItem(STORAGE_KEY)!);
+    delete data.villageFrom;
+    data.started = true;
+    data.world = winterRoom.id;
+    data.screen = 'village';
+    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    expect(loadState(storage).villageFrom).toBe('winter-garden');
+  });
+});

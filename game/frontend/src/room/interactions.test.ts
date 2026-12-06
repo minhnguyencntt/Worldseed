@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { beforeEach } from 'vitest';
-import { createDefaultState, createStateStore, loadState } from './gameState';
+import { createDefaultState, createStateStore, loadState, saveState, STORAGE_KEY } from './gameState';
 import { boysRoom } from './rooms/boysRoom';
-import { arrivalLine, inspect, isEmpty, loot, search } from './interactions';
+import { winterRoom } from './rooms/winterRoom';
+import {
+  arrivalLine,
+  enterVillage,
+  gardenGateTap,
+  inspect,
+  isEmpty,
+  loot,
+  returnFromVillage,
+  search,
+} from './interactions';
 import type { Room } from './types';
 
 // Contract: inspect/search/loot(room, state, objectId) mutate `state` in place
@@ -375,5 +385,83 @@ describe('arrivalLine: the line the boy says when he reaches a tapped object', (
     arrivalLine(boysRoom, store, 'table');
     expect(writes).toEqual([]);
     expect(store.state.journal).toEqual([]);
+  });
+});
+
+describe('village gates: home garden gate, return gate and the entry record', () => {
+  const makeStorage = () => {
+    const data = new Map<string, string>();
+    return {
+      getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+      setItem: (k: string, v: string) => void data.set(k, String(v)),
+      removeItem: (k: string) => void data.delete(k),
+    };
+  };
+
+  const startedInHomeGarden = () => {
+    const s = createDefaultState();
+    s.started = true;
+    s.screen = 'garden';
+    s.world = boysRoom.id;
+    return s;
+  };
+
+  it('the home garden gate takes the boy to the village with no "explore another day" line', () => {
+    const state = startedInHomeGarden();
+    const result = gardenGateTap(state);
+    expect(result.text).not.toMatch(/another day/i);
+    expect(state.screen).toBe('village');
+    expect(state.villageFrom).toBe('home-garden');
+  });
+
+  it('from the home garden, the village return gate brings the boy back to the Home Garden', () => {
+    const state = startedInHomeGarden();
+    gardenGateTap(state);
+    const world = returnFromVillage(state);
+    expect(world).toBe(boysRoom.id);
+    expect(state.world).toBe(boysRoom.id);
+    expect(state.screen).toBe('garden');
+  });
+
+  it('from the winter garden, the village return gate brings the boy back to the winter garden', () => {
+    const state = startedInHomeGarden();
+    state.world = winterRoom.id;
+    enterVillage(state, 'winter-garden');
+    expect(state.villageFrom).toBe('winter-garden');
+    const world = returnFromVillage(state);
+    expect(world).toBe(winterRoom.id);
+    expect(state.world).toBe(winterRoom.id);
+    expect(state.screen).toBe('garden');
+  });
+
+  it('an old save without the entry record sends the boy to the winter garden from the return gate', () => {
+    const storage = makeStorage();
+    saveState(createDefaultState(), storage);
+    const data = JSON.parse(storage.getItem(STORAGE_KEY)!);
+    delete data.villageFrom;
+    data.started = true;
+    data.screen = 'village';
+    data.world = winterRoom.id;
+    storage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const store = createStateStore(storage);
+    const world = returnFromVillage(store);
+    expect(world).toBe(winterRoom.id);
+    expect(store.state.world).toBe(winterRoom.id);
+    expect(store.state.screen).toBe('garden');
+  });
+
+  it('through a store and a reload, the home garden entry still returns the boy to the Home Garden', () => {
+    const storage = makeStorage();
+    const store = createStateStore(storage);
+    store.update((s) => {
+      s.started = true;
+      s.screen = 'garden';
+      s.world = boysRoom.id;
+    });
+    gardenGateTap(store);
+    const reloaded = createStateStore(storage);
+    expect(reloaded.state.screen).toBe('village');
+    expect(returnFromVillage(reloaded)).toBe(boysRoom.id);
+    expect(reloaded.state.screen).toBe('garden');
   });
 });
