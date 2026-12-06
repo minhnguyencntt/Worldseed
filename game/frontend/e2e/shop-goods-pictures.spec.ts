@@ -97,19 +97,19 @@ for (const vp of VIEWPORTS) {
         await expectLoadedPicture(page.locator(`${PANEL} [data-good-id="${id}"] img`), `shop ${id}`);
       }
 
-      // The shop panel and its goods stay on screen with nothing clipped.
+      // The shop panel stays on screen and does not overflow sideways. On short landscape screens it
+      // scrolls as a whole (its goods rows keep their 44px height), so each row is brought into view first.
       const m = await page.locator(PANEL).evaluate((el) => ({
-        sh: el.scrollHeight,
-        ch: el.clientHeight,
         sw: el.scrollWidth,
         cw: el.clientWidth,
       }));
-      expect(m.sh).toBeLessThanOrEqual(m.ch);
       expect(m.sw).toBeLessThanOrEqual(m.cw);
       const panelBox = await page.locator(PANEL).boundingBox();
       expect(inside(panelBox!, vp)).toBe(true);
       for (const id of NEW_GOODS) {
-        const row = await page.locator(`${PANEL} [data-good-id="${id}"]`).boundingBox();
+        const rowLocator = page.locator(`${PANEL} [data-good-id="${id}"]`);
+        await rowLocator.scrollIntoViewIfNeeded();
+        const row = await rowLocator.boundingBox();
         expect(row, `${id} row`).not.toBeNull();
         expect(inside(row!, vp), `${id} row on screen`).toBe(true);
       }
