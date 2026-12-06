@@ -263,7 +263,8 @@ export class RoomScene extends Phaser.Scene {
       const r = canvas?.getBoundingClientRect();
       let point: { x: number; y: number } | null;
       if (src && Number.isFinite(src.clientX) && r) {
-        const css = r.width / this.scale.gameSize.width;
+        // The canvas is drawn contained in its box: the CSS scale is limited by the box height too.
+        const css = Math.min(r.width / this.scale.gameSize.width, r.height / this.scale.gameSize.height);
         const zoom = this.cameras.main.zoom * css;
         const roomRect = {
           left: r.left + (r.width - ROOM_WIDTH * zoom) / 2,
