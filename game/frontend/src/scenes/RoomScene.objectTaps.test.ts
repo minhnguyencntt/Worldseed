@@ -386,12 +386,10 @@ describe('the latest tap wins at several delays into an earlier walk', () => {
 describe('a walk that ends with no path still shows the latest tapped object', () => {
   /** The boy is saved inside the top wall, so no cell he can leave from is free: every walk has no path. */
   async function stuckRig() {
-    const { STORAGE_KEY } = await import('../room/gameState');
+    const { createDefaultState, saveState } = await import('../room/gameState');
     localStorage.clear();
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ screen: 'room', position: { x: 100, y: 20 }, looted: [], inventory: [], journal: [] }),
-    );
+    // A save loadState accepts (version 2, started); an unversioned save is a fresh game with the boy at the spawn.
+    saveState({ ...createDefaultState(), started: true, screen: 'room', position: { x: 100, y: 20 } });
     return rig().then(async (made) => {
       let now = 20000;
       vi.spyOn(performance, 'now').mockImplementation(() => now);

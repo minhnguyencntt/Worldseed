@@ -79,13 +79,45 @@ async function toClient(page: Page, rx: number, ry: number): Promise<Pt> {
   };
 }
 
-/** One real touch on a room object. The point must reach the canvas, so nothing covers the object. */
+/**
+ * One real touch on a room object. The dialogue types its line and the action menu grows, so the scene column
+ * can scroll and move the canvas for a moment. On a short phone the canvas can also scroll under the header,
+ * and a player would scroll it back. So the point is measured only once the canvas box has stayed the same
+ * across several checks (about half a second), its hit target is the canvas, and then it is tapped.
+ */
 async function tapObject(page: Page, id: string): Promise<void> {
   const o = object(id);
-  const p = await toClient(page, o.position.x, o.position.y);
-  const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, p);
-  expect(hit, `element at (${p.x},${p.y}) must be the canvas`).toBe('CANVAS');
-  await page.touchscreen.tap(p.x, p.y);
+  let p: Pt | null = null;
+  let lastBox = '';
+  let sameFor = 0;
+  await expect
+    .poll(
+      async () => {
+        const c = await toClient(page, o.position.x, o.position.y);
+        const box = JSON.stringify(await page.locator(CANVAS).boundingBox());
+        const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, c);
+        if (hit !== 'CANVAS') {
+          // Scroll the scene column so the point sits in its visible middle, as a player's drag would.
+          await page.evaluate((y) => {
+            const scene = document.querySelector<HTMLElement>('[data-room-screen] .room__scene');
+            if (!scene) return;
+            const r = scene.getBoundingClientRect();
+            scene.scrollTop += y - (r.top + r.height / 2);
+          }, c.y);
+          lastBox = '';
+          sameFor = 0;
+          return false;
+        }
+        sameFor = box === lastBox ? sameFor + 1 : 0;
+        lastBox = box;
+        const stable = sameFor >= 3;
+        if (stable) p = c;
+        return stable;
+      },
+      { message: `the point for ${id} must reach the canvas and stay put`, timeout: 20000, intervals: [150] },
+    )
+    .toBe(true);
+  await page.touchscreen.tap(p!.x, p!.y);
 }
 
 /** The last tapped object ends with its own line in the dialogue panel and a non-empty action menu. */
