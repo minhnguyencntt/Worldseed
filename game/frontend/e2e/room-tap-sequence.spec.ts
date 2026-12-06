@@ -140,6 +140,29 @@ test.describe('tapping room objects one after another on a touch phone', () => {
     await expectEndsWith(page, 'bed');
     await expect(page.locator(DIALOGUE)).not.toContainText(object('table').inspect);
   });
+
+  test('the pot, then the bed: the bed line and menu show, the pot line is gone', async ({ page }) => {
+    test.setTimeout(120000);
+    await enterSeededRoom(page);
+    await tapObject(page, 'pot');
+    await expectEndsWith(page, 'pot');
+    await tapObject(page, 'bed');
+    await expectEndsWith(page, 'bed');
+    await expect(page.locator(DIALOGUE)).not.toContainText(object('pot').inspect);
+  });
+
+  test('every object tapped in turn without reloading: table, bed, pot, bookshelf, bed', async ({ page }) => {
+    test.setTimeout(180000);
+    await enterSeededRoom(page);
+    for (const id of ['table', 'bed', 'pot', 'bookshelf', 'bed']) {
+      await tapObject(page, id);
+      await expectEndsWith(page, id);
+    }
+    // No older object's line remains once the last tap (the bed) has its own line.
+    for (const id of ['table', 'pot', 'bookshelf']) {
+      await expect(page.locator(DIALOGUE)).not.toContainText(object(id).inspect);
+    }
+  });
 });
 
 for (const size of [
@@ -155,10 +178,12 @@ for (const size of [
       deviceScaleFactor: 2,
     });
 
-    test('after the table, bed and pot taps the signboard does not overlap the HUD button row', async ({ page }) => {
-      test.setTimeout(120000);
+    test('after the table, bed, pot, bookshelf and bed taps the signboard does not overlap the HUD button row', async ({
+      page,
+    }) => {
+      test.setTimeout(180000);
       await enterSeededRoom(page);
-      for (const id of ['table', 'bed', 'pot']) {
+      for (const id of ['table', 'bed', 'pot', 'bookshelf', 'bed']) {
         await tapObject(page, id);
         await expectEndsWith(page, id);
       }
