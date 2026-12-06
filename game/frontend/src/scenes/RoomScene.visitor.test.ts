@@ -81,7 +81,17 @@ async function rig(opts: RigOptions = {}) {
   if (opts.restore) {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ screen: 'room', position: opts.restore, looted: [], inventory: [], journal: [] }),
+      JSON.stringify({
+        version: 2,
+        started: true,
+        screen: 'room',
+        position: opts.restore,
+        facing: 'down',
+        dialogueLine: '',
+        looted: [],
+        inventory: [],
+        journal: [],
+      }),
     );
   }
 
@@ -293,7 +303,8 @@ describe('player taps and keys are ignored in visitor mode', () => {
 
   it('the Backpack USE on a seed does not walk the boy to the pot or plant it', async () => {
     const { createDefaultState } = await import('../room/gameState');
-    const shared = { ...createDefaultState(), started: true };
+    // Start on a cell centre, as the boy stands after any walk, so he does not glide on the first frame.
+    const shared = { ...createDefaultState(), started: true, position: { ...FAR_START } };
     const r = await rig({ shared });
     r.scene.setVisitorMode(true);
     const before = r.boyPos();

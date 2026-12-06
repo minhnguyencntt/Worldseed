@@ -2,13 +2,17 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import tokensCss from './tokens.css?raw';
 import { createVisitorDiary } from './visitorDiary';
 import type { DiaryEntry } from '../room/visitor';
 
-// Read the panel's stylesheet from disk (comments stripped) so the declared-value checks do not
-// depend on how the bundler transforms the ?raw import. jsdom has no layout, so the viewport
-// rules (no overflow, STOP on screen, 44px targets) are checked as the declared CSS values.
+// Read the stylesheets from disk (comments stripped) so the declared-value checks do not
+// depend on how the bundler transforms a ?raw import (it came back empty under vitest). jsdom has
+// no layout, so the viewport rules (no overflow, STOP on screen, 44px targets) are checked as the
+// declared CSS values.
+const tokensCss = readFileSync(resolve(process.cwd(), 'src/ui/tokens.css'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\//g,
+  '',
+);
 const diaryCss = readFileSync(resolve(process.cwd(), 'src/ui/visitorDiary.css'), 'utf8').replace(
   /\/\*[\s\S]*?\*\//g,
   '',
