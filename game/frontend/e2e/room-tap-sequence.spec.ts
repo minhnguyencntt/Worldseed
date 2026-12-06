@@ -1,0 +1,178 @@
+import { test, expect, devices, type Page } from '@playwright/test';
+import { boysRoom } from '../src/room/rooms/boysRoom';
+import { waitForLayoutSettled } from './settle';
+
+// Regression: tapping room objects one after another (and a second object mid-walk) on a touch phone. Each
+// tap ends with the last tapped object's own dialogue line and a non-empty action menu, with no reload between taps.
+// At 320x568 and 568x320 the room signboard stays clear of the HUD button row.
+const STORAGE_KEY = 'worldseed.gameState.v1';
+const ROOM = '[data-room-screen]';
+const CANVAS = `${ROOM} [data-region="viewport"] canvas`;
+const BAR = `${ROOM} [data-action-bar]`;
+const DIALOGUE = `${ROOM} [data-region="dialogue"]`;
+const SIGNBOARD = '[data-signboard]';
+const HUD_BUTTONS = '.hud-button';
+const object = (id: string) => boysRoom.objects.find((o) => o.id === id)!;
+
+type Pt = { x: number; y: number };
+
+// A started save in the boy's room, with every field loadState expects, so the room mounts with no Start click.
+const SEED = {
+  version: 2,
+  started: true,
+  world: boysRoom.id,
+  screen: 'room',
+  position: { x: 160, y: 130 },
+  facing: 'down',
+  doorUnlocked: false,
+  dialogueLine: '',
+  looted: [],
+  lookedUnder: [],
+  opened: [],
+  inventory: [],
+  purse: 0,
+  journal: [],
+  patch: 'empty',
+  pot: 'empty',
+  backpackOpened: false,
+  watered: false,
+  askedAboutRoad: false,
+  weatherTurn: 0,
+  mapMarkFollowed: false,
+  questsPaid: [],
+};
+
+async function enterSeededRoom(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.evaluate(
+    ({ key, seed }) => {
+      localStorage.clear();
+      localStorage.setItem(key, JSON.stringify(seed));
+    },
+    { key: STORAGE_KEY, seed: SEED },
+  );
+  await page.reload();
+  await waitForLayoutSettled(page);
+  await expect(page.locator('[data-room-viewport][data-canvas-ready="true"]')).toBeVisible({ timeout: 15000 });
+  await waitForLayoutSettled(page);
+}
+
+async function zoomOf(page: Page): Promise<number> {
+  const box = await page.locator(CANVAS).boundingBox();
+  if (!box) throw new Error('room canvas has no box');
+  const fit = Math.min(box.width / 320, box.height / 180);
+  return fit >= 1 ? Math.floor(fit) : fit;
+}
+
+/** Client point of a room point, clamped into the visible viewport so it never lands off screen. */
+async function toClient(page: Page, rx: number, ry: number): Promise<Pt> {
+  await waitForLayoutSettled(page);
+  const box = await page.locator(CANVAS).boundingBox();
+  if (!box) throw new Error('room canvas has no box');
+  const zoom = await zoomOf(page);
+  const vp = page.viewportSize()!;
+  const x = box.x + box.width / 2 + (rx - 160) * zoom;
+  const y = box.y + box.height / 2 + (ry - 90) * zoom;
+  return {
+    x: Math.min(Math.max(x, 0), vp.width - 1),
+    y: Math.min(Math.max(y, 0), vp.height - 1),
+  };
+}
+
+/** One real touch on a room object. The point must reach the canvas, so nothing covers the object. */
+async function tapObject(page: Page, id: string): Promise<void> {
+  const o = object(id);
+  const p = await toClient(page, o.position.x, o.position.y);
+  const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.tagName, p);
+  expect(hit, `element at (${p.x},${p.y}) must be the canvas`).toBe('CANVAS');
+  await page.touchscreen.tap(p.x, p.y);
+}
+
+/** The last tapped object ends with its own line in the dialogue panel and a non-empty action menu. */
+async function expectEndsWith(page: Page, id: string): Promise<void> {
+  await expect(page.locator(DIALOGUE)).toContainText(object(id).inspect, { timeout: 30000 });
+  const buttons = page.locator(`${BAR} button`);
+  await expect(buttons.first()).toBeVisible({ timeout: 30000 });
+  expect(await buttons.count(), `${id} has a non-empty action menu`).toBeGreaterThan(0);
+}
+
+test.describe('tapping room objects one after another on a touch phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    userAgent: devices['Pixel 7'].userAgent,
+    deviceScaleFactor: 2,
+  });
+
+  test('the table, then the bed, then the flower pot, without reloading: each ends with its own line and menu', async ({
+    page,
+  }) => {
+    test.setTimeout(120000);
+    await enterSeededRoom(page);
+    for (const id of ['table', 'bed', 'pot']) {
+      await tapObject(page, id);
+      await expectEndsWith(page, id);
+    }
+    // The last tap wins: the table's line is gone once the pot is the last tapped object.
+    await expect(page.locator(DIALOGUE)).not.toContainText(object('table').inspect);
+  });
+
+  test('a second object tapped mid-walk: only the second ends the walk, with its own line and menu', async ({ page }) => {
+    test.setTimeout(120000);
+    await enterSeededRoom(page);
+    await tapObject(page, 'table');
+    // The table is still some distance away, so the boy is mid-walk when the bed is tapped.
+    await tapObject(page, 'bed');
+    await expectEndsWith(page, 'bed');
+    await expect(page.locator(DIALOGUE)).not.toContainText(object('table').inspect);
+  });
+});
+
+for (const size of [
+  { width: 320, height: 568 },
+  { width: 568, height: 320 },
+]) {
+  test.describe(`room tap sequence at ${size.width}x${size.height}`, () => {
+    test.use({
+      viewport: size,
+      hasTouch: true,
+      isMobile: true,
+      userAgent: devices['Pixel 7'].userAgent,
+      deviceScaleFactor: 2,
+    });
+
+    test('after the table, bed and pot taps the signboard does not overlap the HUD button row', async ({ page }) => {
+      test.setTimeout(120000);
+      await enterSeededRoom(page);
+      for (const id of ['table', 'bed', 'pot']) {
+        await tapObject(page, id);
+        await expectEndsWith(page, id);
+      }
+      await waitForLayoutSettled(page);
+
+      const geo = await page.evaluate(
+        ({ signboard, hud }) => {
+          const box = (el: Element) => {
+            const r = el.getBoundingClientRect();
+            return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+          };
+          const sb = document.querySelector(signboard);
+          return {
+            signboard: sb ? box(sb) : null,
+            hud: Array.from(document.querySelectorAll(hud)).map((el) => box(el)),
+          };
+        },
+        { signboard: SIGNBOARD, hud: HUD_BUTTONS },
+      );
+
+      expect(geo.signboard, 'signboard found').not.toBeNull();
+      expect(geo.hud.length, 'HUD button row found').toBeGreaterThanOrEqual(2);
+      const sb = geo.signboard!;
+      for (const [i, b] of geo.hud.entries()) {
+        const overlaps = sb.left < b.right && b.left < sb.right && sb.top < b.bottom && b.top < sb.bottom;
+        expect(overlaps, `signboard must not overlap HUD button ${i}`).toBe(false);
+      }
+    });
+  });
+}
