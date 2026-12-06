@@ -19,6 +19,7 @@ const START_OVER = '[data-start-over-button]';
 const CONFIRM = '[data-confirm-dialog]';
 const DOOR = { x: 160, y: 170 };
 const TABLE = { x: 240, y: 110 };
+const BACKPACK = { x: 110, y: 150 };
 const WORLD_CHOICE = '[data-world-choice]';
 const PATCH = { x: 56, y: 102 };
 const HINT = /plant this seed at the soil patch/i;
@@ -111,6 +112,16 @@ async function closeBag(page: Page, touch: boolean): Promise<void> {
   await expect(page.locator(INVENTORY)).toBeHidden({ timeout: 10000 });
 }
 
+/** A fresh game has no seed: the boy searches the Backpack in the room and the seed is taken from it. */
+async function takeSeedFromBackpack(page: Page, touch: boolean): Promise<void> {
+  await tapArt(page, ROOM_CANVAS, touch, BACKPACK.x, BACKPACK.y);
+  const bar = page.locator(`${ROOM} [data-action-bar]`);
+  await expect(bar.locator('[data-action="search"]')).toBeVisible({ timeout: 30000 });
+  await press(bar.locator('[data-action="search"]'), touch);
+  await expect.poll(async () => ((await saved(page))?.inventory ?? []).map((i) => i.id), { timeout: 10000 }).toContain('seed');
+  await waitForLayoutSettled(page);
+}
+
 /** The door is locked until the boy takes the old key from the table. */
 async function takeKeyFromTable(page: Page, touch: boolean): Promise<void> {
   await tapArt(page, ROOM_CANVAS, touch, TABLE.x, TABLE.y);
@@ -146,8 +157,9 @@ for (const mode of MODES) {
       test.setTimeout(240000);
       const touch = mode.touch;
 
-      // A fresh game: the seed is in the backpack with its USE action.
+      // A fresh game: the seed is taken from the backpack, then shows with its USE action.
       await startFresh(page, touch);
+      await takeSeedFromBackpack(page, touch);
       expect((await saved(page))?.inventory.map((i) => i.id)).toEqual(['seed']);
       await openBag(page, touch);
       await expect(page.locator(SEED_ROW).locator('.inventory__name')).toHaveText('Seed');
@@ -198,6 +210,8 @@ for (const mode of MODES) {
       await expect(page.locator(ROOM_CANVAS)).toBeVisible({ timeout: 15000 });
       await waitForLayoutSettled(page);
       await expect.poll(async () => (await saved(page))?.patch, { timeout: 10000 }).toBe('empty');
+      expect((await saved(page))!.inventory.map((i) => i.id)).toEqual([]);
+      await takeSeedFromBackpack(page, touch);
       expect((await saved(page))!.inventory.map((i) => i.id)).toEqual(['seed']);
 
       await openBag(page, touch);
