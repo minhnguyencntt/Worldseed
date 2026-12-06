@@ -465,7 +465,7 @@ describe('normal play is unchanged when visitor mode is off', () => {
     r.tap(bookshelf.position.x, bookshelf.position.y);
     r.run();
     expect(r.hooks.onObjectReady).toHaveBeenCalledTimes(1);
-    expect(r.hooks.onObjectReady).toHaveBeenCalledWith('bookshelf');
+    expect(r.hooks.onObjectReady).toHaveBeenCalledWith('bookshelf', expect.any(Number));
   });
 
   it('an arrow key steps the boy and clears any open object', async () => {
@@ -484,6 +484,6 @@ describe('normal play is unchanged when visitor mode is off', () => {
     const bookshelf = r.boysRoom.objects.find((o) => o.id === 'bookshelf')!;
     r.tap(bookshelf.position.x, bookshelf.position.y);
     r.run();
-    expect(r.hooks.onObjectReady).toHaveBeenCalledWith('bookshelf');
+    expect(r.hooks.onObjectReady).toHaveBeenCalledWith('bookshelf', expect.any(Number));
   });
 });

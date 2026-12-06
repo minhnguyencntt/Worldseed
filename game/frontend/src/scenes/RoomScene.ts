@@ -22,14 +22,14 @@ import backpackUrl from '../art/room/backpack.webp';
 
 export const ROOM_SCENE_KEY = 'room';
 export interface RoomHooks {
-  /** The boy stands next to the tapped object. */
-  onObjectReady?(objectId: string): void;
+  /** The boy stands next to the tapped object. tapId is the tap that walked him there. */
+  onObjectReady?(objectId: string, tapId: number): void;
   /** The boy reached the backpack: open the inventory instead of the action bar. */
   onBackpack?(): void;
-  /** The boy reached the door: offer LOOK OUTSIDE / GO OUTSIDE. */
-  onDoorReady?(): void;
-  /** A tap or key that is not about an object. */
-  onLeaveObject?(): void;
+  /** The boy reached the door: offer LOOK OUTSIDE / GO OUTSIDE. tapId is the tap that walked him there. */
+  onDoorReady?(tapId: number): void;
+  /** A new tap starts (an object, the door, the floor or a key). tapId numbers the taps in the order they start. */
+  onLeaveObject?(tapId: number): void;
 }
 export const ROOM_HOOKS_KEY = 'roomHooks';
 export const GAME_STATE_KEY = 'gameState';
@@ -90,6 +90,10 @@ export class RoomScene extends Phaser.Scene {
   private reduceMotion = false;
   private shownAnim = '';
   private pendingObject?: string;
+  // The tap that started the pending object walk; its arrival callback carries this id.
+  private pendingTap = 0;
+  // The id of the last tap started in this scene (taps are numbered 1, 2, 3...).
+  private tapCount = 0;
   // The boy is walking to the pot to plant the seed from the Backpack; he stays in the room.
   private pendingSeed = false;
   private lastTap?: { at: number; x: number; y: number };
@@ -304,7 +308,7 @@ export class RoomScene extends Phaser.Scene {
       if (boy.x !== p.x || boy.y !== p.y) return;
       this.pendingObject = undefined;
       this.pendingSeed = false;
-      this.hooks()?.onLeaveObject?.();
+      this.hooks()?.onLeaveObject?.(this.startTap());
       walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -382,13 +386,14 @@ export class RoomScene extends Phaser.Scene {
     }
     if (this.pendingObject && walker.state === 'idle' && boy.x === target.x && boy.y === target.y) {
       const id = this.pendingObject;
+      const tapId = this.pendingTap;
       this.pendingObject = undefined;
       if (id === 'door') {
-        this.hooks()?.onDoorReady?.();
+        this.hooks()?.onDoorReady?.(tapId);
         return;
       }
       if (id === 'pot') this.plantInPot();
-      this.hooks()?.onObjectReady?.(id);
+      this.hooks()?.onObjectReady?.(id, tapId);
     }
   }
 
@@ -405,7 +410,7 @@ export class RoomScene extends Phaser.Scene {
     const spot = this.spotNextTo(pot.position);
     if (!spot) return;
     this.pendingObject = undefined;
-    this.hooks()?.onLeaveObject?.();
+    this.hooks()?.onLeaveObject?.(this.startTap());
     this.pendingSeed = true;
     if (!walker.tapTo(spot)) walker.cancel();
   }
@@ -451,10 +456,17 @@ export class RoomScene extends Phaser.Scene {
     return this.game.registry.get(ROOM_HOOKS_KEY) as RoomHooks | undefined;
   }
 
+  /** A new tap starts: numbers it and returns its id for the hooks it reports to. */
+  private startTap(): number {
+    this.tapCount += 1;
+    return this.tapCount;
+  }
+
   /** Tap on an object: walk next to it, then report it. Any other tap walks and closes the controls. */
   private handleTap(point: { x: number; y: number }): void {
     const walker = this.walker;
     if (!walker) return;
+    const tapId = this.startTap();
     let best: { id: string; d: number; x: number; y: number } | undefined;
     for (const o of boysRoom.objects) {
       const dx = point.x - o.position.x;
@@ -466,21 +478,23 @@ export class RoomScene extends Phaser.Scene {
     this.pendingObject = undefined;
     this.pendingSeed = false;
     if (!best) {
-      this.hooks()?.onLeaveObject?.();
+      this.hooks()?.onLeaveObject?.(tapId);
       walker.tapTo(point);
       return;
     }
-    this.hooks()?.onLeaveObject?.();
+    this.hooks()?.onLeaveObject?.(tapId);
     // Already standing beside the object (and not walking on): its line and actions show without a walk.
     const beside = Math.hypot(walker.position.x - best.x, walker.position.y - best.y) <= REACH;
     if (best.id !== 'door' && walker.state === 'idle' && beside) {
       this.pendingObject = best.id;
+      this.pendingTap = tapId;
       walker.cancel();
       return;
     }
     const spot = best.id === 'door' ? doorWalkTarget(boysRoom) : this.spotNextTo(best);
     const moving = spot ? walker.tapTo(spot) : false;
     this.pendingObject = best.id;
+    this.pendingTap = tapId;
     // Already standing there (or unreachable): controls show right away on the next update.
     if (!moving) walker.cancel();
   }

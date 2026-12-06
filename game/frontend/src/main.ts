@@ -532,15 +532,23 @@ function mountGame(): void {
     };
     roomGame.events.on(Phaser.Core.Events.POST_RENDER, markReady);
     roomGame.registry.set(GAME_STATE_KEY, roomState);
+    // The id of the newest tap in this room: an arrival or leave from any other (older) tap is ignored.
+    let newestTap = 0;
     roomGame.registry.set(ROOM_HOOKS_KEY, {
       // The boy reached the object: its action menu opens and its line replaces the dialogue (read only).
-      onObjectReady: (id: string) => {
+      onObjectReady: (id: string, tapId: number) => {
+        if (tapId !== newestTap) return;
         room.actions?.open(id);
         room.say(arrivalLine(boysRoom, store, id));
       },
-      onDoorReady: () => room.doorChoice.open(),
+      onDoorReady: (tapId: number) => {
+        if (tapId !== newestTap) return;
+        room.doorChoice.open();
+      },
       // A new tap starts: the old object's menu and line go before the walk ends.
-      onLeaveObject: () => {
+      onLeaveObject: (tapId: number) => {
+        if (tapId < newestTap) return;
+        newestTap = tapId;
         room.actions?.close();
         room.say('');
       },
