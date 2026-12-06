@@ -7,6 +7,9 @@ export const SOIL_PATCH_PLACE = 'soil-patch';
 /** The place a seed is planted in the flower pot. */
 export const POT_PLACE = 'flower-pot';
 
+/** The carrot's item id. The carrot builds the snowman at the winter garden snowman spot. */
+export const CARROT_ID = 'carrot';
+
 /**
  * One usable item: what it is, where it fits, what using it there does, and the boy's line
  * when it is used anywhere else.

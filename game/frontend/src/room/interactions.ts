@@ -1,7 +1,7 @@
 import type { GameState, StateStore, VillageEntry, WorldId } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 import { payQuestRewards } from './quests';
-import { CARROT_ITEM } from './items';
+import { CARROT_ID, CARROT_ITEM } from './items';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 
@@ -195,6 +195,33 @@ export function harvest(target: StateTarget): TextResult {
     s.journal.push(HARVEST_LINE);
   });
   return { text: HARVEST_LINE };
+}
+
+/** The boy's line when the carrot builds the snowman at the snowman spot. */
+export const SNOWMAN_BUILT_LINE = 'The snowman is built. He got my carrot for his nose.';
+/** The line for every use after the snowman is built. It changes nothing. */
+export const SNOWMAN_REPEAT_LINE = 'The snowman is already built.';
+/** The hint when the boy taps the snowman spot without a carrot. It changes nothing. */
+export const SNOWMAN_HINT_LINE = 'The snowman needs a carrot for its nose.';
+
+/**
+ * SNOWMAN SPOT, with the carrot: the first use with a carrot in the inventory builds the snowman,
+ * removes one carrot, saves the snowman as built, journals the boy's line and returns it. Once
+ * built, later uses return the repeat line and use no carrot. With no carrot and no snowman, the
+ * hint is returned and nothing changes.
+ */
+export function useCarrotAtSnowman(target: StateTarget): TextResult {
+  const state = readState(target);
+  if (state.snowmanBuilt) return { text: SNOWMAN_REPEAT_LINE };
+  if (!state.inventory.some((i) => i.id === CARROT_ID)) return { text: SNOWMAN_HINT_LINE };
+
+  change(target, (s) => {
+    const index = s.inventory.findIndex((i) => i.id === CARROT_ID);
+    s.inventory.splice(index, 1);
+    s.snowmanBuilt = true;
+    s.journal.push(SNOWMAN_BUILT_LINE);
+  });
+  return { text: SNOWMAN_BUILT_LINE };
 }
 
 /** The neighbour's answer about the long road. Given on every ask. */
