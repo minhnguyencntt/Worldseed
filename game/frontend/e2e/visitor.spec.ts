@@ -2,16 +2,20 @@ import { test, expect, type Page } from '@playwright/test';
 import { findHorizontalOverflow } from './geometry';
 import { waitForLayoutSettled } from './settle';
 
-// WATCH A VISITOR on short landscape and portrait phones. The diary panel must sit clear of the room
-// canvas and of the HUD button row, the room canvas keeps the size and place it had before the visit,
-// there is no horizontal overflow, and STOP (during the visit) and CLOSE (after it) can be tapped.
+// WATCH A VISITOR on short landscape and portrait phones. The visit's room canvas takes the same box the
+// room canvas had before the visit (never full-screen), so the boy stays on screen. The diary panel never
+// overlaps the HUD button row; on landscape it sits in a column beside the room, clear of the room canvas,
+// and the room is not veiled, so the boy stays visible. On portrait the diary never overlaps the signboard.
+// There is no horizontal overflow, and STOP (during the visit) and CLOSE (after it) can be tapped.
 // Self-contained: starts a fresh game in its own browser context and needs no other spec.
 
 const START_BUTTON = '[data-region="button"] button';
 const ROOM_SCREEN = '[data-room-screen]';
 const ROOM_CANVAS = `${ROOM_SCREEN} [data-region="viewport"] canvas`;
+const SIGNBOARD = '[data-signboard]';
 const HUD_BUTTON = '.hud-button';
 const WATCH = '[data-watch-visitor-button]';
+const VISIT_ROOM = '.visit-room';
 const VISIT_ROOM_CANVAS = '.visit-room canvas';
 const DIARY = '[data-visitor-diary]';
 const PANEL = `${DIARY} .visitor-diary__panel`;
@@ -19,9 +23,18 @@ const ENTRY = `${DIARY} [data-entry]`;
 const STOP = `${DIARY} [data-action="stop"]`;
 const CLOSE = `${DIARY} [data-action="close"]`;
 
-const VIEWPORTS = [
-  { name: 'landscape-568x320', width: 568, height: 320 },
-  { name: 'portrait-320x568', width: 320, height: 568 },
+interface Viewport {
+  name: string;
+  width: number;
+  height: number;
+  /** Landscape phones: the diary is a column beside the room, so the room must stay clear of it. */
+  landscape: boolean;
+}
+
+const VIEWPORTS: Viewport[] = [
+  { name: 'landscape-568x320', width: 568, height: 320, landscape: true },
+  { name: 'portrait-390x844', width: 390, height: 844, landscape: false },
+  { name: 'portrait-320x568', width: 320, height: 568, landscape: false },
 ];
 
 /** Pixel tolerance for comparing two boxes: sub-pixel rounding only. */
@@ -85,7 +98,9 @@ async function openFreshRoom(page: Page, width: number, height: number) {
   const watch = await boxOf(page, WATCH);
   expect(watch, 'WATCH A VISITOR is on screen').not.toBeNull();
   expect(insideViewport(watch!, width, height), 'WATCH A VISITOR is inside the viewport').toBe(true);
-  return { roomCanvas: roomCanvas!, hud: await hudBoxes(page) };
+  const signboard = await boxOf(page, SIGNBOARD);
+  expect(signboard, 'the room signboard is on screen before the visit').not.toBeNull();
+  return { roomCanvas: roomCanvas!, hud: await hudBoxes(page), signboard: signboard! };
 }
 
 /** Presses WATCH A VISITOR and waits until the diary is shown with its first attempt logged. */
@@ -96,30 +111,51 @@ async function startVisit(page: Page) {
   await expect.poll(() => page.locator(ENTRY).count(), { timeout: 30000 }).toBeGreaterThan(0);
 }
 
-async function expectDiaryClearOfRoomAndHud(
-  page: Page,
-  width: number,
-  height: number,
-  roomCanvas: Box,
-  hud: Box[],
-  when: string,
-) {
+/** The room as it was before the visit: the boxes a visit must respect. */
+interface RoomBefore {
+  roomCanvas: Box;
+  hud: Box[];
+  signboard: Box;
+}
+
+async function expectDiaryClearOfRoomAndHud(page: Page, vp: Viewport, before: RoomBefore, when: string) {
+  const { width, height } = vp;
   const visitRoom = await boxOf(page, VISIT_ROOM_CANVAS);
   expect(visitRoom, `${when}: the visit's room canvas is on screen`).not.toBeNull();
-  expect(sameBox(visitRoom!, roomCanvas), `${when}: room canvas keeps its size and position`).toBe(true);
+  expect(sameBox(visitRoom!, before.roomCanvas), `${when}: room canvas keeps its size and position`).toBe(true);
   expect(insideViewport(visitRoom!, width, height), `${when}: room canvas inside the viewport`).toBe(true);
 
   const panel = await boxOf(page, PANEL);
   expect(panel, `${when}: diary panel is on screen`).not.toBeNull();
   expect(insideViewport(panel!, width, height), `${when}: diary panel inside the viewport`).toBe(true);
-  expect(overlaps(panel!, visitRoom!), `${when}: diary panel does not overlap the room canvas`).toBe(false);
-  for (const [i, button] of hud.entries()) {
+  for (const [i, button] of before.hud.entries()) {
     expect(overlaps(panel!, button), `${when}: diary panel does not overlap HUD button ${i}`).toBe(false);
+  }
+
+  if (vp.landscape) {
+    expect(overlaps(panel!, visitRoom!), `${when}: diary panel does not overlap the room canvas`).toBe(false);
+    // The boy is visible while exploring: the room is not veiled by the diary.
+    const veil = await page.locator(DIARY).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(alphaOf(veil), `${when}: the diary does not veil the room`).toBe(0);
+    const roomStyle = await page
+      .locator(VISIT_ROOM)
+      .evaluate((el) => ({ opacity: getComputedStyle(el).opacity, visibility: getComputedStyle(el).visibility }));
+    expect(roomStyle, `${when}: the visit's room is shown`).toEqual({ opacity: '1', visibility: 'visible' });
+  } else {
+    expect(overlaps(panel!, before.signboard), `${when}: diary panel does not overlap the signboard`).toBe(false);
   }
 
   const overflow = await findHorizontalOverflow(page);
   expect(overflow.documentOverflow, `${when}: no horizontal page overflow`).toBe(false);
   expect(overflow.offenders, `${when}: no element runs past the right edge`).toEqual([]);
+}
+
+/** Alpha channel of a computed CSS colour such as `rgba(0, 0, 0, 0.5)`; 1 when there is no alpha part. */
+function alphaOf(color: string): number {
+  const m = color.match(/rgba?\(([^)]+)\)/);
+  if (!m) return color === 'transparent' ? 0 : 1;
+  const parts = m[1].split(',').map((p) => p.trim());
+  return parts.length === 4 ? Number(parts[3]) : 1;
 }
 
 async function expectTappable(page: Page, selector: string, width: number, height: number, label: string) {
@@ -138,30 +174,32 @@ for (const vp of VIEWPORTS) {
 
     test('during a visit the room keeps its place and the diary clears it and the HUD; STOP ends the visit', async ({ page }) => {
       test.setTimeout(120000);
-      const { roomCanvas, hud } = await openFreshRoom(page, vp.width, vp.height);
+      const before = await openFreshRoom(page, vp.width, vp.height);
       await startVisit(page);
 
-      await expectDiaryClearOfRoomAndHud(page, vp.width, vp.height, roomCanvas, hud, 'during the visit');
+      await expectDiaryClearOfRoomAndHud(page, vp, before, 'during the visit');
       await expectTappable(page, STOP, vp.width, vp.height, 'STOP');
 
       await page.locator(STOP).click();
       await expect(page.locator(DIARY), 'STOP ends the visit and hides the diary').toBeHidden();
+      await expect(page.locator(VISIT_ROOM), 'STOP removes the visit room').toHaveCount(0);
       await expect(page.locator(ROOM_SCREEN), 'the player room is shown again').toBeVisible();
     });
 
     test('after a visit ends the diary clears the room and the HUD; CLOSE can be tapped', async ({ page }) => {
       test.setTimeout(240000);
-      const { roomCanvas, hud } = await openFreshRoom(page, vp.width, vp.height);
+      const before = await openFreshRoom(page, vp.width, vp.height);
       await startVisit(page);
 
       await expect(page.locator(CLOSE), 'the visit finishes and CLOSE is shown').toBeVisible({ timeout: 200000 });
       await expect(page.locator(STOP), 'STOP gives way to CLOSE').toBeHidden();
 
-      await expectDiaryClearOfRoomAndHud(page, vp.width, vp.height, roomCanvas, hud, 'after the visit');
+      await expectDiaryClearOfRoomAndHud(page, vp, before, 'after the visit');
       await expectTappable(page, CLOSE, vp.width, vp.height, 'CLOSE');
 
       await page.locator(CLOSE).click();
       await expect(page.locator(DIARY), 'CLOSE hides the diary').toBeHidden();
+      await expect(page.locator(VISIT_ROOM), 'CLOSE removes the visit room').toHaveCount(0);
       await expect(page.locator(ROOM_SCREEN), 'the player room is shown again').toBeVisible();
     });
   });

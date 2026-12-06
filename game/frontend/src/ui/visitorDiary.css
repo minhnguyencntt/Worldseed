@@ -1,7 +1,8 @@
-/* Visitor diary panel: a full-screen overlay (L30) like the Journey Log. The top padding reserves
-   the HUD button row, and only the list scrolls, inside its own area. */
+/* Visitor diary panel (L30). main.ts places the root on screen: the room's rectangle on portrait phones,
+   the column left of the room on short landscape phones, so it never covers the HUD button row. Only
+   the list scrolls, inside its own area. */
 .visitor-diary {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: var(--z-L30);
   display: flex;
@@ -9,7 +10,6 @@
   justify-content: center;
   box-sizing: border-box;
   padding: var(--space-sm);
-  padding-top: calc(var(--hud-button-inset) + var(--hud-button-size) + var(--space-sm) + env(safe-area-inset-top, 0px));
   background: var(--color-navy-veil);
   font-family: var(--font-pixel);
   overflow: hidden;
@@ -113,26 +113,23 @@
 .visitor-diary__close:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 .visitor-diary__stop[hidden] { display: none; }
 
-/* The visit's room: the boy walks behind the diary veil (L10), under the diary (L30). */
+/* The visit's room: the room's own rectangle (main.ts places it), so the boy walks where he always does (L10). */
 .visit-room {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: var(--z-L10);
   overflow: hidden;
 }
 
-/* Short landscape phones (e.g. 568x320): the room keeps the left part of the screen and the diary
-   is a column on the right, below the HUD button row. No veil over the room, so the boy stays visible. */
+/* Short landscape phones (e.g. 568x320): the diary is the column left of the room, which keeps its place
+   on the right. No veil there, so the boy stays visible. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .visit-room { right: auto; width: 56%; }
   .visitor-diary {
-    justify-content: flex-end;
-    padding-left: 0;
     background: transparent;
   }
   .visitor-diary__panel {
-    width: 40%;
-    max-width: 40%;
+    width: 100%;
+    max-width: 100%;
     max-height: 100%;
   }
 }

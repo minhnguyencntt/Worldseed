@@ -77,13 +77,50 @@ function newGame(parent: HTMLElement, scene: typeof Phaser.Scene): Phaser.Game {
  */
 function startVisit(): void {
   if (activeVisit) return;
+  // The room's viewport rectangle is read before the room is hidden: the visit's canvas takes its place.
+  const roomViewport = host.querySelector<HTMLElement>('[data-room-screen] [data-room-viewport]');
+  const roomBox = screenBox(roomViewport ?? host);
   hiddenForVisit = [];
   for (const el of host.children) {
     if (!(el instanceof HTMLElement)) continue;
     hiddenForVisit.push([el, el.hidden]);
     el.hidden = true;
   }
-  activeVisit = mountVisit();
+  activeVisit = mountVisit(roomBox);
+}
+
+/** A box on screen, in CSS pixels from the viewport's top-left corner. */
+interface ScreenBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+function screenBox(el: Element): ScreenBox {
+  const r = el.getBoundingClientRect();
+  return { left: r.left, top: r.top, width: r.width, height: r.height };
+}
+
+/** Puts a fixed-position element exactly on `box`. */
+function placeBox(el: HTMLElement, box: ScreenBox): void {
+  el.style.left = `${box.left}px`;
+  el.style.top = `${box.top}px`;
+  el.style.width = `${box.width}px`;
+  el.style.height = `${box.height}px`;
+  el.style.right = 'auto';
+  el.style.bottom = 'auto';
+}
+
+/**
+ * Where the diary panel goes. On short landscape phones the room keeps its place on the right, so the
+ * diary is the column left of it. Elsewhere the diary takes the room's rectangle, below the HUD row and
+ * the signboard, so neither is covered.
+ */
+function diaryBox(roomBox: ScreenBox): ScreenBox {
+  const shortLandscape = window.matchMedia?.('(orientation: landscape) and (max-height: 500px)').matches ?? false;
+  if (!shortLandscape) return roomBox;
+  return { left: 0, top: 0, width: roomBox.left, height: window.innerHeight };
 }
 
 /**
@@ -102,13 +139,15 @@ function endVisit(): void {
 }
 
 /** Mounts the visit: the boy walks the room on the visit game while the diary logs each attempt. */
-function mountVisit(): { destroy(): void } {
+function mountVisit(roomBox: ScreenBox): { destroy(): void } {
   const visitStore = createVisitGame();
   const visitor = createVisitor(boysRoom, visitStore);
   const viewport = document.createElement('div');
   host.appendChild(viewport);
   viewport.className = 'visit-room';
   viewport.setAttribute('data-visit-room', '');
+  // The visit's canvas fills the room's own rectangle, so the room keeps its size and place.
+  placeBox(viewport, roomBox);
   const game = newGame(viewport, RoomScene);
   game.registry.set(GAME_STATE_KEY, visitStore.state);
   game.registry.set(ROOM_HOOKS_KEY, {});
@@ -116,6 +155,7 @@ function mountVisit(): { destroy(): void } {
 
   const diary = createVisitorDiary({ onStop: endVisit, onClose: endVisit });
   host.appendChild(diary.root);
+  placeBox(diary.root, diaryBox(roomBox));
   diary.show();
 
   let timer: ReturnType<typeof setTimeout> | undefined;

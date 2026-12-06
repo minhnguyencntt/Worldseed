@@ -110,6 +110,12 @@ const closeButton = () => {
   const b = diaryRoot()?.querySelector<HTMLButtonElement>('button[data-action="close"]');
   return b && visible(b) ? b : null;
 };
+/** True when the player's room is hidden (during a visit it is, and it is shown again after STOP or close). */
+function roomHidden(): boolean {
+  const room = document.querySelector<HTMLElement>('[data-room-screen]');
+  expect(room, 'the player room is in the page').not.toBeNull();
+  return room!.closest('[hidden]') !== null;
+}
 const watchButtons = () =>
   [...document.querySelectorAll<HTMLButtonElement>('button')].filter((b) => labelOf(b) === 'WATCH A VISITOR');
 const visibleWatchButtons = () => watchButtons().filter(visible);
@@ -206,6 +212,30 @@ describe('WATCH A VISITOR starts and STOP ends a visit', () => {
     expect(vi.getTimerCount()).toBeLessThanOrEqual(baseline.timers);
 
     await settle(10 * 60_000);
+    expectRestored();
+  });
+
+  it('the visit has one room of its own while it runs, and STOP removes it', async () => {
+    const visitRooms = () => document.querySelectorAll('[data-visit-room]');
+    expect(visitRooms()).toHaveLength(0);
+
+    startVisit();
+    await settle(2_000);
+    expect(visitRooms()).toHaveLength(1);
+    expect(roomHidden()).toBe(true);
+
+    stopButton()!.click();
+    expect(visitRooms()).toHaveLength(0);
+    expectRestored();
+  });
+
+  it('closing a finished visit removes its room, and the player room is shown again', async () => {
+    startVisit();
+    await advanceUntil(() => closeButton() !== null, 15 * 60_000);
+    closeButton()!.click();
+
+    expect(document.querySelectorAll('[data-visit-room]')).toHaveLength(0);
+    expect(roomHidden()).toBe(false);
     expectRestored();
   });
 
