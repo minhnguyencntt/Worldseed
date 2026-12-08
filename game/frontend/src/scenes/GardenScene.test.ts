@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { backpackMarkerShown, createStateStore, STORAGE_KEY, type GameState, type StateStore } from '../room/gameState';
-import { createItem, POT_PLACE, SOIL_PATCH_PLACE, useItem } from '../room/items';
+import { createItem, POT_PLACE, SEED_BAG_ITEM, SOIL_PATCH_PLACE, useItem } from '../room/items';
+import { harvest, plantSoilPatch, water } from '../room/interactions';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { doorHitArea } from '../room/doorHitArea';
 import { henHitArea } from '../room/henHitAreas';
@@ -1184,7 +1185,7 @@ describe('garden: the held seed, the arrow and the garden planting work as befor
   });
 });
 
-describe('garden: tapping the planted, watered and unharvested patch asks for a harvest', () => {
+describe('garden: tapping the planted and watered patch asks for a harvest', () => {
   const plantedWatered = (s: GameState) => {
     s.inventory = [];
     s.patch = 'planted';
@@ -1197,18 +1198,13 @@ describe('garden: tapping the planted, watered and unharvested patch asks for a 
     s.watered = false;
     s.harvested = false;
   };
-  const plantedHarvested = (s: GameState) => {
-    plantedWatered(s);
-    s.harvested = true;
-  };
-
-  /** A harvest hook that, like the real one, marks the patch harvested in the saved state. */
+  /** A harvest hook that runs the real harvest rule: the carrot is added and the patch is emptied. */
   function harvestCounter(store: StateStore) {
     const calls = { count: 0 };
     const extra = {
       onHarvest: () => {
         calls.count++;
-        store.update((s) => void (s.harvested = true));
+        harvest(store);
       },
     };
     return { calls, extra };
@@ -1255,17 +1251,20 @@ describe('garden: tapping the planted, watered and unharvested patch asks for a 
     m.settle();
     expect(calls.count).toBe(0);
     expect(waterings).toBe(1);
-    expect(store.state.harvested).toBe(false);
+    expect(store.state.patch).toBe('planted');
   });
 
-  it('does not call onHarvest for a patch already harvested', async () => {
-    const { store } = storeWith(plantedHarvested);
+  it('does not call onHarvest for a patch harvested earlier and emptied: a tap offers planting, not a harvest', async () => {
+    const { store } = storeWith((s) => {
+      s.inventory = [{ ...SEED_BAG_ITEM }];
+      s.patch = 'empty';
+      s.watered = true;
+    });
     const { calls, extra } = harvestCounter(store);
-    const m = await mountPatchScene(store, false, extra);
+    const m = await mountPatchScene(store, false, { ...extra, onPlant: () => plantSoilPatch(store) });
     m.tap(PATCH_POS.x, PATCH_POS.y);
     m.settle();
-    m.tap(PATCH_POS.x, PATCH_POS.y);
-    m.settle();
+    expect(store.state.patch).toBe('planted');
     expect(calls.count).toBe(0);
   });
 
@@ -1276,5 +1275,66 @@ describe('garden: tapping the planted, watered and unharvested patch asks for a 
     m.tap(PATCH_POS.x, PATCH_POS.y);
     m.settle();
     expect(calls.count).toBe(0);
+  });
+});
+
+describe('garden: the emptied patch is planted, watered and harvested again by touch with the seed bag', () => {
+  /** The save after one harvest: the seed bag held, the patch empty, the sprout watered once before. */
+  const afterFirstHarvest = (s: GameState) => {
+    s.inventory = [{ ...SEED_BAG_ITEM }];
+    s.patch = 'empty';
+    s.pot = 'empty';
+    s.watered = true;
+    s.harvested = true;
+  };
+
+  /** The garden hooks with the real rules: planting with the seed bag, watering and harvesting. */
+  const realRules = (store: StateStore) => ({
+    onPlant: () => plantSoilPatch(store),
+    onWater: () => water(store).text,
+    onHarvest: () => void harvest(store),
+  });
+
+  it('shows the planting arrow over the emptied patch while the boy holds the seed bag', async () => {
+    const { store } = storeWith(afterFirstHarvest);
+    const m = await mountPatchScene(store, false, realRules(store));
+    expect(m.arrowShown()).toBe(true);
+  });
+
+  it('a tap on the emptied patch plants it again and the seed bag stays in the backpack', async () => {
+    const { store } = storeWith(afterFirstHarvest);
+    const m = await mountPatchScene(store, false, realRules(store));
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(store.state.patch).toBe('planted');
+    expect(store.state.inventory.filter((i) => i.id === 'seed-bag')).toHaveLength(1);
+    expect(m.arrowShown()).toBe(false);
+  });
+
+  it('plant, water and harvest by touch give one carrot and leave the patch empty', async () => {
+    const { store } = storeWith(afterFirstHarvest);
+    const m = await mountPatchScene(store, false, realRules(store));
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    m.tap(PATCH_POS.x, PATCH_POS.y);
+    m.settle();
+    expect(store.state.inventory.filter((i) => i.id === 'carrot')).toHaveLength(1);
+    expect(store.state.patch).toBe('empty');
+    expect(m.arrowShown()).toBe(true);
+  });
+
+  it('three plant, water and harvest rounds by touch give three carrots', async () => {
+    const { store } = storeWith(afterFirstHarvest);
+    const m = await mountPatchScene(store, false, realRules(store));
+    for (let round = 0; round < 3; round++) {
+      for (let tap = 0; tap < 3; tap++) {
+        m.tap(PATCH_POS.x, PATCH_POS.y);
+        m.settle();
+      }
+    }
+    expect(store.state.inventory.filter((i) => i.id === 'carrot')).toHaveLength(3);
+    expect(store.state.inventory.filter((i) => i.id === 'seed-bag')).toHaveLength(1);
   });
 });

@@ -12,7 +12,7 @@ import { harvest } from './interactions';
 //  - A new game is not harvested (state.harvested === false).
 //  - state.harvested is saved. A version 2 save from before the harvest field loads as not
 //    harvested; it still loads as the same game, it is not reset to a fresh game.
-//  - Reloading a harvested save keeps harvested true and does not add a second carrot.
+//  - Reloading a harvested save keeps the patch empty and does not add a second carrot.
 
 const CARROT_ID = 'carrot';
 
@@ -85,13 +85,13 @@ describe('harvested state defaults', () => {
 });
 
 describe('harvested state is saved', () => {
-  it('a harvest is still there after save and reload', () => {
+  it('a harvest is still there after save and reload: the patch reloads empty', () => {
     const storage = makeStorage();
     storage.setItem(STORAGE_KEY, OLD_SAVE_WATERED_PATCH);
     const store = createStateStore(storage);
     harvest(store);
     const reloaded = createStateStore(storage).state;
-    expect(reloaded.harvested).toBe(true);
+    expect(reloaded.patch).toBe('empty');
   });
 
   it('reloading a harvested save does not add a second carrot', () => {

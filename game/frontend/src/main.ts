@@ -6,7 +6,7 @@ import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
 import { backpackMarkerShown, createStateStore, greenPathOpen, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
-import { POT_PLACE, SOIL_PATCH_PLACE, useItem } from './room/items';
+import { POT_PLACE, SOIL_PATCH_PLACE } from './room/items';
 import { createGardenLayout } from './ui/GardenLayout';
 import { createScreenManager, type ScreenContext, type ScreenHandle } from './ui/ScreenManager';
 import { createRoomLayout } from './ui/RoomLayout';
@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, returnFromVillage, takeSeedBag, useCarrotAtSnowman, water } from './room/interactions';
+import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, plantSoilPatch, returnFromVillage, takeSeedBag, useCarrotAtSnowman, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -672,12 +672,9 @@ function mountGame(): void {
       onWalkOn: () => {
         if (garden.current() === SAVED_IDEA_LINE) garden.say(GARDEN_IDLE_LINE);
       },
-      // Plants the held seed: the item rule removes it and writes the journal entry, saved at once.
+      // Plants the empty patch with the held seed, or with the forest seed bag: the planting rule writes the journal entry, saved at once.
       onPlant: () => {
-        let used = false;
-        store.update((s) => {
-          used = useItem(s, 'seed', SOIL_PATCH_PLACE).used;
-        });
+        const used = plantSoilPatch(store);
         syncBackpackMarker();
         return used;
       },

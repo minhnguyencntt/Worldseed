@@ -77,9 +77,9 @@ export interface GameState {
   pot: PatchState;
   /** Whether the boy has opened the Backpack. Until he does, the Backpack marker can lead him to the seed. */
   backpackOpened: boolean;
-  /** Whether the garden sprout has been watered. Missing in old saves means not watered. */
+  /** Whether the garden sprout of the current planting has been watered. Planting and harvesting clear it. Missing in old saves means not watered. */
   watered: boolean;
-  /** Whether the watered soil patch has been harvested for its carrot. Missing in old saves means not harvested. */
+  /** Whether the soil patch has been harvested for a carrot at least once. Each harvest empties the patch. Missing in old saves means not harvested. */
   harvested: boolean;
   /** Whether the boy has built the snowman at the winter garden snowman spot. Missing in old saves means not built. */
   snowmanBuilt: boolean;

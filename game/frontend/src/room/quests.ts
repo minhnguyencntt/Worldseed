@@ -31,7 +31,8 @@ export const QUESTS: readonly Quest[] = [
   {
     id: 'water-seed',
     reward: 2,
-    isDone: (s) => s.watered,
+    // `watered` is reset by each new planting, so the step also stays done once its reward is paid.
+    isDone: (s) => s.watered || s.questsPaid.has('water-seed'),
   },
   {
     id: 'map-from-bed',
