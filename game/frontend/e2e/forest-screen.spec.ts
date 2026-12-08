@@ -134,6 +134,26 @@ async function screenBoxes(page: Page): Promise<{ name: string; x: number; y: nu
   }, FOREST);
 }
 
+/** The forest's dialogue shows its whole line: the text is not scrolled or cut inside its panel, and the panel is on screen. */
+async function expectWholeDialogue(page: Page): Promise<void> {
+  const geo = await page.evaluate((scope) => {
+    const panel = document.querySelector<HTMLElement>(`${scope} [data-region="dialogue"] .dialogue`);
+    const text = document.querySelector<HTMLElement>(`${scope} [data-dialogue-text]`);
+    if (!panel || !text) return null;
+    const p = panel.getBoundingClientRect();
+    const t = text.getBoundingClientRect();
+    return {
+      cut: text.scrollHeight - text.clientHeight,
+      panelBottom: p.bottom,
+      textBottom: t.bottom,
+      viewH: window.innerHeight,
+    };
+  }, FOREST);
+  expect(geo, 'the forest dialogue is on the page').not.toBeNull();
+  expect(geo!.cut, 'the dialogue text is not cut inside its panel').toBeLessThanOrEqual(1);
+  expect(geo!.panelBottom, 'the dialogue panel is on screen').toBeLessThanOrEqual(geo!.viewH);
+}
+
 /** Each visible piece of the forest's UI checked against every HUD button of the top-right row. */
 async function expectNoHudOverlap(page: Page): Promise<void> {
   const boxes = await screenBoxes(page);
@@ -186,6 +206,7 @@ for (const phone of PHONES) {
       await tapRoom(page, 'fallen-lantern');
       await expect(page.locator(`${FOREST} [data-region="dialogue"]`)).toContainText(FALLEN_LANTERN_LINE, { timeout: 15000 });
       await expectNoHudOverlap(page);
+      await expectWholeDialogue(page);
 
       await tapRoom(page, 'trail');
       await expect(page.locator(GARDEN)).toBeVisible({ timeout: 20000 });

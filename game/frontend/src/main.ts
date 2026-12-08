@@ -656,6 +656,10 @@ function mountGame(): void {
       onGateTap: () => {
         if (greenPathOpen(store.state)) {
           garden.say(GREEN_PATH_LINE);
+          // The gate's name label was shown by the tap that walked the boy here: the choice takes its place.
+          garden.root.querySelectorAll<HTMLElement>('[data-exit-label]').forEach((el) => {
+            el.hidden = true;
+          });
           gateChoice.open();
           return;
         }

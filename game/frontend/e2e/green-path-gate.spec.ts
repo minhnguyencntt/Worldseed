@@ -164,6 +164,9 @@ for (const phone of PHONES) {
       expect(await forest.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(PRIMARY_FILL);
       expect(await village.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(PRIMARY_FILL);
 
+      // The gate's name label, shown by the tap, is hidden while the choice is open: it never sits over the buttons.
+      await expect(page.locator(`${GARDEN} [data-exit-label]:not([hidden])`)).toHaveCount(0);
+
       // The line and both choices stay clear of the top-right HUD button row.
       const huds = await hudBoxes(page);
       expect(huds.length, 'the HUD button row is on the page').toBeGreaterThan(0);
