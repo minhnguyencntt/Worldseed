@@ -4,7 +4,7 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
-import { backpackMarkerShown, createStateStore, saveState } from './room/gameState';
+import { backpackMarkerShown, createStateStore, greenPathOpen, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
 import { POT_PLACE, SOIL_PATCH_PLACE, useItem } from './room/items';
 import { createGardenLayout } from './ui/GardenLayout';
@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, returnFromVillage, useCarrotAtSnowman, water } from './room/interactions';
+import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, returnFromVillage, takeSeedBag, useCarrotAtSnowman, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -27,9 +27,12 @@ import type { SuggestionScreen } from './ui/suggestionTarget';
 import { LOOK_OUTSIDE_JOURNAL, LOOK_OUTSIDE_LINE, createOutsideView, type OutsideView, type OutsideWorldId } from './ui/OutsideView';
 import { createWorldChoiceDialog, type WorldChoiceDialog } from './ui/WorldChoiceDialog';
 import { createWinterLayout } from './ui/WinterLayout';
+import { createForestLayout } from './ui/ForestLayout';
 import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from './ui/VillageLayout';
 import { GardenScene, GARDEN_SCENE_KEY, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
+import { ForestScene, FOREST_HOOKS_KEY, FOREST_STATE_KEY, type ForestHooks } from './scenes/ForestScene';
+import { forestRoom } from './room/rooms/forestRoom';
 import { VillageScene, VILLAGE_HOOKS_KEY, VILLAGE_PARCELS_KEY } from './scenes/VillageScene';
 import { PARCEL_LIMIT, pickUpParcel } from './room/snowJob';
 import { RoomScene, ROOM_HOOKS_KEY, ROOM_SCENE_KEY, GAME_STATE_KEY, type VisitorRequest } from './scenes/RoomScene';
@@ -573,7 +576,49 @@ function mountGame(): void {
   };
 
   const HEN_LINE = 'COCK-A-DOODLE-DOO!';
+  /** The boy's line at the gate once the green path is open (the map and the directions are both in hand). */
+  const GREEN_PATH_LINE = "I have the map, let's go.";
   const WENT_BACK_IN_JOURNAL = 'Went back inside';
+  /**
+   * The gate's choice over the garden, shown once the green path is open: GREEN FOREST is the primary
+   * button, VILLAGE the secondary one. Both are 44px touch targets; the panel owns every pointer event.
+   */
+  const createGateChoice = (options: { onForest: () => void; onVillage: () => void }) => {
+    const root = document.createElement('div');
+    root.className = 'door-choice';
+    root.setAttribute('data-gate-choice', '');
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', 'Garden gate');
+    root.style.zIndex = 'var(--z-L40)';
+    root.hidden = true;
+    const panel = document.createElement('div');
+    panel.className = 'door-choice__panel';
+    const make = (cls: string, text: string, onClick: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `door-choice__button ${cls}`;
+      b.dataset.touchTarget = '44';
+      b.textContent = text;
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    panel.append(
+      make('door-choice__button--primary', 'GREEN FOREST', () => options.onForest()),
+      make('door-choice__button--secondary', 'VILLAGE', () => options.onVillage()),
+    );
+    root.append(panel);
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'click']) {
+      root.addEventListener(type, (e) => e.stopPropagation());
+    }
+    return {
+      root,
+      open: () => {
+        root.hidden = false;
+      },
+      destroy: () => root.remove(),
+    };
+  };
   const GARDEN_IDLE_LINE = 'THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?';
   const mountGarden = (ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({
@@ -581,6 +626,15 @@ function mountGame(): void {
       store,
     });
     activeGarden = garden;
+    // The green path's choice: Green Forest or the village. Hidden until the gate is tapped with the path open.
+    const gateChoice = createGateChoice({
+      onForest: () => manager.show('forest'),
+      onVillage: () => {
+        gardenGateTap(store);
+        enterVillage();
+      },
+    });
+    garden.root.append(gateChoice.root);
     // The ask offer and the neighbour's answer lay over the garden view, above the scene.
     const talk = createNeighbourTalk({ store, host: garden.viewport.parentElement! });
     const gardenGame = newGame(garden.viewport, GardenScene);
@@ -597,8 +651,18 @@ function mountGame(): void {
         });
         ctx.goTo('room');
       },
-      // The gate takes the boy into the village with no line; the origin (the home garden) is recorded.
+      // With the map and the directions in hand, the gate says its line and offers Green Forest or the village.
+      // Otherwise the gate takes the boy into the village with no line; the origin (the home garden) is recorded.
       onGateTap: () => {
+        if (greenPathOpen(store.state)) {
+          garden.say(GREEN_PATH_LINE);
+          // The gate's name label was shown by the tap that walked the boy here: the choice takes its place.
+          garden.root.querySelectorAll<HTMLElement>('[data-exit-label]').forEach((el) => {
+            el.hidden = true;
+          });
+          gateChoice.open();
+          return;
+        }
         gardenGateTap(store);
         enterVillage();
       },
@@ -649,6 +713,7 @@ function mountGame(): void {
       destroy: () => {
         clearInterval(timer);
         talk.destroy();
+        gateChoice.destroy();
         if (activeGarden === garden) activeGarden = null;
         if (activeGardenGame === gardenGame) activeGardenGame = null;
         saveState(roomState);
@@ -785,6 +850,42 @@ function mountGame(): void {
     };
   };
 
+  // The Green Forest: one small walkable screen. The seed bag goes into the backpack, the lantern line goes in the
+  // dialogue, and the trail walks the boy back to the garden.
+  const FOREST_LINE = 'TREES ALL AROUND. SUNLIGHT COMES DOWN THROUGH THE LEAVES.';
+  const mountForest = (ctx: ScreenContext): ScreenHandle => {
+    const forest = createForestLayout({ dialogue: [takeSavedLine(FOREST_LINE)], store });
+    const forestGame = newGame(forest.viewport, ForestScene);
+    debugGames.push(forestGame);
+    forestGame.registry.set(FOREST_STATE_KEY, roomState);
+    const hooks: ForestHooks = {
+      onTakeSeedBag: () => takeSeedBag(store),
+      onInspect: (line: string) => forest.say(line),
+      onTrailTap: () => ctx.goTo('garden'),
+    };
+    forestGame.registry.set(FOREST_HOOKS_KEY, hooks);
+    // Saves the boy's position on the forest screen whenever it changes, as the winter screen does.
+    let last = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+    const timer = setInterval(() => {
+      const key = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+      if (key === last) return;
+      last = key;
+      saveState(roomState);
+    }, 300);
+    return {
+      root: forest.root,
+      refresh: () => forestGame.scale.refresh(),
+      destroy: () => {
+        clearInterval(timer);
+        saveState(roomState);
+        const i = debugGames.indexOf(forestGame);
+        if (i >= 0) debugGames.splice(i, 1);
+        forestGame.destroy(true);
+        forest.destroy();
+      },
+    };
+  };
+
   const manager = createScreenManager({
     host,
     store,
@@ -796,10 +897,12 @@ function mountGame(): void {
           ? (winterRoom.spawn ?? { x: 160, y: 150 })
           : (gardenRoom.spawn ?? { x: 165, y: 65 });
       },
+      forest: forestRoom.spawn ?? { x: 160, y: 130 },
     },
     screens: {
       room: mountRoom,
       garden: (ctx) => (roomState.world === winterRoom.id ? mountWinter(ctx) : mountGarden(ctx)),
+      forest: mountForest,
     },
   });
   // Mounts the saved screen with the saved position, looted objects, inventory and journal.
