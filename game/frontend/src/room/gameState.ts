@@ -25,9 +25,9 @@ export const SCREEN_IDS = ['room', 'garden', 'village', 'outside', 'forest'] as 
 export type SavedScreen = (typeof SCREEN_IDS)[number];
 /**
  * Screens the game mounts. The outside view is an overlay on the room, not a mounted screen.
- * The village and the forest are saved but have no mounted scene yet.
+ * The village is saved but has no mounted scene yet.
  */
-export type ScreenId = Exclude<SavedScreen, 'outside' | 'village' | 'forest'>;
+export type ScreenId = Exclude<SavedScreen, 'outside' | 'village'>;
 
 /** The outdoor screens the boy can go into the village from through its gate. */
 export const VILLAGE_ENTRIES = ['home-garden', 'winter-garden'] as const;

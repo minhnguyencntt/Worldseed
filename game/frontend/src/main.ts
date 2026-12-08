@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, returnFromVillage, useCarrotAtSnowman, water } from './room/interactions';
+import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, returnFromVillage, takeSeedBag, useCarrotAtSnowman, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -27,9 +27,12 @@ import type { SuggestionScreen } from './ui/suggestionTarget';
 import { LOOK_OUTSIDE_JOURNAL, LOOK_OUTSIDE_LINE, createOutsideView, type OutsideView, type OutsideWorldId } from './ui/OutsideView';
 import { createWorldChoiceDialog, type WorldChoiceDialog } from './ui/WorldChoiceDialog';
 import { createWinterLayout } from './ui/WinterLayout';
+import { createForestLayout } from './ui/ForestLayout';
 import { createVillageLayout, VILLAGE_ARRIVAL_LINES, type VillageLayout } from './ui/VillageLayout';
 import { GardenScene, GARDEN_SCENE_KEY, GARDEN_STATE_KEY, GARDEN_HOOKS_KEY } from './scenes/GardenScene';
 import { WinterScene, WINTER_HOOKS_KEY, WINTER_STATE_KEY } from './scenes/WinterScene';
+import { ForestScene, FOREST_HOOKS_KEY, FOREST_STATE_KEY, type ForestHooks } from './scenes/ForestScene';
+import { forestRoom } from './room/rooms/forestRoom';
 import { VillageScene, VILLAGE_HOOKS_KEY, VILLAGE_PARCELS_KEY } from './scenes/VillageScene';
 import { PARCEL_LIMIT, pickUpParcel } from './room/snowJob';
 import { RoomScene, ROOM_HOOKS_KEY, ROOM_SCENE_KEY, GAME_STATE_KEY, type VisitorRequest } from './scenes/RoomScene';
@@ -785,6 +788,42 @@ function mountGame(): void {
     };
   };
 
+  // The Green Forest: one small walkable screen. The seed bag goes into the backpack, the lantern line goes in the
+  // dialogue, and the trail walks the boy back to the garden.
+  const FOREST_LINE = 'TREES ALL AROUND. SUNLIGHT COMES DOWN THROUGH THE LEAVES.';
+  const mountForest = (ctx: ScreenContext): ScreenHandle => {
+    const forest = createForestLayout({ dialogue: [takeSavedLine(FOREST_LINE)], store });
+    const forestGame = newGame(forest.viewport, ForestScene);
+    debugGames.push(forestGame);
+    forestGame.registry.set(FOREST_STATE_KEY, roomState);
+    const hooks: ForestHooks = {
+      onTakeSeedBag: () => takeSeedBag(store),
+      onInspect: (line: string) => forest.say(line),
+      onTrailTap: () => ctx.goTo('garden'),
+    };
+    forestGame.registry.set(FOREST_HOOKS_KEY, hooks);
+    // Saves the boy's position on the forest screen whenever it changes, as the winter screen does.
+    let last = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+    const timer = setInterval(() => {
+      const key = `${roomState.screen}|${roomState.position.x},${roomState.position.y}`;
+      if (key === last) return;
+      last = key;
+      saveState(roomState);
+    }, 300);
+    return {
+      root: forest.root,
+      refresh: () => forestGame.scale.refresh(),
+      destroy: () => {
+        clearInterval(timer);
+        saveState(roomState);
+        const i = debugGames.indexOf(forestGame);
+        if (i >= 0) debugGames.splice(i, 1);
+        forestGame.destroy(true);
+        forest.destroy();
+      },
+    };
+  };
+
   const manager = createScreenManager({
     host,
     store,
@@ -796,10 +835,12 @@ function mountGame(): void {
           ? (winterRoom.spawn ?? { x: 160, y: 150 })
           : (gardenRoom.spawn ?? { x: 165, y: 65 });
       },
+      forest: forestRoom.spawn ?? { x: 160, y: 130 },
     },
     screens: {
       room: mountRoom,
       garden: (ctx) => (roomState.world === winterRoom.id ? mountWinter(ctx) : mountGarden(ctx)),
+      forest: mountForest,
     },
   });
   // Mounts the saved screen with the saved position, looted objects, inventory and journal.

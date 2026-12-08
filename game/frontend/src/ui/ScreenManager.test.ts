@@ -15,7 +15,7 @@ const storeOf = (state: GameState): StateStore => ({
   reset() {},
 });
 
-const SPAWNS = { room: { x: 40, y: 50 }, garden: { x: 165, y: 65 } };
+const SPAWNS = { room: { x: 40, y: 50 }, garden: { x: 165, y: 65 }, forest: { x: 160, y: 130 } };
 
 function setup(state: GameState = createDefaultState()) {
   const host = document.createElement('div');
@@ -23,7 +23,7 @@ function setup(state: GameState = createDefaultState()) {
   const destroyed: ScreenId[] = [];
   const mounted: ScreenId[] = [];
   const timers: Record<string, number> = {};
-  const tick = { room: vi.fn(), garden: vi.fn() };
+  const tick = { room: vi.fn(), garden: vi.fn(), forest: vi.fn() };
   const make = (id: ScreenId) => (): ScreenHandle => {
     mounted.push(id);
     const root = document.createElement('main');
@@ -44,7 +44,7 @@ function setup(state: GameState = createDefaultState()) {
     host,
     store: storeOf(state),
     spawns: SPAWNS,
-    screens: { room: make('room'), garden: make('garden') },
+    screens: { room: make('room'), garden: make('garden'), forest: make('forest') },
   });
   return { host, state, manager, destroyed, mounted, tick };
 }
@@ -103,6 +103,11 @@ describe('ScreenManager switching', () => {
         garden: () => {
           const root = document.createElement('main');
           root.setAttribute('data-screen', 'garden');
+          return { root, destroy() {} };
+        },
+        forest: () => {
+          const root = document.createElement('main');
+          root.setAttribute('data-screen', 'forest');
           return { root, destroy() {} };
         },
       },
@@ -229,7 +234,7 @@ describe('ScreenManager attaches before sizing', () => {
       host,
       store: storeOf(state),
       spawns: SPAWNS,
-      screens: { room: make('room'), garden: make('garden') },
+      screens: { room: make('room'), garden: make('garden'), forest: make('forest') },
     });
     return { host, manager, log };
   };

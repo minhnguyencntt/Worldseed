@@ -1,5 +1,5 @@
 import type { GameState } from '../room/gameState';
-import { ITEM_DEFINITIONS, MAP_ITEM } from '../room/items';
+import { ITEM_DEFINITIONS, MAP_ITEM, SEED_BAG_ID } from '../room/items';
 import { followMapMark } from '../room/interactions';
 import { SHOP_GOODS } from '../room/shops';
 import type { LootItem } from '../room/types';
@@ -14,6 +14,8 @@ const ICONS = import.meta.glob('../art/items/*.{webp,png}', { eager: true, query
 function iconUrl(item: LootItem): string {
   const good = SHOP_GOODS.find((g) => g.id === item.id);
   if (good) return `${import.meta.env.BASE_URL}art/shop/${good.icon}.webp`;
+  // The seed bag is found in the Green Forest; its backpack picture is in the forest art folder.
+  if (item.id === SEED_BAG_ID) return `${import.meta.env.BASE_URL}art/forest/seed-bag-backpack.webp`;
   const hit = Object.entries(ICONS).find(([path]) => /\/[^/]+\.(webp|png)$/.test(path) && path.replace(/\.(webp|png)$/, '').endsWith(`/${item.icon}`));
   return hit ? hit[1] : `${import.meta.env.BASE_URL}art/shop/${item.icon}.webp`;
 }
