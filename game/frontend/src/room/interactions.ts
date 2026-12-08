@@ -270,7 +270,7 @@ export const RANGER_CARROT_PRICE = 3;
 export const RANGER_HANDOVER_JOURNAL = 'Gave the ranger three carrots and got a compass.';
 /** The ranger's reply on the handover talk. Short enough to read whole in the dialogue box. */
 export const RANGER_HANDOVER_LINE =
-  'Three carrots, thank you. Take this compass. Find the green mark on your map.';
+  'Thank you. Take this compass. Find the green mark on your map.';
 /** The ranger's reply on every talk after the handover. It changes nothing. */
 export const RANGER_REPEAT_LINE = 'The ranger nods. You already have the compass.';
 
