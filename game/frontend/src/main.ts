@@ -17,7 +17,7 @@ import { mountWhatNextButton, type WhatNextButton } from './ui/WhatNextButton';
 import { openWindowView, type WindowView } from './ui/windowView';
 import { openShellScreen, type ShellScreen } from './ui/shellScreen';
 import { createBookshelfCloseup } from './ui/bookshelfCloseUp';
-import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, plantSoilPatch, returnFromVillage, takeSeedBag, useCarrotAtSnowman, water } from './room/interactions';
+import { arrivalLine, enterVillage as recordVillageEntry, gardenGateTap, harvest, lookOutside, openWindow, plantSoilPatch, returnFromVillage, takeSeedBag, talkToRanger, useCarrotAtSnowman, water } from './room/interactions';
 import { startDoorLook, type DoorLook } from './ui/doorLook';
 import { openConfirmDialog } from './ui/ConfirmDialog';
 import { openShopDialog, type ShopDialog } from './ui/ShopDialog';
@@ -858,7 +858,13 @@ function mountGame(): void {
     const hooks: ForestHooks = {
       onTakeSeedBag: () => takeSeedBag(store),
       onInspect: (line: string) => forest.say(line),
-      onTrailTap: () => ctx.goTo('garden'),
+      // The ranger's reply goes in the forest dialogue, saved with the game like the lantern's line.
+      onRanger: () => forest.say(talkToRanger(store).text),
+      // Leaving the forest clears its line, so the garden does not show the ranger's reply.
+      onTrailTap: () => {
+        forest.say('');
+        ctx.goTo('garden');
+      },
     };
     forestGame.registry.set(FOREST_HOOKS_KEY, hooks);
     // Saves the boy's position on the forest screen whenever it changes, as the winter screen does.
