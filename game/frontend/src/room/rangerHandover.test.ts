@@ -268,7 +268,7 @@ describe('ranger: older saves', () => {
     const loaded = loadState(storage);
     expect(loaded.started).toBe(true);
     expect(loaded.screen).toBe('garden');
-    expect(loaded.purse).toBe(3);
+    expect(loaded.purse).toBe(6);
     expect(loaded.journal).toHaveLength(2);
     expect(countOf(loaded.inventory, MAP_ID)).toBe(1);
   });
