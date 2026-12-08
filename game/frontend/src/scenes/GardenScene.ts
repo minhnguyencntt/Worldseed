@@ -11,6 +11,7 @@ import { isNeighbourTap } from '../room/neighbourHitArea';
 import { gardenRoom } from '../room/rooms/gardenRoom';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { loadState, type GameState } from '../room/gameState';
+import { canPlantSoilPatch } from '../room/interactions';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
 import { createExitLabel, exitLabelAt, type ExitLabel } from '../ui/exitLabels';
@@ -244,7 +245,7 @@ export class GardenScene extends Phaser.Scene {
     if (state.patch === 'planted') {
       if (state.watered) this.showGrown();
       else this.showSprout();
-    } else if (this.seedAwaitsPatch()) {
+    } else if (this.hasSeed() && this.seedAwaitsPatch()) {
       // Arriving with the seed: the boy says he could plant it here.
       this.sayLine(PLANT_HINT_LINE);
     }
@@ -509,11 +510,12 @@ export class GardenScene extends Phaser.Scene {
   }
 
   /**
-   * The held seed still awaits the soil patch: it is held, the patch is empty and the seed was not
-   * planted in the flower pot (planting in one place rules out the other until START OVER).
+   * The soil patch can be planted now: it is empty, the seed was not planted in the flower pot
+   * (planting in one place rules out the other until START OVER), and the boy holds a seed or the
+   * forest seed bag (see canPlantSoilPatch).
    */
   private seedAwaitsPatch(): boolean {
-    return this.state?.patch === 'empty' && this.state.pot !== 'planted' && this.hasSeed();
+    return !!this.state && canPlantSoilPatch(this.state);
   }
 
   /** A plant can happen now: the seed awaits the patch and the planting hook is wired. */
@@ -528,9 +530,9 @@ export class GardenScene extends Phaser.Scene {
     return PATCH_OBJECT.inspect;
   }
 
-  /** A planted, watered patch that is not yet harvested can be harvested, once the hook is wired. */
+  /** A planted patch that is watered in this planting can be harvested, once the hook is wired. */
   private canHarvest(): boolean {
-    return this.state?.patch === 'planted' && this.state.watered && !this.state.harvested && !!this.hooks?.onHarvest;
+    return this.state?.patch === 'planted' && this.state.watered && !!this.hooks?.onHarvest;
   }
 
   /** The boy walks to the watered patch; the harvest happens on arrival. */
@@ -539,9 +541,19 @@ export class GardenScene extends Phaser.Scene {
     this.pendingHarvest = this.walkToPatch();
   }
 
-  /** The boy is at the patch: the harvest hook is called once. */
+  /** The boy is at the patch: the harvest hook is called once, then the patch is empty and the plant is hidden. */
   private arriveHarvest(): void {
     this.hooks?.onHarvest?.();
+    this.hidePlant();
+    this.syncPatchMarker();
+  }
+
+  /** Hides the sprout and the grown plant: the patch is empty after a harvest. */
+  private hidePlant(): void {
+    this.sprout?.anims.stop();
+    this.sprout?.setVisible(false);
+    this.grown?.anims.stop();
+    this.grown?.setVisible(false);
   }
 
   /** A planted sprout can be watered, and a watered one reports the repeat line, once the hook is wired. */
@@ -617,7 +629,11 @@ export class GardenScene extends Phaser.Scene {
     return true;
   }
 
-  /** Walks the boy to the free cell beside the soil patch. False when there is no such cell or no walk. */
+  /**
+   * Walks the boy to the free cell beside the soil patch. False when there is no such cell or no walk.
+   * When he already stands on that cell (after planting, say) no walk is needed: the arrival is
+   * picked up on the next update, so a tap on the patch still waters or harvests.
+   */
   private walkToPatch(): boolean {
     const walker = this.walker;
     if (!walker) return false;
@@ -628,6 +644,7 @@ export class GardenScene extends Phaser.Scene {
     this.pendingGate = false;
     this.pendingNeighbour = false;
     this.pendingConsole = false;
+    if (walker.cell.x === free.x && walker.cell.y === free.y) return walker.state === 'idle';
     const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
     if (!walker.tapTo(target)) {
       walker.cancel();

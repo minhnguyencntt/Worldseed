@@ -65,6 +65,17 @@ export const CARROT_ITEM: LootItem = {
   icon: 'carrot',
 };
 
+/** The compass's item id. The ranger gives one compass once, for three carrots. */
+export const COMPASS_ID = 'compass';
+
+/** The compass the ranger gives the boy. Added to the inventory once, at the handover. */
+export const COMPASS_ITEM: LootItem = {
+  id: COMPASS_ID,
+  name: 'Compass',
+  description: 'A brass compass from the ranger.',
+  icon: 'compass',
+};
+
 /** The seed bag's item id. It is not in ITEM_DEFINITIONS, so the Backpack shows it with no USE action. */
 export const SEED_BAG_ID = 'seed-bag';
 

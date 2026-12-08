@@ -27,11 +27,21 @@ export const SNOWMAN_STEP: Step = {
   isDone: (s) => s.snowmanBuilt,
 };
 
+/**
+ * The 'Find the green mark' step, given by the ranger handover. It pays no coins and has no
+ * completion condition yet, so it is never done. A later ticket defines how it is completed.
+ */
+export const GREEN_MARK_STEP: Step = {
+  id: 'find-green-mark',
+  isDone: () => false,
+};
+
 export const QUESTS: readonly Quest[] = [
   {
     id: 'water-seed',
     reward: 2,
-    isDone: (s) => s.watered,
+    // `watered` is reset by each new planting, so the step also stays done once its reward is paid.
+    isDone: (s) => s.watered || s.questsPaid.has('water-seed'),
   },
   {
     id: 'map-from-bed',

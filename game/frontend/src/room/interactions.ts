@@ -1,7 +1,15 @@
 import type { GameState, StateStore, VillageEntry, WorldId } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 import { payQuestRewards } from './quests';
-import { CARROT_ID, CARROT_ITEM, SEED_BAG_ID, SEED_BAG_ITEM } from './items';
+import {
+  CARROT_ID,
+  CARROT_ITEM,
+  COMPASS_ITEM,
+  SEED_BAG_ID,
+  SEED_BAG_ITEM,
+  SOIL_PATCH_PLACE,
+  useItem,
+} from './items';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 
@@ -152,10 +160,11 @@ export type WaterSpot = 'garden' | 'pot';
 /**
  * WATERING: works only when a seed is planted in the chosen spot, the garden patch by default or
  * the flower pot with 'pot'. Either spot saves the same watered value, so either completes the
- * water-seed quest through the one payment path. The first watering saves the sprout as watered,
- * returns the boy's first line and journals it. Later waterings return the short repeat line and
- * change neither the state nor the journal. With no seed planted in the chosen spot, nothing
- * changes.
+ * water-seed quest through the one payment path. The first watering of a planting saves the sprout
+ * as watered, returns the boy's first line and journals it. Later waterings of that same planting
+ * return the short repeat line and change neither the state nor the journal. Planting the patch
+ * again clears watered, so the new planting is watered once more. With no seed planted in the
+ * chosen spot, nothing changes.
  */
 export function water(target: StateTarget, spot: WaterSpot = 'garden'): TextResult {
   const state = readState(target);
@@ -178,23 +187,54 @@ const HARVEST_NOT_READY_LINE = 'The soil patch is not ready yet.';
 const GENERAL_NOTHING_TO_HARVEST = 'There is nothing to harvest here.';
 
 /**
- * HARVEST: works on the garden soil patch once a seed is planted and the patch is watered. The
- * first harvest adds one carrot to the inventory, saves the patch as harvested and journals the
- * boy's line. Later harvests return the repeat line and add no carrot. An unwatered patch gives
- * no carrot. With no seed planted, nothing changes.
+ * HARVEST: works on the garden soil patch once a seed is planted and the patch is watered in that
+ * planting. Each harvest adds one carrot to the inventory, returns the patch to empty (so it can be
+ * planted again), saves harvested and journals the boy's line. An unwatered planting gives no carrot
+ * and stays planted. On an emptied patch the harvest adds nothing and changes nothing.
  */
 export function harvest(target: StateTarget): TextResult {
   const state = readState(target);
-  if (state.patch !== 'planted') return { text: GENERAL_NOTHING_TO_HARVEST };
+  if (state.patch !== 'planted') {
+    return { text: state.harvested ? HARVEST_REPEAT_LINE : GENERAL_NOTHING_TO_HARVEST };
+  }
   if (!state.watered) return { text: HARVEST_NOT_READY_LINE };
-  if (state.harvested) return { text: HARVEST_REPEAT_LINE };
 
   change(target, (s) => {
     s.harvested = true;
+    s.patch = 'empty';
+    s.watered = false;
     s.inventory.push({ ...CARROT_ITEM });
     s.journal.push(HARVEST_LINE);
   });
   return { text: HARVEST_LINE };
+}
+
+/**
+ * Whether the boy can plant the garden soil patch now: it is empty, the flower pot is not planted,
+ * and he holds a seed or the forest seed bag.
+ */
+export function canPlantSoilPatch(state: GameState): boolean {
+  if (state.patch !== 'empty' || state.pot === 'planted') return false;
+  return state.inventory.some((i) => i.id === 'seed' || i.id === SEED_BAG_ID);
+}
+
+/**
+ * PLANT the empty soil patch. A held seed is used up first. With only the forest seed bag, the
+ * patch is planted and the bag stays in the backpack. Either way the planting starts unwatered.
+ * Returns true when it planted; otherwise nothing changes and it returns false.
+ */
+export function plantSoilPatch(target: StateTarget): boolean {
+  if (!canPlantSoilPatch(readState(target))) return false;
+  change(target, (s) => {
+    s.watered = false;
+    if (s.inventory.some((i) => i.id === 'seed')) {
+      useItem(s, 'seed', SOIL_PATCH_PLACE);
+    } else {
+      s.patch = 'planted';
+      s.journal.push('Planted a seed in the soil patch.');
+    }
+  });
+  return true;
 }
 
 /** The boy's line when the carrot builds the snowman at the snowman spot. */
@@ -222,6 +262,46 @@ export function useCarrotAtSnowman(target: StateTarget): TextResult {
     s.journal.push(SNOWMAN_BUILT_LINE);
   });
   return { text: SNOWMAN_BUILT_LINE };
+}
+
+/** How many carrots the ranger takes for the compass. */
+export const RANGER_CARROT_PRICE = 3;
+/** The journal line for the ranger handover. */
+export const RANGER_HANDOVER_JOURNAL = 'Gave the ranger three carrots and got a compass.';
+/** The ranger's reply on the handover talk. Short enough to read whole in the dialogue box. */
+export const RANGER_HANDOVER_LINE =
+  'Thank you. Take this compass. Find the green mark on your map.';
+/** The ranger's reply on every talk after the handover. It changes nothing. */
+export const RANGER_REPEAT_LINE = 'The ranger nods. You already have the compass.';
+
+/**
+ * TALK TO THE RANGER: with fewer than three carrots, the reply says how many are still needed and
+ * nothing changes. With three or more, the first talk removes exactly three carrots, adds one
+ * compass and records the handover, all in one state change, and journals it. After the handover,
+ * talking again takes and gives nothing.
+ */
+export function talkToRanger(target: StateTarget): TextResult {
+  const state = readState(target);
+  if (state.rangerHandedOver) return { text: RANGER_REPEAT_LINE };
+
+  const carrots = state.inventory.filter((i) => i.id === CARROT_ID).length;
+  if (carrots < RANGER_CARROT_PRICE) {
+    const needed = RANGER_CARROT_PRICE - carrots;
+    return {
+      text: `The ranger says: bring ${needed} more ${needed === 1 ? 'carrot' : 'carrots'} before I can give you anything.`,
+    };
+  }
+
+  change(target, (s) => {
+    for (let n = 0; n < RANGER_CARROT_PRICE; n++) {
+      const index = s.inventory.findIndex((i) => i.id === CARROT_ID);
+      s.inventory.splice(index, 1);
+    }
+    s.inventory.push({ ...COMPASS_ITEM });
+    s.rangerHandedOver = true;
+    s.journal.push(RANGER_HANDOVER_JOURNAL);
+  });
+  return { text: RANGER_HANDOVER_LINE };
 }
 
 /** The neighbour's answer about the long road. Given on every ask. */

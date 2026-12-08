@@ -77,9 +77,9 @@ export interface GameState {
   pot: PatchState;
   /** Whether the boy has opened the Backpack. Until he does, the Backpack marker can lead him to the seed. */
   backpackOpened: boolean;
-  /** Whether the garden sprout has been watered. Missing in old saves means not watered. */
+  /** Whether the garden sprout of the current planting has been watered. Planting and harvesting clear it. Missing in old saves means not watered. */
   watered: boolean;
-  /** Whether the watered soil patch has been harvested for its carrot. Missing in old saves means not harvested. */
+  /** Whether the soil patch has been harvested for a carrot at least once. Each harvest empties the patch. Missing in old saves means not harvested. */
   harvested: boolean;
   /** Whether the boy has built the snowman at the winter garden snowman spot. Missing in old saves means not built. */
   snowmanBuilt: boolean;
@@ -93,6 +93,8 @@ export interface GameState {
   questsPaid: Set<string>;
   /** The outdoor screen the boy entered the village from. Missing in old saves means the winter garden. */
   villageFrom: VillageEntry;
+  /** Whether the boy has handed the ranger three carrots for the compass. Missing in old saves means not handed over. */
+  rangerHandedOver: boolean;
 }
 
 /** The boy's default spawn: free cell, clear of the bird region and blocked areas. */
@@ -155,6 +157,7 @@ export function createDefaultState(): GameState {
     mapMarkFollowed: false,
     questsPaid: new Set<string>(),
     villageFrom: DEFAULT_VILLAGE_ENTRY,
+    rangerHandedOver: false,
   };
 }
 
@@ -240,6 +243,7 @@ export function saveState(state: GameState, storage: StorageLike | undefined = d
       mapMarkFollowed: state.mapMarkFollowed,
       questsPaid: [...state.questsPaid],
       villageFrom: state.villageFrom,
+      rangerHandedOver: state.rangerHandedOver,
     };
     storage?.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -298,6 +302,7 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       mapMarkFollowed,
       questsPaid,
       villageFrom,
+      rangerHandedOver,
     } = data;
     if (!isBoolean(started)) return freshLoad();
     // Saves from before the world field, or with an unknown world, are in the first room.
@@ -346,6 +351,8 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
     }
     // Saves from before the village entry record have none; the return gate leads to the winter garden.
     if (villageFrom !== undefined && !isVillageEntry(villageFrom)) return freshLoad();
+    // Saves from before the ranger handover have no rangerHandedOver; the ranger loads as not handed over.
+    if (rangerHandedOver !== undefined && !isBoolean(rangerHandedOver)) return freshLoad();
 
     // Migration: plain 'coins' inventory items from old saves move into the purse.
     const oldCoins = inventory.filter((i) => i.id === 'coins').length;
@@ -381,6 +388,7 @@ function readSavedState(storage: StorageLike | undefined): LoadResult {
       mapMarkFollowed: mapMarkFollowed === true,
       questsPaid: new Set(questsPaid ?? []),
       villageFrom: isVillageEntry(villageFrom) ? villageFrom : DEFAULT_VILLAGE_ENTRY,
+      rangerHandedOver: rangerHandedOver === true,
     };
     // A save that holds the seed, or has planted it, has had the Backpack's seed: the Backpack counts as emptied.
     if (state.inventory.some((i) => i.id === 'seed') || state.patch === 'planted' || state.pot === 'planted') {

@@ -6,9 +6,11 @@ import { SEED_BAG_ID } from '../room/items';
 import { buildGrid, CELL_SIZE, createWalkController, directionForKey, type Direction, type WalkController } from '../room/walkController';
 import { nearestFreeCell } from '../room/pathfinding';
 import { tapToWorld } from '../room/tapToWorld';
+import { isRangerTap, rangerHitArea } from '../room/rangerHitArea';
 import type { Point, RoomObject } from '../room/types';
 import { getSceneSize, SCENE_H, SCENE_W } from '../ui/sceneScale';
 import { createWinterBoyAnimations, loadWinterBoySheets, WINTER_BOY_IDLE_KEY, WINTER_BOY_WALK_KEY } from './winterAnimations';
+import { GARDEN_EFFECTS, GARDEN_NEIGHBOUR_KEY, NEIGHBOUR_STILL_FRAME } from './gardenAnimations';
 
 export const FOREST_SCENE_KEY = 'forest';
 export const FOREST_HOOKS_KEY = 'forestHooks';
@@ -22,7 +24,18 @@ export interface ForestHooks {
   onInspect?(line: string): void;
   /** The boy stands at the trail after it was tapped: he goes back to the Home Garden. */
   onTrailTap?(): void;
+  /** The boy has walked beside the ranger after a tap: fires once, on arrival. */
+  onRanger?(): void;
 }
+
+/** The ranger: the garden neighbour's sheet (frame size, frame count and rate from its entry), as temporary art. */
+const RANGER = GARDEN_EFFECTS.find((e) => e.key === GARDEN_NEIGHBOUR_KEY)!;
+/** Where the ranger's feet stand: on the grass left of the path, clear of the trees, rock and the seed bag. */
+const RANGER_ANCHOR = { x: 110, y: 100 };
+const RANGER_SIZE = { width: RANGER.data.frameWidth, height: RANGER.data.frameHeight };
+const RANGER_ANIM_KEY = `${GARDEN_NEIGHBOUR_KEY}-loop`;
+/** Forest-green tint over the neighbour's art, so the ranger reads as a different person. */
+const RANGER_TINT = 0x8fd67a;
 
 /** Object ids on the forest screen that a tap can act on. */
 const BAG_ID = 'seed-bag';
@@ -46,6 +59,11 @@ const TAPPABLE: RoomObject[] = [BAG_ID, LANTERN_ID, TRAIL_ID]
   .map((id) => objectNamed(id))
   .filter((o): o is RoomObject => o !== undefined);
 
+/** Loads the ranger's sheet at its frame size (the neighbour's 32x48 art). */
+function loadRangerSheet(scene: Phaser.Scene): void {
+  scene.load.spritesheet(GARDEN_NEIGHBOUR_KEY, RANGER.url, { frameWidth: RANGER.data.frameWidth, frameHeight: RANGER.data.frameHeight });
+}
+
 export class ForestScene extends Phaser.Scene {
   private objects: Phaser.GameObjects.GameObject[] = [];
   private onResize?: () => void;
@@ -60,6 +78,8 @@ export class ForestScene extends Phaser.Scene {
   private bag?: Phaser.GameObjects.Image;
   /** Whether the seed bag is already taken, from the backpack on load or from a tap here. */
   private bagTaken = false;
+  /** The boy walks beside the ranger after a tap; onRanger fires once he arrives and stands still. */
+  private pendingRanger = false;
 
   constructor() {
     super(FOREST_SCENE_KEY);
@@ -71,12 +91,16 @@ export class ForestScene extends Phaser.Scene {
     this.load.image(BAG_KEY, `${base}art/forest/seed-bag.webp`);
     this.load.image(LANTERN_KEY, `${base}art/forest/fallen-lantern.webp`);
     loadWinterBoySheets(this);
+    loadRangerSheet(this);
   }
 
   create(): void {
     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.objects = [this.add.image(0, 0, SCENE_KEY).setOrigin(0, 0)];
     createWinterBoyAnimations(this);
+    // Registers the ranger's sheet too, in case the scene is created without its preload (the loader skips a key already loaded).
+    loadRangerSheet(this);
+    this.objects.push(this.addRanger());
 
     const shared = this.game?.registry?.get(FOREST_STATE_KEY) as GameState | undefined;
     this.state = shared;
@@ -100,6 +124,7 @@ export class ForestScene extends Phaser.Scene {
     this.objects.push(boy);
     this.boy = boy;
     this.pending = null;
+    this.pendingRanger = false;
     this.shownAnim = '';
     this.showAnimation();
 
@@ -119,6 +144,7 @@ export class ForestScene extends Phaser.Scene {
       const p = this.walker.position;
       if (this.boy.x !== p.x || this.boy.y !== p.y) return;
       this.pending = null;
+      this.pendingRanger = false;
       this.walker.step(dir);
     };
     this.input?.on('pointerdown', onPointer);
@@ -141,6 +167,7 @@ export class ForestScene extends Phaser.Scene {
       this.state = undefined;
       this.bag = undefined;
       this.pending = null;
+      this.pendingRanger = false;
       for (const o of this.objects) {
         (o as Phaser.GameObjects.Sprite).anims?.stop?.();
         o.destroy();
@@ -179,10 +206,15 @@ export class ForestScene extends Phaser.Scene {
 
     // A pending object acts once the boy has arrived and stands still.
     if (walker.state !== 'idle' || boy.x !== walker.position.x || boy.y !== walker.position.y) return;
+    const hooks = this.game.registry.get(FOREST_HOOKS_KEY) as ForestHooks | undefined;
+    if (this.pendingRanger) {
+      this.pendingRanger = false;
+      hooks?.onRanger?.();
+      return;
+    }
     const pending = this.pending;
     if (!pending) return;
     this.pending = null;
-    const hooks = this.game.registry.get(FOREST_HOOKS_KEY) as ForestHooks | undefined;
     if (pending.id === BAG_ID) {
       if (this.bagTaken) return;
       this.bagTaken = true;
@@ -199,6 +231,12 @@ export class ForestScene extends Phaser.Scene {
     const walker = this.walker;
     if (!walker) return;
     this.pending = null;
+    this.pendingRanger = false;
+    // The ranger: the boy walks to the free spot beside him; onRanger follows on arrival.
+    if (isRangerTap(point, RANGER_ANCHOR)) {
+      this.pendingRanger = this.walkBesideRanger();
+      return;
+    }
     const hit = TAPPABLE.find(
       (o) =>
         !(o.id === BAG_ID && this.bagTaken) &&
@@ -210,6 +248,52 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     this.walkNear(point);
+  }
+
+  /**
+   * Walks the boy to the free cell just left of the ranger's feet. True when he is there already or on his way;
+   * false when there is no such cell or no walk.
+   */
+  private walkBesideRanger(): boolean {
+    const walker = this.walker;
+    if (!walker) return false;
+    const beside = {
+      x: RANGER_ANCHOR.x - RANGER_SIZE.width / 2 - CELL_SIZE / 2,
+      y: RANGER_ANCHOR.y - CELL_SIZE / 2,
+    };
+    const free = nearestFreeCell(buildGrid(forestRoom), { x: Math.floor(beside.x / CELL_SIZE), y: Math.floor(beside.y / CELL_SIZE) });
+    if (!free) {
+      walker.cancel();
+      return false;
+    }
+    // Already standing in that cell: nothing to walk, so the arrival fires on the next update.
+    const here = walker.position;
+    if (walker.state === 'idle' && Math.floor(here.x / CELL_SIZE) === free.x && Math.floor(here.y / CELL_SIZE) === free.y) return true;
+    const target = { x: free.x * CELL_SIZE + CELL_SIZE / 2, y: free.y * CELL_SIZE + CELL_SIZE / 2 };
+    if (!walker.tapTo(target)) {
+      walker.cancel();
+      return false;
+    }
+    return true;
+  }
+
+  /** Adds the ranger with his feet at RANGER_ANCHOR: looping idle, or the still frame under reduced motion. */
+  private addRanger(): Phaser.GameObjects.Sprite {
+    if (!this.anims.exists(RANGER_ANIM_KEY)) {
+      this.anims.create({
+        key: RANGER_ANIM_KEY,
+        frames: this.anims.generateFrameNumbers(GARDEN_NEIGHBOUR_KEY, { start: 0, end: RANGER.data.frameCount - 1 }),
+        frameRate: RANGER.data.fps,
+        repeat: -1,
+      });
+    }
+    const sprite = this.add
+      .sprite(RANGER_ANCHOR.x, RANGER_ANCHOR.y, GARDEN_NEIGHBOUR_KEY, NEIGHBOUR_STILL_FRAME)
+      .setOrigin(0.5, 1)
+      .setTint(RANGER_TINT);
+    if (this.reduceMotion) sprite.setFrame(NEIGHBOUR_STILL_FRAME);
+    else sprite.play(RANGER_ANIM_KEY);
+    return sprite;
   }
 
   /** Walks to the nearest free cell to a point: an object stands on blocked ground, so the boy goes beside it. */
