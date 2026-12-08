@@ -1,7 +1,7 @@
 import type { GameState, StateStore, VillageEntry, WorldId } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 import { payQuestRewards } from './quests';
-import { CARROT_ID, CARROT_ITEM } from './items';
+import { CARROT_ID, CARROT_ITEM, SEED_BAG_ID, SEED_BAG_ITEM } from './items';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 
@@ -240,6 +240,29 @@ export function askAboutRoad(target: StateTarget): TextResult {
     });
   }
   return { text: ROAD_ANSWER };
+}
+
+/** The boy's line when he inspects the fallen lantern on the forest trail. */
+export const FALLEN_LANTERN_LINE = 'A lantern by the trail. I wonder who walked home this way.';
+
+/** INSPECT the fallen lantern: the boy's line. It changes nothing. */
+export function inspectFallenLantern(_target: StateTarget): TextResult {
+  return { text: FALLEN_LANTERN_LINE };
+}
+
+/**
+ * TAKE the seed bag in the Green Forest. The bag goes into the backpack once; taking it again, or
+ * after a save and reload, changes nothing. The bag stays in the inventory (it has no USE action).
+ */
+export function takeSeedBag(target: StateTarget): TextResult {
+  const held = readState(target).inventory.some((i) => i.id === SEED_BAG_ID);
+  if (!held) {
+    change(target, (s) => {
+      s.inventory.push({ ...SEED_BAG_ITEM });
+      s.journal.push('Found a seed bag on the forest trail.');
+    });
+  }
+  return { text: '' };
 }
 
 /** The boy's line on a rainy home garden look. */

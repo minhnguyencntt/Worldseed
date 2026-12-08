@@ -65,6 +65,17 @@ export const CARROT_ITEM: LootItem = {
   icon: 'carrot',
 };
 
+/** The seed bag's item id. It is not in ITEM_DEFINITIONS, so the Backpack shows it with no USE action. */
+export const SEED_BAG_ID = 'seed-bag';
+
+/** The seed bag the boy finds in the Green Forest. Taken once into the backpack. */
+export const SEED_BAG_ITEM: LootItem = {
+  id: SEED_BAG_ID,
+  name: 'Seed bag',
+  description: 'A small bag of seeds, found on the forest trail.',
+  icon: 'seed-bag',
+};
+
 /** A fresh inventory entry for the item with the given id. */
 export function createItem(id: string): LootItem {
   const def = ITEM_DEFINITIONS[id];

@@ -21,13 +21,13 @@ export const STORAGE_KEY = 'worldseed.gameState.v1';
 export const STATE_VERSION = 2;
 
 /** Screens a save can name. 'outside' is the LOOK OUTSIDE view over the room; it reopens on load. */
-export const SCREEN_IDS = ['room', 'garden', 'village', 'outside'] as const;
+export const SCREEN_IDS = ['room', 'garden', 'village', 'outside', 'forest'] as const;
 export type SavedScreen = (typeof SCREEN_IDS)[number];
 /**
  * Screens the game mounts. The outside view is an overlay on the room, not a mounted screen.
- * The village is saved but has no mounted scene yet.
+ * The village and the forest are saved but have no mounted scene yet.
  */
-export type ScreenId = Exclude<SavedScreen, 'outside' | 'village'>;
+export type ScreenId = Exclude<SavedScreen, 'outside' | 'village' | 'forest'>;
 
 /** The outdoor screens the boy can go into the village from through its gate. */
 export const VILLAGE_ENTRIES = ['home-garden', 'winter-garden'] as const;
@@ -108,6 +108,18 @@ export function backpackMarkerShown(state: GameState): boolean {
     state.patch === 'empty' &&
     state.inventory.some((i) => i.id === 'seed')
   );
+}
+
+/** The object the boy looks under to find the map. Its LOOK UNDER is saved in `lookedUnder`. */
+const MAP_OBJECT_ID = 'bed';
+
+/**
+ * Whether the green path in the Green Forest is open: the boy has the map (taken from under the
+ * bed, saved in `lookedUnder`) and has asked the neighbour about the long road. Derived from those
+ * saved facts, so it stays open after the map is used or removed from the inventory.
+ */
+export function greenPathOpen(state: GameState): boolean {
+  return state.lookedUnder.has(MAP_OBJECT_ID) && state.askedAboutRoad;
 }
 
 /**
