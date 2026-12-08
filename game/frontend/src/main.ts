@@ -4,7 +4,7 @@ import { createStartLayout } from './ui/StartLayout';
 import { BOY_LINES } from './ui/Dialogue';
 import { START_EVENT, setStartButtonLoading } from './ui/StartButton';
 import { boysRoom } from './room/rooms/boysRoom';
-import { backpackMarkerShown, createStateStore, saveState } from './room/gameState';
+import { backpackMarkerShown, createStateStore, greenPathOpen, saveState } from './room/gameState';
 import { gardenRoom } from './room/rooms/gardenRoom';
 import { POT_PLACE, SOIL_PATCH_PLACE, useItem } from './room/items';
 import { createGardenLayout } from './ui/GardenLayout';
@@ -576,7 +576,49 @@ function mountGame(): void {
   };
 
   const HEN_LINE = 'COCK-A-DOODLE-DOO!';
+  /** The boy's line at the gate once the green path is open (the map and the directions are both in hand). */
+  const GREEN_PATH_LINE = "I have the map, let's go.";
   const WENT_BACK_IN_JOURNAL = 'Went back inside';
+  /**
+   * The gate's choice over the garden, shown once the green path is open: GREEN FOREST is the primary
+   * button, VILLAGE the secondary one. Both are 44px touch targets; the panel owns every pointer event.
+   */
+  const createGateChoice = (options: { onForest: () => void; onVillage: () => void }) => {
+    const root = document.createElement('div');
+    root.className = 'door-choice';
+    root.setAttribute('data-gate-choice', '');
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', 'Garden gate');
+    root.style.zIndex = 'var(--z-L40)';
+    root.hidden = true;
+    const panel = document.createElement('div');
+    panel.className = 'door-choice__panel';
+    const make = (cls: string, text: string, onClick: () => void) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `door-choice__button ${cls}`;
+      b.dataset.touchTarget = '44';
+      b.textContent = text;
+      b.addEventListener('click', onClick);
+      return b;
+    };
+    panel.append(
+      make('door-choice__button--primary', 'GREEN FOREST', () => options.onForest()),
+      make('door-choice__button--secondary', 'VILLAGE', () => options.onVillage()),
+    );
+    root.append(panel);
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'click']) {
+      root.addEventListener(type, (e) => e.stopPropagation());
+    }
+    return {
+      root,
+      open: () => {
+        root.hidden = false;
+      },
+      destroy: () => root.remove(),
+    };
+  };
   const GARDEN_IDLE_LINE = 'THE GARDEN IS FULL OF WARM SUNSHINE! MY GAME SHELL IS GLOWING... WHICH WAY SHOULD WE GO FROM HERE?';
   const mountGarden = (ctx: ScreenContext): ScreenHandle => {
     const garden = createGardenLayout({
@@ -584,6 +626,15 @@ function mountGame(): void {
       store,
     });
     activeGarden = garden;
+    // The green path's choice: Green Forest or the village. Hidden until the gate is tapped with the path open.
+    const gateChoice = createGateChoice({
+      onForest: () => manager.show('forest'),
+      onVillage: () => {
+        gardenGateTap(store);
+        enterVillage();
+      },
+    });
+    garden.root.append(gateChoice.root);
     // The ask offer and the neighbour's answer lay over the garden view, above the scene.
     const talk = createNeighbourTalk({ store, host: garden.viewport.parentElement! });
     const gardenGame = newGame(garden.viewport, GardenScene);
@@ -600,8 +651,14 @@ function mountGame(): void {
         });
         ctx.goTo('room');
       },
-      // The gate takes the boy into the village with no line; the origin (the home garden) is recorded.
+      // With the map and the directions in hand, the gate says its line and offers Green Forest or the village.
+      // Otherwise the gate takes the boy into the village with no line; the origin (the home garden) is recorded.
       onGateTap: () => {
+        if (greenPathOpen(store.state)) {
+          garden.say(GREEN_PATH_LINE);
+          gateChoice.open();
+          return;
+        }
         gardenGateTap(store);
         enterVillage();
       },
@@ -652,6 +709,7 @@ function mountGame(): void {
       destroy: () => {
         clearInterval(timer);
         talk.destroy();
+        gateChoice.destroy();
         if (activeGarden === garden) activeGarden = null;
         if (activeGardenGame === gardenGame) activeGardenGame = null;
         saveState(roomState);
