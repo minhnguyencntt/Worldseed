@@ -1,5 +1,5 @@
 import type { GameState } from '../room/gameState';
-import { QUESTS, SNOWMAN_STEP, type Step } from '../room/quests';
+import { GREEN_MARK_STEP, QUESTS, SNOWMAN_STEP, type Step } from '../room/quests';
 
 /** What each quest asks the boy to do, shown in the log. Keyed by quest id. */
 const QUEST_INSTRUCTION: Record<string, string> = {
@@ -7,6 +7,7 @@ const QUEST_INSTRUCTION: Record<string, string> = {
   'map-from-bed': 'Take the map from under the bed.',
   'ask-road': 'Ask the neighbour about the long road.',
   'build-snowman': 'Build a snowman at the snowman spot in the winter garden.',
+  'find-green-mark': 'Find the green mark',
 };
 
 const STATUS_LABEL = { done: 'Done', current: 'Current', upcoming: 'Upcoming' } as const;
@@ -70,10 +71,14 @@ export function createJourneyPane(options: JourneyPaneOptions): JourneyPane {
     let currentTaken = false;
     // The coin quests come first, then the build-a-snowman step (which pays no coins).
     const steps: Array<Step & { reward?: number }> = [...QUESTS, SNOWMAN_STEP];
+    // After the ranger handover, 'Find the green mark' is listed last and is the one current step.
+    if (state.rangerHandedOver) steps.push(GREEN_MARK_STEP);
     for (const quest of steps) {
       let status: keyof typeof STATUS_LABEL;
       if (quest.isDone(state)) {
         status = 'done';
+      } else if (state.rangerHandedOver) {
+        status = quest.id === GREEN_MARK_STEP.id ? 'current' : 'upcoming';
       } else if (!currentTaken) {
         status = 'current';
         currentTaken = true;

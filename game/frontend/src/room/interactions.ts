@@ -1,7 +1,15 @@
 import type { GameState, StateStore, VillageEntry, WorldId } from './gameState';
 import type { LootItem, Room, RoomObject } from './types';
 import { payQuestRewards } from './quests';
-import { CARROT_ID, CARROT_ITEM, SEED_BAG_ID, SEED_BAG_ITEM, SOIL_PATCH_PLACE, useItem } from './items';
+import {
+  CARROT_ID,
+  CARROT_ITEM,
+  COMPASS_ITEM,
+  SEED_BAG_ID,
+  SEED_BAG_ITEM,
+  SOIL_PATCH_PLACE,
+  useItem,
+} from './items';
 import { boysRoom } from './rooms/boysRoom';
 import { winterRoom } from './rooms/winterRoom';
 
@@ -254,6 +262,46 @@ export function useCarrotAtSnowman(target: StateTarget): TextResult {
     s.journal.push(SNOWMAN_BUILT_LINE);
   });
   return { text: SNOWMAN_BUILT_LINE };
+}
+
+/** How many carrots the ranger takes for the compass. */
+export const RANGER_CARROT_PRICE = 3;
+/** The journal line for the ranger handover. */
+export const RANGER_HANDOVER_JOURNAL = 'Gave the ranger three carrots and got a compass.';
+/** The ranger's reply on the handover talk. Short enough to read whole in the dialogue box. */
+export const RANGER_HANDOVER_LINE =
+  'Three carrots, thank you. Take this compass. Find the green mark on your map.';
+/** The ranger's reply on every talk after the handover. It changes nothing. */
+export const RANGER_REPEAT_LINE = 'The ranger nods. You already have the compass.';
+
+/**
+ * TALK TO THE RANGER: with fewer than three carrots, the reply says how many are still needed and
+ * nothing changes. With three or more, the first talk removes exactly three carrots, adds one
+ * compass and records the handover, all in one state change, and journals it. After the handover,
+ * talking again takes and gives nothing.
+ */
+export function talkToRanger(target: StateTarget): TextResult {
+  const state = readState(target);
+  if (state.rangerHandedOver) return { text: RANGER_REPEAT_LINE };
+
+  const carrots = state.inventory.filter((i) => i.id === CARROT_ID).length;
+  if (carrots < RANGER_CARROT_PRICE) {
+    const needed = RANGER_CARROT_PRICE - carrots;
+    return {
+      text: `The ranger says: bring ${needed} more ${needed === 1 ? 'carrot' : 'carrots'} before I can give you anything.`,
+    };
+  }
+
+  change(target, (s) => {
+    for (let n = 0; n < RANGER_CARROT_PRICE; n++) {
+      const index = s.inventory.findIndex((i) => i.id === CARROT_ID);
+      s.inventory.splice(index, 1);
+    }
+    s.inventory.push({ ...COMPASS_ITEM });
+    s.rangerHandedOver = true;
+    s.journal.push(RANGER_HANDOVER_JOURNAL);
+  });
+  return { text: RANGER_HANDOVER_LINE };
 }
 
 /** The neighbour's answer about the long road. Given on every ask. */
